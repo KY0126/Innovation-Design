@@ -1,7 +1,7 @@
 # 揪居家｜進度檔（STATUS）
 
 > 唯一的進度檔（CLAUDE.md W5）。每完成一件就更新；新視窗開工先讀這份（W6）。
-> 最後更新：2026/11/26 13:20
+> 最後更新：2026/11/29 23:50
 
 ## 目前版本
 
@@ -26,6 +26,8 @@
 | 17 個 issue、標籤、里程碑（`docs/prd/issues.md`） | 同意後才建立（目前都還沒建） |
 
 ## 待更新進 zip（說「更新」時照這張清單做）
+
+- 原型快照換成修繕工坊接入 PR（stage2-repair-workshop）合併後的 main：新增 `jiujujia/repair.js`、`e2e/tests/repair.spec.js`。
 
 - 原型快照換成 PR #43 之後的 main（圖 6 ② 3D 邊界修正）。
 - 新增專案規範：`CLAUDE.md`、`docs/context/` 七份、`docs/STATUS.md`。

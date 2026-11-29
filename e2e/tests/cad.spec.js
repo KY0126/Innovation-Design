@@ -1,5 +1,5 @@
 const { test } = require('playwright/test');
-const { fresh, expect, tapDemo } = require('./helpers');
+const { fresh, expect, tapDemo, clockIn } = require('./helpers');
 const app = (page, f) => page.evaluate(new Function('return (' + f + ')(window.JJJAPP)'));
 const login = async (page, email) => { await page.goto('/jiujujia/app.html'); await tapDemo(page, `[data-demo="${email}"]`); await page.waitForTimeout(1500); };
 
@@ -112,6 +112,7 @@ test('技師施工圖：業界畫法、依工種自動開圖層、顯示範圍�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="tech@example.com"]'); await page.waitForTimeout(1500);
   await page.locator('[data-a="tOpen"]').first().click();
+  await clockIn(page);
   await expect(page.locator('.tcad svg.cad')).toBeVisible();
   // 吳技師負責關懷設備：預設只開弱電與感測
   await expect(page.locator('.tlhead')).toContainText('弱電與感測');
