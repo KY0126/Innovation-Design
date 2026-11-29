@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <script src="live.js?v=20261127b"></script>
-<script src="backend.js?v=20261027i"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261125m"></script><script src="store3.js?v=20261126a"></script>
+<script src="backend.js?v=20261130c"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130c"></script><script src="store3.js?v=20261126a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -448,7 +448,7 @@ async function logout(){try{await api('/auth/logout',{method:'POST',noAuthRedire
 function demoBox(){const c=S.cfg;if(!c||!c.demo||!c.demo_accounts.length)return '';
  return `<div class="card demo-accounts"><b>示範帳號</b><div class="muted" style="font-size:.85em">示範環境才會顯示；密碼皆為 ${esc(c.demo_password)}，點一下自動帶入</div>${c.demo_accounts.map(a=>`<button type="button" data-fill="${esc(a.email)}"><b style="font-weight:500">${esc(a.label)}</b><span class="muted" style="display:block;font-size:.85em">${esc(a.email)}</span></button>`).join('')}</div>`}
 const AR_SVG=`<svg viewBox="0 0 320 124" width="100%" role="img" aria-label="量測位置示意：A 走道寬度、B 浴室門檻高度、C 床邊到浴室門口距離"><rect x="6" y="14" width="78" height="92" rx="6" fill="var(--bg)" stroke="#8A8983"/><text x="45" y="30" font-size="11" text-anchor="middle" fill="#6F6670">臥室</text><rect x="22" y="40" width="40" height="54" rx="4" fill="var(--card)" stroke="#8A8983"/><text x="42" y="71" font-size="10" text-anchor="middle" fill="#6F6670">床</text><rect x="84" y="42" width="152" height="44" fill="var(--note)" stroke="#8A8983"/><text x="160" y="58" font-size="11" text-anchor="middle" fill="#6F6670">走道</text><rect x="236" y="14" width="78" height="92" rx="6" fill="#E8F0F8" stroke="#8A8983"/><text x="276" y="30" font-size="11" text-anchor="middle" fill="#A3002E">浴室</text><rect x="233" y="48" width="7" height="32" fill="#D4003C"/><path d="M62 66 H234" stroke="#D4003C" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="M104 44 V84 M100 44 H108 M100 84 H108" stroke="#A3002E" stroke-width="2"/><circle cx="118" cy="74" r="8" fill="#A3002E"/><text x="118" y="78" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">A</text><circle cx="252" cy="92" r="8" fill="#D4003C"/><text x="252" y="96" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">B</text><path d="M62 112 H234 M62 108 V116 M234 108 V116" stroke="#A3002E" stroke-width="2"/><circle cx="148" cy="112" r="8" fill="#A3002E"/><text x="148" y="116" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">C</text></svg>`;
-// AR 量測：模擬示範動畫（正式版改接手機 AR 掃描，結果同樣帶入手動輸入欄位）
+// AR 量測：模擬示範動畫（正式版改接手機 AR 量測，結果同樣帶入手動輸入欄位）
 // 座標為走廊模型影像（780×1248）的百分比位置
 const ARP={wl:[28.33,74.52],wr:[71.28,74.76],wlab:[49.8,70.6],dl:[39.74,20.27],dr:[62.44,20.19],dbl:[40.64,55.21],dbr:[61.41,55.29],door:[51.0,35.5],th:[46.5,53.6],o1:[74.2,69.0],o2:[66.5,47.2]};
 const AR_RES={corridor_cm:92,threshold_cm:2,bed_bath_m:5,outlets:'2'};
@@ -1222,7 +1222,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
  else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
  else{h='先幫長輩家做評估';l='用手機 AR 量測走道和浴室，約 10 分鐘';bt=B('b1','開始 AR 量測')}
- const r1=c>0?['dn',d1,'先評估','AR 量測、AI 分析與報價']:['cu','現在','先評估｜'+(S.saved||S.booked||S.ph===2?'進行中':'從這裡開始'),S.ph===2?'方案待確認':S.booked?'已預約門市諮詢':S.saved?'AR 掃描、AI 分析已完成':'AR 掃描、AI 分析'];
+ const r1=c>0?['dn',d1,'先評估','AR 量測、AI 分析與報價']:['cu','現在','先評估｜'+(S.saved||S.booked||S.ph===2?'進行中':'從這裡開始'),S.ph===2?'方案待確認':S.booked?'已預約門市諮詢':S.saved?'AR 量測、AI 分析已完成':'AR 量測、AI 分析'];
  const r2=c>1?['dn',d2,'再改善','協力工班＋技師安裝，長輩逐區驗收']:c===1?['cu',mdx(ins&&ins.label)||'現在','再改善｜進行中','協力工班先施工 → 技師安裝 → 長輩驗收']:['td','','再改善','到府施工與安裝'];
  const r3=c===2?['cu',d2?d2+'<br>起':'現在','後關心｜進行中','夜間關懷、主動提醒']:['td','','後關心',c===1?'驗收後啟用':'夜間關懷、主動提醒'];
  return `<div class="jhero${J()?' today-sum':''}" aria-label="居家安全三步驟"><div class="jtop"><div class="jk">${EN()}家${p?'・'+esc(planName(p.plan).split('｜')[0]):''}</div><b class="jh1">${h}</b><div class="jl">${l}</div></div><div class="jbd">${JT([r1,r2,r3])}<div class="jbts">${bt}</div></div></div>`}
@@ -1614,7 +1614,7 @@ document.getElementById('view').addEventListener('click',e=>{
  else if(a==='loginChild'||a==='loginSelf'||a==='redo'){S.armode='ar';S.arT=0;if(a!=='redo')S.self=(a==='loginSelf');if(S.self)S.big=true;S.qi=0;S.d0=Date.now();S.ans={};const as=S.hh&&S.hh.assessment;S.meas=as?{...as.measures}:{};go('ar');if(a==='redo')clearDraft();else loadDraft()}
  else if(a==='arScan')arStart();
  else if(a==='arCol'){S.arCol=!S.arCol;const sh=document.getElementById('arSheet');if(sh)sh.innerHTML=arSheetInner()}
- else if(a==='arUse'){S.meas={...S.meas,corridor_cm:AR_RES.corridor_cm,threshold_cm:AR_RES.threshold_cm,bed_bath_m:AR_RES.bed_bath_m,outlets:AR_RES.outlets};S.armode='manual';saveDraft();render();toast('已帶入 AR 掃描結果，可以再修正')}
+ else if(a==='arUse'){S.meas={...S.meas,corridor_cm:AR_RES.corridor_cm,threshold_cm:AR_RES.threshold_cm,bed_bath_m:AR_RES.bed_bath_m,outlets:AR_RES.outlets};S.armode='manual';saveDraft();render();toast('已帶入 AR 量測結果，可以再修正')}
  else if(a==='arNext'||a==='arSkip'){if(a==='arSkip')S.meas={};else{const R=S.cfg.measure_range;for(const k in S.meas){const v=S.meas[k];if(v===''||v==null){delete S.meas[k];continue}const n=Number(v);if(!isFinite(n)||n<R[k][0]||n>R[k][1]){toast('請確認量測數字是否正確');return}}}go('b2')}
  else if(a==='consent'){S.consent=!S.consent;render()}
  else if(a==='repairList')toast('線上報修維持原 App 功能');
@@ -1718,6 +1718,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261130b"></script><script src="family.js?v=20261126a"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130a"></script><script src="ai.js?v=20261130b"></script><script src="ar.js?v=20261126a"></script><script src="ext.js?v=20261125k"></script><script src="cad.js?v=20261127b"></script><script src="wish.js?v=20261126a"></script>
+<script src="stage2.js?v=20261130c"></script><script src="family.js?v=20261126a"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130a"></script><script src="ai.js?v=20261130b"></script><script src="ar.js?v=20261126a"></script><script src="ext.js?v=20261125k"></script><script src="cad.js?v=20261127b"></script><script src="wish.js?v=20261126a"></script>
 <script src="guide.js?v=20261126c"></script></body>
 </html>

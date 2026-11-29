@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     { id: 'cam', n: '揪夜安進階影像版｜門口攝影機', monthly: 100, one: 2490, phase: 1, g: '方案', note: '長輩本人同意才裝；本機錄影不上傳' },
     { id: 'link', n: '長輩關懷 2.0｜既有家電接入', monthly: 0, one: 0, phase: 1, g: '服務', note: '支援共通標準的家電直接接入，免費' },
     { id: 'cook', n: '節氣共煮｜Digital City 高雄民族店', monthly: 0, one: 0, phase: 1, g: '活動', note: '12/21（日）14:00；可帶長輩一起來' },
-    { id: 'reno', n: '新家與老宅翻修｜AR 全屋配置', monthly: 0, one: 0, phase: 2, g: '新客群', note: '生活顧問到府 AR 掃描後報價' },
+    { id: 'reno', n: '新家與老宅翻修｜AR 全屋配置', monthly: 0, one: 0, phase: 2, g: '新客群', note: '生活顧問到府 AR 量測後報價' },
     { id: 'baby', n: '育兒模式｜嬰兒房溫濕度', monthly: 99, one: 0, phase: 2, g: '新客群' },
     { id: 'pet', n: '寵物模式｜出門模式', monthly: 99, one: 0, phase: 2, g: '新客群' },
   ];

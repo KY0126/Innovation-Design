@@ -61,7 +61,7 @@
     DEV2.forEach(([c, x, z]) => { g += `<g transform="translate(${X(x)},${Z(z)})"><circle r="9" fill="#D4003C" stroke="#fff" stroke-width="2"/><text y="4" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${c}</text></g>`; });
     return `<div class="card zmap">${tabs}<svg viewBox="0 0 290 290" style="width:100%;display:block;background:#fff" role="img" aria-label="林媽媽家 2D 平面圖：揪夜安設備位置與夜間路線">${g}</svg>
       <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝門窗感測器　鈕＝緊急按鈕；虛線是床邊到浴室的夜間路線</div>
-      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 掃描（場勘）產生，生活顧問用來整合報價、技師當施工圖底圖。</div></div>`;
+      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，生活顧問用來整合報價、技師當施工圖底圖。</div></div>`;
   }
 
   Object.assign(V, {
@@ -197,7 +197,7 @@
       return page('新家與老宅翻修', `${bar(2)}
       <div class="seg" role="group" aria-label="類型" style="margin:0 12px 10px"><button data-f33="old" aria-pressed="${t === 'old'}">老宅翻修</button><button data-f33="new" aria-pressed="${t === 'new'}">搬新家</button></div>
       ${t === 'old'
-        ? `<div class="card"><b>老宅翻修</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 掃描現況並對照家電檔案，翻修時一次換掉老舊家電，並一併做揪夜安的夜間動線改善；家電配合裝潢時程進場。</div></div>`
+        ? `<div class="card"><b>老宅翻修</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量測現況並對照家電檔案，翻修時一次換掉老舊家電，並一併做揪夜安的夜間動線改善；家電配合裝潢時程進場。</div></div>`
         : `<div class="card"><b>搬新家</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量好每個空間，直接配好全屋家電與揪全家；大型家電可用以租代買。新成屋可由合作建商在交屋時配好。</div></div>`}
       <div class="card" style="background:var(--note)"><div class="muted" style="font-size:.88em">泥作、水電等工程由協力工班施工。</div></div>
       <div class="pad">${act(2, '預約到府 AR 全屋配置', 'data-co="reno"')}</div>`);
