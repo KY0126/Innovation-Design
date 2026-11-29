@@ -109,5 +109,5 @@
     else if (t.dataset.aireq) api('/requests', { method: 'POST', body: { kind: '請生活顧問聯絡', note: t.dataset.aireq } }).then(d => toast(d.duplicate ? '已送出過，門市處理中' : '已請生活顧問聯絡您')).catch(er => toast(er.message));
   }, true);
   view.addEventListener('submit', e => { if (e.target.id !== 'aiForm') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('aiQ'); const q = i.value; i.value = ''; ask(q); }, true);
-  window.JJJAI = { after, ask };
+  window.JJJAI = { after, ask, HIDE };
 })();
