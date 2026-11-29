@@ -636,9 +636,9 @@ pw:()=>`${hdr('變更密碼',{aplus:false})}<div class="scroll" style="padding-t
  <p class="muted">員工收到總部給的臨時密碼後，請在這裡改成自己的密碼。</p></div></div>`,
 b1:()=>`${hdr('揪居家｜居家安全評估')}<div class="scroll" style="padding-top:12px">
  <div class="card"><div class="big">約 5 分鐘，了解${EN()}家的需要</div>
- <div class="row"><span>免費，不需要購買任何設備</span></div><div class="row"><span>先用手機 AR 量測走道寬、門檻高、床到浴室距離，再回答全國電子 AI 顧問阿國 5 題</span></div><div class="row"><b>長輩不需要操作任何東西</b></div></div>
+ <div class="row"><span>免費，不需要購買任何設備</span></div><div class="row"><span>先用手機 AR 量測走道寬、門檻高、床到浴室距離，再回答全國電子 AI 顧問揪揪 5 題</span></div><div class="row"><b>長輩不需要操作任何東西</b></div></div>
  <div class="card c3"><b>同一位生活顧問陪你的家，從居家安全開始</b>
- <div class="row"><span class="n3">①</span><span><b style="font-weight:500">先評估</b><div class="muted" style="font-size:.88em">AR 量測三個尺寸（走道寬、門檻高、床到浴室）；全國電子 AI 顧問阿國依診斷推薦方案；生活顧問把夜間動線照明與關懷設備整合成一張報價</div></span></div>
+ <div class="row"><span class="n3">①</span><span><b style="font-weight:500">先評估</b><div class="muted" style="font-size:.88em">AR 量測三個尺寸（走道寬、門檻高、床到浴室）；全國電子 AI 顧問揪揪依診斷推薦方案；生活顧問把夜間動線照明與關懷設備整合成一張報價</div></span></div>
  <div class="row"><span class="n3">②</span><span><b style="font-weight:500">再改善</b><div class="muted" style="font-size:.88em">統一排程、合併到府安裝，完工驗收並教長輩按「我很好」</div></span></div>
  <div class="row"><span class="n3">③</span><span><b style="font-weight:500">後關心</b><div class="muted" style="font-size:.88em">長輩關懷預設不裝鏡頭，異常先問長輩，每週語音電話</div></span></div></div>
  <div class="muted" style="font-size:.88em;margin:0 16px 12px;line-height:1.5">試點先做揪夜安：臥室到浴室的夜間動線；想要的其他東西，可以用揪心願說出來。</div>
@@ -652,18 +652,18 @@ ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&
  <div class="card"><div class="meas">${f('corridor_cm','A｜走道寬度','cm','例如 92','1')}${f('threshold_cm','B｜浴室門檻高度','cm','例如 2','0.5')}${f('bed_bath_m','C｜床邊到浴室門口','公尺','例如 5','0.5')}</div>
   <div class="mf" style="margin-top:12px"><span>沿路可用的插座</span><div style="margin-top:6px">${[['0','沒有'],['1','1 個'],['2','2 個以上']].map(([v,l])=>`<button class="chip" data-outlet="${v}" aria-pressed="${String(m.outlets??'')===v}">${l}</button>`).join('')}</div></div>
   <div class="okbox" style="background:var(--note);color:var(--muted)">「AR 量測」：Android 手機用 AR 點兩點量距離；iPhone 與其他手機拍一張旁邊放了尺的照片換算長度（約 ±3–5 cm，門市到府會再複量）。也可用捲尺量好後輸入。不拍人；原始影像只為分析暫存，分析完即清除，成果可存入「長輩家」、「我家」或這次先不儲存。</div></div>
- <div class="pad"><button class="btn" data-a="arNext">下一步：全國電子 AI 顧問阿國問答</button><button class="btn ghost" data-a="arSkip">先略過，到門市再請顧問量</button></div></div>`},
-b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('全國電子 AI 顧問阿國居家診斷',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
+ <div class="pad"><button class="btn" data-a="arNext">下一步：全國電子 AI 顧問揪揪問答</button><button class="btn ghost" data-a="arSkip">先略過，到門市再請顧問量</button></div></div>`},
+b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('全國電子 AI 顧問揪揪居家診斷',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
  ${stepper(FSTEP,1)}<div class="muted" style="margin:6px 0">第 ${i+1} 題，共 ${Q.length} 題</div>
- <div class="agline"><span class="agav">✦</span><span class="muted">全國電子 AI 顧問阿國問</span></div>
+ <div class="agline"><span class="agav">✦</span><span class="muted">全國電子 AI 顧問揪揪問</span></div>
  <div class="big" style="margin:6px 0 14px">${qt}</div>
  ${q.o.map(o=>`<button class="opt" data-ans="${o}" aria-pressed="${sel===o}">${o}</button>`).join('')}
  ${i===0?'<p class="muted">家中家電會由您的購買紀錄自動帶入，不用另外填寫。</p>':''}
- <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看全國電子 AI 顧問阿國推薦':'下一題'}</button></div>
+ <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看全國電子 AI 顧問揪揪推薦':'下一題'}</button></div>
  ${sel?'':'<p class="muted" style="text-align:center;margin-top:8px">請先選擇一個答案</p>'}
  </div></div>`},
 b3:()=>{const as=S.hh&&S.hh.assessment;if(!as)return V.b1();const r=as.rec,m=as.measures||{},dv=DEV(true).filter(d=>d.warn&&d.source==='購買紀錄');
- return `${hdr('全國電子 AI 顧問阿國推薦',{aplus:true})}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,2)}</div>
+ return `${hdr('全國電子 AI 顧問揪揪推薦',{aplus:true})}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,2)}</div>
  <div class="pad"><div class="muted">${as.filled_by==='self'?'為您推薦':'為'+EN()+'推薦'}｜${esc(r.scene)}場域</div><div class="big">${esc(r.n)}</div></div>
  <div class="card" style="background:var(--brand-soft);color:var(--brand-ink)">${esc(r.why)}${(r.notes||[]).map(n=>`<div style="margin-top:6px;font-size:.92em">${esc(n)}</div>`).join('')}</div>
  ${lightsCard(as.lights)}
@@ -721,7 +721,7 @@ home:()=>{const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="no
  const G=[['減碳貢獻','<path d="M12 20v-7"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 13c0-3-2-5-6-5 0 3 2 5 6 5z"/>'],['店長推薦','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 16v-5l3-4 1 1-1 3h4l-1 5H9z"/>'],['保固服務','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'],['門市查詢','<path d="M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'],['影音專區','<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M6 20h6"/>'],['空調推薦','<rect x="3" y="6" width="18" height="7" rx="2"/><path d="M7 16v3M12 16v3M17 16v3"/>'],['電視推薦','<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/>'],['線上報修','<path d="M14 7l3-3 3 3-3 3"/><path d="M17 4L8 13"/><path d="M4 20l5-5"/><path d="M6 9l9 9"/>']];
  const R=[['登錄活動','<path d="M4 9l8-4 8 4-8 4z"/><path d="M4 9v7l8 4 8-4V9"/>'],['當期活動','<path d="M4 12l8-8h6v6l-8 8z"/><path d="M9 11l4 4"/>'],['線上DM','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],['活動報名','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/>']];
  const H=S.hh||(window.JJJ_LIVE?{devices:[]}:S.hh),dvc=H.devices.filter(d=>d.home==='parents'),wn=dvc.filter(d=>d.warn).length,ins=H.install;
- const att=J()?wn>0:(S.ph===2||!!(ins&&ins.status==='待驗收'));const st=J()?['關懷中','長輩家：'+dvc.length+' 項家電與設備'+(wn?'，'+wn+' 項待處理':''),'m2']:S.ph>=3?['安裝中',ins&&ins.slot?'長輩家：'+ins.label+' 到府安裝':'長輩家：等待門市排定到府時間','m2']:S.ph===2?['方案待確認','生活顧問已傳送專屬方案','m2']:S.booked?['已預約','長輩家：'+S.booked.slot+' 門市諮詢','m2']:S.saved?['已評估','全國電子 AI 顧問阿國推薦：'+H.assessment.rec.n,'b3']:['','從居家安全開始，陪一家三代顧好一個家','b1'];
+ const att=J()?wn>0:(S.ph===2||!!(ins&&ins.status==='待驗收'));const st=J()?['關懷中','長輩家：'+dvc.length+' 項家電與設備'+(wn?'，'+wn+' 項待處理':''),'m2']:S.ph>=3?['安裝中',ins&&ins.slot?'長輩家：'+ins.label+' 到府安裝':'長輩家：等待門市排定到府時間','m2']:S.ph===2?['方案待確認','生活顧問已傳送專屬方案','m2']:S.booked?['已預約','長輩家：'+S.booked.slot+' 門市諮詢','m2']:S.saved?['已評估','全國電子 AI 顧問揪揪推薦：'+H.assessment.rec.n,'b3']:['','從居家安全開始，陪一家三代顧好一個家','b1'];
  return `<div style="position:relative;flex:none;background:#fff"><img src="home/header.png" alt="全國電子" style="display:block;width:100%"><button class="hbell" data-go="inbox" aria-label="通知${S.unread?'，'+S.unread+' 則未讀':''}">${S.unread?'<i class="hgdot" aria-hidden="true"></i>':''}</button><button class="aplus" data-a="big" aria-pressed="${S.big}" style="position:absolute;top:50%;transform:translateY(-50%);left:54.4%;border:1px solid #DCDCDC;border-radius:13px;background:#fff;color:#4C5058;font-size:13px;padding:2px 10px;min-height:0">大字</button></div><div class="scroll">
  ${homeBanners()}
  <div class="hgrid"><img src="home/grid.png" alt="功能選單" style="display:block;width:100%"><button class="hg1" data-go="m2" aria-label="揪居家：${st[1]}">${att?'<i class="hgdot" aria-hidden="true"></i>':''}<svg viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15L16 5l12 10" stroke="#9A9A9A"/><path d="M7.5 13v13.5h17V13" stroke="#9A9A9A"/><path d="M16 23.5s-5-3-5-6.3a2.7 2.7 0 015-1.5 2.7 2.7 0 015 1.5c0 3.3-5 6.3-5 6.3z" stroke="#C8102E" fill="#C8102E" fill-opacity=".12"/></svg><span>揪居家</span></button></div>
@@ -842,7 +842,7 @@ acases:()=>{const L=S.acases,ST=['待問診','待報價','待長輩確認','施�
 a2:()=>{const a=A(),c=S.case||{},as=c.assessment,an=as?as.answers:{},m=as?as.measures:{},Lr=as?as.lights.filter(x=>x[1]==='r'||x[1]==='y'):[];return `${stf('了解需求')}<div class="scroll">
  ${stepper(ASTEP,0)}<div class="step">${esc(c.household||'')}｜${esc(c.label||'')} ${a.escort?'<span class="tag" style="background:#FAE0E8;color:#A3002E">陪同模式</span>':''}</div>
  <div class="ly"><h3>這次最想解決什麼？（可複選）</h3>${['安心','安全','省事','省錢'].map(g=>`<button class="chip" data-goal="${g}" aria-pressed="${a.goals.includes(g)}">${g}</button>`).join('')}</div>
- <div class="ly"><h3>家庭條件｜全國電子 AI 顧問阿國診斷與 AR 量測</h3>
+ <div class="ly"><h3>家庭條件｜全國電子 AI 顧問揪揪診斷與 AR 量測</h3>
  <div class="row"><span>長輩</span><span style="text-align:right">${esc(c.elder_note||'—')}</span></div>
  ${as?`<div class="row"><span>居住狀況</span><span>${esc(an.live)}</span></div>
  <div class="row"><span>夜間如廁</span><span>${esc(an.night)}</span></div>
@@ -851,7 +851,7 @@ a2:()=>{const a=A(),c=S.case||{},as=c.assessment,an=as?as.answers:{},m=as?as.mea
  <div class="row"><span>家人最擔心</span><span style="text-align:right">${esc(an.worry)}</span></div>
  ${measRows(m)}
  ${Lr.length?`<div class="rs" style="margin-top:6px">居家安全檢核：${esc(Lr.map(x=>x[0]+(x[1]==='r'?'紅燈':'黃燈')+'（'+x[2]+'）').join('、'))}</div>`:''}
- <div class="rs" style="margin-top:4px">全國電子 AI 顧問阿國推薦：${esc(as.rec.n)}</div>`:'<div class="rs">家人尚未完成線上診斷，請於現場陪同填寫與量測。</div>'}
+ <div class="rs" style="margin-top:4px">全國電子 AI 顧問揪揪推薦：${esc(as.rec.n)}</div>`:'<div class="rs">家人尚未完成線上診斷，請於現場陪同填寫與量測。</div>'}
  ${c.devices&&c.devices.length?`<div class="rs" style="margin-top:8px">由購買紀錄自動帶入</div>${c.devices.map(d=>`<div class="row"><span>${esc(d.name)}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.years?'使用 '+d.years+' 年｜':'')}${esc(d.status)}</span></div>`).join('')}`:''}</div>
  <div class="ly"><h3>長輩心願（顧問代記，選填）</h3><input class="fld" id="ewish" value="${esc(a.ewish||'')}" placeholder="例如：晚上起來看不到開關在哪裡"><div class="rs" style="margin-top:4px">送總部彙整為新的情境模板或服務</div></div>
  <div class="ly"><h3>尺寸夠不夠？</h3><button class="chip" data-a="remeas" aria-pressed="${!!a.remeas}">尺寸不足，需要到府複量</button><div class="rs">勾選後，技師會在安裝前先複量，再依實際尺寸調整圖面版本</div>${as?lightBasis():''}</div>
@@ -1010,7 +1010,7 @@ acase:()=>{const c=S.acase;if(!c)return `${stf('案件詳情')}<div class="scrol
  <div class="sec">售後與關懷</div><div class="glist">${c.care_events.length||c.requests.length?c.care_events.map(e=>`<div class="gi" style="cursor:default"><span><b>${esc(e.title)}</b><span class="muted" style="display:block;font-size:.88em">${esc(String(e.occurred_at).slice(5,16).replace('-','/'))}｜${esc(e.outcome)}</span></span><span class="tag ${e.followed_up?'ok':''}">${e.followed_up?'已關心':'待關心'}</span></div>`).join('')+c.requests.map(q=>`<div class="gi" style="cursor:default"><span><b>${esc(q.kind)}</b><span class="muted" style="display:block;font-size:.88em">${esc(q.note||'')}</span></span><span class="tag ${q.status==='待處理'?'':'ok'}">${esc(q.status)}</span></div>`).join(''):'<div class="gi muted" style="cursor:default">目前沒有紀錄</div>'}</div>
  ${c.care||c.req?`<div class="pad" style="margin-top:12px"><button class="btn ghost" data-go="d3">到門市待辦處理</button></div>`:''}</div>`}
 });
-const TIP={login:'輸入 Email 與密碼登入；第一次使用請建立家庭帳號。',home:'點全國電子 AI 顧問阿國的「幫長輩家做居家診斷」或「揪居家」卡片，從居家安全開始。',b1:'選擇由誰填寫；長輩本人會自動切換大字模式。',ar:'先量走道寬度、浴室門檻與距離，再到下一步回答全國電子 AI 顧問阿國的問題。',b2:'選一個答案後按「下一題」。',b3:'看看紅黃綠燈、推薦理由與量測結果，再預約門市。',b4:'選門市與時段，也能先認識你的生活顧問。',b5:'到「揪居家」看看預約後的變化。',m1:'「揪居家」集中管理長輩家與我家的家電與關懷。',m2:'上方紅卡告訴你今天的狀況與走到哪一步；「要處理的事」集中顯示需要行動的項目；往下可看長輩關懷、家人與揪心願。',hc:'看看關懷設備的保固與電量。',nset:'異常通知為必要，其他通知可依需要開關。',plan:'月付不綁約，可隨時變更或取消。',wish:'選類別、寫下心願後送出。',wall:'訂閱同場域方案的家庭可按「我也需要」；達門檻後總部評估，再訂出成團戶數開放預購。',pre:'預購達成團戶數才下單，未達全額退款。',obs:'先取得家人與長輩同意，再分步驟觀察。',obsR:'檢核結果可帶去門市，也能送出為揪心願。',pl:'確認方案前請填寫到府地址與聯絡電話。',ip:'技師開始安裝後，這裡會即時更新進度。',gl:'關懷事件由設備自動回報，依序先問長輩、再找家人。',a1:'點選一筆預約開始諮詢，或查看門市待辦。',d3:'門市負責事後關心、設備問題與家庭需求，不參與緊急處理。',a2:'勾選目標與預算，也可記錄長輩心願。',a3:'推薦項目已預先勾選；可點開 AI 建議與說明話術（擴展期導入）。',a4:'選擇付款方式，並填寫第二聯絡人。',a5:'三項同意都勾選後才能傳送方案。',a6:'方案已同步到家人的 App。',acard:'延續門市人物圖鑑：主打技、認證與團隊服務品質。',t1:'技師只看到工單所需資訊；完整地址在出發當天顯示。',t2:'帶入 AR 量測，按「開始安裝」進入步驟。',t3:'依序完成安裝、掃描序號、長輩測試與教學；與預演不同可回報差異。',t4:'完工後自動通知家人與生活顧問。',n0:'選一個情境，演練先問長輩、再找家人的流程。',e1:'長輩按下「我很好」即結束，不會驚動家人。',c1:'家人同時收到 LINE 與語音電話，可請就近聯絡人前往。',c2:'就近聯絡人到場查看，由家人判斷是否撥打 119。',c3:'時間軸記錄了這次發生的每一步。'};
+const TIP={login:'輸入 Email 與密碼登入；第一次使用請建立家庭帳號。',home:'點全國電子 AI 顧問揪揪的「幫長輩家做居家診斷」或「揪居家」卡片，從居家安全開始。',b1:'選擇由誰填寫；長輩本人會自動切換大字模式。',ar:'先量走道寬度、浴室門檻與距離，再到下一步回答全國電子 AI 顧問揪揪的問題。',b2:'選一個答案後按「下一題」。',b3:'看看紅黃綠燈、推薦理由與量測結果，再預約門市。',b4:'選門市與時段，也能先認識你的生活顧問。',b5:'到「揪居家」看看預約後的變化。',m1:'「揪居家」集中管理長輩家與我家的家電與關懷。',m2:'上方紅卡告訴你今天的狀況與走到哪一步；「要處理的事」集中顯示需要行動的項目；往下可看長輩關懷、家人與揪心願。',hc:'看看關懷設備的保固與電量。',nset:'異常通知為必要，其他通知可依需要開關。',plan:'月付不綁約，可隨時變更或取消。',wish:'選類別、寫下心願後送出。',wall:'訂閱同場域方案的家庭可按「我也需要」；達門檻後總部評估，再訂出成團戶數開放預購。',pre:'預購達成團戶數才下單，未達全額退款。',obs:'先取得家人與長輩同意，再分步驟觀察。',obsR:'檢核結果可帶去門市，也能送出為揪心願。',pl:'確認方案前請填寫到府地址與聯絡電話。',ip:'技師開始安裝後，這裡會即時更新進度。',gl:'關懷事件由設備自動回報，依序先問長輩、再找家人。',a1:'點選一筆預約開始諮詢，或查看門市待辦。',d3:'門市負責事後關心、設備問題與家庭需求，不參與緊急處理。',a2:'勾選目標與預算，也可記錄長輩心願。',a3:'推薦項目已預先勾選；可點開 AI 建議與說明話術（擴展期導入）。',a4:'選擇付款方式，並填寫第二聯絡人。',a5:'三項同意都勾選後才能傳送方案。',a6:'方案已同步到家人的 App。',acard:'延續門市人物圖鑑：主打技、認證與團隊服務品質。',t1:'技師只看到工單所需資訊；完整地址在出發當天顯示。',t2:'帶入 AR 量測，按「開始安裝」進入步驟。',t3:'依序完成安裝、掃描序號、長輩測試與教學；與預演不同可回報差異。',t4:'完工後自動通知家人與生活顧問。',n0:'選一個情境，演練先問長輩、再找家人的流程。',e1:'長輩按下「我很好」即結束，不會驚動家人。',c1:'家人同時收到 LINE 與語音電話，可請就近聯絡人前往。',c2:'就近聯絡人到場查看，由家人判斷是否撥打 119。',c3:'時間軸記錄了這次發生的每一步。'};
 Object.assign(V,{
 nset:()=>{const n=S.ns||(S.ns={daily:false,monthly:true,kid:true});const row=(k,t,d,lock)=>`<button class="row" ${lock?'':`data-ns="${k}"`} style="width:100%"><span>${t}<span class="muted" style="display:block;font-size:.85em">${d}</span></span><span class="tag ${lock||n[k]?'ok':''}">${lock?'必要':(n[k]?'開啟':'關閉')}</span></button>`;
  return `${hdr('通知設定')}<div class="scroll" style="padding-top:12px">
@@ -1124,7 +1124,7 @@ obsR:()=>{const o=S.obs,r=obsRisks(o).slice(0,3);return `${hdr('居家安全檢�
  <div class="card"><div class="rs">長輩家｜${o.type||''}｜由校園大使與家人完成</div><b style="font-size:1.1em">最需要注意的 ${r.length} 件事</b>
   ${r.map(([a,b],i)=>`<div class="row"><span><b>${i+1}. ${a}</b><span class="muted" style="display:block;font-size:.88em">建議：${b}</span></span></div>`).join('')}</div>
  <div class="card"><b>各空間燈號</b><div class="rs" style="margin-bottom:4px">依勾選結果自動標示；紅燈優先處理</div>${obsLights(o).map(([n,c,t])=>`<div class="row"><span><span class="dot" style="width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px;background:${c==='r'?'#D4003C':c==='y'?'#E0A030':'#138F3B'}"></span>${n}</span><span class="muted" style="font-size:.88em">${t}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:6px">這是 ① 先評估的結果。預約後，生活顧問依檢核結果與 AR 量測尺寸，把家電與無障礙改善整合成一張報價；尺寸不足時才安排技師到府複量。</div></div>
- ${(()=>{const m=(S.hh&&S.hh.assessment&&S.hh.assessment.measures)||{};return `<div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>AR 量測</b><span class="tag" style="background:#FAE0E8;color:#A3002E">手機量測</span></div>${Object.keys(m).length?measRows(m):'<div class="muted" style="margin-top:4px">尚未量測。做全國電子 AI 顧問阿國居家診斷時，第一步就是 AR 量測。</div>'}<div class="muted" style="font-size:.85em;margin-top:4px">量測數字附在檢核結果，顧問不必先到府丈量；原始影像分析完即清除，存入的成果保存六個月。</div></div>`})()}
+ ${(()=>{const m=(S.hh&&S.hh.assessment&&S.hh.assessment.measures)||{};return `<div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>AR 量測</b><span class="tag" style="background:#FAE0E8;color:#A3002E">手機量測</span></div>${Object.keys(m).length?measRows(m):'<div class="muted" style="margin-top:4px">尚未量測。做全國電子 AI 顧問揪揪居家診斷時，第一步就是 AR 量測。</div>'}<div class="muted" style="font-size:.85em;margin-top:4px">量測數字附在檢核結果，顧問不必先到府丈量；原始影像分析完即清除，存入的成果保存六個月。</div></div>`})()}
  <div class="sec">推薦的生活顧問</div>${advCard('Digital City 高雄民族店',true)}
  <div class="pad"><button class="btn" data-go="b4">帶著檢核結果預約門市</button><button class="btn ghost" data-a="obsWish">把觀察到的需求送出為揪心願</button><button class="btn ghost" data-a="obsShare">分享檢核結果給家人（示意）</button>
  ${window.JJJS2?JJJS2.entry('obsR'):''}
@@ -1207,7 +1207,7 @@ function evTL(L,open){const past=L.filter(x=>x[0]!=='隔天'),fut=L.filter(x=>x[
  fut.forEach(([t,d])=>R.push(['td','隔天',d]));return JT(R)}
 function ringSVG(a){const lit=[1,CAT.some(c=>c.ring===1&&a.sel[c.id]),CAT.some(c=>c.g&&a.sel[c.id]),CAT.some(c=>c.ring===3&&a.later[c.id])];
  return `<svg viewBox="0 0 120 120" width="112" height="112" role="img" style="flex:none"><title>專屬同心圓</title>${[56,42,28,14].map((r,i)=>{const ri=3-i;const on=lit[ri];return `<circle cx="60" cy="60" r="${r}" fill="${on?RING[ri][1]:'none'}" fill-opacity="${on?(ri===3?.12:.25):0}" stroke="${RING[ri][1]}" stroke-width="1.2" ${ri===3&&on?'stroke-dasharray="3 3"':''}/>`}).join('')}</svg>`}
-function stepBar(){const c=J()?2:S.ph>=3?1:0;const L=[['① 先評估','AR 量測、全國電子 AI 顧問阿國建議、交給生活顧問報價'],['② 再改善','到府安裝、教學啟用'],['③ 後關心','關懷、語音電話']];
+function stepBar(){const c=J()?2:S.ph>=3?1:0;const L=[['① 先評估','AR 量測、全國電子 AI 顧問揪揪建議、交給生活顧問報價'],['② 再改善','到府安裝、教學啟用'],['③ 後關心','關懷、語音電話']];
  return `<div class="s3" aria-label="居家安全三步驟">${L.map(([a,b],i)=>`<div class="${i<c?'dn':i===c?'cu':''}"><b>${i<c?'✓ ':''}${a}</b>${b}</div>`).join('')}</div>`}
 function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm,x])=>`<div class="ji ${st||'td'}"><div class="jd">${d||''}</div><div class="jdt"><i></i></div><div class="jtt">${t}${sm?`<small>${sm}</small>`:''}${x||''}</div></div>`).join('')}</div>`}
 function JH(rows,cls){return `<div class="jh ${cls||''}">${rows.map(([st,t,sm])=>`<div class="js ${st||'td'}"><i></i>${t}${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`}
@@ -1220,7 +1220,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  else if(S.ph>=3){const w=ins&&ins.status==='待驗收';h=w?'技師已完工，請驗收':ins&&ins.slot?'到府安裝：'+esc(mdx(ins.label)):'已確認方案';l=ins&&ins.slot?esc(ins.label)+(ins.assignee?'｜'+esc(ins.assignee):''):'門市排定到府時間後會通知您';bt=B('ip',w?'去驗收':'看安裝進度')}
  else if(S.ph===2){h='生活顧問方案已送達';l='請確認方案內容與費用；長輩本人同意才成交';bt=B('pl','看方案')}
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
- else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問阿國推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
+ else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
  else{h='先幫長輩家做評估';l='用手機 AR 量測走道和浴室，約 10 分鐘';bt=B('b1','開始 AR 量測')}
  const r1=c>0?['dn',d1,'先評估','AR 量測、AI 分析與報價']:['cu','現在','先評估｜'+(S.saved||S.booked||S.ph===2?'進行中':'從這裡開始'),S.ph===2?'方案待確認':S.booked?'已預約門市諮詢':S.saved?'AR 掃描、AI 分析已完成':'AR 掃描、AI 分析'];
  const r2=c>1?['dn',d2,'再改善','協力工班＋技師安裝，長輩逐區驗收']:c===1?['cu',mdx(ins&&ins.label)||'現在','再改善｜進行中','協力工班先施工 → 技師安裝 → 長輩驗收']:['td','','再改善','到府施工與安裝'];
@@ -1704,7 +1704,7 @@ async function tourAccept(){await tourOrder();S.acc={};taskList(S.order).forEach
 window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fmt,NO_NAV,LOAD,shareText,openBoard,S,V,TIP,hdr,JT,JH,mdx,toast,cmpPlan,lightsCard,DPINS,arApply,arSheetInner,render,go,HPV,HPJ,hpp,hpPath,hpNight,tourDiag,tourDiff,tourFinish,tourAccept,tourGo:(st,home)=>{if(home)S.home=home;S.stack=st;render()}};
 })();
 </script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="v5.js?v=20261124b"></script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="v5.js?v=20261130b"></script>
 <script>
 // 手機框：電腦上固定 393×852，視窗較矮時等比例縮小；右側留給導覽面板
 (function(){const sh=document.getElementById('app');const F=window.JJJFRAME={};
@@ -1718,6 +1718,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261126a"></script><script src="family.js?v=20261126a"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130a"></script><script src="ai.js?v=20261130a"></script><script src="ar.js?v=20261126a"></script><script src="ext.js?v=20261125k"></script><script src="cad.js?v=20261127b"></script><script src="wish.js?v=20261126a"></script>
+<script src="stage2.js?v=20261130b"></script><script src="family.js?v=20261126a"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130a"></script><script src="ai.js?v=20261130b"></script><script src="ar.js?v=20261126a"></script><script src="ext.js?v=20261125k"></script><script src="cad.js?v=20261127b"></script><script src="wish.js?v=20261126a"></script>
 <script src="guide.js?v=20261126c"></script></body>
 </html>

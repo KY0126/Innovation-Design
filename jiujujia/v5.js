@@ -102,7 +102,7 @@
     const L = lights(), red = L.filter(x => x[1] === 'r').length, yel = L.filter(x => x[1] === 'y').length, grn = L.length - red - yel;
     const need = Object.keys(SP), done = need.filter(k => ST.ok[k]);
     return `${CSS}${J.hdr('林媽媽家｜居家安全檢核')}<div class="scroll" style="padding-top:10px">
-      <div class="card"><div class="muted" style="font-size:.88em">全國電子 AI 顧問阿國評估</div><div style="font-size:1.45em;font-weight:900;margin:2px 0"><span style="color:var(--brand)">${red + yel}</span> 個地方建議處理</div>
+      <div class="card"><div class="muted" style="font-size:.88em">全國電子 AI 顧問揪揪評估</div><div style="font-size:1.45em;font-weight:900;margin:2px 0"><span style="color:var(--brand)">${red + yel}</span> 個地方建議處理</div>
         <div class="muted" style="font-size:.88em"><span style="color:${LC.r[1]}">●</span> 紅燈 ${red}　<span style="color:${LC.y[1]}">●</span> 黃燈 ${yel}　<span style="color:${LC.g[1]}">●</span> 綠燈 ${grn}</div></div>
       ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '2D 平面圖｜居家安全地圖' }) : ''}
       <div class="card" style="padding:4px 14px">
