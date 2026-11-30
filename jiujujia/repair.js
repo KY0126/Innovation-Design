@@ -24,6 +24,7 @@
   const ins = () => (S.hh && S.hh.install) || {};
   const techOf = o => { const a = (o && o.assignee) || '吳技師'; return /技師$/.test(a) ? a : a + '技師'; };
   const jobItems = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? ['床邊感應夜燈 ×1', '走道感應夜燈 ×1', '浴室門口門檻燈條 ×1'] : ['關懷設備安裝']; };
+  window.JJJRW = { jobItems };
   const msg = (k, text, btn) => { const r = get(k), L = (r.msgs || []).concat([{ t: Date.now(), text, btn: btn || '' }]); put(k, { msgs: L }); };
   const guideOn = () => { const g = document.getElementById('jg'); return !!(g && !g.hidden); };
 
