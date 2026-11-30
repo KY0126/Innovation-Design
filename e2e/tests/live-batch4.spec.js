@@ -107,9 +107,9 @@ test('實用版第 4 批：家人在揪問 AI 按「找真人」，總部客服�
   const M = familyDB({ extra: { support_tickets: [] } });
   M.st.rpc.support_handoff = (b, st) => { const id = st.nextId++; st.db.support_tickets.push({ id, user_id: st.me.id, household_id: 7, target: b.p_target === 'cs' ? '全國電子客服' : '綁定門市生活顧問', topic: b.p_topic, transcript: b.p_transcript, status: '待回覆', created_at: new Date().toISOString() }); return { id, target: '綁定門市生活顧問', eta: '生活顧問 1 個工作天內聯絡您' }; };
   await loginToApp(page, M);
-  const r = (await api(page, '/support/handoff', { method: 'POST', body: { target: 'store', topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '阿國：…'] } })).body;
+  const r = (await api(page, '/support/handoff', { method: 'POST', body: { target: 'store', topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '揪揪：…'] } })).body;
   expect(r).toMatchObject({ target: '綁定門市生活顧問', eta: '生活顧問 1 個工作天內聯絡您' });
-  expect(M.st.db.support_tickets[0]).toMatchObject({ topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '阿國：…'] });
+  expect(M.st.db.support_tickets[0]).toMatchObject({ topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '揪揪：…'] });
   expect((await api(page, '/admin/support')).status).toBe(403);
   expect(errs).toEqual([]);
 });

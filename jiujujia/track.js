@@ -33,14 +33,15 @@
       <div class="on"><i></i><b>技師已出發</b><span class="muted" id="trkGo"></span></div>
       <div><i></i><span class="muted">抵達｜施工｜驗收</span></div></div></div>
     <div class="card"><div class="trkTech"><img src="map/real/icons/av_go.png" alt="">
-      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.08em">${esc(n)}</b><span style="color:#C8851A;font-size:.88em">★ 4.9</span></div>
-      <div class="muted" style="font-size:.88em">編號 T-0318｜協力工班：南區水電</div>
-      <div class="muted" style="font-size:.88em">墨灰工程車｜車牌 ABC-1234（示範）</div>
-      <span class="tag ok" style="margin-top:4px;display:inline-block">✓ 居安規劃認證</span></div></div>
-      <div class="rs" style="margin-top:8px">開門前請長輩確認編號與車牌，和這裡顯示的一樣才開門。</div></div>
-    <div class="card"><div class="rs">這次要做｜${esc(o.code || 'W-20261127-06')}</div><b>${esc(job())}</b><div class="muted" style="font-size:.88em">預計 1 小時｜長輩已同意正式報價</div></div>
-    <div class="pad"><button class="btn" data-a="trkCall">撥給門市轉接</button>
-      <div class="rs" style="margin-top:8px">位置只在技師出發到抵達這段分享，抵達後停止；不保存行車軌跡。為保護技師隱私，不顯示技師手機。</div></div></div>`;
+      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.08em">${esc(n)}</b><span style="color:#C8851A;font-size:.88em">★ 4.9（326 次）</span></div>
+      <div style="margin-top:2px"><span class="tag" style="display:inline-block">全國修繕工坊</span> <span class="tag ok" style="display:inline-block">✓ 居安規劃認證</span></div>
+      <div class="muted" style="font-size:.88em;margin-top:2px">編號 T-0318｜協力工班：南區水電</div></div></div>
+      <div class="row" style="margin-top:6px"><span>車輛</span><span>墨灰工程車｜ABC-1234（示範）</span></div>
+      <div class="row"><span>今天帶的料</span><span style="text-align:right">${esc(job().split('：')[1] || job())}</span></div>
+      <div class="rs" style="margin-top:8px">開門前對照照片；到門口時，長輩手機會出現打卡碼。</div></div>
+    <div class="card"><div class="rs">這次要做｜${esc(o.code || 'W-20261127-06')}</div><b>${esc(job())}</b><div class="muted" style="font-size:.88em">長輩已同意正式報價</div></div>
+    <div class="pad"><div class="rwBt" style="display:flex;gap:8px"><button class="btn" style="flex:1;margin:0" data-a="trkCall">撥打（轉接）</button><button class="btn ghost" style="flex:1;margin:0" data-go="rwl">LINE 通知</button></div>
+      <div class="rs" style="margin-top:8px">位置只在技師出發到抵達這段分享，抵達後停止；不保存行車軌跡。為保護技師隱私，電話由門市轉接。</div></div></div>`;
   };
   // ---------- ⑤ 到府紀錄詳情 ----------
   V.trd = () => {

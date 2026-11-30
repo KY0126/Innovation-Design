@@ -9,7 +9,7 @@ test('家庭：揪居家主頁有浮動按鈕；問長輩狀況、價格，回�
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
   await app(page, "A=>{A.S.stack=['home','m2'];A.render()}");
-  await expect(page.locator('.aifab img')).toHaveAttribute('src', /staff/);
+  await expect(page.locator('.aifab img')).toHaveAttribute('src', /jiujiu/);
   await expect(page.locator('.aifab')).toContainText('揪問 AI');
   await page.click('[data-aigo]');
   await page.click('[data-aiq="媽媽昨晚還好嗎？"]');

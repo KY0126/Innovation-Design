@@ -1,4 +1,4 @@
-// AR 量測：手機實測。照片＋尺的刻度當比例尺換算；結果帶回 AR 掃描頁同一份量測值
+// AR 量測：手機實測。照片＋尺的刻度當比例尺換算；結果帶回 AR 量測頁同一份量測值
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });

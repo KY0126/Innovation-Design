@@ -22,7 +22,7 @@ const TXT = { fill: '#tdfTxt', text: '浴室門是推拉門，感測器要改裝
 module.exports = {
   before: {
     tasks: mk({
-      T1: { steps: ['.agq [data-go="b1"]'], done: ['[data-a="loginChild"]', 'text=開始 AR 掃描'] },
+      T1: { steps: ['.agq [data-go="b1"]'], done: ['[data-a="loginChild"]', 'text=開始 AR 量測'] },
       T2: { steps: ['[data-nav="m1"]', '[data-go="nset"]'], done: 'text=通知設定' },
       T3: { steps: ['.entry'], done: '.jhero' },
       T4: { steps: ['[data-case="2"]', '[data-tab="5"]', '[data-q="send"]'], done: ['text=/已送出|已建立|v\\d/'] },
@@ -33,7 +33,7 @@ module.exports = {
   },
   after: {
     tasks: mk({
-      T1: { steps: ['[data-hb="0"]'], done: ['[data-a="loginChild"]', 'text=開始 AR 掃描'] },
+      T1: { steps: ['[data-hb="0"]'], done: ['[data-a="loginChild"]', 'text=開始 AR 量測'] },
       T2: { steps: ['[data-nav="m1"]', '[data-go="nset"]'], done: 'text=通知設定' },
       T3: { steps: ['[data-go="m2"]'], done: '.today-sum' },
       T4: { steps: ['[data-case="2"]', '[data-tab="5"]', '[data-q="send"]'], done: ['text=/已送出|已建立|v\\d/'] },

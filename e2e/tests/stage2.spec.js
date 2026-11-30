@@ -152,7 +152,7 @@ test('右下角浮動元件不蓋住主要按鈕（捲到底後）', async ({ pa
   expect(errs).toEqual([]);
 });
 
-test('揪心願（參考 LEGO Ideas）：寫作模板＋標籤、阿國比對相似心願與四不提醒、三段門檻、企業管理端每季審查與標籤統計', async ({ page, context }, info) => {
+test('揪心願（參考 LEGO Ideas）：寫作模板＋標籤、揪揪比對相似心願與四不提醒、三段門檻、企業管理端每季審查與標籤統計', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html?phase=pilot');
@@ -163,7 +163,7 @@ test('揪心願（參考 LEGO Ideas）：寫作模板＋標籤、阿國比對相
   // 未填希望不能送出
   await page.click('[data-a="wishSend"]');
   await expect(page.locator('#view')).toContainText('官方寫作模板');
-  // 相似心願：寫到夜燈 → 阿國建議去共鳴
+  // 相似心願：寫到夜燈 → 揪揪建議去共鳴
   await page.fill('[data-wf="stuck"]', '感應夜燈太亮，很刺眼'); await page.waitForTimeout(900);
   await expect(v).toContainText('找到相似心願');
   // 四不：寫品牌 → 提醒並停用送出
