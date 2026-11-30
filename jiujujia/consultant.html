@@ -21,7 +21,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
 .app{display:grid;grid-template-columns:220px 1fr;min-height:100%}
-.side{background:var(--side);color:var(--sideink);padding:14px 10px;position:sticky;top:0;height:100vh}
+.side{background:var(--side);color:var(--sideink);padding:14px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+.side .nav{flex:1}
+.acct{border-top:1px solid #5A5660;margin-top:12px;padding:12px 6px 4px}.acct .me{display:flex;gap:10px;align-items:center}.acct img{width:36px;height:36px;border-radius:50%;background:#C42D5A;object-fit:cover}.acct b{color:#fff;font-size:14px;display:block}.acct small{color:#A9A2A0;font-size:12px}.acct button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--sideink);font:inherit;font-size:13px;padding:6px 4px;cursor:pointer;border-radius:6px}.acct button:hover{background:rgba(255,255,255,.08)}.acct .out{color:#FF8FA6}
 .logo{color:#fff;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;padding:4px 8px 4px}
 .logo i{width:6px;height:18px;background:var(--brand);border-radius:2px}
 .role{font-size:12px;color:#fff;background:var(--brand);border-radius:9px;padding:1px 8px;margin:4px 8px 14px;display:inline-block}
@@ -44,7 +46,7 @@ main{padding:16px 18px 80px;max-width:1180px}
 .prog .kpi{text-align:left;cursor:pointer;border:1.5px solid var(--line,#E6E1DE);position:relative}.prog .kpi.on{border-color:var(--brand,#D4003C);background:#FBF3F3}.prog .kpi:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:#B9B2AE;font-size:18px}
 .wb2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}.wb2 .panel{margin-bottom:14px}@media (max-width:1000px){.wb2{grid-template-columns:1fr}}
 .item.on{background:#FBF3F3}.certb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#E8F3EC;color:#2F7A4D;font-size:12px;font-weight:700}
-.nav .grp{font-size:12px;color:#A9A2A0;padding:12px 12px 4px}
+.nav .grp{font-size:15px;font-weight:700;color:#fff;padding:14px 10px 6px;margin:0 2px 6px;border-bottom:1px solid #6E6A74}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 .kpi .l{font-size:12px;color:var(--muted)}.kpi .v{font-size:24px;font-weight:700}
@@ -116,6 +118,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
  <aside class="side" aria-label="門市店員端選單">
   <div class="logo"><i></i>揪居家｜門市店員端</div>
   <div class="nav" id="nav"></div>
+  <div class="acct" id="acct"></div>
  </aside>
  <div>
   <div class="top"><h1 id="title">店員工作台</h1><div class="meta"><span>門市店員 <b id="who">—</b> <span class="certb" title="居安規劃認證：四門基礎課＋跌倒風險辨識進階課（取自既有教育訓練系統，示意）">居安規劃認證｜進階</span></span><span id="store">—</span></div><span class="proto" id="phaseChip" title="營運階段由總部在企業管理端切換（示範）"></span><span class="proto">原型：資料存在這台瀏覽器，非正式雲端</span><button class="b" id="guideBtn">導覽</button></div>
@@ -129,8 +132,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const api=async(p,o={})=>{const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json','X-JJJ':'1'},body:o.body?JSON.stringify(o.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'操作失敗');return d};
 const LC={r:['紅燈','var(--r)'],y:['黃燈','var(--y)'],g:['綠燈','var(--g)']};
-const NAV=[['wb','今日案件'],['cases','案件'],['sched','排程與派工'],['after','售後與待辦'],['prod','商品與方案模板']];
-const NAVG={wb:'今日工作',after:'售後',prod:'工具'};
+// 側邊欄 5 組 16 項（11/30 使用者照表確認，MD 清單 K11、K12）：只看自己門市
+const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['member','會員查詢'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','協力工班'],['act','活動']];
+const NAVG={wb:'今日工作',cases:'案件',member:'顧客',after:'售後',prod:'工具'};
 const TABS=['案件摘要','AI 分析','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
 const ST={view:'wb',hid:3,tab:0,me:null,home:null,todos:null,plans:{},ids:[2,3,4]};
 const IDS=()=>ST.ids;
@@ -167,7 +171,7 @@ async function boot(){
  try{ST.me=(await api('/me')).user}catch(e){ST.me=null}
  if(ST.me&&ST.me.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}ST.me=null}
  if(!ST.me){ST.me=await gateLogin()}
- document.getElementById('who').textContent=ST.me.name;document.getElementById('store').textContent=ST.me.store;
+ document.getElementById('who').textContent=ST.me.name;document.getElementById('store').textContent=ST.me.store;acct();
  const [h,t]=await Promise.all([api('/advisor/home'),api('/advisor/todos')]);ST.home=h;ST.todos=t;
  if(window.JJJ_LIVE){try{ST.ids=((await api('/advisor/cases')).cases||[]).map(x=>x.hid)}catch(e){ST.ids=[]}if(!ST.ids.includes(ST.hid))ST.hid=ST.ids[0]||0}
  for(const id of IDS()){try{ST.plans[id]=await api('/advisor/plan/'+id)}catch(e){}}
@@ -186,9 +190,36 @@ function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中�
 function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().length};
  const h=NAV.map(([k,n])=>`${NAVG[k]?`<div class="grp">${NAVG[k]}</div>`:''}<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}><span>${n}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('');
  document.getElementById('nav').innerHTML=h;document.getElementById('mtabs').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${n}</button>`).join('')}
-function render(){nav();{const c=document.getElementById('phaseChip');if(c){const p=window.JJJPHASE?JJJPHASE():0;c.textContent='營運階段：'+['試點期｜只賣揪夜安','擴展期｜全家場域可訂','延伸期｜新客群開放'][p]}}const T={wb:'今日案件',cases:'案件',prod:'商品與方案模板',quote:'整合報價',sched:'排程與派工',after:'售後與待辦',case:'案件詳細'};
+
+// 側邊欄底部帳號區：角色卡、變更密碼、登出（K7：電腦版登出統一在側邊欄底部）
+function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;a.innerHTML=`<div class="me"><img src="home/av/advisor.png" alt=""><span><b>${esc(ST.me.name)}</b><small>門市店員｜${esc(ST.me.store||'')}</small></span></div><button data-acc="card">我的角色卡</button><button data-acc="pw">變更密碼</button><button class="out" data-acc="out" id="logoutBtn">登出</button>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const k=b.dataset.acc;
+ if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.reload();return}
+ if(k==='card'){ST.view='card';render();return}
+ if(k==='pw'){ST.view='pw';render();return}});
+// 新增入口的基本版頁面（先有入口與示範內容，細節之後逐頁補）
+function pg(sub,body){return `<div class="panel"><div class="ph">${sub}</div><div class="pb">${body}</div></div>`}
+function tbl(h,rows){return `<table class="actbl"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function fams(){return cases().map(p=>p.household).filter(Boolean)}
+function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家庭');
+ if(k==='visit')return pg('預約與來客 <small>預約諮詢、現場購買分開排；掃家電名片 QR 直接帶出顧客</small>',`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="b pri" data-x="scan">掃家電名片 QR</button><button class="b" data-x="walk">登記現場來客</button></div>`+tbl(['時間','類型','顧客','狀態'],[['14:00','預約諮詢',f(0),'<span class="tag">待接待</span>'],['10:30（明天）','預約諮詢',f(1),'<span class="tag ok">已指派</span>'],['現場','現場購買','走進來的顧客','<span class="tag gray">可直接開擺擺看</span>']]));
+ if(k==='msg')return pg('訊息 <small>揪問 AI 轉過來的問題、LINE 官方帳號對話，統一在這裡回覆</small>',tbl(['來源','顧客','內容','狀態'],[['揪問 AI 轉店員',f(0),'夜燈太亮，媽媽睡不著，可以調嗎？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(1),'技師明天幾點到？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(2),'謝謝，安裝好了','<span class="tag ok">已回覆</span>']]));
+ if(k==='member')return pg('會員查詢 <small>輸入手機號碼，帶出家庭、家電檔案與保固；也可現場協助辦會員、補綁 LINE</small>',`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="mq" placeholder="輸入手機號碼，例如 0912000001" style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit"><button class="b pri" data-x="mq">查詢</button><button class="b" data-x="mreg">協助辦會員</button></div>`+tbl(['會員','綁定家庭','家電檔案','LINE'],[['陳小姐｜0912-000-001',f(0),'5 台｜2 台待處理','已綁定'],['李小姐｜0912-000-002',f(1),'3 台','未綁定 <button class="b" data-x="bind">協助補綁</button>']]));
+ if(k==='coupon')return pg('優惠核銷 <small>掃會員條碼核銷 LINE 綁定禮、聯盟點數與折價券</small>',`<button class="b pri" data-x="scanc" style="margin-bottom:10px">掃會員條碼</button>`+tbl(['時間','會員','項目','狀態'],[['今天 11:20','陳小姐','LINE 綁定禮（示意）','<span class="tag ok">已核銷</span>'],['今天 10:05','李小姐','聯盟點數 200 點（示意）','<span class="tag ok">已核銷</span>']]));
+ if(k==='subs')return pg('訂閱與方案 <small>續約、暫停；加購打掃與陪伴分階段開放</small>',tbl(['家庭','方案','到期','操作'],cases().filter(p=>p.phase>=3).map(p=>[esc(p.household),'揪夜安｜月費','續約前 30 天提醒','<button class="b" data-x="renew">續約</button> <button class="b" data-x="pause">暫停</button>']).concat([['—','加購：到府打掃、陪伴','分階段開放','<span class="tag gray">擴展期</span>']])));
+ if(k==='care')return pg('長輩關懷 <small>異常事件與待回電清單；異常先問長輩，再依序通知家人</small>',tbl(['時間','家庭','事件','處理'],[['昨天 02:44',f(0),'夜間浴室停留較久','長輩已按「我很好」'],['8 天前',f(1),'浴室門感測器離線','<button class="b" data-x="call">回電並約換電池</button>']]));
+ if(k==='repair')return pg('報修與保固 <small>線上報修清單與保固狀態</small>',tbl(['家庭','設備','問題','保固'],[[f(0),'浴室門感測器','電量 12%','保固 2 年內'],[f(1),'床邊夜燈','亮度想調低','保固 2 年內']]));
+ if(k==='wish')return pg('揪心願 <small>門市代記顧客心願、回覆本店心願；選品與出題由總部負責</small>',`<button class="b pri" data-x="wnew" style="margin-bottom:10px">幫顧客代記一則心願</button>`+tbl(['家庭','心願','狀態'],[[f(0),'希望夜燈不要太亮，媽媽怕睡不著','已回覆'],[f(1),'爸爸晚上起床找不到電燈開關','<button class="b" data-x="wrep">回覆</button>']]));
+ if(k==='bbk')return pg('擺擺看（情境桌） <small>走進來的顧客直接擺給他看；已有案件的家庭帶入量好的格局</small>',`<button class="b pri" data-x="bbknew" style="margin-bottom:12px">開空白格局（現場顧客）</button><div class="mu" style="margin-bottom:6px">已有案件，帶入格局與目前方案：</div>`+cases().map(p=>`<button class="item" data-case="${p.household_id}" data-tabgo="2"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">開啟擺擺看（空間與成果）</span></span><span class="mu">›</span></button>`).join(''));
+ if(k==='crew')return pg('協力工班 <small>查看協力技師可排的時段；帳號由總部管理</small>',tbl(['技師','可排時段','本週工單'],[['陳技師','週一～週五 上午','2 張'],['吳技師','週二、週四 全天','1 張']]));
+ if(k==='act')return `<div class="panel" style="background:#F4F2F0"><div class="pb mu">擴展期開放：社區健檢日、校園大使、飲料店聯名集章。以下為預覽，按鈕暫不能使用。</div></div>`+pg('活動',tbl(['活動','對象','狀態'],[['社區健檢日','社區長輩與家人','<span class="tag gray">擴展期</span>'],['校園大使任務','合作大學','<span class="tag gray">擴展期</span>'],['飲料店聯名集章','LINE 會員','<span class="tag gray">擴展期</span>']]));
+ if(k==='card')return pg('我的角色卡 <small>主打技、認證與團隊服務品質</small>',certCard());
+ if(k==='pw')return pg('變更密碼 <small>門市店員帳號由公司開立；忘記密碼請洽門市主管</small>',`<div class="mu">示範版：請在揪居家 App 的帳號頁變更密碼。</div>`);
+ return ''}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const M={scan:'示範：掃到家電名片，帶出陳小姐家',walk:'示範：已登記現場來客',mq:'示範：查到陳小姐（林媽媽家）',mreg:'示範：用顧客手機收簡訊驗證碼開通會員',bind:'示範：請顧客掃描揪居家 LINE 官方帳號 QR 完成綁定',scanc:'示範：已核銷 LINE 綁定禮',renew:'示範：已送出續約提醒',pause:'示範：已暫停，下個月不扣款',call:'示範：已記錄回電',wnew:'示範：已代記心願',wrep:'示範：已回覆',bbknew:'示範：開啟擺擺看空白格局'};let t=document.getElementById('xtoast');if(!t){t=document.createElement('div');t.id='xtoast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3D3A40;color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;font-size:14px';document.body.appendChild(t)}t.textContent=M[x.dataset.x]||'示範';clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),2400)});
+function render(){nav();{const c=document.getElementById('phaseChip');if(c){const p=window.JJJPHASE?JJJPHASE():0;c.textContent='營運階段：'+['試點期｜只賣揪夜安','擴展期｜全家場域可訂','延伸期｜新客群開放'][p]}}const T={wb:'今日案件',cases:'案件',prod:'商品與方案模板',quote:'整合報價',sched:'排程與派工',after:'售後與待辦',case:'案件詳細'};NAV.forEach(([k,n])=>{if(!T[k])T[k]=n});T.card='我的角色卡';T.pw='變更密碼';
  document.getElementById('title').textContent=T[ST.view]||'';const v=document.getElementById('view');
- v.innerHTML=ST.view==='case'?vCase():ST.view==='wb'?vWb():ST.view==='cases'?vCases():ST.view==='prod'?vProd():ST.view==='quote'?vQuoteList():ST.view==='sched'?vSched():vAfter()}
+ const nv=vNew(ST.view);v.innerHTML=nv?nv:ST.view==='case'?vCase():ST.view==='wb'?vWb():ST.view==='cases'?vCases():ST.view==='prod'?vProd():ST.view==='quote'?vQuoteList():ST.view==='sched'?vSched():vAfter()}
 function row(p,sub,tag){return `<button class="item" data-case="${p.household_id}"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">${esc(sub||'')}</span></span>${tag||''}<span class="mu">›</span></button>`}
 
 // 門市店員的居安規劃認證（取自教育訓練系統，示意）與接案說明提示
