@@ -23,14 +23,14 @@ test.describe('放錯入口會被擋下', () => {
     await page.fill('#gEmail', 'tech@example.com'); await page.fill('#gPw', PW); await page.click('#gBtn');
     await expect(page.locator('#gate .gerr')).toContainText('揪居家 App');
   });
-  test('生活顧問（門市電腦）拒絕總部帳號', async ({ page }) => {
+  test('門市店員（門市電腦）拒絕總部帳號', async ({ page }) => {
     await fresh(page); await page.goto('/jiujujia/consultant.html');
     await page.fill('#cLogin [name=email]', 'manager@example.com'); await page.fill('#cLogin [name=password]', PW);
     await page.click('#cLogin button[type=submit]');
     await expect(page.locator('#cLogin .er')).toContainText('企業管理端（電腦版）');
     await expect(page.locator('#cGate')).toBeVisible();
   });
-  test('生活顧問（門市電腦）拒絕家庭帳號，提示改用揪居家 App', async ({ page }) => {
+  test('門市店員（門市電腦）拒絕家庭帳號，提示改用揪居家 App', async ({ page }) => {
     await fresh(page); await page.goto('/jiujujia/consultant.html');
     await page.fill('#cLogin [name=email]', 'chen@example.com'); await page.fill('#cLogin [name=password]', PW);
     await page.click('#cLogin button[type=submit]');
@@ -44,7 +44,7 @@ test.describe('放錯入口會被擋下', () => {
 });
 // 3. 一鍵登入：同一個 App 依身分進到各自首頁；電腦版兩個入口
 test.describe('一鍵示範登入', () => {
-  for (const [who, email, text] of [['家庭｜陳小姐', 'chen@example.com', '居家知識'], ['生活顧問｜王小明（手機）', 'advisor@example.com', '今日行程'], ['技師｜吳技師', 'tech@example.com', '今日工單']]) {
+  for (const [who, email, text] of [['家庭｜陳小姐', 'chen@example.com', '居家知識'], ['門市店員｜王小明（手機）', 'advisor@example.com', '今日行程'], ['技師｜吳技師', 'tech@example.com', '今日工單']]) {
     test(`揪居家 App：${who}`, async ({ page }) => {
       const errs = await fresh(page); await page.goto('/jiujujia/app.html');
       await tapDemo(page, `[data-demo="${email}"]`);
@@ -68,7 +68,7 @@ test.describe('一鍵示範登入', () => {
     await expect(page.locator('#title')).toHaveText('即時總覽');
     expect(errs).toEqual([]);
   });
-  test('企業管理端：生活顧問（門市電腦）｜王小明 → 生活顧問電腦版', async ({ page }) => {
+  test('企業管理端：門市店員（門市電腦）｜王小明 → 門市店員電腦版', async ({ page }) => {
     const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
     await tapDemo(page, '#gate [data-demo="advisor@example.com"]');
     await expect(page).toHaveURL(/consultant\.html/);
@@ -76,7 +76,7 @@ test.describe('一鍵示範登入', () => {
     await expect(page.locator('#who')).toHaveText('王小明');
     expect(errs).toEqual([]);
   });
-  test('生活顧問電腦版直接登入｜王小明', async ({ page }) => {
+  test('門市店員電腦版直接登入｜王小明', async ({ page }) => {
     await fresh(page); await page.goto('/jiujujia/consultant.html');
     await tapDemo(page, '#cLogin [data-demo]');
     await expect(page.locator('#cGate')).toBeHidden();
@@ -91,8 +91,8 @@ test.describe('一鍵示範登入', () => {
     await expect(page.locator('#gate .gerr')).toContainText('揪居家 App');
   });
 });
-// 4. 生活顧問分工：手機＝面對面、電腦＝後台，報價以電腦版為正式版本
-test.describe('生活顧問：手機版與電腦版分工', () => {
+// 4. 門市店員分工：手機＝面對面、電腦＝後台，報價以電腦版為正式版本
+test.describe('門市店員：手機版與電腦版分工', () => {
   const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
   test('技師回報差異 → 手機「今天」顯示待審差異，提示到電腦版核准（手機上不能核准）', async ({ page }) => {
     await fresh(page); await page.goto('/jiujujia/app.html');

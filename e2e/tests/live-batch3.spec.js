@@ -90,13 +90,13 @@ test('實用版第 3 批：先做夜間照明 B 再做關懷設備 A；暫停差
   expect(o.packages.map((p) => [p.code, p.status])).toEqual([['B', '已完成'], ['A', '未開始']]);
   o = (await P('/start')).body;
   expect(o.packages.find((p) => p.code === 'A').status).toBe('進行中');
-  // 現場差異：暫停施工，等生活顧問核准
+  // 現場差異：暫停施工，等門市店員核准
   o = (await P('/diffs', { body: { text: '浴室門框是鋁框，感測器改用黏貼', pin_id: 'D1', level: '暫停' } })).body;
   expect(o.diffs[0]).toMatchObject({ pkg: 'A', level: '暫停', status: '待審核', by_name: '李技師' });
   expect(M.st.db.work_packages.find((p) => p.code === 'A').status).toBe('暫停');
   const all = { m: 1, ph0: 1, g: 1, s: 1, b: 1, scan: 1, fine: 1, test: 1, ph1: 1, rc: 1, teach: 1 };
   await api(page, '/tech/orders/61/steps', { method: 'PUT', body: { steps: all } });
-  expect((await P('/complete', { body: { steps: all } })).body.error).toBe('有暫停中的差異回報，請等生活顧問核准');
+  expect((await P('/complete', { body: { steps: all } })).body.error).toBe('有暫停中的差異回報，請等門市店員核准');
   M.st.db.site_diffs[0].status = '已核准'; M.st.db.work_packages.find((p) => p.code === 'A').status = '進行中';
   expect((await P('/complete', { body: { steps: { m: 1 } } })).body.error).toBe('請完成全部安裝步驟');
   o = (await P('/complete', { body: { steps: all, diff: '感測器改黏貼' } })).body;

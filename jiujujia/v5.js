@@ -1,4 +1,4 @@
-// 揪居家 v5 擴充（消費者端）：看結果 → 選方式（一次一個空間）→ 交給生活顧問；材質款式；服務進度
+// 揪居家 v5 擴充（消費者端）：看結果 → 選方式（一次一個空間）→ 交給門市店員；材質款式；服務進度
 // 家人選的改善方式與交付紀錄存在資料庫（/api/home/choices、/api/home/handoff）；價格與工期皆為示範資料
 (function () {
   const API = (p, o = {}) => fetch('/api' + p, { method: o.method || 'GET', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: o.body ? JSON.stringify(o.body) : undefined }).then(r => r.ok ? r.json() : Promise.reject(r.status));
@@ -110,7 +110,7 @@
         <div class="v5sp" style="cursor:default"><span class="v5dot" style="background:${LC.g[1]}"></span><span style="flex:1"><b>其他 ${grn} 個空間</b><div class="muted" style="font-size:.86em">沒有明顯風險</div></span></div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號依《建築物無障礙設施設計規範》判斷，只協助排序、不取代專業評估。</div>
       <div class="v5bar"><div class="r"><span class="muted">${done.length ? '已選 ' + done.length + '／' + need.length + ' 個空間' : '尚未選擇改善方式'}</span></div>
-        <button class="btn" data-v5toC ${done.length ? '' : 'style="opacity:.45"'}>${done.length === need.length ? '交給生活顧問' : '選好後請生活顧問報價'}</button></div></div>`;
+        <button class="btn" data-v5toC ${done.length ? '' : 'style="opacity:.45"'}>${done.length === need.length ? '交給門市店員' : '選好後請門市店員報價'}</button></div></div>`;
   };
 
   // ---------- 2 選方式：一次只看一個空間 ----------
@@ -127,12 +127,12 @@
       ${main.map(x => optRow(sp, x)).join('')}
       ${ST.more ? more.map(x => optRow(sp, x)).join('') : `<div class="pad" style="padding-top:0;text-align:center"><button class="muted" data-v5more style="text-decoration:underline">更多選擇：免費調整${sp === 'bath' ? '、浴室門' : ''}、不處理</button></div>`}
       ${sp === 'hall' && /全國|簡易/.test(o.t) ? mountCard() : ''}
-      <div class="muted" style="font-size:.8em;padding:0 16px">價格與工期為示範資料；改造工程需到府估價，正式以生活顧問報價為準。</div>
+      <div class="muted" style="font-size:.8em;padding:0 16px">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
       <div class="v5bar"><div class="r"><span>${e(S0.n)} <span style="color:${LC[S0.l][1]}">${LC[S0.l][0]}</span> → <b style="color:${LC[o.r][1]}">${LC[o.r][0]}</b></span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
         <button class="btn" data-v5ok>確定這個方式</button></div></div>`;
   };
 
-  // ---------- 3 交給顧問：一張報價、看得到進度 ----------
+  // ---------- 3 交給店員：一張報價、看得到進度 ----------
   J.V.optC = function () {
     const picks = Object.keys(SP).map(k => [k, cur(k)]);
     const extra = (ST.door.on ? [['bath', optOf('bath', ST.door.id || 'b_door2')]] : []);
@@ -144,15 +144,15 @@
       <div class="card"><b>已選的改善方式</b>${all.map(([k, o]) => `<div class="row"><span><span class="v5chip">${/簡易施工|改造工程/.test(o.t) ? '協力工班' : /全國/.test(o.t) ? '全國電子' : o.t === '免費調整' ? '自行調整' : '—'}</span>${e(SP[k].n)}｜${e(o.n)}</span><span class="muted" style="font-size:.85em">${e(o.d)}</span></div>`).join('')}
         <div class="row"><span><span class="v5chip">安裝方式</span>${e(MOUNT[ST.mount].n)}</span><span class="muted" style="font-size:.85em">家人選定</span></div>
         <div class="row"><span>六個空間</span><b style="color:${allGreen ? LC.g[1] : LC.y[1]}">● ${allGreen ? '全部綠燈（預估）' : '仍有待處理'}</b></div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">需要動工的項目由協力工班先完成，全國電子技師再安裝設備；完工後依實際條件重新判定燈號。</div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由協力工班報價、生活顧問整合。</div></div>
-      <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '生活顧問整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '協力工班先、全國電子技師後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
-        <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。協力工班施工附書面保固；符合資格者可申請長照居家無障礙改善補助，生活顧問協助轉介 1966，不保證核准。</div></div>
+        <div class="muted" style="font-size:.8em;margin-top:4px">需要動工的項目由協力工班先完成，協力技師再安裝設備；完工後依實際條件重新判定燈號。</div>
+        <div class="muted" style="font-size:.8em;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由協力工班報價、門市店員整合。</div></div>
+      <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '協力工班先、協力技師後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
+        <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。協力工班施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號只協助排序、不取代專業評估；對比為示意、不是施工圖。</div>
       <div class="v5bar"><div class="r"><span>一張報價（${est ? '含改造工程' : '全國電子＋協力工班'}）</span><b>${PR[lv] || '免費'}${est ? '・需到府估價' : ''}</b></div>
-        <button class="btn" data-v5handoff>請生活顧問確認並報價</button></div></div>`;
+        <button class="btn" data-v5handoff>請門市店員確認並報價</button></div></div>`;
   };
-  if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給生活顧問整合成一張報價。'; }
+  if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給門市店員整合成一張報價。'; }
 
   // ---------- 安裝進度頁：四端分工的服務進度 ----------
   const ip0 = J.V.ip;
@@ -180,7 +180,7 @@
       const d = new Date(), pad = n => String(n).padStart(2, '0');
       items.push({ space: '安裝方式', type: '全國電子安裝', name: MOUNT[ST.mount].n, price: '—', days: '—', by: '家人選定', est: false, from: 'g', to: 'g', style: null });
       API('/home/handoff', { method: 'POST', body: { at: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, items } }).then(() => { HN++; }).catch(() => {});
-      J.toast('已交給生活顧問王小明，報價完成後通知你');
+      J.toast('已交給門市店員王小明，報價完成後通知你');
       const st = J.S.stack, i = st.indexOf('optA'); if (i >= 0) { J.S.stack = st.slice(0, i); J.render(); }
     }
   }, true);

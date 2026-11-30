@@ -1,4 +1,4 @@
-// 實用版搬遷第 2 批（生活顧問）：員工編號登入、門市電腦版與 App 顧問模式接 Supabase（模擬）
+// 實用版搬遷第 2 批（門市店員）：員工編號登入、門市電腦版與 App 店員模式接 Supabase（模擬）
 // 只看得到自己門市的家庭；方案、圖面版本、正式報價、提醒轉工單、排程派工、真實格局都寫進資料庫，家人端讀得到
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
@@ -19,7 +19,7 @@ function staffDB() {
   const now = new Date().toISOString();
   const db = {
     profiles: [
-      { id: ADV, display_name: '王顧問', role: 'advisor', store: 'Digital City 高雄民族店', disabled: false },
+      { id: ADV, display_name: '王店員', role: 'advisor', store: 'Digital City 高雄民族店', disabled: false },
       { id: TECH, display_name: '李技師', role: 'tech', store: 'Digital City 高雄民族店', disabled: false, created_at: now },
       { id: FAM, display_name: '陳測試', role: 'family', is_friend: true },
     ],
@@ -48,7 +48,7 @@ async function staffLogin(page, M, id = 'E100001', pw = 'pw-1234') {
   await page.click('#gForm button[type=submit]');
 }
 
-test('實用版第 2 批：生活顧問用員工編號登入，轉到門市電腦版，只看得到自己門市的真實個案', async ({ page }, info) => {
+test('實用版第 2 批：門市店員用員工編號登入，轉到門市電腦版，只看得到自己門市的真實個案', async ({ page }, info) => {
   desktopOnly(info);
   const errs = await fresh(page, false);
   const M = staffDB();
@@ -56,7 +56,7 @@ test('實用版第 2 批：生活顧問用員工編號登入，轉到門市電�
   await page.waitForURL(/consultant\.html\?mode=live/);
   await page.waitForFunction(() => window.JCON && window.JCON.ST.me && window.JCON.ST.plans[7], null, { timeout: 15000 });
   expect(await page.evaluate(() => window.JCON.ST.ids)).toEqual([7]);
-  expect(await page.textContent('#who')).toBe('王顧問');
+  expect(await page.textContent('#who')).toBe('王店員');
   const home = (await api(page, '/advisor/home')).body;
   expect(home.kpi).toMatchObject({ consults: 1, dispatch: 1 });
   expect(home.consults[0]).toMatchObject({ household: '媽媽家', owner: '陳測試', status: '待指派', assessment: { measures: { corridor_cm: 82, threshold_cm: 2 } } });
@@ -69,7 +69,7 @@ test('實用版第 2 批：生活顧問用員工編號登入，轉到門市電�
   expect((await api(page, '/advisor/plan/8')).status).toBe(403);
   expect((await api(page, '/advisor/quotes/8')).body.error).toBe('只能處理自己門市的資料');
   // 待辦：處理家庭需求
-  expect((await api(page, '/advisor/todos')).body.requests[0]).toMatchObject({ kind: '聯絡生活顧問', household: '媽媽家' });
+  expect((await api(page, '/advisor/todos')).body.requests[0]).toMatchObject({ kind: '聯絡門市店員', household: '媽媽家' }); // 資料庫存舊值，API 轉成新名稱
   await api(page, '/admin/requests/41/done', { method: 'POST' });
   expect(M.st.db.requests[0]).toMatchObject({ status: '已處理', handled_by: ADV });
   expect(M.st.db.audit.map((a) => a.action)).toContain('處理門市待辦');
@@ -92,7 +92,7 @@ test('實用版第 2 批：建立方案、圖面版本、長輩確認、正式�
   expect(M.st.db.wishes[0]).toMatchObject({ source: '門市代記｜長輩', text: '希望浴室門口亮一點' });
   expect(M.st.db.metrics[0]).toMatchObject({ type: 'advisor', duration_s: 900 });
   let pv = (await api(page, '/advisor/plan/7')).body;
-  expect(pv.pv).toMatchObject({ ver: 1, status: '草稿', by: '王顧問' });
+  expect(pv.pv).toMatchObject({ ver: 1, status: '草稿', by: '王店員' });
   expect(pv.pv.pins.map((p) => p.id)).toEqual(['L1', 'L2', 'L3', 'D1', 'D2', 'BT', 'GW', 'N1']);
   expect(pv.pv.pins.find((p) => p.id === 'N1').label).toBe('門檻提示燈條｜浴室門檻 2 cm');
   // 調整標記（仍是草稿）→ 長輩確認鎖定 v2
@@ -110,7 +110,7 @@ test('實用版第 2 批：建立方案、圖面版本、長輩確認、正式�
   expect((await api(page, '/advisor/quotes/7', { method: 'POST', body: { total: 6700, pending: 1, items: [{ n: '感應夜燈', p: 900 }], at: '11/27 15:00' } })).body).toEqual({ v: 1 });
   expect((await api(page, '/advisor/quotes/7')).body.quotes[0]).toMatchObject({ v: 1, total: 6700, pending: 1, status: '待長輩確認', at: '11/27 15:00' });
   expect(M.st.calls.some((c) => c.name === 'line-push' && c.body.action === 'quote')).toBe(true);
-  expect(M.st.db.notifications.map((n) => n.title)).toEqual(['生活顧問送出改善方案', '正式報價第 1 版']);
+  expect(M.st.db.notifications.map((n) => n.title)).toEqual(['門市店員送出改善方案', '正式報價第 1 版']);
   const dr = (await api(page, '/advisor/drafts')).body.drafts;
   expect(dr).toEqual([expect.objectContaining({ hid: 7, elder_name: '媽媽' })]);
   expect(errs).toEqual([]);
@@ -149,7 +149,7 @@ test('實用版第 2 批：提醒轉維護工單、排程派工（工作包指�
   expect(errs).toEqual([]);
 });
 
-test('實用版第 2 批：生活顧問畫真實格局，家人的施工圖改用自己家的格局', async ({ page }, info) => {
+test('實用版第 2 批：門市店員畫真實格局，家人的施工圖改用自己家的格局', async ({ page }, info) => {
   desktopOnly(info);
   const errs = await fresh(page, false);
   const M = staffDB();
@@ -192,7 +192,7 @@ test('實用版第 2 批：家人首頁讀到真實格局，施工圖與 3D 標�
   expect(errs).toEqual([]);
 });
 
-test('實用版第 2 批：生活顧問在手機 App 進入顧問模式（今日行程、案件）', async ({ page }, info) => {
+test('實用版第 2 批：門市店員在手機 App 進入店員模式（今日行程、案件）', async ({ page }, info) => {
   desktopOnly(info);
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await fresh(page, false);

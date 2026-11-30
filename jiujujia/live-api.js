@@ -2,14 +2,18 @@
 // 畫面沿用 Demo（app.html、family.js、wish.js、ext.js…），回傳格式與 Demo 模擬後端相同（docs/design/實用版_Live版全功能搬遷設計.md）
 // 規則：門市、時段、方案、診斷燈號用 live-rules.js（從 Demo 後端抽出的同一份）；名額、方案確認、點數等由資料庫函式把關
 // 純展示的固定內容（商品目錄、拼圖零件、常見問題、關懷規則）沿用 Demo 內建資料，不涉及個人資料
-// 第 1 批只開放家庭端；生活顧問、技師、總部的 API 在後續批次接上
+// 第 1 批只開放家庭端；門市店員、技師、總部的 API 在後續批次接上
 (function () {
   if (!window.JJJ_LIVE) return;
   const R = () => window.JJJRULES, T = () => window.JJJRULES.T;
-  // 家庭頁用 live-app.js 的連線；員工頁（後台、生活顧問電腦版）用 live-admin.js 的連線
+  // 家庭頁用 live-app.js 的連線；員工頁（後台、門市店員電腦版）用 live-admin.js 的連線
   const sb = () => window.JJJLIVESB || (window.JJJLIVEAPP && window.JJJLIVEAPP.sb);
   let active = false;           // 已登入、有長輩家，進入 Demo 畫面
-  const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  // 2026/11/30 角色改名：資料庫仍存舊值（狀態、需求類別、工班），進出這一層時轉換；資料庫改值等 migration 上線後再拿掉
+  const ROLE_OUT = [['綁定門市生活顧問', '綁定門市店員'], ['生活顧問', '門市店員'], ['全國電子技師', '協力技師']];
+  const ROLE_IN = [['待門市店員確認', '待生活顧問確認'], ['聯絡門市店員', '聯絡生活顧問'], ['揪問 AI 轉門市店員', '揪問 AI 轉生活顧問'], ['綁定門市店員', '綁定門市生活顧問']];
+  const swap = (t, L) => L.reduce((a, [x, y]) => a.split(x).join(y), t);
+  const J = (o, status = 200) => new Response(swap(JSON.stringify(o), ROLE_OUT), { status, headers: { 'Content-Type': 'application/json' } });
   const ERR = (m, s = 400) => J({ error: m }, s);
   class E extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
   const parse = (s) => { try { return typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { return null; } };
@@ -53,7 +57,7 @@
   const u5 = (a) => a ? { id: a.id, filled_by: a.filled_by || 'child', answers: a.answers || {}, measures: a.measures || mmToCm(a.dims), lights: a.lights || [], rec: a.rec || null, created_at: ls(a.created_at) } : null;
   const mmToCm = (d) => { d = d || {}; const o = {}; if (d.corridor_mm != null) o.corridor_cm = d.corridor_mm / 10; if (d.threshold_mm != null) o.threshold_cm = d.threshold_mm / 10; if (d.bed_bath_mm != null) o.bed_bath_m = d.bed_bath_mm / 1000; if (d.outlets != null) o.outlets = d.outlets; return o; };
 
-  // ── 方案圖面版本、工作包、驗收（同 Demo 的 Ya 模組；第 2 批起由生活顧問與技師寫入） ──
+  // ── 方案圖面版本、工作包、驗收（同 Demo 的 Ya 模組；第 2 批起由門市店員與技師寫入） ──
   async function uname(ids) {
     const L = [...new Set((ids || []).filter(Boolean))]; if (!L.length) return {};
     const r = await rpc('user_names', { p_ids: L }); return Object.fromEntries((r || []).map((x) => [x.id, x.name]));
@@ -81,7 +85,7 @@
   async function audit(action, target, detail) { try { await db('audit').insert({ action, target: target || null, detail: detail || null }); } catch (e) {} }
   Object.assign(work, { latestVersion, versionOut, versionsOf, packagesOf, acceptanceOf, PKG_STEPS });
 
-  let FP = null; // 這一家的真實格局（生活顧問到府畫）
+  let FP = null; // 這一家的真實格局（門市店員到府畫）
   async function home(c) {
     const hid = c.hid, h = c.h;
     const [mems, as, bks, pls, devs, wis, care, reqs, rems] = await Promise.all([
@@ -316,7 +320,7 @@
       const mo = L.reduce((a, x) => a + x.monthly, 0), on = L.reduce((a, x) => a + x.one, 0), free = !mo && !on;
       const code = 'OD-' + Date.now().toString(36).slice(-6).toUpperCase();
       const o = await q(db('orders').insert({ household_id: c.hid, code, items: L.map((x) => ({ id: x.id, n: x.n, monthly: x.monthly, one: x.one, g: x.g })), monthly: mo, one_time: on, pay: free ? null : b.pay, status: free && L.every((x) => x.g === '活動') ? '已報名' : '待生活顧問確認', note: String(b.note || ''), by_id: c.uid }).select('id').single());
-      await rpc('notify_household', { p_household: c.hid, p_kind: 'plan', p_title: '已送出：' + L.map((x) => x.n.split('｜')[0]).join('、'), p_body: '生活顧問 1 個工作天內與您聯絡確認', p_link: 'order:' + o.id });
+      await rpc('notify_household', { p_household: c.hid, p_kind: 'plan', p_title: '已送出：' + L.map((x) => x.n.split('｜')[0]).join('、'), p_body: '門市店員 1 個工作天內與您聯絡確認', p_link: 'order:' + o.id });
       return J({ id: o.id, code, monthly: mo, one_time: on });
     }],
     ['POST', /^\/api\/home\/orders\/(\d+)\/cancel$/, async (c, m) => { await rpc('cancel_order', { p_id: +m[1] }); return J({ ok: true }); }],
@@ -338,7 +342,7 @@
     }],
     ['POST', /^\/api\/home\/repair$/, async (c, m, b) => {
       const d = await q(db('devices').select('*').eq('id', +b.device_id).eq('household_id', c.hid).maybeSingle()); if (!d) throw new E('找不到家電', 404);
-      if (d.source === '到府安裝') throw new E('揪夜安關懷設備請找生活顧問處理');
+      if (d.source === '到府安裝') throw new E('揪夜安關懷設備請找門市店員處理');
       const dup = await q(db('requests').select('id').eq('household_id', c.hid).eq('kind', '線上報修').eq('status', '待處理').like('note', d.name + '｜%').limit(1));
       if (dup.length) return J({ duplicate: true });
       await q(db('requests').insert({ household_id: c.hid, user_id: c.uid, kind: '線上報修', note: d.name + '｜' + String(b.note || '待技師聯絡').slice(0, 60) })); return J({ ok: true });
@@ -426,10 +430,11 @@
       await q(db('wish_comments').insert({ work_id: +m[1], user_id: c.uid, text: t })); return J({ ok: true, status: '待審核' });
     }],
   ];
-  // 其他角色（生活顧問、技師、總部、大使、企業）與 AI 轉真人：後續批次接上
+  // 其他角色（門市店員、技師、總部、大使、企業）與 AI 轉真人：後續批次接上
   const LATER = /^\/api\/(admin|amb|biz)\//;
 
   async function handle(method, path, body, qs, url, o) {
+    if (body && typeof body === 'object') { try { body = JSON.parse(swap(JSON.stringify(body), ROLE_IN)); } catch (e) {} }
     for (const [mth, re, need, fn] of routes) {
       if (mth !== method) continue; const m = path.match(re); if (!m) continue;
       if (need === 'pass') return pass(url, o);
@@ -480,7 +485,7 @@
     const me = await (await window.fetch('/api/me')).json();
     S.me = me.user; active = true;
     document.documentElement.classList.add('jjj-live-in');
-    // 同 app.html 的 enter()：家庭進首頁、生活顧問進今日行程（a1）、技師進今日工單（t1）
+    // 同 app.html 的 enter()：家庭進首頁、門市店員進今日行程（a1）、技師進今日工單（t1）
     const r = S.me.role;
     if (r === 'advisor') { await A.LOAD.a1(); S.stack = ['a1']; A.render(); }
     else if (r === 'tech') { await A.LOAD.t1(); S.stack = ['t1']; A.render(); }
@@ -490,7 +495,7 @@
     if (v && v !== 'home' && A.go) { try { A.go(v); } catch (e) {} }
   }
 
-  // 2D／3D 圖面：顧問到府前用範本格局，標「示意格局」（第 2 批起換成各家真實格局）
+  // 2D／3D 圖面：店員到府前用範本格局，標「示意格局」（第 2 批起換成各家真實格局）
   const css = document.createElement('style');
   css.textContent = `.jjj-live-in .tcad,.jjj-live-in .hpw,.jjj-live-in [data-w3d]{position:relative}
 .lv-demo-layout{position:absolute;left:8px;top:8px;z-index:3;background:rgba(212,0,60,.92);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:4px 8px;pointer-events:none;max-width:calc(100% - 16px);line-height:1.4}`;
@@ -499,7 +504,7 @@
     if (!active) return;
     view.querySelectorAll('.tcad, .hpw, [data-w3d]').forEach((el) => {
       if (el.querySelector(':scope > .lv-demo-layout')) return;
-      el.insertAdjacentHTML('afterbegin', FP ? `<span class="lv-demo-layout" style="background:rgba(31,35,40,.85)">您家的格局｜生活顧問 ${String(FP.at || '').slice(5, 10).replace('-', '/')} 更新</span>` : '<span class="lv-demo-layout">示意格局｜生活顧問到府後換成您家的格局</span>');
+      el.insertAdjacentHTML('afterbegin', FP ? `<span class="lv-demo-layout" style="background:rgba(31,35,40,.85)">您家的格局｜門市店員 ${String(FP.at || '').slice(5, 10).replace('-', '/')} 更新</span>` : '<span class="lv-demo-layout">示意格局｜門市店員到府後換成您家的格局</span>');
     });
   });
 
@@ -518,7 +523,7 @@
       if (r.vals.corridor != null) M.corridor_cm = r.vals.corridor; if (r.vals.threshold != null) M.threshold_cm = r.vals.threshold; if (r.vals.dist != null) M.bed_bath_m = r.vals.dist;
       M.outlets = String(r.outlets); S.measSrc = Object.assign(S.measSrc || {}, r.modes); S.measVal = Object.assign(S.measVal || {}, r.vals); S.liveMats = r.mats;
       S.mat = {}; const MAP = { bath: '磁磚', wall: '水泥牆', door: '鋁框' };
-      for (const [k, v] of Object.entries(r.mats || {})) S.mat[k] = v === '待顧問確認' ? 'u' : v === MAP[k] ? 1 : v;
+      for (const [k, v] of Object.entries(r.mats || {})) S.mat[k] = v === '待店員確認' ? 'u' : v === MAP[k] ? 1 : v;
       if (typeof window.saveDraft === 'function') window.saveDraft();
       window.JJJAPP.render();
       // 量完切到「手動輸入」畫面，數字已帶入，可以檢查、修改後按下一步
@@ -528,7 +533,7 @@
 
   // 要包在 Demo 模擬後端（backend.js、store*.js）的外層，等頁面上的腳本都跑完再接手
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
-    // 給 live-staff.js（生活顧問、技師、總部）共用
+    // 給 live-staff.js（門市店員、技師、總部）共用
   const H = { OPEN, NOHH, briefs, q, rpc, db, sb, J, ERR, E, ctx, ls, nf, oa, u5, label, parse, R, T, work, touch, audit, uname, passJSON };
   window.JJJLIVEAPI = { enter, active: () => active, busy: () => busy, install, _routes: routes, H, ready: (fn) => fn(H, routes) };
 })();

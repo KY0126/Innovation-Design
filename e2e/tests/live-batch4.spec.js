@@ -17,7 +17,7 @@ function hqDB() {
     wish_topic_counts: () => [],
   });
   const db = {
-    profiles: [{ id: HQ, display_name: '張經理', role: 'hq', store: null, disabled: false }, { id: 'u-adv', display_name: '王顧問', role: 'advisor', store: 'Digital City 高雄民族店', disabled: false }, { id: FAM, display_name: '陳測試', role: 'family' }],
+    profiles: [{ id: HQ, display_name: '張經理', role: 'hq', store: null, disabled: false }, { id: 'u-adv', display_name: '王店員', role: 'advisor', store: 'Digital City 高雄民族店', disabled: false }, { id: FAM, display_name: '陳測試', role: 'family' }],
     households: [{ id: 7, elder_name: '媽媽', store: 'Digital City 高雄民族店', phase: 1, created_by: FAM, created_at: now, updated_at: now }],
     members: [{ household_id: 7, user_id: FAM, relation: 'child' }],
     bookings: [{ id: 21, code: 'B-20261127-01', household_id: 7, kind: '門市諮詢', store: 'Digital City 高雄民族店', slot_start: '2026-11-27T19:00', status: '待指派', created_at: now }],
@@ -49,7 +49,7 @@ test('實用版第 4 批：總部用員工編號登入同一套後台；總覽�
   await expect(page.locator('#gate')).toBeHidden();
   const ov = (await api(page, '/admin/overview')).body;
   expect(ov).toMatchObject({ store: '全部門市', kpi: { families: 1, consult_unassigned: 1 }, funnel: [['完成診斷', 1], ['預約門市', 1], ['收到方案', 0], ['確認方案', 0], ['關懷啟用', 0]] });
-  expect(ov.activity[0]).toMatchObject({ action: '建立方案', name: '王顧問', role: 'advisor' });
+  expect(ov.activity[0]).toMatchObject({ action: '建立方案', name: '王店員', role: 'advisor' });
   const mt = (await api(page, '/admin/metrics')).body;
   const it = Object.fromEntries(mt.groups.flatMap((g) => g.items).map((x) => [x.k, x]));
   expect(it.book).toMatchObject({ v: 75, ok: true });
@@ -64,8 +64,8 @@ test('實用版第 4 批：總部用員工編號登入同一套後台；總覽�
   // 營運設定
   expect((await api(page, '/admin/settings', { method: 'PUT', body: { rules: { bath_min: 200, morning: '09:30', elder_wait: 3, family_wait: 4 } } })).body.rules).toEqual({ bath_min: 90, morning: '09:30', elder_wait: 3, family_wait: 4 });
   expect(M.st.db.config[0].value.bath_min).toBe(90);
-  // 指派生活顧問
-  expect((await api(page, '/admin/staff')).body.advisors).toEqual([{ id: 'u-adv', name: '王顧問', store: 'Digital City 高雄民族店' }]);
+  // 指派門市店員
+  expect((await api(page, '/admin/staff')).body.advisors).toEqual([{ id: 'u-adv', name: '王店員', store: 'Digital City 高雄民族店' }]);
   await api(page, '/admin/bookings/21/assign', { method: 'POST', body: { assignee_id: 'u-adv' } });
   expect(M.st.db.bookings[0]).toMatchObject({ status: '已指派', assignee_id: 'u-adv' });
   expect(errs).toEqual([]);
@@ -105,10 +105,10 @@ test('實用版第 4 批：家人在揪問 AI 按「找真人」，總部客服�
   desktopOnly(info);
   const errs = await fresh(page, false);
   const M = familyDB({ extra: { support_tickets: [] } });
-  M.st.rpc.support_handoff = (b, st) => { const id = st.nextId++; st.db.support_tickets.push({ id, user_id: st.me.id, household_id: 7, target: b.p_target === 'cs' ? '全國電子客服' : '綁定門市生活顧問', topic: b.p_topic, transcript: b.p_transcript, status: '待回覆', created_at: new Date().toISOString() }); return { id, target: '綁定門市生活顧問', eta: '生活顧問 1 個工作天內聯絡您' }; };
+  M.st.rpc.support_handoff = (b, st) => { const id = st.nextId++; st.db.support_tickets.push({ id, user_id: st.me.id, household_id: 7, target: b.p_target === 'cs' ? '全國電子客服' : '綁定門市生活顧問', topic: b.p_topic, transcript: b.p_transcript, status: '待回覆', created_at: new Date().toISOString() }); return { id, target: '綁定門市生活顧問', eta: '門市店員 1 個工作天內聯絡您' }; };
   await loginToApp(page, M);
   const r = (await api(page, '/support/handoff', { method: 'POST', body: { target: 'store', topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '揪揪：…'] } })).body;
-  expect(r).toMatchObject({ target: '綁定門市生活顧問', eta: '生活顧問 1 個工作天內聯絡您' });
+  expect(r).toMatchObject({ target: '綁定門市店員', eta: '門市店員 1 個工作天內聯絡您' });
   expect(M.st.db.support_tickets[0]).toMatchObject({ topic: '夜燈一直亮', transcript: ['使用者：夜燈一直亮', '揪揪：…'] });
   expect((await api(page, '/admin/support')).status).toBe(403);
   expect(errs).toEqual([]);

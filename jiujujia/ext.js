@@ -12,7 +12,7 @@
       <div class="step">${esc(S.me.name)}｜校園大使｜${esc((S.me.store || '').replace('Digital City ', ''))}</div>
       <div class="sec">本月任務</div>
       <button class="card" data-go="uvisit" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>陪家人做居家觀察｜15 分鐘</b><span class="tag">50 點</span></div><div class="muted" style="font-size:.9em">和家人一起看長輩家的夜間動線；先取得家人與長輩同意，不拍人、不拍地址</div></button>
-      <button class="card" data-go="u3" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>60 秒短影音</b><span class="tag">100 點</span></div><div class="muted" style="font-size:.9em">把居家觀察學到的事拍成短影音；生活顧問與總部審核後上架</div></button>
+      <button class="card" data-go="u3" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>60 秒短影音</b><span class="tag">100 點</span></div><div class="muted" style="font-size:.9em">把居家觀察學到的事拍成短影音；門市店員與總部審核後上架</div></button>
       <div class="sec">我的推薦碼</div><div class="card"><div style="font-size:1.4em;font-weight:700;letter-spacing:2px">${D ? esc(D.code) : '—'}</div><div class="muted" style="font-size:.88em">家人完成居家評估時輸入，門市就知道是你推薦的</div></div>
       <p class="muted pad" style="font-size:.85em">津貼與點數不抽成、不做個人排名；任務內容由綁定門市確認。</p></div>`;
   };
@@ -67,7 +67,7 @@
   V.wty = () => { const W = S.wty; return `${J.hdr('保固清單')}<div class="scroll" style="padding-top:12px">${!W ? '<div class="card muted">載入中…</div>' : `
     <div class="sec">我的購買｜${W.mine.length}</div><div class="glist">${W.mine.length ? W.mine.map(row).join('') : '<div class="gi muted" style="cursor:default">沒有資料</div>'}</div>
     <div class="sec">揪居家｜長輩家（家人共用）｜${W.parents.length}</div><div class="glist">${W.parents.length ? W.parents.map(row).join('') : '<div class="gi muted" style="cursor:default">沒有資料</div>'}</div>
-    ${W.care.length ? `<div class="sec">揪夜安方案設備｜${W.care.length}</div><button class="card" data-go="hf" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px)"><span><b>由綁定門市負責</b><span class="muted" style="display:block;font-size:.85em">${esc(W.care.map(d => d.name).join('、'))}；故障請找生活顧問</span></span><span class="chev">›</span></button>` : ''}`}
+    ${W.care.length ? `<div class="sec">揪夜安方案設備｜${W.care.length}</div><button class="card" data-go="hf" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px)"><span><b>由綁定門市負責</b><span class="muted" style="display:block;font-size:.85em">${esc(W.care.map(d => d.name).join('、'))}；故障請找門市店員</span></span><span class="chev">›</span></button>` : ''}`}
     <div class="glist" style="margin-top:12px"><button class="gi" data-go="reqs"><span><b>線上報修清單</b></span><span class="chev">›</span></button></div></div>`; };
   J.LOAD.wty = async () => { S.wty = await api('/home/warranty'); };
   document.getElementById('view').addEventListener('click', async e => {

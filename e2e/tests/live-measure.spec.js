@@ -152,7 +152,7 @@ test('實用版：一次量完（模擬 WebXR）依序量走道寬、門檻高�
   await expect(page.locator('[data-wv="dist"]')).toContainText('4.2 公尺');
   await expect(page.locator('[data-wv="outlets"]')).toContainText('2 個');
   await page.click('.lvm [data-w="mat"][data-k="bath"][data-v="磁磚"]');
-  await page.click('.lvm [data-w="mat"][data-k="wall"][data-v="待顧問確認"]');
+  await page.click('.lvm [data-w="mat"][data-k="wall"][data-v="待店員確認"]');
   await page.click('.lvm [data-w="use"]');
   await expect(page.locator('#m_threshold_cm')).toHaveValue('2.5');
   await expect(page.locator('#m_bed_bath_m')).toHaveValue('4.2');
@@ -160,7 +160,7 @@ test('實用版：一次量完（模擬 WebXR）依序量走道寬、門檻高�
   await expect.poll(() => M.st.db.assessments.length).toBe(1);
   const d = M.st.db.assessments[0];
   expect(d.source).toBe('ar');
-  expect(d.dims).toMatchObject({ corridor_mm: 900, threshold_mm: 25, bed_bath_mm: 4200, outlets: 2, materials: { bath: '磁磚', wall: '待顧問確認' }, methods: { corridor: 'xr', threshold: 'xr', dist: 'xr' } });
+  expect(d.dims).toMatchObject({ corridor_mm: 900, threshold_mm: 25, bed_bath_mm: 4200, outlets: 2, materials: { bath: '磁磚', wall: '待店員確認' }, methods: { corridor: 'xr', threshold: 'xr', dist: 'xr' } });
   expect(d.measures).toMatchObject({ corridor_cm: 90, threshold_cm: 2.5, bed_bath_m: 4.2, outlets: 2 });
   expect(errs).toEqual([]);
 });
@@ -179,11 +179,11 @@ test('實用版：不支援 AR 的手機（iPhone）一次量完改逐項拍照�
   await page.click('.lvm >> nth=-1 >> [data-m="close"]');
   await page.click('.lvm [data-w="ol+"]'); await page.click('.lvm [data-w="ol+"]'); await page.click('.lvm [data-w="ol-"]');
   await expect(page.locator('[data-wv="outlets"]')).toContainText('1 個');
-  await page.click('.lvm [data-w="mat"][data-k="bath"][data-v="待顧問確認"]');
+  await page.click('.lvm [data-w="mat"][data-k="bath"][data-v="待店員確認"]');
   await page.click('.lvm [data-w="use"]');
   await finish(page, { corridor_cm: '85', threshold_cm: '1', bed_bath_m: '3' });
   await expect.poll(() => M.st.db.assessments.length).toBe(1);
   expect(M.st.db.assessments[0].source).toBe('app');
-  expect(M.st.db.assessments[0].dims).toMatchObject({ outlets: 1, materials: { bath: '待顧問確認' } });
+  expect(M.st.db.assessments[0].dims).toMatchObject({ outlets: 1, materials: { bath: '待店員確認' } });
   expect(errs).toEqual([]);
 });

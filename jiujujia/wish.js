@@ -155,12 +155,12 @@
   };
 
   // ---------- 會員中心「點數紀錄」：揪心願點數併入會員點數 ----------
-  V.pts = () => { const P = S.ptsd; return `${hdr('點數紀錄')}<div class="scroll" style="padding-top:12px">${!P ? '<div class="card muted">載入中…</div>' : `<div class="card" style="display:grid;grid-template-columns:1fr 1fr;text-align:center"><div><b style="font-size:1.4em">${P.total}</b><div class="muted" style="font-size:.85em">揪心願已入帳</div></div><div><b style="font-size:1.4em">${P.pending}</b><div class="muted" style="font-size:.85em">待生活顧問檢核</div></div></div>
+  V.pts = () => { const P = S.ptsd; return `${hdr('點數紀錄')}<div class="scroll" style="padding-top:12px">${!P ? '<div class="card muted">載入中…</div>' : `<div class="card" style="display:grid;grid-template-columns:1fr 1fr;text-align:center"><div><b style="font-size:1.4em">${P.total}</b><div class="muted" style="font-size:.85em">揪心願已入帳</div></div><div><b style="font-size:1.4em">${P.pending}</b><div class="muted" style="font-size:.85em">待門市店員檢核</div></div></div>
     <div class="glist">${P.items.map(x => `<div class="gi" style="cursor:default"><span><b>${esc(x.reason)}</b><span class="muted" style="display:block;font-size:.85em">${esc(x.title || '')}｜${esc(String(x.created_at).slice(0, 10))}</span></span><span><b>+${x.points}</b> <span class="tag ${x.status === '已入帳' ? 'ok' : ''}">${esc(x.status)}</span></span></div>`).join('') || '<div class="gi muted" style="cursor:default">還沒有揪心願點數</div>'}</div>
     <p class="muted pad" style="font-size:.85em">全國電子會員點數 1 點可折抵 1 元；交易點數自發送日起 1 年內有效，活動點數依實際到期日。</p>`}</div>`; };
   J.LOAD.pts = async () => { S.ptsd = await api('/points'); };
 
-  // 生活顧問案件詳情：顯示這個家庭的作品
+  // 門市店員案件詳情：顯示這個家庭的作品
   const _acase = V.acase; V.acase = () => { let h = _acase(); const c = S.acase; if (c && S.acw && S.acw.hid === c.hid) h = h.replace(/<\/div>$/, `<div class="sec">揪心願作品｜${S.acw.list.length}</div><div class="glist">${S.acw.list.map(w => `<div class="gi" style="cursor:default"><span><b>${esc(w.title)}</b><span class="muted" style="display:block;font-size:.85em">${esc(w.field)}｜${w.count} 戶也需要｜${esc(w.status)}</span></span></div>`).join('') || '<div class="gi muted" style="cursor:default">還沒有作品</div>'}</div></div>`); else if (c && (!S.acw || S.acw.hid !== c.hid)) { S.acw = { hid: c.hid, list: [] }; api('/wish/works?tab=all&hid=' + c.hid).then(d => { S.acw = { hid: c.hid, list: d.works }; if (J.S.stack[J.S.stack.length - 1] === 'acase') render(); }).catch(() => {}); } return h; };
 
   // 擺零件：記下復原點、找最近的擺放位置（做法卡步驟用）

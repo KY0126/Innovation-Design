@@ -3,7 +3,7 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const app = (page, f) => page.evaluate(new Function('return (' + f + ')(window.JJJAPP)'));
 
-test('家庭：揪居家主頁有浮動按鈕；問長輩狀況、價格，回答來自資料；答不了轉生活顧問', async ({ page }, info) => {
+test('家庭：揪居家主頁有浮動按鈕；問長輩狀況、價格，回答來自資料；答不了轉門市店員', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
@@ -32,7 +32,7 @@ test('家庭：揪居家主頁有浮動按鈕；問長輩狀況、價格，回�
   expect(errs).toEqual([]);
 });
 
-test('生活顧問可以問案件進度；技師沒有揪問 AI', async ({ page }, info) => {
+test('門市店員可以問案件進度；技師沒有揪問 AI', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');

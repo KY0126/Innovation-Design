@@ -9,7 +9,7 @@ test('投資效益：基準情境與計畫書一致（194 戶、第 11 月轉正
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForTimeout(2500);
   await page.evaluate(() => window.JJJA.go('vc')); await page.waitForTimeout(500);
   const v = page.locator('#view');
-  await expect(v).toContainText('194 戶（加顧問後 310 戶）');
+  await expect(v).toContainText('194 戶（加店員後 310 戶）');
   await expect(v).toContainText('第 11 月');
   await expect(v).toContainText('第 27 月');
   await expect(v).toContainText('−22.4 萬');
@@ -71,7 +71,7 @@ test('營運階段開關：企業管理端切到擴展期後，App 揪全家可�
   expect([...errs, ...aerr, ...berr]).toEqual([]);
 });
 
-test('分享連結 ?phase= 帶入階段；顧問端與 App 既有畫面入口依階段顯示', async ({ page, context }, info) => {
+test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依階段顯示', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   // 企業管理端營運階段頁有分享連結
@@ -100,7 +100,7 @@ test('分享連結 ?phase= 帶入階段；顧問端與 App 既有畫面入口依
     await page.click('#view [data-hcs="2"]');
     await expect(page.locator('#view')).toContainText('先保養延壽');
   }
-  // 生活顧問（電腦版）顯示目前階段與擴展期加購提示
+  // 門市店員（電腦版）顯示目前階段與擴展期加購提示
   const con = await context.newPage(); const cerr = []; con.on('pageerror', e => cerr.push(e.message));
   await con.goto('/jiujujia/consultant.html');
   await tapDemo(con, '#cLogin [data-demo]'); await con.waitForTimeout(2500);
@@ -217,7 +217,7 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   // 做法卡：零件清單、步驟、需技師、分享 QR
   await expect(v).toContainText('感應夜燈 ×2');
   await expect(v).toContainText('含需技師步驟');
-  await expect(v).toContainText('請生活顧問安排技師照這份做法施工');
+  await expect(v).toContainText('請門市店員安排技師照這份做法施工');
   await expect(v.locator('svg[aria-label*="QR"]')).toHaveCount(1);
   await page.click('[data-wdo="2"]');
   // 改版：必填、換角度、轉成新心願

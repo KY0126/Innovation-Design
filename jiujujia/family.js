@@ -54,12 +54,12 @@
     if (k === 0) body = `<div class="card"><b style="font-size:1.1em">${esc(h.name)}${h.qty > 1 ? ' ×' + h.qty : ''}</b><div class="muted">${h.home === 'parents' ? '長輩家' : '我家'}・${isCare ? '到府安裝時登錄' : '購買紀錄自動帶入'}</div>
       ${h.years != null ? `<div class="row"><span>使用年數</span><b>${h.years} 年</b></div>` : ''}${h.grade ? `<div class="row"><span>能源效率</span><b>${h.grade} 級</b></div>` : ''}${h.kwh ? `<div class="row"><span>年耗電（估算）</span><b>約 ${h.kwh} 度</b></div>` : ''}<div class="row"><span>保固</span><span>${esc(h.warranty || '—')}</span></div><div class="row"><span>狀態</span><span class="tag ${h.warn ? '' : 'ok'}">${esc(h.status || '正常')}</span></div>${isCare ? '<div class="rs" style="margin-top:6px">揪夜安方案設備：保固與故障由綁定門市負責，不走一般報修</div>' : '<button class="row" data-go="wty" style="width:100%"><span>看保固清單</span><span class="chev">›</span></button>'}</div>`;
     else if (k === 1) body = `<div class="card"><b>保養提醒</b>${R.length ? R.map(r => `<div class="row"><span>${esc(r.kind)}<span class="muted" style="display:block;font-size:.85em">${esc(r.reason || '')}</span></span><span class="muted">${esc(r.due || '')}</span></div>`).join('') : '<div class="muted" style="margin-top:4px">目前沒有待處理的保養。年度健檢時間到了會提醒。</div>'}</div>
-      <div class="pad"><button class="btn" data-req="${esc(h.name)}保養預約">預約保養</button>${isCare ? `<button class="btn ghost" data-req="${esc(h.name)}設備問題">請生活顧問處理故障</button>` : `<button class="btn ghost" data-repair="${h.id}">線上報修</button>`}</div>`;
+      <div class="pad"><button class="btn" data-req="${esc(h.name)}保養預約">預約保養</button>${isCare ? `<button class="btn ghost" data-req="${esc(h.name)}設備問題">請門市店員處理故障</button>` : `<button class="btn ghost" data-repair="${h.id}">線上報修</button>`}</div>`;
     else if (k === 2) {
       const yr = h.years || 0, bad = yr >= 10 || h.warn, save = h.kwh ? Math.round(h.kwh * 0.5 * 3.2) : null;
       body = `<div class="card"><b>${bad ? '建議換新（含舊機回收）' : '先保養延壽'}</b><div class="rs" style="margin-top:4px">${bad ? `已用 ${yr} 年${h.warn ? '，且' + esc(h.status || '') : ''}；換成 1 級能效機種較划算。` : `使用 ${yr} 年，先清洗保養，再觀察一季用電。`}</div>
         ${save ? `<div class="row"><span>換 1 級能效每年約省</span><b>${fmt(save)}</b></div>` : ''}<div class="muted" style="font-size:.85em;margin-top:6px">依家電檔案的使用年限與用電估算；舊機由技師回收。</div></div>
-        <div class="pad">${bad ? `<button class="btn" data-hcseg="${h.id}|3">看以租代買</button>${BUY(h.name) ? `<button class="btn ghost" data-addcart="${BUY(h.name)}|換新建議">一次買斷：加入購物車</button>` : ''}<button class="btn ghost" data-req="${esc(h.name)}換新報價">請生活顧問報價</button>` : `<button class="btn" data-hcseg="${h.id}|1">預約保養</button>`}</div>`;
+        <div class="pad">${bad ? `<button class="btn" data-hcseg="${h.id}|3">看以租代買</button>${BUY(h.name) ? `<button class="btn ghost" data-addcart="${BUY(h.name)}|換新建議">一次買斷：加入購物車</button>` : ''}<button class="btn ghost" data-req="${esc(h.name)}換新報價">請門市店員報價</button>` : `<button class="btn" data-hcseg="${h.id}|1">預約保養</button>`}</div>`;
     } else if (k === 3) {
       const t = S.rentT || 36, it = C('rent_washer_' + t);
       body = `<div class="card"><b>${esc(h.name)}｜以租代買</b><div class="seg" role="group" aria-label="期數" style="margin-top:8px"><button data-rent="36" aria-pressed="${t === 36}">36 期</button><button data-rent="60" aria-pressed="${t === 60}">60 期</button></div>
@@ -94,15 +94,15 @@
       body = `<div class="card"><label class="muted">到府地址<input class="fld" data-cov="address" value="${esc(v.address)}" placeholder="高雄市三民區建工路 1 號"></label>
         <label class="muted" style="display:block;margin-top:10px">聯絡電話<input class="fld" data-cov="phone" inputmode="tel" value="${esc(v.phone)}" placeholder="0912-345-678"></label>
         <div class="muted" style="margin-top:10px">方便的時段</div><div>${SLOTP.map(x => `<button class="slot" style="margin:6px 6px 0 0" data-coslot="${x}" aria-pressed="${v.slot === x}">${x}</button>`).join('')}</div></div>
-        <div class="card" style="background:var(--note)"><div class="rs" style="line-height:1.8">・生活顧問 1 個工作天內打電話確認，再排到府時間<br>・沿用已完成的 AR 量測與家電檔案，只補掃新空間${cam ? '<br>・進階影像版：長輩本人同意後才生效' : ''}</div></div>
+        <div class="card" style="background:var(--note)"><div class="rs" style="line-height:1.8">・門市店員 1 個工作天內打電話確認，再排到府時間<br>・沿用已完成的 AR 量測與家電檔案，只補掃新空間${cam ? '<br>・進階影像版：長輩本人同意後才生效' : ''}</div></div>
         <button class="row" data-co-agree="1" style="width:calc(100% - 24px);margin:0 12px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${c.agree ? '☑' : '☐'} 我已了解以上內容</span></button>`;
       foot = `<button class="btn" data-co-next="${free ? 3 : 2}" ${c.agree && vOK ? '' : 'disabled'}>${free ? '送出' : '下一步：選擇支付方式'}</button>`;
     } else if (c.step === 2) {
-      body = `<div class="card">${S.cat.pay.map(p => `<button class="row" data-copay="${esc(p)}" style="width:100%"><span>${c.pay === p ? '◉' : '○'} ${esc(p)}</span></button>`).join('')}</div><div class="card"><div class="row"><span>${esc(sel.map(x => x.n.split('｜')[0]).join('、'))}</span><b>${money(mo, on)}</b></div></div><div class="pad muted" style="font-size:.88em">生活顧問確認後才開始扣款；確認前都可以取消。</div>`;
+      body = `<div class="card">${S.cat.pay.map(p => `<button class="row" data-copay="${esc(p)}" style="width:100%"><span>${c.pay === p ? '◉' : '○'} ${esc(p)}</span></button>`).join('')}</div><div class="card"><div class="row"><span>${esc(sel.map(x => x.n.split('｜')[0]).join('、'))}</span><b>${money(mo, on)}</b></div></div><div class="pad muted" style="font-size:.88em">門市店員確認後才開始扣款；確認前都可以取消。</div>`;
       foot = `<button class="btn" data-co-next="3" ${c.pay ? '' : 'disabled'}>送出訂單</button>`;
     } else {
       const r = c.res;
-      body = r ? `<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:2em;color:var(--ok)">✓</div><b style="font-size:1.2em">已送出</b><div class="muted" style="margin-top:4px">訂單編號 ${esc(r.code)}</div><div style="margin-top:10px">${money(r.monthly, r.one_time)}</div><div class="rs" style="margin-top:8px">生活顧問 1 個工作天內聯絡您｜${esc(v.slot)}</div>${cam ? '<div class="rs">進階影像版：長輩本人同意後才生效</div>' : ''}</div>` : '<div class="card muted">送出中…</div>';
+      body = r ? `<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:2em;color:var(--ok)">✓</div><b style="font-size:1.2em">已送出</b><div class="muted" style="margin-top:4px">訂單編號 ${esc(r.code)}</div><div style="margin-top:10px">${money(r.monthly, r.one_time)}</div><div class="rs" style="margin-top:8px">門市店員 1 個工作天內聯絡您｜${esc(v.slot)}</div>${cam ? '<div class="rs">進階影像版：長輩本人同意後才生效</div>' : ''}</div>` : '<div class="card muted">送出中…</div>';
       foot = `<button class="btn" data-co-done="ords">查看購買紀錄</button><button class="btn ghost" data-co-done="m2">回到揪居家</button>`;
     }
     return `${top}<div class="scroll">${stepper(STEPS, c.step)}${body}</div><div class="pad" style="padding-bottom:12px;background:var(--bg)">${foot}</div>${leave}`;
@@ -129,9 +129,9 @@
 
   // ---------- F36 全部訂單 ----------
   V.ords = () => {
-    const O = S.ords; const G = [['進行中', o => ['待生活顧問確認', '已報名'].includes(o.status)], ['已確認', o => o.status === '已確認'], ['已取消', o => o.status === '已取消']];
+    const O = S.ords; const G = [['進行中', o => ['待門市店員確認', '已報名'].includes(o.status)], ['已確認', o => o.status === '已確認'], ['已取消', o => o.status === '已取消']];
     return page('全部訂單', !O ? '<div class="card muted">載入中…</div>' : !O.length ? '<div class="card"><b>還沒有訂單</b><div class="muted">加購、訂閱、以租代買和活動報名都會出現在這裡。</div><button class="btn ghost" data-go="x0" style="margin-top:10px">看全部服務</button></div>'
-      : G.map(([g, f]) => { const L = O.filter(f); return L.length ? `<div class="sec">${g}｜${L.length}</div>` + L.map(o => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.items.map(i => i.n).join('、'))}</b><span class="tag ${o.status === '已確認' ? 'ok' : ''}">${esc(o.status)}</span></div><div class="muted" style="font-size:.88em;margin-top:2px">${esc(o.code)}｜${esc(String(o.created_at).slice(0, 16))}${o.pay ? '｜' + esc(o.pay) : ''}</div><div style="margin-top:6px">${money(o.monthly, o.one_time)}</div>${['待生活顧問確認', '已報名'].includes(o.status) ? `<button class="tag" data-ocancel="${o.id}" style="margin-top:8px">取消</button>` : ''}</div>`).join('') : ''; }).join(''));
+      : G.map(([g, f]) => { const L = O.filter(f); return L.length ? `<div class="sec">${g}｜${L.length}</div>` + L.map(o => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.items.map(i => i.n).join('、'))}</b><span class="tag ${o.status === '已確認' ? 'ok' : ''}">${esc(o.status)}</span></div><div class="muted" style="font-size:.88em;margin-top:2px">${esc(o.code)}｜${esc(String(o.created_at).slice(0, 16))}${o.pay ? '｜' + esc(o.pay) : ''}</div><div style="margin-top:6px">${money(o.monthly, o.one_time)}</div>${['待門市店員確認', '已報名'].includes(o.status) ? `<button class="tag" data-ocancel="${o.id}" style="margin-top:8px">取消</button>` : ''}</div>`).join('') : ''; }).join(''));
   };
 
   // ---------- F31 長輩本人同意（大字、單一問題） ----------

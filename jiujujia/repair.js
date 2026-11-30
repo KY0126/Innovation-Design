@@ -60,7 +60,7 @@
       .concat([['施工方式', '背膠、不鑽孔'], ['長輩同意', p && p.version ? 'v' + p.version + '｜已確認' : '已確認']]);
     const slots = [o.label || '門市排定的時段', '同週另一個上午', '同週另一個下午'], pick = r.slot == null ? 0 : r.slot;
     return `${hdr('預約修繕')}<div class="scroll" style="padding-top:12px">
-    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市人員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 3 個月</div></div>
+    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 3 個月</div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">工作包（不必重新丈量）</div>${rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
     <div class="card"><b>選到府時段</b><div class="rwSlot">${slots.map((t, i) => `<button data-a="rwSlot" data-i="${i}" aria-pressed="${i === pick}" ${r.booked ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
       <div class="rs" style="margin-top:6px">與送裝合併到府；AR 判斷不了的地方，才另派技師場勘。</div></div>
@@ -150,7 +150,7 @@
       const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setMonth(until.getMonth() + 3);
       const H = S.hh || {}, p = H.plan, m = (H.assessment && H.assessment.measures) || {};
       const tl = [[md(done), '修繕工坊施工｜' + techOf(o), jobItems().map(x => x.split(' ×')[0]).join('、'), 'rwr'],
-        ['', '門市人員審核報價', p && p.version ? 'v' + p.version + '｜長輩已同意' : '長輩已同意', ''],
+        ['', '門市店員審核報價', p && p.version ? 'v' + p.version + '｜長輩已同意' : '長輩已同意', ''],
         ['', '擺擺看', '改善前後已存', ''],
         ['', 'AR 量測', (m.corridor_cm ? '走道 ' + m.corridor_cm + ' cm' : '') + (m.threshold_cm != null ? '、門檻 ' + m.threshold_cm + ' cm' : ''), '']];
       const first = document.createElement('div'); sc.prepend(first);

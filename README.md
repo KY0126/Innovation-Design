@@ -8,12 +8,12 @@
 |---|---|
 | Demo 影片 | `/demo`（`demo.html`）：v13（台灣口音配音、精簡版），2:40，含字幕（SRT 可下載） |
 | 設計思考流程與十大工具 | `/dt`（`jiujujia/design-thinking/`） |
-| 揪居家 App（手機） | `/app`（`jiujujia/app.html`）：家庭、生活顧問、技師同一個登入頁，依帳號身分分流；手機掃碼開啟後可「加入主畫面」 |
-| 企業管理端（電腦版） | `/admin`（`jiujujia/admin.html`）：總部與門市主管；生活顧問在門市電腦用 `/consultant`（`jiujujia/consultant.html`） |
-| 舊網址 | `/consumer`、`/technician` 導向揪居家 App；`/consultant` 仍為生活顧問電腦版 |
+| 揪居家 App（手機） | `/app`（`jiujujia/app.html`）：家庭、門市店員、技師同一個登入頁，依帳號身分分流；手機掃碼開啟後可「加入主畫面」 |
+| 企業管理端（電腦版） | `/admin`（`jiujujia/admin.html`）：總部與門市主管；門市店員在門市電腦用 `/consultant`（`jiujujia/consultant.html`） |
+| 舊網址 | `/consumer`、`/technician` 導向揪居家 App；`/consultant` 仍為門市店員電腦版 |
 
 一個揪居家 App（手機）＋企業管理端（電腦版），資料即時串接（`jiujujia/backend.js`，瀏覽器內模擬後端）。
-生活顧問分工：手機版用在到店與到府（問診、同意事項、把手機轉給長輩大字確認），只產出方案草稿；電腦版整合正式報價（有版本號）、排工作包、核准差異，長輩同意的是正式版本。
+門市店員分工：手機版用在到店與到府（問診、同意事項、把手機轉給長輩大字確認），只產出方案草稿；電腦版整合正式報價（有版本號）、排工作包、核准差異，長輩同意的是正式版本。
 
 ### 原型說明
 - 資料存在這台瀏覽器，可按右側「導覽」→「重設資料」回到示範狀態；不是正式雲端多人協作。
@@ -29,7 +29,7 @@ Innovation-Design/
 ├── dt.html                   /dt：轉址到 jiujujia/design-thinking/
 ├── app.html                  /app：轉址到 jiujujia/app.html（揪居家 App，手機）
 ├── admin.html                /admin：轉址到 jiujujia/admin.html（企業管理端，電腦版）
-├── consultant.html           /consultant：轉址到 jiujujia/consultant.html（生活顧問電腦版）
+├── consultant.html           /consultant：轉址到 jiujujia/consultant.html（門市店員電腦版）
 ├── consumer.html             舊網址，轉址到揪居家 App
 ├── technician.html           舊網址，轉址到揪居家 App
 ├── .nojekyll                 讓 GitHub Pages 原樣發布（不經 Jekyll）
@@ -39,10 +39,10 @@ Innovation-Design/
 │   ├── jiujujia_demo_v13.srt 字幕
 │   └── poster.jpg            影片封面
 ├── jiujujia/                 原型本體
-│   ├── app.html              揪居家 App（家庭、生活顧問、技師同一個登入頁，依身分分流）
-│   ├── v5.js                 App 擴充：看結果、選改善方式與安裝方式、交給生活顧問
+│   ├── app.html              揪居家 App（家庭、門市店員、技師同一個登入頁，依身分分流）
+│   ├── v5.js                 App 擴充：看結果、選改善方式與安裝方式、交給門市店員
 │   ├── admin.html            企業管理端（總部與門市主管：預約與派工、AI 推薦人力、服務地圖、校園大使）
-│   ├── consultant.html       生活顧問電腦版（案件、整合報價、工作包與排程）
+│   ├── consultant.html       門市店員電腦版（案件、整合報價、工作包與排程）
 │   ├── backend.js            瀏覽器內模擬後端（資料存在 localStorage）
 │   ├── guide.js              31 步導覽
 │   ├── manifest.webmanifest、icon-192.png、icon-512.png   加入主畫面用
