@@ -11,7 +11,7 @@ test('App 開啟到出現登入按鈕 ≦ 4 秒', async ({ page }) => {
 
 test('拼出來切到 3D，第一次算圖 ≦ 6 秒（軟體算圖）', async ({ page }) => {
   await fresh(page); await login(page, 'li@example.com');
-  await app(page, "A=>{A.S.stack=['home','m2'];A.render()}");
+  await app(page, "A=>{A.S.stack=['home','m2','rec'];A.render()}");
   await page.click('[data-wcreate]'); await page.fill('[data-wst="hope"]', '效能測試'); await page.click('[data-wnext="1"]');
   const t0 = Date.now(); await page.click('[data-wview="3d"]');
   await page.locator('.w3d canvas, .w3d .muted').first().waitFor();

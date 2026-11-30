@@ -88,9 +88,12 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   expect(await page.evaluate(async () => { await window.JJJPHASE_READY; return window.JJJPHASE(); })).toBe(1);
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(3000);
   // F01／F02 → 揪居家主頁（長輩家）有其他場域入口；切到我家有育兒與寵物
+  // 11/30 揪居家主頁定稿：其他場域、全部服務收進「為你推薦」
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
+  await page.click('.htile[data-go="rec"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('全部服務');
   await expect(page.locator('#view [data-go="x24"]').first()).toBeVisible();
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
   await page.click('[data-home="mine"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view [data-go="x34"]')).toBeVisible();
   // F15 家電健康卡 → F27
@@ -203,7 +206,7 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(3000);
   const v = page.locator('#view');
   // 標語
-  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
+  await page.evaluate(() => window.JJJ.go('rec')); await page.waitForTimeout(300);
   await expect(v).toContainText('揪居家，讓家更有電');
   // 拼出預覽圖
   await page.evaluate(() => window.JJJ.go('wish')); await page.waitForTimeout(300);

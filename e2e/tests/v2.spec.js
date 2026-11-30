@@ -91,7 +91,7 @@ test('④ 家電分工：會員中心保固清單分兩區；線上報修進線�
 test('⑤ 揪心願：創作 4 步（含自訂零件）、我也需要只限訂閱戶、100 戶進審查、總部審查通知、點數入帳', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page, 'li@example.com');
-  await app(page, "A=>{A.S.stack=['home','m2'];A.render()}");
+  await app(page, "A=>{A.S.stack=['home','m2','rec'];A.render()}");
   await page.click('[data-wcreate]');
   await page.fill('[data-wst="when"]', '晚上起床'); await page.fill('[data-wst="hope"]', '會發光的門檻條');
   await page.click('[data-wnext="1"]');
