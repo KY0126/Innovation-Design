@@ -33,7 +33,7 @@ test('實用版第 1 批：預約門市諮詢走 Demo 畫面，名額由資料�
 test('實用版第 1 批：首頁資料、偏好、長輩資料、邀請碼、觀察、草稿、需求、心願、題目投票、預購、通知', async ({ page }, info) => {
   desktopOnly(info);
   const errs = await fresh(page, false);
-  const M = familyDB({ extra: { notifications: [{ id: 3, household_id: 7, audience: 'owner', channel: 'App', kind: 'plan', title: '生活顧問已確認訂單', created_at: '2026-11-26T02:00:00Z' }, { id: 4, household_id: 8, audience: 'owner', title: '別家', created_at: '2026-11-26T02:00:00Z' }] } });
+  const M = familyDB({ extra: { notifications: [{ id: 3, household_id: 7, audience: 'owner', channel: 'App', kind: 'plan', title: '門市店員已確認訂單', created_at: '2026-11-26T02:00:00Z' }, { id: 4, household_id: 8, audience: 'owner', title: '別家', created_at: '2026-11-26T02:00:00Z' }] } });
   await loginToApp(page, M);
   const me = (await api(page, '/me')).body;
   expect(me).toEqual({ user: { id: ME, name: '陳測試', email: '', role: 'family', store: null }, household: { id: 7, name: '媽媽家', phase: 0, store: 'Digital City 高雄民族店' } });
@@ -70,7 +70,7 @@ test('實用版第 1 批：首頁資料、偏好、長輩資料、邀請碼、�
   expect(t.preorder).toEqual({ count: 1, me: true });
 
   const n = (await api(page, '/home/notifications')).body;
-  expect(n.unread).toBe(1); expect(n.notifications.map((x) => x.title)).toEqual(['生活顧問已確認訂單']);
+  expect(n.unread).toBe(1); expect(n.notifications.map((x) => x.title)).toEqual(['門市店員已確認訂單']);
   await api(page, '/home/notifications/read', { method: 'POST', body: {} });
   expect((await api(page, '/home/notifications')).body.unread).toBe(0);
   expect(errs).toEqual([]);
@@ -178,7 +178,7 @@ test('實用版第 1 批：2D／3D 圖面標「示意格局」；Demo 的示範�
   await loginToApp(page, M);
   await page.evaluate(() => { const v = document.getElementById('view'); v.insertAdjacentHTML('beforeend', '<div class="tcad" id="t2d"></div><div class="hpw" id="t3d"></div>'); (window.JJJHOOKS || []).forEach((f) => f('gl', v)); });
   await expect(page.locator('#t2d .lv-demo-layout')).toContainText('示意格局');
-  await expect(page.locator('#t3d .lv-demo-layout')).toContainText('生活顧問到府後換成您家的格局');
+  await expect(page.locator('#t3d .lv-demo-layout')).toContainText('門市店員到府後換成您家的格局');
   const cfg = (await api(page, '/config')).body;
   expect([cfg.demo, cfg.demo_accounts.length, cfg.demo_password]).toEqual([false, 0, null]);
   await expect(page.locator('#webDemo')).toBeHidden();

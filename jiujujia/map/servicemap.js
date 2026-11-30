@@ -374,7 +374,7 @@ export function mountServiceMap(root, opt = {}) {
     return `<div class="smcard"><div class="smph"><span class="nb" style="--c:${HSC[r.st][0]}">${r.no}</span>${esc(real.name)}${x}<small>${HSC[r.st][1]}｜${esc(r.sub)}</small></div><div class="smpb"><div class="kv"><span>長輩</span><b>${esc(real.elder_note || '—')}</b></div><div class="kv"><span>家人帳號</span><b>${esc(real.owner)}</b></div>
       ${wo.map(o => `<div class="kv"><span>${esc(o.kind)}</span><b>${esc(o.status)}${o.label && o.label !== '待排程' ? '｜' + esc(o.label) : ''}</b></div>`).join('')}
       ${rem.map(y => `<div class="kv"><span>${esc(y.device)}｜${esc(y.kind)}</span><b>${esc(y.status)}</b></div>`).join('')}
-      <button class="smgo" data-sm="draft" data-id="${real.id}">建立維護工單草稿</button><div class="mu">草稿送到生活顧問，確認時段後派工；地址只有負責顧問與技師看得到</div></div></div>`;
+      <button class="smgo" data-sm="draft" data-id="${real.id}">建立維護工單草稿</button><div class="mu">草稿送到門市店員，確認時段後派工；地址只有負責店員與技師看得到</div></div></div>`;
   }
   function panel() {
     const G2 = groups(), color = r => S.level === 3 ? HSC[r.st][0] : S.level === 2 ? TYC[r.s.type] : ramp(AGE[r.key] || 15);
@@ -417,7 +417,7 @@ export function mountServiceMap(root, opt = {}) {
       else if (k === 'pilot') { const g = groups().find(x => x.rows.some(r => r.s.pilot)); if (g) openGroup(g.id); S.selGroup = allRows().filter(r => r.s.pilot).map(r => r.key); S.sel = null; applyDim(); panel(); }
       else if (k === 'all') { S.open = null; S.selGroup = null; S.sel = null; applyDim(); panel(); }
       else { const g = groups().find(x => x.st === k); if (g) { openGroup(g.id); S.sel = null; applyDim(); panel(); } else toast('目前沒有符合的家庭'); } }
-    else if (a === 'draft') { b.disabled = true; try { const d = await api('/advisor/households/' + b.dataset.id + '/draft', { method: 'POST', body: { device: '感應小夜燈｜走道', kind: '年度健檢', reason: '服務地圖建立' } }); toast('已建立維護工單草稿 ' + d.code + '，生活顧問確認後派工'); await loadLive(); S.open = undefined; build(); } catch (x) { toast(x.message); b.disabled = false; } }
+    else if (a === 'draft') { b.disabled = true; try { const d = await api('/advisor/households/' + b.dataset.id + '/draft', { method: 'POST', body: { device: '感應小夜燈｜走道', kind: '年度健檢', reason: '服務地圖建立' } }); toast('已建立維護工單草稿 ' + d.code + '，門市店員確認後派工'); await loadLive(); S.open = undefined; build(); } catch (x) { toast(x.message); b.disabled = false; } }
   });
   root.addEventListener('input', e => { if (e.target.dataset.sm === 'peak') { S.peak = +e.target.value; ops(); } });
   root.addEventListener('change', e => { const t = e.target;

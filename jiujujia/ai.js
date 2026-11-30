@@ -1,5 +1,5 @@
 // 揪居家｜工作包 3：揪問 AI（浮動按鈕＋F22 對話頁）
-// 原型階段：依「這個家／這間門市」資料庫裡的資料回答（規則比對），答不了就轉給生活顧問；
+// 原型階段：依「這個家／這間門市」資料庫裡的資料回答（規則比對），答不了就轉給門市店員；
 // 正式版換成大型語言模型時，仍只把同樣這些資料交給模型，回答格式不變。
 (function () {
   const J = window.JJJ; if (!J) return;
@@ -10,7 +10,7 @@
   const roleOK = () => S.me && (S.me.role === 'family' || S.me.role === 'advisor');
   let hidden = false;
   function after(v, view) {
-    if (v === 'm2' || v === 'a1') hidden = false; // 回到揪居家主頁（顧問：今日行程）才再出現
+    if (v === 'm2' || v === 'a1') hidden = false; // 回到揪居家主頁（店員：今日行程）才再出現
     if (!roleOK() || hidden || HIDE.includes(v) || /^t/.test(v) && S.me.role !== 'family') return;
     const navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
     view.insertAdjacentHTML('beforeend', `<div class="aifab" style="bottom:${navH + 10}px"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
@@ -39,9 +39,9 @@
       return { t: `揪夜安基本 ${fmt(p('night_basic'))}、安心 ${fmt(p('night_plus'))}／月；加購揪食光 +${p('food')}、揪團聚 +${p('tv')}、揪清爽 +${p('wash')}；四個場域都要改用揪全家 ${fmt(p('all'))}／月。月付不綁約，家庭方案不依人數加價。${H.plan ? `你家目前是「${esc(J.planName ? J.planName(H.plan.plan) : H.plan.plan)}」。` : ''}`, a: [['全家場域方案', 'x24'], ['專屬居家方案', 'pl']] };
     }
     if (has(q, '訂單', '加購', '訂閱')) { const o = (await api('/home/orders')).orders; return { t: o.length ? `你有 ${o.length} 筆訂單，最新一筆「${esc(o[0].items.map(i => i.n).join('、'))}」：<b>${esc(o[0].status)}</b>。` : '目前沒有訂單。', a: [['全部訂單', 'ords'], ['全部服務', 'x0']] }; }
-    if (has(q, '預約', '門市', '顧問', '到府', '安裝')) {
+    if (has(q, '預約', '門市', '店員', '到府', '安裝')) {
       const b = S.booked, st = (H.household && H.household.store) || '綁定門市';
-      return { t: b ? `你的預約：<b>${esc(b.store)}</b> ${esc(b.slot || '')}（${esc(b.status)}）。` : `綁定門市是 <b>${esc(st)}</b>。還沒預約的話，可以先做 5 分鐘居家評估，再預約門市諮詢。`, a: b ? [['安裝進度', 'ip']] : [['開始居家評估', 'b1']], req: '請生活顧問聯絡我' };
+      return { t: b ? `你的預約：<b>${esc(b.store)}</b> ${esc(b.slot || '')}（${esc(b.status)}）。` : `綁定門市是 <b>${esc(st)}</b>。還沒預約的話，可以先做 5 分鐘居家評估，再預約門市諮詢。`, a: b ? [['安裝進度', 'ip']] : [['開始居家評估', 'b1']], req: '請門市店員聯絡我' };
     }
     if (has(q, '點數') && has(q, '我', '多少', '剩')) { const P = await api('/points'); return { t: `揪心願點數：已入帳 <b>${P.total}</b> 點、待檢核 ${P.pending} 點（併入全國電子會員點數）。`, a: [['點數紀錄', 'pts']] }; }
     if (has(q, '保固') && has(q, '我', '到期', '哪些', '家')) { const W = await api('/home/warranty'), A = W.mine.concat(W.parents), ex = A.filter(d => d.expired); return { t: `保固清單共 ${A.length} 項，其中 <b>${ex.length}</b> 項已過保${ex.length ? '：' + ex.map(d => esc(d.name)).join('、') : ''}。`, a: [['保固清單', 'wty']] }; }
@@ -59,14 +59,14 @@
   }
 
   const SUG = { family: ['媽媽昨晚還好嗎？', '我的保固哪些到期？', '我的報修進度', '這個月的摘要'], advisor: ['今天有幾件？', '門市待辦', '黃先生家進度'] };
-  const STORE_KW = ['揪居家', '長輩', '媽', '爸', '方案', '安裝', '關懷', '心願', 'AR', '量測', '設備', '夜燈', '顧問', '到府'];
+  const STORE_KW = ['揪居家', '長輩', '媽', '爸', '方案', '安裝', '關懷', '心願', 'AR', '量測', '設備', '夜燈', '店員', '到府'];
   async function loadFaq() { if (!S.faq) S.faq = (await api('/faq')).faq; return S.faq; }
   const src = f => `<div class="aisrc">依據：常見問題｜${esc(f.cat)}｜${esc(f.source || '')}${f.url ? `｜<a href="${esc(f.url)}" target="_blank" rel="noopener">來源</a>` : ''}｜${esc(String(f.updated_at || '').slice(0, 10))} 更新</div>`;
   V.ai = () => {
     const role = S.me.role, L = S.aiLog || (S.aiLog = [{ me: 0, t: role === 'advisor' ? `${esc(S.me.name)}您好，我是全國電子 AI 顧問揪揪。可以問我今天的案件、某一家的進度或說明話術。` : `您好，我是全國電子 AI 顧問揪揪，也是全國電子客服。可以問我${esc(EN())}最近的狀況、家電保固、訂單、點數，或下面的常見問題；答不了會幫您找真人。` }]);
     const F = S.faq, cats = F ? [...new Set(F.map(f => f.cat))] : [], oc = S.faqCat;
     return `${J.hdr('揪問 AI｜客服', { aplus: false })}<div class="scroll aichat" id="aiS">
-      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '生活顧問'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
+      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
       ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div class="muted">查詢資料中…</div></div>` : ''}
       <div class="ais">${(SUG[role] || []).map(x => `<button class="slot" data-aiq="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="sec" style="padding-left:0">常見問題</div>
@@ -106,7 +106,7 @@
     if (t.dataset.aigo) { go('ai'); loadFaq().then(() => { if (J.S.stack[J.S.stack.length - 1] === 'ai') render(); }).catch(() => {}); setTimeout(scroll, 0); }
     else if (t.dataset.aihide) { hidden = true; t.closest('.aifab').remove(); toast('已收起；回到揪居家主頁會再出現'); }
     else if (t.dataset.aiq) ask(t.dataset.aiq);
-    else if (t.dataset.aireq) api('/requests', { method: 'POST', body: { kind: '請生活顧問聯絡', note: t.dataset.aireq } }).then(d => toast(d.duplicate ? '已送出過，門市處理中' : '已請生活顧問聯絡您')).catch(er => toast(er.message));
+    else if (t.dataset.aireq) api('/requests', { method: 'POST', body: { kind: '請門市店員聯絡', note: t.dataset.aireq } }).then(d => toast(d.duplicate ? '已送出過，門市處理中' : '已請門市店員聯絡您')).catch(er => toast(er.message));
   }, true);
   view.addEventListener('submit', e => { if (e.target.id !== 'aiForm') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('aiQ'); const q = i.value; i.value = ''; ask(q); }, true);
   window.JJJAI = { after, ask, HIDE };

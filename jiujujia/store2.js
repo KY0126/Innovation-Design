@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS notifications (
       const d = new Date(), mon = (q && q.get('m')) || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       return J(summary(hid, mon));
     }],
-    // 生活顧問：案件依狀態分區
+    // 門市店員：案件依狀態分區
     ['GET', /^\/api\/advisor\/cases$/, ['advisor', 'hq'], (u) => J({ cases: cases(storeOf(u)) })],
     ['GET', /^\/api\/advisor\/cases\/(\d+)$/, ['advisor', 'hq'], (u, m) => { const c = cases(storeOf(u)).find(x => x.hid === +m[1]); return c ? J({ case: caseDetail(c) }) : ERR('找不到案件', 404); }],
   ]);
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   }
 
   // ===================== 工作包 4｜擴展期家庭 =====================
-  // 價目由這裡統一給（家庭端、生活顧問、總部讀同一份）；phase：0 試點、1 擴展、2 延伸
+  // 價目由這裡統一給（家庭端、門市店員、總部讀同一份）；phase：0 試點、1 擴展、2 延伸
   const CATALOG = [
     { id: 'night_basic', n: '揪夜安｜基本方案', field: 'night', monthly: 299, one: 0, phase: 0, g: '方案' },
     { id: 'night_plus', n: '揪夜安｜安心方案', field: 'night', monthly: 449, one: 0, phase: 0, g: '方案' },
@@ -137,11 +137,11 @@ CREATE TABLE IF NOT EXISTS notifications (
     { id: 'rent_washer_36', n: '以租代買｜洗脫烘洗衣機 36 期', monthly: 890, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'rent_washer_60', n: '以租代買｜洗脫烘洗衣機 60 期', monthly: 590, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'ins', n: '延保搭居家意外險', monthly: 99, one: 0, phase: 1, g: '異業加購', note: '合作產險；保費計算不使用長輩關懷資料' },
-    { id: 'clean', n: '冷氣清洗搭居家打掃', monthly: 0, one: 1800, phase: 1, g: '異業加購', note: '合作清潔業者；生活顧問統一排程，同一天到府' },
+    { id: 'clean', n: '冷氣清洗搭居家打掃', monthly: 0, one: 1800, phase: 1, g: '異業加購', note: '合作清潔業者；門市店員統一排程，同一天到府' },
     { id: 'cam', n: '揪夜安進階影像版｜門口攝影機', monthly: 100, one: 2490, phase: 1, g: '方案', note: '長輩本人同意才裝；本機錄影不上傳' },
     { id: 'link', n: '長輩關懷 2.0｜既有家電接入', monthly: 0, one: 0, phase: 1, g: '服務', note: '支援共通標準的家電直接接入，免費' },
     { id: 'cook', n: '節氣共煮｜Digital City 高雄民族店', monthly: 0, one: 0, phase: 1, g: '活動', note: '12/21（日）14:00；可帶長輩一起來' },
-    { id: 'reno', n: '新家與老宅翻修｜AR 全屋配置', monthly: 0, one: 0, phase: 2, g: '新客群', note: '生活顧問到府 AR 量測後報價' },
+    { id: 'reno', n: '新家與老宅翻修｜AR 全屋配置', monthly: 0, one: 0, phase: 2, g: '新客群', note: '門市店員到府 AR 量測後報價' },
     { id: 'baby', n: '育兒模式｜嬰兒房溫濕度', monthly: 99, one: 0, phase: 2, g: '新客群' },
     { id: 'pet', n: '寵物模式｜出門模式', monthly: 99, one: 0, phase: 2, g: '新客群' },
   ];
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS orders (
   monthly INTEGER NOT NULL DEFAULT 0,
   one_time INTEGER NOT NULL DEFAULT 0,
   pay TEXT,
-  status TEXT NOT NULL DEFAULT '待生活顧問確認',
+  status TEXT NOT NULL DEFAULT '待門市店員確認',
   note TEXT,
   by_id INTEGER,
   created_at TEXT NOT NULL,
@@ -201,21 +201,21 @@ CREATE TABLE IF NOT EXISTS video_tasks (
       if (!PAY.includes(b.pay) && L.some(c => c.monthly || c.one)) return ERR('請選擇付款方式', 400);
       if (L.some(c => c.id === 'cam') && !one("SELECT id FROM consents WHERE household_id=? AND kind='進階影像版' AND agreed=1 AND revoked_at IS NULL", [hid])) return ERR('需要長輩本人同意後才能訂購進階影像版', 400);
       const c = code('OD'), mo = L.reduce((a, x) => a + x.monthly, 0), on = L.reduce((a, x) => a + x.one, 0), free = !mo && !on;
-      run('INSERT INTO orders(household_id,code,items,monthly,one_time,pay,status,note,by_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)', [hid, c, JSON.stringify(L.map(x => ({ id: x.id, n: x.n, monthly: x.monthly, one: x.one, g: x.g }))), mo, on, free ? null : b.pay, free && L.every(x => x.g === '活動') ? '已報名' : '待生活顧問確認', String(b.note || ''), u.id, now()]);
+      run('INSERT INTO orders(household_id,code,items,monthly,one_time,pay,status,note,by_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)', [hid, c, JSON.stringify(L.map(x => ({ id: x.id, n: x.n, monthly: x.monthly, one: x.one, g: x.g }))), mo, on, free ? null : b.pay, free && L.every(x => x.g === '活動') ? '已報名' : '待門市店員確認', String(b.note || ''), u.id, now()]);
       const id = lastId();
-      run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [hid, 'owner', 'App', 'plan', '已送出：' + L.map(x => x.n.split('｜')[0]).join('、'), '生活顧問 1 個工作天內與您聯絡確認', 'order:' + id, now()]);
+      run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [hid, 'owner', 'App', 'plan', '已送出：' + L.map(x => x.n.split('｜')[0]).join('、'), '門市店員 1 個工作天內與您聯絡確認', 'order:' + id, now()]);
       persist(); return J({ id, code: c, monthly: mo, one_time: on });
     }],
     ['POST', /^\/api\/home\/orders\/(\d+)\/cancel$/, 'family', async (u, m) => {
       const hid = await myHousehold(u), o = one('SELECT * FROM orders WHERE id=? AND household_id=?', [+m[1], hid]); if (!o) return ERR('找不到訂單', 404);
-      if (!['待生活顧問確認', '已報名'].includes(o.status)) return ERR('已確認的訂單請洽生活顧問', 400);
+      if (!['待門市店員確認', '已報名'].includes(o.status)) return ERR('已確認的訂單請洽門市店員', 400);
       run("UPDATE orders SET status='已取消' WHERE id=?", [o.id]); persist(); return J({ ok: true });
     }],
     ['GET', /^\/api\/advisor\/orders$/, ['advisor', 'hq'], (u) => J({ orders: all("SELECT o.*, h.elder_name, h.store FROM orders o JOIN households h ON h.id=o.household_id" + (u.role === 'advisor' ? ' WHERE h.store=?' : '') + ' ORDER BY o.id DESC', u.role === 'advisor' ? [u.store] : []).map(o => ({ ...o, items: parse(o.items) || [], household: o.elder_name + '家' })) })],
     ['POST', /^\/api\/advisor\/orders\/(\d+)\/confirm$/, ['advisor', 'hq'], (u, m) => {
       const o = one('SELECT * FROM orders WHERE id=?', [+m[1]]); if (!o) return ERR('找不到訂單', 404);
       run("UPDATE orders SET status='已確認', confirmed_at=? WHERE id=?", [now(), o.id]);
-      run('INSERT INTO notifications(household_id,audience,channel,kind,title,link,created_at) VALUES(?,?,?,?,?,?,?)', [o.household_id, 'owner', 'App', 'plan', '生活顧問已確認訂單 ' + o.code, 'order:' + o.id, now()]);
+      run('INSERT INTO notifications(household_id,audience,channel,kind,title,link,created_at) VALUES(?,?,?,?,?,?,?)', [o.household_id, 'owner', 'App', 'plan', '門市店員已確認訂單 ' + o.code, 'order:' + o.id, now()]);
       persist(); return J({ ok: true });
     }],
     ['GET', /^\/api\/home\/consents$/, 'family', async (u) => { const hid = await myHousehold(u); return J({ consents: hid ? all('SELECT * FROM consents WHERE household_id=? ORDER BY id DESC', [hid]).map(c => ({ ...c, items: parse(c.items) || [] })) : [] }); }],
@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS video_tasks (
   metric({ g: '試點漏斗', k: 'book', l: '評估後預約門市', u: '%', t: 60, hi: 1, src: 'assessments、bookings', f: st => pct(n1("SELECT COUNT(DISTINCT b.household_id) AS n FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='門市諮詢' AND b.household_id IN (SELECT household_id FROM assessments)" + STW(st), SA(st)), n1('SELECT COUNT(DISTINCT a.household_id) AS n FROM assessments a JOIN households h ON h.id=a.household_id WHERE 1=1' + STW(st), SA(st))) });
   metric({ g: '試點漏斗', k: 'conv', l: '問診後確認方案', u: '%', t: 20, hi: 1, src: 'bookings、plans', f: st => pct(n1("SELECT COUNT(DISTINCT p.household_id) AS n FROM plans p JOIN households h ON h.id=p.household_id WHERE p.status='已確認'" + STW(st), SA(st)), n1("SELECT COUNT(DISTINCT b.household_id) AS n FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='門市諮詢' AND b.status='已完成'" + STW(st), SA(st))) });
   metric({ g: '試點漏斗', k: 'inst', l: '到府安裝完成', u: '戶', src: 'bookings', f: st => n1("SELECT COUNT(DISTINCT b.household_id) AS n FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='到府安裝' AND b.status='已完成'" + STW(st), SA(st)) });
-  metric({ g: '服務品質', k: 'plan_min', l: '單次規劃時間（平均）', u: '分', t: 30, hi: 0, src: 'metrics（生活顧問計時）', f: () => { const r = one("SELECT AVG(duration_s) AS v FROM metrics WHERE type='advisor'"); return r && r.v ? Math.round(r.v / 6) / 10 : null; } });
+  metric({ g: '服務品質', k: 'plan_min', l: '單次規劃時間（平均）', u: '分', t: 30, hi: 0, src: 'metrics（門市店員計時）', f: () => { const r = one("SELECT AVG(duration_s) AS v FROM metrics WHERE type='advisor'"); return r && r.v ? Math.round(r.v / 6) / 10 : null; } });
   metric({ g: '服務品質', k: 'first_pass', l: '驗收一次通過率', u: '%', t: 90, hi: 1, src: 'acceptance_results', f: () => pct(n1('SELECT COUNT(*) AS n FROM acceptance_results WHERE first_pass=1'), n1('SELECT COUNT(*) AS n FROM acceptance_results')) });
   metric({ g: '服務品質', k: 'diff', l: '技師現場差異（待核准）', u: '件', src: 'site_diffs', f: () => n1("SELECT COUNT(*) AS n FROM site_diffs WHERE status='待審核'") });
   metric({ g: '長輩關懷', k: 'care', l: '關懷事件', u: '件', src: 'care_events', f: st => n1('SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE 1=1' + STW(st), SA(st)) });

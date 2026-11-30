@@ -1,7 +1,7 @@
 // 實用版：各家真實格局（docs/design/實用版_Live版全功能搬遷設計.md 3-1 節）
-// 生活顧問到府量好每個房間的寬深、地板材質、天花高度，存進 jjj.floorplans；家人、技師的 2D 施工圖、3D 鳥瞰、夜間模擬改用這份格局。
+// 門市店員到府量好每個房間的寬深、地板材質、天花高度，存進 jjj.floorplans；家人、技師的 2D 施工圖、3D 鳥瞰、夜間模擬改用這份格局。
 // 做法：cad.js 的住宅模板是 3 排（上排臥室／浴室／洗衣陽台、中間走道、下排廚房／客廳＋玄關），
-// 依顧問量的尺寸把模板座標分段等比例換算（牆、門窗、家具、電器、動線、裁切範圍一起換），2D、3D、夜間模擬不用重寫。
+// 依店員量的尺寸把模板座標分段等比例換算（牆、門窗、家具、電器、動線、裁切範圍一起換），2D、3D、夜間模擬不用重寫。
 // 範圍（設計文件「要做」）：房間尺寸、地板材質、天花高度；門窗位置跟著房間移動；不做斜牆、多樓層。
 (function () {
   if (!window.JJJ_LIVE) return;
@@ -12,7 +12,7 @@
   let orig = null, cur = null;
   const C = () => window.JJJCAD;
   const clone = (x) => JSON.parse(JSON.stringify(x));
-  // 整理顧問輸入：限制合理範圍，客廳寬 = 總寬 − 廚房
+  // 整理店員輸入：限制合理範圍，客廳寬 = 總寬 − 廚房
   function norm(L) {
     const o = Object.assign({}, DEF, L || {});
     for (const k of Object.keys(LIM)) o[k] = Math.round(Math.max(LIM[k][0], Math.min(LIM[k][1], Number(o[k]) || DEF[k])) / 10) * 10;
@@ -74,7 +74,7 @@
     return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'cad.js?v=20261127b'; s.onload = () => { hookPlan(); res(); }; s.onerror = rej; document.head.appendChild(s); });
   }
 
-  // ── 生活顧問的格局編輯器（門市電腦版、App 顧問模式都可以開） ──
+  // ── 門市店員的格局編輯器（門市電腦版、App 店員模式都可以開） ──
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CSS = `.lvfp{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:inherit}
 .lvfp>div{background:#fff;border-radius:14px;width:min(980px,96vw);max-height:94vh;overflow:auto;padding:16px 18px;color:#1F2328}

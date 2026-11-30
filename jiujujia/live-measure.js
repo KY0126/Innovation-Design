@@ -18,13 +18,13 @@
     { key: 'threshold', label: '浴室門檻高度', short: '門檻高', unit: 'cm', kind: 'height' },
     { key: 'dist', label: '床邊到浴室門口的距離', short: '床到浴室', unit: '公尺', kind: 'dist' },
   ];
-  // 材質：影響安裝方式（家人點選，不確定交給生活顧問到府確認；不做 AI 判斷）
+  // 材質：影響安裝方式（家人點選，不確定交給門市店員到府確認；不做 AI 判斷）
   const MATS = [
     { key: 'bath', name: '浴室地板', why: '止滑條貼法', opts: ['磁磚', '木地板', '塑膠地板', '石材'] },
     { key: 'wall', name: '走廊牆面', why: '夜燈固定方式', opts: ['水泥牆', '木板牆', '磁磚牆', '輕隔間'] },
     { key: 'door', name: '大門門框', why: '門窗感測器貼法', opts: ['鋁框', '木框', '鐵框'] },
   ];
-  const UNSURE = '待顧問確認';
+  const UNSURE = '待店員確認';
   const fmtU = (cm, unit) => (unit === '公尺' ? Math.round(cm / 10) / 10 : Math.round(cm * 2) / 2);
 
   const css = document.createElement('style');
@@ -169,7 +169,7 @@
         body = `<div class="lvm-pad" style="text-align:center"><b>AR 量測中</b><div class="lvm-note">${height ? '先點底部，再把準心往上移到頂端點一下。' : '出現圓圈後點一下放起點，再點一下放終點。'}</div><button class="btn ghost" data-m="pick">取消</button></div>`;
       } else {
         body = `<div class="lvm-pad" style="text-align:center"><div class="muted">${esc(opt.label)}</div><div class="lvm-big">約 ${fmt(st.val)} ${esc(opt.unit)}</div>
-          <div class="lvm-note">${st.mode === 'xr' ? 'AR 實測｜約 ±1～3 cm｜不拍照、不存影像，只存這個數字' : '照片比例尺｜約 ±3–5 cm，僅供參考；生活顧問到府會再複量'}</div>
+          <div class="lvm-note">${st.mode === 'xr' ? 'AR 實測｜約 ±1～3 cm｜不拍照、不存影像，只存這個數字' : '照片比例尺｜約 ±3–5 cm，僅供參考；門市店員到府會再複量'}</div>
           <button class="btn" data-m="use">使用這個數字</button><button class="btn ghost" data-m="pick">重新量</button></div>
           ${img && st.mode === 'photo' ? '<div class="armw" style="flex:none"><canvas id="lvmC"></canvas></div>' : ''}`;
       }
@@ -259,7 +259,7 @@
         ${xrOK ? `<button class="btn" data-w="xr">${L.length === ITEMS.length ? '開始 AR 量測（3 項依序）' : L.length ? `繼續 AR 量剩下 ${L.length} 項` : '用 AR 全部重量'}</button><div class="lvm-note">依序量走道寬、門檻高、床到浴室；經過插座時按「＋ 標插座」。</div>`
           : '<div class="lvm-note">這支手機的瀏覽器不支援網頁 AR（iPhone 的 Safari 目前都不支援），每一項按「量」用拍照量，插座用＋－記數。</div>'}
         <div class="lvw-card">${rows}</div>
-        <div class="lvw-card"><b>材質確認</b><span class="muted" style="font-size:.85em">　已選 ${nm}／${MATS.length}・不確定可交給生活顧問到府確認</span>${mats}</div>
+        <div class="lvw-card"><b>材質確認</b><span class="muted" style="font-size:.85em">　已選 ${nm}／${MATS.length}・不確定可交給門市店員到府確認</span>${mats}</div>
         <button class="btn" data-w="use">帶入評估表</button>
         <div class="muted" style="font-size:.85em;margin-top:8px;line-height:1.6">只存數字與選項，不存照片、不上傳影像。沒量的項目可以回到評估表用捲尺量好直接填。</div>
       </div></div>`;

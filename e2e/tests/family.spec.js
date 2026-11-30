@@ -1,10 +1,10 @@
-// 工作包 4：擴展期家庭。全部服務 → 加購與訂閱 4 步 → 訂單存資料庫 → 生活顧問確認
+// 工作包 4：擴展期家庭。全部服務 → 加購與訂閱 4 步 → 訂單存資料庫 → 門市店員確認
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const J = (page, path, o) => page.evaluate(async ([p, o]) => { const r = await fetch('/api' + p, Object.assign({ headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' } }, o || {})); return Object.assign({ _s: r.status }, await r.json()); }, [path, o ? Object.assign({}, o, { body: o.body ? JSON.stringify(o.body) : undefined }) : o]);
 const app = (page, f) => page.evaluate(new Function('return (' + f + ')(window.JJJAPP)'));
 
-test('全家場域方案 → 加購與訂閱 4 步 → 全部訂單；生活顧問確認後家庭看到「已確認」', async ({ page }, info) => {
+test('全家場域方案 → 加購與訂閱 4 步 → 全部訂單；門市店員確認後家庭看到「已確認」', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
@@ -21,7 +21,7 @@ test('全家場域方案 → 加購與訂閱 4 步 → 全部訂單；生活顧�
   await page.locator('[data-copay]').first().click(); await page.click('[data-co-next="3"]');
   await expect(page.locator('#view')).toContainText('已送出');
   await page.click('[data-co-done="ords"]');
-  await expect(page.locator('#view')).toContainText('待生活顧問確認');
+  await expect(page.locator('#view')).toContainText('待門市店員確認');
   const o = (await J(page, '/home/orders')).orders[0];
   expect(o.monthly).toBe(300);
   expect(o.items.map(i => i.id).sort()).toEqual(['food', 'wash']);

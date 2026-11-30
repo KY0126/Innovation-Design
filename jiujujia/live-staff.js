@@ -1,6 +1,6 @@
-// 實用版（Live）員工端 API：生活顧問（第 2 批）；技師（第 3 批）、總部（第 4 批）接在後面
-// 接在 live-api.js 的路由表後面：同一套 Demo 畫面（app.html 顧問模式、consultant.html），回傳格式同 Demo 模擬後端（backend.js、store*.js）
-// 權限由資料庫把關（jjj.is_store_staff：本門市生活顧問或總部）；這裡再檢查一次，訊息才會跟 Demo 一樣
+// 實用版（Live）員工端 API：門市店員（第 2 批）；技師（第 3 批）、總部（第 4 批）接在後面
+// 接在 live-api.js 的路由表後面：同一套 Demo 畫面（app.html 店員模式、consultant.html），回傳格式同 Demo 模擬後端（backend.js、store*.js）
+// 權限由資料庫把關（jjj.is_store_staff：本門市門市店員或總部）；這裡再檢查一次，訊息才會跟 Demo 一樣
 (function () {
   if (!window.JJJ_LIVE) return;
   function boot() {
@@ -14,7 +14,7 @@
     const short = (iso) => T().short(ls(iso));
     const nowIso = () => new Date().toISOString();
 
-    // 門市範圍：總部可用 ?store= 篩選，生活顧問固定自己門市（同 Demo 的 c4）
+    // 門市範圍：總部可用 ?store= 篩選，門市店員固定自己門市（同 Demo 的 c4）
     const storeOf = (c, qs) => { if (c.role === 'hq') { const s = qs && qs.get && v2(qs.get('store')); const st = s && R().storeByName(s); return st ? st.name : null; } return c.store; };
     async function hhOf(c, hid) {
       const h = await q(db('households').select('*').eq('id', Number(hid)).maybeSingle());
@@ -80,7 +80,7 @@
       return L;
     }
     // 工作包（同 Demo 的 ensurePackages）
-    const PKG = { A: ['關懷設備安裝', '全國電子技師'], B: ['夜間照明', '全國電子技師'], S: ['設備檢修', '全國電子技師'] };
+    const PKG = { A: ['關懷設備安裝', '協力技師'], B: ['夜間照明', '協力技師'], S: ['設備檢修', '協力技師'] };
     async function ensurePackages(bid, hid, sel, o = {}) {
       const have = new Set((await q(db('work_packages').select('code').eq('booking_id', bid))).map((x) => x.code));
       const add = async (code, who) => { if (have.has(code)) return; await q(db('work_packages').insert({ booking_id: bid, household_id: hid, code, name: PKG[code][0], team: PKG[code][1], assignee_id: who || null })); have.add(code); };
@@ -142,7 +142,7 @@
     }
 
     const add = (...r) => routes.splice(routes.length, 0, r);
-    // ── 生活顧問 ──
+    // ── 門市店員 ──
     add('GET', /^\/api\/advisor\/bookings$/, ADV, async (c, m, b, qs) => {
       const st = storeOf(c, qs), d = today();
       const B = await q(inStore(db('bookings').select('*').eq('kind', '門市諮詢').in('status', ['待指派', '已指派']).gte('slot_start', d), st).order('slot_start'));
@@ -204,8 +204,8 @@
       const as = await q(db('assessments').select('measures, dims').eq('household_id', h.id).order('id', { ascending: false }).limit(1));
       const th = as[0] ? u5(as[0]).measures.threshold_cm : null;
       const pins = Array.isArray(body.pins) ? cleanPins(body.pins) : defaultPins(sel, { threshold: th });
-      await rpc('add_plan_version', { p_hid: h.id, p_plan: p.id, p_pins: pins, p_status: '草稿', p_reason: '生活顧問建立方案' });
-      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '生活顧問送出改善方案', p_body: `一次性 ${tot.one} 元，月費 ${tot.m} 元；請和長輩一起確認`, p_link: 'plan' });
+      await rpc('add_plan_version', { p_hid: h.id, p_plan: p.id, p_pins: pins, p_status: '草稿', p_reason: '門市店員建立方案' });
+      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '門市店員送出改善方案', p_body: `一次性 ${tot.one} 元，月費 ${tot.m} 元；請和長輩一起確認`, p_link: 'plan' });
       await audit('建立方案', Ce(h), `一次性 ${tot.one}／月費 ${tot.m}`);
       return J({ ok: true, totals: tot, household: Ce(h) });
     });
@@ -214,7 +214,7 @@
       const h = await hhOf(c, m[1]); if (!Array.isArray(body.pins)) throw new E('圖面資料不正確');
       const pins = cleanPins(body.pins), v = await work.latestVersion(h.id);
       if (v && v.status === '草稿') await q(db('plan_versions').update({ pins }).eq('id', v.id));
-      else await rpc('add_plan_version', { p_hid: h.id, p_plan: v && v.plan_id, p_pins: pins, p_status: '草稿', p_reason: v2(body.reason, 60) || '生活顧問調整圖面（需長輩再確認）' });
+      else await rpc('add_plan_version', { p_hid: h.id, p_plan: v && v.plan_id, p_pins: pins, p_status: '草稿', p_reason: v2(body.reason, 60) || '門市店員調整圖面（需長輩再確認）' });
       await audit('調整方案圖面', Ce(h), `${pins.length} 個標記`);
       return J(await planView(h));
     });
@@ -264,7 +264,7 @@
       const items = Array.isArray(body.items) ? body.items.slice(0, 60) : [];
       const [x] = await q(db('quotes').insert({ household_id: h.id, version: v, total: body.total | 0, pending: body.pending | 0, items, is_formal: true, advisor_id: c.uid, status: '待長輩確認', at: v2(body.at, 40) || null }).select('id'));
       await q(db('households').update({ phase: Math.max(h.phase || 0, 2), updated_at: nowIso() }).eq('id', h.id));
-      await rpc('notify_household', { p_household: h.id, p_kind: 'quote', p_title: `正式報價第 ${v} 版`, p_body: '生活顧問已送出正式報價，請和長輩一起確認；長輩同意後才成交', p_link: 'quote' });
+      await rpc('notify_household', { p_household: h.id, p_kind: 'quote', p_title: `正式報價第 ${v} 版`, p_body: '門市店員已送出正式報價，請和長輩一起確認；長輩同意後才成交', p_link: 'quote' });
       // LINE 推播（家人有加官方帳號才會收到；失敗不影響報價）
       try { const C = window.JJJ_LIVE_CFG, { data: { session } } = await window.JJJLIVEAPI.H.sb().auth.getSession();
         await fetch(C.supabaseUrl + '/functions/v1/line-push', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ action: 'quote', quote_id: x.id }) }); } catch (e) {}
@@ -296,10 +296,10 @@
       const o = await q(db('orders').select('*').eq('id', +m[1]).maybeSingle()); if (!o) throw new E('找不到訂單', 404);
       await hhOf(c, o.household_id);
       await q(db('orders').update({ status: '已確認', confirmed_at: nowIso() }).eq('id', o.id));
-      await rpc('notify_household', { p_household: o.household_id, p_kind: 'plan', p_title: '生活顧問已確認訂單 ' + o.code, p_body: '', p_link: 'order:' + o.id });
+      await rpc('notify_household', { p_household: o.household_id, p_kind: 'plan', p_title: '門市店員已確認訂單 ' + o.code, p_body: '', p_link: 'order:' + o.id });
       return J({ ok: true });
     });
-    // 門市待辦（生活顧問與總部共用；同 Demo 的 /api/admin/*）
+    // 門市待辦（門市店員與總部共用；同 Demo 的 /api/admin/*）
     add('POST', /^\/api\/admin\/requests\/(\d+)\/done$/, ADV, async (c, m) => {
       const r = await q(db('requests').select('*').eq('id', +m[1]).maybeSingle()); if (!r) throw new E('找不到資料', 404);
       await hhOf(c, r.household_id);
@@ -349,13 +349,13 @@
       const layout = { bed: L.bed, bath: L.bath, ldy: L.ldy, kit: L.kit, top: L.top, hall: L.hall, bot: L.bot, fin: L.fin, ceil: L.ceil };
       await q(db('floorplans').upsert({ household_id: h.id, layout, note: note || null, updated_by: c.uid, updated_at: nowIso() }));
       await touch(h.id);
-      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '生活顧問畫好您家的格局了', p_body: '2D 施工圖、3D 鳥瞰和夜間模擬已換成您家的格局', p_link: 'plan' });
+      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '門市店員畫好您家的格局了', p_body: '2D 施工圖、3D 鳥瞰和夜間模擬已換成您家的格局', p_link: 'plan' });
       await audit('更新真實格局', Ce(h), `總寬 ${L.W}｜走道 ${L.hall} mm`);
       return J({ ok: true, layout });
     });
     add('DELETE', /^\/api\/advisor\/floorplan\/(\d+)$/, ADV, async (c, m) => { const h = await hhOf(c, m[1]); await q(db('floorplans').delete().eq('household_id', h.id)); await audit('改回範本格局', Ce(h)); return J({ ok: true }); });
 
-    // 格局編輯入口：App 顧問模式的「案件詳情」、門市電腦版的個案頁
+    // 格局編輯入口：App 店員模式的「案件詳情」、門市電腦版的個案頁
     const fpCard = (hid, fp) => `<div class="card lv-fp" style="margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><span><b>真實格局</b><span class="muted" style="display:block;font-size:.85em">${fp ? '已畫好｜家人與技師看到的施工圖、3D 都用這份' : '尚未畫｜家人目前看到的是示意格局'}</span></span><button class="btn" style="width:auto;padding:8px 14px" data-lvfp="${hid}">${fp ? '修改格局' : '到府畫格局'}</button></div>`;
     const fpState = {};
     async function fpLoad(hid) { if (fpState[hid] === undefined) { try { const r = await q(db('floorplans').select('household_id').eq('household_id', hid).maybeSingle()); fpState[hid] = !!r; } catch (e) { fpState[hid] = false; } } return fpState[hid]; }
@@ -455,7 +455,7 @@
     add('POST', /^\/api\/tech\/orders\/(\d+)\/complete$/, TECH, async (c, m, body) => {
       const b = await myOrder(c, m[1]); if (b.status !== '進行中') throw new E('請先按「開始安裝」');
       const st = pickSteps(body.steps); if (Object.keys(st).length < STEPS.length) throw new E('請完成全部安裝步驟');
-      if (await stopped(b, 'A')) throw new E('有暫停中的差異回報，請等生活顧問核准');
+      if (await stopped(b, 'A')) throw new E('有暫停中的差異回報，請等門市店員核准');
       await q(db('work_packages').update({ status: '已完成', done_at: nowIso() }).eq('booking_id', b.id).eq('code', 'A'));
       const left = (await q(db('work_packages').select('id').eq('booking_id', b.id).neq('status', '已完成'))).length;
       await q(db('bookings').update({ status: left ? '進行中' : '待驗收', progress: 5, steps: st, diff: v2(body.diff, 100) || null }).eq('id', b.id));
@@ -478,7 +478,7 @@
       const b = await myOrder(c, m[1]), P = await myPkg(c, b, m[2]);
       if (P.code === 'A') throw new E('工作包 A 請用完工回報'); if (P.status !== '進行中') throw new E('請先開始這個工作包');
       if (Object.keys(P.steps || {}).length < (P.step_names || []).length) throw new E('請完成全部步驟');
-      if (await stopped(b, P.code)) throw new E('有暫停中的差異回報，請等生活顧問核准');
+      if (await stopped(b, P.code)) throw new E('有暫停中的差異回報，請等門市店員核准');
       await q(db('work_packages').update({ status: '已完成', done_at: nowIso() }).eq('id', P.id));
       await pinState(b.household_id, P.code, 'done');
       if (P.code === 'S') await q(db('devices').update({ status: '正常', warn: null }).eq('household_id', b.household_id).eq('source', '到府安裝').not('warn', 'is', null));
@@ -519,7 +519,7 @@
       await q(db('acceptance_results').upsert({ booking_code: String(body.code || '').slice(0, 30), first_pass: !!body.first_pass, by_id: c.uid })); return J({ ok: true });
     });
 
-    // ── 總部後台（第 4 批）：生活顧問共用的列表限自己門市，總部看全部 ──
+    // ── 總部後台（第 4 批）：門市店員共用的列表限自己門市，總部看全部 ──
     const HQ = ['hq'];
     const staffFn = async (body) => {
       const C = window.JJJ_LIVE_CFG, { data: { session } } = await window.JJJLIVEAPI.H.sb().auth.getSession();
@@ -560,10 +560,10 @@
       const g = await q(db('bookings').select('*').eq('id', +m[1]).eq('kind', '門市諮詢').maybeSingle()); if (!g) throw new E('找不到資料', 404);
       if (c.role !== 'hq' && g.store !== c.store) throw new E('只能處理自己門市的資料', 403);
       const a = await q(db('profiles').select('id, display_name, role, store, disabled').eq('id', String(body.assignee_id || '')).maybeSingle());
-      if (!a || a.role !== 'advisor' || a.disabled) throw new E('請選擇生活顧問'); if (a.store !== g.store) throw new E('只能指派同門市的生活顧問');
+      if (!a || a.role !== 'advisor' || a.disabled) throw new E('請選擇門市店員'); if (a.store !== g.store) throw new E('只能指派同門市的門市店員');
       if (!['待指派', '已指派'].includes(g.status)) throw new E('這筆預約已結束');
       await q(db('bookings').update({ assignee_id: a.id, status: '已指派' }).eq('id', g.id));
-      await audit('指派生活顧問', g.code, a.display_name); return J({ ok: true });
+      await audit('指派門市店員', g.code, a.display_name); return J({ ok: true });
     });
     add('POST', /^\/api\/admin\/bookings\/(\d+)\/status$/, ADV, async (c, m, body) => {
       const g = await q(db('bookings').select('*').eq('id', +m[1]).maybeSingle()); if (!g) throw new E('找不到資料', 404);
@@ -620,7 +620,7 @@
       ['試點漏斗', 'book', '評估後預約門市', '%', 60, 1, 'assessments、bookings', (r) => pct(r.booked, r.diag)],
       ['試點漏斗', 'conv', '問診後確認方案', '%', 20, 1, 'bookings、plans', (r) => pct(r.conf, r.consulted)],
       ['試點漏斗', 'inst', '到府安裝完成', '戶', null, 1, 'bookings', (r) => r.inst],
-      ['服務品質', 'plan_min', '單次規劃時間（平均）', '分', 30, 0, 'metrics（生活顧問計時）', (r) => (r.plan_s ? Math.round(r.plan_s / 6) / 10 : null)],
+      ['服務品質', 'plan_min', '單次規劃時間（平均）', '分', 30, 0, 'metrics（門市店員計時）', (r) => (r.plan_s ? Math.round(r.plan_s / 6) / 10 : null)],
       ['服務品質', 'first_pass', '驗收一次通過率', '%', 90, 1, 'acceptance_results', (r) => pct(r.fp, r.fpn)],
       ['服務品質', 'diff', '技師現場差異（待核准）', '件', null, 1, 'site_diffs', (r) => r.diffs],
       ['服務品質', 'bot', 'LINE 小幫手答得出來', '%', 80, 1, 'bot_logs（LINE 官方帳號）', (r) => pct(r.bota, r.bot)],

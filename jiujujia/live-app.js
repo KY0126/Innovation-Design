@@ -71,7 +71,7 @@
     const name = (LV.me && LV.me.display_name) || '';
     if (!LV.hh) {
       page('揪居家', `<div class="card lv-hero"><div class="lv-red"><div class="s">歡迎${name ? '，' + esc(name) : ''}</div><div class="b">先建立長輩家</div><div class="s">建立後可以邀請兄弟姊妹一起看</div></div>
-        <div class="lv-in"><div class="lv-em">免費居家評估：量尺寸＋燈號報告＋生活顧問解說</div>${timeline(0)}
+        <div class="lv-in"><div class="lv-em">免費居家評估：量尺寸＋燈號報告＋門市店員解說</div>${timeline(0)}
         <button class="btn" data-lv="newhh">建立長輩家，開始免費評估</button><button class="btn ghost" data-lv="join">我有邀請碼</button></div></div>
         <div class="sec">要處理的事</div><div class="card muted" style="text-align:center">目前沒有要處理的事</div>`, { key: 'jjj' });
       return;
@@ -85,7 +85,7 @@
     const lightsHtml = a ? lightRow(a.result.lights || []) : '';
     page('揪居家', `${LV.hhs.length > 1 ? `<div class="seg" role="group" aria-label="切換長輩家" style="margin:0 0 10px">${LV.hhs.map((x) => `<button data-lv="pickhh" data-id="${x.id}" aria-pressed="${x.id === h.id}">${esc(x.elder_name)}</button>`).join('')}</div>` : ''}
       <div class="card lv-hero"><div class="lv-red"><div class="s">長輩家</div><div class="b">${esc(h.elder_name)}家</div><div class="s">${a ? '最近一次評估：' + new Date(a.created_at).toLocaleDateString('zh-TW') : '還沒做居家評估'}</div></div>
-      <div class="lv-in">${timeline(h.stage || 0)}${a ? lightsHtml + `<button class="btn" data-lv="assess">重新評估</button><button class="btn ghost" data-lv="shareS1">分享評估結果給家人</button>` : `<div class="lv-em">免費居家評估：量尺寸＋燈號報告＋生活顧問解說</div><button class="btn" data-lv="assess">開始免費評估</button>`}</div></div>
+      <div class="lv-in">${timeline(h.stage || 0)}${a ? lightsHtml + `<button class="btn" data-lv="assess">重新評估</button><button class="btn ghost" data-lv="shareS1">分享評估結果給家人</button>` : `<div class="lv-em">免費居家評估：量尺寸＋燈號報告＋門市店員解說</div><button class="btn" data-lv="assess">開始免費評估</button>`}</div></div>
       <div class="card lv-inv"><div><b>邀家人一起加入</b><div class="muted" style="font-size:.88em">兄弟姊妹加入同一個長輩家，雙方各得一份小禮（禮品待定）</div></div><button class="btn ghost" data-lv="invite" style="width:auto;margin:0;padding:8px 16px">邀請</button></div>
       <div class="lv-grid">${[['care', '長輩關懷'], ['wish', '揪心願'], ['quote', '方案與訂單'], ['family', '家人']].map(([k, n]) => `<button data-lv="${k}"><span class="i" aria-hidden="true"></span>${n}</button>`).join('')}</div>
       <div class="sec">要處理的事　${(nt || []).length}</div>${(nt || []).length ? `<div class="glist">${nt.map((n) => `<button class="gi" data-lv="note" data-id="${n.id}" data-link="${esc(n.link || '')}"><span><b>${esc(n.title)}</b><span class="muted" style="display:block;font-size:.85em">${new Date(n.created_at).toLocaleString('zh-TW')}</span></span><span class="chev">›</span></button>`).join('')}</div>` : '<div class="card muted" style="text-align:center">目前沒有要處理的事</div>'}`, { key: 'jjj' });
@@ -115,7 +115,7 @@
   function assessForm() {
     page('居家評估', `<form class="card" id="lvAs" novalidate>
       <div class="card" style="border:1px solid #D4003C;margin:0 0 12px"><b>用手機 AR 一次量完</b><div class="muted" style="font-size:.9em">走道寬、門檻高、床到浴室，順路標插座、確認材質，約 3 分鐘</div><button type="button" class="btn" data-lvwalk="1" style="margin-top:8px;width:100%">開始 AR 量測</button><div class="muted" style="font-size:.85em;text-align:center;margin-top:4px">iPhone 會改用照片＋尺</div><div class="muted" id="lvWalkSum" style="font-size:.85em;margin-top:6px"></div></div>
-      <p class="muted" style="margin:0 0 8px">每一格也可以單獨按「用手機量」，或用捲尺量好直接填。量不準的地方，生活顧問到府時會再確認。</p>
+      <p class="muted" style="margin:0 0 8px">每一格也可以單獨按「用手機量」，或用捲尺量好直接填。量不準的地方，門市店員到府時會再確認。</p>
       <label class="muted">床邊到浴室的走道寬度（公分）<input class="fld" name="corridor" type="number" inputmode="decimal" min="30" max="300" step="0.5" required></label>${measBtn('corridor')}
       <label class="muted" style="display:block;margin-top:10px">浴室門檻高度（公分，沒有門檻填 0）<input class="fld" name="threshold" type="number" inputmode="decimal" min="0" max="30" step="0.1" required></label>${measBtn('threshold')}
       <label class="muted" style="display:block;margin-top:10px">床邊到浴室門口的距離（公尺）<input class="fld" name="dist" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" required></label>${measBtn('dist')}
@@ -170,7 +170,7 @@
       <div style="text-align:right"><b>合計 ${Number(q.total || 0).toLocaleString()} 元</b></div>
       ${done.has(q.id) ? `<p class="muted">已同意（${new Date(done.get(q.id).created_at).toLocaleString('zh-TW')}${done.get(q.id).on_behalf ? '，由家人代為操作' : ''}）</p>`
         : `<button class="btn" data-lv="consent" data-q="${q.id}" data-b="0">我是長輩本人，我同意</button><button class="btn ghost" data-lv="consent" data-q="${q.id}" data-b="1">長輩本人已親口同意，由我代為操作</button><p class="muted" style="font-size:.82em">一定要長輩本人同意才成交；長輩不同意，家人不能代為下單。</p>`}</div>`).join('')
-      : '<div class="card muted" style="text-align:center">生活顧問送出正式報價後會出現在這裡，也會用 LINE 通知您。</div>', { key: 'quote' });
+      : '<div class="card muted" style="text-align:center">門市店員送出正式報價後會出現在這裡，也會用 LINE 通知您。</div>', { key: 'quote' });
   }
   // ── 長輩關懷（P3／P4 點進來的地方） ──
   async function care() {
@@ -314,7 +314,7 @@
       toast('已帶入：' + label + ' ' + v + ' ' + unit);
     } });
   });
-  // 一次量完：帶回 3 個數字、插座數、材質（材質「待顧問確認」也照存，顧問到府時確認）
+  // 一次量完：帶回 3 個數字、插座數、材質（材質「待店員確認」也照存，店員到府時確認）
   const srcTxt = (mode) => (mode === 'xr' ? '已用 AR 量（約 ±1～3 cm）；可直接改' : '已用照片量（約 ±3–5 cm，僅供參考）；可直接改');
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-lvwalk]'); if (!t || !window.JJJMeasure) return;
@@ -347,7 +347,7 @@
     await loadMe();
     LV.ready = true;
     if (window.JJJAPP) window.JJJAPP.render();
-    // 員工（生活顧問、技師）在後台用員工編號登入後回到 App：直接進員工畫面（顧問 a1、技師 t1）
+    // 員工（門市店員、技師）在後台用員工編號登入後回到 App：直接進員工畫面（店員 a1、技師 t1）
     if (LV.user && LV.me && LV.me.role !== 'family' && window.JJJLIVEAPI) return toApp('staff');
     if (saved && LV.user) return afterLogin(saved);
     if (invite || wishId) {

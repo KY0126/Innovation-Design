@@ -10,7 +10,7 @@
 
   // 實用版才載入：Supabase、設定、登入後畫面（保持載入順序）
   const V = '20261127b';
-  // 員工頁（後台 adm、生活顧問電腦版 con）也接同一套 API：live-admin.js 負責員工登入的連線
+  // 員工頁（後台 adm、門市店員電腦版 con）也接同一套 API：live-admin.js 負責員工登入的連線
   let ready; window.JJJLIVEREADY = new Promise((r) => { ready = r; }); window.JJJLIVEREADY_DONE = () => ready();
   ['vendor/supabase-2.119.2.js', 'live-config.js?v=' + V, 'live-rules.js?v=' + V, 'live-layout.js?v=' + V, ...(PAGE === 'app' ? ['live-measure.js?v=' + V, 'live-app.js?v=' + V] : ['live-admin.js?v=' + V]), 'live-api.js?v=' + V, 'live-staff.js?v=' + V].forEach((src) => {
     const s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);

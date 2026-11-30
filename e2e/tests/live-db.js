@@ -18,7 +18,7 @@ function rpcs() {
     slot_taken: (b, st) => b.p_slots.map((s) => ({ slot: s, n: st.db.bookings.filter((x) => x.store === b.p_store && x.slot_start === s && x.kind === '門市諮詢' && x.status !== '已取消').length })),
     book_consult: (b, st) => {
       const hid = myHH(st); if (!hid) err('尚未建立家庭資料');
-      const h = st.db.households.find((x) => x.id === hid); if ((h.phase || 0) >= 2) err('已有生活顧問的方案，請直接聯絡綁定門市');
+      const h = st.db.households.find((x) => x.id === hid); if ((h.phase || 0) >= 2) err('已有門市店員的方案，請直接聯絡綁定門市');
       const s = storeOf(b.p_store); if (!s) err('請選擇門市');
       if (!s[1][1].includes(String(b.p_slot).slice(11, 16))) err('這個時段無法預約，請重新選擇');
       if (st.db.bookings.some((x) => x.store === s[0] && x.slot_start === b.p_slot && x.kind === '門市諮詢' && x.status !== '已取消')) err('這個時段剛剛額滿了，請選擇其他時段');
@@ -30,7 +30,7 @@ function rpcs() {
     plan_confirm: (b, st) => { const hid = myHH(st), p = st.db.plans.filter((x) => x.household_id === hid && x.status === '待確認').pop(); if (!p) err('目前沒有待確認的方案'); if (!b.p_address) err('請填寫到府安裝地址'); p.status = '已確認'; const h = st.db.households.find((y) => y.id === hid); Object.assign(h, { phase: Math.max(h.phase, 3), address: b.p_address, phone: b.p_phone }); st.db.bookings.push({ id: st.nextId++, household_id: hid, kind: '到府安裝', store: h.store, slot_start: '', status: '待排程', steps: {}, created_at: new Date().toISOString() }); return null; },
     install_review: (b, st) => { const hid = myHH(st), x = st.db.bookings.filter((y) => y.household_id === hid && y.kind === '到府安裝' && y.status === '待驗收').pop(); if (!x) err('目前沒有待驗收的安裝'); x.status = b.p_accept ? '已完成' : '待改善'; return null; },
     reminder_act: (b, st) => { const r = st.db.reminders.find((y) => y.id === b.p_id); if (!r) err('找不到提醒'); r.status = b.p_book ? '已預約' : '已略過'; return null; },
-    cancel_order: (b, st) => { const o = st.db.orders.find((y) => y.id === b.p_id); if (!o) err('找不到訂單'); if (!['待生活顧問確認', '已報名'].includes(o.status)) err('已確認的訂單請洽生活顧問'); o.status = '已取消'; return null; },
+    cancel_order: (b, st) => { const o = st.db.orders.find((y) => y.id === b.p_id); if (!o) err('找不到訂單'); if (!['待生活顧問確認', '已報名'].includes(o.status)) err('已確認的訂單請洽門市店員'); o.status = '已取消'; return null; },
     notify_household: (b, st) => { st.db.notifications.push({ id: st.nextId++, household_id: b.p_household, audience: 'owner', channel: 'App', kind: b.p_kind, title: b.p_title, body: b.p_body, link: b.p_link, created_at: new Date().toISOString() }); return null; },
     care_drill: (b, st) => { const hid = myHH(st), id = st.nextId++; st.db.care_events.push({ id, household_id: hid, kind: b.p_kind, title: b.p_title, outcome: '處理中', timeline: b.p_timeline, source: 'drill', occurred_at: new Date().toISOString() }); (b.p_notify || []).forEach((n) => st.db.notifications.push({ id: st.nextId++, household_id: hid, care_event_id: id, ...n, link: 'ev:' + id, created_at: new Date().toISOString() })); return id; },
     care_drill_step: (b, st) => { const e = st.db.care_events.find((y) => y.id === b.p_id); if (!e) err('找不到事件'); if (b.p_outcome) e.outcome = b.p_outcome; return null; },

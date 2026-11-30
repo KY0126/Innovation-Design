@@ -37,7 +37,7 @@ test('演練：長輩未回應 → 家人確認平安；事件、通知、每月
   // 每月摘要（版型 C）數字來自資料
   await app(page, "A.go('msum')");
   await expect(page.locator('#view')).toContainText('平安的天數');
-  // 生活顧問：門市待辦與案件看到同一筆
+  // 門市店員：門市待辦與案件看到同一筆
   await J(page, '/auth/logout', { method: 'POST' });
   const adv = page; await adv.goto('/jiujujia/app.html'); await tapDemo(adv, '[data-demo="advisor@example.com"]'); await adv.waitForTimeout(1500);
   const td = await J(adv, '/advisor/todos');
@@ -64,7 +64,7 @@ test('設備離線：只通知主要聯絡人與門市，不打擾長輩', async
   expect(errs).toEqual([]);
 });
 
-test('生活顧問電腦版「案件」：與手機同一份資料，可依進度篩選', async ({ page }, info) => {
+test('門市店員電腦版「案件」：與手機同一份資料，可依進度篩選', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html');

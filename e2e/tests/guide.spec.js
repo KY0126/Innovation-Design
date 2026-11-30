@@ -52,7 +52,7 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
     if (process.env.WALKLOG) console.log('STEP', JSON.stringify(st)); log.push(`${st.n}｜${st.h}｜框 ${st.boxes}${st.miss.length ? '｜找不到：' + st.miss.join('／') : ''}`);
     expect.soft(st.miss, `${st.n} ${st.h} 的編號項目要找得到`).toEqual([]);
     seen.add(st.n);
-    if (st.h === '生活顧問（電腦版）｜今天') ui.kpiQuote = await page.locator('.kpis > *', { hasText: '待整合報價' }).first().innerText();
+    if (st.h === '門市店員（電腦版）｜今天') ui.kpiQuote = await page.locator('.kpis > *', { hasText: '待整合報價' }).first().innerText();
     if (st.h === '整合成一張報價') ui.handoffNote = await page.getByText('家庭交付').count();
     if (st.h === '技師｜今日工單') ui.techCard = await page.locator('.card.focus').first().innerText();
     const has = t => st.btns.includes(t);
@@ -61,7 +61,7 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
     if (has('act')) {
       await page.click('#jg [data-t="act"]');
       await expect.poll(async () => { const s = await panel(page); return !s || (!s.busy && (s.h !== st.h || !s.btns.includes('act'))); }, { timeout: 20_000 }).toBeTruthy();
-      if (st.h === '請生活顧問報價') { await page.waitForTimeout(400); S.handoff = await page.evaluate(async () => (await (await fetch('/api/home/handoffs')).json()).handoffs || []); }
+      if (st.h === '請門市店員報價') { await page.waitForTimeout(400); S.handoff = await page.evaluate(async () => (await (await fetch('/api/home/handoffs')).json()).handoffs || []); }
       if (st.h.includes('現場不符就回報')) S.diff = await snap(page);
       if (st.h === '長輩逐區驗收') S.accept = await snap(page);
       if (st.h.includes('後關心｜揪居家')) S.book = await snap(page);
@@ -80,15 +80,15 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
   // ---- 資料串接 ----
   // 工單編號含日期（W-年月日-序號），改用家庭＋類型找，避免跨日或時區不同對不到
   const W = s => s.wo.orders.find(o => o.household === '林媽媽家' && o.kind === '到府安裝' && /^W-\d{8}-06$/.test(o.code));
-  // ① 消費者端送出 → 生活顧問端「待整合報價」收到
+  // ① 消費者端送出 → 門市店員端「待整合報價」收到
   expect(S.handoff.length, '消費者端送出的改善選擇有存下來').toBeGreaterThan(0);
   expect(S.handoff[0].items.map(i => i.space).join('、'), '交付內容含走道與浴室').toMatch(/走道.*浴室|浴室.*走道/);
-  expect(ui.kpiQuote, '生活顧問端「今天」看得到待整合報價').toMatch(/待整合報價\s*[1-9]/);
-  expect(ui.handoffNote, '生活顧問端報價頁顯示家庭交付內容').toBeGreaterThan(0);
+  expect(ui.kpiQuote, '門市店員端「今天」看得到待整合報價').toMatch(/待整合報價\s*[1-9]/);
+  expect(ui.handoffNote, '門市店員端報價頁顯示家庭交付內容').toBeGreaterThan(0);
   // ② 企業管理端派的工單 → 技師端今日工單
   expect(ui.techCard, '吳技師今日工單是林媽媽家').toContain('林媽媽');
-  // ③ 技師回報差異 → 生活顧問端待審差異 +1、工單多一筆差異
-  expect(S.diff.adv.kpi.review - S.start.adv.kpi.review, '生活顧問待審差異 +1').toBe(1);
+  // ③ 技師回報差異 → 門市店員端待審差異 +1、工單多一筆差異
+  expect(S.diff.adv.kpi.review - S.start.adv.kpi.review, '門市店員待審差異 +1').toBe(1);
   expect((W(S.diff).diffs || []).length - (W(S.start).diffs || []).length, '工單差異紀錄 +1').toBe(1);
   // ④ 長輩驗收 → 工單完成、企業管理端關懷中家庭 +1
   expect(W(S.start).status).toBe('已指派');

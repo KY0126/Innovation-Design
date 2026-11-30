@@ -61,7 +61,7 @@
     DEV2.forEach(([c, x, z]) => { g += `<g transform="translate(${X(x)},${Z(z)})"><circle r="9" fill="#D4003C" stroke="#fff" stroke-width="2"/><text y="4" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${c}</text></g>`; });
     return `<div class="card zmap">${tabs}<svg viewBox="0 0 290 290" style="width:100%;display:block;background:#fff" role="img" aria-label="林媽媽家 2D 平面圖：揪夜安設備位置與夜間路線">${g}</svg>
       <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝門窗感測器　鈕＝緊急按鈕；虛線是床邊到浴室的夜間路線</div>
-      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，生活顧問用來整合報價、技師當施工圖底圖。</div></div>`;
+      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，門市店員用來整合報價、技師當施工圖底圖。</div></div>`;
   }
 
   Object.assign(V, {
@@ -109,13 +109,13 @@
       <div class="card"><b>林媽媽家廚房（示意）</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">依 AR 量測與家電檔案判斷</div>
       ${[['r', '爐具', '傳統瓦斯爐、無熄火保護'], ['r', '偵測器', '沒有煙霧與瓦斯偵測器'], ['y', '插座', '電鍋與微波爐共用一個插座'], ['g', '照明', '流理台亮度足夠']].map(([c, n, d]) => `<div style="padding:6px 0;border-top:1px solid var(--line,#eee)">${light(c)}<b>${n}</b><div class="rs" style="margin-left:18px">${d}</div></div>`).join('')}</div>
       <div class="card"><b>建議組合</b><div class="rs" style="line-height:1.8">IH 爐或熄火保護瓦斯爐、煙霧與瓦斯偵測器、排油煙機（商品不指名品牌）</div>
-      <div class="muted" style="font-size:.85em;margin-top:6px">瓦斯管線與插座迴路由協力工班施工；全國電子技師負責設備安裝與教學。</div></div>
+      <div class="muted" style="font-size:.85em;margin-top:6px">瓦斯管線與插座迴路由協力工班施工；協力技師負責設備安裝與教學。</div></div>
       <div class="pad">${act(1, '加購揪食光', 'data-co="food"')}</div>`),
 
     // F26 揪全家
     x26: () => page('揪全家｜全屋方案', `${bar(1)}
       <div class="card" ><b style="font-size:1.1em">揪全家　每月 NT$ 699</b>
-      <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・安心等級服務：生活顧問每月關心、年度健檢<br>・首年設定費減免</div></div>
+      <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・安心等級服務：門市店員每月關心、年度健檢<br>・首年設定費減免</div></div>
       <div class="card"><b>和分開訂購比較</b>
       ${[['揪夜安｜安心方案', 449], ['揪食光', 200], ['揪團聚', 150], ['揪清爽', 100]].map(([n, p]) => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">${n}</span><span>${p} 元</span></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#eee)"><span>分開訂合計</span><s>899 元</s></div>
@@ -143,7 +143,7 @@
     x29: () => {
       const s = L.s.f29 || (L.s.f29 = {});
       return page('異業加購', `${bar(1)}
-      ${[['ins', '延保搭居家意外險', '合作產險', '保費不使用長輩關懷資料'], ['clean', '冷氣清洗搭居家打掃', '合作清潔業者', '由生活顧問統一排程，同一天到府']].map(([k, n, w, d]) => `<button class="card opt" data-x29="${k}" aria-pressed="${!!s[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left"><b>${n}</b> <span class="muted" style="font-size:.85em">${w}</span><div class="rs">${d}</div></button>`).join('')}
+      ${[['ins', '延保搭居家意外險', '合作產險', '保費不使用長輩關懷資料'], ['clean', '冷氣清洗搭居家打掃', '合作清潔業者', '由門市店員統一排程，同一天到府']].map(([k, n, w, d]) => `<button class="card opt" data-x29="${k}" aria-pressed="${!!s[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left"><b>${n}</b> <span class="muted" style="font-size:.85em">${w}</span><div class="rs">${d}</div></button>`).join('')}
       <div class="card" style="background:var(--note)"><div class="muted" style="font-size:.88em">回饋以全國電子點數計算；合作夥伴看不到長輩關懷資料。</div></div>
       <div class="pad">${act(1, '加購', 'data-co="partner"')}</div>`);
     },
@@ -171,7 +171,7 @@
     // F32 節氣食譜
     x32: () => page('揪食光｜節氣食譜', `${bar(1)}
       <div class="card"><b>冬至｜IH 爐煮桂圓紅棗湯圓（示意）</b><div class="rs" style="line-height:1.8;margin-top:4px">合作主廚依您家的設備推薦做法：IH 爐中火 8 分鐘，不必顧火；料理完成會提醒關爐。</div></div>
-      <div class="card"><b>Digital City 節氣共煮</b><div class="rs" style="line-height:1.8;margin-top:4px">12/21（日）14:00｜Digital City 高雄民族店（示意）<br>主廚示範、生活顧問接待，可帶長輩一起來</div>
+      <div class="card"><b>Digital City 節氣共煮</b><div class="rs" style="line-height:1.8;margin-top:4px">12/21（日）14:00｜Digital City 高雄民族店（示意）<br>主廚示範、門市店員接待，可帶長輩一起來</div>
       <div style="margin-top:8px">${act(1, '報名', 'data-cook="1"')}</div></div>`),
 
     // U3 校園大使：短影音任務（擴展期）
@@ -179,15 +179,15 @@
       const c = L.s.u3 || (L.s.u3 = {}), st = L.s.u3st || '';
       const items = [['a', '長輩本人同意拍攝（家人在場確認）'], ['b', '不拍長輩的臉，只拍設備與動線'], ['c', '不拍地址、門牌與窗外街景'], ['d', '不進臥室與浴室內部拍攝']];
       const all = items.every(([k]) => c[k]);
-      const flow = [['拍攝', '60 秒以內，主題擇一'], ['送審', '生活顧問與總部審核隱私與用語'], ['上架', '審核通過後由全國電子官方社群發布'], ['獎勵', '每月任務津貼＋團隊點數，不抽成、不做個人排名']];
+      const flow = [['拍攝', '60 秒以內，主題擇一'], ['送審', '門市店員與總部審核隱私與用語'], ['上架', '審核通過後由全國電子官方社群發布'], ['獎勵', '每月任務津貼＋團隊點數，不抽成、不做個人排名']];
       return page('校園大使｜短影音任務', `${bar(1)}
       <div class="card"><b>文藻外語大學 × Digital City 高雄民族店（規劃洽談，畫面示意）</b><div class="rs" style="margin-top:4px">把居家觀察學到的事，拍成 60 秒短影音，讓更多家人知道長輩夜裡怎麼走才安全。</div></div>
       <div class="card"><b>本月主題（擇一）</b>
-        ${[['t1', '夜裡起床的那 5 步：臥室到浴室怎麼亮'], ['t2', '門檻 2 公分也會絆倒：三種不鑽孔的改法'], ['t3', '節氣共煮花絮：主廚示範、顧問接待']].map(([k, t]) => `<button class="row" data-u3t="${k}" style="width:100%" aria-pressed="${L.s.u3t === k}"><span>${L.s.u3t === k ? '◉' : '○'} ${t}</span></button>`).join('')}</div>
+        ${[['t1', '夜裡起床的那 5 步：臥室到浴室怎麼亮'], ['t2', '門檻 2 公分也會絆倒：三種不鑽孔的改法'], ['t3', '節氣共煮花絮：主廚示範、店員接待']].map(([k, t]) => `<button class="row" data-u3t="${k}" style="width:100%" aria-pressed="${L.s.u3t === k}"><span>${L.s.u3t === k ? '◉' : '○'} ${t}</span></button>`).join('')}</div>
       <div class="card"><b>拍攝前確認（四項都要勾）</b>
         ${items.map(([k, t]) => `<button class="row" data-u3="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${c[k] ? '☑' : '☐'} ${t}</span></button>`).join('')}</div>
       <div class="card"><b>任務流程</b>${flow.map(([n, d], i) => `<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="flex:none;width:44px;color:#D4003C">${i + 1} ${n}</b><span class="rs">${d}</span></div>`).join('')}</div>
-      ${st ? `<div class="card" style="background:var(--ok-soft)"><b>已送審</b><div class="rs">生活顧問與總部審核後通知你；審核不通過會說明要修改哪裡。</div></div>` : ''}
+      ${st ? `<div class="card" style="background:var(--ok-soft)"><b>已送審</b><div class="rs">門市店員與總部審核後通知你；審核不通過會說明要修改哪裡。</div></div>` : ''}
       <div class="pad">${!open(1) ? '<button class="btn ghost" disabled style="opacity:.6">擴展期開放後即可上傳</button>' : st ? '<button class="btn ghost" disabled style="opacity:.6">已送審，等待審核</button>' : (all && L.s.u3t) ? '<button class="btn" data-u3send="1">上傳影片並送審</button>' : '<button class="btn ghost" disabled style="opacity:.6">選好主題、四項都確認後才能上傳</button>'}</div>`);
     },
 
@@ -235,7 +235,7 @@
       if (where === 'obsR') { // U2 → U3：校園大使下一個任務
         return `<button class="btn ghost" data-go="u3">下一個任務：60 秒短影音${open(1) ? '' : '（擴展期開放）'}</button>`;
       }
-      if (where === 'a1') { // 生活顧問手機版：依目前階段提醒可提案的方案
+      if (where === 'a1') { // 門市店員手機版：依目前階段提醒可提案的方案
         const p = ph();
         const t = ['試點期｜只提案揪夜安（基本 299／安心 449）；其他場域可幫家人登記', '擴展期｜可加購揪食光 +200、揪團聚 +150、揪清爽 +100，四場域改揪全家 699；可提以租代買', '延伸期｜另可接新家與老宅翻修、育兒與寵物家庭'][p];
         return `<div class="card" style="background:var(--note);padding:8px 14px"><span class="${p ? 'tag ok' : 'rtag'}">營運階段</span> <span style="font-size:.88em">${t}</span></div>`;
@@ -273,7 +273,7 @@
       const th = THEMES.find(x => x.id === f.theme), hasB = Object.keys(bld()).length;
       return page('許一個揪心願', `
       ${th ? `<div class="card" ><div class="muted" style="font-size:.85em">全國出題｜${th.by}</div><b>${th.n}</b><div class="rs">獎勵：${th.rw}</div></div>` : ''}
-      <div class="card" style="background:var(--note)"><b>官方寫作模板</b><div class="rs">照著填，生活顧問與總部就能看懂、比對與審查。內容只有門市與總部看得到，心願牆只顯示整理過的主題。</div></div>
+      <div class="card" style="background:var(--note)"><b>官方寫作模板</b><div class="rs">照著填，門市店員與總部就能看懂、比對與審查。內容只有門市與總部看得到，心願牆只顯示整理過的主題。</div></div>
       <div class="card">
         <div class="muted">誰遇到</div><div>${['長輩', '孫輩', '我自己', '其他家人'].map(v => chip('data-wwho', v, f.who === v)).join('')}</div>
         <div class="muted">在哪裡（場域，必選一）</div><div>${W_FIELD.map(v => chip('data-wfield', v, f.field === v)).join('')}</div>
@@ -331,7 +331,7 @@
   const DEMO_BUILD = { 0: 'light', 2: 'light', 3: 'strip', 4: 'light' }; // 「可調光感應夜燈」示範做法
   const bld = () => L.s.build || (L.s.build = {});
   const pts = () => L.s.pts || (L.s.pts = { total: 0, lv: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } });
-  const award = (lv, n, msg) => { const P = pts(); if (P.lv[lv]) { toast('這一關已完成，同一個心願每關只計一次'); return; } P.lv[lv] = 1; P.total += n; toast(`${msg}｜+${n} 點（生活顧問檢核後入帳）`); };
+  const award = (lv, n, msg) => { const P = pts(); if (P.lv[lv]) { toast('這一關已完成，同一個心願每關只計一次'); return; } P.lv[lv] = 1; P.total += n; toast(`${msg}｜+${n} 點（門市店員檢核後入帳）`); };
   function buildSvg(b, night, edit) {
     const H = J.HPV, sel = L.s.bitem;
     const pins = Object.entries(b).map(([i, k]) => ({ x: SLOTS[i][1], y: SLOTS[i][2], k: k === 'light' || k === 'strip' ? 'light' : k }));
@@ -378,7 +378,7 @@
       <div class="pad">
         <button class="btn" data-wdo="2">我照著做了（第 2 關）</button>
         <button class="btn ghost" data-go="wremix">我改了這樣做（第 3 關）</button>
-        ${tool ? '<button class="btn ghost" data-req="照做法卡請技師施工">請生活顧問安排技師照這份做法施工</button>' : ''}
+        ${tool ? '<button class="btn ghost" data-req="照做法卡請技師施工">請門市店員安排技師照這份做法施工</button>' : ''}
         ${L.s.wf ? '<button class="btn ghost" data-wattach="1">附加到我的心願</button>' : ''}
       </div>`);
     },
@@ -403,7 +403,7 @@
       const LV = [['看懂', '看預覽圖與做法卡，按「我也需要」', 10], ['照著做', '照做法卡做出來，上傳完成照（只拍空間）', 50], ['我改了這樣做', '寫出改了什麼、為什麼，並回答三個問題', 100], ['長出新心願', '你的衍生版或新心願共鳴達 20 戶', 200], ['共同設計', '改良點被寫進量產規格', 0]];
       const rw = [['全國電子點數', 0], ['做法卡零件 9 折券', 0], ['Digital City 社區健檢日優先名額', 0], ['冷氣清洗搭居家打掃折扣', 1], ['節氣共煮優先名額', 1], ['以租代買首期優惠', 1]];
       return page('揪心願闖關', `
-      <div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>我的點數</b><b style="font-size:1.4em;color:#D4003C">${P.total}</b></div><div class="rs">點數併入全國電子會員點數；完成照與衍生版經生活顧問檢核後入帳，每月有上限，不因分享或拉人給點。</div>${P.lv[4] ? '<div style="margin-top:6px"><span class="tag ok">🏅 心願設計師</span></div>' : ''}</div>
+      <div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>我的點數</b><b style="font-size:1.4em;color:#D4003C">${P.total}</b></div><div class="rs">點數併入全國電子會員點數；完成照與衍生版經門市店員檢核後入帳，每月有上限，不因分享或拉人給點。</div>${P.lv[4] ? '<div style="margin-top:6px"><span class="tag ok">🏅 心願設計師</span></div>' : ''}</div>
       <div class="card"><b>五個關卡</b>${LV.map(([n, d, v], i) => `<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line,#eee);align-items:flex-start"><b style="flex:none;width:26px;height:26px;border-radius:50%;background:${P.lv[i + 1] ? '#D4003C' : '#F2E6EA'};color:${P.lv[i + 1] ? '#fff' : '#D4003C'};display:flex;align-items:center;justify-content:center">${P.lv[i + 1] ? '✓' : i + 1}</b><div style="flex:1"><b>${n}</b><div class="rs">${d}</div></div><span class="muted" style="font-size:.85em;white-space:nowrap">${v ? `+${v} 點` : '1% 購物金＋列名'}</span></div>`).join('')}</div>
       <div class="card"><b>可兌換的獎勵</b>${rw.map(([n, need]) => `<div class="row"><span>${n}</span>${p >= need ? '<span class="tag ok">可兌換</span>' : '<span class="rtag">擴展期開放</span>'}</div>`).join('')}<div class="muted" style="font-size:.8em;margin-top:4px">異業獎勵由合作夥伴提供，用來換曝光；不做現金分潤。</div></div>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>揪居家提示音</b><div class="rs">長輩按「我很好」、心願成團時都用同一段提示音</div></div><button class="btn ghost" data-chime="1" style="width:auto;margin:0">▶ 試聽</button></div></div>`);
@@ -426,7 +426,7 @@
       return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="揪居家標誌" style="flex:none"><path d="M8 30 L32 9 L56 30" fill="none" stroke="#D4003C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27 V54 H50 V27" fill="#fff" stroke="#A3002E" stroke-width="4" stroke-linejoin="round"/><circle cx="23" cy="42" r="5" fill="#D4003C"/><circle cx="32" cy="42" r="5" fill="#E0A030"/><circle cx="41" cy="42" r="5" fill="#3E9B6B"/></svg>`;
     },
     pack() {
-      return `<div class="card"><b>包裝示意</b><div style="margin-top:8px;border:2px solid #D4003C;border-radius:12px;padding:12px;background:linear-gradient(135deg,#fff,#FBF3F3)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-size:.8em;color:#D4003C;font-weight:700">揪心願｜由陳小姐家庭提案</div><div class="big" style="margin:4px 0">可調光感應夜燈組</div><div class="muted" style="font-size:.8em">共同設計：林家、王家、高雄民族店生活顧問</div></div>${qr(123)}</div><div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-weight:700;color:#A3002E">${this.logo(28)}揪居家，讓家更有電</div><div class="muted" style="font-size:.78em">掃 QR Code 看做法卡｜全國電子</div></div></div>`;
+      return `<div class="card"><b>包裝示意</b><div style="margin-top:8px;border:2px solid #D4003C;border-radius:12px;padding:12px;background:linear-gradient(135deg,#fff,#FBF3F3)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-size:.8em;color:#D4003C;font-weight:700">揪心願｜由陳小姐家庭提案</div><div class="big" style="margin:4px 0">可調光感應夜燈組</div><div class="muted" style="font-size:.8em">共同設計：林家、王家、高雄民族店門市店員</div></div>${qr(123)}</div><div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-weight:700;color:#A3002E">${this.logo(28)}揪居家，讓家更有電</div><div class="muted" style="font-size:.78em">掃 QR Code 看做法卡｜全國電子</div></div></div>`;
     },
   });
 

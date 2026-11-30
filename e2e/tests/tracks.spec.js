@@ -11,7 +11,7 @@ async function panel(page) {
 for (const [role, url, demo, first] of [
   ['家庭', '/jiujujia/app.html', 'chen@example.com', '首頁就有揪居家入口'],
   ['技師', '/jiujujia/app.html', 'tech@example.com', '技師｜今日工單'],
-  ['生活顧問', '/jiujujia/consultant.html', null, '生活顧問（電腦版）｜今天'],
+  ['門市店員', '/jiujujia/consultant.html', null, '門市店員（電腦版）｜今天'],
   ['總部', '/jiujujia/admin.html', null, '企業管理端｜即時總覽'],
 ]) {
   test(`${role}導覽：6～8 步走完，每步編號框都找得到`, async ({ page }, info) => {
