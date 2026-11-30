@@ -422,7 +422,7 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .stpr li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;min-width:0}
 .stpr li:not(:last-child):after{content:"";position:absolute;top:13px;left:calc(50% + 16px);right:calc(-50% + 16px);height:1px;background:var(--line)}
 .stpr .sn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#F1EFE8;color:#888780}
-.stpr li.done .sn{background:var(--brand-soft);color:var(--brand-ink)}.stpr li.on .sn{background:var(--brand);color:#fff}
+.stpr li.done .sn{background:var(--brand);color:#fff}.stpr li.on .sn{background:#fff;color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
 .stpr .sl{font-size:11px;color:var(--muted);white-space:nowrap}.stpr li.on .sl{color:var(--ink);font-weight:700}
 .stf+.stpr{background:var(--card);margin:0;padding:8px 4px}
 .tlhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 4px}.tlbtn{flex:none;height:30px;min-height:0;width:auto;padding:0 10px;border-radius:8px;border:1px solid #DAD6D3;background:#fff;color:var(--ink);font-size:13px}.tlbtn[aria-expanded=true]{background:#2B2B2E;border-color:#2B2B2E;color:#fff}.tlpan{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:#FBFAF9}.tlpan button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;min-height:0;width:auto;font-size:13.5px;color:var(--ink)}.tlck{width:16px;height:16px;border:1.5px solid #8C8389;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}.tlpan button[aria-pressed=true] .tlck{background:#D4003C;border-color:#D4003C}.tcad svg{border-radius:6px}.tlsub{width:100%;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}.tlfix{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}.tlck.on{background:#8C8389;border-color:#8C8389}.tlseg{display:flex;gap:0}.tlseg button{border:1px solid #DAD6D3;padding:4px 12px!important;font-size:13px}.tlseg button:first-child{border-radius:8px 0 0 8px}.tlseg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tlseg button[aria-pressed=true]{background:#2B2B2E;color:#fff;border-color:#2B2B2E}
@@ -645,7 +645,7 @@ function back(){if(S.stack.length>1){S.stack.pop();render()}}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 // 編號步驟（借鏡購物車）：完成打勾、目前這步實心紅、未到灰色
 const FSTEP=['AR 量測','五題','結果','預約','完成'],ASTEP=['了解需求','調整方案','報價','同意事項','長輩確認'],TSTEP=['施工','驗收','完工'];
-function stepper(L,cur){return `<ol class="stpr" aria-label="流程步驟">${L.map((l,i)=>`<li class="${i<cur?'done':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="sn">${i<cur?'✓':i+1}</span><span class="sl">${l}</span></li>`).join('')}</ol>`}
+function stepper(L,cur){return `<ol class="stpr" aria-label="流程步驟">${L.map((l,i)=>`<li class="${i<cur?'done':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="sn">${i+1}</span><span class="sl">${l}</span></li>`).join('')}</ol>`}
 // 頂部（固定）：白底、頁名置中；第 2 層以後左邊「‹ 返回」，按了回上一頁（跟手機返回鍵一樣）
 function hdr(t,{back:b=true,aplus=true}={}){return `<div class="top">${b?'<button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button>':'<span class="tsp"></span>'}<h1>${t}</h1>${aplus?`<button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button>`:'<span class="tsp"></span>'}</div>`}
 function homeNav(){const it=[['home','首頁'],['news','最新'],['pay','行動支付'],['cart','線上購物'],['m1','會員中心']];return `<nav class="nav" aria-label="主選單" style="padding:0;position:relative;display:block;border-top:0"><img src="home/nav.png" alt="" style="display:block;width:100%"><div style="position:absolute;inset:0;display:flex">${it.map(([k,l])=>`<button data-nav="${k}" aria-label="${l}" ${k==='home'?'aria-current="page"':''} style="flex:1;background:transparent;border:0"></button>`).join('')}</div></nav>`}
@@ -779,6 +779,8 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
  <div class="sec">我的服務</div><div class="card" style="padding:4px 14px">${R('data-go="m2"','揪居家｜'+EN()+'家',(J()?'後關心中':S.ph>=3?'再改善中':S.ph===2?'方案待確認':'先評估中')+'・點了進揪居家主頁',T(g[0],g[1]))}</div>
  <div class="sec">保固補貼＆線上報修</div><div class="card" style="padding:4px 14px">
   ${R('data-go="wty"','保固清單','我的購買、揪居家｜長輩家',wr.length?T(wr.length+' 項即將到期'):'')}
+  ${R('data-go="rb"','報修與預約到府','家電維修、修繕與安裝、空調移機與清洗','')}
+  ${R('data-go="rbprog"','服務進度','報修與修繕工坊預約的進度、完工報告','')}
   ${R('data-go="reqs"','線上報修清單','含揪居家的保養預約與設備問題',rq?T(rq+' 件處理中'):'')}
   ${O('保固補貼紀錄')}</div>
  <div class="sec">更多功能</div><div class="card" style="padding:4px 14px">
@@ -825,7 +827,7 @@ m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(
  ${homeBar(p)}
  ${p?topCard()+homeMap()+homeTiles(dv,warn,care):''}
  ${p?'':`<div class="qis">${qi('data-go="hf"','家電檔案',QI.dev)+qi('data-go="mw"','揪心願',QI.wish)}</div>`}
- <div class="sec">要處理的事${n?` <span class="tag">${n}</span>`:''}</div><div class="card" style="padding:4px 14px">${warn.map(d=>{const q=devReq(d);return `<div class="row"><span>${esc(d.name)}<span class="muted" style="display:block;font-size:.85em">${esc(d.status)}${d.years?'｜使用 '+d.years+' 年':''}</span></span><button class="tag" data-req="${q[0]}">${q[1]}</button></div>`}).join('')}${RA.map(remRow).join('')}${warn.length||RA.length?'':'<div class="row"><span class="muted">目前沒有要處理的事</span></div>'}</div>
+ <div class="sec">要處理的事${n?` <span class="tag">${n}</span>`:''}</div><div class="card" style="padding:4px 14px">${warn.map(d=>{const q=devReq(d);return `<div class="row"><span>${esc(d.name)}<span class="muted" style="display:block;font-size:.85em">${esc(d.status)}${d.years?'｜使用 '+d.years+' 年':''}</span></span><button class="tag" data-req="${q[0]}">${q[1]}</button></div>`}).join('')}${RA.map(remRow).join('')}${window.JJJRB?JJJRB.todo(p):''}${warn.length||RA.length||(window.JJJRB&&JJJRB.todo(p))?'':'<div class="row"><span class="muted">目前沒有要處理的事</span></div>'}</div>
  ${S.unread?`<button class="ban" data-go="inbox" style="margin:0 12px 12px;width:calc(100% - 24px)"><span><span class="muted" style="display:block;font-size:.85em">LINE 也會同步收到</span><b>新通知 ${S.unread} 則</b></span><span class="chev">›</span></button>`:''}
  ${p?'':` ${sec('dev','家電檔案','data-go="hf"',tb('dev',['全部','需保養','正常'])+(DV.length?`<div class="hsc">${DV.map(d=>`<button class="dc" data-hc="${d.id}"><b>${esc(d.name)}</b><span class="muted">${d.years!=null?'使用 '+d.years+' 年':esc(d.source||'')}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.status||'正常')}</span></button>`).join('')}</div>`:'<div class="muted" style="padding:8px 0">這個分類目前沒有家電</div>')+(p&&eco?`<div class="esgm"><b style="color:var(--ok)">兩個家的永續貢獻</b>：1 級能效家電每年約減碳 <b>${eco} kg</b>（估算）<span class="muted" style="display:block;font-size:.85em">延伸會員 ESG 儀表板；完成保養與舊機回收後也會累計</span></div>`:''))}
  ${p?sec('plan','方案與訂單','data-go="pl"',`<button class="row" data-go="pl" style="width:100%"><span>${H.plan?esc(planName(H.plan.plan)):'專屬居家方案'}</span><span class="muted">${H.plan?esc(H.plan.status||''):'尚未建立'} <span class="chev">›</span></span></button>${H.install?`<button class="row" data-go="ip" style="width:100%"><span>安裝進度</span><span class="muted">${esc(H.install.label||'')} <span class="chev">›</span></span></button>`:''}<button class="row" data-go="plan" style="width:100%"><span>關懷方案</span><span class="muted">${J()&&H.plan?esc(planName(H.plan.plan).split('｜')[0])+'｜月付':'尚未啟用'} <span class="chev">›</span></span></button><button class="row" data-go="ords" style="width:100%"><span>全部訂單</span><span class="muted">加購、訂閱、以租代買 <span class="chev">›</span></span></button><button class="row" data-go="x0" style="width:100%"><span>全部服務</span><span class="muted">擴展期、延伸期服務 <span class="chev">›</span></span></button>`):`<section class="sx"><div class="sxh"><b>家庭組成（選填）</b><span class="muted">${Object.keys(fm).filter(k=>fm[k]).join('、')||'未填'}</span></div><div>${['學齡前孩子','國小以上孩子','寵物','以上皆無'].map(f=>`<button class="slot" style="margin:0 6px 6px 0" data-fam="${f}" aria-pressed="${!!fm[f]}">${f}</button>`).join('')}</div></section>`}
@@ -1298,7 +1300,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
  else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
  else{h='先幫長輩家做評估';l='用手機 AR 量測走道和浴室，約 10 分鐘';bt=B('b1','開始 AR 量測')}
- const st=['先評估','再改善','後關心'].map((t,i)=>`<li class="${i<c?'dn':i===c?'on':''}" ${i===c?'aria-current="step"':''}><span class="n">${i<c?'✓':i+1}</span>${t}</li>`).join('');
+ const st=['先評估','再改善','後關心'].map((t,i)=>`<li class="${i<c?'dn':i===c?'on':''}" ${i===c?'aria-current="step"':''}><span class="n">${i+1}</span>${t}</li>`).join('');
  return `<div class="hcard jhero${J()?' today-sum':''}" aria-label="居家安全三步驟"><div class="lab">現在這一步</div><ol class="hst">${st}</ol><h2 class="jh1">${h}</h2><div class="d1 jl">${l}</div><div class="jbts">${bt}</div></div>`}
 Object.assign(V,{
 rec:()=>{const H=S.hh;return `${hdr('為你推薦')}<div class="scroll" style="padding-top:12px">
@@ -1610,7 +1612,7 @@ const PW_RULES=[['至少 8 碼',v=>v.length>=8],['大寫英文',v=>/[A-Z]/.test(
 function pmap(){try{return JSON.parse(localStorage.getItem('jjj_phone_map')||'{}')}catch(e){return{}}}
 function pmapSet(ph,em){try{const m=pmap();m[ph]=em;localStorage.setItem('jjj_phone_map',JSON.stringify(m))}catch(e){}}
 function digits(v){return String(v||'').replace(/\D/g,'')}
-function rgSteps(list,cur){return `<ol class="rstp" aria-label="註冊步驟">${list.map((l,i)=>`<li class="${i<cur?'dn':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="n">${i<cur?'✓':i+1}</span>${l}</li>`).join('')}</ol>`}
+function rgSteps(list,cur){return `<ol class="rstp" aria-label="註冊步驟">${list.map((l,i)=>`<li class="${i<cur?'dn':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="n">${i+1}</span>${l}</li>`).join('')}</ol>`}
 function rgTop(t){return `<div class="top"><button class="back" data-a="rgBack" aria-label="上一步">‹ 返回</button><h1>${t}</h1><span class="tsp"></span></div>`}
 function rgList(){const r=S.reg||{};return r.sso?(r.sso==='LINE'?['身份驗證','基本資料']:['身份驗證','基本資料','綁定 LINE']):RG_STEPS}
 function rgIdx(){const r=S.reg||{};return rgList().indexOf(RG_STEPS[r.step||0])}
@@ -1709,20 +1711,21 @@ function homeBar(p){const h=S.hh&&S.hh.household,o=p?'mine':'parents';
  return `<div class="hb"><div class="hsel"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D6003A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span><b>${p?EN()+'家':'我家'}<button class="hsw" data-home="${o}" aria-label="切換到${p?'我家':'長輩家'}">切換 ▾</button></b><small>${p?'長輩家｜'+esc(h&&h.store?h.store.replace('Digital City ',''):''):'自己的家'}</small></span></div>
  <button class="hfam" data-go="hset"><span style="display:flex">${['chen','sis'].map(a=>`<img src="home/av/${a}.png" alt="">`).join('')}</span>家人與設定 ›</button></div>`}
 function roomKey(n){return /臥/.test(n)?'bed':/走道|動線/.test(n)?'hall':/浴/.test(n)?'bath':null}
-function homeMap(){const H=S.hh,L=(H.assessment&&H.assessment.lights)||[],C=window.JJJCAD;if(!C)return '';dimsApply();
+function homeMap(){const H=S.hh,L=(window.JJJRB?JJJRB.adj:x=>x)((H.assessment&&H.assessment.lights)||[]),C=window.JJJCAD;if(!C)return '';dimsApply();
  const R=C.ROOMS,ph=J()?3:L.length?2:1,view=S.hview||'2d';
  const rect=(k,f,op,st)=>{const r=R[k];return r?`<rect x="${r[1]}" y="${r[2]}" width="${r[3]}" height="${r[4]}" fill="${f}" fill-opacity="${op}" stroke="${st||'none'}" stroke-width="60"/>`:''};
  const gray=['kit','liv','ldy','door'].map(k=>rect(k,'#F4F2F0',.72)).join('')+(R.liv?`<text x="${R.liv[1]+R.liv[3]/2-300}" y="${R.liv[2]+R.liv[4]/2}" font-size="420" text-anchor="middle" fill="#8A847F" font-weight="700">擴展期開放</text>`:'');
  const COL={r:'#E5484D',y:'#E8A33D',g:'#2FA36B'},TXT={r:'需改善',y:'注意',g:'安全'};
  let ov=gray;
  if(ph===2){const seen={};L.forEach(([n,c])=>{const k=roomKey(n);if(!k||seen[k]||!COL[c])return;seen[k]=1;const r=R[k];ov+=rect(k,COL[c],.18,COL[c])+`<g><rect x="${r[1]+r[3]/2-560}" y="${r[2]+Math.min(r[4]/2,900)-260}" width="1120" height="440" rx="220" fill="${COL[c]}"/><text x="${r[1]+r[3]/2}" y="${r[2]+Math.min(r[4]/2,900)+80}" font-size="300" text-anchor="middle" fill="#fff" font-weight="700">${TXT[c]}</text></g>`})}
- if(ph===3){['bed','hall','bath'].forEach(k=>ov+=rect(k,'#2FA36B',.12,'#2FA36B'));const RT=(C.ROUTE&&C.ROUTE['臥室到浴室'])||[];[RT[0],RT[3],RT[4]].filter(Boolean).forEach(([x,y])=>ov+=`<circle cx="${x}" cy="${y}" r="190" fill="#FFD84D" stroke="#1E8E4E" stroke-width="70"/>`)}
- const svg=C.plan('全屋',[],{px:340,route:'臥室到浴室'}).replace(/<\/svg>\s*$/,ov+'</svg>');
+ let tap='';if(ph>=2&&window.JJJRB)['bed','hall','bath'].forEach(k=>{const r=R[k];if(r)tap+=`<rect data-hroom="${k}" x="${r[1]}" y="${r[2]}" width="${r[3]}" height="${r[4]}" fill="#000" fill-opacity="0" stroke="${S.hroom===k?'#D6003A':'none'}" stroke-width="90" style="cursor:pointer"><title>點${{bed:'臥室',hall:'走道',bath:'浴室'}[k]}看燈號原因與預約修繕</title></rect>`});
+ if(ph===3){['bed','hall','bath'].forEach(k=>{const x=L.find(y=>roomKey(y[0])===k),c=(x&&COL[x[1]])||'#2FA36B';ov+=rect(k,c,.12,c)});const RT=(C.ROUTE&&C.ROUTE['臥室到浴室'])||[];[RT[0],RT[3],RT[4]].filter(Boolean).forEach(([x,y])=>ov+=`<circle cx="${x}" cy="${y}" r="190" fill="#FFD84D" stroke="#1E8E4E" stroke-width="70"/>`)}
+ const svg=C.plan('全屋',[],{px:340,route:'臥室到浴室'}).replace(/<\/svg>\s*$/,ov+tap+'</svg>');
  const srcs=DIMK.map(([k])=>dimSrc(k)),cnt=t=>srcs.filter(x=>x===t).length;
  const srcl=`<div class="hsrc">${['m','ar','t','ok'].filter(t=>cnt(t)||t==='ok').map(t=>`<span class="${SRCN[t][1]}">${SRCN[t][0]} ${cnt(t)} 項</span>`).join('')}</div>`;
  const seg=ph>1?`<span class="hseg" role="group" aria-label="地圖檢視"><button data-hview="2d" aria-pressed="${view==='2d'}">2D</button><button data-hview="3d" aria-pressed="${view==='3d'}">3D</button></span>`:`<span>${cnt('t')===DIMK.length?'還沒建立':'已填 '+(DIMK.length-cnt('t'))+'／'+DIMK.length+' 項'}</span>`;
  const body=ph===1?`<div class="hmap tpl"><div class="cadw">${svg}</div><div class="ov"><div><div class="muted" style="font-size:.78em">${cnt('t')===DIMK.length?'公版：兩房一廳（示意）':EN()+'家（輸入中）'}</div><b style="display:block;margin-top:2px">從公版開始，2 分鐘擺出${EN()}家</b><div class="d1" style="font-size:.82em;color:#666">選房型 → 輸入尺寸 → 標臥室和浴室</div></div></div></div>`
-  :view==='3d'?`<div class="hmap h3d" data-h3d="1"></div>`:`<div class="hmap" data-hdim="1">${svg}</div>`;
+  :view==='3d'?`<div class="hmap h3d" data-h3d="1"></div>`:`<div class="hmap" data-hdim="1">${svg}</div>${ph>=2&&S.hroom&&window.JJJRB?JJJRB.pop(S.hroom,L):''}`;
  const tail=ph===1?`<button class="hbtn2" data-a="dimOpen">選房型開始擺 ›</button>`
   :ph===2?`<div class="hlg"><span class="p">揪夜安：臥室到浴室</span><span class="r">需改善</span><span class="y">注意</span><span class="g">安全</span></div>${srcl}<button class="hwalk" data-a="hwalk">▶ 沿路走一遍（15 秒）</button><button class="hwalk" data-a="dimOpen">修改尺寸</button>`
   :`${srcl}${(H.reminders||[]).filter(r=>r.status==='待處理').slice(0,1).map(r=>`<div class="hwarn">${esc(r.device)}：${esc(r.reason)}</div>`).join('')}<button class="hwalk" data-a="hwalk">▶ 沿路走一遍（15 秒）</button>`;
@@ -1948,6 +1951,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261130d"></script><script src="family.js?v=20261130d"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130d"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261130d"></script>
+<script src="stage2.js?v=20261130d"></script><script src="family.js?v=20261130d"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130d"></script><script src="booking.js?v=20261130a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261130d"></script>
 <script src="guide.js?v=20261130d"></script></body>
 </html>
