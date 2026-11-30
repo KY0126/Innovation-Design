@@ -3,6 +3,7 @@
 // 主線：揪居家地圖點房間 → 選項目（試點門市）→ 加購商品小卡／同價位比較 → 地點與需求 → 確認送出（條款、取消與費用、個資、長輩同意）
 // → 服務進度 → 完工並驗收 → 地圖燈號依規則轉綠。資料存在瀏覽器（示範）。
 // 施工費取自全國修繕工坊網頁與預約表單（2026/11/30 查詢，以門市公告為準）；商品、型號、商品價格為示範。
+// 12/01 第 24 版串接：揪夜安工作包與預約同一張單、門市待辦與技師今日工單看得到同一張單、家電詳情維修紀錄、首頁線上報修紅點（M28、M29）。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, esc, toast } = J;
@@ -15,6 +16,7 @@
   const md = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); };
   const ymd = t => { const d = new Date(t); return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); };
   const $n = n => '$' + Number(n).toLocaleString('en-US');
+  const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
   // 填寫中的表單不放底部導覽列與揪問 AI（K4）
   const FORM = ['rbs', 'rbfix', 'rbac'];
@@ -84,15 +86,14 @@
 
   // 要處理的事：報價待確認、到府時間、保固到期（M12）
   function todo(p) {
-    if (!p) return ''; const O = ld().orders || [];
+    if (!p) return ''; const O = ORD();
     return O.slice().reverse().map(o => {
       if (o.kind === 'fix' && !o.done) return `<div class="row"><span>${esc(o.title)}<span class="muted" style="display:block;font-size:.85em">家電維修・原廠檢測中</span></span><button class="tag" data-rb="prog">看進度</button></div>`;
-      if (!o.done) return `<div class="row"><span>${esc(o.title)}<span class="muted" style="display:block;font-size:.85em">修繕與安裝・${esc(o.date || '')} ${esc(o.slot || '')}</span></span><button class="tag" data-rb="prog">看進度</button></div>`;
+      if (!o.done) return `<div class="row"><span>${esc(o.title)}<span class="muted" style="display:block;font-size:.85em">修繕與安裝・${esc(o.kind === 'pkg' ? o.label : (o.date || '') + ' ' + (o.slot || ''))}</span></span><button class="tag" data-rb="prog">看進度</button></div>`;
       if (o.warrantyTo) return `<div class="row"><span>${esc(o.title)}保固到 ${esc(o.warrantyTo)}<span class="muted" style="display:block;font-size:.85em">完工後自動加入・到期前提醒</span></span><button class="tag" data-rb="done" data-id="${o.id}">看紀錄</button></div>`;
       return '';
     }).join('');
   }
-  window.JJJRB = { adj, pop, todo, roomKey };
 
   // ---------- 樣式 ----------
   if (!document.getElementById('rbCss')) { const s = document.createElement('style'); s.id = 'rbCss'; s.textContent = `
@@ -156,7 +157,11 @@
 .rbLt{border-bottom:1px solid var(--line);padding:9px 2px}.rbLt b{font-size:1em}.rbLt p{margin:3px 0 0;font-size:.88em;color:#555;line-height:1.55}.rbLt p b{font-size:inherit;color:var(--ink)}
 .rbSto{display:flex;align-items:center;gap:8px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);width:100%;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.rbSto>span{flex:1}.rbSto small{display:block;color:var(--muted);font-size:.8em}
 .rbSto[aria-pressed="true"]{background:#FFF6F8;border-radius:10px}
-.rbOff{background:#D9D4D0!important;color:#fff!important}
+.rbSt{border-top:1px solid var(--line);padding:8px 0}.rbOff{background:#D9D4D0!important;color:#fff!important}
+.rbBt{display:flex;gap:8px;margin-top:10px}.rbBt .btn{flex:1;margin:0}
+.rbCode{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}.rbCode span{width:48px;height:60px;border:2.5px solid var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.9em;font-weight:500;color:var(--brand);background:#fff}
+.rbMsg{display:flex;gap:12px;padding:6px 0;font-size:.9em}.rbMsg>span{color:#2FA36B;flex:none}.rbMsg>b{font-weight:400;color:var(--ink)}
+.rbStar{display:flex;gap:4px}.rbStar button{border:0;background:none;font-size:1.6em;color:#D4CFD3;cursor:pointer;padding:0}.rbStar button.on{color:#EF9F27}
 `; document.head.appendChild(s); }
 
   // ---------- 共用 ----------
@@ -165,8 +170,27 @@
   const icon = p => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#D6003A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const H = () => S.hh || {}, HH = () => (H().household) || {};
   const addr = () => HH().address || '高雄市三民區建工路 123 號 5 樓';
-  const ORD = () => ld().orders || [];
-  const saveOrd = o => { const d = ld(); d.orders = (d.orders || []).filter(x => x.id !== o.id).concat([o]); sv(d); };
+  const ORD0 = () => ld().orders || [];
+  const ORD = () => { const p = pkgOrd(); return p ? ORD0().concat([p]) : ORD0(); };
+  const saveOrd = o => { if (o.kind === 'pkg') return; o.upd = Date.now(); const d = ld(); d.orders = (d.orders || []).filter(x => x.id !== o.id).concat([o]); sv(d); };
+  const KN = o => o.kind === 'fix' ? '家電維修' : o.kind === 'ac' ? '空調' : '修繕與安裝';
+  const newCode = now => 'RB-' + ymd(now).replace(/\//g, '') + '-' + String(ORD0().length + 1).padStart(3, '0');
+  const who = () => ({ hh: HH().name || (EN() + '家'), by: (S.me && S.me.name) || '', addr: addr() });
+
+  // ---------- 揪夜安工作包＝同一張單（斷點 2）：由到府安裝與修繕工坊紀錄推出，不另存一份 ----------
+  const RW = () => { try { return JSON.parse(localStorage.getItem('jjj_rw') || '{}'); } catch (e) { return {}; } };
+  const rwOf = c => RW()[c] || {};
+  const rwPut = (c, p) => { const d = RW(); d[c] = Object.assign({}, d[c] || {}, p); try { localStorage.setItem('jjj_rw', JSON.stringify(d)); } catch (e) { } };
+  function pkgOrd() {
+    if (S.me && S.me.role && S.me.role !== 'family') return null;
+    const o = H().install; if (!o || !o.code) return null;
+    const r = rwOf(o.code), M = r.msgs || [], done = o.status === '已完成';
+    const st = done || o.status === '待驗收' ? 6 : r.in ? 5 : r.code ? 4 : M.some(m => /出發/.test(m.text)) ? 3 : o.assignee ? 2 : o.slot ? 1 : 0;
+    const dt = o.completed_at ? new Date(String(o.completed_at).replace(' ', 'T')) : null, w = dt ? new Date(dt.getTime()) : null; if (w) w.setMonth(w.getMonth() + 3);
+    return { id: 'PKG', kind: 'pkg', title: '揪夜安安裝包', code: o.code, st, done, doneAt: dt ? dt.getTime() : null, warrantyTo: w ? ymd(w) : '', store: HH().store || '', tech: o.assignee || '', label: o.label || '',
+      created: String(o.created_at || '').slice(0, 16).replace(/-/g, '/'), upd: M.length ? M[M.length - 1].t : 0, rw: r, inst: o };
+  }
+  const JOB = () => (window.JJJRW && window.JJJRW.jobItems ? window.JJJRW.jobItems() : []).map(x => { const [n, q] = x.split(' ×'); return [n, q || '1', /床邊/.test(n) ? '臥室床邊' : /走道/.test(n) ? '走道' : /浴室/.test(n) ? '浴室門口' : '']; });
   const stepper = (L, cur) => J.stepper ? J.stepper(L, cur) : '';
   const STEPS = ['選項目', '地點與需求', '確認送出'];
 
@@ -308,7 +332,7 @@
   // ---------- 家電維修（⑭）、空調（⑮） ----------
   V.rbfix = () => {
     const D = (H().devices || []).filter(d => d.home === 'parents' && !/夜燈|感測|按鈕|閘道/.test(d.name)).slice(0, 3);
-    const f = S.rbf || (S.rbf = { dev: S.rbDev || (D[0] && D[0].id), sym: '異音', slots: ['18–21:30'], desc: '', ck: false });
+    const f = S.rbf || (S.rbf = { dev: S.rbDev || (D[0] && D[0].id), sym: S.rbSym || '異音', slots: ['18–21:30'], desc: '', ck: false });
     const d = D.find(x => x.id === f.dev) || D[0] || { name: '洗衣機', years: 13 };
     const nm = String(d.name || '').split('｜')[0];
     return `${J.hdr('家電維修')}<div class="scroll" style="padding-top:12px">
@@ -316,7 +340,7 @@
       ${card(`<div class="rbLab">家電資料（自動帶入）</div>${kv('類別', esc(nm))}${kv('品牌', '東元')}${kv('型號', 'W1301UW')}${kv('購買日期', '2013/05/18')}${kv('購買門市', '全國電子 建工二門市')}${kv('發票號碼', 'AB-12345678')}
         <div class="rbWarn" style="font-size:.88em"><b>保固已過期</b>・原廠先報價，同意後再維修；大家電原廠到府</div>`)}
       ${card(`<div class="rbLab">聯絡與地址（可修改）</div>${kv('預約人', esc((S.me && S.me.name) || '') + '（你）')}${kv('預約人手機', '0912-345-678')}${kv('到府聯絡人', EN())}${kv('到府聯絡電話', esc(HH().phone || '07-381-2345'))}${kv('縣市', '高雄市')}${kv('行政區', '三民區')}${kv('詳細地址', '建工路 123 號 5 樓')}`)}
-      ${card(`<div class="rbLab">怎麼了</div><div class="rbChips">${['異音', '不運轉', '漏水', '其他'].map(x => `<button data-rbsym="${x}" aria-pressed="${f.sym === x}">${x}</button>`).join('')}</div><textarea class="fld" id="rbFixDesc" rows="2" placeholder="例：脫水時很大聲，最近一週開始">${esc(f.desc)}</textarea>
+      ${card(`<div class="rbLab">怎麼了</div><div class="rbChips">${['異音', '不運轉', '漏水', '定期保養', '其他'].map(x => `<button data-rbsym="${x}" aria-pressed="${f.sym === x}">${x}</button>`).join('')}</div><textarea class="fld" id="rbFixDesc" rows="2" placeholder="例：脫水時很大聲，最近一週開始">${esc(f.desc)}</textarea>
         <div class="rbLab" style="margin-top:10px">方便聯絡的時段</div><div class="rbChips">${SLOTS.map(t => `<button data-rbfslot="${t}" aria-pressed="${f.slots.includes(t)}">${t}</button>`).join('')}</div>`)}
       <div class="card"><button class="rbCk" role="checkbox" aria-checked="${!!f.ck}" data-rb="fixCk"><i></i><span>我已閱讀 <u data-rb="privacy">個資告知事項</u>，同意為報修聯繫蒐集我的個人資料</span></button></div>
       <div class="pad"><button class="btn ${f.ck ? '' : 'rbOff'}" data-rb="fixSubmit">送出報修</button></div></div>`;
@@ -335,21 +359,23 @@
   };
 
   // ---------- 服務進度（⑨）、完工（⑩） ----------
-  const TLS = { svc: ['已受理', '專人聯繫確認', '協調派工時間', '師傅出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
+  const TLS = { pkg: ['已受理', '門市店員確認', '已派工', '師傅出發', '到府打卡', '施工中', '完工'], svc: ['已受理', '專人聯繫確認', '協調派工時間', '師傅出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
   const TL = o => TLS[o.kind] || TLS.svc;
   V.rbprog = () => {
-    const f = S.rbpf || 'all', O = ORD().slice().reverse().filter(o => f === 'all' || o.kind === f);
+    const f = S.rbpf || 'all', O = ORD().slice().reverse().filter(o => f === 'all' || o.kind === f || (f === 'svc' && o.kind === 'pkg'));
     return `${J.hdr('服務進度')}<div class="scroll" style="padding-top:12px">
       <div class="muted pad" style="font-size:.82em">修繕工坊流程：了解需求 → 協調派工 → 到府檢修</div>
       <div class="rbChips pad">${[['all', '全部'], ['fix', '家電維修'], ['svc', '修繕與安裝'], ['ac', '空調']].map(([k, n]) => `<button data-rbpf="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>
-      ${O.length ? O.map(o => card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">${o.kind === 'fix' ? '家電維修' : o.kind === 'ac' ? '空調' : '修繕與安裝'}</span></div>
-        ${kv('地點', EN() + '家')}${kv(o.kind === 'fix' ? '處理單位' : '服務單位', o.kind === 'fix' ? '原廠' : '全國修繕工坊 ' + esc(o.store || ''))}${o.total ? kv('預估施工費', $n(o.total)) : ''}
-        <ol class="rbTl">${TL(o).map((t, i) => `<li class="${i < o.st ? 'dn' : i === o.st ? 'on' : ''}">${t}${i === 0 ? `<small>${esc(o.created)}</small>` : ''}${t === '完工' && o.warrantyTo ? '<small>完工報告＋保固三個月</small>' : ''}</li>`).join('')}</ol>
+      ${O.length ? O.map(o => o.kind === 'pkg' ? pkgCard(o) : card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">${KN(o)}</span></div>
+        ${o.code ? kv('單號', esc(o.code)) : ''}${kv('地點', EN() + '家')}${o.tech ? kv('協力技師', esc(o.tech)) : ''}${kv(o.kind === 'fix' ? '處理單位' : '服務單位', o.kind === 'fix' ? '原廠' : '全國修繕工坊 ' + esc(o.store || ''))}${o.total ? kv('預估施工費', $n(o.total)) : ''}
+        <ol class="rbTl">${TL(o).map((t, i) => `<li class="${i < o.st ? 'dn' : i === o.st ? 'on' : ''}">${t}${i === 0 ? `<small>${esc(o.created)}</small>` : ''}${t === '師傅出發' && o.st === 3 ? `<small>${esc(o.tech || '')}・約 20 分鐘到</small>` : ''}${t === '完工' && o.warrantyTo ? '<small>完工報告＋保固三個月</small>' : ''}</li>`).join('')}</ol>
+        ${(o.msgs || []).length ? `<div class="rbLab" style="margin-top:6px">LINE 已通知家人</div>${o.msgs.slice(-2).map(m => `<div class="rbMsg"><span>${hm(m.t)}</span><b>${esc(m.text)}</b></div>`).join('')}` : ''}
         ${o.done ? `<button class="btn ghost" data-rb="done" data-id="${o.id}">看完工報告</button>` : `<button class="btn ghost" data-rbadv="${o.id}">示範：推進到下一步</button>${o.kind === 'svc' ? `<button class="btn ghost" data-rbfin="${o.id}">示範：技師完工，${EN()}用打卡碼驗收</button>` : ''}`}`)).join('') : card('<span class="muted">目前沒有服務紀錄</span>')}
       <div class="pad"><button class="btn" data-rb="entry">預約新的服務</button></div></div>`;
   };
   V.rbdone = () => {
-    const o = ORD().find(x => x.id === S.rbo) || ORD().filter(x => x.done).slice(-1)[0]; if (!o) return V.rbprog();
+    if (S.rbo === 'PKG') return pkgDone();
+    const o = ORD0().find(x => x.id === S.rbo) || ORD0().filter(x => x.done).slice(-1)[0]; if (!o) return pkgOrd() && pkgOrd().done ? pkgDone() : V.rbprog();
     const L = adj((H().assessment && H().assessment.lights) || []), b = L.find(x => roomKey(x[0]) === 'bath');
     return `${J.hdr('完工報告')}<div class="scroll" style="padding-top:12px">
       ${card(`<div class="rbLh"><b>完工報告</b><span class="tag">修繕與安裝</span></div>${kv('完工日期', ymd(o.doneAt))}${kv('服務門市', esc(o.store))}${kv('技師', '陳技師')}
@@ -383,16 +409,20 @@
   function submitSvc() {
     const r = S.rb, now = new Date(), its = items(), tags = [];
     its.forEach(({ it }) => tags.push(it.id)); if (stripOn()) tags.push('strip');
-    const o = { id: 'S' + now.getTime(), kind: 'svc', title: its.map(({ it, q }) => it.n.replace(/安裝|（.*）|多向性/g, '') + ' ×' + q).join('、'), lines: its.map(({ it, q }) => [it.n, q]),
+    const o = { id: 'S' + now.getTime(), code: newCode(now), ...who(), kind: 'svc', title: its.map(({ it, q }) => it.n.replace(/安裝|（.*）|多向性/g, '') + ' ×' + q).join('、'), lines: its.map(({ it, q }) => [it.n, q]),
       store: r.store, place: r.rooms.map(k => RN[k] + (k === 'bath' ? '門口' : '')).join('、'), rooms: r.rooms.slice(), tags, date: r.date, slot: r.slots.join('、'), total: total(), st: 0, created: ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
       consent: { at: now.toISOString(), terms: '2026/11/30', fee: true, priv: true, elder: !!r.ck.elder, mkt: !!r.ck.mkt } };
     saveOrd(o); S.rb = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbs'))).concat('rbprog'); render(); toast('已送出：專人會依你選的時段聯繫');
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbdate],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbtt],[data-rbfix],[data-hroom]');
+    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbdate],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbtt],[data-rbfix],[data-hroom],[data-rbcall],[data-rbdisp],[data-rbgo]');
     if (!t) return; const d = t.dataset, r = S.rb;
     if (d.hroom) { S.hroom = S.hroom === d.hroom ? null : d.hroom; return render(); }
-    if (d.rbfix) { S.rbDev = +d.rbfix; S.rbf = null; return go('rbfix'); }
+    if (d.rbfix) { S.rbDev = +d.rbfix; S.rbSym = d.sym || null; S.rbf = null; return go('rbfix'); }
+    if (d.rbcall || d.rbdisp || d.rbgo) { const o = ORD0().find(x => x.id === (d.rbcall || d.rbdisp || d.rbgo)); if (!o) return;
+      if (d.rbcall) { o.st = Math.max(o.st, 1); saveOrd(o); render(); return toast('示範：撥給' + (o.by || '預約人') + '，確認到府時間'); }
+      if (d.rbdisp) { o.st = Math.max(o.st, 2); o.tech = '吳技師'; saveOrd(o); render(); return toast('已派工給協力技師吳技師'); }
+      o.st = Math.max(o.st, 3); o.msgs = (o.msgs || []).concat([{ t: Date.now(), text: (o.tech || '吳技師') + '出發了，約 20 分鐘到' }]); saveOrd(o); render(); return toast('已出發，已用 LINE 通知家人'); }
     if (d.rbq) { const [id, n] = d.rbq.split('|'); r.q[id] = Math.max(0, (r.q[id] || 0) + (+n)); if (!r.q[id]) delete r.q[id]; return render(); }
     if (d.rbcat) { r.cat = d.rbcat; return render(); }
     if (d.rbmat) { const [id, m] = d.rbmat.split('|'); r.mat[id] = m; if (m === 'buy') { r.prod[id] = r.prod[id] || PRODFOR[id][0]; r.sheet = { t: 'card', it: id, p: r.prod[id], hist: [] }; } return render(); }
@@ -420,6 +450,10 @@
     if (a === 'adClose' || a === 'adGo' || a === 'adPrice' || a === 'adToday') { clearInterval(adT); S.rbAdSeen = true; if (a === 'adToday') { try { localStorage.setItem('jjj_rb_ad', new Date().toDateString()); } catch (er) { } } const x = document.getElementById('rbAd'); if (x) x.remove(); if (a === 'adGo') { newRb('entry'); go('rbs'); } if (a === 'adPrice') go('rbprice'); return; }
     if (a === 'room') { newRb('room'); S.rb.rooms = [t.dataset.room]; S.rb.cat = 'rail'; if (t.dataset.room === 'bath') S.rb.q.rail = 1; if (t.dataset.room === 'bed') { S.rb.cat = 'elec'; } S.hroom = null; return go('rbs'); }
     if (a === 'entry') return go('rb');
+    if (a === 'nav') return toast('示範：正式版開啟地圖導航');
+    if (a === 'pkgSubmit') { const o = H().install; if (!o) return; const need = ['terms', 'fee', 'priv', 'elder'].filter(k => !r.ck[k]); if (need.length) return toast('還有 ' + need.length + ' 項必填未勾選');
+      const now = Date.now(), x = rwOf(o.code); rwPut(o.code, { booked: now, consent: { at: new Date(now).toISOString(), terms: '2026/11/30', fee: true, priv: true, elder: true, mkt: !!r.ck.mkt }, msgs: (x.msgs || []).concat([{ t: now, text: '已預約全國修繕工坊：工作包已帶入，技師出發時會再通知你' }]) });
+      S.rb = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rwb'))).concat('rbprog'); render(); return toast('已送出：工作包交給全國修繕工坊'); }
     if (a === 'svc') { newRb('entry'); return go('rbs'); }
     if (a === 'move') { newRb('dev'); S.rb.cat = 'move'; return go('rbs'); }
     if (a === 'fix') { S.rbf = null; S.rbDev = null; return go('rbfix'); }
@@ -447,9 +481,87 @@
     if (a === 'fixCk') { S.rbf.ck = !S.rbf.ck; return render(); }
     if (a === 'acCk') { S.rba.ck = !S.rba.ck; return render(); }
     if (a === 'fixSubmit') { const f = S.rbf; if (!f.ck) return toast('請先勾選個資告知事項'); const ta = document.getElementById('rbFixDesc'); const D = (H().devices || []).find(x => x.id === f.dev); const now = new Date();
-      saveOrd({ id: 'F' + now.getTime(), kind: 'fix', title: (D ? String(D.name).split('｜')[0] : '洗衣機') + '｜' + f.sym, st: 1, created: ymd(now), desc: ta ? ta.value : '' }); S.rbf = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbfix'))).concat('rbprog'); render(); return toast('已送出報修：原廠先報價，同意後再維修'); }
+      saveOrd({ id: 'F' + now.getTime(), code: newCode(now), ...who(), kind: 'fix', dev: f.dev, sym: f.sym, title: (D ? String(D.name).split('｜')[0] : '洗衣機') + '｜' + f.sym, st: 1, created: ymd(now), desc: ta ? ta.value : '' }); S.rbf = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbfix'))).concat('rbprog'); render(); return toast('已送出報修：原廠先報價，同意後再維修'); }
     if (a === 'acSubmit') { const x = S.rba; if (!x.ck) return toast('請先勾選取消與費用、個資告知'); const now = new Date();
-      saveOrd({ id: 'A' + now.getTime(), kind: 'ac', title: '客廳冷氣｜' + x.svc, st: 0, created: ymd(now), total: x.how === 'survey' ? 500 : 6000, store: '建工二門市' }); S.rba = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbac'))).concat('rbprog'); render(); return toast('已送出：專人會聯繫你約場勘或施工'); }
+      saveOrd({ id: 'A' + now.getTime(), code: newCode(now), ...who(), kind: 'ac', title: '客廳冷氣｜' + x.svc, st: 0, created: ymd(now), total: x.how === 'survey' ? 500 : 6000, store: '建工二門市' }); S.rba = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbac'))).concat('rbprog'); render(); return toast('已送出：專人會聯繫你約場勘或施工'); }
   });
+
+  // ---------- 揪夜安：確認送出（取代原「預約修繕」頁；與修繕與安裝同一套同意清單） ----------
+  V.rwb = () => {
+    const o = H().install; if (!o) return V.rb();
+    const r = S.rb && S.rb.from === 'pkg' ? S.rb : newRb('pkg'), x0 = rwOf(o.code), x = Object.assign({}, x0, { booked: x0.booked || ['進行中', '待驗收', '已完成'].includes(o.status) }), m = (H().assessment && H().assessment.measures) || {}, p = H().plan || {};
+    const C = [['terms', `我已閱讀並同意 <u data-rb="terms">服務條款</u>（2026/11/30 版）`], ['fee', `我已了解 <u data-rb="fee">取消與費用說明</u>（單獨視窗，含 7 天解除權）`], ['priv', `我已閱讀 <u data-rb="privacy">個資告知事項</u>，同意只為這次施工蒐集與利用`], ['elder', `這是${EN()}家：我已取得${EN()}同意到府施工<small>技師出發前，會再打電話通知${EN()}</small>`]];
+    const need = C.length - C.filter(([k]) => r.ck[k]).length, sd = String(o.slot || ''), tm = (String(o.label || '').match(/\d{1,2}:\d{2}[–-]\d{1,2}:\d{2}/) || [''])[0];
+    const plan = p.plan && J.planName ? J.planName(p.plan) + (p.monthly ? ' ' + Number(p.monthly).toLocaleString('en-US') + ' 元／月' : '') : '揪夜安';
+    return `${J.hdr('揪夜安｜確認送出')}<div class="scroll"><div class="pad" style="padding-bottom:4px">${stepper(['選方案', '排時間', '確認送出'], 2)}</div>
+      <div class="rbHint" style="margin-top:10px">工作包已由門市店員審核，不用再選項目或量尺寸</div>
+      ${card(kv('方案', esc(plan)) + kv('施工單位', '全國修繕工坊 ' + esc(HH().store || '')) + kv('施工地址', esc(addr())) + kv('希望日期', sd ? esc(sd.slice(0, 10).replace(/-/g, '/')) : '待門市排定') + kv('希望時段', tm ? esc(tm) : '—') + kv('到府聯絡人', EN()) + kv('到府聯絡電話', esc(HH().phone || '07-381-2345')), 'padding:10px 16px')}
+      ${card(`<div class="rbLab">工作包（揪夜安安裝包）</div>${JOB().map(([n, q, w]) => kv(n + ' ×' + q, esc(w))).join('')}${m.corridor_cm ? kv('走道寬（技師覆核）', m.corridor_cm + ' cm') : ''}${m.threshold_cm != null ? kv('門檻高（技師覆核）', m.threshold_cm + ' cm') : ''}<div class="muted" style="font-size:.8em;margin-top:4px">尺寸由手機量測，技師到府再覆核</div>`, 'padding:10px 16px')}
+      ${x.booked ? card(`<b>已送出</b><div class="muted" style="font-size:.88em;margin-top:2px">工作包已交給全國修繕工坊；技師出發、到府、完工都會用 LINE 通知你</div>`)
+        : card(`<div class="rbLab">送出前請確認（必填每項都要勾選）</div>${C.map(([k, t]) => `<button class="rbCk" role="checkbox" aria-checked="${!!r.ck[k]}" data-rbck="${k}"><i></i><span>${t}</span></button>`).join('')}<button class="rbCk opt" role="checkbox" aria-checked="${!!r.ck.mkt}" data-rbck="mkt"><i></i><span>（選填）同意收到全國電子修繕優惠訊息</span></button>`)}
+      <div class="pad">${x.booked ? '<button class="btn" data-rb="prog">看服務進度</button>' : `<button class="btn ${need ? 'rbOff' : ''}" data-rb="pkgSubmit" ${need ? 'aria-disabled="true"' : ''}>送出預約</button>${need ? `<div class="muted" style="text-align:center;font-size:.85em;margin-top:6px">還有 <b>${need} 項必填</b>未勾選</div>` : ''}`}</div></div>${sheet()}`;
+  };
+  ['rwb'].forEach(v => { if (J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
+
+  // 服務進度：揪夜安這張單（打卡碼、技師位置、LINE 通知都在同一張）
+  function pkgCard(o) {
+    const r = o.rw, M = r.msgs || [], wait = o.inst && o.inst.status === '待驗收';
+    const sub = (t, i) => t === '已受理' ? `<small>${esc(o.created)}</small>` : t === '門市店員確認' && i < o.st ? `<small>${esc(o.label)} 到府</small>`
+      : t === '師傅出發' && (o.st === 3 || o.st === 4) ? `<small>${esc(o.tech)}・<button class="rbLk" data-go="trk">看師傅位置 ›</button></small>` : t === '到府打卡' && !r.in ? `<small>${EN()}開門後給師傅 4 碼</small>` : t === '完工' ? `<small>${wait ? '等你或' + EN() + '驗收' : '完工報告＋保固三個月'}</small>` : '';
+    return card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">修繕與安裝</span></div>${kv('單號', esc(o.code))}${kv('施工單位', '全國修繕工坊 ' + esc(o.store))}${kv('協力技師', esc(o.tech || '派工後顯示'))}
+      <ol class="rbTl">${TL(o).map((t, i) => `<li class="${i < o.st || (o.done && i === o.st) ? 'dn' : i === o.st ? 'on' : ''}">${t}${sub(t, i)}</li>`).join('')}</ol>
+      ${wait ? '<button class="btn" data-go="ip">去驗收</button>' : o.done ? '<button class="btn ghost" data-rb="done" data-id="PKG">看完工報告</button>' : ''}`)
+      + (r.code && !r.in ? card(`<b>${EN()}的打卡碼</b><div class="rbCode" aria-label="打卡碼 ${esc(r.code.split('').join(' '))}">${r.code.split('').map(c => `<span>${esc(c)}</span>`).join('')}</div><div class="muted" style="font-size:.85em;text-align:center">師傅到門口才給；不要在電話或 LINE 提供</div>`) : '')
+      + (M.length ? card(`<div class="rbLh"><b>LINE 已通知家人</b><button class="rbLk" data-go="rwl">看全部 ›</button></div>${M.slice(-3).map(m => `<div class="rbMsg"><span>${hm(m.t)}</span><b>${esc(m.text)}</b></div>`).join('')}`) : '');
+  }
+
+  // 完工報告：只留一份（原修繕工坊施工紀錄併進來）
+  function pkgDone() {
+    const o = pkgOrd(); if (!o) return V.rbprog();
+    const st = o.rw.star || 0, acc = H().acceptance, L = adj((H().assessment && H().assessment.lights) || []), b = L.find(x => roomKey(x[0]) === 'bath');
+    return `${J.hdr('完工報告')}<div class="scroll" style="padding-top:12px">
+      ${card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">修繕與安裝</span></div>
+        <div class="rbPh"><figure><img src="repair/before.jpg" alt="施工前：夜間走道很暗"><figcaption>施工前</figcaption></figure><figure><img src="repair/after.jpg" alt="施工後：夜燈與門檻燈條亮起"><figcaption>施工後</figcaption></figure><figure><img src="${IMG('light_after')}" alt="夜燈"><figcaption>夜燈</figcaption></figure></div>
+        ${o.doneAt ? kv('完工日期', ymd(o.doneAt)) : ''}${kv('施工單位', '全國修繕工坊 ' + esc(o.store))}${kv('協力技師', esc(o.tech))}${kv('技師資格', '電類由合格電器承裝業人員施工')}
+        ${JOB().map(([n, q, w]) => kv(n + ' ×' + q, esc(w))).join('')}${kv('驗收人', esc((acc && acc.by_name) || EN()))}${kv('驗收方式', '長輩打卡碼＋按「我很好」')}${kv('保固期間', '三個月')}${o.warrantyTo ? kv('保固到期日', esc(o.warrantyTo)) : ''}
+        <div class="muted" style="font-size:.8em;margin-top:4px">照片為示意；正式版為技師完工實拍。</div>`)}
+      ${b ? card(`<b>居家地圖｜浴室${b[1] === 'g' ? '轉綠燈' : LN[b[1]]}</b><div class="muted" style="font-size:.88em;margin-top:4px">${esc(b[2])}</div>`) : ''}
+      ${card(`<b>幫${esc(o.tech || '技師')}評分</b><div class="rbStar" role="group" aria-label="評分">${[1, 2, 3, 4, 5].map(i => `<button data-a="rwStar" data-i="${i}" class="${i <= st ? 'on' : ''}" aria-label="${i} 顆星" aria-pressed="${i <= st}">★</button>`).join('')}</div>`)}
+      <div class="pad"><button class="btn" data-a="rwShare">分享給家人（LINE）</button><button class="btn ghost" data-rb="home">回${EN()}家的居家地圖</button></div></div>`;
+  }
+  V.rwr = () => { S.rbo = 'PKG'; return V.rbdone(); };
+
+  // ---------- 門市待辦、技師今日工單看得到同一張單（斷點 3） ----------
+  const L3 = J.LOAD && J.LOAD.d3;
+  if (L3) J.LOAD.d3 = async () => { await L3(); try { if (!S.ahome) S.ahome = await J.api('/advisor/home'); } catch (e) { } };
+  function staffD3() {
+    const O = ORD0().filter(o => !o.done && o.kind !== 'fix').slice().reverse(), I = ((S.ahome && S.ahome.installs) || []).filter(w => w.status !== '已完成');
+    const row = o => { const dis = (o.st || 0) >= 2;
+      return `<div class="rbSt"><div class="rbLh"><b>${esc(o.title)}</b><span class="rbTag ${dis ? '' : 'ok'}">${dis ? '已派工' : '新預約'}</span></div>${kv('單號', esc(o.code || o.id))}${kv('家庭', esc((o.hh || '') + (o.by ? '（' + o.by + '預約）' : '')))}${kv('希望日期', esc(o.date || '—'))}${kv('聯繫時段', esc(o.slot || '—'))}
+        ${dis ? kv('協力技師', esc(o.tech || '吳技師')) : `<div class="rbBt"><button class="btn ghost" data-rbcall="${o.id}">打電話確認</button><button class="btn" data-rbdisp="${o.id}">派工給協力技師</button></div>`}</div>`; };
+    const pk = w => `<div class="rbSt"><div class="rbLh"><b>揪夜安安裝包</b><span class="rbTag">${esc(w.status)}</span></div>${kv('單號', esc(w.code))}${kv('家庭', esc(w.household))}${kv('到府時間', esc(w.label))}${kv('協力技師', esc(w.assignee || '待指派'))}</div>`;
+    return `<div class="ly"><h3><span class="dot" style="background:#A3002E"></span>報修與預約（${O.length + I.length}）</h3>${O.length + I.length ? I.map(pk).join('') + O.map(row).join('') : '<div class="rs">目前沒有新的報修與預約</div>'}</div>`;
+  }
+  function staffT1() {
+    const O = ORD0().filter(o => !o.done && o.kind !== 'fix' && (o.st || 0) >= 2); if (!O.length) return '';
+    const FL = ['出發', '雷達打卡（到樓下 100 公尺內才能打卡）', '輸入長輩 4 碼才開工', '覆核尺寸、拍施工前照片', '完工回報＋施工後照片'];
+    return `<div class="sec">全國修繕工坊預約</div>` + O.map(o => { const c = o.st >= 3 ? 1 : 0;
+      return card(`<div class="rbLh"><b>${esc(o.date || '')}　${esc(o.hh || '')}</b><span class="rbTag">${KN(o)}</span></div>${kv('單號', esc(o.code || o.id))}${kv('地址', esc(o.addr || addr()))}${kv('工作包', esc(o.title))}${o.place ? kv('施工位置', esc(o.place)) : ''}
+        ${c ? '<div class="rbWarn" style="background:#E3F4EA;color:#1F7A4B">已出發，已用 LINE 通知家人</div>' : `<div class="rbBt"><button class="btn" data-rbgo="${o.id}">出發（通知家人）</button><button class="btn ghost" data-rb="nav">導航</button></div>`}
+        <div class="rbLab" style="margin-top:10px">到府流程</div><ol class="rbTl">${FL.map((t, i) => `<li class="${i < c ? 'dn' : i === c ? 'on' : ''}">${t}</li>`).join('')}</ol>`); }).join('');
+  }
+
+  // ---------- 家電詳情：維修與服務紀錄（斷點 4） ----------
+  function devRec(id) {
+    const O = ORD0().filter(o => o.kind === 'fix' && o.dev === id).slice().reverse();
+    return card(`<div class="rbLab">維修與服務紀錄</div>${O.length ? O.map(o => `<div class="row"><span>${esc(o.sym || o.title)}<span class="muted" style="display:block;font-size:.85em">${esc(o.created)}・家電維修・${esc(TL(o)[o.st] || '')}</span></span><button class="tag" data-rb="prog">${o.done ? '看紀錄' : '看進度'}</button></div>`).join('') : '<div class="muted" style="font-size:.88em">還沒有維修與服務紀錄；報修或保養完成後會自動寫進這裡</div>'}`, 'padding:10px 14px');
+  }
+
+  // ---------- 首頁「線上報修」紅點（M29）：有進行中的單且服務進度有新更新、還沒看才亮 ----------
+  const SEEN = 'jjj_rb_seen';
+  function badge() { let s = 0; try { s = +localStorage.getItem(SEEN) || 0; } catch (e) { } return ORD().some(o => (o.upd || 0) > s && (!o.done || (o.doneAt || 0) > s)); }
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push(v => { if (v === 'rbprog' || v === 'rbdone') { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) { } } });
+
+  window.JJJRB = { adj, pop, todo, roomKey, orders: ORD, badge, staffD3, staffT1, devRec, KN, TL };
   document.addEventListener('input', e => { if (e.target && e.target.id === 'rbDesc' && S.rb) S.rb.desc = e.target.value; if (e.target && e.target.id === 'rbFixDesc' && S.rbf) S.rbf.desc = e.target.value; });
 })();

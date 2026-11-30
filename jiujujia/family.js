@@ -43,6 +43,13 @@
   function oldest() { const D = ((S.hh && S.hh.devices) || []).filter(d => d.years != null && d.source !== '到府安裝'); return D.sort((a, b) => b.years - a.years)[0] || null; }
 
   // ---------- F15D 家電詳情（分段：健康卡、保養、換新建議、以租代買、異業加購） ----------
+  // 第 24 版斷點 4：家電詳情接報修與預約到府（我要報修、預約保養、移機或回收舊機）、維修與服務紀錄、換新提醒
+  function devExtra(h) {
+    const yr = h.years || 0;
+    return `<div class="pad" style="padding-top:0"><button class="btn" data-rbfix="${h.id}">我要報修</button><div class="rbBt"><button class="btn ghost" data-rbfix="${h.id}" data-sym="定期保養">預約保養</button><button class="btn ghost" data-rb="move">移機或回收舊機</button></div></div>
+      ${window.JJJRB.devRec(h.id)}
+      ${yr >= 10 ? `<div class="card"><b>使用 ${yr} 年，該考慮換新了</b><div class="muted" style="font-size:.88em;margin-top:4px">把修理報價和新機價格放在一起比；換新可以一起預約舊機回收</div><button class="rbLk" style="margin-top:6px" data-hcseg="${h.id}|2">看換新建議 ›</button></div>` : ''}`;
+  }
   const SEG = ['健康卡', '保養', '換新建議', '以租代買', '異業加購'];
   const BUY = n => /洗衣/.test(n) ? 'washer' : /冷氣/.test(n) ? 'ac' : /冰箱/.test(n) ? 'fridge' : '';
   V.hc = () => {
@@ -52,9 +59,9 @@
     const R = ((S.hh && S.hh.reminders) || []).filter(r => String(r.device || '').includes(h.name.split('｜')[0]) && r.status === '待處理');
     let body = '';
     if (k === 0) body = `<div class="card"><b style="font-size:1.1em">${esc(h.name)}${h.qty > 1 ? ' ×' + h.qty : ''}</b><div class="muted">${h.home === 'parents' ? '長輩家' : '我家'}・${isCare ? '到府安裝時登錄' : '購買紀錄自動帶入'}</div>
-      ${h.years != null ? `<div class="row"><span>使用年數</span><b>${h.years} 年</b></div>` : ''}${h.grade ? `<div class="row"><span>能源效率</span><b>${h.grade} 級</b></div>` : ''}${h.kwh ? `<div class="row"><span>年耗電（估算）</span><b>約 ${h.kwh} 度</b></div>` : ''}<div class="row"><span>保固</span><span>${esc(h.warranty || '—')}</span></div><div class="row"><span>狀態</span><span class="tag ${h.warn ? '' : 'ok'}">${esc(h.status || '正常')}</span></div>${isCare ? '<div class="rs" style="margin-top:6px">揪夜安方案設備：保固與故障由綁定門市負責，不走一般報修</div>' : '<button class="row" data-go="wty" style="width:100%"><span>看保固清單</span><span class="chev">›</span></button>'}</div>`;
+      ${h.years != null ? `<div class="row"><span>使用年數</span><b>${h.years} 年</b></div>` : ''}${h.grade ? `<div class="row"><span>能源效率</span><b>${h.grade} 級</b></div>` : ''}${h.kwh ? `<div class="row"><span>年耗電（估算）</span><b>約 ${h.kwh} 度</b></div>` : ''}<div class="row"><span>保固</span><span>${esc(h.warranty || '—')}</span></div><div class="row"><span>狀態</span><span class="tag ${h.warn ? '' : 'ok'}">${esc(h.status || '正常')}</span></div>${isCare ? '<div class="rs" style="margin-top:6px">揪夜安方案設備：保固與故障由綁定門市負責，不走一般報修</div>' : '<button class="row" data-go="wty" style="width:100%"><span>看保固清單</span><span class="chev">›</span></button>'}</div>${isCare || !window.JJJRB ? '' : devExtra(h)}`;
     else if (k === 1) body = `<div class="card"><b>保養提醒</b>${R.length ? R.map(r => `<div class="row"><span>${esc(r.kind)}<span class="muted" style="display:block;font-size:.85em">${esc(r.reason || '')}</span></span><span class="muted">${esc(r.due || '')}</span></div>`).join('') : '<div class="muted" style="margin-top:4px">目前沒有待處理的保養。年度健檢時間到了會提醒。</div>'}</div>
-      <div class="pad"><button class="btn" data-req="${esc(h.name)}保養預約">預約保養</button>${isCare ? `<button class="btn ghost" data-req="${esc(h.name)}設備問題">請門市店員處理故障</button>` : `<button class="btn" data-rbfix="${h.id}">我要報修</button><button class="btn ghost" data-rb="move">預約移機或回收舊機</button>`}</div>`;
+      <div class="pad">${isCare || !window.JJJRB ? `<button class="btn" data-req="${esc(h.name)}保養預約">預約保養</button>` : `<button class="btn" data-rbfix="${h.id}" data-sym="定期保養">預約保養</button>`}${isCare ? `<button class="btn ghost" data-req="${esc(h.name)}設備問題">請門市店員處理故障</button>` : `<button class="btn" data-rbfix="${h.id}">我要報修</button><button class="btn ghost" data-rb="move">預約移機或回收舊機</button>`}</div>`;
     else if (k === 2) {
       const yr = h.years || 0, bad = yr >= 10 || h.warn, save = h.kwh ? Math.round(h.kwh * 0.5 * 3.2) : null;
       body = `<div class="card"><b>${bad ? '建議換新（含舊機回收）' : '先保養延壽'}</b><div class="rs" style="margin-top:4px">${bad ? `已用 ${yr} 年${h.warn ? '，且' + esc(h.status || '') : ''}；換成 1 級能效機種較划算。` : `使用 ${yr} 年，先清洗保養，再觀察一季用電。`}</div>

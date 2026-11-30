@@ -45,7 +45,7 @@
     }
     if (has(q, '點數') && has(q, '我', '多少', '剩')) { const P = await api('/points'); return { t: `揪心願點數：已入帳 <b>${P.total}</b> 點、待檢核 ${P.pending} 點（併入全國電子會員點數）。`, a: [['點數紀錄', 'pts']] }; }
     if (has(q, '保固') && has(q, '我', '到期', '哪些', '家')) { const W = await api('/home/warranty'), A = W.mine.concat(W.parents), ex = A.filter(d => d.expired); return { t: `保固清單共 ${A.length} 項，其中 <b>${ex.length}</b> 項已過保${ex.length ? '：' + ex.map(d => esc(d.name)).join('、') : ''}。`, a: [['保固清單', 'wty']] }; }
-    if (has(q, '報修') && has(q, '進度', '到哪', '我的')) { const R = (await api('/home/requests')).requests.filter(r => r.kind === '線上報修'); return { t: R.length ? `你有 ${R.length} 筆報修，最新一筆「${esc(R[0].note)}」：<b>${esc(R[0].status)}</b>。` : '目前沒有報修。', a: [['線上報修清單', 'reqs']] }; }
+    if (has(q, '報修') && has(q, '進度', '到哪', '我的')) { const R = window.JJJRB ? window.JJJRB.orders().slice().reverse() : [], N = R.filter(o => !o.done), o = N[0] || R[0]; return { t: o ? `你有 ${N.length} 筆處理中，最新一筆「${esc(o.title)}」：<b>${esc(window.JJJRB.TL(o)[o.st] || '')}</b>。` : '目前沒有報修或預約。', a: [['線上報修清單', 'rbprog']] }; }
     return null;
   }
   async function answerAdvisor(q) {
