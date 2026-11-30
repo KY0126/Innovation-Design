@@ -285,7 +285,20 @@ svg text[font-size="8.5"],svg text[font-size="9"],svg text[font-size="9.5"],svg 
 .log2 b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .nav .grp{font-size:12px;opacity:.6;padding:12px 10px 4px}
 .pv.live{color:var(--ok);border-color:var(--ok)}
-#logoutBtn{margin-left:8px}
+.side{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side #nav{flex:1}
+.nav .grp{font-size:15px;font-weight:700;color:#fff;opacity:1;padding:14px 10px 6px;margin:0 2px 6px;border-bottom:1px solid #6E6A74}
+.nvi{display:flex;align-items:center;border-radius:6px}.nvi.cur{background:rgba(255,255,255,.1)}
+.nvi .nvl{flex:1}.nvi .n{margin-right:4px}
+.nav .tog{width:auto!important;display:flex!important;align-items:center;gap:6px;padding:8px 8px!important;color:var(--sideink)}
+.nav .tog small{font-size:11px;opacity:.7}
+.nav .tog i{display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0}
+.nav .tog i.rt{transform:rotate(-45deg)}.nav .tog i.dn{transform:rotate(45deg);margin-top:-4px}
+.nvk{margin:0 0 4px 14px;padding-left:10px;border-left:1px solid #6E6A74}
+.nvk button{font-size:13.5px!important;padding:6px 10px!important}
+.acct{border-top:1px solid #5A5660;margin-top:12px;padding:12px 6px 4px}.acct .me{display:flex;gap:10px;align-items:center;margin-bottom:6px}.acct img{width:36px;height:36px;border-radius:50%;background:#C42D5A;object-fit:cover}.acct b{color:#fff;font-size:14px;display:block}.acct small{color:#A9A2A0;font-size:12px}
+.acct button{display:block;width:100%;text-align:left;border:0!important;background:none!important;color:var(--sideink);font:inherit;font-size:13px;padding:6px 4px;cursor:pointer;margin:0!important}.acct .out{color:#FF8FA6!important}
+
 td.nw{white-space:nowrap}
 /* 服務地圖：圖上只放號碼，細節在右側分組清單 */
 .sm{display:flex;flex-direction:column;gap:8px}
@@ -349,10 +362,11 @@ td.nw{white-space:nowrap}
  <aside class="side" aria-label="主選單">
   <div class="logo"><i></i>揪居家企業營運資訊平台</div>
   <div class="nav" id="nav"></div>
-  <div class="sec">連結</div><div class="nav"><button onclick="window.open('../app','_blank')">揪居家 App（手機） /app ›</button><button onclick="window.open('../consultant','_blank')">門市店員（門市電腦） /consultant ›</button></div>
+  <div class="nav"><div class="grp">連結</div><button onclick="window.open('../app','_blank')">揪居家 App（手機）↗</button><button onclick="window.open('../consultant','_blank')">門市店員端（電腦）↗</button></div>
+  <div class="acct"><div class="me"><img src="home/av/boss.png" alt=""><span><b id="acName">—</b><small id="acRole">—</small></span></div><button id="pwBtn" type="button">變更密碼</button><button class="b out" id="logoutBtn" type="button">登出</button></div>
  </aside>
  <div>
-  <div class="top"><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span><button class="b" id="logoutBtn">登出</button></div>
+  <div class="top"><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span></div>
   <div class="mtabs" id="mtabs"></div>
   <main class="body"><div id="alerts" class="alerts" role="status"></div><div id="view"></div><div id="mapView" hidden></div><div id="opsView" hidden><div class="tb"><div class="meta"><span>門市 <b>Digital City 高雄民族店</b>（示範）</span><span>資料區間 <b id="mLabel">第 1 個月</b></span><span>最後更新 <b id="upd">—</b></span><span class="sync">與試點指標、派工排程同步</span></div>
  <button class="b pri" id="play" aria-pressed="false">播放</button><button class="b" id="step">下一個月</button><button class="b" id="reset">重設</button>
@@ -640,9 +654,11 @@ function hqRefresh(){try{alerts();if(['dispatch','kpi','wish','content','amb','v
 function dpHook(){const el=document.getElementById('dpMap');if(!el||el.dataset.on)return;el.dataset.on=1;import('./map/real/dispatch.js?v=20261127a').then(m=>m.mountDispatch(el,{toast})).catch(e=>{el.innerHTML='<div class="pb c-mu">地圖載入失敗：'+esc(e.message)+'</div>'})}
 
 const TABS=[['live','即時總覽',0],['bk','預約與派工',0],['wo','工單',0],['hh','家庭與家電檔案',0],['care','關懷紀錄',0],['wl','作品審查',0],['wpick','選品與出題',0],['wpts','點數與留言',0],['wlaunch','上市追蹤',0],['wish','數據彙整',0],['wold','舊心願回覆',0],['cs','客服轉接',0],['kb','情境模板與規則',0],['faq','常見問題',0],['ops','服務地圖',0],['acct','帳號管理',0],['content','門市店員與內容',0],['amb','校園大使與居家現況',0],['dispatch','派工排程（模擬）',0],['partner','協力工班',0],['kpi','試點指標',0],['optstat','改善選項統計',0],['vc','投資效益',0],['vendor','供應商端（示意）',0],['sys','資料流與系統狀態',0],['about','關於系統（說明）',0],['phase','營運階段',0],['biz','異業夥伴',0]];
-const GROUPS=[['今日工作',['live','bk','cs','ops']],['服務家庭',['hh','wl']],['門市與人員',['partner']],['試點分析',['kpi']],['系統',['sys']]];
+// 11/30 使用者確認（MD 清單 K12）：門市與人員、試點分析、系統三組合成「管理」；側邊欄下拉收合
+const GROUPS=[['今日工作',['live','bk','cs','ops']],['服務家庭',['hh','wl']],['管理',['partner','kpi','sys']]];
+const OPEN=new Set();
 const NAVN={bk:'派工與工單',hh:'家庭',wl:'揪心願',partner:'人員與夥伴',kpi:'試點分析',sys:'設定'};
-const SUB={bk:['wo','dispatch'],hh:['care'],wl:['wpick','wpts','wlaunch','wish'],partner:['biz','content','acct','amb'],kpi:['optstat','vc','vendor'],sys:['faq','kb','phase','about']};
+const SUB={bk:['wo','dispatch'],hh:['care'],wl:['wpick','wpts','wlaunch','wish','wold'],partner:['biz','content','acct','amb'],kpi:['optstat','vc','vendor'],sys:['faq','kb','phase','about']};
 const PARENT={wold:'wl'};Object.entries(SUB).forEach(([p,L])=>L.forEach(c=>PARENT[c]=p));const ALIAS={wboard:'wl'};
 let cur=(location.hash||'').slice(1)||DEFAULT_TAB,selW=0,cls={};
 const W=[
@@ -965,7 +981,14 @@ kpi:()=>{const rows=storeRowsF();const m=month;const ser=f=>Array.from({length:m
   <tr><td>推播與折價券</td><td>App、CRM／CDP</td><td>保養到期、換機評估、心願達標通知</td><td>只用家電檔案與會員自選的通知，不用關懷資料</td></tr>
   <tr><td>關懷異常紀錄</td><td>揪居家新增</td><td>依序通知、事後關心、誤報率</td><td>經長輩同意、不用於行銷或第三方</td></tr></tbody></table></div></div>`},
 };
-function nav(){const on=k=>cur===k||PARENT[cur]===k;const cnt=t=>(t[2]||0)+(SUB[t[0]]||[]).reduce((a,k)=>{const c=TABS.find(x=>x[0]===k);return a+(c&&c[2]||0)},0);const item=t=>t?`<button data-tab="${t[0]}" ${on(t[0])?'aria-current="page"':''}><span>${NAVN[t[0]]||t[1]}</span>${cnt(t)?`<span class="n">${cnt(t)}</span>`:''}</button>`:'';const T=k=>TABS.find(x=>x[0]===k);document.getElementById('nav').innerHTML=GROUPS.map(([g,L])=>{const its=L.map(T).filter(Boolean);return its.length?'<div class="grp">'+g+'</div>'+its.map(item).join(''):''}).join('');document.getElementById('mtabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${n}</button>`).join('')}
+function nav(){const on=k=>cur===k||PARENT[cur]===k;const T=k=>TABS.find(x=>x[0]===k);const kids=k=>SUB[k]?[k,...SUB[k]].filter(T):null;
+ const cnt=t=>(t[2]||0)+(SUB[t[0]]||[]).reduce((a,k)=>{const c=T(k);return a+(c&&c[2]||0)},0);
+ const PC=PARENT[cur]||cur;if(SUB[PC])OPEN.add(PC);
+ const item=t=>{if(!t)return '';const k=t[0],L=kids(k),op=L&&OPEN.has(k),n=cnt(t);
+  const head=`<div class="nvi${on(k)&&!L?' cur':''}"><button data-tab="${k}" ${on(k)&&!L?'aria-current="page"':''} class="nvl"><span>${NAVN[k]||t[1]}</span>${n?`<span class="n">${n}</span>`:''}</button>${L?`<button class="tog" data-tog="${k}" aria-expanded="${!!op}" aria-label="${op?'收合':'展開'}${NAVN[k]||t[1]}">${op?'':`<small>${L.length}</small>`}<i class="${op?'dn':'rt'}"></i></button>`:''}</div>`;
+  return head+(op?`<div class="nvk">${L.map(c=>{const ct=T(c);return `<button data-tab="${c}" ${cur===c?'aria-current="page"':''}><span>${ct[1]}</span>${ct[2]?`<span class="n">${ct[2]}</span>`:''}</button>`}).join('')}</div>`:'')};
+ document.getElementById('nav').innerHTML=GROUPS.map(([g,L])=>{const its=L.map(T).filter(Boolean);return its.length?'<div class="grp">'+g+'</div>'+its.map(item).join(''):''}).join('');
+ document.getElementById('mtabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${n}</button>`).join('')}
 function subTabs(){const p=PARENT[cur]||cur,L=SUB[p];if(!L)return '';return `<div class="subt">${[p,...L].map(k=>{const t=TABS.find(x=>x[0]===k);return t?`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${t[1]}${t[2]?`<span class="n">${t[2]}</span>`:''}</button>`:''}).join('')}</div>`}
 // ===== 工作包 6：總部真資料。上方「即時」由資料庫計算，下方原本的試算標示「模擬」 =====
 const SIMH=t=>`<div class="simh"><span class="badge c-mu">模擬</span>${t}</div>`;
@@ -1065,7 +1088,7 @@ async function api(path,opt={}){
 async function lbusy(btn,fn){if(LBUSY)return;LBUSY=true;const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='處理中…'}
  try{await fn()}catch(e){toast(e.message||'發生錯誤')}finally{LBUSY=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}}
 const LOADING='<div class="panel"><div class="pb c-mu">載入中…</div></div>';
-const ROLE={hq:'總部',advisor:'門市店員',tech:'協力技師',family:'家庭'};
+const ROLE={hq:'總部',advisor:'門市店員',tech:'協力技師',family:'家庭'};const DEMO_E={'manager@example.com':'E0001','advisor@example.com':'E0002'};
 const SHORT=s=>String(s||'').replace('Digital City ','');
 function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'c-rd','暫停':'c-am','已指派':'c-bl','進行中':'c-am','已完成':'c-ok','已取消':'c-mu','待分類':'c-rd','已分類':'c-am','已回覆':'c-ok'}[s]||'c-mu';return `<span class="badge ${c}">${esc(s)}</span>`}
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
@@ -1144,7 +1167,7 @@ async function enterHQ(u){ME=u;
  if(u.role==='family'||u.role==='tech'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('這是'+(u.role==='tech'?'技師':'家庭')+'帳號，請改用揪居家 App（手機）。');return}
  if(u.role==='advisor'){location.href='consultant.html';return}
  document.getElementById('gate').hidden=true;
- document.getElementById('who').textContent=(ROLE[u.role]||'')+'｜'+u.name;
+ document.getElementById('who').textContent=(ROLE[u.role]||'')+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?'總部／門市主管':(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
  document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'?'全部試點門市':SHORT(u.store))+'</b>';
  const ai=TABS.findIndex(t=>t[0]==='acct');if(u.role!=='hq'&&ai>=0)TABS.splice(ai,1);
  if(!TABS.some(t=>t[0]===cur))cur='live';
@@ -1160,6 +1183,7 @@ async function authStart(){
 document.getElementById('gForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]'),er=f.querySelector('.gerr');er.textContent='';b.disabled=true;
  try{const id=f.email.value.trim(),SID={E0001:'manager@example.com',E0002:'advisor@example.com',E0003:'tech@example.com'},email=id.includes('@')?id:SID[id.toUpperCase()];if(!email){er.textContent='找不到這個員工編號';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noGate:true});f.password.value='';await enterHQ(d.user)}catch(x){er.textContent=x.message}finally{b.disabled=false}});
 document.getElementById('gate').addEventListener('click',async e=>{if(e.target.closest('#gDemoT')){e.target.closest('.g-demo').classList.toggle('on');return}if(e.target.closest('#gForgot')){const er=document.querySelector('#gate .gerr');if(er)er.textContent='忘記密碼請洽資訊處服務台重設。';return}const dm=e.target.closest('button[data-demo]');if(dm){dm.disabled=true;try{const d=await api('/auth/login',{method:'POST',body:{email:dm.dataset.demo,password:(CFG&&CFG.demo_password)||'demo1234'},noGate:true});await enterHQ(d.user)}catch(x){const er=document.querySelector('#gate .gerr');if(er)er.textContent=x.message}finally{dm.disabled=false}return}const b=e.target.closest('button[data-fill]');if(!b)return;const f=document.getElementById('gForm');f.email.value=b.dataset.fill;f.password.value=(CFG&&CFG.demo_password)||''});
+document.getElementById('pwBtn').addEventListener('click',e=>{const b=e.currentTarget;b.textContent='員工帳號請洽資訊處服務台變更';setTimeout(()=>b.textContent='變更密碼',3000)});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}for(const k of ['ov','bk','staff','wl','hh','users'])delete LD[k];document.getElementById('gForm').reset();location.hash='';cur='live';showGate()});
 document.addEventListener('submit',e=>{if(e.target.id!=='myPwForm')return;e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]');
  lbusy(b,async()=>{await api('/me/password',{method:'POST',body:{old:f.old.value,password:f.password.value}});f.reset();toast('密碼已更新')})});
@@ -1212,6 +1236,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.la){liveAction(b);return}
  if(b.dataset.sort){kpiSort=kpiSort===b.dataset.sort?'':b.dataset.sort;hqRender();return}
  if(b.dataset.asg){asg[b.dataset.asg]=1;toast('已指派並通知技師與家人（示意）');hqRender();return}
+ if(b.dataset.tog){const k=b.dataset.tog;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);nav();return}
  if(b.dataset.tab){cur=b.dataset.tab;location.hash=cur;liveRender();scrollTo(0,0);return}
  if(b.dataset.w){selW=+b.dataset.w;hqRender();return}
  if(b.dataset.c){cls[W[selW].id]=b.dataset.c;hqRender();return}

@@ -291,7 +291,54 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .lgsso{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:23px;border:1px solid var(--line);background:#fff;font:inherit;margin-bottom:10px;cursor:pointer}.lgsso.line{background:#06C755;border-color:#06C755;color:#fff;font-weight:700}
 .lgsso .ic{min-width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;background:#fff;color:#06C755;padding:0 3px}.lgsso .ic.fb{background:#1877F2;color:#fff;font-size:13px}.lgsso .ic.gg{color:#4285F4;border:1px solid #ddd;font-size:12px}
 .lgreg{text-align:center;margin-top:14px}.lgnote{text-align:center;font-size:.82em;color:var(--muted);margin-top:6px}.lgstaff{text-align:center;font-size:.86em;color:var(--muted);margin-top:22px}.lgpad{height:104px}
-.demo-strip{position:absolute;left:12px;right:12px;bottom:58px;z-index:5;display:flex;justify-content:space-between;align-items:center;border:1px dashed #C9C3BD;border-radius:12px;background:#FAF8F6;padding:10px 12px;font:inherit;font-size:.85em;color:var(--muted);cursor:pointer}.demo-strip b{color:var(--ink)}.demo-strip .go{color:var(--brand)}
+/* 註冊／忘記密碼／先逛逛（K10，11/30） */
+.rgv{background:#E4E1DE;min-height:100%}
+.rstp{position:relative;display:flex;justify-content:space-between;padding:16px 10px 30px}
+.rstp:before{content:"";position:absolute;left:12%;right:12%;top:33px;height:3px;background:#fff}
+.rstp li{list-style:none;position:relative;flex:1;text-align:center;font-size:13px;color:#A6A09B;font-weight:700}
+.rstp .n{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:#fff;color:#C9C3BE;font-size:16px;border:2px solid #fff}
+.rstp li.on{color:var(--ink)}.rstp li.on .n{border-color:var(--brand);color:var(--brand)}
+.rstp li.dn{color:#555}.rstp li.dn .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.rgc{background:#fff;border-radius:22px 22px 0 0;margin-top:-16px;padding:20px 20px 120px;min-height:100vh}
+.rgc h2{font-size:1.3em;margin:0 0 4px}.rgc .sub{color:var(--muted);font-size:.88em;margin:0 0 12px}
+.rgc .fld+.fld{margin-top:10px}
+.rgrow{display:flex;gap:8px;align-items:stretch}.rgrow .fld{flex:1}
+.rgsend{border:0;border-radius:12px;background:#4A4F57;color:#fff;font:inherit;font-weight:700;padding:0 14px;white-space:nowrap;cursor:pointer}.rgsend[disabled]{background:#B8B3AE}
+.rghint{font-size:.82em;color:var(--muted);margin-top:6px}
+.pwr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0 4px}
+.pwr span{position:relative;padding-left:24px;font-size:.86em;color:#999;line-height:20px}
+.pwr span:before{content:"";position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;border:1.5px solid #C9C3BE;box-sizing:border-box}
+.pwr span.ok{color:var(--ink)}.pwr span.ok:before{background:#1E8E4E;border-color:#1E8E4E}
+.pwr span.ok:after{content:"";position:absolute;left:5px;top:4px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pwr span:last-child{grid-column:1/3}
+.pwbox{position:relative}.pwbox .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font:inherit;font-size:.85em;cursor:pointer}
+.fraud{background:#FFF8EC;border-radius:14px;margin-top:14px;padding:12px 14px 0;overflow:hidden}
+.fraud b.t{display:block;font-size:1.05em;color:#B5560B}.fraud p{font-size:.82em;color:#6B5434;line-height:1.6;margin:4px 0 0}.fraud p em{font-style:normal;color:var(--brand);font-weight:700}
+.fraud img{display:block;width:100%;margin-top:6px}
+.rgagree{display:flex;gap:8px;align-items:flex-start;font-size:.86em;color:#555;margin-top:12px}
+.rgchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rgchips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font:inherit;font-size:.85em;color:#555;cursor:pointer}.rgchips button[aria-pressed=true]{border-color:var(--brand);color:var(--brand);background:#FDF0F3}
+.rgstore{border:1px solid #EEE9E5;border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.rgstore>span{flex:1;min-width:0}.rgstore select{flex:none;width:auto}
+.rgstore small{display:block;color:var(--muted)}.rgstore select{border:0;background:none;color:var(--brand);font:inherit;font-size:.85em}
+.rgmem{border:1px solid #EEE9E5;border-radius:14px;padding:14px}.rgmem .tag{display:inline-block;background:#E7F5EC;color:#1E8E4E;font-size:.75em;border-radius:10px;padding:2px 8px}
+.tkw{background:#F4F2F0;border-radius:14px;padding:12px;margin-top:12px}
+.tk{position:relative;background:#fff;border-radius:10px;border-left:8px solid var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tk .tt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}
+.tk .pill{background:var(--brand);color:#fff;font-weight:700;font-size:.8em;border-radius:14px;padding:3px 12px}.tk .wh{color:var(--brand);font-weight:700;font-size:.8em}
+.tk .tm{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 12px;gap:8px}.tk .tn{font-size:1.2em;font-weight:900}.tk .ts{font-size:.82em;color:#555}
+.tk .tb{border:1.5px solid #CFC8C3;border-radius:22px;padding:6px 12px;font-size:.8em;font-weight:700;text-align:center;line-height:1.3;color:#999;white-space:nowrap}.tk .tb.got{border-color:#1E8E4E;color:#1E8E4E}
+.tk .td{position:relative;border-top:1.5px dashed #DDD8D4}.tk .td:before,.tk .td:after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:#F4F2F0}.tk .td:before{left:-16px}.tk .td:after{right:-8px}
+.tk .tf{font-size:.78em;color:#888;padding:8px 14px 10px}
+.rgnl{border:1px solid #EEE9E5;border-radius:12px;padding:2px 14px;margin-top:6px}.rgnl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px solid #F0ECE8}.rgnl div:last-child{border-bottom:0}.rgnl b{font-size:.9em}.rgnl span{font-size:.78em;color:#888;text-align:right}
+.btn.ln{background:#06C755;border-color:#06C755}
+.rgalt{text-align:center;font-size:.86em;margin-top:10px;color:var(--muted)}
+.lgguest{display:block;margin:14px auto 0;border:1.5px solid #CFC8C3;background:#fff;border-radius:22px;padding:7px 28px;font:inherit;color:#444;cursor:pointer}
+.gsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center}
+.gsheet>div{background:#fff;border-radius:20px 20px 0 0;padding:14px 20px 24px;width:100%;max-width:480px}
+.gsheet .grab{width:40px;height:5px;border-radius:3px;background:#DDD8D4;margin:0 auto 12px}
+.gsheet h3{margin:0 0 4px;font-size:1.2em}.gsheet p{color:var(--muted);font-size:.88em;margin:0 0 6px}
+.gsheet .btn{margin-top:10px}.gsheet .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+
+.demo-strip{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;display:flex;justify-content:space-between;align-items:center;border:1px dashed #C9C3BD;border-radius:12px;background:#FAF8F6;padding:10px 12px;font:inherit;font-size:.85em;color:var(--muted);cursor:pointer}.demo-strip b{color:var(--ink)}.demo-strip .go{color:var(--brand)}
 .demo-sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:12px 18px 18px;max-height:78%;overflow:auto;display:none}.demo-sheet.on{display:block}.demo-sheet .grab{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 10px}
 .demo-sheet .dg{font-size:.78em;margin:12px 0 2px}.demo-sheet .dacc{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px;background:#fff;font:inherit;cursor:pointer;text-align:left}.demo-sheet .dacc .r{font-size:.8em;color:var(--muted);text-align:right}
 
@@ -435,7 +482,7 @@ async function boot(){
  if(S.me&&!roleOK(S.me.role)){await silentOut();S.me=null}
  if(!S.me){S.stack=['login'];render();return}
  try{await enter()}catch(e){S.stack=['login'];render();toast(e.message)}}
-async function enter(){const r=S.me.role;
+async function enter(){S.guest=false;const r=S.me.role;
  if(r==='hq'){location.href='admin.html';return}
  if(r==='business'){location.href='business.html';return}
  if(r==='ambassador'){S.stack=['u0'];render();if(LOAD.u0)LOAD.u0().then(render).catch(()=>{});return}
@@ -553,7 +600,7 @@ const icon={
  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 11h11l2-8H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
 };
-function go(v){if(v!=='c1'&&v!=='c2'&&v!=='c3')S.fromLog=false;if(v==='b4'){S.slots=null;S.slot=null}S.stack.push(v);render();if(LOAD[v])LOAD[v]().then(()=>{if(S.stack[S.stack.length-1]===v)render()}).catch(e=>toast(e.message))}
+function go(v){if(!S.me&&S.guest&&!GUEST_OK.includes(v)){S.guestWant=v;guestSheet(GUEST_WHY[v]||'登入後就能使用這個功能');return}if(v!=='c1'&&v!=='c2'&&v!=='c3')S.fromLog=false;if(v==='b4'){S.slots=null;S.slot=null}S.stack.push(v);render();if(LOAD[v])LOAD[v]().then(()=>{if(S.stack[S.stack.length-1]===v)render()}).catch(e=>toast(e.message))}
 function back(){if(S.stack.length>1){S.stack.pop();render()}}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 // 編號步驟（借鏡購物車）：完成打勾、目前這步實心紅、未到灰色
@@ -589,8 +636,8 @@ login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代�
  return `<div class="top"><h1>會員登入</h1></div><div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">Hello！請登入以獲得更完整體驗</div>
  <form id="loginForm" class="lgf" novalidate>
   <label class="muted">行動電話<span class="lgph"><span class="cc">+886</span><input class="fld" id="lgEmail" name="email" type="tel" autocomplete="username" inputmode="tel" placeholder="09xx-xxx-xxx" required></span></label>
-  <label class="muted" style="display:block;margin-top:12px">密碼<input class="fld" id="lgPw" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required></label>
-  <div class="lgrow"><label><input type="checkbox" name="remember"> 記住我</label><button type="button" class="lglink" data-a="lgForgot">忘記密碼？</button></div>
+  <label class="muted" style="display:block;margin-top:12px">密碼<span class="pwbox" style="display:block;margin-top:6px"><input class="fld" id="lgPw" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required style="margin-top:0"><button type="button" class="eye" data-a="pwEye" data-for="lgPw">顯示</button></span></label>
+  <div class="lgrow"><label><input type="checkbox" name="remember"> 記住我</label><button type="button" class="lglink" data-go="fgpw">忘記密碼？</button></div>
   <div class="err" role="alert"></div>
   <button class="btn" id="lgBtn" type="submit">登入</button>
  </form>
@@ -600,6 +647,7 @@ login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代�
  <button type="button" class="lgsso" data-a="lgSso" data-p="Google"><span class="ic gg">G</span>透過 Google 繼續</button>
  <div class="lgreg">還不是會員？<button type="button" class="lglink b" data-go="register">註冊會員</button></div>
  <div class="lgnote">已是實體門市會員，也請點「註冊會員」用手機號碼開通</div>
+ <button type="button" class="lgguest" data-a="guest">先逛逛</button>
  <div class="lgstaff">門市店員、協力技師請由 <button type="button" class="lglink u" data-go="staffLogin">員工登入</button></div>
  <div class="lgpad"></div></div>
  <button type="button" class="demo-strip" data-a="demoSheet" aria-expanded="${!!S.demoOpen}"><span><b>展示用</b>｜示範帳號一鍵登入</span><span class="go">${S.demoOpen?'收合':'展開'} ›</span></button>
@@ -616,21 +664,8 @@ staffLogin:()=>`${hdr('員工登入',{aplus:false})}<div class="scroll lgv"><div
  </form>
  <div class="lgnote" style="text-align:left;margin:16px 0 0;line-height:1.8">・門市店員、技師共用這個入口，登入後依身分顯示工作畫面<br>・總部與門市主管請用 <a href="admin.html">企業管理端（電腦版）</a></div>
  <div class="lgstaff">不是員工？<button type="button" class="lglink u" data-a="back">回會員登入</button></div></div>`,
-register:()=>{const st=(S.cfg&&S.cfg.stores)||[];return `${hdr('建立家庭帳號',{aplus:false})}<div class="scroll" style="padding-top:12px"><div class="pad">
- <form id="regForm" class="card" style="margin:0 0 10px" novalidate>
-  <label class="muted">您的稱呼<input class="fld" name="name" autocomplete="name" placeholder="例如：王小姐" required></label>
-  <label class="muted" style="display:block;margin-top:10px">Email<input class="fld" name="email" type="email" autocomplete="email" inputmode="email" required></label>
-  <label class="muted" style="display:block;margin-top:10px">密碼（至少 8 個字元）<input class="fld" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
-  <div class="sec" style="padding:16px 0 4px">要照顧的長輩</div>
-  <label class="muted">長輩的稱呼<input class="fld" name="elder_name" placeholder="例如：張媽媽" required></label>
-  <label class="muted" style="display:block;margin-top:10px">長輩狀況（選填）<input class="fld" name="elder_note" placeholder="例如：74 歲，剛開始一個人住"></label>
-  <label class="muted" style="display:block;margin-top:10px">綁定門市<select class="fld" name="store">${st.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}</select></label>
-  <div class="sec" style="padding:16px 0 4px">或加入家人已建立的家庭</div>
-  <label class="muted">邀請碼（選填，填了就不用填長輩資料）<input class="fld" name="invite" autocapitalize="characters" placeholder="6 碼，例如：A1B2C3"></label>
-  <div class="err" role="alert"></div>
-  <button class="btn" type="submit" style="margin-top:12px">建立帳號並登入</button>
-  <p class="muted" style="margin:10px 0 0">建立帳號即表示同意服務條款與資料使用說明：資料只用於提供居家建議與服務，只有您的家人與綁定門市看得到。</p>
- </form></div></div>`},
+register:()=>regView(),
+fgpw:()=>fgView(),
 pw:()=>`${hdr('變更密碼',{aplus:false})}<div class="scroll" style="padding-top:12px"><div class="pad"><form id="pwForm" class="card" style="margin:0" novalidate>
  <label class="muted">目前密碼<input class="fld" name="old" type="password" autocomplete="current-password" required></label>
  <label class="muted" style="display:block;margin-top:10px">新密碼（至少 8 個字元）<input class="fld" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -722,7 +757,7 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
 home:()=>{const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#D4003C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const G=[['減碳貢獻','<path d="M12 20v-7"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 13c0-3-2-5-6-5 0 3 2 5 6 5z"/>'],['店長推薦','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 16v-5l3-4 1 1-1 3h4l-1 5H9z"/>'],['保固服務','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'],['門市查詢','<path d="M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'],['影音專區','<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M6 20h6"/>'],['空調推薦','<rect x="3" y="6" width="18" height="7" rx="2"/><path d="M7 16v3M12 16v3M17 16v3"/>'],['電視推薦','<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/>'],['線上報修','<path d="M14 7l3-3 3 3-3 3"/><path d="M17 4L8 13"/><path d="M4 20l5-5"/><path d="M6 9l9 9"/>']];
  const R=[['登錄活動','<path d="M4 9l8-4 8 4-8 4z"/><path d="M4 9v7l8 4 8-4V9"/>'],['當期活動','<path d="M4 12l8-8h6v6l-8 8z"/><path d="M9 11l4 4"/>'],['線上DM','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],['活動報名','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/>']];
- const H=S.hh||(window.JJJ_LIVE?{devices:[]}:S.hh),dvc=H.devices.filter(d=>d.home==='parents'),wn=dvc.filter(d=>d.warn).length,ins=H.install;
+ const H=S.hh||(window.JJJ_LIVE||S.guest?{devices:[]}:S.hh),dvc=H.devices.filter(d=>d.home==='parents'),wn=dvc.filter(d=>d.warn).length,ins=H.install;
  const att=J()?wn>0:(S.ph===2||!!(ins&&ins.status==='待驗收'));const st=J()?['關懷中','長輩家：'+dvc.length+' 項家電與設備'+(wn?'，'+wn+' 項待處理':''),'m2']:S.ph>=3?['安裝中',ins&&ins.slot?'長輩家：'+ins.label+' 到府安裝':'長輩家：等待門市排定到府時間','m2']:S.ph===2?['方案待確認','門市店員已傳送專屬方案','m2']:S.booked?['已預約','長輩家：'+S.booked.slot+' 門市諮詢','m2']:S.saved?['已評估','全國電子 AI 顧問揪揪推薦：'+H.assessment.rec.n,'b3']:['','從居家安全開始，陪一家三代顧好一個家','b1'];
  return `<div style="position:relative;flex:none;background:#fff"><img src="home/header.png" alt="全國電子" style="display:block;width:100%"><button class="hbell" data-go="inbox" aria-label="通知${S.unread?'，'+S.unread+' 則未讀':''}">${S.unread?'<i class="hgdot" aria-hidden="true"></i>':''}</button><button class="aplus" data-a="big" aria-pressed="${S.big}" style="position:absolute;top:50%;transform:translateY(-50%);left:54.4%;border:1px solid #DCDCDC;border-radius:13px;background:#fff;color:#4C5058;font-size:13px;padding:2px 10px;min-height:0">大字</button></div><div class="scroll">
  ${homeBanners()}
@@ -1518,13 +1553,106 @@ function render(){
 }
 // 家庭端固定底部導覽（揪居家頁亮「首頁」）；流程頁、通知直達、長輩裝置不放
 const DEMO_ID={'0912000001':'chen@example.com','0912000002':'li@example.com','0912000005':'amb@example.com','0912000006':'biz@example.com',E0002:'advisor@example.com',E0003:'tech@example.com'};
-function loginId(v){v=String(v||'').trim();if(v.includes('@'))return v;const k=/^e/i.test(v)?v.toUpperCase():v.replace(/\D/g,'');return DEMO_ID[k]||''}
-const NO_NAV=['login','staffLogin','register','boot','c2','e1','share','ar','b2','b3','b4','b5','wish','pw','n0'],STAFF_TOP=['a1','acases','amy','t1','thist','tacct','u0','u1','uacct'];
+function loginId(v){v=String(v||'').trim();if(v.includes('@'))return v;const k=/^e/i.test(v)?v.toUpperCase():v.replace(/\D/g,'');return DEMO_ID[k]||pmap()[k]||''}
+const NO_NAV=['login','staffLogin','register','fgpw','boot','c2','e1','share','ar','b2','b3','b4','b5','wish','pw','n0'],STAFF_TOP=['a1','acases','amy','t1','thist','tacct','u0','u1','uacct'];
+
+// ===== 註冊 4 步、忘記密碼 3 步、先逛逛（K10，11/30 確認）=====
+const RG_STEPS=['身份驗證','設定密碼','基本資料','綁定 LINE'],DEMO_OTP='123456';
+const CITY={'高雄市':['三民區','苓雅區','新興區','前金區','鼓山區','左營區','楠梓區','鳳山區','前鎮區','小港區','鹽埕區'],'台南市':['東區','北區','中西區','安平區'],'台中市':['西屯區','北屯區','南屯區','西區'],'台北市':['大安區','信義區','中山區','士林區'],'新北市':['板橋區','新莊區','中和區','三重區'],'桃園市':['桃園區','中壢區','龜山區']};
+const PW_RULES=[['至少 8 碼',v=>v.length>=8],['大寫英文',v=>/[A-Z]/.test(v)],['小寫英文',v=>/[a-z]/.test(v)],['數字',v=>/\d/.test(v)],['特殊符號（如 ! @ #）',v=>/[^A-Za-z0-9]/.test(v)]];
+function pmap(){try{return JSON.parse(localStorage.getItem('jjj_phone_map')||'{}')}catch(e){return{}}}
+function pmapSet(ph,em){try{const m=pmap();m[ph]=em;localStorage.setItem('jjj_phone_map',JSON.stringify(m))}catch(e){}}
+function digits(v){return String(v||'').replace(/\D/g,'')}
+function rgSteps(list,cur){return `<ol class="rstp" aria-label="註冊步驟">${list.map((l,i)=>`<li class="${i<cur?'dn':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="n">${i<cur?'✓':i+1}</span>${l}</li>`).join('')}</ol>`}
+function rgTop(t){return `<div class="top"><button class="back" data-a="rgBack" aria-label="上一步">‹ 返回</button><h1>${t}</h1><span class="tsp"></span></div>`}
+function rgList(){const r=S.reg||{};return r.sso?(r.sso==='LINE'?['身份驗證','基本資料']:['身份驗證','基本資料','綁定 LINE']):RG_STEPS}
+function rgIdx(){const r=S.reg||{};return rgList().indexOf(RG_STEPS[r.step||0])}
+function pwRules(v){return PW_RULES.map(([l,f])=>`<span class="${f(v)?'ok':''}">${l}</span>`).join('')}
+function pwOK(v){return PW_RULES.every(([,f])=>f(v))}
+function regView(){const r=S.reg||(S.reg={step:0,src:'',city:'高雄市',dist:'三民區'}),st=(S.cfg&&S.cfg.stores)||[];
+ const head=rgTop(r.done?'註冊完成':'註冊會員')+(r.done?'':rgSteps(rgList(),rgIdx()));let body='';
+ if(r.done){body=`<div style="text-align:center;padding-top:10px"><h2>歡迎加入，${esc(r.name||'')}</h2><p class="sub">綁定門市：${esc(r.store||'')}${r.line?'<br>LINE 已綁定，綁定禮已放進折價券':''}</p></div>
+  <div class="rgmem"><b>接下來要照顧誰的家？</b><p class="sub" style="margin-top:4px">第一次進揪居家時再設定，可以先跳過</p>
+  <label class="muted">長輩的稱呼<input class="fld" id="rgElder" placeholder="例如：林媽媽" value="${esc(r.elder||'')}"></label>
+  <button class="btn" data-a="rgElder">建立新家庭</button><button class="btn ghost" style="background:#fff;color:var(--ink);border:1px solid var(--line)" data-a="rgInvite">輸入家人給的邀請碼</button></div>
+  <div class="rgalt">先逛逛，<button class="lglink" data-a="rgHome">回首頁</button></div>`}
+ else if(r.step===0){body=r.member?`<div class="rgmem"><span class="tag">已是會員</span><h2 style="margin-top:8px">歡迎回來</h2><p class="sub">這支號碼已在門市辦過會員。設定密碼後就能用 App，點數與購買紀錄都會保留。</p></div>
+  <button class="btn" data-a="rgMemberGo">設定密碼，直接開通</button><button class="btn" style="background:#fff;color:var(--ink);border:1px solid var(--line)" data-a="rgNotMe">不是我的帳號？聯絡客服</button>`:
+  `<h2>身份驗證</h2><p class="sub">${r.sso?'第一次用 '+esc(r.sso)+' 登入，先驗證手機號碼':'我們會傳 6 碼驗證碼給你，確認是本人'}</p>
+  <label class="muted">手機號碼</label><div class="rgrow" style="margin-top:6px"><input class="fld" id="rgPhone" type="tel" inputmode="tel" placeholder="例：0912345678" value="${esc(r.phone||'')}" style="margin-top:0"><button type="button" class="rgsend" data-a="rgSend" ${r.cd>0?'disabled':''}>${r.sent?(r.cd>0?'重新傳送（'+r.cd+'）':'重新傳送'):'發送驗證碼'}</button></div>
+  <label class="muted" style="display:block;margin-top:12px">簡訊驗證碼<input class="fld" id="rgOtp" inputmode="numeric" maxlength="6" placeholder="請輸入 6 碼驗證碼" value="${esc(r.otp||'')}"></label>
+  ${r.sent?`<div class="rghint">展示版不發簡訊：驗證碼請輸入 ${DEMO_OTP}</div>`:''}<div class="err" role="alert"></div><button class="btn" data-a="rgNext0" style="margin-top:14px">下一步</button>`}
+ else if(r.step===1){const v=r.pw||'',ok=pwOK(v)&&r.agree;body=`<h2>設定密碼</h2><p class="sub">之後用手機號碼加這組密碼登入</p>
+  <label class="muted">密碼</label><span class="pwbox" style="display:block;margin-top:6px"><input class="fld" id="rgPw" type="password" autocomplete="new-password" value="${esc(v)}" style="margin-top:0"><button type="button" class="eye" data-a="pwEye" data-for="rgPw">顯示</button></span>
+  <div class="pwr" id="pwr">${pwRules(v)}</div>
+  <div class="fraud"><b class="t">密碼只有你知道</b><p>門市店員和客服不會向你要密碼或驗證碼。接到可疑電話，先掛斷、撥 <em>165</em> 反詐騙專線。</p><img src="home/jiu_family.png" alt="揪揪一家人：揪阿公、揪阿嬤、揪爸、揪媽、揪揪、揪妹"></div>
+  <label class="rgagree"><input type="checkbox" id="rgAgree" ${r.agree?'checked':''}><span>我已閱讀並同意 <b style="color:var(--brand)">會員條款</b> 與 <b style="color:var(--brand)">隱私權政策</b>（個資只用於會員服務與通知）</span></label>
+  <div class="err" role="alert"></div><button class="btn" id="rgPwNext" data-a="rgNext1" style="margin-top:12px${ok?'':';opacity:.45'}">下一步</button><div class="rghint" id="rgPwHint" style="text-align:center">${ok?'':pwHint(v,r.agree)}</div>`}
+ else if(r.step===2){const D=CITY[r.city]||[];body=`<h2>基本資料</h2><p class="sub">用來推薦離你最近的門市</p>
+  <label class="muted">姓名<input class="fld" id="rgName" autocomplete="name" placeholder="請填寫真實姓名" value="${esc(r.name||'')}"></label>
+  <label class="muted" style="display:block;margin-top:10px">生日（選填，生日當月送生日禮）<input class="fld" id="rgBday" type="date" value="${esc(r.bday||'')}"></label>
+  <label class="muted" style="display:block;margin-top:10px">居住地區</label><div class="rgrow" style="margin-top:6px"><select class="fld" id="rgCity" style="margin-top:0">${Object.keys(CITY).map(c=>`<option ${c===r.city?'selected':''}>${c}</option>`).join('')}</select><select class="fld" id="rgDist" style="margin-top:0">${D.map(d=>`<option ${d===r.dist?'selected':''}>${d}</option>`).join('')}</select></div>
+  <div class="rgstore"><span><small>依地區推薦最近門市</small><b>${esc(r.store||(st[0]&&st[0].name)||'')}</b></span><select id="rgStore" aria-label="更換門市"><option value="">更換</option>${st.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div>
+  <label class="muted" style="display:block;margin-top:12px">你在哪裡知道我們？（選填）</label><div class="rgchips">${['門市','線上','親友介紹','校園活動','其他'].map(c=>`<button type="button" data-a="rgSrc" data-v="${c}" aria-pressed="${r.src===c}">${c}</button>`).join('')}</div>
+  <div class="err" role="alert"></div><button class="btn" data-a="rgCreate" style="margin-top:14px">${r.member?'下一步':'建立帳號'}</button>`}
+ else if(r.step===3){body=`<h2>最後一步，領綁定禮</h2><p class="sub">加入揪居家 LINE 官方帳號，綁定後這張券直接放進你的帳戶</p>
+  <div class="tkw"><div class="tk"><div class="tt"><span class="pill">揪居家會員獨享</span><span class="wh">門市・線上適用</span></div>
+  <div class="tm"><div><div class="tn">LINE 綁定禮（示意）</div><div class="ts">適用：全台門市、線上購物</div></div><div class="tb${r.line?' got':''}">${r.line?'已領取':'綁定後<br>領取'}</div></div>
+  <div class="td"></div><div class="tf">領取後放進「會員中心 › 折價券」｜效期依活動公告</div></div></div>
+  <div class="muted" style="margin:14px 2px 0;font-weight:700;color:#444">綁定後，LINE 也會通知你</div>
+  <div class="rgnl"><div><b>預約提醒</b><span>前一天提醒時間與門市</span></div><div><b>技師出發</b><span>出發就通知，可看到達時間</span></div><div><b>長輩平安</b><span>每日回報，有異常先通知你</span></div><div><b>保養提醒</b><span>家電該保養時，一鍵預約</span></div></div>
+  <button class="btn ln" data-a="rgLine" style="margin-top:14px">加入好友並綁定</button>
+  <div class="rgalt"><button class="lglink" data-a="rgCode">改用 6 碼綁定碼</button>　｜　<button class="lglink" style="color:var(--muted)" data-a="rgSkip">稍後再說</button></div>`}
+ return `${head.replace('<div class="top">','<div class="top">')}<div class="scroll rgv">${r.done?'':''}<div class="rgc">${body}</div></div>`}
+function pwHint(v,ag){const miss=PW_RULES.filter(([,f])=>!f(v)).map(([l])=>l.replace(/（.*）/,''));if(!ag)miss.push('勾選同意');return miss.length?'還差：'+miss.join('、'):''}
+function fgView(){const f=S.fg||(S.fg={step:0});const L=['輸入手機','輸入驗證碼','設定新密碼'];let body='';
+ if(f.step===0)body=`<h2>重設密碼</h2><p class="sub">輸入註冊時的手機號碼</p><input class="fld" id="fgPhone" type="tel" inputmode="tel" placeholder="例：0912345678" value="${esc(f.phone||'')}"><div class="err" role="alert"></div><button class="btn" data-a="fgNext0" style="margin-top:14px">傳送驗證碼</button>`;
+ else if(f.step===1)body=`<h2>輸入驗證碼</h2><p class="sub">已傳到 ${esc((f.phone||'').replace(/(\d{4})\d{3}(\d{3})/,'$1-***-$2'))}</p><input class="fld" id="fgOtp" inputmode="numeric" maxlength="6" placeholder="6 碼驗證碼"><div class="rghint">展示版不發簡訊：驗證碼請輸入 ${DEMO_OTP}</div><div class="err" role="alert"></div><button class="btn" data-a="fgNext1" style="margin-top:14px">下一步：設定新密碼</button>
+  <div class="rgmem" style="margin-top:18px;font-size:.85em;color:var(--muted)">換了手機號碼？請帶身分證件到門市，由店員協助更新。</div>`;
+ else body=`<h2>設定新密碼</h2><span class="pwbox" style="display:block"><input class="fld" id="fgPw" type="password" autocomplete="new-password" value="${esc(f.pw||'')}"><button type="button" class="eye" data-a="pwEye" data-for="fgPw">顯示</button></span><div class="pwr" id="pwr">${pwRules(f.pw||'')}</div><div class="err" role="alert"></div><button class="btn" data-a="fgDone" style="margin-top:14px">完成重設</button>`;
+ return `<div class="top"><button class="back" data-a="fgBack" aria-label="上一步">‹ 返回</button><h1>重設密碼</h1><span class="tsp"></span></div><div class="scroll rgv">${rgSteps(L,f.step)}<div class="rgc">${body}</div></div>`}
+const GUEST_WHY={b1:'登入後就能做居家評估並保存結果',b4:'登入後就能預約',m2:'登入後就能使用揪居家',m1:'登入後就能看會員中心',hf:'登入後就能看家電檔案',ch:'登入後就能開長輩關懷',ords:'登入後就能看訂單'};
+const GUEST_OK=['home','login','register','fgpw','staffLogin'];
+function guestSheet(why){const old=document.getElementById('gsheet');if(old)old.remove();const d=document.createElement('div');d.id='gsheet';d.className='gsheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','需要登入');
+ d.innerHTML=`<div><div class="grab"></div><h3>${esc(why||'登入後就能使用')}</h3><p>登入後會回到剛才的地方，剛做的結果也會幫你保留。</p><button class="btn" data-g="login">登入</button><button class="btn ghost" data-g="register">註冊會員（約 2 分鐘）</button><button class="lglink" style="display:block;margin:10px auto 0;color:var(--muted)" data-g="close">繼續逛逛</button></div>`;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(e.target===d||(b&&b.dataset.g==='close')){d.remove();return}if(!b)return;d.remove();S.after=S.guestWant||null;if(b.dataset.g==='register'){S.reg=null;S.stack=['login','register']}else S.stack=['login'];render()});document.body.appendChild(d)}
+async function rgFinish(){const r=S.reg;const ph=digits(r.phone);const em=r.member?loginId(ph):('p'+ph+'@phone.jiujujia.tw');
+ if(r.member){const d=await api('/auth/login',{method:'POST',body:{email:em,password:(S.cfg&&S.cfg.demo_password)||'demo1234'},noAuthRedirect:true});S.me=d.user;return}
+ const pw=r.sso?('Sso#'+Math.random().toString(36).slice(2)+'A1'):r.pw;
+ const d=await api('/auth/register',{method:'POST',body:{name:r.name,email:em,password:pw,elder_name:'待設定',elder_note:'',store:r.store||((S.cfg.stores||[])[0]||{}).name},noAuthRedirect:true});pmapSet(ph,em);S.me=d.user}
+
+function regSync(){const r=S.reg||{};const g=id=>document.getElementById(id);[['rgPhone','phone'],['rgOtp','otp'],['rgPw','pw'],['rgName','name'],['rgBday','bday']].forEach(([i,k])=>{if(g(i))r[k]=g(i).value});if(g('rgAgree'))r.agree=g('rgAgree').checked;if(g('rgCity'))r.city=g('rgCity').value;if(g('rgDist'))r.dist=g('rgDist').value;const f=S.fg;if(f){if(g('fgPhone'))f.phone=g('fgPhone').value;if(g('fgPw'))f.pw=g('fgPw').value}}
+function rgErr(m){const e=document.querySelector('#view .rgc .err');if(e)e.textContent=m;else toast(m)}
+let rgTimer=null;
+async function regAct(t){const a=t.dataset.a,r=S.reg||{},f=S.fg||{};regSync();
+ if(a==='rgBack'){if(r.done||r.step===0&&!r.member){S.reg=null;back();return}if(r.member&&r.step===0){r.member=false;render();return}let k=r.step-1;if(r.sso&&k===1)k=0;r.step=Math.max(0,k);render();return}
+ if(a==='fgBack'){if(!f.step){S.fg=null;back();return}f.step--;render();return}
+ if(a==='rgSend'){const ph=digits(r.phone);if(!/^09\d{8}$/.test(ph)){rgErr('請輸入 09 開頭的 10 碼手機號碼');return}r.sent=true;r.cd=60;toast('展示版：驗證碼為 '+DEMO_OTP);clearInterval(rgTimer);rgTimer=setInterval(()=>{if(!S.reg||S.reg.cd<=0){clearInterval(rgTimer);return}S.reg.cd--;const b=document.querySelector('[data-a=rgSend]');if(b){b.disabled=S.reg.cd>0;b.textContent=S.reg.cd>0?'重新傳送（'+S.reg.cd+'）':'重新傳送'}},1000);render();return}
+ if(a==='rgNext0'){const ph=digits(r.phone);if(!/^09\d{8}$/.test(ph)){rgErr('請輸入 09 開頭的 10 碼手機號碼');return}if(!r.sent){rgErr('請先按「發送驗證碼」');return}if(digits(r.otp)!==DEMO_OTP){rgErr('驗證碼不正確');return}
+  if(loginId(ph)&&!r.sso){r.member=true;render();return}r.step=r.sso?2:1;render();return}
+ if(a==='rgMemberGo'){r.member=true;r.step=1;render();return}
+ if(a==='rgNotMe'){toast('展示版：客服專線會協助確認帳號');return}
+ if(a==='rgNext1'){if(!pwOK(r.pw||'')||!r.agree){rgErr(pwHint(r.pw||'',r.agree));return}
+  if(r.member){busy(t,async()=>{await rgFinish();r.step=3;render()});return}r.step=2;render();return}
+ if(a==='rgSrc'){r.src=r.src===t.dataset.v?'':t.dataset.v;render();return}
+ if(a==='rgCreate'){if(!(r.name||'').trim()){rgErr('請填寫姓名');return}const st=(S.cfg.stores||[]);if(!r.store)r.store=(st[0]||{}).name;busy(t,async()=>{try{await rgFinish()}catch(e){rgErr(e.message);return}if(r.sso==='LINE'){r.line=true;r.done=true}else r.step=3;render()});return}
+ if(a==='rgLine'){r.line=true;toast('展示版：已加入揪居家 LINE 官方帳號並綁定，綁定禮已放進折價券');render();setTimeout(()=>{if(S.reg){S.reg.done=true;render()}},900);return}
+ if(a==='rgCode'){toast('展示版：在揪居家 LINE 官方帳號輸入綁定碼 '+String(Math.floor(100000+Math.random()*900000))+' 即完成綁定');return}
+ if(a==='rgSkip'){r.done=true;render();return}
+ if(a==='rgElder'){const n=(document.getElementById('rgElder')||{}).value||'';if(!n.trim()){rgErr('請填長輩的稱呼，例如：林媽媽');return}busy(t,async()=>{await api('/home/profile',{method:'PUT',body:{elder_name:n.trim()}});S.reg=null;await enter();rgAfter()});return}
+ if(a==='rgInvite'){toast('展示版：請家人在「揪居家 › 家人」產生 6 碼邀請碼後輸入');return}
+ if(a==='rgHome'){S.reg=null;busy(t,async()=>{await enter();rgAfter()});return}
+ if(a==='fgNext0'){const ph=digits(f.phone);if(!/^09\d{8}$/.test(ph)){rgErr('請輸入 09 開頭的 10 碼手機號碼');return}if(!loginId(ph)){rgErr('找不到這個手機號碼，請確認或先註冊會員');return}f.step=1;toast('展示版：驗證碼為 '+DEMO_OTP);render();return}
+ if(a==='fgNext1'){const v=(document.getElementById('fgOtp')||{}).value||'';if(digits(v)!==DEMO_OTP){rgErr('驗證碼不正確');return}f.step=2;render();return}
+ if(a==='fgDone'){if(!pwOK(f.pw||'')){rgErr('密碼還沒符合全部規則');return}S.fg=null;S.stack=['login'];render();toast('展示版：密碼已重設，請用新密碼登入（示範帳號仍為 demo1234）');return}}
+function rgAfter(){const w=S.after;S.after=null;if(w&&S.me&&S.me.role==='family')go(w)}
+document.getElementById('view').addEventListener('input',e=>{const id=e.target.id;if(id==='rgPw'||id==='fgPw'){const v=e.target.value,box=document.getElementById('pwr');if(box)box.innerHTML=pwRules(v);if(id==='rgPw'&&S.reg){S.reg.pw=v;const ag=(document.getElementById('rgAgree')||{}).checked,b=document.getElementById('rgPwNext'),h=document.getElementById('rgPwHint');if(b)b.style.opacity=pwOK(v)&&ag?'':'.45';if(h)h.textContent=pwOK(v)&&ag?'':pwHint(v,ag)}if(id==='fgPw'&&S.fg)S.fg.pw=v}});
+document.getElementById('view').addEventListener('change',e=>{const id=e.target.id;if(!S.reg)return;regSync();if(id==='rgAgree'){const v=S.reg.pw||'',ag=e.target.checked,b=document.getElementById('rgPwNext'),h=document.getElementById('rgPwHint');if(b)b.style.opacity=pwOK(v)&&ag?'':'.45';if(h)h.textContent=pwOK(v)&&ag?'':pwHint(v,ag)}if(id==='rgCity'){S.reg.dist=(CITY[S.reg.city]||[])[0]||'';render()}if(id==='rgStore'&&e.target.value){S.reg.store=e.target.value;render()}});
 // 測試與導覽用：讀狀態、切畫面
 window.JJJAPP={get S(){return S},go:v=>go(v),render:()=>render(),LOAD};
 function toC3(){const i=S.stack.lastIndexOf('n0');S.stack=(i>=0?S.stack.slice(0,i+1):S.stack).concat('c3');render()}
 document.getElementById('view').addEventListener('submit',e=>{e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]'),er=f.querySelector('.err');if(er)er.textContent='';
- if(f.id==='loginForm'||f.id==='staffForm')busy(b,async()=>{const email=loginId(f.email.value);if(!email){if(er)er.textContent=f.id==='staffForm'?'找不到這個員工編號':'找不到這個行動電話，請確認或先註冊會員';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noAuthRedirect:true});if(!roleOK(d.user.role)){await silentOut();if(er)er.innerHTML=WRONG[d.user.role]||'這個帳號不能在這裡登入。';return}S.me=d.user;S.demoOpen=false;await enter()},er);
+ if(f.id==='loginForm'||f.id==='staffForm')busy(b,async()=>{const email=loginId(f.email.value);if(!email){if(er)er.textContent=f.id==='staffForm'?'找不到這個員工編號':'找不到這個行動電話，請確認或先註冊會員';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noAuthRedirect:true});if(!roleOK(d.user.role)){await silentOut();if(er)er.innerHTML=WRONG[d.user.role]||'這個帳號不能在這裡登入。';return}S.me=d.user;S.demoOpen=false;S.guest=false;await enter();rgAfter()},er);
  else if(f.id==='regForm')busy(b,async()=>{const body={};['name','email','password','elder_name','elder_note','store','invite'].forEach(k=>body[k]=(f[k].value||'').trim());const d=await api('/auth/register',{method:'POST',body,noAuthRedirect:true});S.me=d.user;await enter()},er);
  else if(f.id==='pwForm')busy(b,async()=>{await api('/me/password',{method:'POST',body:{old:f.old.value,password:f.password.value}});toast('密碼已更新');back()},er)});
 document.getElementById('view').addEventListener('click',e=>{
@@ -1563,8 +1691,11 @@ document.getElementById('view').addEventListener('click',e=>{
  if(t.dataset.tlv){S.tdf.level=t.dataset.tlv;rr();return}
  if(t.dataset.tdt){S.tdf.text=S.tdf.text===t.dataset.tdt?'':t.dataset.tdt;rr();return}
  if(t.dataset.a==='demoSheet'){S.demoOpen=!S.demoOpen;render();return}
- if(t.dataset.a==='lgForgot'){toast('展示版：忘記密碼會用手機簡訊驗證碼重設');return}
- if(t.dataset.a==='lgSso'){toast('展示版未串接 '+t.dataset.p+' 登入，請用下方「展示用」帳號');return}
+ if(t.dataset.a==='lgForgot'){toast('員工帳號由公司開立，忘記密碼請洽門市主管');return}
+ if(t.dataset.a==='guest'){S.guest=true;S.me=null;S.stack=['home'];render();return}
+ if(t.dataset.a==='pwEye'){const i=document.getElementById(t.dataset.for);if(i){const sh=i.type==='password';i.type=sh?'text':'password';t.textContent=sh?'隱藏':'顯示'}return}
+ if(t.dataset.a&&/^(rg|fg)/.test(t.dataset.a)){regAct(t);return}
+ if(t.dataset.a==='lgSso'){S.reg={step:0,sso:t.dataset.p,city:'高雄市',dist:'三民區',src:''};go('register');toast('展示版：'+t.dataset.p+' 授權完成，第一次使用請補手機驗證與基本資料');return}
  if(t.dataset.demo){const em=t.dataset.demo;busy(t,async()=>{const d=await api('/auth/login',{method:'POST',body:{email:em,password:(S.cfg&&S.cfg.demo_password)||'demo1234'},noAuthRedirect:true});if(!roleOK(d.user.role)){await silentOut();return}S.me=d.user;await enter()});return}
  if(t.dataset.fill){const f=document.getElementById('loginForm');if(f){f.email.value=t.dataset.fill;f.password.value=S.cfg.demo_password||''}return}
  if(t.dataset.go){go(t.dataset.go);return}
@@ -1574,7 +1705,7 @@ document.getElementById('view').addEventListener('click',e=>{
  if(t.dataset.orig){toast('「'+t.dataset.orig+'」維持全國電子 App 原功能');return}
  if(t.dataset.hpd){S.hpd=t.dataset.hpd;rr();return}
  if(t.dataset.snav){const n=t.dataset.snav;S.stack=[n];render();if(LOAD[n])LOAD[n]().then(()=>{if(S.stack[S.stack.length-1]===n)render()}).catch(e=>toast(e.message));return}
- if(t.dataset.nav){const n=t.dataset.nav;if(n==='home'||n==='m1'){S.stack=[n];render()}else if(n==='cart'){S.stack=['shop'];render();if(LOAD.shop)LOAD.shop().then(render).catch(()=>{})}else toast('此分頁維持原 App 功能');return}
+ if(t.dataset.nav){const n=t.dataset.nav;if(!S.me&&S.guest&&n!=='home'){S.guestWant=n==='m1'?'m1':null;guestSheet(n==='m1'?'登入後就能看會員中心':'登入後就能使用這個功能');return}if(n==='home'||n==='m1'){S.stack=[n];render()}else if(n==='cart'){S.stack=['shop'];render();if(LOAD.shop)LOAD.shop().then(render).catch(()=>{})}else toast('此分頁維持原 App 功能');return}
  if(t.dataset.req){sendReq(t.dataset.req);return}
  if(t.dataset.ans){S.ans[Q[S.qi||0].k]=t.dataset.ans;saveDraft();render();return}
  if(t.dataset.outlet!==undefined){S.meas.outlets=t.dataset.outlet;saveDraft();render();return}
