@@ -28,6 +28,7 @@
 
 ## 待更新進 zip（說「更新」時照這張清單做）
 
+- `15_揪揪IP與周邊/揪揪一家人_周邊商品_定稿.png` 換成補揪阿嬤的 6 款版（repo `docs/design/img/`，舊 5 款版封存在 `docs/design/img/舊版/`）；角色規範補揪阿嬤（11/30）。
 - 原型快照換成修繕工坊接入 PR #66（stage2-repair-workshop）合併後的 main：新增 `jiujujia/repair.js`、`jiujujia/repair/`（完工報告前後示意圖）、`e2e/tests/repair.spec.js`；11/30 依示意圖重排畫面並統一上下導覽（一般頁上方列＋主選單；長輩打卡碼、LINE 示意為全螢幕任務頁；技師單一工單只留上方列）；AI 改名「全國電子 AI 顧問揪揪」（原阿國），浮動按鈕與對話頭像改用揪揪光滑版 `jiujujia/home/jiujiu_ai.png`。
 
 - 原型快照換成 PR #43 之後的 main（圖 6 ② 3D 邊界修正）。
