@@ -117,7 +117,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .ibx{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);min-height:56px}.ibx:last-child{border-bottom:0}.ibd{width:8px;height:8px;border-radius:50%;background:transparent;flex:none}.ibx.new .ibd{background:#D4003C}.ibx.new b{color:var(--ink)}
 .svcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 6px}.svc{background:var(--card);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px}.svc b{font-size:.98em}.svc .muted{font-size:.84em}
 .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:50}.sheet{background:var(--card);width:100%;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.aifab{position:absolute;right:12px;width:96px;height:96px;z-index:30}.aib{position:relative;width:96px;height:96px;border-radius:50%;border:3px solid #fff;background:#FAE0E8;padding:0;box-shadow:0 4px 14px rgba(61,58,64,.28);display:block}.aib img{display:block;width:90px;height:90px;border-radius:50%;object-fit:cover}.ail{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3D3A40;color:#fff;font-size:13px;font-weight:700;border:2px solid #fff;border-radius:12px;padding:2px 10px;white-space:nowrap}.aix{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:#fff;color:#3D3A40;border:1px solid #D9D4DA;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0}
+.aifab{position:absolute;right:12px;width:62px;height:62px;z-index:30}.aib{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#FAE0E8;padding:0;box-shadow:0 4px 14px rgba(61,58,64,.28);display:block}.aib img{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover}.ail{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3D3A40;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;border-radius:12px;padding:2px 10px;white-space:nowrap}.aix{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#fff;color:#3D3A40;border:1px solid #D9D4DA;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0}
 .aichat{padding:12px 12px 16px}.aim{display:flex;gap:8px;margin:0 0 12px;align-items:flex-start}.aim img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}.aim>div{background:var(--card);border-radius:4px 14px 14px 14px;padding:10px 12px;max-width:80%;line-height:1.6}.aim.me{justify-content:flex-end}.aim.me>div{background:#FAE0E8;border-radius:14px 4px 14px 14px}.aia{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ais{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.aif{display:flex;gap:8px;padding:8px 12px 56px;background:var(--card);border-top:1px solid var(--line)}.aif .fld{flex:1;margin:0}
 .armw{position:relative;background:#111;flex:1;min-height:0;overflow:auto}.armw video{display:block;width:100%;height:100%;object-fit:cover}.armw canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}.armh{position:sticky;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;font-size:.95em;text-align:center}
 .xrov{position:fixed;inset:0;pointer-events:none;z-index:99;font-family:"Noto Sans TC",system-ui,sans-serif;color:#fff}.xrc{position:absolute;inset:0;width:100%;height:100%}.xrtop{position:absolute;left:12px;right:12px;top:16px;display:flex;justify-content:space-between;align-items:center}.xrtop span{background:rgba(20,18,22,.72);border-radius:8px;padding:8px 12px;font-size:14px}.xrb{pointer-events:auto;height:40px;padding:0 14px;border:0;border-radius:8px;background:rgba(20,18,22,.72);color:#fff;font:inherit;font-size:14px}.xrh{position:absolute;left:12px;right:12px;top:72px;background:rgba(20,18,22,.72);border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.5}.xrbot{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(20,18,22,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#E9E7EA}.xrgo{pointer-events:auto;width:72px;height:72px;border-radius:36px;border:4px solid #fff;background:#D4003C}
@@ -370,6 +370,46 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .sxt{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:-2px 0 8px;overflow-x:auto;scrollbar-width:none}
 .sxt button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:6px 0 8px;font:inherit;color:var(--muted)}
 .sxt button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--brand)}
+
+/* 揪居家主頁定稿（11/30 15:32 照這樣改；MD 清單 K3、L1～L12） */
+.hb{display:flex;justify-content:space-between;align-items:center;margin:12px 14px}
+.hsel{display:flex;align-items:center;gap:10px}.hsel .ic{width:40px;height:40px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center}
+.hsel b{font-size:1.15em}.hsel small{display:block;font-size:.8em;color:var(--muted)}
+.hsw{border:0;background:none;color:var(--muted);font:inherit;font-size:.8em;margin-left:4px;padding:0;cursor:pointer}
+.hfam{display:flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:.85em;color:#444;cursor:pointer}.hfam img{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg,#F4F2F0);margin-left:-8px;background:#C42D5A;object-fit:cover}.hfam img:first-child{margin-left:0}
+.hst{position:relative;display:flex;justify-content:space-between;margin:10px 6px 12px;padding:0;list-style:none}
+.hst:before{content:"";position:absolute;left:14%;right:14%;top:15px;height:2px;background:#E6E1DD}
+.hst li{position:relative;flex:1;text-align:center;font-size:13px;color:#A6A09B;font-weight:700}
+.hst .n{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid #E6E1DD;font-size:14px;color:#C9C3BE}
+.hst li.on{color:var(--ink)}.hst li.on .n{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
+.hst li.dn{color:#555}.hst li.dn .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.hcard{background:var(--card);border-radius:16px;padding:16px;margin:0 12px 12px}
+.hcard .lab{font-size:.8em;color:#888;font-weight:700}.hcard h2{font-size:1.2em;margin:2px 0 4px}.hcard .d1{font-size:.88em;color:#666;line-height:1.55}
+.hcard .btn{margin:12px 0 0}.hcard .btn+.btn{margin-top:8px}
+.hmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hmh b{font-size:1.02em}.hmh span{font-size:.8em;color:#888}
+.hseg{display:flex;border:1px solid #DDD8D4;border-radius:14px;overflow:hidden}.hseg button{border:0;background:#fff;font:inherit;font-size:.8em;padding:2px 12px;color:#666;cursor:pointer}.hseg button[aria-pressed=true]{background:#3D3A40;color:#fff}
+.hmap{position:relative;border:1px solid #EEE9E5;border-radius:10px;overflow:hidden;background:#fff}
+.hmap.tpl .cadw{opacity:.45}.hmap .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.hmap .ov>div{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.h3d{height:300px;background:#F1EFEC}
+.hlg{display:flex;flex-wrap:wrap;gap:10px;font-size:.75em;color:#777;margin-top:8px}.hlg span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.hlg .r:before{background:#E5484D}.hlg .y:before{background:#E8A33D}.hlg .g:before{background:#2FA36B}.hlg .p{color:var(--brand)}.hlg .p:before{border-top:2px dashed var(--brand);border-radius:0;width:14px;height:0;vertical-align:3px}
+.hsrc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.hsrc span,.dsrc{font-size:.72em;border-radius:9px;padding:1px 8px}.s-m{background:#3D3A40;color:#fff}.s-t{background:#EEE9E5;color:#888}.s-a{background:#4A4F57;color:#fff}.s-ok{background:#E7F5EC;color:#1E8E4E}
+.hbtn2{display:block;width:100%;text-align:center;margin-top:10px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:22px;height:40px;font:inherit;font-weight:700;cursor:pointer}
+.hwalk{display:block;width:100%;text-align:center;margin-top:8px;border:1px solid #DDD8D4;background:#fff;border-radius:20px;padding:7px;font:inherit;font-size:.9em;font-weight:700;color:#444;cursor:pointer}
+.hwarn{margin-top:10px;background:#FFF6E6;color:#8A5A00;border-radius:10px;padding:8px 10px;font-size:.85em}
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 12px}
+.htile{background:var(--card);border-radius:16px;padding:14px;border:0;text-align:left;font:inherit;cursor:pointer}
+.htile .ti{width:38px;height:38px;border-radius:12px;background:#FDF0F3;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--brand)}
+.htile b{display:block;font-size:1.02em}.htile small{display:block;font-size:.8em;color:#888;margin-top:3px}.htile small.w{color:var(--brand)}
+.dsheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.dsheet>div{background:#fff;border-radius:20px 20px 0 0;padding:12px 18px 22px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.dsheet .grab{width:40px;height:5px;border-radius:3px;background:#DDD8D4;margin:0 auto 10px}
+.dsheet h3{margin:0 0 4px;font-size:1.15em}.dsheet .how{display:flex;gap:10px;align-items:center;font-size:.82em;color:#666;margin:6px 0 10px}
+.drow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0ECE8}.drow label{flex:1;color:#555;font-size:.92em}
+.drow input{width:84px;height:38px;border:1.5px solid #DDD8D4;border-radius:10px;padding:0 8px;font:inherit;font-size:1.05em;text-align:right}.drow input:focus{border-color:var(--brand);outline:0}
+.drow .u{font-size:.85em;color:#888}.drow .ar{border:1px solid #DDD8D4;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:.78em;cursor:pointer}
+
 .qis{display:flex;margin:12px;background:var(--card);border-radius:16px;padding:12px 4px}
 .qi{flex:1;min-width:0;background:none;border:0;font:inherit;font-size:.88em;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
 .qc{width:52px;height:52px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
@@ -736,7 +776,7 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
  <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:12px">${AV[S.me.email]?`<div class="avt" style="background:#C42D5A;overflow:hidden;padding:0"><img src="home/av/${AV[S.me.email]}.png" alt="" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="avt" style="background:var(--brand)">${esc(S.me.name.slice(0,1))}</div>`}<div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(S.me.name)}</b><div class="muted" style="font-size:.88em;overflow-wrap:anywhere">${esc(S.me.email)}｜綁定門市 ${esc(h.store)}</div></div></div>
  <div style="display:flex;gap:10px;padding:0 12px 12px"><div class="card" style="flex:1;margin:0"><div class="muted">會員點數</div><b>0 點</b></div><div class="card" style="flex:1;margin:0"><div class="muted">會員折價券</div><b>0 張</b></div></div>
  <div class="qis" style="margin:0 12px 12px">${QI.map(([l,at,ic])=>`<button class="qi" ${at}><span class="qc" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${l}</button>`).join('')}</div>
- <div class="sec">我的服務</div><div class="card" style="padding:4px 14px">${R('data-go="m2"','揪居家','家電檔案、長輩關懷、家人、揪心願｜'+EN()+'家',T(g[0],g[1]))}</div>
+ <div class="sec">我的服務</div><div class="card" style="padding:4px 14px">${R('data-go="m2"','揪居家｜'+EN()+'家',(J()?'後關心中':S.ph>=3?'再改善中':S.ph===2?'方案待確認':'先評估中')+'・點了進揪居家主頁',T(g[0],g[1]))}</div>
  <div class="sec">保固補貼＆線上報修</div><div class="card" style="padding:4px 14px">
   ${R('data-go="wty"','保固清單','我的購買、揪居家｜長輩家',wr.length?T(wr.length+' 項即將到期'):'')}
   ${R('data-go="reqs"','線上報修清單','含揪居家的保養預約與設備問題',rq?T(rq+' 件處理中'):'')}
@@ -782,14 +822,12 @@ m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(
  const L=(H.assessment&&H.assessment.lights)||[];
  const RK={r:['#E5484D','!','紅燈'],y:['#F5A524','!','黃燈'],g:['#2E9E5B','✓','綠燈'],n:['#B4B2A9','?','未量測']};
  return `${hdr('揪居家')}<div class="scroll">
- <div class="tabs" role="tablist"><button role="tab" aria-selected="${p}" data-home="parents">長輩家｜${EN()}</button><button role="tab" aria-selected="${!p}" data-home="mine">我家</button></div>
- ${p?topCard():''}
- <div class="qis">${p?qi('data-go="ch"','長輩關懷',QI.care)+qi('data-go="hf"','家電檔案',QI.dev)+qi('data-go="pl"','方案與訂單',QI.plan)+qi('data-go="fam"','家人',QI.fam):qi('data-go="hf"','家電檔案',QI.dev)+qi('data-go="mw"','揪心願',QI.wish)}</div>
+ ${homeBar(p)}
+ ${p?topCard()+homeMap()+homeTiles(dv,warn,care):''}
+ ${p?'':`<div class="qis">${qi('data-go="hf"','家電檔案',QI.dev)+qi('data-go="mw"','揪心願',QI.wish)}</div>`}
  <div class="sec">要處理的事${n?` <span class="tag">${n}</span>`:''}</div><div class="card" style="padding:4px 14px">${warn.map(d=>{const q=devReq(d);return `<div class="row"><span>${esc(d.name)}<span class="muted" style="display:block;font-size:.85em">${esc(d.status)}${d.years?'｜使用 '+d.years+' 年':''}</span></span><button class="tag" data-req="${q[0]}">${q[1]}</button></div>`}).join('')}${RA.map(remRow).join('')}${warn.length||RA.length?'':'<div class="row"><span class="muted">目前沒有要處理的事</span></div>'}</div>
  ${S.unread?`<button class="ban" data-go="inbox" style="margin:0 12px 12px;width:calc(100% - 24px)"><span><span class="muted" style="display:block;font-size:.85em">LINE 也會同步收到</span><b>新通知 ${S.unread} 則</b></span><span class="chev">›</span></button>`:''}
- ${p?sec('care','長輩關懷','data-go="gl"',tb('care',['全部','需要注意','作息','設備'])+`<div class="sxs">${care}</div>`+(CE.length?CE.map(e=>`<div class="row"><span>${esc(e.title)}<span class="muted" style="display:block;font-size:.85em">${esc(e.when||'')}｜${esc(e.outcome||'')}</span></span></div>`).join(''):'<div class="muted" style="padding:8px 0">這個分類目前沒有紀錄</div>')+`${J()?`<button class="row" data-go="gl" style="width:100%"><span>關懷紀錄</span><span class="muted">${H.care.length?esc(H.care[0].when.split(' ')[0])+' '+H.care.length+' 筆':'目前平安'} <span class="chev">›</span></span></button>`:''}<button class="row" data-go="nset" style="width:100%"><span>通知設定</span><span class="muted">每月摘要、每日平安 <span class="chev">›</span></span></button>`):''}
- ${p?sec('safe','居家安全','data-go="x24"',(L.length?`<div class="seg" role="group" aria-label="地圖檢視" style="margin:0 0 4px"><button data-hpd="3d" aria-pressed="${(S.hpd||'3d')==='3d'}">3D 居家模型</button><button data-hpd="2d" aria-pressed="${S.hpd==='2d'}">2D 平面圖</button></div><div class="m2plan">${S.hpd==='2d'?homePlan2D(L,true):homePlanCard(L,true)}</div><button class="row" data-go="optA" style="width:100%"><span>改善方式與安裝前後對比</span><span class="muted">3D 前後對比、實景 <span class="chev">›</span></span></button>`:'')+`<button class="ban" data-go="b1"><span><span class="muted" style="display:block;font-size:.85em">約 5 分鐘｜家人或長輩都能做</span><b>${L.length?'重新做一次居家評估':'開始居家評估'}</b></span><span class="chev">›</span></button>${L.length?`<div class="rks">${L.map(([nm,c])=>{const r=RK[c]||RK.n;return `<span class="rk"><span class="rd" style="background:${r[0]}">${r[1]}</span>${esc(nm)}・${r[2]}</span>`}).join('')}</div>`:''}`):''}
- ${sec('dev','家電檔案','data-go="hf"',tb('dev',['全部','需保養','正常'])+(DV.length?`<div class="hsc">${DV.map(d=>`<button class="dc" data-hc="${d.id}"><b>${esc(d.name)}</b><span class="muted">${d.years!=null?'使用 '+d.years+' 年':esc(d.source||'')}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.status||'正常')}</span></button>`).join('')}</div>`:'<div class="muted" style="padding:8px 0">這個分類目前沒有家電</div>')+(p&&eco?`<div class="esgm"><b style="color:var(--ok)">兩個家的永續貢獻</b>：1 級能效家電每年約減碳 <b>${eco} kg</b>（估算）<span class="muted" style="display:block;font-size:.85em">延伸會員 ESG 儀表板；完成保養與舊機回收後也會累計</span></div>`:''))}
+ ${p?'':` ${sec('dev','家電檔案','data-go="hf"',tb('dev',['全部','需保養','正常'])+(DV.length?`<div class="hsc">${DV.map(d=>`<button class="dc" data-hc="${d.id}"><b>${esc(d.name)}</b><span class="muted">${d.years!=null?'使用 '+d.years+' 年':esc(d.source||'')}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.status||'正常')}</span></button>`).join('')}</div>`:'<div class="muted" style="padding:8px 0">這個分類目前沒有家電</div>')+(p&&eco?`<div class="esgm"><b style="color:var(--ok)">兩個家的永續貢獻</b>：1 級能效家電每年約減碳 <b>${eco} kg</b>（估算）<span class="muted" style="display:block;font-size:.85em">延伸會員 ESG 儀表板；完成保養與舊機回收後也會累計</span></div>`:''))}
  ${p?sec('plan','方案與訂單','data-go="pl"',`<button class="row" data-go="pl" style="width:100%"><span>${H.plan?esc(planName(H.plan.plan)):'專屬居家方案'}</span><span class="muted">${H.plan?esc(H.plan.status||''):'尚未建立'} <span class="chev">›</span></span></button>${H.install?`<button class="row" data-go="ip" style="width:100%"><span>安裝進度</span><span class="muted">${esc(H.install.label||'')} <span class="chev">›</span></span></button>`:''}<button class="row" data-go="plan" style="width:100%"><span>關懷方案</span><span class="muted">${J()&&H.plan?esc(planName(H.plan.plan).split('｜')[0])+'｜月付':'尚未啟用'} <span class="chev">›</span></span></button><button class="row" data-go="ords" style="width:100%"><span>全部訂單</span><span class="muted">加購、訂閱、以租代買 <span class="chev">›</span></span></button><button class="row" data-go="x0" style="width:100%"><span>全部服務</span><span class="muted">擴展期、延伸期服務 <span class="chev">›</span></span></button>`):`<section class="sx"><div class="sxh"><b>家庭組成（選填）</b><span class="muted">${Object.keys(fm).filter(k=>fm[k]).join('、')||'未填'}</span></div><div>${['學齡前孩子','國小以上孩子','寵物','以上皆無'].map(f=>`<button class="slot" style="margin:0 6px 6px 0" data-fam="${f}" aria-pressed="${!!fm[f]}">${f}</button>`).join('')}</div></section>`}
  ${sec('wish','揪心願','data-go="wl2"',`<div class="sxs">家裡還需要什麼？說給我們聽，總部會整理成新的方案或服務。</div>${(H.wishes||[]).map(w=>`<div class="row" style="align-items:flex-start"><span>${esc(w.text)}${w.reply?`<span class="muted" style="display:block;font-size:.85em">門市回覆：${esc(w.reply)}</span>`:''}</span><span class="tag ${w.status==='已回覆'?'ok':''}">${w.status==='已回覆'?'門市已回覆':'已送出'}</span></div>`).join('')}<button class="btn ghost" data-wcreate="1" style="margin:8px 0 0">許一個揪心願</button><button class="btn ghost" data-go="wl2">看看大家的作品</button>`)}
  ${p?sec('fam','家庭成員（一家三代）','data-go="fam"',`<button class="row" data-a="consent" style="width:100%"><span><b>${EN()}</b>｜長輩</span><span><span class="tag ${S.ph>=3?'ok':''}">${S.ph>=3?'已同意':'待門市確認'}</span> <span class="chev">${S.consent?'⌃':'›'}</span></span></button>
@@ -801,7 +839,8 @@ m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(
  ${sec('amb','校園大使任務','',`<button class="row" data-go="obs" style="width:100%"><span><b>居家觀察｜15 分鐘</b><span class="muted" style="display:block;font-size:.85em">${S.obsDone?'已完成，查看居家安全檢核結果':'和家人一起看看長輩家，產生居家安全檢核結果'}</span></span><span class="chev">›</span></button>`)}
  ${window.JJJS2?JJJS2.entry('m2',p):''}
  ${p?`<div class="card"><b>綁定門市｜${esc(h.store)}</b><div class="muted">${J()?'年度健檢：安裝滿一年由門市排程':'年度健檢將於啟用關懷後安排'}</div><div class="row" style="margin-top:4px"><span>你的門市店員｜${esc(H.plan&&H.plan.advisor?H.plan.advisor:(ADVS[h.store]||ADVS['Digital City 高雄民族店']).nick)}</span><button class="tag" data-a="lineAdv">請店員聯絡我</button></div></div>`:''}
- </div>${nav('home')}`},
+`}
+ <div style="height:70px"></div></div>${nav('home')}`},
 hf:()=>{const p=S.home==='parents',H=S.hh,dv=DEV(p),eco=ecoEst(H.devices);
  return `${hdr('家電檔案')}<div class="scroll" style="padding-top:12px"><div class="card" style="padding:4px 14px">
  ${dv.length?dv.map(d=>`<button class="row" data-hc="${d.id}" style="width:100%"><span>${esc(d.name)}${d.qty>1?' ×'+d.qty:''}<span class="muted" style="display:block;font-size:.85em">${d.source==='到府安裝'?'關懷設備｜'+esc(d.warranty||''):(d.grade?d.grade+' 級能效・':'')+(d.years!=null?'使用 '+d.years+' 年':'')}</span></span>${d.warn?`<span class="tag">${esc(d.status)} <span class="chev">›</span></span>`:`<span class="muted">${esc(d.status||'')} <span class="chev">›</span></span>`}</button>`).join(''):'<div class="row"><span class="muted">尚無家電資料。於全國電子購買或請門市登錄後，會自動出現在這裡。</span></div>'}</div>
@@ -1259,11 +1298,19 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
  else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
  else{h='先幫長輩家做評估';l='用手機 AR 量測走道和浴室，約 10 分鐘';bt=B('b1','開始 AR 量測')}
- const r1=c>0?['dn',d1,'先評估','AR 量測、AI 分析與報價']:['cu','現在','先評估｜'+(S.saved||S.booked||S.ph===2?'進行中':'從這裡開始'),S.ph===2?'方案待確認':S.booked?'已預約門市諮詢':S.saved?'AR 量測、AI 分析已完成':'AR 量測、AI 分析'];
- const r2=c>1?['dn',d2,'再改善','協力工班＋技師安裝，長輩逐區驗收']:c===1?['cu',mdx(ins&&ins.label)||'現在','再改善｜進行中','協力工班先施工 → 技師安裝 → 長輩驗收']:['td','','再改善','到府施工與安裝'];
- const r3=c===2?['cu',d2?d2+'<br>起':'現在','後關心｜進行中','夜間關懷、主動提醒']:['td','','後關心',c===1?'驗收後啟用':'夜間關懷、主動提醒'];
- return `<div class="jhero${J()?' today-sum':''}" aria-label="居家安全三步驟"><div class="jtop"><div class="jk">${EN()}家${p?'・'+esc(planName(p.plan).split('｜')[0]):''}</div><b class="jh1">${h}</b><div class="jl">${l}</div></div><div class="jbd">${JT([r1,r2,r3])}<div class="jbts">${bt}</div></div></div>`}
+ const st=['先評估','再改善','後關心'].map((t,i)=>`<li class="${i<c?'dn':i===c?'on':''}" ${i===c?'aria-current="step"':''}><span class="n">${i<c?'✓':i+1}</span>${t}</li>`).join('');
+ return `<div class="hcard jhero${J()?' today-sum':''}" aria-label="居家安全三步驟"><div class="lab">現在這一步</div><ol class="hst">${st}</ol><h2 class="jh1">${h}</h2><div class="d1 jl">${l}</div><div class="jbts">${bt}</div></div>`}
 Object.assign(V,{
+rec:()=>{const H=S.hh;return `${hdr('為你推薦')}<div class="scroll" style="padding-top:12px">
+ ${window.JJJS2?JJJS2.entry('m2',true):''}
+ <section class="sx"><div class="sxh"><b>揪心願</b><button class="sxm" data-go="wl2">看看大家的作品 <span class="chev">›</span></button></div><div class="sxs">家裡還需要什麼？說給我們聽，總部會整理成新的方案或服務。</div>${((H&&H.wishes)||[]).map(w=>`<div class="row" style="align-items:flex-start"><span>${esc(w.text)}${w.reply?`<span class="muted" style="display:block;font-size:.85em">門市回覆：${esc(w.reply)}</span>`:''}</span><span class="tag ${w.status==='已回覆'?'ok':''}">${w.status==='已回覆'?'門市已回覆':'已送出'}</span></div>`).join('')}<button class="btn ghost" data-wcreate="1" style="margin:8px 0 0">許一個揪心願</button></section>
+ </div>`},
+hset:()=>{const H=S.hh,h=H.household;return `${hdr('家人與設定')}<div class="scroll" style="padding-top:12px">
+ <div class="card" style="padding:4px 14px">${H.members.map(x=>`<div class="row"><span><b>${esc(x.name)}</b>｜${esc(x.relation)}</span><span class="muted">${x.relation==='管理者'?'接收異常通知':'App 帳號'}</span></div>`).join('')}${(h.contacts||[]).map(c=>`<div class="row"><span><b>${esc(c.n)}</b>｜${esc(c.r)}</span><span class="muted">${esc(c.d||'')}</span></div>`).join('')}
+ <button class="btn ghost" data-a="invite" style="margin:8px 0">邀請家人加入</button>${S.invite?`<div class="okbox" style="margin:4px 0 8px">邀請碼 <b style="letter-spacing:2px">${esc(S.invite)}</b>：家人註冊後輸入就能加入，7 天內有效。</div>`:''}</div>
+ <div class="card" style="padding:4px 14px"><button class="row" data-go="fam" style="width:100%"><span>家人與長輩同意</span><span class="chev">›</span></button><button class="row" data-go="nset" style="width:100%"><span>通知設定</span><span class="muted">每月摘要、每日平安 <span class="chev">›</span></span></button><button class="row" data-go="obs" style="width:100%"><span>居家觀察｜15 分鐘</span><span class="muted">校園大使任務 <span class="chev">›</span></span></button></div>
+ <div class="card"><b>綁定門市｜${esc(h.store)}</b><div class="row" style="margin-top:4px"><span>你的門市店員｜${esc(H.plan&&H.plan.advisor?H.plan.advisor:(ADVS[h.store]||ADVS['Digital City 高雄民族店']).nick)}</span><button class="tag" data-a="lineAdv">請店員聯絡我</button></div></div>
+ </div>`},
 pl:()=>{const H=S.hh,p=H&&H.plan;const qc=S.quote?`<div class="card" style="background:var(--brand-soft)"><b style="color:var(--brand-ink)">正式報價 v${S.quote.v}</b><div class="rs">門市店員在門市電腦整合的正式版本｜一次費用 NT$ ${Number(S.quote.total).toLocaleString('en-US')}${S.quote.pending?'｜另有 '+S.quote.pending+' 項到府估價':''}</div></div>`:'';if(!p)return `${hdr('專屬居家方案')}<div class="scroll" style="padding-top:12px">${qc}<div class="card muted">${qc?'手機方案草稿尚未同步，以上是正式報價。':'門市店員尚未傳送方案。'}</div></div>`;const a={sel:p.sel,later:p.later},h=H.household,pend=p.status==='待確認',ins=H.install;
  return `${hdr('專屬居家方案')}<div class="scroll" style="padding-top:12px">
  ${qc}
@@ -1648,6 +1695,53 @@ async function regAct(t){const a=t.dataset.a,r=S.reg||{},f=S.fg||{};regSync();
 function rgAfter(){const w=S.after;S.after=null;if(w&&S.me&&S.me.role==='family')go(w)}
 document.getElementById('view').addEventListener('input',e=>{const id=e.target.id;if(id==='rgPw'||id==='fgPw'){const v=e.target.value,box=document.getElementById('pwr');if(box)box.innerHTML=pwRules(v);if(id==='rgPw'&&S.reg){S.reg.pw=v;const ag=(document.getElementById('rgAgree')||{}).checked,b=document.getElementById('rgPwNext'),h=document.getElementById('rgPwHint');if(b)b.style.opacity=pwOK(v)&&ag?'':'.45';if(h)h.textContent=pwOK(v)&&ag?'':pwHint(v,ag)}if(id==='fgPw'&&S.fg)S.fg.pw=v}});
 document.getElementById('view').addEventListener('change',e=>{const id=e.target.id;if(!S.reg)return;regSync();if(id==='rgAgree'){const v=S.reg.pw||'',ag=e.target.checked,b=document.getElementById('rgPwNext'),h=document.getElementById('rgPwHint');if(b)b.style.opacity=pwOK(v)&&ag?'':'.45';if(h)h.textContent=pwOK(v)&&ag?'':pwHint(v,ag)}if(id==='rgCity'){S.reg.dist=(CITY[S.reg.city]||[])[0]||'';render()}if(id==='rgStore'&&e.target.value){S.reg.store=e.target.value;render()}});
+
+// ===== 揪居家主頁定稿（11/30）：頂部目前的家、居家地圖（施工平面圖 2D／3D）、四格、尺寸輸入 =====
+const DIMK=[['bed','臥室寬',2400,6000],['bath','浴室寬',1200,3600],['top','臥室到浴室這排的深度',2400,5500],['hall','走道寬',800,2000]];
+function dimKey(){const h=S.hh&&S.hh.household;return 'jjj_dims_'+(h?h.id:'x')}
+function dimsGet(){try{return JSON.parse(localStorage.getItem(dimKey())||'null')}catch(e){return null}}
+function dimsSet(o){try{localStorage.setItem(dimKey(),JSON.stringify(o))}catch(e){}}
+function dimsApply(){const d=S.home==='parents'?dimsGet():null,L=window.JJJLAYOUT;if(!L)return;const v=d?Object.fromEntries(DIMK.filter(([k])=>d[k]&&d[k].v).map(([k])=>[k,d[k].v])):null;L.setHome(v&&Object.keys(v).length?v:null)}
+function dimSrc(k){const d=dimsGet(),m=S.hh&&S.hh.assessment&&S.hh.assessment.measures;if(d&&d[k])return d[k].s;if(k==='hall'&&m&&m.corridor_cm)return 'ar';return 't'}
+function dimVal(k){const d=dimsGet(),m=S.hh&&S.hh.assessment&&S.hh.assessment.measures,L=window.JJJLAYOUT;if(d&&d[k])return d[k].v;if(k==='hall'&&m&&m.corridor_cm)return m.corridor_cm*10;return L?L.DEF[k]:{bed:4000,bath:2200,top:3500,hall:1100}[k]}
+const SRCN={t:['範本','s-t'],m:['手動量','s-m'],ar:['AR 量','s-a'],ok:['店員確認','s-ok']};
+function homeBar(p){const h=S.hh&&S.hh.household,o=p?'mine':'parents';
+ return `<div class="hb"><div class="hsel"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D6003A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span><b>${p?EN()+'家':'我家'}<button class="hsw" data-home="${o}" aria-label="切換到${p?'我家':'長輩家'}">切換 ▾</button></b><small>${p?'長輩家｜'+esc(h&&h.store?h.store.replace('Digital City ',''):''):'自己的家'}</small></span></div>
+ <button class="hfam" data-go="hset"><span style="display:flex">${['chen','sis'].map(a=>`<img src="home/av/${a}.png" alt="">`).join('')}</span>家人與設定 ›</button></div>`}
+function roomKey(n){return /臥/.test(n)?'bed':/走道|動線/.test(n)?'hall':/浴/.test(n)?'bath':null}
+function homeMap(){const H=S.hh,L=(H.assessment&&H.assessment.lights)||[],C=window.JJJCAD;if(!C)return '';dimsApply();
+ const R=C.ROOMS,ph=J()?3:L.length?2:1,view=S.hview||'2d';
+ const rect=(k,f,op,st)=>{const r=R[k];return r?`<rect x="${r[1]}" y="${r[2]}" width="${r[3]}" height="${r[4]}" fill="${f}" fill-opacity="${op}" stroke="${st||'none'}" stroke-width="60"/>`:''};
+ const gray=['kit','liv','ldy','door'].map(k=>rect(k,'#F4F2F0',.72)).join('')+(R.liv?`<text x="${R.liv[1]+R.liv[3]/2-300}" y="${R.liv[2]+R.liv[4]/2}" font-size="420" text-anchor="middle" fill="#8A847F" font-weight="700">擴展期開放</text>`:'');
+ const COL={r:'#E5484D',y:'#E8A33D',g:'#2FA36B'},TXT={r:'需改善',y:'注意',g:'安全'};
+ let ov=gray;
+ if(ph===2){const seen={};L.forEach(([n,c])=>{const k=roomKey(n);if(!k||seen[k]||!COL[c])return;seen[k]=1;const r=R[k];ov+=rect(k,COL[c],.18,COL[c])+`<g><rect x="${r[1]+r[3]/2-560}" y="${r[2]+Math.min(r[4]/2,900)-260}" width="1120" height="440" rx="220" fill="${COL[c]}"/><text x="${r[1]+r[3]/2}" y="${r[2]+Math.min(r[4]/2,900)+80}" font-size="300" text-anchor="middle" fill="#fff" font-weight="700">${TXT[c]}</text></g>`})}
+ if(ph===3){['bed','hall','bath'].forEach(k=>ov+=rect(k,'#2FA36B',.12,'#2FA36B'));const RT=(C.ROUTE&&C.ROUTE['臥室到浴室'])||[];[RT[0],RT[3],RT[4]].filter(Boolean).forEach(([x,y])=>ov+=`<circle cx="${x}" cy="${y}" r="190" fill="#FFD84D" stroke="#1E8E4E" stroke-width="70"/>`)}
+ const svg=C.plan('全屋',[],{px:340,route:'臥室到浴室'}).replace(/<\/svg>\s*$/,ov+'</svg>');
+ const srcs=DIMK.map(([k])=>dimSrc(k)),cnt=t=>srcs.filter(x=>x===t).length;
+ const srcl=`<div class="hsrc">${['m','ar','t','ok'].filter(t=>cnt(t)||t==='ok').map(t=>`<span class="${SRCN[t][1]}">${SRCN[t][0]} ${cnt(t)} 項</span>`).join('')}</div>`;
+ const seg=ph>1?`<span class="hseg" role="group" aria-label="地圖檢視"><button data-hview="2d" aria-pressed="${view==='2d'}">2D</button><button data-hview="3d" aria-pressed="${view==='3d'}">3D</button></span>`:`<span>${cnt('t')===DIMK.length?'還沒建立':'已填 '+(DIMK.length-cnt('t'))+'／'+DIMK.length+' 項'}</span>`;
+ const body=ph===1?`<div class="hmap tpl"><div class="cadw">${svg}</div><div class="ov"><div><div class="muted" style="font-size:.78em">${cnt('t')===DIMK.length?'公版：兩房一廳（示意）':EN()+'家（輸入中）'}</div><b style="display:block;margin-top:2px">從公版開始，2 分鐘擺出${EN()}家</b><div class="d1" style="font-size:.82em;color:#666">選房型 → 輸入尺寸 → 標臥室和浴室</div></div></div></div>`
+  :view==='3d'?`<div class="hmap h3d" data-h3d="1"></div>`:`<div class="hmap" data-hdim="1">${svg}</div>`;
+ const tail=ph===1?`<button class="hbtn2" data-a="dimOpen">選房型開始擺 ›</button>`
+  :ph===2?`<div class="hlg"><span class="p">揪夜安：臥室到浴室</span><span class="r">需改善</span><span class="y">注意</span><span class="g">安全</span></div>${srcl}<button class="hwalk" data-a="hwalk">▶ 沿路走一遍（15 秒）</button><button class="hwalk" data-a="dimOpen">修改尺寸</button>`
+  :`${srcl}${(H.reminders||[]).filter(r=>r.status==='待處理').slice(0,1).map(r=>`<div class="hwarn">${esc(r.device)}：${esc(r.reason)}</div>`).join('')}<button class="hwalk" data-a="hwalk">▶ 沿路走一遍（15 秒）</button>`;
+ return `<div class="hcard" data-hmapcard="1"><div class="hmh"><b>${EN()}家的居家地圖</b>${seg}</div>${body}${tail}</div>`}
+function homeTiles(dv,warn,care){const H=S.hh,pl=H.plan;
+ const I={dev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6.5v1.5M9 13v2"/></svg>',care:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',plan:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',rec:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>'};
+ const t=(go,ic,n,sub,w)=>`<button class="htile" data-go="${go}"><span class="ti">${I[ic]}</span><b>${n}</b><small class="${w?'w':''}">${sub}</small></button>`;
+ const ps=pl?esc(pl.status==='已確認'?(J()?'月費方案進行中':'已確認方案'):'報價待確認'):S.ph===2?'報價待確認':'評估後產生報價';
+ return `<div class="htiles">${t('hf','dev','家電檔案',dv.length+' 台'+(warn.length?'｜'+warn.length+' 台要處理':''),warn.length)}${t('ch','care','長輩關懷',J()?'每日平安｜關懷中':care)}${t('pl','plan','我的方案',ps)}${t('rec','rec','為你推薦','揪心願、其他場域')}</div>`}
+function dimSheet(){const old=document.getElementById('dsheet');if(old)old.remove();const d=document.createElement('div');d.id='dsheet';d.className='dsheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','輸入尺寸');
+ d.innerHTML=`<div><div class="grab"></div><h3>輸入${EN()}家的尺寸</h3><div class="how"><svg width="54" height="36" viewBox="0 0 54 36" aria-hidden="true"><rect x="1" y="1" width="52" height="34" rx="5" fill="none" stroke="#CFC8C3" stroke-width="1.5"/><rect x="1" y="1" width="4" height="34" fill="#CFC8C3"/><rect x="49" y="1" width="4" height="34" fill="#CFC8C3"/><line x1="6" y1="18" x2="48" y2="18" stroke="#D6003A" stroke-width="2"/></svg><span>用捲尺量牆面到牆面，量最窄的地方；單位公分。不想量可以先用範本。</span></div>
+ ${DIMK.map(([k,n,lo,hi])=>{const v=Math.round(dimVal(k)/10),s=dimSrc(k);return `<div class="drow"><label for="dm_${k}">${n}</label><input id="dm_${k}" inputmode="numeric" data-dim="${k}" value="${v}" aria-describedby="ds_${k}"><span class="u">公分</span><span class="dsrc ${SRCN[s][1]}" id="ds_${k}">${SRCN[s][0]}</span>${k==='hall'?'<button class="ar" data-dar="1">用 AR 量</button>':''}</div>`}).join('')}
+ <div class="err" role="alert" style="margin-top:8px"></div><button class="btn" data-dsave="1" style="margin-top:12px">套用，地圖跟著變</button><button class="lglink" data-dclose="1" style="display:block;margin:10px auto 0;color:var(--muted)">先不要</button></div>`;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-dsave],[data-dclose],[data-dar]');if(e.target===d||(b&&b.dataset.dclose)){d.remove();return}if(!b)return;
+  if(b.dataset.dar){d.remove();go('ar');return}
+  const o=dimsGet()||{},er=d.querySelector('.err');let bad='';DIMK.forEach(([k,n,lo,hi])=>{const i=d.querySelector('#dm_'+k),v=Math.round(Number(i.value)*10);if(!v){return}if(v<lo||v>hi){bad=n+'要在 '+lo/10+'～'+hi/10+' 公分之間';return}const prev=dimVal(k);if(o[k]||Math.abs(v-prev)>0||dimSrc(k)!=='t')o[k]={v,s:(o[k]&&o[k].v===v)?o[k].s:(dimSrc(k)==='ar'&&v===prev?'ar':'m')}});
+  if(bad){er.textContent=bad;return}dimsSet(o);d.remove();S.hview=S.hview||'2d';render();toast('已套用：2D 與 3D 一起更新')});
+ document.body.appendChild(d)}
+(window.JJJHOOKS=window.JJJHOOKS||[]).push((v,el)=>{const h=el.querySelector('[data-h3d]');if(!h)return;dimsApply();import('./cad3d.js?v=20261130e').then(()=>{if(h.isConnected&&window.JJJ3D)window.JJJ3D.mount(h,{field:'全屋',items:[]})}).catch(er=>{h.innerHTML='<div class="muted" style="padding:12px">這台裝置無法顯示 3D：'+esc(er.message)+'</div>'})});
 // 測試與導覽用：讀狀態、切畫面
 window.JJJAPP={get S(){return S},go:v=>go(v),render:()=>render(),LOAD};
 function toC3(){const i=S.stack.lastIndexOf('n0');S.stack=(i>=0?S.stack.slice(0,i+1):S.stack).concat('c3');render()}
@@ -1723,6 +1817,9 @@ document.getElementById('view').addEventListener('click',e=>{
  if(t.dataset.ts){const st=TS().st;st[t.dataset.ts]=!st[t.dataset.ts];if(t.dataset.ts==='scan'&&st.scan)toast('已掃描設備序號，登錄到家電檔案');render();saveSteps();return}
  if(t.dataset.td){const x=TS();x.diff=x.diff===t.dataset.td?'':t.dataset.td;render();saveSteps();return}
  if(t.dataset.home){S.home=t.dataset.home;render();return}
+ if(t.dataset.hview){S.hview=t.dataset.hview;render();return}
+ if(t.dataset.a==='dimOpen'){dimSheet();return}
+ if(t.dataset.a==='hwalk'){toast('示範：3D 沿夜間動線從床邊走到浴室（之後實作）');return}
  if(t.dataset.sxt){const [k,i]=t.dataset.sxt.split('|');S.sxTab=Object.assign({},S.sxTab,{[k]:+i});rr();return}
  if(t.dataset.goal){const g=A().goals,i=g.indexOf(t.dataset.goal);i>=0?g.splice(i,1):g.push(t.dataset.goal);render();return}
  if(t.dataset.budget){A().budget=t.dataset.budget;render();return}
@@ -1851,6 +1948,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261130d"></script><script src="family.js?v=20261130d"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130d"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script src="wish.js?v=20261130d"></script>
+<script src="stage2.js?v=20261130d"></script><script src="family.js?v=20261130d"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261130d"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261130d"></script>
 <script src="guide.js?v=20261130d"></script></body>
 </html>

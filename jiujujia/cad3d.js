@@ -125,7 +125,7 @@ function draw() {
 // 掛到容器上：o = { field, items:[{tag,part,x,y,spec?}], night }
 // o.compare = true：關燈看看，左邊裝之前、右邊裝之後，中間的軸可左右拖
 export function mount(host, o) {
-  const S = ensure(), key = JSON.stringify([o.field, o.night, !!o.compare, (o.items || []).map(i => [i.tag, i.part, i.x, i.y])]);
+  const S = ensure(), key = JSON.stringify([o.field, o.night, !!o.compare, (o.items || []).map(i => [i.tag, i.part, i.x, i.y]), C.ROOMS]); // 格局（尺寸）改了也要重建
   if (S.key !== key) {
     S.built = build(o); S.key = key; S.before = o.compare ? build(Object.assign({}, o, { items: [] })) : null; S.r.toneMappingExposure = o.night ? .95 : 1.05;
     const B = S.built.B, span = Math.max(B[2] - B[0], (B[3] - B[1]) * 1.3) / 1000; S.target.set(m((B[0] + B[2]) / 2), 0, m((B[1] + B[3]) / 2) + .15); if (S.field !== o.field) { S.dist = span * 1.95 + 1.5; S.field = o.field; }

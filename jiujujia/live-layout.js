@@ -4,7 +4,7 @@
 // 依店員量的尺寸把模板座標分段等比例換算（牆、門窗、家具、電器、動線、裁切範圍一起換），2D、3D、夜間模擬不用重寫。
 // 範圍（設計文件「要做」）：房間尺寸、地板材質、天花高度；門窗位置跟著房間移動；不做斜牆、多樓層。
 (function () {
-  if (!window.JJJ_LIVE) return;
+  if (!window.JJJ_LIVE && !window.JJJ_LAYOUT_DEMO) return;
   const XT = [0, 4000, 6200, 9000], XB = [0, 3800, 9000], YK = [0, 3500, 4600, 8000, 9000];
   const DEF = { bed: 4000, bath: 2200, ldy: 2800, kit: 3800, top: 3500, hall: 1100, bot: 3400, fin: { bed: 'wood', bath: 'tile', ldy: 'tile', hall: 'wood', kit: 'tile', liv: 'wood', door: 'tile' }, ceil: { bed: 2600, bath: 2400, ldy: 2600, hall: 2400, kit: 2400, liv: 2600, door: 2400 } };
   const NAME = { bed: '臥室', bath: '浴室', ldy: '洗衣陽台', hall: '走道', kit: '廚房', liv: '客廳', door: '玄關' };
