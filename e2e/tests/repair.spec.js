@@ -53,7 +53,8 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   await expect(page.locator('#view .top h1')).toHaveText('預約修繕');
   await expect(page.locator('#view nav.nav')).toHaveCount(1);
   await expect(page.locator('#view .aifab')).toHaveCount(0);
-  await page.click('#view [data-a="rwSlot"][data-i="1"]'); await expect(page.locator('#view [data-a="rwSlot"][data-i="1"]')).toHaveAttribute('aria-pressed', 'true');
+  const rwbBooked = await page.locator('#view [data-s28box="rwb"]').count() === 0;
+  if (!rwbBooked) { const b2 = page.locator('#view [data-s28box="rwb"] .s28sl button:not([disabled])').nth(1); await b2.click(); await expect(page.locator('#view [data-s28box="rwb"] .s28sl button:not([disabled])').nth(1)).toHaveAttribute('aria-pressed', 'true'); }
   await page.evaluate(() => window.JJJ.go('rwc')); await page.waitForTimeout(400);
   await expect(page.locator('#view nav.nav')).toHaveCount(0); await expect(page.locator('#view .aifab')).toHaveCount(0);
   await page.evaluate(() => window.JJJ.go('rwl')); await page.waitForTimeout(400);

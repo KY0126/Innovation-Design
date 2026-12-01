@@ -32,7 +32,11 @@ test('主線：地圖點浴室 → 選項目 → 加購比較 → 地點與需�
   await page.click('[data-rb=next]');
   await expect(page.locator('#rbErr')).toContainText('請描述需求');
   await page.fill('#rbDesc', '浴室門口裝一支扶手');
-  await page.locator('[data-rbdate]').first().click();
+  // 預約時間選擇（S28）：推薦卡預設已選；也可以換日期、換時段
+  await expect(page.locator('[data-s28box="rbs"] .s28rec')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-s28box="rbs"] .s28d:not([aria-disabled])').nth(1).click();
+  await page.locator('[data-s28box="rbs"] .s28sl button:not([disabled])').first().click();
+  await expect(page.locator('[data-s28box="rbs"] .s28sl button[aria-pressed="true"]')).toHaveCount(1);
   await page.locator('[data-rbslot]').nth(2).click();
   await page.click('[data-rb=next]');
   // 第 3 步：欄位一列一項、勾選預設不打勾、必填全勾才能送出
@@ -46,6 +50,7 @@ test('主線：地圖點浴室 → 選項目 → 加購比較 → 地點與需�
   await page.click('[data-rb=submit]');
   await expect(page.locator('.top h1')).toHaveText('服務進度');
   await expect(page.locator('#view')).toContainText('扶手');
+  await expect(page.locator('#view .s4bar').first().locator('li')).toHaveCount(4);
   // 完工＋驗收 → 完工報告 → 浴室轉綠
   await page.locator('[data-rbfin]').first().click();
   await expect(page.locator('.top h1')).toHaveText('完工報告');
