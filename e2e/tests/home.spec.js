@@ -19,7 +19,9 @@ test('輸入尺寸：公版變成自己家，2D 面積跟著變、來源標手�
   const errs = await login(page, '0912000001');
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
   const before = await page.locator('[data-hmapcard] svg.cad').innerHTML();
-  await page.click('[data-a=dimOpen]');
+  // 12/01 起：先選格局公版（A＝範本格局），選好自動打開輸入尺寸
+  await page.click('[data-hmapcard] [data-tpl="open"]'); await page.click('[data-tplpick="A"]'); await page.click('[data-tplgo]');
+  await expect(page.locator('#dsheet')).toBeVisible();
   await page.fill('#dm_bed', '320'); await page.fill('#dm_hall', '85'); await page.click('[data-dsave]');
   await expect(page.locator('#dsheet')).toHaveCount(0);
   const after = await page.locator('[data-hmapcard] svg.cad').innerHTML();
