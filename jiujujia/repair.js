@@ -25,6 +25,9 @@
   const techOf = o => { const a = (o && o.assignee) || '吳技師'; return /技師$/.test(a) ? a : a + '技師'; };
   const jobItems = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? ['床邊感應夜燈 ×1', '走道感應夜燈 ×1', '浴室門口門檻燈條 ×1'] : ['關懷設備安裝']; };
   const msg = (k, text, btn) => { const r = get(k), L = (r.msgs || []).concat([{ t: Date.now(), text, btn: btn || '' }]); put(k, { msgs: L }); };
+  // 門市排定時段「12/4（五）09:00–11:00」轉成時間選擇的推薦值
+  const labelSlot = l => { const m = String(l || '').match(/(\d{1,2})\/(\d{1,2})[^\d]*(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/); if (!m) return null; const n = new Date(), y = (+m[1] < n.getMonth() + 1 - 6) ? n.getFullYear() + 1 : n.getFullYear();
+    return { d: y + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'), t: m[3].padStart(5, '0') + '–' + m[4].padStart(5, '0') }; };
   const guideOn = () => { const g = document.getElementById('jg'); return !!(g && !g.hidden); };
 
   if (!document.getElementById('rwCss')) { const s = document.createElement('style'); s.id = 'rwCss'; s.textContent = `
@@ -58,15 +61,16 @@
     const rows = [['走道寬', m.corridor_cm ? m.corridor_cm + ' cm' : '—'], ['浴室門檻', m.threshold_cm != null ? m.threshold_cm + ' cm' : '—']]
       .concat(jobItems().map(x => { const [n, q] = x.split(' ×'); return [n, q ? '×' + q : '']; }))
       .concat([['施工方式', '背膠、不鑽孔'], ['長輩同意', p && p.version ? 'v' + p.version + '｜已確認' : '已確認']]);
-    const slots = [o.label || '門市排定的時段', '同週另一個上午', '同週另一個下午'], pick = r.slot == null ? 0 : r.slot;
+    const fx = labelSlot(o.label);
+    const pickCard = J.s28reg ? (r.booked ? `<div class="card"><b>到府時段</b><div style="margin-top:6px">${esc(r.slotText || o.label || '門市排定的時段')}</div><div class="rs" style="margin-top:6px">技師出發前可以在「服務進度」改期，免費。</div></div>`
+      : J.s28reg({ key: 'rwb', title: '選到府時段', recLab: '門市排定', recSub: '與送裝合併到府', fixed: fx, warn: p => esc((S.ctx && S.ctx.elder) || '長輩') + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '與送裝合併到府；AR 判斷不了的地方，才另派技師場勘。' })) : '';
     return `${hdr('預約修繕')}<div class="scroll" style="padding-top:12px">
     <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 3 個月</div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">工作包（不必重新丈量）</div>${rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
-    <div class="card"><b>選到府時段</b><div class="rwSlot">${slots.map((t, i) => `<button data-a="rwSlot" data-i="${i}" aria-pressed="${i === pick}" ${r.booked ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
-      <div class="rs" style="margin-top:6px">與送裝合併到府；AR 判斷不了的地方，才另派技師場勘。</div></div>
+    ${pickCard}
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">到府前準備</div>
       <div class="row"><span>停車</span><span>大樓地下室（示範）</span></div><div class="row"><span>電梯</span><span>有</span></div><div class="row"><span>長輩在家</span><span>上午都在</span></div></div>
-    <div class="pad">${r.booked ? '<div class="card" style="text-align:center"><b>✓ 已交給全國修繕工坊</b></div>' : '<button class="btn" data-a="rwBook">確認預約</button>'}
+    <div class="pad">${r.booked ? '<div class="card" style="text-align:center"><b>已交給全國修繕工坊</b></div>' : S.s4emb ? '' : '<button class="btn" data-a="rwBook">確認預約</button>'}
     <div class="rs" style="margin-top:8px">施工由全國修繕工坊排協力工班；技師出發、到府、完工都會用 LINE 通知你。</div></div></div>`;
   };
 
@@ -170,12 +174,11 @@
 
   // ---------- 按鈕 ----------
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-a="rwBook"],[data-a="rwRadar"],[data-a="rwCode"],[data-a="rwFill"],[data-a="rwSlot"],[data-a="rwStar"],[data-a="rwShare"]'); if (!b) return;
+    const b = e.target.closest('[data-a="rwBook"],[data-a="rwRadar"],[data-a="rwCode"],[data-a="rwFill"],[data-a="rwStar"],[data-a="rwShare"]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'rwSlot') { put(kOf(ins()), { slot: +b.dataset.i }); return J.render(); }
     if (a === 'rwStar') { put(kOf(ins()), { star: +b.dataset.i }); toast('謝謝評分，會給門市排班參考'); return J.render(); }
     if (a === 'rwShare') return toast('示範：正式版會把完工報告用 LINE 傳給長輩指定的家人');
-    if (a === 'rwBook') { const k = kOf(ins()); put(k, { booked: Date.now() }); msg(k, '已預約全國修繕工坊：工作包已帶入，技師出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
+    if (a === 'rwBook') { const k = kOf(ins()), txt = (J.s28val && J.s28val('rwb')) || ins().label || ''; put(k, { booked: Date.now(), slotText: txt }); msg(k, '已預約全國修繕工坊：' + txt + '；工作包已帶入，技師出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
     const o = S.order; if (!o) return; const k = kOf(o);
     if (a === 'rwRadar') {
       const code = String(Math.floor(1000 + Math.random() * 9000));

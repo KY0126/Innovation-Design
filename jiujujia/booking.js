@@ -7,6 +7,7 @@
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, esc, toast } = J;
   const go = v => J.go(v), render = () => J.render();
+  const keep = () => { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; J.render(); const s2 = document.querySelector('#view .scroll'); if (s2) s2.scrollTop = y; };
   const IMG = k => `repair/svc/${k}.jpg`;
   const EN = () => esc((S.ctx && S.ctx.elder) || '長輩');
   const KEY = 'jjj_rb';
@@ -244,8 +245,8 @@
           <div class="muted" style="font-size:.85em">在居家地圖點位置；AR 量過的尺寸一起給技師</div>${kv('施工地址', esc(addr()))}`)}
         ${card(`<label class="rbLab" for="rbDesc">請描述需求（必填）</label><textarea id="rbDesc" class="fld" rows="3" placeholder="例：浴室門口裝一支扶手">${esc(r.desc)}</textarea>
           <div class="rbPh">${r.rooms.includes('bath') ? `<figure><img src="${IMG('before')}" alt=""><figcaption>浴室門口</figcaption></figure>` : ''}<button data-rb="photo">＋ 照片</button></div>`)}
-        ${card(`<div class="rbLab">希望的日期</div><div class="rbChips">${dates().map(d => `<button data-rbdate="${d}" aria-pressed="${r.date === d}">${d}</button>`).join('')}</div>
-          <div class="rbLab" style="margin-top:10px">方便聯繫的時段（可複選）</div><div class="rbChips">${SLOTS.map(t => `<button data-rbslot="${t}" aria-pressed="${r.slots.includes(t)}">${t}</button>`).join('')}</div>`)}
+        ${J.s28reg ? J.s28reg(T28.rbs(st)) : ''}
+        ${card(`<div class="rbLab">門市會打電話給你確認，方便接電話的時段（可複選）</div>${CHIPS(r.slots, 'rbslot')}`)}
         <div class="err pad" id="rbErr" role="alert"></div>`;
       foot = `<button class="btn" data-rb="next">下一步：確認送出</button>`;
     } else {
@@ -253,7 +254,7 @@
       const C = [['terms', `我已閱讀並同意 <u data-rb="terms">服務條款</u>（2026/11/30 版）`], ['fee', `我已了解 <u data-rb="fee">取消與費用說明</u>（單獨視窗，含 7 天解除權）`], ['priv', `我已閱讀 <u data-rb="privacy">個資告知事項</u>，同意只為這次修繕蒐集與利用`]]
         .concat(elder ? [['elder', `這是${EN()}家：我已取得${EN()}同意到府施工並提供聯絡資料<small>技師出發前，會再打電話通知${EN()}</small>`]] : []);
       const need = C.length - C.filter(([k]) => r.ck[k]).length;
-      body = `${card(kv('服務門市', esc(st.n)) + kv('門市電話', esc(st.t)) + kv('施工地址', esc(addr())) + kv('施工位置', r.rooms.map(k => RN[k]).join('、') || '—') + kv('希望日期', esc(r.date || '—')) + kv('希望時段', esc(r.slots.join('、') || '—'))
+      body = `${card(kv('服務門市', esc(st.n)) + kv('門市電話', esc(st.t)) + kv('施工地址', esc(addr())) + kv('施工位置', r.rooms.map(k => RN[k]).join('、') || '—') + kv('希望到府時間', esc(r.date || '—')) + kv('方便接電話時段', esc(slotTxt(r.slots)))
           + kv('到府聯絡人', elder ? EN() : esc((S.me && S.me.name) || '')) + kv('到府聯絡電話', esc(HH().phone || '07-381-2345'))
           + items().map(({ it, q }) => kv(it.n + ' ×' + q, $n(fee(it, q)))).join('') + (stripOn() ? kv('門檻提示燈條 ×1', '揪夜安已含') : '')
           + items().filter(({ it }) => r.mat[it.id] === 'buy').map(({ it, q }) => { const p = PROD[r.prod[it.id] || PRODFOR[it.id][0]]; return kv('加購：' + p.n + ' ×' + q, $n(p.price * q)); }).join('')
@@ -264,8 +265,18 @@
     }
     return `${top}<div class="scroll"><div class="pad" style="padding-bottom:4px">${stepper(STEPS, r.step)}</div>${body}<div class="pad">${foot}</div></div>${sheet()}`;
   };
-  const SLOTS = ['11–12 點', '12–13 點', '13–18 點', '18–21:30'];
-  function dates() { const L = [], d = new Date(); for (let i = 3; L.length < 4; i++) { const x = new Date(d.getTime() + i * 864e5); if (x.getDay() !== 0) L.push((x.getMonth() + 1) + '/' + x.getDate() + (L.length % 2 ? ' 下午' : ' 上午')); } return L; }
+  const SLOTS = ['11–12 點', '12–13 點', '13–18 點', '18–21:30'], ANY = '什麼時候都可以';
+  const CHIPS = (L, attr) => `<div class="rbChips"><button data-${attr}="${ANY}" aria-pressed="${!L.length || L.includes(ANY)}">${ANY}</button>${SLOTS.map(t => `<button data-${attr}="${t}" aria-pressed="${L.includes(t)}">${t}</button>`).join('')}</div>`;
+  const pickSlot = (L, v) => { if (v === ANY) return L.splice(0, L.length); const a = L.indexOf(ANY); if (a >= 0) L.splice(a, 1); const i = L.indexOf(v); i >= 0 ? L.splice(i, 1) : L.push(v); };
+  const slotTxt = L => (L && L.length ? L.join('、') : ANY);
+  // 預約時間選擇（S28）：只換選時間那一段
+  const home = p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家');
+  const T28 = {
+    rbs: st => ({ key: 'rbs', title: '希望到府的時間', recLab: '最快可到府', recSub: st.n + '｜全國修繕工坊', warn: home }),
+    rbfix: () => ({ key: 'rbfix', title: '希望檢測的時間', recLab: '最快可到府檢測', recSub: '原廠服務站（會再電話確認）', warn: p => '原廠會依這個時間電話確認；' + home(p).replace('；', '，') }),
+    rbac: a => ({ key: 'rbac', title: a.how === 'survey' ? '希望場勘的時間' : '希望施工的時間', recLab: a.how === 'survey' ? '最快可到府場勘' : '最快可到府施工', recSub: '建工二門市｜全國修繕工坊', warn: home }),
+  };
+  const when = k => (J.s28val ? J.s28val(k, T28[k] ? T28[k](k === 'rbs' ? ST((S.rb || {}).store) : k === 'rbac' ? (S.rba || {}) : {}) : null) : '');
 
   // ---------- 視窗：商品小卡、同價位比較、換門市、取消與費用 ----------
   function sheet() {
@@ -308,7 +319,7 @@
   // ---------- 家電維修（⑭）、空調（⑮） ----------
   V.rbfix = () => {
     const D = (H().devices || []).filter(d => d.home === 'parents' && !/夜燈|感測|按鈕|閘道/.test(d.name)).slice(0, 3);
-    const f = S.rbf || (S.rbf = { dev: S.rbDev || (D[0] && D[0].id), sym: '異音', slots: ['18–21:30'], desc: '', ck: false });
+    const f = S.rbf || (S.rbf = { dev: S.rbDev || (D[0] && D[0].id), sym: '異音', slots: [], desc: '', ck: false });
     const d = D.find(x => x.id === f.dev) || D[0] || { name: '洗衣機', years: 13 };
     const nm = String(d.name || '').split('｜')[0];
     return `${J.hdr('家電維修')}<div class="scroll" style="padding-top:12px">
@@ -316,8 +327,9 @@
       ${card(`<div class="rbLab">家電資料（自動帶入）</div>${kv('類別', esc(nm))}${kv('品牌', '東元')}${kv('型號', 'W1301UW')}${kv('購買日期', '2013/05/18')}${kv('購買門市', '全國電子 建工二門市')}${kv('發票號碼', 'AB-12345678')}
         <div class="rbWarn" style="font-size:.88em"><b>保固已過期</b>・原廠先報價，同意後再維修；大家電原廠到府</div>`)}
       ${card(`<div class="rbLab">聯絡與地址（可修改）</div>${kv('預約人', esc((S.me && S.me.name) || '') + '（你）')}${kv('預約人手機', '0912-345-678')}${kv('到府聯絡人', EN())}${kv('到府聯絡電話', esc(HH().phone || '07-381-2345'))}${kv('縣市', '高雄市')}${kv('行政區', '三民區')}${kv('詳細地址', '建工路 123 號 5 樓')}`)}
+      ${J.s28reg ? J.s28reg(T28.rbfix()) : ''}
       ${card(`<div class="rbLab">怎麼了</div><div class="rbChips">${['異音', '不運轉', '漏水', '其他'].map(x => `<button data-rbsym="${x}" aria-pressed="${f.sym === x}">${x}</button>`).join('')}</div><textarea class="fld" id="rbFixDesc" rows="2" placeholder="例：脫水時很大聲，最近一週開始">${esc(f.desc)}</textarea>
-        <div class="rbLab" style="margin-top:10px">方便聯絡的時段</div><div class="rbChips">${SLOTS.map(t => `<button data-rbfslot="${t}" aria-pressed="${f.slots.includes(t)}">${t}</button>`).join('')}</div>`)}
+        <div class="rbLab" style="margin-top:10px">原廠會打電話給你確認，方便接電話的時段</div>${CHIPS(f.slots, 'rbfslot')}`)}
       <div class="card"><button class="rbCk" role="checkbox" aria-checked="${!!f.ck}" data-rb="fixCk"><i></i><span>我已閱讀 <u data-rb="privacy">個資告知事項</u>，同意為報修聯繫蒐集我的個人資料</span></button></div>
       <div class="pad"><button class="btn ${f.ck ? '' : 'rbOff'}" data-rb="fixSubmit">送出報修</button></div></div>`;
   };
@@ -325,26 +337,28 @@
     const a = S.rba || (S.rba = { svc: '拆運裝套餐', how: 'survey', out: '陽台', ck: false });
     return `${J.hdr('空調移機與清洗')}<div class="scroll" style="padding-top:12px">
       <div class="rbChips pad">${['清洗', '拆運裝套餐', '拆機', '運送', '安裝'].map(x => `<button data-rbac="${x}" aria-pressed="${a.svc === x}">${x}</button>`).join('')}</div>
-      ${card(`<div class="rbLab">怎麼處理</div><button class="rbSto" data-rbhow="survey" aria-pressed="${a.how === 'survey'}"><span><b>先場勘再報價</b><small>場勘費 $500／台；不確定管線、室外機能不能裝時選這個</small></span></button><button class="rbSto" data-rbhow="direct" aria-pressed="${a.how === 'direct'}"><span><b>直接預約施工</b><small>師傅到場確認後施工</small></span></button>`)}
+      ${card(`<div class="rbLab">怎麼處理</div><button class="rbSto" data-rbhow="survey" aria-pressed="${a.how === 'survey'}"><span><b>先場勘再報價</b><small>場勘費 $500／台；不確定管線、室外機能不能裝時選這個</small></span></button><button class="rbSto" data-rbhow="direct" aria-pressed="${a.how === 'direct'}"><span><b>直接預約施工</b><small>技師到場確認後施工</small></span></button>`)}
       ${card(`<div class="rbLab">冷氣（從家電檔案帶入：客廳冷氣）</div><div class="rbPh"><figure style="width:50%"><img src="${IMG('ac_clean')}" alt=""><figcaption>室內機</figcaption></figure><figure style="width:50%"><img src="${IMG('ac_outdoor')}" alt=""><figcaption>室外機</figcaption></figure></div>
         ${kv('型式', '一對一分離式')}${kv('能力', '3.6 KW 以內')}${kv(a.svc === '清洗' ? '分離式室內機清洗' : '拆＋運＋裝套餐', a.svc === '清洗' ? '$1,899／台' : '$6,000／組')}
         <div class="rbLab" style="margin-top:8px">室外機位置</div><div class="rbChips">${['陽台', '外牆（需吊掛）', '頂樓'].map(x => `<button data-rbout="${x}" aria-pressed="${a.out === x}">${x}</button>`).join('')}</div>`)}
       ${card(`<div class="rbStore"><span>服務門市</span><b>建工二門市（一般服務可預約）</b></div><div class="muted" style="font-size:.8em;margin-top:6px">分離式以管線 5 米內、明管為標準安裝，超出另計；拆機只拆舊機，管線封口現場報價。大家電移機不在三個月保固內。以門市公告為準。</div>`)}
+      ${J.s28reg ? J.s28reg(T28.rbac(a)) : ''}
       <div class="card"><button class="rbCk" role="checkbox" aria-checked="${!!a.ck}" data-rb="acCk"><i></i><span>我已了解 <u data-rb="fee">取消與費用說明</u>，並同意 <u data-rb="privacy">個資告知事項</u></span></button></div>
       <div class="pad"><button class="btn ${a.ck ? '' : 'rbOff'}" data-rb="acSubmit">送出預約</button></div></div>`;
   };
 
   // ---------- 服務進度（⑨）、完工（⑩） ----------
-  const TLS = { svc: ['已受理', '專人聯繫確認', '協調派工時間', '師傅出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
+  const TLS = { svc: ['已受理', '專人聯繫確認', '協調派工時間', '技師出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
   const TL = o => TLS[o.kind] || TLS.svc;
   V.rbprog = () => {
     const f = S.rbpf || 'all', O = ORD().slice().reverse().filter(o => f === 'all' || o.kind === f);
     return `${J.hdr('服務進度')}<div class="scroll" style="padding-top:12px">
-      <div class="muted pad" style="font-size:.82em">修繕工坊流程：了解需求 → 協調派工 → 到府檢修</div>
+      <div class="muted pad" style="font-size:.82em">每一件都分 4 段：預約、到府、施工、完工</div>
+      ${f === 'all' && window.JJJS4 && H().install && H().install.code ? card(`<div class="rbLh"><b>揪夜安｜${EN()}家</b><span class="tag">揪夜安安裝</span></div>${kv('服務單位', '全國修繕工坊')}${window.JJJS4.mini('jy')}<button class="btn" data-s4open="jy">看服務進度</button>`) : ''}
       <div class="rbChips pad">${[['all', '全部'], ['fix', '家電維修'], ['svc', '修繕與安裝'], ['ac', '空調']].map(([k, n]) => `<button data-rbpf="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>
       ${O.length ? O.map(o => card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">${o.kind === 'fix' ? '家電維修' : o.kind === 'ac' ? '空調' : '修繕與安裝'}</span></div>
         ${kv('地點', EN() + '家')}${kv(o.kind === 'fix' ? '處理單位' : '服務單位', o.kind === 'fix' ? '原廠' : '全國修繕工坊 ' + esc(o.store || ''))}${o.total ? kv('預估施工費', $n(o.total)) : ''}
-        <ol class="rbTl">${TL(o).map((t, i) => `<li class="${i < o.st ? 'dn' : i === o.st ? 'on' : ''}">${t}${i === 0 ? `<small>${esc(o.created)}</small>` : ''}${t === '完工' && o.warrantyTo ? '<small>完工報告＋保固三個月</small>' : ''}</li>`).join('')}</ol>
+        ${window.JJJS4 ? window.JJJS4.mini(o.id) + `<button class="btn" data-s4open="${o.id}">看服務進度</button>` : ''}
         ${o.done ? `<button class="btn ghost" data-rb="done" data-id="${o.id}">看完工報告</button>` : `<button class="btn ghost" data-rbadv="${o.id}">示範：推進到下一步</button>${o.kind === 'svc' ? `<button class="btn ghost" data-rbfin="${o.id}">示範：技師完工，${EN()}用打卡碼驗收</button>` : ''}`}`)).join('') : card('<span class="muted">目前沒有服務紀錄</span>')}
       <div class="pad"><button class="btn" data-rb="entry">預約新的服務</button></div></div>`;
   };
@@ -384,12 +398,12 @@
     const r = S.rb, now = new Date(), its = items(), tags = [];
     its.forEach(({ it }) => tags.push(it.id)); if (stripOn()) tags.push('strip');
     const o = { id: 'S' + now.getTime(), kind: 'svc', title: its.map(({ it, q }) => it.n.replace(/安裝|（.*）|多向性/g, '') + ' ×' + q).join('、'), lines: its.map(({ it, q }) => [it.n, q]),
-      store: r.store, place: r.rooms.map(k => RN[k] + (k === 'bath' ? '門口' : '')).join('、'), rooms: r.rooms.slice(), tags, date: r.date, slot: r.slots.join('、'), total: total(), st: 0, created: ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
+      store: r.store, place: r.rooms.map(k => RN[k] + (k === 'bath' ? '門口' : '')).join('、'), rooms: r.rooms.slice(), tags, date: r.date, slot: slotTxt(r.slots), total: total(), st: 0, created: ymd(now) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
       consent: { at: now.toISOString(), terms: '2026/11/30', fee: true, priv: true, elder: !!r.ck.elder, mkt: !!r.ck.mkt } };
     saveOrd(o); S.rb = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbs'))).concat('rbprog'); render(); toast('已送出：專人會依你選的時段聯繫');
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbdate],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbtt],[data-rbfix],[data-hroom]');
+    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbtt],[data-rbfix],[data-hroom]');
     if (!t) return; const d = t.dataset, r = S.rb;
     if (d.hroom) { S.hroom = S.hroom === d.hroom ? null : d.hroom; return render(); }
     if (d.rbfix) { S.rbDev = +d.rbfix; S.rbf = null; return go('rbfix'); }
@@ -401,21 +415,20 @@
     if (d.rbpick) { const [id, p] = d.rbpick.split('|'); r.prod[id] = p; r.mat[id] = 'buy'; r.sheet = null; render(); return toast('已加回預約：' + PROD[p].n); }
     if (d.rbstore) { r.store = d.rbstore; Object.keys(r.q).forEach(id => { if (IT(id).sp && !spOK(r.store)) delete r.q[id]; }); r.sheet = null; return render(); }
     if (d.rbroom) { const k = d.rbroom, i = r.rooms.indexOf(k); i >= 0 ? r.rooms.splice(i, 1) : r.rooms.push(k); return render(); }
-    if (d.rbdate) { r.date = d.rbdate; return render(); }
-    if (d.rbslot) { const i = r.slots.indexOf(d.rbslot); i >= 0 ? r.slots.splice(i, 1) : r.slots.push(d.rbslot); return render(); }
+    if (d.rbslot) { pickSlot(r.slots, d.rbslot); return keep(); }
     if (d.rbck) { if (e.target.closest('u')) return; r.ck[d.rbck] = !r.ck[d.rbck]; return render(); }
     if (d.rbdev) { S.rbf.dev = +d.rbdev; return render(); }
     if (d.rbsym) { S.rbf.sym = d.rbsym; return render(); }
-    if (d.rbfslot) { const L = S.rbf.slots, i = L.indexOf(d.rbfslot); i >= 0 ? L.splice(i, 1) : L.push(d.rbfslot); return render(); }
+    if (d.rbfslot) { pickSlot(S.rbf.slots, d.rbfslot); return keep(); }
     if (d.rbac) { S.rba.svc = d.rbac; return render(); }
     if (d.rbhow) { S.rba.how = d.rbhow; return render(); }
     if (d.rbout) { S.rba.out = d.rbout; return render(); }
     if (d.rbpf) { S.rbpf = d.rbpf; return render(); }
     if (d.rbpt) { S.rbpt = d.rbpt; return render(); }
     if (d.rbtt) { S.rbtt = d.rbtt; return render(); }
-    if (d.rbadv || d.rbfin) { const o = ORD().find(x => x.id === (d.rbadv || d.rbfin)); if (!o) return; const L = TL(o);
-      if (d.rbfin) { const now = Date.now(), w = new Date(now); w.setMonth(w.getMonth() + 3); Object.assign(o, { st: L.length - 1, done: true, doneAt: now, accepted: now, warrantyTo: ymd(w) }); saveOrd(o); S.rbo = o.id; go('rbdone'); return toast('已驗收：完工紀錄寫回家電檔案與居家地圖'); }
-      o.st = Math.min(L.length - 1, o.st + 1); if (o.st === L.length - 1) { o.done = true; o.doneAt = Date.now(); } saveOrd(o); return render(); }
+    if (d.rbadv || d.rbfin) { const o = ORD().find(x => x.id === (d.rbadv || d.rbfin)); if (!o) return; const L = TL(o), S4 = window.JJJS4, n = S4 ? S4.N(o.id) : L.length;
+      if (d.rbfin) { const now = Date.now(), w = new Date(now); w.setMonth(w.getMonth() + 3); Object.assign(o, { st: L.length - 1, p: n, done: true, doneAt: now, accepted: now, warrantyTo: ymd(w) }); saveOrd(o); S.rbo = o.id; go('rbdone'); return toast('已驗收：完工紀錄寫回家電檔案與居家地圖'); }
+      o.p = Math.min(n, (S4 ? S4.pos(o.id) : o.st) + 1); o.st = Math.min(L.length - 1, o.st + 1); if (o.p >= n) { o.done = true; o.doneAt = Date.now(); } saveOrd(o); return keep(); }
     const a = d.rb; if (!a) return;
     if (a === 'adClose' || a === 'adGo' || a === 'adPrice' || a === 'adToday') { clearInterval(adT); S.rbAdSeen = true; if (a === 'adToday') { try { localStorage.setItem('jjj_rb_ad', new Date().toDateString()); } catch (er) { } } const x = document.getElementById('rbAd'); if (x) x.remove(); if (a === 'adGo') { newRb('entry'); go('rbs'); } if (a === 'adPrice') go('rbprice'); return; }
     if (a === 'room') { newRb('room'); S.rb.rooms = [t.dataset.room]; S.rb.cat = 'rail'; if (t.dataset.room === 'bath') S.rb.q.rail = 1; if (t.dataset.room === 'bed') { S.rb.cat = 'elec'; } S.hroom = null; return go('rbs'); }
@@ -440,16 +453,17 @@
     if (a === 'photo') return toast('示範：正式版開啟相機或相簿');
     if (a === 'next') {
       if (r.step === 1) { const ta = document.getElementById('rbDesc'); r.desc = ta ? ta.value.trim() : r.desc; const er = document.getElementById('rbErr');
-        if (!r.rooms.length || !r.desc || !r.date || !r.slots.length) { if (er) er.textContent = !r.rooms.length ? '請選施工位置' : !r.desc ? '請描述需求' : !r.date ? '請選希望的日期' : '請選方便聯繫的時段'; return; } }
+        r.date = when('rbs');
+        if (!r.rooms.length || !r.desc || !r.date) { if (er) er.textContent = !r.rooms.length ? '請選施工位置' : !r.desc ? '請描述需求' : '請選希望到府的時間'; return; } }
       r.step++; return render();
     }
     if (a === 'submit') { const elder = S.home === 'parents' || r.from === 'room'; const need = ['terms', 'fee', 'priv'].concat(elder ? ['elder'] : []).filter(k => !r.ck[k]); if (need.length) return toast('還有 ' + need.length + ' 項必填未勾選'); return submitSvc(); }
     if (a === 'fixCk') { S.rbf.ck = !S.rbf.ck; return render(); }
     if (a === 'acCk') { S.rba.ck = !S.rba.ck; return render(); }
     if (a === 'fixSubmit') { const f = S.rbf; if (!f.ck) return toast('請先勾選個資告知事項'); const ta = document.getElementById('rbFixDesc'); const D = (H().devices || []).find(x => x.id === f.dev); const now = new Date();
-      saveOrd({ id: 'F' + now.getTime(), kind: 'fix', title: (D ? String(D.name).split('｜')[0] : '洗衣機') + '｜' + f.sym, st: 1, created: ymd(now), desc: ta ? ta.value : '' }); S.rbf = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbfix'))).concat('rbprog'); render(); return toast('已送出報修：原廠先報價，同意後再維修'); }
+      saveOrd({ id: 'F' + now.getTime(), kind: 'fix', title: (D ? String(D.name).split('｜')[0] : '洗衣機') + '｜' + f.sym, st: 1, p: 1, created: ymd(now), desc: ta ? ta.value : '', date: when('rbfix'), slot: slotTxt(f.slots) }); S.rbf = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbfix'))).concat('rbprog'); render(); return toast('已送出報修：原廠先報價，同意後再維修'); }
     if (a === 'acSubmit') { const x = S.rba; if (!x.ck) return toast('請先勾選取消與費用、個資告知'); const now = new Date();
-      saveOrd({ id: 'A' + now.getTime(), kind: 'ac', title: '客廳冷氣｜' + x.svc, st: 0, created: ymd(now), total: x.how === 'survey' ? 500 : 6000, store: '建工二門市' }); S.rba = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbac'))).concat('rbprog'); render(); return toast('已送出：專人會聯繫你約場勘或施工'); }
+      saveOrd({ id: 'A' + now.getTime(), kind: 'ac', title: '客廳冷氣｜' + x.svc, st: 0, p: 0, created: ymd(now), total: x.how === 'survey' ? 500 : 6000, store: '建工二門市', date: when('rbac') }); S.rba = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbac'))).concat('rbprog'); render(); return toast('已送出：專人會聯繫你約場勘或施工'); }
   });
   document.addEventListener('input', e => { if (e.target && e.target.id === 'rbDesc' && S.rb) S.rb.desc = e.target.value; if (e.target && e.target.id === 'rbFixDesc' && S.rbf) S.rbf.desc = e.target.value; });
 })();
