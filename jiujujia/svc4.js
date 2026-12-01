@@ -375,7 +375,7 @@
 
   // ---------- 家電詳情：預約保養（下方視窗，S28） ----------
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
-    if (v !== 'hc' || !S.s4mt) return;
+    if ((v !== 'hc' && v !== 'm2') || !S.s4mt) return;
     const nm = S.s4mt, d = document.createElement('div');
     d.innerHTML = `<div class="rbBg" data-s4mtx="1"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="預約保養"><div class="grab"></div><b style="display:block;font-size:1.05em">預約保養</b><div class="s4m">${esc(nm)}｜${EN()}家｜年度保養</div>
       ${s28({ key: 'mt', title: '希望保養的時間', recLab: '最快可到府', recSub: '建工二門市｜全國修繕工坊', warn: p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家') })}
@@ -386,8 +386,8 @@
     const x = e.target.closest('[data-s4mt],[data-s4mtx],[data-s4mtok]'); if (!x) return;
     if (x.dataset.s4mt) { S.s4mt = x.dataset.s4mt; return keep(); }
     if (x.dataset.s4mtx) { if (x.classList.contains('rbBg') && e.target !== x) return; S.s4mt = null; return keep(); }
-    if (x.dataset.s4mtok) { const kind = x.dataset.s4mtok + '保養預約', note = '希望時間：' + J.s28val('mt', REG.mt); S.s4mt = null; keep();
-      J.api('/requests', { method: 'POST', body: { kind, note } }).then(d => toast(d && d.duplicate ? '已送出過，門市處理中' : '已送出保養預約：' + note.replace('希望時間：', ''))).catch(er => toast(er.message)); }
+    if (x.dataset.s4mtok) { const kind = '設備檢修', note = x.dataset.s4mtok + '保養預約｜希望時間：' + J.s28val('mt', REG.mt); S.s4mt = null; keep();
+      J.api('/requests', { method: 'POST', body: { kind, note } }).then(d => toast(d && d.duplicate ? '已送出過，門市處理中' : '已送出保養預約：' + note.split('希望時間：')[1])).catch(er => toast(er.message)); }
   });
 
   // ---------- 服務進度頁（單一服務） ----------

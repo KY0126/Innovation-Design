@@ -55,18 +55,19 @@ test('進階影像版：沒有長輩本人同意不能訂；同意紀錄存資�
   expect(errs).toEqual([]);
 });
 
-test('家電詳情分段：健康卡、保養、換新建議、以租代買、異業加購', async ({ page }, info) => {
+test('家電詳情：換新比較在家電詳情、以租代買試算', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
   await app(page, "A=>{A.S.stack=['home','m2'];A.go('x0')}");
-  await page.click('.svc[data-hcseg]');
-  await expect(page.locator('[data-hcs]')).toHaveCount(5);
+  // 12/01 家電詳情改成摘要卡＋收合段落：換新比較在家電詳情裡，以租代買用試算頁
+  await page.locator('.svc[data-hc]').first().click();
   await expect(page.locator('#view')).toContainText('建議換新');
-  await page.click('[data-hcs="3"]');
+  await expect(page.locator('#view')).toContainText('換新與以租代買');
+  await page.locator('#view [data-go="x28"]').first().click();
   await expect(page.locator('#view')).toContainText('NT$ 890');
-  await page.click('[data-rent="60"]');
+  await page.click('[data-term="60"]');
   await expect(page.locator('#view')).toContainText('NT$ 590');
   expect(errs).toEqual([]);
 });
