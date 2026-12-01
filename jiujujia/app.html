@@ -807,7 +807,6 @@ home:()=>{const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="no
  <img src="home/act.png" alt="活動專區" style="display:block;width:100%">
  <div class="sec">分享好生活</div>
  <button class="card" data-go="m2" style="display:block;width:calc(100% - 24px);text-align:left"><div style="background:var(--note);height:84px;border-radius:10px;margin-bottom:10px"></div><div style="color:var(--brand);font-size:12px">居家知識</div><b>長輩開始一個人住，家裡這 3 個地方要先注意</b><div class="muted" style="margin-top:6px">看揪居家 ›</div></button>
- <button class="card" data-go="m2" style="display:block;width:calc(100% - 24px);text-align:left"><div style="background:#A3002E;color:#fff;height:84px;border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:13px">▶ 門市節氣共煮（示意）</div><div style="color:var(--brand);font-size:12px">門市人物圖鑑｜長輩的關懷者</div><b>節氣共煮：店員順便教你夜間走廊這樣亮，長輩不摸黑</b><div class="muted" style="margin-top:6px">看揪居家 ›</div></button>
  </div>${homeNav()}`},
 m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(p),warn=dv.filter(d=>d.warn);
  const RA=p?(H.reminders||[]):[],R=RA.filter(r=>r.status==='待處理'),n=warn.length+R.length,my=(H.wishes||[]).length,eco=ecoEst(H.devices);
