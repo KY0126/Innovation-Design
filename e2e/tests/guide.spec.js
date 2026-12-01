@@ -47,8 +47,9 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
   for (let guard = 0; guard < 90; guard++) {
     // 等畫面穩定：編號框都找到，最多 6 秒
     let st;
-    for (let k = 0; k < 20; k++) { await page.waitForTimeout(500); st = await panel(page).catch(() => null); if (st && !st.busy && st.miss.length === 0) break; }
+    for (let k = 0; k < 20; k++) { await page.waitForTimeout(500); st = await panel(page).catch(() => null); if (st && st.n && !st.busy && st.miss.length === 0) break; }
     if (!st) break;
+    if (!st.n) continue; // 換頁中的空白面板（沒有步驟編號）不算一步
     if (process.env.WALKLOG) console.log('STEP', JSON.stringify(st)); log.push(`${st.n}｜${st.h}｜框 ${st.boxes}${st.miss.length ? '｜找不到：' + st.miss.join('／') : ''}`);
     expect.soft(st.miss, `${st.n} ${st.h} 的編號項目要找得到`).toEqual([]);
     seen.add(st.n);

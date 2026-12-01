@@ -1,4 +1,4 @@
-// 揪居家｜格局公版（6 種）：家庭依自己家的房型挑一個最像的，再輸入尺寸。
+// 揪居家｜格局公版（7 種；G 三層透天厝 12/01 新增）：家庭依自己家的房型挑一個最像的，再輸入尺寸。
 // 公版 A 就是原型地圖用的林媽媽家（cad.js）；B～F 先用 2D／3D／夜間示意圖，門市店員到府或 AR 量測後再確認格局。
 // 選擇存在瀏覽器（jjj_tpl），不寫資料庫；尺寸與面積為常見房型推估的示意值。
 (function () {
@@ -12,7 +12,8 @@
     { id: 'C', name: '電梯大樓・三房兩廳', type: 'elev', rooms: 3, area: '99 m²（約 30 坪）', fit: '電梯大樓、主臥附衛浴', route: '主臥進自己的衛浴約 2 公尺' },
     { id: 'D', name: '電梯大樓・兩房（退休小宅）', type: 'elev', rooms: 2, area: '64 m²（約 19 坪）', fit: '退休夫妻、子女已搬出', route: '經客廳旁小走道約 3 公尺' },
     { id: 'E', name: '一房一廳小宅／社宅', type: 'small', rooms: 1, area: '39 m²（約 12 坪）', fit: '換住社宅、小坪數一個人住', route: '臥室門口旁就是浴室約 2 公尺' },
-    { id: 'F', name: '透天厝一樓（長輩臥室在一樓）', type: 'house', rooms: 1, area: '80 m²（一樓）', fit: '中南部老透天、爬樓梯吃力', route: '臥室經樓梯口、廚房到浴室約 7 公尺' }
+    { id: 'F', name: '透天厝一樓（長輩臥室在一樓）', type: 'house', rooms: 1, area: '80 m²（一樓）', fit: '中南部老透天、爬樓梯吃力', route: '臥室經樓梯口、廚房到浴室約 7 公尺' },
+    { id: 'G', name: '透天厝・三層（長輩臥室在二樓）', type: 'house', rooms: 3, area: '約 240 m²（三層）', fit: '中南部老透天、長輩還住二樓、每天爬樓梯', route: '2F 臥室到浴室約 4 公尺；夜裡下樓經樓梯 1 段', draft: '2D 平面圖與夜間圖製作中（三層各一張），先看 3D' }
   ];
   const TYPES = [['all', '全部'], ['apt', '公寓（沒電梯）'], ['elev', '電梯大樓'], ['house', '透天厝'], ['small', '小坪數']];
   const ROOMS = [['all', '不限'], ['1', '1 房'], ['2', '2 房'], ['3', '3 房']];
@@ -32,8 +33,8 @@
       <img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}的平面示意圖" loading="lazy">
       <span class="tt"><b>${esc(t.name)}</b>${S.tpl === t.id ? '<span class="tag ok">目前使用</span>' : ''}</span>
       <span class="muted">${esc(t.area)}</span><span class="muted">${esc(t.fit)}</span></button>`;
-    const big = P ? `<div class="card tplbig"><div class="tpltop"><b>${esc(P.name)}</b><span class="hseg" role="group" aria-label="切換示意圖">${[['2d', '2D'], ['3d', '3D'], ['night', '夜間']].map(([k, n]) => `<button data-tplv="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</span></div>
-      <img class="tplimg${view === 'night' ? ' dk' : ''}" src="${IMG(P.id, view)}" alt="${esc(P.name)}${view === '2d' ? '平面圖' : view === '3d' ? '3D 示意' : '夜間示意'}">
+    const big = P ? `<div class="card tplbig"><div class="tpltop"><b>${esc(P.name)}</b><span class="hseg" role="group" aria-label="切換示意圖">${[['2d', '2D'], ['3d', '3D'], ['night', '夜間']].filter(([k]) => !(P.draft && k === 'night')).map(([k, n]) => `<button data-tplv="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</span></div>
+      ${P.draft ? `<div class="rs" style="margin:4px 0">${esc(P.draft)}</div>` : ''}<img class="tplimg${view === 'night' ? ' dk' : ''}" src="${IMG(P.id, view)}" alt="${esc(P.name)}${view === '2d' ? '平面圖' : view === '3d' ? '3D 示意' : '夜間示意'}">
       ${view === 'night' ? '<div class="muted" style="margin-top:6px">裝了揪夜安以後：床邊、走道、浴室門口三盞感應小夜燈，半夜起床一路有光。</div>' : ''}
       <div class="row"><span class="muted">室內約</span><span>${esc(P.area)}</span></div>
       <div class="row"><span class="muted">適合</span><span>${esc(P.fit)}</span></div>

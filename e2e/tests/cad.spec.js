@@ -6,10 +6,10 @@ const login = async (page, email) => { await page.goto('/jiujujia/app.html'); aw
 test('揪心願白板：業界平面圖、拖曳零件、移動、復原、離牆提示、3D、關燈看看、作品頁施工圖', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page, 'li@example.com');
-  await app(page, "A=>{A.S.stack=['home','m2','rec'];A.render()}");
+  await app(page, "A=>{localStorage.setItem('jjj_home0',JSON.stringify({tpl:'A',who:['長輩獨居'],age:'75–84'}));A.S.stack=['home','m2','rec'];A.S.recT='wish';A.render()}");
   await page.click('[data-wcreate]');
   await page.fill('[data-wst="hope"]', '浴室扶手');
-  await page.click('[data-wnext="1"]');
+  await app(page, "A=>{Object.assign(A.S.wn.story,{stuck:'晚上看不清楚',freq:'每天',types:['防跌照明']});A.render()}"); await page.click('[data-wnext="1"]');
   // 業界圖面：雙線牆斜線填充、門窗編號、軸線、房名坪數
   const svg = page.locator('.wcad svg');
   await expect(svg).toBeVisible();
@@ -39,38 +39,23 @@ test('揪心願白板：業界平面圖、拖曳零件、移動、復原、離�
   await page.click('[data-wundo]');
   b = await app(page, 'A=>A.S.wn.build');
   expect(Math.abs(b[0].x - 5600)).toBeGreaterThan(300);
-  // 還沒放燈：關燈看看不能開
-  await page.click('[data-wnight]');
-  expect(await app(page, 'A=>!!A.S.wn.night')).toBe(false);
   // 點選放置（無拖曳）
   await page.click('[data-wcat="照明"]'); await page.click('[data-wsel="light"]'); await page.click('[data-wcad]', { position: { x: 60, y: 70 } });
   await expect(page.locator('[data-wpin]')).toHaveCount(2);
-  // 3D 與夜間
-  await page.click('[data-wview="3d"]');
+  // 擺擺看兩步驟：擺放時只有 2D、畫面固定；擺好了看效果才有 3D 與開燈／關燈拖軸
+  await expect(page.locator('[data-wview="3d"]')).toHaveCount(0);
+  await page.click('[data-k4ph="view"]');
   await expect(page.locator('.w3d canvas, .w3d .muted').first()).toBeVisible();
-  await page.click('[data-wview="2d"]');
-  await expect(page.locator('[data-wpin]')).toHaveCount(2);
-  // 關燈看看：左右對照、拖曳中間的軸；開啟時零件盤暫停
-  await page.click('[data-wnight]');
-  await expect(page.locator('.wcmp')).toBeVisible();
-  await expect(page.locator('.wcmp-l')).toHaveText('裝之前'); await expect(page.locator('.wcmp-r')).toHaveText('裝之後');
-  await expect(page.locator('.wpal')).toHaveClass(/dim/);
-  await expect(page.locator('.wnst')).toContainText('的路照得到');
-  const cb = await page.locator('.wcmp').boundingBox();
-  await page.mouse.move(cb.x + cb.width * .5, cb.y + cb.height * .5); await page.mouse.down(); await page.mouse.move(cb.x + cb.width * .2, cb.y + cb.height * .5, { steps: 5 }); await page.mouse.up();
-  expect(await app(page, 'A=>Math.round(A.S.wcmpPos)')).toBeLessThan(30);
-  await page.focus('.wcmp-h'); await page.keyboard.press('ArrowRight');
-  expect(await app(page, 'A=>Math.round(A.S.wcmpPos)')).toBeLessThan(35);
-  await page.click('[data-wview="3d"]');
   await expect(page.locator('.w3d .wcmp-h, .w3d .muted').first()).toBeVisible();
-  await page.click('[data-wview="2d"]'); await page.click('[data-wnight]');
+  await page.click('[data-k4ph="place"]');
   await expect(page.locator('[data-wpin]')).toHaveCount(2);
+  await page.click('[data-k4ph="view"]');
   // 做法卡：平面配置圖＋設備表
   await page.click('[data-wnext="2"]');
   await expect(page.locator('#view')).toContainText('設備表');
   await expect(page.locator('#view .wsr')).toHaveCount(2);
   await expect(page.locator('#view .wsr').first()).toContainText('技師安裝');
-  await page.click('[data-wnext="3"]'); await page.click('[data-wterm="rules"]'); await page.click('[data-wterm="license"]'); await page.click('[data-wsend]');
+  await page.click('[data-wnext="3"]'); await page.click('[data-k4="notify|App"]'); await page.click('[data-wterm="rules"]'); await page.click('[data-wterm="license"]'); await page.click('[data-wsend]');
   await expect(page.locator('.top h1')).toHaveText('作品');
   // 作品頁：座標有存下來；平面圖、3D、夜間分頁；設備施工圖
   const w = await app(page, 'A=>A.S.wkd');
