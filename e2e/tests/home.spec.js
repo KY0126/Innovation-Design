@@ -10,7 +10,8 @@ test('評估前：公版地圖、四格、家人與設定、為你推薦', async
   await expect(page.locator('.hmap.tpl')).toContainText('從公版開始');
   await expect(page.locator('.htile b')).toHaveText(['家電檔案', '長輩關懷', '我的方案', '為你推薦']);
   await page.click('.htile[data-go=rec]'); await expect(page.locator('#view')).toContainText('揪居家，讓家更有電');
-  await expect(page.locator('[data-wcreate]')).toBeVisible();
+  await expect(page.locator('[data-k4rt]')).toHaveCount(3);
+  await page.click('[data-k4rt="wish"]'); await expect(page.locator('[data-wcreate]')).toBeVisible();
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'm2']; A.render(); });
   await page.click('.hfam'); await expect(page.locator('.top h1')).toHaveText('家人與設定');
   expect(errs).toEqual([]);

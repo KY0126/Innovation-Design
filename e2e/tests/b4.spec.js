@@ -1,0 +1,128 @@
+const { test } = require('playwright/test');
+const { fresh, expect } = require('./helpers');
+// 介面總整理第 4 批（12/01「全部照這樣改」）：揪心願第 9 版、擺擺看兩步驟、集章第 7 版、優惠券第 3 版
+async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
+const go = (page, v) => page.evaluate(x => { const A = window.JJJAPP; A.S.stack = ['home']; A.go(x); }, v);
+
+test('為你推薦三分頁：推薦｜揪心願｜集章；揪心願分家庭、公益、企業', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await go(page, 'rec');
+  await expect(page.locator('[data-k4rt]')).toHaveCount(3);
+  await page.click('[data-k4rt="wish"]');
+  await expect(page.locator('[data-k4ws]')).toHaveCount(3);
+  await expect(page.locator('.wcard').first()).toBeVisible();
+  await page.click('[data-k4ws="pub"]');
+  await expect(page.locator('#view')).toContainText('示意，合作待洽');
+  await page.click('[data-k4sup]');
+  await expect(page.locator('[data-k4sup]')).toHaveText('已按「我也支持」');
+  await page.click('[data-k4ws="corp"]');
+  await expect(page.locator('[data-go="wcorp"]')).toBeVisible();
+  await page.click('[data-k4rt="stamp"]');
+  await expect(page.locator('.k4tier')).toHaveCount(3);
+  expect(errs).toEqual([]);
+});
+
+test('第一次許願先「認識你的家」，存好後帶入；必填完成才可下一步', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await go(page, 'rec'); await page.click('[data-k4rt="wish"]');
+  await page.click('[data-wcreate]');
+  await expect(page.locator('.top h1')).toHaveText('認識你的家');
+  await expect(page.locator('.k4tp')).toHaveCount(7);
+  await expect(page.locator('[data-k4h0]')).toBeDisabled();
+  await page.click('[data-k4="tpl|G"]'); await page.click('[data-k4="who|長輩夫妻同住"]'); await page.click('[data-k4="age|75–84"]');
+  await page.click('[data-k4h0]');
+  await expect(page.locator('.top h1')).toHaveText('許一個揪心願');
+  await expect(page.locator('.k4carry')).toContainText('公版 G');
+  expect(await page.evaluate(() => localStorage.getItem('jjj_tpl'))).toBe('G');
+  await page.fill('[data-wst="hope"]', '亮度可以調低的夜燈');
+  await expect(page.locator('[data-wnext="1"]')).toBeDisabled();
+  await page.fill('[data-wst="stuck"]', '夜燈太亮');
+  await page.click('[data-k4="freq|每天"]'); await page.click('[data-k4="types|防跌照明"]');
+  await expect(page.locator('.k4okc')).toContainText('已可送出');
+  await expect(page.locator('[data-wnext="1"]')).toBeEnabled();
+  expect(errs).toEqual([]);
+});
+
+test('擺擺看兩步驟：擺放（復原、全部清除）→ 看效果（開燈／關燈、沿路走一遍）→ 重新擺放；商品加入購物車', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await page.evaluate(() => localStorage.setItem('jjj_home0', JSON.stringify({ tpl: 'A', who: ['長輩獨居'], age: '75–84', floor: '' })));
+  await page.evaluate(() => window.JJJWISH.startNew());
+  await page.waitForSelector('[data-wst="hope"]');
+  await page.evaluate(() => { const n = window.JJJAPP.S.wn; Object.assign(n.story, { hope: '夜燈', stuck: '太暗', freq: '每天', types: ['防跌照明'] }); n.step = 1; window.JJJAPP.render(); });
+  await expect(page.locator('.k4stp .on')).toContainText('擺放商品');
+  await expect(page.locator('[data-k4ph="view"]')).toBeDisabled();
+  await expect(page.locator('.wtile.k4tile img').first()).toBeVisible();
+  for (const [id, fx, fy] of [['light', .3, .3], ['strip', .5, .5]]) { await page.click(`.wtile[data-wsel="${id}"]`); const b = await page.locator('.wcad svg').boundingBox(); await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy); }
+  await expect.poll(() => page.evaluate(() => window.JJJAPP.S.wn.build.length)).toBe(2);
+  await page.click('[data-k4clr]');
+  await expect.poll(() => page.evaluate(() => window.JJJAPP.S.wn.build.length)).toBe(0);
+  await page.click('[data-wundo]');
+  await expect.poll(() => page.evaluate(() => window.JJJAPP.S.wn.build.length)).toBe(2);
+  await page.evaluate(() => { window.JJJAPP.S.wn.pick = 0; window.JJJAPP.render(); });
+  await page.click('[data-k4rot="0|15"]');
+  expect(await page.evaluate(() => window.JJJAPP.S.wn.build[0].rot)).toBe(15);
+  await expect(page.locator('.k4cart')).toContainText('NT$ 980');
+  await page.click('[data-k4ph="view"]');
+  await expect(page.locator('.k4stp .on')).toContainText('看效果');
+  await expect(page.locator('[data-w3d="k4v"]')).toBeVisible();
+  await page.click('[data-k4walk="go"]');
+  await expect(page.locator('.k4walk')).toContainText('第 1 段');
+  await page.click('[data-k4walk="stop"]');
+  await expect(page.locator('.k4walk')).toHaveCount(0);
+  await page.click('[data-k4ph="place"]');
+  await expect(page.locator('.k4stp .on')).toContainText('擺放商品');
+  await page.click('[data-k4ph="view"]');
+  await page.click('[data-k4cart]');
+  await expect(page.locator('#view')).toContainText('來自擺擺看');
+  expect(errs).toEqual([]);
+});
+
+test('許願第 4 步：沒選通知方式不能送出', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await page.evaluate(() => localStorage.setItem('jjj_home0', JSON.stringify({ tpl: 'A', who: ['長輩獨居'], age: '75–84', floor: '' })));
+  await page.evaluate(() => window.JJJWISH.startNew());
+  await page.waitForSelector('[data-wst="hope"]');
+  await page.evaluate(() => { const n = window.JJJAPP.S.wn; n.step = 3; n.terms = { rules: true, license: true }; window.JJJAPP.render(); });
+  await expect(page.locator('[data-wsend]')).toBeDisabled();
+  await page.click('[data-k4="notify|LINE"]');
+  await expect(page.locator('[data-wsend]')).toBeEnabled();
+  expect(errs).toEqual([]);
+});
+
+test('公益表單 21 題、企業表單 17 題：必填完成顯示「已可送出」才可送出', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  const n = await page.evaluate(() => { const F = window.JJJB4.FORMS, c = id => F[id].B.flatMap(b => b[1]).filter(q => q[0] !== 'G2' && q[0] !== 'A1t' && q[0] !== 'A3c').length; return [c('wpub'), c('wcorp')]; });
+  expect(n).toEqual([21, 17]);
+  await go(page, 'wcorp');
+  await expect(page.locator('[data-k4send="wcorp"]')).toBeDisabled();
+  await page.evaluate(() => { const F = window.JJJB4.FORMS.wcorp, A = window.JJJAPP.S.k4f_wcorp; F.B.flatMap(b => b[1]).filter(q => q[4]).forEach(q => { A[q[0]] = q[2] === 'multi' ? [q[3][0]] : q[2] === 'check' ? true : q[2] === 'one' ? q[3][0] : '示範'; }); window.JJJAPP.render(); });
+  await expect(page.locator('.k4okc')).toContainText('已可送出');
+  await page.click('[data-k4send="wcorp"]');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_corp_forms')).length)).toBe(1);
+  expect(errs).toEqual([]);
+});
+
+test('集章第 7 版：3 章二選一兌換聯名、我的收藏仍是 0 層；優惠券 IKEA 模式三頁', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await go(page, 'rec'); await page.click('[data-k4rt="stamp"]');
+  await page.click('[data-k4red="3"]');
+  await expect(page.locator('.k4ch .c')).toHaveCount(2);
+  await page.click('[data-k4pick="merch"]');
+  await page.click('[data-k4redgo]');
+  await expect(page.locator('#view svg[aria-label="會員卡號 QR Code"]')).toBeVisible();
+  await page.click('[data-k4st="民族店"]');
+  await page.click('[data-k4cxgo]');
+  await expect(page.locator('.k4tier').first()).toContainText('已換聯名');
+  await page.click('[data-go="zcol"]');
+  await expect(page.locator('#view')).toContainText('已蓋 0 層');
+  await go(page, 'zcp');
+  await expect(page.locator('.k4cp')).toHaveCount(4);
+  await page.click('[data-k4cf="施工費"]');
+  await expect(page.locator('.k4cp')).toHaveCount(1);
+  await page.click('[data-k4cpd="c1"]');
+  await expect(page.locator('#view')).toContainText('使用方式');
+  await page.click('[data-k4cx="c1"]');
+  await expect(page.locator('[data-k4st]')).toHaveCount(4);
+  for (const f of ['brick/1F.jpg', 'brick/2F.jpg', 'brick/3F.jpg', 'brick/prog_0.jpg', 'brick/prog_3.jpg', 'brick/m_charm.jpg', 'brick/m_warm.jpg', 'brick/m_blanket.jpg', 'brick/m_cape.jpg', 'shop/rail.jpg', 'shop/mat.jpg']) expect((await page.request.get('/jiujujia/home/' + f)).status(), f).toBe(200);
+  expect(errs).toEqual([]);
+});

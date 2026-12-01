@@ -1,0 +1,399 @@
+// 揪居家｜介面總整理第 4 批（2026/12/01 使用者確認「全部照這樣改」）
+// ① 為你推薦三分頁（推薦｜揪心願｜集章）＋揪心願家庭／公益／企業（S11 第 9 版）
+// ② 第 0 步「認識你的家」、家庭許願新題目、公益表單（7 區塊 21 題）、企業表單（7 區塊 17 題）
+// ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（360° 旋轉、開燈／關燈拖軸、沿路走一遍、重新擺放）
+// ④ 集章第 7 版（積木或揪揪一家人聯名，每階二選一）＋優惠券第 3 版（IKEA 模式）
+// 載入順序：wish.js、tpl.js 之後。示範資料存在瀏覽器（localStorage），不寫資料庫。
+(function () {
+  const J = window.JJJ; if (!J) return;
+  const { V, S, esc, toast, render, go } = J;
+  const hdr = J.hdr;
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return v; };
+  const nf = n => Number(n).toLocaleString('en-US');
+  const chips = (key, opts, val, multi) => opts.map(o => { const on = multi ? (val || []).includes(o) : val === o; return `<button class="slot" style="margin:6px 6px 0 0" data-k4="${key}|${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`; }).join('');
+  ['whome', 'wpub', 'wcorp', 'zred', 'zcx'].forEach(v => { if (!J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
+
+  // ---------- 公版縮圖（第 0 步、我的收藏共用） ----------
+  const TPLS = () => (window.JJJTPL ? window.JJJTPL.TPL : []);
+  const TPLN = { A: '老公寓・一房', B: '老公寓・三房', C: '電梯三房', D: '電梯兩房', E: '小宅／社宅', F: '透天一樓', G: '透天・三層' };
+
+  // =====================================================================
+  // ① 為你推薦：三分頁
+  // =====================================================================
+  const _rec = V.rec;
+  const stripWish = h => h.replace(/<section class="sx"><div class="sxh"><b>揪心願<\/b>[\s\S]*?<\/section>/, '');
+  const preorders = () => ((S.wl2d && S.wl2d.works) || []).filter(w => w.status === '預購').length;
+  function recTabs(t) {
+    const n = preorders();
+    return `<div class="k4tabs" role="tablist">${[['rec', '推薦'], ['wish', '揪心願'], ['stamp', '集章']].map(([k, l]) => `<button role="tab" data-k4rt="${k}" aria-selected="${t === k}">${l}${k === 'wish' && n ? `<i class="k4num">${n}</i>` : ''}</button>`).join('')}</div>`;
+  }
+  V.rec = () => {
+    const t = S.recT || 'rec';
+    if (t === 'rec') { const h = stripWish(_rec()); return h.replace('<div class="scroll" style="padding-top:12px">', `<div class="scroll" style="padding-top:8px">${recTabs(t)}`); }
+    return `${hdr('為你推薦')}<div class="scroll" style="padding-top:8px">${recTabs(t)}${t === 'wish' ? wishTab() : stampTab()}</div>`;
+  };
+
+  // ---------- 揪心願分頁：家庭｜公益｜企業 ----------
+  const PUB_DEMO = { title: '讓獨居長輩冬天洗澡不怕冷', by: '全國電子 × 永齡基金會（示意，合作待洽）', done: 23, goal: 50, fans: 612 };
+  function wishTab() {
+    const sub = S.wsub || 'fam', D = S.wl2d;
+    const subs = `<div class="k4sub" role="tablist">${[['fam', '家庭'], ['pub', '公益'], ['corp', '企業']].map(([k, l]) => `<button role="tab" data-k4ws="${k}" aria-selected="${sub === k}">${l}${k === 'corp' ? '<small>擴展期</small>' : ''}</button>`).join('')}</div>`;
+    if (sub === 'pub') {
+      const me = LS('jjj_pub_sup');
+      return `${subs}<div class="card"><b>基金會、社福團體、社區據點發起的專案</b><div class="muted" style="font-size:.88em">你可以按「我也支持」（不花錢），或買揪夜安時一起捐。受益戶由立案單位轉介，不公開個人資料。</div></div>
+        <div class="card"><span class="tag">公益｜善因</span><b style="display:block;margin-top:6px">${esc(PUB_DEMO.title)}</b><div class="muted" style="font-size:.85em">${esc(PUB_DEMO.by)}</div><div class="k4bar"><i style="width:${PUB_DEMO.done / PUB_DEMO.goal * 100}%"></i></div><div class="muted" style="font-size:.85em">已幫 ${PUB_DEMO.done}／${PUB_DEMO.goal} 戶裝好浴室暖風機｜支持 ${nf(PUB_DEMO.fans + (me ? 1 : 0))} 人</div><button class="btn ${me ? 'ghost' : ''}" data-k4sup="1" style="margin-top:8px" ${me ? 'disabled' : ''}>${me ? '已按「我也支持」' : '我也支持'}</button></div>
+        <div class="pad muted" style="font-size:.85em">試點期先開放 1 個專案</div>
+        <div class="pad"><button class="btn ghost k4entry" data-go="wpub">機構發起公益專案 ›</button></div>`;
+    }
+    if (sub === 'corp') {
+      return `${subs}<div class="card"><b>企業、品牌、物業的合作專案</b><div class="muted" style="font-size:.88em">擴展期開放：員工家庭福利、出題共創、新品引進。試點期先收提案。</div></div>
+        <div class="card k4dim"><span class="tag">員工家庭福利</span><b style="display:block;margin-top:6px">員工爸媽家的揪夜安</b><div class="muted" style="font-size:.85em">福委會補助一部分｜擴展期開放</div></div>
+        <div class="card k4dim"><span class="tag">出題共創</span><b style="display:block;margin-top:6px">冬天熱水器怎麼更安全？</b><div class="muted" style="font-size:.85em">瓦斯公司出題｜擴展期開放</div></div>
+        <div class="pad"><button class="btn ghost k4entry" data-go="wcorp" style="border-color:#1D6FB8;color:#1D6FB8">企業合作提案 ›</button></div>`;
+    }
+    const f = S.wfst || 'all', W = (D && D.works) || [], cnt = k => W.filter(w => k === 'all' || w.status === k).length;
+    const L = W.filter(w => f === 'all' || w.status === f);
+    return `${subs}<div class="pad">${[['all', '全部'], ['預購', '預購中'], ['審查中', '季審中'], ['共鳴中', '集共鳴']].map(([k, l]) => `<button class="slot" style="margin:0 6px 6px 0" data-k4wf="${k}" aria-pressed="${f === k}">${l} ${cnt(k)}</button>`).join('')}</div>
+      ${!D ? '<div class="card muted">載入中…</div>' : L.length ? L.map(w => `<button class="card wcard" data-wk="${w.id}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.title)}</b>${w.status === '預購' ? '<span class="tag ok">預購中</span>' : ''}</div><div class="muted" style="font-size:.85em">${esc(w.field)}｜${esc(w.designer)}</div><div class="k4bar"><i style="width:${Math.min(100, w.count)}%"></i></div><div class="muted" style="font-size:.85em">${w.count} 戶也需要｜${esc(w.stage ? w.stage.label : w.status)}</div></button>`).join('') : '<div class="card muted">這個分類還沒有心願</div>'}
+      <div class="pad"><button class="btn" data-wcreate="1">許一個揪心願</button></div>`;
+  }
+
+  // =====================================================================
+  // ② 第 0 步：認識你的家（只問一次，全功能共用）
+  // =====================================================================
+  const HOME0 = () => LS('jjj_home0');
+  V.whome = () => {
+    const h = S.k4h || (S.k4h = Object.assign({ tpl: (window.JJJTPL && window.JJJTPL.current()) || '', who: [], age: '', floor: '' }, HOME0() || {}));
+    const ok = h.tpl && h.who.length && h.age;
+    const tp = TPLS().map(t => `<button class="k4tp${h.tpl === t.id ? ' on' : ''}" data-k4="tpl|${t.id}" aria-pressed="${h.tpl === t.id}"><img src="home/tpl/${t.id}_3d.jpg" alt="" loading="lazy"><span>${t.id}｜${esc(TPLN[t.id] || t.name)}</span></button>`).join('');
+    return `<div class="top"><button class="back" data-k4back="1">‹ 取消</button><h1>認識你的家</h1><span></span></div><div class="scroll" style="padding-top:12px">
+      <div class="card"><b>先認識你的家（只問這一次）</b><div class="muted" style="font-size:.88em">4 題，約 30 秒。存好之後，評估、擺擺看、揪心願都會用到，不用再填。</div></div>
+      <div class="card"><b>你家比較像哪一種？</b> <span class="k4req">必填</span><div class="muted" style="font-size:.8em">用途：決定 3D 公版</div><div class="k4tps">${tp}</div>
+        <b style="display:block;margin-top:12px">家裡有誰？（可複選）</b> <span class="k4req">必填</span><div>${chips('who', ['長輩獨居', '長輩夫妻同住', '和子女同住', '有幼兒', '有寵物'], h.who, true)}</div>
+        <b style="display:block;margin-top:12px">長輩的年齡層</b> <span class="k4req">必填</span><div class="muted" style="font-size:.8em">只收區間，不收生日</div><div>${chips('age', ['65–74', '75–84', '85 以上', '家裡沒有長輩'], h.age)}</div>
+        <b style="display:block;margin-top:12px">長輩主要住幾樓？</b> <span class="k4add">加分</span><div>${chips('floor', ['1 樓', '2 樓以上有電梯', '2 樓以上沒電梯'], h.floor)}</div></div>
+      <div class="pad muted" style="font-size:.85em">只有你和你指定的家人看得到；統計時只用整體數字。</div></div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4h0="1" ${ok ? '' : 'disabled'}>存好，開始許願</button></div>`;
+  };
+
+  // ---------- 家庭許願：第 1 步加題、第 4 步加題 ----------
+  const _wnew = V.wnew;
+  const BONUS = [['for', '這個心願主要為了誰'], ['when', '什麼時候'], ['now', '現在怎麼處理'], ['photo', '照片']];
+  function famReq(s) { const miss = []; if (!s.hope || !s.hope.trim()) miss.push('希望'); if (!s.stuck || !s.stuck.trim()) miss.push('卡在哪'); if (!s.freq) miss.push('多常遇到'); if (!(s.types || []).length) miss.push('需求類型'); return miss; }
+  function carry() {
+    const h = HOME0(); if (!h) return '';
+    const t = TPLS().find(x => x.id === h.tpl);
+    return `<div class="card k4carry"><div style="display:flex;justify-content:space-between"><b>已從你的家帶入</b><button class="lnk" data-k4h0e="1">修改</button></div><div class="muted" style="font-size:.85em">${esc(S.hh && S.hh.household ? (S.hh.household.city || '') + (S.hh.household.district || '') : '')}${t ? '｜公版 ' + t.id + ' ' + esc(t.name) : ''}｜${esc(h.who.join('、'))}｜長輩 ${esc(h.age)}${h.floor ? '｜' + esc(h.floor) : ''}</div></div>`;
+  }
+  function k4step1(n) {
+    const s = n.story, miss = famReq(s), bonus = BONUS.filter(([k]) => k === 'photo' ? !s.photo : k === 'for' ? !(s.for || []).length : !s[k]);
+    const banner = miss.length ? `<div class="card k4hint"><b>填得越完整，越有機會推出你想要的產品</b><div class="muted" style="font-size:.85em">必填還差 ${miss.length} 項：${miss.join('、')}。總部季審時會優先看描述完整、附照片或拼圖的心願。</div></div>`
+      : `<div class="card k4okc"><b>✓ 已可送出</b><div class="muted" style="font-size:.85em">想讓心願更容易被選上，可以再補：${bonus.length ? bonus.map(([, l]) => l).join('、') : '都補齊了'}（季審只看心願內容，不看個人資料）</div></div>`;
+    const extra = `<div class="card"><b>多常遇到</b> <span class="k4req">必填</span><div>${chips('freq', ['每天', '每週', '每月', '偶爾'], s.freq)}</div>
+      <b style="display:block;margin-top:10px">這個心願主要為了誰（可複選）</b> <span class="k4add">加分</span><div>${chips('for', ['長輩', '育兒', '寵物', '全家'], s.for, true)}</div>
+      <b style="display:block;margin-top:10px">現在怎麼處理</b> <span class="k4add">加分</span><div>${chips('now', ['忍著', '自己買東西替代', '請人來修', '還沒想到辦法'], s.now)}</div>
+      <b style="display:block;margin-top:10px">需求類型（選一到兩個）</b> <span class="k4req">必填</span><div>${chips('types', ['防跌照明', '用火用電安全', '聯絡與陪伴', '省力家事', '節電與保養', '無障礙改善'], s.types, true)}</div>
+      <label class="muted" style="display:block;margin-top:10px">卡在哪（一句話，必填）<input class="fld" data-wst="stuck" value="${esc(s.stuck || '')}" placeholder="夜燈太亮，很刺眼"></label></div>`;
+    return { banner, extra, ok: !miss.length };
+  }
+  function k4step3(n) {
+    const s = n.story;
+    return `<div class="card"><b>希望價格帶</b> <span class="k4add">加分</span><div>${chips('price', ['1,000 元以內', '1,000–3,000 元', '3,000 元以上'], s.price)}</div>
+      <b style="display:block;margin-top:10px">如果推出，你會？</b> <span class="k4add">加分</span><div>${chips('buy', ['自己買', '買給爸媽', '揪親友一起買', '先觀望'], s.buy)}</div>
+      <b style="display:block;margin-top:10px">有進度時怎麼通知你</b> <span class="k4req">必填</span><div>${chips('notify', ['App', 'LINE'], s.notify)}</div></div>`;
+  }
+
+  // ---------- ③ 擺擺看兩步驟（許願第 2 步「拼出來」） ----------
+  const PIMG = { light: 'home/appl/07.jpg', strip: 'home/appl/09.jpg', btn: 'home/appl/10.jpg', rail: 'home/shop/rail.jpg', mat: 'home/shop/mat.jpg', smoke: 'home/appl/11.jpg', plug: 'home/appl/12.jpg' };
+  const ROOMS = { bed: [0, 0, 4, 3.5, '臥室床邊'], hall: [0, 3.5, 9, 4.6, '走道'], bath: [4, 0, 6.2, 3.5, '浴室門口'] };
+  const ROUTE = ['bed', 'hall', 'bath'];
+  const partOf = id => (S.wp && S.wp.parts.find(p => p.id === id)) || null;
+  const roomOf = (x, y) => Object.keys(ROOMS).find(k => { const r = ROOMS[k]; return x / 1000 >= r[0] && x / 1000 <= r[2] && y / 1000 >= r[1] && y / 1000 <= r[3]; });
+  const LIGHTS = ['light', 'strip'];
+  function cartOf(n) { const c = {}; (n.build || []).forEach(b => { if (b.part) c[b.part] = (c[b.part] || 0) + 1; }); return Object.entries(c).map(([k, q]) => ({ p: partOf(k), q })).filter(x => x.p); }
+  function cartBar(n) {
+    const L = cartOf(n), qty = L.reduce((a, x) => a + x.q, 0), sum = L.reduce((a, x) => a + x.p.p * x.q, 0);
+    if (!L.length) return '';
+    return `<div class="card k4cart"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>我想買的　${qty} 件</b><span class="muted" style="font-size:.8em">商品和價格同線上購物</span></div>
+      <div class="k4its">${L.map(x => `<div class="k4it">${x.q > 1 ? `<i>${x.q}</i>` : ''}${PIMG[x.p.id] ? `<img src="${PIMG[x.p.id]}" alt="">` : '<span class="k4noimg"></span>'}<b>${esc(x.p.n)}</b><span>$${nf(x.p.p)}</span></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span><small class="muted" style="display:block">小計</small><b style="color:#D4003C;font-size:1.2em">NT$ ${nf(sum)}</b></span><button class="btn" data-k4cart="1" style="width:auto;margin:0;padding:0 18px">全部加入購物車</button></div></div>`;
+  }
+  const stp = ph => `<div class="k4stp"><span class="${ph === 'place' ? 'on' : 'dn'}"><b>${ph === 'place' ? '1' : '✓'}</b>擺放商品</span><span class="${ph === 'view' ? 'on' : ''}"><b>2</b>看效果</span></div>`;
+  function walkCard(n) {
+    const w = S.k4walk; if (!w) return '';
+    const segs = ROUTE.map(k => { const its = (n.build || []).filter(b => b.part && LIGHTS.includes(b.part) && b.x != null && roomOf(b.x, b.y) === k); return { k, name: ROOMS[k][4], lit: its.length, names: [...new Set(its.map(b => (partOf(b.part) || {}).n))] }; });
+    const g = segs[Math.min(w.i, 2)];
+    return `<div class="card k4walk" data-k4walkc="1"><b style="font-size:1.05em">第 ${Math.min(w.i, 2) + 1} 段：${esc(g.name)}</b><div class="k4bar"><i style="width:${(Math.min(w.i, 2) + 1) / 3 * 100}%"></i></div>
+      <div class="k4seg">${segs.map((s, i) => `<span class="${i === Math.min(w.i, 2) ? 'on' : ''}">${esc(s.name)}</span>`).join('')}</div>
+      <div class="rs" style="margin-top:6px">${g.lit ? '這一段亮：' + esc(g.names.join('、')) + '（' + g.lit + ' 個）' : '<b style="color:#A3002E">這一段沒有燈，半夜會暗</b>；建議放一個感應夜燈'}</div>
+      <div class="k4two"><button class="btn ghost" data-k4walk="${w.run ? 'pause' : 'play'}">${w.run ? '暫停' : (w.i >= 2 ? '再走一次' : '繼續')}</button><button class="btn ghost" data-k4walk="light">${S.wcmpPos != null && S.wcmpPos > 50 ? '切成關燈' : '切成開燈'}</button><button class="btn ghost" data-k4walk="stop">結束</button></div></div>`;
+  }
+  let walkT = null;
+  function walkStop() { if (walkT) { clearInterval(walkT); walkT = null; } }
+  function walkRun() { walkStop(); walkT = setInterval(() => { const w = S.k4walk; if (!w || !w.run) { walkStop(); return; } if (w.i >= 2) { w.run = false; walkStop(); } else w.i++; if (S.stack[S.stack.length - 1] === 'wnew') rr(); }, 2000); }
+  function viewBody(n) {
+    const its = (n.build || []).map((b, k) => ({ b, k })).filter(({ b }) => b.part && b.x != null).map(({ b, k }) => ({ tag: 'E' + (k + 1), part: b.part, x: b.x, y: b.y, name: (partOf(b.part) || {}).n }));
+    S.w3cfg = { key: 'k4v', field: n.field, night: true, compare: true, dn: true, pos: S.wcmpPos == null ? 45 : S.wcmpPos, onPos: p => { S.wcmpPos = p; }, items: its };
+    return `<div class="card" style="padding:8px">${stp('view')}
+      <div class="w3d k4w3d" data-w3d="k4v" role="img" aria-label="${esc(n.field)} 3D，可 360 度旋轉"><div class="muted" style="padding:12px">3D 載入中…</div></div>
+      <div class="k4badge">單指 360° 旋轉｜兩指縮放｜中間的軸左右拖：左邊開燈、右邊關燈</div>
+      <div class="k4two"><button class="btn ghost" data-k4walk="go"><span aria-hidden="true">🚶</span> 沿路走一遍</button><button class="btn ghost" data-k4ph="place" style="border-color:#bbb;color:#555">重新擺放</button></div></div>
+      ${walkCard(n)}${cartBar(n)}`;
+  }
+  V.wnew = () => {
+    const n = S.wn; if (!n) return _wnew();
+    if (n.step === 1) { n.ph = n.ph || 'place'; if (n.ph === 'place') { n.view = '2d'; n.night = false; } }
+    let h = _wnew();
+    if (n.step === 0) {
+      const k = k4step1(n);
+      h = h.replace('<div class="card"><div class="muted">誰遇到</div>', `${carry()}${k.banner}<div class="card"><div class="muted">誰遇到</div>`)
+        .replace(/<label class="muted" style="display:block;margin-top:8px">卡在哪[\s\S]*?<\/label>/, '')
+        .replace('</div><div class="pad" style="padding-bottom:12px', k.extra + '</div><div class="pad" style="padding-bottom:12px')
+        .replace(/<button class="btn" data-wnext="1"[^>]*>/, `<button class="btn" data-wnext="1" ${k.ok ? '' : 'disabled'}>`);
+    } else if (n.step === 1) {
+      if (n.ph === 'view') {
+        const top = h.slice(0, h.indexOf('<div class="scroll">'));
+        return `${top}<div class="scroll">${J.stepper(['寫下心願', '拼出來', '做法卡', '確認送出'], 1)}${viewBody(n)}</div><div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-wnext="2">下一步：做法卡｜已放 ${n.build.length} 個</button></div>`;
+      }
+      h = h.replace(/<div class="wtabs">[\s\S]*?復原<\/button><\/div>/, `${stp('place')}<div class="k4act"><span class="k4lock">擺放中：畫面固定不轉動</span><button class="wnbtn" data-wundo="1" ${n.hist && n.hist.length ? '' : 'disabled'}>復原</button><button class="wnbtn" data-k4clr="1" ${n.build.length ? '' : 'disabled'}>全部清除</button></div>`)
+        .replace(/(<button class="btn ghost" data-wdel="(\d+)")/, (m, g, i) => `<div class="k4two" style="margin-top:8px"><button class="btn ghost" data-k4rot="${i}|-15">左轉 15°</button><button class="btn ghost" data-k4rot="${i}|15">右轉 15°</button></div>${g}`)
+        .replace(/<button class="wtile" data-wsel="(\w+)" aria-pressed="(true|false)"><svg[\s\S]*?<\/svg>/g, (m, id, pr) => PIMG[id] ? `<button class="wtile k4tile" data-wsel="${id}" aria-pressed="${pr}"><img src="${PIMG[id]}" alt="" draggable="false">` : m)
+        .replace(/<button class="btn" data-wnext="2"[^>]*>[^<]*<\/button>/, `<button class="btn" data-k4ph="view" ${n.build.length ? '' : 'disabled'}>擺好了，看效果</button>`);
+      h = h.replace('</div><div class="pad" style="padding-bottom:12px', cartBar(n) + '</div><div class="pad" style="padding-bottom:12px');
+    } else if (n.step === 3) {
+      h = h.replace('<div class="card"><b>投稿規範</b>', k4step3(n) + '<div class="card"><b>投稿規範</b>')
+        .replace(/<button class="btn" data-wsend="1"[^>]*>/, `<button class="btn" data-wsend="1" ${n.terms.rules && n.terms.license && n.story.notify ? '' : 'disabled'}>`);
+    }
+    return h;
+  };
+  // 擺放時零件的角度：畫面重繪後轉動平面圖上的零件符號
+  (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => {
+    const n = S.wn; if (v !== 'wnew' || !n || n.step !== 1) return;
+    (n.build || []).forEach((b, i) => { if (!b.rot) return; const g = el.querySelector(`.wcad [data-wpin="${i}"]`); if (!g || !g.getBBox) return; try { const bb = g.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; g.setAttribute('transform', `rotate(${b.rot} ${cx} ${cy})`); } catch (e) { } });
+  });
+
+  // =====================================================================
+  // 公益表單、企業表單（題目檔：docs/design/S11_揪心願/S11_三種提案完整題目.md）
+  // =====================================================================
+  const AREAS = ['臥室到浴室', '廚房', '客廳', '洗衣陽台', '全屋'];
+  const FORMS = {
+    wpub: { t: '機構發起公益專案', key: 'jjj_pub_forms', send: '送出，等總部審核', note: '總部驗證立案後公開專案；受益戶由立案單位轉介，個人不能提名特定長輩。', B: [
+      ['A 單位', [['A1t', '單位類型', 'one', ['基金會', '社福團體', '社區關懷據點', '里辦公室', '醫院社工室', '其他'], 1], ['A1', '單位名稱', 'text', '例：○○社會福利基金會', 1], ['A2', '立案字號', 'text', '例：台內社字第 0000000 號', 1], ['A3', '服務區域（可複選）', 'multi', ['三民區', '苓雅區', '前鎮區', '左營區', '鳳山區', '其他'], 1], ['A4', '單位網站或粉絲專頁', 'text', 'https://', 0]]],
+      ['B 服務對象', [['B1', '對象類型（可複選，只收類型）', 'multi', ['獨居長輩', '身障家庭', '經濟弱勢', '其他'], 1], ['B2', '預計受益戶數', 'text', '50 戶', 1], ['B3', '受益戶住宅型態大約分布', 'multi', ['透天', '公寓', '大樓'], 0], ['B4', '長輩年齡層大約分布', 'multi', ['65–74', '75–84', '85 以上'], 0], ['B5', '目前已有的資源', 'multi', ['政府補助', '志工', '其他企業'], 0]]],
+      ['C 要改善什麼', [['C1', '區域', 'multi', AREAS, 1], ['C2', '項目', 'multi', ['感應夜燈', '扶手', '止滑', '浴室暖風機', '熱水器檢查'], 1], ['C3', '急迫程度', 'one', ['寒流前', '本季', '今年內'], 1], ['C4', '每戶預算上限', 'text', '例：5,000 元', 0]]],
+      ['D 執行配合', [['D1', '受益戶同意方式', 'check', '由單位社工取得長輩本人同意', 1], ['D2', '社工能否陪同到府評估、可配合時段', 'text', '例：平日下午', 1], ['D3', '是否協助完工後的關懷回訪', 'one', ['可以', '不行'], 0]]],
+      ['E 募集方式', [['E1', '參與方式（可複選）', 'multi', ['每成交一組捐', '點數捐贈', '企業配捐', '單位自籌'], 1], ['E2', '目標金額或戶數', 'text', '例：50 戶', 1]]],
+      ['F 成果與公開', [['F1', '成果回報方式', 'multi', ['完工照片（不含人）', '戶數', '單位確認'], 1], ['F2', '同意公開專案頁（單位名稱、說明、空間照片）', 'check', '同意公開', 1]]],
+      ['G 聯絡', [['G1', '窗口姓名、職稱、電話、Email', 'text', '王社工｜社工員｜07-000-0000', 1], ['G2', '個資同意', 'check', '同意全國電子為本專案使用以上聯絡資料', 1]]]] },
+    wcorp: { t: '企業合作提案', key: 'jjj_corp_forms', send: '送出，總部商務窗口會聯繫你', note: '總部商務窗口聯繫、簽約後，開員工專屬方案頁或出題；員工資料只給報名名單。', B: [
+      ['A 公司', [['A1', '公司名稱、產業', 'text', '示範科技股份有限公司｜半導體', 1], ['A2', '統一編號', 'text', '8 碼', 0], ['A3', '員工數', 'one', ['50 以下', '50–300', '300–1,000', '1,000 以上'], 1], ['A3c', '總部縣市', 'text', '高雄市', 1], ['A4', '在高雄的據點', 'text', '例：楠梓廠', 0]]],
+      ['B 合作方式', [['B1', '合作方式（可複選）', 'multi', ['員工家庭福利', '出題共創', '新品引進', '社區團購', '公益配捐'], 1]]],
+      ['C 對象與需求', [['C1', '想照顧誰', 'multi', ['員工的爸媽家', '員工自己的家', '社區住戶'], 1], ['C2', '想解決的區域', 'multi', AREAS, 1], ['C3', '員工中爸媽 65 歲以上的大約比例', 'text', '公司估計值，例：30%', 0], ['C4', '過去辦過的類似福利', 'text', '', 0]]],
+      ['D 預算', [['D1', '補助方式', 'one', ['全額', '部分', '點數', '員工團購價'], 1], ['D2', '每人補助上限、總預算區間', 'text', '例：每人 3,000 元｜總預算 100 萬內', 1]]],
+      ['E 時程與規模', [['E1', '預計參與人數、開始時間', 'text', '例：300 人｜2027 年 3 月', 1], ['E2', '說明會形式', 'one', ['線上', '到公司', '門市'], 0]]],
+      ['F 資料與品牌', [['F1', '員工資料處理', 'check', '只給報名名單，不給健康與家庭資料', 1], ['F2', '專屬方案頁可否顯示公司名稱', 'one', ['可以', '不行'], 0], ['F3', '需要的報表', 'multi', ['參與人數', '成交組數', '滿意度'], 0]]],
+      ['G 聯絡', [['G1', '窗口姓名、職稱、電話、Email', 'text', '林經理｜福委會｜07-000-0000', 1], ['G2', '個資同意', 'check', '同意全國電子為本提案使用以上聯絡資料', 1]]]] }
+  };
+  const filled = (q, v) => q[2] === 'multi' ? (v || []).length > 0 : q[2] === 'check' ? !!v : !!(v && String(v).trim());
+  function formView(id) {
+    const F = FORMS[id], A = S['k4f_' + id] || (S['k4f_' + id] = {}), Q = F.B.flatMap(b => b[1]);
+    const miss = Q.filter(q => q[4] && !filled(q, A[q[0]])), add = Q.filter(q => !q[4] && !filled(q, A[q[0]]));
+    const banner = miss.length ? `<div class="card k4hint"><b>必填還差 ${miss.length} 項</b><div class="muted" style="font-size:.85em">填得越完整，審核越快、越容易找到企業配捐。</div></div>`
+      : `<div class="card k4okc"><b>✓ 已可送出</b><div class="muted" style="font-size:.85em">補充資料：${add.length ? add.map(q => `<button class="lnk" data-k4jump="${q[0]}">＋${esc(q[1].replace(/（.*）/, ''))}</button>`).join(' ') : '都補齊了'}</div></div>`;
+    const qh = q => { const v = A[q[0]], tag = q[4] ? '<span class="k4req">必填</span>' : '<span class="k4add">補充</span>';
+      const body = q[2] === 'text' ? `<input class="fld" data-k4t="${id}|${q[0]}" value="${esc(v || '')}" placeholder="${esc(q[3])}">`
+        : q[2] === 'check' ? `<button class="row" data-k4c="${id}|${q[0]}" style="width:100%;padding:8px 0"><span>${v ? '☑' : '☐'} ${esc(q[3])}</span></button>`
+        : `<div>${q[3].map(o => { const on = q[2] === 'multi' ? (v || []).includes(o) : v === o; return `<button class="slot" style="margin:6px 6px 0 0" data-k4f="${id}|${q[0]}|${q[2]}|${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`; }).join('')}</div>`;
+      return `<div class="k4q" id="k4q_${q[0]}"><b>${esc(q[1])}</b> ${tag}${body}</div>`; };
+    return `<div class="top"><button class="back" data-k4back="1">‹ 取消</button><h1>${F.t}</h1><span></span></div><div class="scroll" style="padding-top:12px">${banner}
+      ${F.B.map(([t, qs]) => `<div class="card"><div class="k4blk">${esc(t)}</div>${qs.map(qh).join('')}</div>`).join('')}
+      <div class="pad muted" style="font-size:.85em">${esc(F.note)}</div></div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4send="${id}" ${miss.length ? 'disabled' : ''}>${F.send}</button></div>`;
+  }
+  V.wpub = () => formView('wpub');
+  V.wcorp = () => formView('wcorp');
+
+  // =====================================================================
+  // ④ 集章第 7 版＋優惠券第 3 版
+  // =====================================================================
+  const TIERS = [
+    { n: 3, fl: '1F', fn: '1F 積木', fd: '客廳・廚房・樓梯口', m: 'charm', mn: '揪揪 15cm 絨毛吊飾', md: '附珠鍊，掛包包' },
+    { n: 6, fl: '2F', fn: '2F 積木', fd: '臥室・浴室', m: 'warm', mn: '揪阿公暖手熱水袋套', md: '兩側插手口，冬天用' },
+    { n: 10, fl: '3F', fn: '3F 積木', fd: '神明廳・頂樓花園', m: 'blanket', mn: '揪揪帽兜抱枕毯', md: '抱著是抱枕、打開是毯子、披著是斗篷' }];
+  const ST = () => LS('jjj_stamp') || { n: 4, got: {} };
+  const floors = st => TIERS.filter(t => st.got[t.n] === 'brick').length;
+  function tierRow(t, st) {
+    const g = st.got[t.n], can = !g && st.n >= t.n;
+    const right = g ? `<span class="got">已換${g === 'brick' ? t.fn : '聯名'}</span>` : can ? `<button class="go" data-k4red="${t.n}">可以換 ›</button>` : `<span class="pl">再 ${t.n - st.n} 章</span>`;
+    return `<div class="k4tier${can ? ' ok' : g ? '' : ' lk'}"><div class="th"><b>${t.n} 章｜二選一</b>${right}</div><div class="k4o2"><div class="o"><img src="home/brick/${t.fl}.jpg" alt="">${t.fn}</div><span class="or">或</span><div class="o"><img src="home/brick/m_${t.m}.jpg" alt="">${esc(t.mn)}</div></div></div>`;
+  }
+  function stampTab() {
+    const st = ST(), next = TIERS.find(t => !st.got[t.n]);
+    return `<div class="card"><div style="display:flex;justify-content:space-between"><span class="muted">揪居家集章卡｜${esc((S.hh && S.hh.household && S.hh.household.elder_name) || (S.ctx && S.ctx.elder) || '長輩')}家</span><span class="tag">擴展期開放</span></div>
+      <div class="k4big"><b>${st.n}</b><span>章｜章不會過期</span></div>
+      <div class="k4trk"><i style="width:${Math.min(100, st.n * 10)}%"></i>${TIERS.map(t => `<span class="tp${st.n >= t.n ? ' dn' : ''}" style="left:${t.n === 10 ? 96 : t.n * 10}%"><b>${t.n}</b><small>二選一</small></span>`).join('')}</div>
+      ${TIERS.map(t => tierRow(t, st)).join('')}
+      <button class="row k4colrow" data-go="zcol" style="width:100%"><img src="home/brick/prog_${floors(st)}.jpg" alt=""><span>高雄老透天・三層｜三層疊成一棟</span><span class="go">看收藏</span></button>
+      <button class="row" data-go="zcp" style="width:100%"><span>我的優惠券</span><span class="muted">${COUP.filter(c => c.st === 'ok').length} 張可使用 <span class="chev">›</span></span></button></div>
+      <div class="card"><b>怎麼蓋章</b>
+      <div class="row"><span>到門市參加活動<small class="muted" style="display:block">建工二門市 12/14 長輩手作｜+1 章</small></span><span class="tag">去報名</span></div>
+      <div class="row"><span>做一次 AR 量測<small class="muted" style="display:block">11/22 已蓋</small></span><span class="muted">已蓋</span></div>
+      <div class="row"><span>完成揪夜安安裝<small class="muted" style="display:block">12/1 已蓋</small></span><span class="muted">已蓋</span></div>
+      <div class="row"><span>年度到府健檢<small class="muted" style="display:block">安裝滿一年由門市排程｜+2 章</small></span><span class="chev">›</span></div></div>
+      <div class="pad muted" style="font-size:.85em;text-align:center">集章和全國電子會員點數分開計算${next ? '' : '｜三階都換完了'}</div>`;
+  }
+  V.zcol = () => {
+    const st = ST(), f = floors(st);
+    return `${hdr('我的收藏')}<div class="scroll" style="padding-top:12px">
+      <div class="k4bn"><h3>揪居家 Mini 場景｜高雄老透天・三層</h3><p>每一階選積木，就蓋一層；三層都選積木，就是一整棟</p></div>
+      <div class="pad" style="display:flex;justify-content:space-between;margin-top:8px"><b>已蓋 ${f} 層／共 3 層</b><span class="muted">${st.n} 章</span></div>
+      <div class="k4hero"><img src="home/brick/prog_${f}.jpg" alt="高雄老透天三層積木，已蓋 ${f} 層">${TIERS.slice().reverse().map((t, i) => `<div class="fl${st.got[t.n] === 'brick' ? ' dn' : ''}" style="top:${[16, 44, 72][i]}%"><b>${t.fl}${st.got[t.n] === 'brick' ? ' ✓' : ''}</b>${t.n} 章</div>`).join('')}</div>
+      <div class="card"><b>揪揪一家人聯名（另一個選擇）</b><div class="k4o2" style="margin-top:8px">${TIERS.map(t => `<div class="o"><img src="home/brick/m_${t.m}.jpg" alt="">${t.n} 章<br>${esc(t.mn.replace('揪揪 ', '').replace('揪阿公', ''))}</div>`).join('')}</div><div class="muted" style="font-size:.85em;margin-top:6px">換了聯名商品，那一層積木就不會蓋上</div></div>
+      <div class="card"><span class="muted">其他公版系列（陸續推出）</span><div class="k4oth">${'ABCDEF'.split('').map(k => `<img src="home/tpl/${k}_3d.jpg" alt="公版 ${k}">`).join('')}</div></div></div>`;
+  };
+  V.zred = () => {
+    const t = TIERS.find(x => x.n === S.k4tier) || TIERS[0], pick = S.k4pick || 'brick';
+    return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>${t.n} 章兌換</h1><span></span></div><div class="scroll" style="padding-top:12px"><div class="card">
+      <span class="pill">集滿 ${t.n} 章｜二選一</span><h2 style="margin:8px 0 4px">選一個帶回家</h2><div class="muted">兩個都免費，同一階只能換一次。</div>
+      <div class="k4ch"><button class="c${pick === 'brick' ? ' on' : ''}" data-k4pick="brick" aria-pressed="${pick === 'brick'}"><img src="home/brick/${t.fl}.jpg" alt=""><b>${t.fn}</b><span class="muted">${esc(t.fd)}</span></button><button class="c${pick === 'merch' ? ' on' : ''}" data-k4pick="merch" aria-pressed="${pick === 'merch'}"><img src="home/brick/m_${t.m}.jpg" alt=""><b>${esc(t.mn)}</b><span class="muted">${esc(t.md)}</span></button></div>
+      ${pick === 'brick' ? `<div class="k4sp"><span>約 220 顆粒</span><span>約 長 16 × 寬 8 × 高 7 cm</span><span>8 歲以上</span><span>可和其他兩層疊成一棟</span></div>` : ''}
+      ${t.n !== 10 ? `<b style="display:block;margin-top:12px">10 章的聯名主打</b><div class="k4all"><img src="home/brick/m_cape.jpg" alt=""><p>揪揪帽兜抱枕毯：抱著是抱枕、打開是毯子、披著是斗篷。半夜去浴室披著，不會著涼。</p></div>` : ''}
+      <div class="k4gb"><b>使用方式</b><p>選好後到綁定門市，請門市店員掃碼領取。</p><b>注意事項</b><p>免費兌換；每個家庭每一階限換 1 次，數量有限，換完為止。</p></div></div></div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4redgo="1">用 ${t.n} 章兌換${pick === 'brick' ? t.fn : '聯名商品'}（請由門市店員操作）</button></div>`;
+  };
+  // 優惠券（IKEA 模式）
+  const COUP = [
+    { id: 'c1', tag: '揪居家會員獨享', where: 'App 預約適用', t: '修繕工坊施工費折 $200', s: '施工費滿 $800 可用', exp: '2026/12/06止', left: '剩 5 天', st: 'ok', k: '施工費' },
+    { id: 'c2', tag: '集章獎勵', where: '門市適用', t: '集章獎勵兌換', s: '用 3 章換 1F 積木或絨毛吊飾｜限定門市', exp: '2026/12/31止', st: 'ok', k: '獎勵' },
+    { id: 'c3', tag: '揪居家會員獨享', where: '線上、門市適用', t: '居家安全商品 95 折', s: '夜燈、扶手、止滑；最多折 $300', exp: '2026/12/31止', st: 'ok', k: '商品' },
+    { id: 'c4', tag: '揪夜安新訂閱', where: 'App 適用', t: '揪夜安月費首月免費', s: '綁定門市發放', exp: '2027/01/31止', st: 'ok', k: '揪居家月費' },
+    { id: 'c5', tag: '揪居家會員獨享', where: '門市適用', t: '冷氣清洗 9 折', s: '已於 11/20 使用', exp: '2026/11/30止', st: 'used', k: '施工費' }];
+  V.zcp = () => {
+    const tab = S.k4ct || 'ok', f = S.k4cf || '全部', L = COUP.filter(c => (tab === 'ok' ? c.st === 'ok' : tab === 'used' ? c.st === 'used' : c.st === 'exp') && (f === '全部' || c.k === f));
+    const n = k => COUP.filter(c => c.st === k).length;
+    return `${hdr('我的優惠券')}<div class="scroll" style="padding-top:8px"><div class="k4tabs" role="tablist">${[['ok', '可使用 ' + n('ok')], ['used', '已使用'], ['exp', '已過期']].map(([k, l]) => `<button role="tab" data-k4ct="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+      <div class="pad">${['全部', '施工費', '商品', '揪居家月費', '獎勵'].map(x => `<button class="slot" style="margin:6px 6px 0 0" data-k4cf="${x}" aria-pressed="${f === x}">${x}</button>`).join('')}</div>
+      ${L.map(c => `<div class="k4cp${c.st !== 'ok' ? ' off' : ''}"><i class="sp"></i><div class="bd"><div class="tp1"><span class="pill">${esc(c.tag)}</span><span class="ch">${esc(c.where)}</span></div><div class="ti"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span>${c.st === 'ok' ? `<button class="ub" data-k4cpd="${c.id}">使用</button>` : '<span class="muted">已使用</span>'}</div><div class="tear"></div><div class="ex"><span>有效期限：${esc(c.exp)}</span>${c.left ? `<em>${esc(c.left)}</em>` : ''}</div></div></div>`).join('') || '<div class="card muted">沒有符合的優惠券</div>'}
+      <div class="card k4hint" style="font-size:.88em">結帳時會自動套用最划算的券；施工費、商品、月費每類每筆最多用一張。</div></div>`;
+  };
+  V.zcpd = () => {
+    const c = COUP.find(x => x.id === S.k4cp) || COUP[0];
+    return `${hdr('揪居家專屬優惠券')}<div class="scroll" style="padding-top:0"><div class="k4cphero"><b>${esc(c.t)}</b><span class="dt">${esc(c.exp)}</span><img src="home/jiu_family.png" alt=""></div>
+      <div class="card"><span class="pill">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：2026/12/01 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜建工二門市、民族店、博愛店、三民中華店</div>
+      <div class="k4gb"><b>使用方式</b><p>到適用門市，打開這張券給門市店員掃碼；線上與 App 結帳時自動套用。</p><b>注意事項</b><p>每個家庭限換 2 次；贈品以現場實物為主，數量有限，送完為止；截圖或重複使用無效。</p></div></div></div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cx="${c.id}">前往兌換（請由門市店員操作）</button></div>`;
+  };
+  const qr = seed => { let x = seed, r = () => (x = (x * 16807) % 2147483647) / 2147483647, c = ''; const N = 21; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const fin = (a, b) => a < 7 && b < 7; const inF = fin(i, j) || fin(i, N - 1 - j) || fin(N - 1 - i, j); if (inF) { const a = i < 7 ? i : i - (N - 7), b = j < 7 ? j : j - (N - 7), ring = Math.max(Math.abs(a - 3), Math.abs(b - 3)); if (ring !== 2) c += `<rect x="${j}" y="${i}" width="1" height="1"/>`; } else if (r() > .52) c += `<rect x="${j}" y="${i}" width="1" height="1"/>`; } return `<svg viewBox="-1 -1 23 23" width="170" height="170" aria-label="會員卡號 QR Code" style="display:block;margin:8px auto"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>${c}</svg>`; };
+  const bars = s => { let x = 0, c = '', k = 7; for (const ch of s) { k = (k * 31 + ch.charCodeAt(0)) % 997; for (let i = 0; i < 4; i++) { const w = 1 + ((k >> i) & 1) + ((k >> (i + 3)) & 1); if (i % 2 === 0) c += `<rect x="${x}" y="0" width="${w}" height="60"/>`; x += w; } } return `<svg viewBox="0 0 ${x} 60" preserveAspectRatio="none" width="100%" height="60" aria-label="券條碼">${c}</svg>`; };
+  V.zcx = () => {
+    const c = COUP.find(x => x.id === S.k4cp) || COUP[0], st = S.k4store || '建工二門市';
+    return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>揪居家專屬優惠券</h1><span></span></div><div class="scroll" style="padding-top:12px">
+      <div class="pad muted" style="font-size:.85em">出示給門市店員，由店員掃碼兌換</div>
+      <div class="card" style="text-align:center"><b style="display:block;text-align:left">會員卡號</b>${qr(912000002)}<span class="muted">${esc((S.me && S.me.phone) || '0912000002')}</span></div>
+      <div class="card"><span class="pill">${esc(c.tag)}</span><b style="display:block;margin:8px 0">${esc(c.t)}</b>${bars('JJ-' + c.id + '-20261201')}<div class="muted" style="text-align:center;font-size:.85em;letter-spacing:1px">JJ-${c.id.toUpperCase()}-20261201-0412</div>
+        <b style="display:block;margin-top:12px">請選擇兌換門市</b><div class="k4grid">${['建工二門市', '民族店', '博愛店', '三民中華店'].map(x => `<button class="slot" data-k4st="${x}" aria-pressed="${st === x}">${x}</button>`).join('')}</div></div></div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cxgo="${c.id}">門市店員已掃碼（示範）</button></div>`;
+  };
+
+  // =====================================================================
+  // 事件
+  // =====================================================================
+  function rr() { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('#view .scroll'); if (s2) s2.scrollTop = y; }
+  const top = () => S.stack[S.stack.length - 1];
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-k4rt],[data-k4ws],[data-k4wf],[data-k4sup],[data-k4],[data-k4h0],[data-k4h0e],[data-k4back],[data-k4ph],[data-k4clr],[data-k4rot],[data-k4walk],[data-k4cart],[data-k4f],[data-k4c],[data-k4jump],[data-k4send],[data-k4red],[data-k4pick],[data-k4redgo],[data-k4ct],[data-k4cf],[data-k4cpd],[data-k4cx],[data-k4st],[data-k4cxgo],[data-wcreate],[data-wsend]');
+    if (!t || t.disabled) return; const d = t.dataset, n = S.wn;
+    // 許一個揪心願：第一次先認識你的家
+    if (d.wcreate) { if (!HOME0()) { e.stopPropagation(); e.preventDefault(); S.k4h = null; go('whome'); } return; }
+    if (d.wsend) { if (n && !n.story.notify) { e.stopPropagation(); toast('請選擇有進度時怎麼通知你'); } return; }
+    e.stopPropagation();
+    if (d.k4rt) { S.recT = d.k4rt; if (d.k4rt === 'wish' && !S.wl2d && J.LOAD.wl2) J.LOAD.wl2().then(render).catch(() => { }); render(); return; }
+    if (d.k4ws) { S.wsub = d.k4ws; render(); return; }
+    if (d.k4wf) { S.wfst = d.k4wf; render(); return; }
+    if (d.k4sup) { LS('jjj_pub_sup', 1); toast('已按「我也支持」，有進度會通知你'); render(); return; }
+    if (d.k4back) { S.stack.pop(); render(); return; }
+    if (d.k4) {
+      const [k, v] = d.k4.split('|');
+      if (top() === 'whome') { const h = S.k4h; if (k === 'who') h.who = h.who.includes(v) ? h.who.filter(x => x !== v) : h.who.concat(v); else h[k] = h[k] === v ? '' : v; rr(); return; }
+      if (n) { const s = n.story; if (k === 'for') s.for = (s.for || []).includes(v) ? s.for.filter(x => x !== v) : (s.for || []).concat(v); else if (k === 'types') { const a = s.types || []; s.types = a.includes(v) ? a.filter(x => x !== v) : a.length >= 2 ? (toast('需求類型最多選兩個'), a) : a.concat(v); } else s[k] = s[k] === v ? '' : v; rr(); }
+      return;
+    }
+    if (d.k4h0) { const h = S.k4h; LS('jjj_home0', h); try { localStorage.setItem('jjj_tpl', h.tpl); } catch (er) { } S.tpl = h.tpl; S.stack.pop(); toast('已存好你的家'); if (window.JJJWISH) window.JJJWISH.startNew(); else render(); return; }
+    if (d.k4h0e) { S.k4h = null; go('whome'); return; }
+    if (d.k4ph && n) { n.ph = d.k4ph; n.pick = null; n.sel = null; S.k4walk = null; walkStop(); if (n.ph === 'view') { S.wcmpPos = 45; n.view = '3d'; } rr(); return; }
+    if (d.k4clr && n) { if (n.build.length) { n.hist.push(JSON.parse(JSON.stringify(n.build))); n.build = []; n.pick = null; toast('已全部清除，可按「復原」拿回來'); } rr(); return; }
+    if (d.k4rot && n) { const [i, dg] = d.k4rot.split('|').map(Number), b = n.build[i]; if (b) { n.hist.push(JSON.parse(JSON.stringify(n.build))); b.rot = (((b.rot || 0) + dg) % 360 + 360) % 360; } rr(); return; }
+    if (d.k4walk && n) {
+      const w = S.k4walk;
+      if (d.k4walk === 'go') { S.k4walk = { i: 0, run: true }; S.wcmpPos = 2; walkRun(); }
+      else if (d.k4walk === 'pause') { if (w) w.run = false; walkStop(); }
+      else if (d.k4walk === 'play') { if (w) { if (w.i >= 2) w.i = 0; w.run = true; walkRun(); } }
+      else if (d.k4walk === 'light') { S.wcmpPos = S.wcmpPos != null && S.wcmpPos > 50 ? 2 : 98; }
+      else { S.k4walk = null; walkStop(); S.wcmpPos = 45; }
+      rr(); return;
+    }
+    if (d.k4cart && n) { const L = cartOf(n); if (window.JJJCART) window.JJJCART.addCart(L.map(x => ({ sku: x.p.id, qty: x.q })), '擺擺看'); return; }
+    if (d.k4f) { const [id, q, ty, v] = d.k4f.split('|'), A = S['k4f_' + id]; if (ty === 'multi') { const a = A[q] || []; A[q] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); } else A[q] = A[q] === v ? '' : v; rr(); return; }
+    if (d.k4c) { const [id, q] = d.k4c.split('|'), A = S['k4f_' + id]; A[q] = !A[q]; rr(); return; }
+    if (d.k4jump) { const el = document.getElementById('k4q_' + d.k4jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (d.k4send) { const id = d.k4send, F = FORMS[id], L = LS(F.key) || []; L.push(Object.assign({ at: new Date().toISOString() }, S['k4f_' + id])); LS(F.key, L); S['k4f_' + id] = {}; S.stack.pop(); toast(id === 'wpub' ? '已送出，總部驗證立案後會通知你' : '已送出，總部商務窗口會聯繫你'); render(); return; }
+    if (d.k4red) { S.k4tier = +d.k4red; S.k4pick = 'brick'; go('zred'); return; }
+    if (d.k4pick) { S.k4pick = d.k4pick; rr(); return; }
+    if (d.k4redgo) { S.k4cp = 'c2'; S.k4redeem = { tier: S.k4tier, pick: S.k4pick }; go('zcx'); return; }
+    if (d.k4ct) { S.k4ct = d.k4ct; render(); return; }
+    if (d.k4cf) { S.k4cf = d.k4cf; render(); return; }
+    if (d.k4cpd) { S.k4cp = d.k4cpd; go('zcpd'); return; }
+    if (d.k4cx) { S.k4cp = d.k4cx; go('zcx'); return; }
+    if (d.k4st) { S.k4store = d.k4st; rr(); return; }
+    if (d.k4cxgo) {
+      const r = S.k4redeem;
+      if (r && d.k4cxgo === 'c2') { const st = ST(); st.got[r.tier] = r.pick; LS('jjj_stamp', st); S.k4redeem = null; const t = TIERS.find(x => x.n === r.tier); toast(`已兌換：${r.pick === 'brick' ? t.fn : t.mn}`); S.stack = S.stack.filter(v => v !== 'zred' && v !== 'zcx'); render(); return; }
+      toast('門市店員已掃碼（示範），券已使用'); S.stack.pop(); render(); return;
+    }
+  }, true);
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t.dataset) return;
+    if (t.dataset.k4t) { const [id, q] = t.dataset.k4t.split('|'), A = S['k4f_' + id]; const was = filled([q, '', 'text', '', 1], A[q]); A[q] = t.value; if (was !== filled([q, '', 'text', '', 1], t.value)) rr(); return; }
+    const n = S.wn; if (t.dataset.wst && n && n.step === 0) { const b = document.querySelector('[data-wnext="1"]'); if (b) b.disabled = !!famReq(n.story).length; }
+  });
+  // 離開許願第 2 步時停掉沿路走一遍的計時
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (v !== 'wnew' && walkT) { walkStop(); S.k4walk = null; } });
+
+  if (!document.getElementById('k4css')) document.head.insertAdjacentHTML('beforeend', `<style id="k4css">
+.k4tabs{display:flex;margin:0 12px 8px;background:#E9E6E3;border-radius:12px;padding:3px}.k4tabs button{flex:1;min-height:0;height:38px;border:0;border-radius:9px;background:none;color:#555;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.k4tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.k4num{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#D4003C;color:#fff;font-size:12px;line-height:20px;padding:0 5px}.k4tabs button[aria-selected=true] .k4num{background:#fff;color:#D4003C;border:1.5px solid #D4003C;line-height:17px}
+.k4sub{display:flex;margin:0 12px 8px;border-bottom:1px solid var(--line)}.k4sub button{flex:1;min-height:0;height:40px;border:0;background:none;color:#888;font-size:15px;border-bottom:3px solid transparent}.k4sub button[aria-selected=true]{color:#D4003C;font-weight:700;border-bottom-color:#D4003C}.k4sub small{font-size:10.5px;color:#8A5A00;background:#FFF1D6;border-radius:8px;padding:0 5px;margin-left:4px}
+.k4bar{height:8px;background:#EEE;border-radius:4px;margin:8px 0 4px;overflow:hidden}.k4bar i{display:block;height:100%;background:#D4003C;border-radius:4px}
+.k4dim{opacity:.6}.k4entry{border:1.5px solid #D4003C;color:#D4003C;font-weight:700}
+.k4req{font-size:11px;color:#fff;background:#D4003C;border-radius:6px;padding:0 5px;vertical-align:2px}.k4add{font-size:11px;color:#8A5A00;background:#FFF1D6;border-radius:6px;padding:0 5px;vertical-align:2px}
+.k4tps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.k4tp{min-height:0;padding:4px;border:1.5px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.3;color:var(--ink)}.k4tp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#F6F4F1}.k4tp.on{border-color:#D4003C;background:#FFF5F7;font-weight:700}
+.k4carry{background:#F6F4F1}.k4hint{background:#FFF8E6}.k4okc{background:#EEF8F1}.k4okc b{color:#2E7D4F}
+.k4q{padding:10px 0;border-top:1px solid var(--line)}.k4q:first-of-type{border-top:0}.k4q .fld{margin-top:6px}.k4blk{font-size:.85em;color:var(--muted);font-weight:700;margin-bottom:2px}
+.k4stp{display:flex;gap:6px;margin-bottom:6px}.k4stp span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #E2DED9;border-radius:10px;padding:6px 0;font-size:14px;color:#888;background:#fff}.k4stp b{width:20px;height:20px;border-radius:50%;background:#ccc;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.k4stp .on{border-color:#D4003C;color:#D4003C;font-weight:700;background:#FFF5F7}.k4stp .on b{background:#D4003C}.k4stp .dn{color:#2E7D4F}.k4stp .dn b{background:#2E7D4F}
+.k4act{display:flex;align-items:center;gap:6px;margin-bottom:6px}.k4lock{flex:1;font-size:12px;color:var(--muted)}
+.k4two{display:flex;gap:8px;margin-top:8px}.k4two .btn{flex:1;margin:0;min-height:0;height:42px;font-size:14px;padding:0 6px}
+.k4tile img{pointer-events:none;-webkit-user-drag:none;width:52px;height:52px;object-fit:cover;border-radius:8px;background:#F6F4F1}
+.k4w3d{height:300px;background:#F6F4F1}.k4badge{font-size:12px;color:var(--muted);margin-top:6px}
+.k4cart .k4its{display:flex;gap:8px;overflow-x:auto;margin-top:8px}.k4it{flex:none;width:80px;position:relative;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px}.k4it img,.k4noimg{display:block;width:100%;height:52px;object-fit:cover;border-radius:6px;background:#F6F4F1}.k4it b{display:block;font-size:12px;line-height:1.3;margin-top:4px}.k4it i{position:absolute;right:-4px;top:-6px;background:#D4003C;color:#fff;font-style:normal;border-radius:10px;font-size:11px;padding:0 6px}
+.k4walk .k4seg{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.k4walk .k4seg .on{color:#D4003C;font-weight:700}
+.k4big{display:flex;align-items:baseline;gap:6px;margin-top:6px}.k4big b{font-size:34px}.k4big span{color:var(--muted)}
+.k4trk{position:relative;height:8px;background:#EEE;border-radius:4px;margin:18px 10px 34px}.k4trk>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#D4003C}.k4trk .tp{position:absolute;top:-9px;transform:translateX(-13px);text-align:center}.k4trk .tp b{display:block;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #CCC;font-size:11px;line-height:22px;color:#999}.k4trk .tp.dn b{background:#D4003C;border-color:#D4003C;color:#fff}.k4trk .tp small{position:absolute;top:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;color:#666}
+.k4tier{border:1px solid #EEE;border-radius:12px;padding:8px;margin-top:8px}.k4tier.ok{border-color:#D4003C;background:#FFF5F7}.k4tier .th{display:flex;justify-content:space-between;align-items:center;font-size:13px}.k4tier .go,.k4colrow .go{font-size:12.5px;color:#D4003C;border:1.5px solid #D4003C;border-radius:12px;padding:2px 9px;font-weight:700;background:#fff;min-height:0;width:auto}.k4tier .got{font-size:12.5px;color:#2E7D4F}.k4tier .pl{font-size:12.5px;color:var(--muted)}
+.k4o2{display:flex;gap:6px;align-items:center;margin-top:6px}.k4o2 .o{flex:1;display:flex;gap:6px;align-items:center;background:#fff;border-radius:8px;padding:4px;font-size:12px;line-height:1.35}.k4o2 .o img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}.k4o2 .or{font-size:11.5px;color:var(--muted)}.k4tier.lk img{filter:grayscale(1);opacity:.5}
+.k4colrow{gap:8px;align-items:center;background:#FFF5F7;border-radius:10px;padding:8px 10px;margin-top:10px}.k4colrow img{width:30px;height:44px;object-fit:cover;border-radius:6px}.k4colrow span:nth-child(2){flex:1;text-align:left;font-size:13px}
+.k4bn{padding:14px 16px;background:linear-gradient(135deg,#FCE3E9,#FFF5E9)}.k4bn h3{font-size:17px}.k4bn p{font-size:13px;color:#666;margin-top:4px}
+.k4hero{position:relative;background:#F6F4F1;margin:8px 12px;border-radius:14px;height:380px;overflow:hidden}.k4hero img{position:absolute;left:90px;top:6px;height:368px}.k4hero .fl{position:absolute;left:14px;font-size:13px;color:var(--muted);line-height:1.4}.k4hero .fl b{display:block;font-size:15px}.k4hero .fl.dn b{color:#D4003C}
+.k4oth{display:flex;gap:4px;margin-top:8px}.k4oth img{width:50px;height:38px;object-fit:cover;border-radius:6px;filter:grayscale(1);opacity:.5}
+.pill{background:#FDECEF;color:#B0002F;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700}
+.k4ch{display:flex;gap:10px;margin-top:10px}.k4ch .c{flex:1;min-height:0;border:1.5px solid #E4E1DE;border-radius:12px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:2px;text-align:center;font-size:13px;color:var(--ink)}.k4ch .c img{width:100%;height:120px;object-fit:cover;border-radius:8px}.k4ch .c.on{border-color:#D4003C;background:#FFF5F7}
+.k4sp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.k4sp span{border:1px solid #E4E1DE;border-radius:8px;padding:3px 9px;font-size:12.5px}
+.k4all{display:flex;gap:10px;align-items:center;background:#F4F2F0;border-radius:12px;padding:8px;margin-top:8px}.k4all img{width:96px;height:96px;object-fit:cover;border-radius:8px}.k4all p{font-size:13px;line-height:1.6}
+.k4gb{background:#F4F2F0;border-radius:12px;padding:12px 14px;margin-top:12px}.k4gb b{font-size:14px;display:block;margin:6px 0 4px}.k4gb p{font-size:13px;line-height:1.6}
+.k4cp{display:flex;background:var(--card);border-radius:10px;margin:10px 12px;overflow:hidden;position:relative}.k4cp .sp{width:7px;background:#D4003C;flex:none}.k4cp.off{opacity:.55}.k4cp .bd{flex:1;padding:12px 14px 0}.k4cp .tp1{display:flex;justify-content:space-between;align-items:center}.k4cp .ch{font-size:12.5px;color:#555;font-weight:700}
+.k4cp .ti{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}.k4cp .ti b{font-size:16px;display:block}.k4cp .ti small{display:block;font-size:12.5px;color:#666}.k4cp .ub{flex:none;min-height:0;width:auto;border:1.5px solid #222;border-radius:20px;padding:6px 16px;font-size:14px;font-weight:700;background:#fff}
+.k4cp .tear{border-top:1.5px dashed #DDD;margin:12px -14px 0}.k4cp .ex{font-size:12.5px;color:var(--muted);padding:8px 0 10px;display:flex;justify-content:space-between}.k4cp .ex em{font-style:normal;color:#D4003C;font-weight:700}
+.k4cphero{height:170px;background:linear-gradient(135deg,#FCE3E9,#FFF5E9);position:relative;overflow:hidden}.k4cphero b{position:absolute;left:14px;top:14px;font-size:17px;max-width:60%}.k4cphero .dt{position:absolute;right:12px;top:12px;background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;color:#B0002F}.k4cphero img{position:absolute;right:0;bottom:0;height:110px}
+.k4grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.k4grid .slot{margin:0}
+</style>`);
+  window.JJJB4 = { TIERS, COUP, FORMS };
+})();
