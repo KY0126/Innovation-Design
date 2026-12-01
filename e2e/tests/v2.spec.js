@@ -20,7 +20,9 @@ test('① 結帳兩條路：訂閱要填到府資訊；換新家電加入購物�
   await expect(page.locator('#view')).toContainText('假日下午');
   const o1 = (await J(page, '/home/orders')).orders[0];
   expect(JSON.parse(o1.note).visit.slot).toBe('假日下午');
-  await app(page, "A=>{const S=A.S;const d=S.hh.devices.find(x=>x.name==='洗衣機');S.hc=d.id;S.hcSeg=2;A.go('hc')}");
+  await app(page, "A=>{const S=A.S;const d=S.hh.devices.find(x=>x.name==='洗衣機');S.hc=d.id;A.go('hc')}");
+  // 換新比較＋商品小卡 → 全國電子線上購物商品頁 → 加入購物車（12/01）
+  await page.click('[data-apcard="washer|甲"]'); await page.click('.rbSheet [data-go="eprod"]');
   await page.click('[data-addcart^="washer"]');
   await expect(page.locator('.shst .on')).toContainText('購物車');
   await expect(page.locator('#view')).toContainText('洗脫烘洗衣機');
@@ -74,7 +76,11 @@ test('④ 家電分工：會員中心保固清單分兩區；線上報修進線�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page, 'li@example.com');
   await app(page, "A=>{A.S.stack=['m1'];A.render()}");
-  await page.click('[data-go="wty"]');
+  // 會員中心收成「家電檔案」「我的服務」兩行（12/01）；保固清單頁保留，從家電檔案的資料來
+  await expect(page.locator('#view [data-go="hf"]')).toContainText('家電檔案');
+  await expect(page.locator('#view [data-go="mysvc"]')).toContainText('我的服務');
+  await expect(page.locator('#view [data-go="bks"]')).toHaveCount(0);
+  await app(page, "A=>{A.go('wty')}");
   await expect(page.locator('#view')).toContainText('我的購買');
   await expect(page.locator('#view')).toContainText('揪居家｜長輩家');
   await expect(page.locator('#view')).toContainText('由綁定門市負責');

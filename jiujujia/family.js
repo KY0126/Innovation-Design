@@ -29,9 +29,8 @@
         ${card('data-go="x30"', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
         ${card('data-go="x31"', '進階影像版', '長輩本人同意才裝', 1)}</div>
       <div class="sec">家電</div><div class="svcg">
-        ${card(old ? `data-hcseg="${old.id}|2"` : 'data-go="hf"', '換新建議', old ? `${esc(old.name)}已用 ${old.years} 年` : '先保養延壽，效能不足才換新', 1)}
-        ${card(old ? `data-hcseg="${old.id}|3"` : 'data-go="x28"', '以租代買', '免押金，含安裝、清洗與保固', 1)}
-        ${card('data-go="x29"', '異業加購', '延保搭意外險、冷氣清洗搭打掃', 1)}
+        ${card(old ? `data-hc="${old.id}"` : 'data-go="hf"', '換新建議', old ? `${esc(old.name)}已用 ${old.years} 年` : '先保養延壽，效能不足才換新', 1)}
+        ${card('data-go="x28"', '以租代買', '免押金，含安裝、清洗與保固', 1)}
         ${card('data-go="x32"', '節氣食譜與共煮', '合作主廚、門市活動', 1)}</div>
       <div class="sec">新家庭</div><div class="svcg">
         ${card('data-go="x33"', '新家與老宅翻修', 'AR 配置全屋家電', 2)}
