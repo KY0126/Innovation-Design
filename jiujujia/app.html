@@ -777,15 +777,13 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
  <div class="qis" style="margin:0 12px 12px">${QI.map(([l,at,ic])=>`<button class="qi" ${at}><span class="qc" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${l}</button>`).join('')}</div>
  <div class="sec">我的服務</div><div class="card" style="padding:4px 14px">${R('data-go="m2"','揪居家｜'+EN()+'家',(J()?'後關心中':S.ph>=3?'再改善中':S.ph===2?'方案待確認':'先評估中')+'・點了進揪居家主頁',T(g[0],g[1]))}</div>
  <div class="sec">保固補貼＆線上報修</div><div class="card" style="padding:4px 14px">
-  ${R('data-go="wty"','保固清單','我的購買、揪居家｜長輩家',wr.length?T(wr.length+' 項即將到期'):'')}
+  ${R('data-go="hf"','家電檔案','我家、長輩家的家電與揪夜安設備；保固到期一起看',wr.length?T(wr.length+' 項即將到期'):'')}
+  ${R('data-go="mysvc"','我的服務','門市諮詢、到府安裝、報修、保養的進度與紀錄',rq?T(rq+' 件處理中'):'')}
   ${R('data-go="rb"','報修與預約到府','家電維修、修繕與安裝、空調移機與清洗','')}
-  ${R('data-go="rbprog"','服務進度','報修與修繕工坊預約的進度、完工報告','')}
-  ${R('data-go="reqs"','線上報修清單','含揪居家的保養預約與設備問題',rq?T(rq+' 件處理中'):'')}
   ${O('保固補貼紀錄')}</div>
  <div class="sec">更多功能</div><div class="card" style="padding:4px 14px">
   ${R('data-orig="加入Line好友"','加入Line好友','揪居家的關懷通知與每月摘要也從這裡送出',T('已綁定門市','ok'))}
   ${O('我的推薦碼')}
-  ${R('data-go="bks"','預約紀錄','含揪居家門市諮詢、到府安裝與保養','')}
   ${O('行動支付')}
   ${R('data-a="guide"','使用說明','開啟揪居家導覽','')}</div>
  <div class="sec">一般設定</div><div class="card" style="padding:4px 14px">
@@ -1951,6 +1949,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261130d"></script><script src="family.js?v=20261201a"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261201a"></script><script src="booking.js?v=20261201a"></script><script src="svc4.js?v=20261201a"></script><script src="tpl.js?v=20261201a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261130d"></script>
+<script src="stage2.js?v=20261201a"></script><script src="family.js?v=20261201b"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261201a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261201a"></script><script src="elder.js?v=20261201b"></script><script src="tpl.js?v=20261201a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261130d"></script>
 <script src="guide.js?v=20261201a"></script></body>
 </html>

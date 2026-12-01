@@ -93,6 +93,6 @@ test('家電維修與空調：勾選個資才能送出，進度依類型篩選',
   await page.click('[data-rb=acCk] i'); await page.click('[data-rb=acSubmit]');
   await page.click('[data-rbpf=fix]');
   await expect(page.locator('#view .card').filter({ hasText: '原廠' })).toHaveCount(1);
-  await expect(page.locator('#view')).not.toContainText('客廳冷氣｜');
+  await expect(page.locator('#view')).not.toContainText('拆運裝套餐');
   expect(errs).toEqual([]);
 });

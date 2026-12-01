@@ -155,7 +155,7 @@
 .rbSeg{display:flex;background:#E9E5E1;border-radius:12px;padding:3px;margin:0 12px 10px}.rbSeg button{flex:1;border:0;background:none;padding:7px;font:inherit;font-size:.9em;color:#666;border-radius:10px;cursor:pointer}.rbSeg button[aria-selected="true"]{background:#fff;color:var(--brand);font-weight:700}
 .rbPr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92em}.rbPr:last-child{border:0}.rbPr img{width:34px;height:34px;border-radius:6px;object-fit:cover}.rbPr>span{flex:1}.rbPr small{display:block;color:var(--muted);font-size:.8em}.rbPr>b{white-space:nowrap}
 .rbLt{border-bottom:1px solid var(--line);padding:9px 2px}.rbLt b{font-size:1em}.rbLt p{margin:3px 0 0;font-size:.88em;color:#555;line-height:1.55}.rbLt p b{font-size:inherit;color:var(--ink)}
-.rbSto{display:flex;align-items:center;gap:8px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);width:100%;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.rbSto>span{flex:1}.rbSto small{display:block;color:var(--muted);font-size:.8em}
+.apPick{display:flex;gap:10px;align-items:center}.rbSto{display:flex;align-items:center;gap:8px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);width:100%;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.rbSto>span{flex:1}.rbSto small{display:block;color:var(--muted);font-size:.8em}
 .rbSto[aria-pressed="true"]{background:#FFF6F8;border-radius:10px}
 .rbOff{background:#D9D4D0!important;color:#fff!important}
 `; document.head.appendChild(s); }
@@ -318,12 +318,15 @@
 
   // ---------- 家電維修（⑭）、空調（⑮） ----------
   V.rbfix = () => {
-    const D = (H().devices || []).filter(d => d.home === 'parents' && !/夜燈|感測|按鈕|閘道/.test(d.name)).slice(0, 3);
+    const DA = (H().devices || []).filter(d => d.home === 'parents' && d.source !== '到府安裝'), A = window.JJJAPPL;
+    const D = S.rbfAll ? DA : DA.slice(0, 3);
     const f = S.rbf || (S.rbf = { dev: S.rbDev || (D[0] && D[0].id), sym: '異音', slots: [], desc: '', ck: false });
     const d = D.find(x => x.id === f.dev) || D[0] || { name: '洗衣機', years: 13 };
     const nm = String(d.name || '').split('｜')[0];
     return `${J.hdr('家電維修')}<div class="scroll" style="padding-top:12px">
-      ${card(`<div class="rbLh"><b>選哪一台</b><span class="tag">從家電檔案選取</span></div>${D.map(x => `<button class="rbSto" data-rbdev="${x.id}" aria-pressed="${x.id === f.dev}"><span><b>${esc(String(x.name).split('｜')[0])}｜${EN()}家</b><small>${x.years != null ? '使用 ' + x.years + ' 年' : ''}${x.status ? '・' + esc(x.status) : ''}</small></span></button>`).join('')}<button class="rbLk" data-rb="soon" style="margin-top:6px">找不到？依商品類別選，再填型號 ›</button>`)}
+      ${card(`<div class="rbLh"><b>選哪一台</b><span class="tag">從家電檔案選取</span></div>${D.map(x => { const st = A ? A.state(x) : ['', '']; return `<button class="rbSto apPick" data-rbdev="${x.id}" aria-pressed="${x.id === f.dev}">${A ? `<img src="${A.img(x.name)}" alt="" style="width:44px;height:44px;object-fit:contain;background:#F7F6F4;border-radius:8px;flex:none">` : ''}<span style="flex:1"><b>${esc(String(x.name).split('｜')[0])}｜${EN()}家</b><small>${A ? esc(A.room(x)) + '｜' : ''}${x.years != null ? '使用 ' + x.years + ' 年' : ''}｜${esc(/過保/.test(x.warranty || '') ? '已過保' : x.warranty || '')}</small></span>${st[0] && st[0] !== '正常' ? `<span class="apT ${st[1]}">${st[0]}</span>` : '<span class="apS">正常</span>'}</button>`; }).join('')}
+        ${DA.length > 3 ? `<button class="rbLk" data-rb="fixAll" style="margin-top:6px;color:var(--muted)">${S.rbfAll ? '收起' : '看全部 ' + DA.length + ' 台'}（揪夜安設備請找門市店員）</button>` : ''}
+        <div class="rbLab" style="margin-top:10px">找不到？依商品類別選，再填型號</div><div class="rbChips">${['大型家電', '電視影音', '生活家電', '廚房家電'].map(c => `<button data-rb="soon">${c}</button>`).join('')}</div>`)}
       ${card(`<div class="rbLab">家電資料（自動帶入）</div>${kv('類別', esc(nm))}${kv('品牌', '東元')}${kv('型號', 'W1301UW')}${kv('購買日期', '2013/05/18')}${kv('購買門市', '全國電子 建工二門市')}${kv('發票號碼', 'AB-12345678')}
         <div class="rbWarn" style="font-size:.88em"><b>保固已過期</b>・原廠先報價，同意後再維修；大家電原廠到府</div>`)}
       ${card(`<div class="rbLab">聯絡與地址（可修改）</div>${kv('預約人', esc((S.me && S.me.name) || '') + '（你）')}${kv('預約人手機', '0912-345-678')}${kv('到府聯絡人', EN())}${kv('到府聯絡電話', esc(HH().phone || '07-381-2345'))}${kv('縣市', '高雄市')}${kv('行政區', '三民區')}${kv('詳細地址', '建工路 123 號 5 樓')}`)}
@@ -458,6 +461,7 @@
       r.step++; return render();
     }
     if (a === 'submit') { const elder = S.home === 'parents' || r.from === 'room'; const need = ['terms', 'fee', 'priv'].concat(elder ? ['elder'] : []).filter(k => !r.ck[k]); if (need.length) return toast('還有 ' + need.length + ' 項必填未勾選'); return submitSvc(); }
+    if (a === 'fixAll') { S.rbfAll = !S.rbfAll; return keep(); }
     if (a === 'fixCk') { S.rbf.ck = !S.rbf.ck; return render(); }
     if (a === 'acCk') { S.rba.ck = !S.rba.ck; return render(); }
     if (a === 'fixSubmit') { const f = S.rbf; if (!f.ck) return toast('請先勾選個資告知事項'); const ta = document.getElementById('rbFixDesc'); const D = (H().devices || []).find(x => x.id === f.dev); const now = new Date();

@@ -100,8 +100,10 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   const id = await page.evaluate(() => (window.JJJ.S.hh.devices.find(d => d.source === '購買紀錄' && d.years < 10) || {}).id);
   if (id !== undefined) {
     await page.evaluate(i => { window.JJJ.S.hc = i; window.JJJ.go('hc'); }, id); await page.waitForTimeout(300);
-    await page.click('#view [data-hcs="2"]');
-    await expect(page.locator('#view')).toContainText('先保養延壽');
+    // 家電詳情改成摘要卡＋收合段落（12/01）：正常的家電不出現換新比較，保養段落看得到
+    await expect(page.locator('#view .apHd')).toBeVisible();
+    await expect(page.locator('#view')).not.toContainText('你現在這台');
+    await expect(page.locator('#view [data-hco$="|mt"]')).toContainText('保養');
   }
   // 門市店員（電腦版）顯示目前階段與擴展期加購提示
   const con = await context.newPage(); const cerr = []; con.on('pageerror', e => cerr.push(e.message));
