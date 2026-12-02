@@ -20,7 +20,7 @@ test('幫我挑：3 題答完才看推薦 → 推薦子女家 C → 用這個公
   await page.click('[data-tplq="dist|near"]');
   await page.click('[data-tplrec]');
   await expect(page.locator('.tplstep')).toContainText('第 2 步／共 2 步');
-  await expect(page.locator('.tplrec')).toContainText('電梯大樓・三房兩廳');
+  await expect(page.locator('.tplrec')).toContainText('A｜電梯大樓・三房兩廳');
   await expect(page.locator('.tplrec')).toContainText('子女家');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_home0')).floor)).toBe('2 樓以上有電梯');
   await page.click('[data-tplgo]');
@@ -34,7 +34,7 @@ test('幫我挑：最像的未開放（透天厝 1 樓）→ 改推長輩家 A �
   await openTpl(page);
   for (const q of ['type|house', 'fl|1', 'dist|far']) await page.click(`[data-tplq="${q}"]`);
   await page.click('[data-tplrec]');
-  await expect(page.locator('.tplrec')).toContainText('老公寓・一房一廳');
+  await expect(page.locator('.tplrec')).toContainText('F｜老公寓・一房一廳');
   await expect(page.locator('.tplrec')).toContainText('還沒開放');
   await page.click('[data-tplredo]');
   await expect(page.locator('.tplstep')).toContainText('第 1 步');

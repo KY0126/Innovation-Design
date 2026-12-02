@@ -28,12 +28,17 @@ test('第一次許願先「認識你的家」，存好後帶入；必填完成�
   await page.click('[data-wcreate]');
   await expect(page.locator('.top h1')).toHaveText('認識你的家');
   await expect(page.locator('.k4tp')).toHaveCount(7);
+  // 12/02 公版統一：只開放子女家、長輩家；其餘 5 款灰底不能點；編號依排序（A 子女家…F 長輩家）
+  await expect(page.locator('button.k4tp')).toHaveCount(2);
+  await expect(page.locator('.k4tp.dev[aria-disabled="true"]')).toHaveCount(5);
+  await expect(page.locator('[data-k4="tpl|G"]')).toHaveCount(0);
+  await expect(page.locator('button.k4tp').first()).toContainText('A｜電梯三房');
   await expect(page.locator('[data-k4h0]')).toBeDisabled();
-  await page.click('[data-k4="tpl|G"]'); await page.click('[data-k4="who|長輩夫妻同住"]'); await page.click('[data-k4="age|75–84"]');
+  await page.click('[data-k4="tpl|A"]'); await page.click('[data-k4="who|長輩夫妻同住"]'); await page.click('[data-k4="age|75–84"]');
   await page.click('[data-k4h0]');
   await expect(page.locator('.top h1')).toHaveText('許一個揪心願');
-  await expect(page.locator('.k4carry')).toContainText('公版 G');
-  expect(await page.evaluate(() => localStorage.getItem('jjj_tpl'))).toBe('G');
+  await expect(page.locator('.k4carry')).toContainText('公版 F 老公寓・一房一廳');
+  expect(await page.evaluate(() => localStorage.getItem('jjj_tpl'))).toBe('A');
   await page.fill('[data-wst="hope"]', '亮度可以調低的夜燈');
   await expect(page.locator('[data-wnext="1"]')).toBeDisabled();
   await page.fill('[data-wst="stuck"]', '夜燈太亮');

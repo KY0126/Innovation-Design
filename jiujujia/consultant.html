@@ -4,7 +4,7 @@
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
 <script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script>
-<script src="planmap.js?v=20261130d"></script>
+<script src="planmap.js?v=20261202a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -276,7 +276,7 @@ function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚�
  <div class="panel"><div class="ph">待現場確認</div><div class="pb"><div class="item"><span class="t">門檻實際高度與門框材質</span><span class="tag am">技師核對</span></div><div class="item"><span class="t">插座是否被家具擋住</span><span class="tag am">技師核對</span></div><div class="item"><span class="t">地面材質與止滑係數</span><span class="tag am">AI 無法可靠判定</span></div>
  <p class="mu sm">AI 初始分析、使用者修正與技師現場核對分開保存，用來計算「AI 分析結果與現場核對一致率」。</p></div></div></div>`}
 function tSpace(p){const created=(p.assessment||{}).created_at||'2026-10-17 21:10:00';
- return `<div class="grid"><div class="panel"><div class="ph">空間成果 <small>2D 平面圖｜示意，不是施工圖</small></div><div class="pb"><img src="home/plan.jpg" alt="${esc(p.household)}平面圖示意" style="width:100%;border-radius:8px"></div></div>
+ return `<div class="grid"><div class="panel"><div class="ph">空間成果 <small>2D 平面圖｜示意，不是施工圖</small></div><div class="pb"><img src="home/tpl/A_2d.png" alt="${esc(p.household)}平面圖示意（長輩家公版）" style="width:100%;border-radius:8px"></div></div>
  <div class="panel"><div class="ph">資料保存狀態</div><div class="pb"><table><tr><th>資料類型</th><th>狀態</th></tr>
  <tr><td>AR 量測原始影像</td><td><span class="tag ok">分析完已清除</span><div class="sm mu">只為產生平面圖與 AI 分析暫存</div></td></tr>
  <tr><td>成果與截圖</td><td><span class="tag">已存入「長輩家」</span><div class="sm mu">保存六個月，至 ${addM(created,6)}；期滿由新資料覆蓋</div></td></tr>

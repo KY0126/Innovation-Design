@@ -1,6 +1,6 @@
 // 揪居家｜線上購物重做（2026/12/02 使用者定稿「示意_線上購物重做_定稿」並說「按照這樣的方式實作」）
 // ① 首頁 ② 分類（冷暖空調：坪數篩選）③ 商品頁（3D、AR、放進我家看看＋適配判斷）④ AR 擺完（量測數據、存到我家）
-// ⑤ 揪夜安方案專區（預設收合；展開為透天厝公版 2F 情境＋同方案商品＋組合優惠）⑥ 購物車（訪客可放、組合整組顯示、選安裝時段）
+// ⑤ 揪夜安方案專區（預設收合；展開為長輩家公版情境＋同方案商品＋組合優惠）⑥ 購物車（訪客可放、組合整組顯示、選安裝時段）
 // 現有購物車與訂單規則不改（使用者 12/02「#14 不要改現有的後端機制」）；只新增「線上購物下單」API（使用者 12/02 選「新增一支結帳 API」）。
 // 商品與價格：12/02 全國電子官網資料（以官網為準）；揪居家商品沿用原型清單。組合優惠：2 件 95 折、3～4 件 9 折、5 件 85 折。
 (function () {
@@ -37,10 +37,10 @@
     { sku: 'dimlight', n: '可調光感應夜燈（心願預購）', cat: 'care', img: A + '07.jpg', price: 590 },
   ];
   const BY = Object.fromEntries(P.map((p) => [p.sku, p]));
-  // 揪夜安｜臥室到浴室（透天厝公版 2F：① 床邊 ② 走道 ③ 浴室門口）
+  // 揪夜安｜臥室到浴室（12/02 公版統一：長輩家公版，① 床邊 ② 走道 ③ 浴室門口）
   const NIGHT = {
-    id: 'night', n: '揪夜安｜臥室到浴室', img: 'home/tpl/G_2F.jpg',
-    pins: [['床邊', 34, 56], ['走道', 64, 47], ['浴室門口', 61, 34]],
+    id: 'night', n: '揪夜安｜臥室到浴室', img: 'home/tpl/A_plan.jpg',
+    pins: [['床邊', 47.8, 33], ['走道', 42.8, 42.8], ['浴室門口', 60.6, 48.1]],
     items: [
       { sku: 'light', q: 3, pin: [1, 2, 3], why: '床邊、走道、浴室門口各 1' },
       { sku: 'btn', q: 1, pin: [1], why: '躺著就按得到' },
@@ -263,7 +263,7 @@
     if (!S.esz) {
       return { html: `<div class="estz" id="esZone"><div class="hd"><span class="tg2">揪夜安方案專區</span><span class="in">這件也在方案裡</span><h3>揪夜安｜臥室到浴室 ${NIGHT.items.length} 件一組</h3><p>依${EN()}家評估挑好，晚上起身一路有光、不滑倒</p>
         <div class="r3"><div class="stk">${NIGHT.items.slice(0, 4).map((x) => `<img src="${BY[x.sku].img}" alt="">`).join('')}</div><div class="sv">任選 2 件起有折扣，最多 85 折<br>建議 ${best.n} 件組合 <b>${$(best.sum - best.off)}</b><i>省 ${$(best.off)}</i></div></div></div>
-        <button class="ex" data-esz="1" aria-expanded="false">看方案內容與透天厝情境 ⌄</button></div>`, foot: null };
+        <button class="ex" data-esz="1" aria-expanded="false">看方案內容與長輩家情境 ⌄</button></div>`, foot: null };
     }
     const pins = NIGHT.pins.map(([n, x, y], i) => `<div class="espin" style="left:${x}%;top:${y}%">${i + 1}<i><b>${n}</b><small>${per[i]} 件</small></i></div>`).join('');
     const cards = NIGHT.items.map((x) => { const q = BY[x.sku], on = !!sel[x.sku]; return `<button class="escd" data-esn="${x.sku}" aria-pressed="${on}">${x.sku === p.sku ? '<span class="me">這件</span>' : ''}<span class="k">${on ? '✓' : ''}</span><img src="${q.img}" alt=""><span class="loc">${x.pin.map((i) => `<span class="pn">${i}</span>`).join('')}${x.pin.length > 1 ? '各 1 顆' : NIGHT.pins[x.pin[0] - 1][0]}</span><b>${esc(q.n.replace('（背膠免鑽孔）', '').replace('（含技師安裝）', ''))}${x.q > 1 ? ' ×' + x.q : ''}</b><small>${esc(x.why)}</small><em>${$(q.price * x.q)}</em></button>`; }).join('');
@@ -271,7 +271,7 @@
     const miss = c.next && c.next[0] - c.n === 1 ? NIGHT.items.find((x) => !sel[x.sku]) : null;
     return {
       html: `<div class="estz" id="esZone"><div class="hd"><span class="tg2">揪夜安方案專區</span><span class="in">依${EN()}家評估</span><h3>揪夜安｜臥室到浴室</h3><p>晚上起身，從床邊到浴室一路有光、不滑倒</p>
-        <div class="scn"><img src="${NIGHT.img}" alt="透天厝公版 2F：臥室、走道、浴室">${pins}<div class="cap">透天厝公版・2F｜床邊到浴室約 4 公尺</div></div></div>
+        <div class="scn"><img src="${NIGHT.img}" alt="長輩家公版：臥室、走道、浴室">${pins}<div class="cap">長輩家公版｜臥室出門經走道約 4～5 公尺</div></div></div>
         <div class="sb2">已依評估勾好，可以取消；起身扶手為加購</div><div class="escards">${cards}</div>
         <div class="estiers">${tiers}</div>${miss ? `<div class="eshint">再加${esc(BY[miss.sku].n.replace('（含技師安裝）', ''))}就是 ${c.next[0]} 件，整組 ${c.next[2]}</div>` : c.next ? `<div class="eshint">再選 ${c.next[0] - c.n} 件就 ${c.next[2]}</div>` : ''}
         <button class="escl" data-esz="0" aria-expanded="true">收合方案 ︿</button></div>`,

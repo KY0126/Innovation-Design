@@ -64,8 +64,13 @@
   const HOME0 = () => LS('jjj_home0');
   V.whome = () => {
     const h = S.k4h || (S.k4h = Object.assign({ tpl: (window.JJJTPL && window.JJJTPL.current()) || '', who: [], age: '', floor: '' }, HOME0() || {}));
-    const ok = h.tpl && h.who.length && h.age;
-    const tp = TPLS().map(t => `<button class="k4tp${h.tpl === t.id ? ' on' : ''}" data-k4="tpl|${t.id}" aria-pressed="${h.tpl === t.id}"><img src="home/tpl/${t.id}_3d.jpg" alt="" loading="lazy"><span>${t.id}｜${esc(TPLN[t.id] || t.name)}</span></button>`).join('');
+    // 12/02 公版統一：和「選擇格局公版」同規則，只開放 A 長輩家、C 子女家，其餘灰底不能點
+    const OPEN = t => !!t.open, tOK = TPLS().some(t => t.id === h.tpl && OPEN(t));
+    const ok = tOK && h.who.length && h.age;
+    const tb = t => OPEN(t)
+      ? `<button class="k4tp${h.tpl === t.id ? ' on' : ''}" data-k4="tpl|${t.id}" aria-pressed="${h.tpl === t.id}"><img src="home/tpl/${t.id}_3d.jpg" alt="" loading="lazy"><span>${t.no || t.id}｜${esc(TPLN[t.id] || t.name)}${t.role ? `<em class="k4role">${t.role}</em>` : ''}</span></button>`
+      : `<div class="k4tp dev" aria-disabled="true"><img src="home/tpl/${t.id}_3d.jpg" alt="" loading="lazy"><span>${t.no || t.id}｜${esc(TPLN[t.id] || t.name)}</span></div>`;
+    const tp = TPLS().filter(OPEN).map(tb).join('') + `<div class="k4tpdev">${TPLS().filter(t => !OPEN(t)).map(tb).join('')}</div>`;
     return `<div class="top"><button class="back" data-k4back="1">‹ 取消</button><h1>認識你的家</h1><span></span></div><div class="scroll" style="padding-top:12px">
       <div class="card"><b>先認識你的家（只問這一次）</b><div class="muted" style="font-size:.88em">4 題，約 30 秒。存好之後，評估、擺擺看、揪心願都會用到，不用再填。</div></div>
       <div class="card"><b>你家比較像哪一種？</b> <span class="k4req">必填</span><div class="muted" style="font-size:.8em">用途：決定 3D 公版</div><div class="k4tps">${tp}</div>
@@ -83,7 +88,7 @@
   function carry() {
     const h = HOME0(); if (!h) return '';
     const t = TPLS().find(x => x.id === h.tpl);
-    return `<div class="card k4carry"><div style="display:flex;justify-content:space-between"><b>已從你的家帶入</b><button class="lnk" data-k4h0e="1">修改</button></div><div class="muted" style="font-size:.85em">${esc(S.hh && S.hh.household ? (S.hh.household.city || '') + (S.hh.household.district || '') : '')}${t ? '｜公版 ' + t.id + ' ' + esc(t.name) : ''}｜${esc(h.who.join('、'))}｜長輩 ${esc(h.age)}${h.floor ? '｜' + esc(h.floor) : ''}</div></div>`;
+    return `<div class="card k4carry"><div style="display:flex;justify-content:space-between"><b>已從你的家帶入</b><button class="lnk" data-k4h0e="1">修改</button></div><div class="muted" style="font-size:.85em">${esc(S.hh && S.hh.household ? (S.hh.household.city || '') + (S.hh.household.district || '') : '')}${t ? '｜公版 ' + (t.no || t.id) + ' ' + esc(t.name) : ''}｜${esc(h.who.join('、'))}｜長輩 ${esc(h.age)}${h.floor ? '｜' + esc(h.floor) : ''}</div></div>`;
   }
   function k4step1(n) {
     const s = n.story, miss = famReq(s), bonus = BONUS.filter(([k]) => k === 'photo' ? !s.photo : k === 'for' ? !(s.for || []).length : !s[k]);
@@ -249,7 +254,7 @@
       <div class="pad" style="display:flex;justify-content:space-between;margin-top:8px"><b>已蓋 ${f} 層／共 3 層</b><span class="muted">${st.n} 章</span></div>
       <div class="k4hero"><img src="home/brick/prog_${f}.jpg" alt="高雄老透天三層積木，已蓋 ${f} 層">${TIERS.slice().reverse().map((t, i) => `<div class="fl${st.got[t.n] === 'brick' ? ' dn' : ''}" style="top:${[16, 44, 72][i]}%"><b>${t.fl}${st.got[t.n] === 'brick' ? ' ✓' : ''}</b>${t.n} 章</div>`).join('')}</div>
       <div class="card"><b>揪揪一家人聯名（另一個選擇）</b><div class="k4o2" style="margin-top:8px">${TIERS.map(t => `<div class="o"><img src="home/brick/m_${t.m}.jpg" alt="">${t.n} 章<br>${esc(t.mn.replace('揪揪 ', '').replace('揪阿公', ''))}</div>`).join('')}</div><div class="muted" style="font-size:.85em;margin-top:6px">換了聯名商品，那一層積木就不會蓋上</div></div>
-      <div class="card"><span class="muted">其他公版系列（陸續推出）</span><div class="k4oth">${'ABCDEF'.split('').map(k => `<img src="home/tpl/${k}_3d.jpg" alt="公版 ${k}">`).join('')}</div></div></div>`;
+      <div class="card"><span class="muted">其他公版系列（陸續推出）</span><div class="k4oth">${TPLS().filter(t => !t.open).map(t => `<img src="home/tpl/${t.id}_3d.jpg" alt="公版 ${t.no || t.id}">`).join('')}</div></div></div>`;
   };
   V.zred = () => {
     const t = TIERS.find(x => x.n === S.k4tier) || TIERS[0], pick = S.k4pick || 'brick';
@@ -383,6 +388,7 @@
 .k4colrow{gap:8px;align-items:center;background:#FFF5F7;border-radius:10px;padding:8px 10px;margin-top:10px}.k4colrow img{width:30px;height:44px;object-fit:cover;border-radius:6px}.k4colrow span:nth-child(2){flex:1;text-align:left;font-size:13px}
 .k4bn{padding:14px 16px;background:linear-gradient(135deg,#FCE3E9,#FFF5E9)}.k4bn h3{font-size:17px}.k4bn p{font-size:13px;color:#666;margin-top:4px}
 .k4hero{position:relative;background:#F6F4F1;margin:8px 12px;border-radius:14px;height:380px;overflow:hidden}.k4hero img{position:absolute;left:90px;top:6px;height:368px}.k4hero .fl{position:absolute;left:14px;font-size:13px;color:var(--muted);line-height:1.4}.k4hero .fl b{display:block;font-size:15px}.k4hero .fl.dn b{color:#D4003C}
+.k4tps .k4tpdev{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;padding-top:8px;border-top:2px dashed #D6D6D6}.k4tp.dev{filter:grayscale(1);opacity:.45;cursor:default}.k4role{display:block;font-style:normal;font-size:10px;color:var(--brand,#D4003C)}
 .k4oth{display:flex;gap:4px;margin-top:8px}.k4oth img{width:50px;height:38px;object-fit:cover;border-radius:6px;filter:grayscale(1);opacity:.5}
 .pill{background:#FDECEF;color:#B0002F;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700}
 .k4ch{display:flex;gap:10px;margin-top:10px}.k4ch .c{flex:1;min-height:0;border:1.5px solid #E4E1DE;border-radius:12px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:2px;text-align:center;font-size:13px;color:var(--ink)}.k4ch .c img{width:100%;height:120px;object-fit:cover;border-radius:8px}.k4ch .c.on{border-color:#D4003C;background:#FFF5F7}
