@@ -177,5 +177,20 @@
   // 螢幕座標轉成 mm
   function toMM(e, svg) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [Math.round(q.x), Math.round(q.y)]; }
   function clampTo(field, x, y) { const B = bbox(field); return [Math.max(B[0] + 60, Math.min(B[2] - 60, x)), Math.max(B[1] + 60, Math.min(B[3] - 60, y))]; }
-  window.JJJCAD = { night, coverage, isLight, ROOMS, WALLS, WINS, DOORS, FURN, ELEC, FR, SPEC, spec, FIN, plan, toMM, nearWall, bbox, clampTo, inBox, CROP, ROUTE, TAGAT };
+  // 12/03 公版切換：擺擺看依「認識你的家」選的公版換格局。同一組物件就地換內容，所以 2D 施工圖、3D、夜燈涵蓋率都跟著換；
+  // useTpl('') 換回長輩家（換出去前先存下當時的長輩家，尺寸輸入改過的也會還原）。其他公版資料在 tplcad.js。
+  const LIVE = { ROOMS, WALLS, WINS, DOORS, FURN, ELEC, FR, CROP, TAGAT, ROUTE };
+  const dc = x => JSON.parse(JSON.stringify(x));
+  const fill = (o, src) => { if (Array.isArray(o)) { o.length = 0; dc(src).forEach(x => o.push(x)); } else { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, dc(src)); } };
+  let CUR = '', SNAP = null;
+  function useTpl(id) {
+    const M = id && window.JJJTPLCAD && window.JJJTPLCAD[id], k = M ? id : '';
+    if (k === CUR) return CUR;
+    if (!CUR) SNAP = dc(LIVE);
+    let S = SNAP;
+    if (M) { const all = Object.keys(M.ROOMS); S = { ROOMS: M.ROOMS, WALLS: M.WALLS, WINS: M.WINS, DOORS: M.DOORS, FURN: M.FURN.map(f => f.slice(0, 6)), ELEC: M.ELEC, FR: { '臥室到浴室': M.FR['臥室到浴室'], '廚房': all, '客廳': all, '洗衣陽台': all, '全屋': all }, CROP: M.CROP, TAGAT: M.TAGAT, ROUTE: { '臥室到浴室': M.ROUTE['臥室到浴室'], '全屋': M.ROUTE['臥室到浴室'] } }; }
+    Object.keys(LIVE).forEach(n => fill(LIVE[n], S[n]));
+    CUR = k; return CUR;
+  }
+  window.JJJCAD = { useTpl, tplNow: () => CUR, night, coverage, isLight, ROOMS, WALLS, WINS, DOORS, FURN, ELEC, FR, SPEC, spec, FIN, plan, toMM, nearWall, bbox, clampTo, inBox, CROP, ROUTE, TAGAT };
 })();

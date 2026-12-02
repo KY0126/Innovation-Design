@@ -14,7 +14,7 @@
     { id: 'D', name: '電梯大樓・兩房（退休小宅）', type: 'elev', rooms: 2, area: '64 m²（約 19 坪）', fit: '退休夫妻、子女已搬出', route: '經客廳旁小走道約 3 公尺', fl: 'el', dist: 'mid', ping: 19 },
     { id: 'E', name: '一房一廳小宅／社宅', type: 'small', rooms: 1, area: '39 m²（約 12 坪）', fit: '換住社宅、小坪數一個人住', route: '臥室門口旁就是浴室約 2 公尺', fl: 'el', dist: 'near', ping: 12 },
     { id: 'F', name: '透天厝一樓（長輩臥室在一樓）', type: 'house', rooms: 1, area: '80 m²（一樓）', fit: '中南部老透天、爬樓梯吃力', route: '臥室經樓梯口、廚房到浴室約 7 公尺', fl: '1', dist: 'far', ping: 24.2 },
-    { id: 'G', name: '透天厝・三層（長輩臥室在二樓）', type: 'house', rooms: 3, area: '約 240 m²（三層）', fit: '中南部老透天、長輩還住二樓、每天爬樓梯', route: '2F 臥室到浴室約 4 公尺；夜裡下樓經樓梯 1 段', fl: 'no', dist: 'mid', ping: 72.6, draft: '2D 平面圖與夜間圖製作中（三層各一張），先看 3D' }
+    { id: 'G', name: '透天厝・三層（長輩臥室在二樓）', type: 'house', rooms: 3, area: '約 240 m²（三層）', fit: '中南部老透天、長輩還住二樓、每天爬樓梯', route: '2F 臥室到浴室約 4 公尺；夜裡下樓經樓梯 1 段', fl: 'no', dist: 'mid', ping: 72.6 }
   ];
   // 12/02 S19 定稿：只開放 A（長輩家）、C（子女家）；其餘灰底「未開放」。
   // 排序依三民區 2026 成交占比（實價登錄：大樓 70%、透天 17%、公寓 13%）：大樓→透天→公寓；同類型內先後為假設。
@@ -45,6 +45,7 @@
     if (best.open) return { pick: best.id };
     return { pick: (a.type === 'elev' || a.type === 'small') ? 'C' : 'A', near: best.id };
   }
+  const PEEK = ['G']; // 未開放但可以先看的公版
   const IMG = (id, k) => `home/tpl/${id}_${k}.${k === '2d' ? 'png' : 'jpg'}`;
   const get = id => TPL.find(t => t.id === id);
   const load = () => { try { return localStorage.getItem(KEY) || null; } catch (e) { return null; } };
@@ -57,15 +58,29 @@
     ? `<button class="tplc${pick === t.id ? ' on' : ''}" data-tplpick="${t.id}" aria-pressed="${pick === t.id}"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}的平面示意圖" loading="lazy">
       <span class="tt"><b>${esc(t.name)}</b>${t.role ? `<span class="tplrole">${t.role}</span>` : ''}${S.tpl === t.id ? '<span class="tag ok">目前使用</span>' : ''}</span>
       <span class="muted">${esc(t.area)}</span><span class="muted">${esc(t.fit)}</span></button>`
-    : `<div class="tplc dev" aria-disabled="true"><img src="${IMG(t.id, t.id === 'G' ? '3d' : '2d')}" alt="${esc(t.name)}（未開放）" loading="lazy">
+    : PEEK.includes(t.id) // 12/03 S21：做好格局資料的未開放公版可以點開先看，仍不能選
+      ? `<button class="tplc dev peek${S.tplPeek === t.id ? ' on' : ''}" data-tplpeek="${t.id}" aria-pressed="${S.tplPeek === t.id}"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（未開放）的平面示意圖" loading="lazy">
+      <span class="tt"><b>${esc(t.name)}</b></span><span class="muted">未開放・點開可以先看</span><span class="muted">${esc(t.area)}</span></button>`
+      : `<div class="tplc dev" aria-disabled="true"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（未開放）" loading="lazy">
       <span class="tt"><b>${esc(t.name)}</b></span><span class="muted">${esc(t.area)}</span><span class="muted">${esc(t.fit)}</span></div>`;
+  // 12/03 S21：公版大卡只留「2D｜3D」；3D 可轉、可縮放，中間軸左右拖：左邊開燈、右邊關燈（只剩揪夜安三盞夜燈）
+  const FLOORS = { G: [['G1', '1F'], ['G2', '2F'], ['G3', '3F']] };
+  const model = P => { const fl = FLOORS[P.id]; if (fl) { const k = S.tplFl && fl.some(x => x[0] === S.tplFl) ? S.tplFl : 'G2'; return k; } return P.id === 'A' ? 'A' : P.id; };
   function bigCard(P, view) {
-    return `<div class="card tplbig"><div class="tpltop"><b>${esc(P.name)}</b><span class="hseg" role="group" aria-label="切換示意圖">${[['2d', '2D'], ['3d', '3D'], ['night', '夜間']].filter(([k]) => !(P.draft && k === 'night')).map(([k, n]) => `<button data-tplv="${k}" aria-pressed="${view === k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</span></div>
-      <img class="tplimg${view === 'night' ? ' dk' : ''}" src="${IMG(P.id, view)}" alt="${esc(P.name)}${view === '2d' ? '平面圖' : view === '3d' ? '3D 示意' : '夜間示意'}">
-      ${view === 'night' ? '<div class="muted" style="margin-top:6px">裝了揪夜安以後：床邊、走道、浴室門口三盞感應小夜燈，半夜起床一路有光。</div>' : ''}
+    const has3d = P.id === 'A' || !!(window.JJJTPLCAD && window.JJJTPLCAD[model(P)]), v = view === '3d' && has3d ? '3d' : (view === '3d' ? '3d' : '2d');
+    const mk = model(P), nl = (window.JJJTPLNL || {})[mk] || [];
+    S.tpl3dcfg = has3d ? { tpl: mk === 'A' ? '' : mk, field: '全屋', zoom: FLOORS[P.id] ? .62 : 1, night: nl.length > 0, compare: nl.length > 0, dn: true, pos: S.tplPos == null ? 50 : S.tplPos, onPos: p => { S.tplPos = p; }, items: nl.map(([x, y]) => ({ tag: '', part: 'light', x, y })) } : null;
+    const fl = FLOORS[P.id] ? `<div class="tplfl" role="group" aria-label="切換樓層">${FLOORS[P.id].map(([k, n]) => `<button data-tplfl="${k}" aria-pressed="${mk === k}" class="${mk === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : '';
+    const body = v === '3d' && has3d
+      ? `${fl}<div class="w3d tpl3d" data-tpl3d="1" role="img" aria-label="${esc(P.name)} 3D，可旋轉縮放"><div class="muted" style="padding:12px">3D 載入中…</div></div>
+      <div class="muted" style="margin-top:6px;font-size:.85em">單指旋轉｜兩指縮放${nl.length ? '｜中間的軸左右拖：左邊開燈、右邊關燈，只剩揪夜安三盞夜燈（床邊、走道、浴室門口）' : '｜這一層沒有裝揪夜安'}</div>`
+      : `<img class="tplimg" src="${IMG(P.id, v === '3d' ? '3d' : '2d')}" alt="${esc(P.name)}${v === '2d' ? '平面圖' : '3D 示意'}">`;
+    return `<div class="card tplbig"><div class="tpltop"><b>${esc(P.name)}</b><span class="hseg" role="group" aria-label="切換示意圖">${[['2d', '2D'], ['3d', '3D']].map(([k, n]) => `<button data-tplv="${k}" aria-pressed="${v === k}" class="${v === k ? 'on' : ''}">${n}</button>`).join('')}</span></div>
+      ${body}
       <div class="row"><span class="muted">室內約</span><span>${esc(P.area)}</span></div>
       <div class="row"><span class="muted">適合</span><span>${esc(P.fit)}</span></div>
       <div class="row"><span class="muted">臥室到浴室</span><span>${esc(P.route)}</span></div>
+      ${P.open ? '' : '<div class="tplnote" style="margin-top:8px">這款還沒開放：可以先看格局，門市店員到府或 AR 量測後再確認。</div>'}
       ${P.note ? `<div class="muted" style="margin-top:6px">${esc(P.note)}</div>` : ''}</div>`;
   }
   function pickView() {
@@ -89,7 +104,7 @@
   function filterView() {
     const f = S.tplF || (S.tplF = {});
     const L = TPL.filter(t => match(t, f)), O = L.filter(t => t.open), D = L.filter(t => !t.open);
-    const pick = (S.tplPick && get(S.tplPick) && get(S.tplPick).open) ? S.tplPick : null, P = pick && get(pick), view = S.tplView || '2d';
+    const pick = (S.tplPick && get(S.tplPick) && get(S.tplPick).open) ? S.tplPick : null, peek = !pick && S.tplPeek && get(S.tplPeek), P = (pick && get(pick)) || peek, view = S.tplView || '2d';
     const nOn = g => GROUPS[g].subs.filter(x => f[x[0]]).length;
     // 12/02 第3版：篩選鈕不加箭頭，選了條件用紅底白字圓圈數字
     const bar = `<div class="tplbar">${Object.keys(GROUPS).map(g => `<button data-tplsh="${g}" class="${nOn(g) ? 'on' : ''}" aria-label="${GROUPS[g].name}${nOn(g) ? '，已選 ' + nOn(g) + ' 個' : ''}">${GROUPS[g].name}${nOn(g) ? `<i class="n">${nOn(g)}</i>` : ''}</button>`).join('')}</div>`;
@@ -109,7 +124,7 @@
         <div class="tplsbtn"><button class="btn ghost" data-tplsclr="${S.tplSheet}">清除</button><button class="btn" data-tplsh="close">看 ${L.length} 款結果</button></div></div>`;
     }
     return `${bar}${chips}${note}${body}${P ? bigCard(P, view) : ''}
-      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" ${P ? '' : 'disabled'}>${P ? '用這個公版，下一步輸入尺寸' : '先點一個公版'}</button></div>${sheet}`;
+      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" ${pick ? '' : 'disabled'}>${pick ? '用這個公版，下一步輸入尺寸' : peek ? '未開放，暫時不能選' : '先點一個公版'}</button></div>${sheet}`;
   }
   V.tpl = () => {
     const mode = S.tplMode || 'pick';
@@ -120,7 +135,7 @@
   };
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tplf],[data-tplpick],[data-tplv],[data-tplgo],[data-tpl],[data-tplmode],[data-tplq],[data-tplrec],[data-tplredo],[data-tplsh],[data-tplsclr],[data-tplx],[data-tplmore]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-tplf],[data-tplpick],[data-tplv],[data-tplgo],[data-tpl],[data-tplmode],[data-tplq],[data-tplrec],[data-tplredo],[data-tplsh],[data-tplsclr],[data-tplx],[data-tplmore],[data-tplpeek],[data-tplfl]'); if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.tpl === 'open') { S.tplPick = S.tpl || null; S.tplView = '2d'; S.tplStep = 1; S.tplSheet = null; return go('tpl'); }
     if (d.tplmode) { S.tplMode = d.tplmode; S.tplSheet = null; return render(); }
@@ -136,8 +151,10 @@
     if (d.tplf) { const [g, v] = d.tplf.split('|'); if (S.tplF[g] === v) delete S.tplF[g]; else S.tplF[g] = v; return render(); }
     if (d.tplx) { if (d.tplx === 'all') S.tplF = {}; else delete S.tplF[d.tplx]; return render(); }
     if (d.tplmore) { S.tplMore = true; return render(); }
-    if (d.tplpick) { S.tplPick = d.tplpick; S.tplView = '2d'; render(); const b = document.querySelector('.tplbig'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (d.tplpick) { S.tplPeek = null; S.tplPick = d.tplpick; S.tplView = '2d'; render(); const b = document.querySelector('.tplbig'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (d.tplv) { S.tplView = d.tplv; return render(); }
+    if (d.tplpeek) { S.tplPeek = d.tplpeek; S.tplPick = null; S.tplView = '2d'; render(); const b = document.querySelector('.tplbig'); if (b) b.scrollIntoView({ block: 'nearest' }); return; }
+    if (d.tplfl) { S.tplFl = d.tplfl; return render(); }
     if (d.tplgo) {
       const id = d.tplid || S.tplPick; if (!id || !get(id) || !get(id).open) return;
       S.tpl = id; save(id); const n = get(id).name;
@@ -148,6 +165,12 @@
     }
   });
 
+  // 12/03 公版大卡 3D：用 cad3d.js（長輩家讀 cad.js，其他公版讀 tplcad.js）
+  let m3d = null;
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, el) => {
+    const h = el && el.querySelector('[data-tpl3d]'); if (!h || !S.tpl3dcfg) return; const cfg = S.tpl3dcfg;
+    (m3d = m3d || import('./cad3d.js?v=20261203a')).then(M => { if (h.isConnected) M.mount(h, cfg); }).catch(er => { h.innerHTML = '<div class="muted" style="padding:12px">這台裝置無法顯示 3D：' + esc(er.message) + '</div>'; });
+  });
   // 揪居家主頁的居家地圖：顯示選了哪個公版；「選房型開始擺」改成先選公版
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, el) => {
     if (v !== 'm2' || !el) return;
@@ -192,7 +215,7 @@
 .tplap{display:flex;align-items:center;gap:8px;padding:10px 12px 0}.tplaps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tplaps::-webkit-scrollbar{display:none}.tplaps button{flex:none;white-space:nowrap;border:1px solid #E7B8C4;background:#fff;color:var(--brand,#D4003C);border-radius:14px;padding:4px 10px;font:inherit;font-size:.82em;cursor:pointer}.tplap .clr{flex:none;border:0;background:none;color:#888;font:inherit;font-size:.82em;padding:4px 0;cursor:pointer}
 .tplsort{font-size:.78em;color:#888;padding:10px 16px 0}
 .tplhr{margin:14px 12px 0;border-top:2px dashed #D6D6D6}
-.tplc.dev{filter:grayscale(1);opacity:.45;cursor:default}
+.tplc.dev{filter:grayscale(1);opacity:.45;cursor:default}.tplc.dev.peek{filter:none;opacity:1;cursor:pointer;background:#F4F4F4}.tplc.dev.peek img{filter:grayscale(1);opacity:.7}.tplc.dev.peek.on{border-color:#D4003C;background:#FDF2F5}.tplc.dev.peek.on img{filter:none;opacity:1}.tplfl{display:flex;gap:6px;margin:8px 0 2px}.tplfl button{flex:1;border:1.5px solid #ccc;background:#fff;border-radius:16px;padding:6px 0;font-size:.9em;color:#555}.tplfl button.on{border-color:#D4003C;color:#D4003C;background:#FDF2F5;font-weight:700}
 .tplmore{display:block;text-align:center;width:calc(100% - 24px);margin:10px 12px 0;padding:10px;border:1px dashed #CCC;border-radius:10px;background:#fff;color:var(--brand,#D4003C);font:inherit;font-size:.92em;cursor:pointer}
 .tplsbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50}.tplsheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:80vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px 18px;z-index:51}.tplsheet .grab{width:40px;height:4px;border-radius:2px;background:#DDD;margin:0 auto 12px}
 .tplsg{font-weight:700;color:#555;margin:14px 0 8px;font-size:.92em}.tplsbtn{display:flex;gap:10px;margin-top:16px}.tplsbtn .btn{margin:0}.tplsbtn .ghost{flex:1}.tplsbtn .btn:last-child{flex:2}`;

@@ -147,6 +147,8 @@ def furniture(f,T,sc):
         o.append(R(x,y,w,h,T,sc,rx=min(w,h)/2)); o.append(Ln(x-120,y+180,x+w+120,y+180,T,LINE,2))
     elif k=='rug': o.append(R(x,y,w,h,T,sc,fill='none',st='#D8D4D0',sw=1))
     elif k=='rail':o.append(R(x,y,w,h,T,sc,fill='#fff',st=THIN))
+    elif k=='shutter': o.append(R(x,y,w,h,T,sc,fill='#E6E6E6',st=LINE))
+    elif k=='thresh': o.append(R(x,y,w,h,T,sc,fill='#D8D8D8',st=THIN))
     return ''.join(o)
 def D(hx,hy,c,o,w): 
     cv={'+x':(1,0),'-x':(-1,0),'+y':(0,1),'-y':(0,-1)}

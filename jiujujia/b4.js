@@ -363,6 +363,14 @@
   });
   // 離開許願第 2 步時停掉沿路走一遍的計時
   (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (v !== 'wnew' && walkT) { walkStop(); S.k4walk = null; } });
+  // 12/03 擺擺看跟著「認識你的家」選的公版走（長輩家用 cad.js，其他公版用 tplcad.js）；離開擺擺看就換回長輩家，其他頁面不受影響
+  (window.JJJPRE = window.JJJPRE || []).push(v => {
+    const C = window.JJJCAD; if (!C || !C.useTpl) return;
+    let t = '';
+    if (v === 'wnew') { const h = HOME0() || {}; t = (S.k4h && S.k4h.tpl) || h.tpl || S.tpl || ''; if (t === 'A' || !(window.JJJTPLCAD && window.JJJTPLCAD[t])) t = ''; }
+    C.useTpl(t);
+    const n = S.wn; if (v === 'wnew' && n) { if (n.tpl == null) n.tpl = t; else if (n.tpl !== t) { n.tpl = t; n.build = []; n.hist = []; n.sel = null; } }
+  });
 
   if (!document.getElementById('k4css')) document.head.insertAdjacentHTML('beforeend', `<style id="k4css">
 .k4tabs{display:flex;margin:0 12px 8px;background:#E9E6E3;border-radius:12px;padding:3px}.k4tabs button{flex:1;min-height:0;height:38px;border:0;border-radius:9px;background:none;color:#555;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.k4tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}

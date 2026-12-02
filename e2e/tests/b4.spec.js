@@ -131,3 +131,22 @@ test('集章第 7 版：3 章二選一兌換聯名、我的收藏仍是 0 層；
   for (const f of ['brick/1F.jpg', 'brick/2F.jpg', 'brick/3F.jpg', 'brick/prog_0.jpg', 'brick/prog_3.jpg', 'brick/m_charm.jpg', 'brick/m_warm.jpg', 'brick/m_blanket.jpg', 'brick/m_cape.jpg', 'shop/rail.jpg', 'shop/mat.jpg']) expect((await page.request.get('/jiujujia/home/' + f)).status(), f).toBe(200);
   expect(errs).toEqual([]);
 });
+
+test('12/03 擺擺看跟著公版走：認識你的家選子女家 C，2D 與 3D 都換成子女家；離開擺擺看換回長輩家', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await page.evaluate(() => localStorage.setItem('jjj_home0', JSON.stringify({ tpl: 'C', who: ['長輩夫妻同住'], age: '75–84', floor: '' })));
+  await page.evaluate(() => window.JJJWISH.startNew());
+  await page.waitForSelector('[data-wst="hope"]');
+  expect(await page.evaluate(() => window.JJJCAD.tplNow())).toBe('C');
+  await page.evaluate(() => { const n = window.JJJAPP.S.wn; Object.assign(n.story, { hope: '夜燈', stuck: '太暗', freq: '每天', types: ['防跌照明'] }); n.step = 1; window.JJJAPP.render(); });
+  await expect(page.locator('.wcad svg')).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(window.JJJCAD.ROOMS).length)).toBe(Object.keys(await page.evaluate(() => window.JJJTPLCAD.C.ROOMS)).length);
+  await page.click('.wtile[data-wsel="light"]'); const b = await page.locator('.wcad svg').boundingBox(); await page.mouse.click(b.x + b.width * .5, b.y + b.height * .5);
+  await expect.poll(() => page.evaluate(() => window.JJJAPP.S.wn.build.length)).toBe(1);
+  await page.click('[data-k4ph="view"]');
+  await expect(page.locator('[data-w3d="k4v"] canvas')).toHaveCount(1);
+  await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.JJJCAD.tplNow())).toBe('');
+  expect(await page.evaluate(() => !!window.JJJCAD.ROOMS.hall)).toBe(true);
+  expect(errs).toEqual([]);
+});

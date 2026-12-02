@@ -3,7 +3,8 @@
 // 手指拖曳旋轉、雙指或滾輪縮放；夜間模擬會讓夜燈與燈條亮起。
 import * as THREE from './vendor/three.module.min.js';
 
-const C = window.JJJCAD;
+// 12/03 多公版：o.tpl 指定公版（tplcad.js），沒指定就用 cad.js 的長輩家
+let C = window.JJJCAD;
 const m = v => v / 1000;
 let R = null; // 共用一個 renderer，畫面重繪時搬到新的容器
 
@@ -68,6 +69,14 @@ function build(o) {
     else if (k === 'counter') { box(W, .86, D, M.white, cx, .43, cz); box(W + .02, .04, D + .02, M.dark, cx, .88, cz); }
     else if (k === 'fridge') { const hh = Math.min(1.7, CUT - .05); box(W, hh, D, M.chrome, cx, hh / 2, cz); }
     else if (k === 'table') box(W, .42, D, M.oak, cx, .21, cz);
+    // 12/03 其他公版會用到的家具（長輩家沒有這些，不影響）
+    else if (k === 'chair') box(W * .8, .45, D * .8, M.oak, cx, .225, cz);
+    else if (k === 'desk') box(W, .74, D, M.oak, cx, .37, cz);
+    else if (k === 'altar') { box(W, .88, D, new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: .35 }), cx, .44, cz); box(.1, .14, .1, M.red, X + W * .18, .95, cz); box(.1, .14, .1, M.red, X + W * .82, .95, cz); }
+    else if (k === 'stairs') { const n = 12; for (let i = 0; i < n; i++) { const sh = (CUT - .05) * (i + 1) / n, sd = D / n; box(W, sh, sd, M.white, cx, sh / 2, Z + D - (i + .5) * sd); } }
+    else if (k === 'scooter') { box(W * .6, .5, D * .8, M.chrome, cx, .45, cz); cyl(.17, .17, .1, M.dark, cx, .17, Z + .2); cyl(.17, .17, .1, M.dark, cx, .17, Z + D - .2); }
+    else if (k === 'rail' || k === 'shutter') { const hh = Math.min(1, CUT - .05), dk = new THREE.MeshStandardMaterial({ color: k === 'rail' ? 0x3a3d42 : 0xb9bcc0, roughness: .45, metalness: .6 }); if (k === 'shutter') box(W, hh, D, dk, cx, hh / 2, cz); else { box(W, .05, D, dk, cx, hh, cz); for (let i = 0; i * .18 < W; i++) box(.025, hh, .025, dk, X + i * .18 + .05, hh / 2, cz); } }
+    else if (k === 'thresh') box(W, .02, D, M.dark, cx, .01, cz);
   });
   // 心願零件（位置與 2D 相同）
   const tags = [];
@@ -106,10 +115,10 @@ function ensure() {
   const P = new Map(); let pinch = 0;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const [px, py] = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
-    if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) R.dist = Math.max(5, Math.min(26, R.dist * pinch / d)); pinch = d; }
+    if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) R.dist = Math.max(R.zmin || 5, Math.min(R.zmax || 26, R.dist * pinch / d)); pinch = d; }
     else { R.az -= (e.clientX - px) * .008; R.el = Math.max(.35, Math.min(1.45, R.el + (e.clientY - py) * .006)); } draw(); });
   const up = e => { P.delete(e.pointerId); if (P.size < 2) pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); R.dist = Math.max(5, Math.min(26, R.dist * (1 + Math.sign(e.deltaY) * .08))); draw(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); R.dist = Math.max(R.zmin || 5, Math.min(R.zmax || 26, R.dist * (1 + Math.sign(e.deltaY) * .08))); draw(); }, { passive: false });
   return R;
 }
 function draw() {
@@ -126,10 +135,11 @@ function draw() {
 // o.compare = true：關燈看看，左邊裝之前、右邊裝之後，中間的軸可左右拖
 // o.dn = true（擺擺看第 2 步）：左邊開燈（白天）、右邊關燈（只剩夜燈），兩邊都有放好的商品
 export function mount(host, o) {
-  const S = ensure(), key = JSON.stringify([o.field, o.night, !!o.compare, !!o.dn, (o.items || []).map(i => [i.tag, i.part, i.x, i.y]), C.ROOMS]); // 格局（尺寸）改了也要重建
+  C = (o.tpl && window.JJJTPLCAD && window.JJJTPLCAD[o.tpl]) || window.JJJCAD;
+  const S = ensure(), key = JSON.stringify([o.tpl || '', o.field, o.night, !!o.compare, !!o.dn, (o.items || []).map(i => [i.tag, i.part, i.x, i.y]), C.ROOMS]); // 格局（尺寸）改了也要重建
   if (S.key !== key) {
     S.built = build(o); S.key = key; S.before = o.compare ? build(o.dn ? Object.assign({}, o, { night: false }) : Object.assign({}, o, { items: [] })) : null; S.dn = !!o.dn; S.r.toneMappingExposure = o.night ? .95 : 1.05;
-    const B = S.built.B, span = Math.max(B[2] - B[0], (B[3] - B[1]) * 1.3) / 1000; S.target.set(m((B[0] + B[2]) / 2), 0, m((B[1] + B[3]) / 2) + .15); if (S.field !== o.field) { S.dist = span * 1.95 + 1.5; S.field = o.field; }
+    const B = S.built.B, span = Math.max(B[2] - B[0], (B[3] - B[1]) * 1.3) / 1000; S.target.set(m((B[0] + B[2]) / 2), 0, m((B[1] + B[3]) / 2) + .15); const fk = (o.tpl || '') + '|' + o.field; if (S.field !== fk) { S.dist = (span * 1.95 + 1.5) * (o.zoom || 1); S.field = fk; S.zmin = 5; S.zmax = Math.max(26, span * 3.2); }
   }
   host.innerHTML = ''; host.appendChild(S.r.domElement); const lab = document.createElement('div'); lab.className = 'w3lab'; host.appendChild(lab);
   S.host = host; S.lab = lab; S.hd = null;
