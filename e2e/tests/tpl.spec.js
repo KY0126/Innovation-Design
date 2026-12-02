@@ -78,10 +78,12 @@ test('自己篩選：依成交占比排序、已開放／未開放標題帶款�
   await expect(page.locator('[data-tplgo]')).toBeDisabled();
   await page.click('[data-tplpick="A"]');
   await expect(page.locator('.tplbig')).toContainText('老公寓・一房一廳');
+  // 12/03 S21：公版大卡只留 2D｜3D；3D 可轉，中間軸左右拖看開燈、關燈
+  await expect(page.locator('[data-tplv="night"]')).toHaveCount(0);
   await page.click('[data-tplv="3d"]');
-  await expect(page.locator('.tplimg')).toHaveAttribute('src', 'home/tpl/A_3d.jpg');
-  await page.click('[data-tplv="night"]');
-  await expect(page.locator('.tplbig')).toContainText('三盞感應小夜燈');
+  await expect(page.locator('.tplbig [data-tpl3d] canvas')).toHaveCount(1);
+  await expect(page.locator('.tplbig .wcmp-l')).toHaveText('開燈');
+  await expect(page.locator('.tplbig')).toContainText('只剩揪夜安三盞夜燈');
   await page.click('[data-tplx="all"]');
   await expect(page.locator('.tplap')).toHaveCount(0);
   await page.click('[data-tplgo]');
@@ -92,14 +94,16 @@ test('自己篩選：依成交占比排序、已開放／未開放標題帶款�
   expect(errs).toEqual([]);
 });
 
-test('未開放公版不能點選；G 三層透天的圖檔都還在', async ({ page }) => {
+test('未開放公版不能點選（透天三層 G 只能先看）；G 三層透天的圖檔都還在', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await openTpl(page);
   await page.click('[data-tplmode="filter"]');
   await page.click('[data-tplmore]');
   await expect(page.locator('.tplc.dev [data-tplpick]')).toHaveCount(0);
-  await expect(page.locator('.tplc.dev[aria-disabled="true"]')).toHaveCount(5);
-  for (const f of ['G_2d.png', 'G_3d.jpg', 'G_1F.jpg', 'G_2F.jpg', 'G_3F.jpg']) expect((await page.request.get('/jiujujia/home/tpl/' + f)).status(), f).toBe(200);
+  // 12/03 S21：透天三層 G 可以點開先看（data-tplpeek），其餘 4 款仍灰底不能點
+  await expect(page.locator('.tplc.dev[aria-disabled="true"]')).toHaveCount(4);
+  await expect(page.locator('.tplc.dev[data-tplpeek="G"]')).toHaveCount(1);
+  for (const f of ['G_2d.png', 'G_3d.jpg', 'G_1F.jpg', 'G_2F.jpg', 'G_3F.jpg', 'G_night.jpg']) expect((await page.request.get('/jiujujia/home/tpl/' + f)).status(), f).toBe(200);
   expect(errs).toEqual([]);
 });
 
@@ -109,4 +113,29 @@ test('六個公版的 2D、3D、夜間圖都載得到', async ({ page }) => {
     const r = await page.request.get(`/jiujujia/home/tpl/${id}_${k}.${k === '2d' ? 'png' : 'jpg'}`);
     expect(r.status(), `${id}_${k}`).toBe(200);
   }
+});
+
+test('S21 公版大卡：子女家 3D 用自己的格局；透天三層未開放但可以先看，樓層切換、只有 2F 有開燈關燈軸', async ({ page }) => {
+  const errs = await login(page, '0912000001');
+  await openTpl(page);
+  await page.click('[data-tplmode="filter"]');
+  await page.click('[data-tplpick="C"]');
+  await page.click('[data-tplv="3d"]');
+  await expect(page.locator('.tplbig [data-tpl3d] canvas')).toHaveCount(1);
+  expect(await page.evaluate(() => !!(window.JJJTPLCAD && window.JJJTPLCAD.C && window.JJJTPLCAD.G2))).toBe(true);
+  if (await page.locator('[data-tplmore]').count()) await page.click('[data-tplmore]');
+  await expect(page.locator('[data-tplpeek="G"] img')).toHaveAttribute('src', 'home/tpl/G_2d.png');
+  await page.click('[data-tplpeek="G"]');
+  await expect(page.locator('.tplbig')).toContainText('這款還沒開放');
+  await expect(page.locator('[data-tplgo]')).toBeDisabled();
+  await expect(page.locator('[data-tplgo]')).toHaveText('未開放，暫時不能選');
+  await page.click('[data-tplv="3d"]');
+  await expect(page.locator('[data-tplfl="G2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.tplbig .wcmp-l')).toHaveText('開燈');
+  await page.click('[data-tplfl="G1"]');
+  await expect(page.locator('.tplbig .wcmp-l')).toHaveCount(0);
+  await expect(page.locator('.tplbig')).toContainText('這一層沒有裝揪夜安');
+  await page.click('[data-tplpick="C"]');
+  await expect(page.locator('[data-tplgo]')).toBeEnabled();
+  expect(errs).toEqual([]);
 });
