@@ -24,10 +24,12 @@ test('① 結帳兩條路：訂閱要填到府資訊；換新家電加入購物�
   // 換新比較＋商品小卡 → 全國電子線上購物商品頁 → 加入購物車（12/01）
   await page.click('[data-apcard="washer|甲"]'); await page.click('.rbSheet [data-go="eprod"]');
   await page.click('[data-addcart^="washer"]');
-  await expect(page.locator('.shst .on')).toContainText('購物車');
+  // 12/02 線上購物重做：同一個購物車（選安裝時段），用新的下單 API
+  await expect(page.locator('.esstp .on')).toContainText('購物車');
   await expect(page.locator('#view')).toContainText('洗脫烘洗衣機');
+  await expect(page.locator('.esslot')).toBeVisible();
   await expect(page.locator('nav.nav [data-nav="cart"]')).toHaveAttribute('aria-current', 'page');
-  await page.click('[data-shnext="1"]'); await page.click('[data-shnext="2"]'); await page.locator('[data-shpay]').first().click(); await page.click('[data-shnext="3"]');
+  await page.click('[data-esnext="1"]'); await page.click('[data-esnext="2"]'); await page.locator('[data-espay]').first().click(); await page.click('[data-esnext="3"]');
   await expect(page.locator('#view')).toContainText('訂單已成立');
   const O = (await J(page, '/home/orders')).orders;
   expect(O[0].items[0].g).toBe('商品');
