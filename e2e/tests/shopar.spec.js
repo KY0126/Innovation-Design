@@ -1,0 +1,71 @@
+const { test } = require('playwright/test');
+const path = require('path');
+const { fresh, expect } = require('./helpers');
+// 線上購物「3D 看看」「AR 放現場」真實版（12/02 定稿 示意_S18_AR放現場真實版_定稿）：和原型 AR 量測同一套技術
+async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
+const PHOTO = path.join(__dirname, '../../jiujujia/home/shop/room_plate.jpg');
+async function toAC(page) { await page.click('nav.nav [data-nav="cart"]'); await page.evaluate(() => { const A = window.JJJAPP; A.S.esp = 'ac_hi36'; A.S.stack.push('esprod'); A.render(); }); }
+
+test('3D 看看：商品頁直接用 three.js 模型，可拖曳旋轉', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await toAC(page);
+  await page.click('.esarb [data-es="3d"]');
+  await expect(page.locator('[data-es3d][data-ready="1"] canvas')).toHaveCount(1, { timeout: 15000 });
+  const box = await page.locator('[data-es3d] canvas').boundingBox();
+  await page.mouse.move(box.x + 100, box.y + 100); await page.mouse.down(); await page.mouse.move(box.x + 200, box.y + 110); await page.mouse.up();
+  await page.click('.esarb [data-es="3d"]');
+  await expect(page.locator('.espi img')).toBeVisible();
+  expect(errs).toEqual([]);
+});
+
+test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 → 拖曳 → 量高度 → 存到我家', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await toAC(page);
+  await page.click('.esarb [data-es="ar"]');
+  await expect(page.locator('[data-ea="xr"]')).toBeDisabled();
+  await expect(page.locator('label.pb')).toHaveClass(/rec/);
+  await page.setInputFiles('label.pb input[data-eaf="ruler"]', PHOTO);
+  await expect(page.locator('#eaC')).toBeVisible();
+  await expect(page.locator('.eastp .on')).toContainText('定比例');
+  const c = page.locator('#eaC'), b = await c.boundingBox();
+  await c.click({ position: { x: b.width * 0.62, y: b.height * 0.62 } });
+  await c.click({ position: { x: b.width * 0.78, y: b.height * 0.62 } });
+  await expect(page.locator('.eastp .on')).toContainText('擺冷氣');
+  await page.click('[data-ea="toh"]');
+  await c.click({ position: { x: b.width * 0.5, y: b.height * 0.1 } });
+  await c.click({ position: { x: b.width * 0.5, y: b.height * 0.95 } });
+  await expect(page.locator('.eahint')).toContainText('上方留空');
+  await page.click('[data-ea="save"]');
+  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_es_meas')));
+  expect(m.ac_hi36.how).toBe('照片＋尺');
+  expect(typeof m.ac_hi36.floor).toBe('number');
+  expect(errs).toEqual([]);
+});
+
+test('手動輸入：每格有半遮罩「怎麼量」3 步；結果擺進公版場景、顯示適配判斷', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await toAC(page);
+  await page.click('.esarb [data-es="ar"]');
+  await page.click('[data-ea="man"]');
+  await expect(page.locator('[data-ea="res"]')).toBeDisabled();
+  await page.click('[data-ea="how"][data-k="wall"]');
+  await expect(page.locator('#eaHow .stn')).toContainText('1／3');
+  await page.click('#eaHow [data-eh="next"]');
+  await expect(page.locator('#eaHow .stn')).toContainText('2／3');
+  await page.click('#eaHow [data-eh="next"]');
+  await expect(page.locator('#eaHow h4')).toContainText('不要量到窗框或衣櫃邊');
+  await page.click('#eaHow [data-eh="done"]');
+  await expect(page.locator('#eaHow')).toHaveCount(0);
+  await expect(page.locator('[data-eam="wall"]')).toBeFocused();
+  await page.fill('[data-eam="wall"]', '320');
+  await expect(page.locator('.eaqh').first()).toContainText('左右各留 119 cm');
+  await page.fill('[data-eam="ceil"]', '260');
+  await page.click('[data-ea="res"]');
+  await expect(page.locator('#eaC')).toBeVisible();
+  await expect(page.locator('.eares')).toContainText('偏大一級');
+  await expect(page.locator('[data-ea="src"][data-v="tpl"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('[data-ea="save"]');
+  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_es_meas')));
+  expect(m.ac_hi36.how).toBe('手動'); expect(m.ac_hi36.wall).toBe(320);
+  expect(errs).toEqual([]);
+});

@@ -154,7 +154,8 @@
 .esbar{display:flex;justify-content:space-between;padding:8px 12px;font-size:.82em;color:#666}
 .esgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}.esgc{background:#fff;border-radius:10px;padding:8px;font-size:.82em;border:0;text-align:left;font:inherit;cursor:pointer;color:inherit}.esgc img{width:100%;height:118px;object-fit:cover;border-radius:8px;background:#F6F4F1}.esgc p{line-height:1.35;height:34px;overflow:hidden;margin:4px 0 0}.esgc .tg{font-size:.85em;color:#2E7D4F;background:#EEF8F1;border-radius:6px;padding:0 5px;display:inline-block;margin-top:3px}.esgc s{color:#999;font-size:.85em;margin-left:4px}.esgc b{color:#D4003C;font-size:1.1em}
 .espi{background:#fff;position:relative}.espi img{width:100%;height:240px;object-fit:cover;background:#F6F4F1;display:block}.espi i{position:absolute;right:10px;bottom:10px;font-style:normal;background:rgba(0,0,0,.45);color:#fff;font-size:.72em;border-radius:8px;padding:1px 7px}
-.esarb{display:flex;gap:8px;background:#fff;padding:8px 12px 10px}.esarb button{flex:1;border:1.5px solid #ccc;border-radius:18px;padding:7px 0;font:inherit;font-size:.86em;font-weight:700;color:#333;background:#fff;cursor:pointer}.esarb .m{border-color:#D4003C;color:#D4003C;background:#FFF5F7}
+.esarb{display:flex;gap:8px;background:#fff;padding:8px 12px 10px}.esarb button{flex:1;border:1.5px solid #ccc;border-radius:18px;padding:7px 0;font:inherit;font-size:.86em;font-weight:700;color:#333;background:#fff;cursor:pointer}.esarb .on{border-color:#1D2433;background:#1D2433;color:#fff}.es3d{position:relative;height:300px;background:linear-gradient(#FAF8F5,#EEEAE4);touch-action:none}.es3d canvas{width:100%!important;height:100%!important;display:block}.es3dh{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.74em;color:#666;background:rgba(255,255,255,.9);border-radius:10px;padding:2px 10px;text-align:center;white-space:nowrap}
+.esarb .m{border-color:#D4003C;color:#D4003C;background:#FFF5F7}
 .espd{background:#fff;padding:10px 12px}.espd .br{font-size:.78em;color:#888}.espd h2{font-size:1.05em;line-height:1.4;margin:4px 0}.espd .tgs span{display:inline-block;font-size:.75em;background:#F2F0EE;border-radius:6px;padding:1px 6px;margin:0 4px 4px 0}
 .espr{display:flex;align-items:baseline;gap:8px;margin-top:4px}.espr s{color:#999;font-size:.85em}.espr b{color:#D4003C;font-size:1.45em}.espr small{font-size:.72em;color:#888}
 .esks{display:flex;gap:6px;margin-top:8px}.esks div{flex:1;border:1px solid #eee;border-radius:8px;padding:6px;text-align:center;font-size:.75em;color:#666}.esks b{display:block;font-size:1.15em;color:#222}
@@ -281,8 +282,8 @@
   V.esprod = () => {
     const p = BY[S.esp] || BY.ac_hi36, f = fitOf(p), acc = S.esacc || (S.esacc = {});
     const head = top('商品', { ph: '搜尋' }) + demo(p.cat === 'care' ? '價格沿用原型揪居家商品清單' : '');
-    let body = `<div class="espi"><img src="${p.img}" alt=""><i>1／${p.fit ? 6 : 4}</i></div>`;
-    if (p.cat === 'ac') body += `<div class="esarb"><button data-es="3d">3D 看看</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家看看</button></div>`;
+    let body = S.es3d && p.cat === 'ac' ? `<div class="es3d" data-es3d="${p.sku}"><span class="es3dh">手指拖曳旋轉・雙指縮放</span></div>` : `<div class="espi"><img src="${p.img}" alt=""><i>1／${p.fit ? 6 : 4}</i></div>`;
+    if (p.cat === 'ac') body += `<div class="esarb"><button data-es="3d" class="${S.es3d ? 'on' : ''}" aria-pressed="${!!S.es3d}">${S.es3d ? '看照片' : '3D 看看'}</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家看看</button></div>`;
     body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${p.cat !== 'care' ? '<small>12/02 官網價</small>' : ''}</div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
       ${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
@@ -367,7 +368,7 @@
     if (ac) { e.stopPropagation(); e.preventDefault(); const [sku, src] = ac.dataset.addcart.split('|'); addItems([{ sku, qty: 1 }], src); S.esc = { step: 0 }; S.stack.push('escart'); render(); toast('已加入購物車'); return; }
     const t = e.target.closest('[data-es],[data-esp],[data-escat],[data-esf],[data-esz],[data-esn],[data-esadd],[data-esbuy],[data-esacc],[data-esq],[data-esup],[data-esslot],[data-esnext],[data-espay],[data-esdone]');
     if (!t || t.disabled) return; e.stopPropagation(); const d = t.dataset;
-    if (d.esp) { S.esp = d.esp; S.esacc = {}; if (d.esz) S.esz = true; else if (!inNight(d.esp)) S.esz = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); if (d.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start' }); }, 30); return; }
+    if (d.esp) { S.esp = d.esp; S.esacc = {}; S.es3d = false; if (d.esz) S.esz = true; else if (!inNight(d.esp)) S.esz = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); if (d.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start' }); }, 30); return; }
     if (d.escat) { go('escat'); return; }
     if (d.esf) { const [k, v] = d.esf.split('|'), f = S.esf; if (k === 'g1') f.g1 = !f.g1; else f[k] = f[k] === v ? '' : v; keep(); return; }
     if (d.esz !== undefined) { S.esz = d.esz === '1'; keep(); if (S.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); return; }
@@ -400,8 +401,8 @@
     if (a === 'cart') { S.esc = { step: 0 }; if (S.stack[S.stack.length - 1] !== 'escart') go('escart'); return; }
     if (a === 'home') { openShop(); return; }
     if (a === 'fit') { const z = document.getElementById('esFit'); if (z) { z.scrollIntoView({ block: 'center', behavior: 'smooth' }); z.animate([{ boxShadow: '0 0 0 0 rgba(212,0,60,.5)' }, { boxShadow: '0 0 0 10px rgba(212,0,60,0)' }], { duration: 900 }); } return; }
-    if (a === '3d') { toast('3D 看看：正式版沿用「AR 家的魔法秀」3D 模型（需全國電子授權），手指拖曳旋轉'); return; }
-    if (a === 'ar') { go('esar'); return; }
+    if (a === '3d') { S.es3d = !S.es3d; keep(); return; }
+    if (a === 'ar') { S.ea = null; go('esar'); return; }
     if (a === 'rear') { toast('移動手機對準牆面，重新偵測'); return; }
     if (a === 'save') {
       const p = BY[S.esp] || BY.ac_hi36, H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);

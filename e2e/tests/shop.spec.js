@@ -38,7 +38,7 @@ test('訪客也能逛線上購物、放購物車；去結帳才要登入', async
   expect(errs).toEqual([]);
 });
 
-test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→ AR 擺完有量測數據、存到我家蓋 1 章', async ({ page }) => {
+test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→ AR 放現場、存到我家蓋 1 章', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.click('nav.nav [data-nav="cart"]');
   await page.click('[data-escat="ac"] >> nth=0');
@@ -52,10 +52,12 @@ test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→
   await expect(page.locator('#esFit')).toContainText('偏大一級');
   await expect(page.locator('#esFit')).toContainText('便宜 NT$1,327');
   await page.click('.esarb [data-es="ar"]');
-  await expect(page.locator('.esarv .info')).toContainText('機身 82×30×24 cm');
-  await expect(page.locator('.esarv')).toContainText('離地 1.8 m');
-  await page.click('[data-es="save"]');
-  await expect(page.locator('[data-es="save"]')).toHaveText('已存到我家');
+  // 12/02 AR 放現場真實版：先選方式（開相機 AR／拍照擺放／手動輸入），詳細流程見 shopar.spec.js
+  await expect(page.locator('.eahint')).toContainText('機身 82×30×24 cm');
+  await page.click('[data-ea="man"]');
+  await page.fill('[data-eam="wall"]', '320'); await page.fill('[data-eam="ceil"]', '260');
+  await page.click('[data-ea="res"]');
+  await page.click('[data-ea="save"]');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_es_home')))).toEqual(['ac_hi36']);
   expect(errs).toEqual([]);
 });
