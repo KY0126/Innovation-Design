@@ -27,7 +27,7 @@
     ['wash', '揪清爽', '洗衣陽台', 100, '不必爬高曬衣'],
   ];
 
-  // A4 全家場域方案：同一組空間座標畫 3D（plan.jpg 疊範圍）與 2D 俯視平面圖
+  // A4 全家場域方案：同一組空間座標畫 3D（公版 A 的 3D 圖 A_plan.jpg 疊範圍）與 2D 俯視平面圖
   const HPR = { bed: [0, 0, 4, 3.5], bath: [4, 0, 6.2, 3.5], ldy: [6.2, 0, 9, 3.5], hall: [0, 3.5, 9, 4.6], kit: [0, 4.6, 3.8, 8], liv: [3.8, 4.6, 9, 8], door: [7.2, 8, 9, 9] };
   const ZN = { bed: ['臥室', 'night'], hall: ['走道', 'night'], bath: ['浴室', 'night'], door: ['玄關', 'night'], kit: ['廚房', 'food'], liv: ['客廳', 'tv'], ldy: ['洗衣陽台', 'wash'] };
   const DEV2 = [['夜', 2.9, 1.6], ['夜', 3.4, 4.05], ['夜', 4.15, 3.2], ['檻', 4.6, 3.5], ['感', 5.2, 3.5], ['鈕', 5.7, 0.9], ['感', 7.55, 8.5]];
@@ -48,7 +48,7 @@
         const [px, py] = J.hpp((x0 + x1) / 2, FT + .5, (z0 + z1) / 2), f = FIELDS.find(F => F[0] === ZN[k][1]);
         g += `<text x="${px.toFixed(0)}" y="${py.toFixed(0)}" font-size="30" font-weight="700" text-anchor="middle" fill="${on(k) ? '#A3002E' : '#5E6168'}" stroke="#fff" stroke-width="8" paint-order="stroke">${ZN[k][0]}${on(k) ? '' : '｜' + f[1]}</text>`;
       });
-      return `<div class="card zmap">${tabs}<div style="position:relative;border-radius:10px;overflow:hidden;background:#F6F3EE"><img src="home/plan.jpg" alt="林媽媽家 3D 居家模型：四個場域的範圍" style="display:block;width:100%"><svg viewBox="${H.join(' ')}" style="position:absolute;inset:0;width:100%;height:100%">${g}</svg></div>
+      return `<div class="card zmap">${tabs}<div style="position:relative;border-radius:10px;overflow:hidden;background:#F6F3EE"><img src="home/tpl/A_plan.jpg" alt="林媽媽家 3D 居家模型：四個場域的範圍" style="display:block;width:100%"><svg viewBox="${H.join(' ')}" style="position:absolute;inset:0;width:100%;height:100%">${g}</svg></div>
         <div class="rs" style="margin-top:6px"><span style="color:#D4003C">■</span> 揪夜安（試點期可訂）：臥室、走道、浴室、玄關<br><span style="color:#8C9096">▢</span> ${ex ? '擴展期已開放' : '擴展期'}：揪食光、揪團聚、揪清爽</div></div>`;
     }
     const S = 30, X = x => (x * S + 10).toFixed(0), Z = z => (z * S + 10).toFixed(0);
@@ -341,7 +341,7 @@
       else if (edit) g += `<g data-bslot="${i}" style="cursor:pointer" transform="translate(${px.toFixed(0)},${py.toFixed(0)})"><circle r="15" fill="#fff" fill-opacity=".9" stroke="#D4003C" stroke-width="3" stroke-dasharray="5 4"/><text y="7" font-size="19" text-anchor="middle" fill="#D4003C">＋</text>${sel ? '' : `<text y="36" font-size="14" text-anchor="middle" fill="#3D3A40" stroke="#fff" stroke-width="5" paint-order="stroke">${n}</text>`}</g>`;
     });
     // 放大到臥室、走道、浴室一帶，零件才不會擠在一起
-    return `<div style="position:relative;aspect-ratio:1.2;overflow:hidden;border-radius:10px"><div class="hpw pm" style="position:absolute;width:165%;left:-52%;top:-10%"><img src="home/plan.jpg" alt="心願預覽圖：林媽媽家臥室到浴室"><svg viewBox="${H.join(' ')}">${g}</svg></div></div>`;
+    return `<div style="position:relative;aspect-ratio:1.2;overflow:hidden;border-radius:10px"><div class="hpw pm" style="position:absolute;width:165%;left:-52%;top:-10%"><img src="home/tpl/A_plan.jpg" alt="心願預覽圖：林媽媽家臥室到浴室"><svg viewBox="${H.join(' ')}">${g}</svg></div></div>`;
   }
   const bItems = b => Object.entries(b).sort((a, c) => a[0] - c[0]).map(([i, k]) => ({ slot: SLOTS[i][0], k, it: ITEMS[k] }));
   const qr = seed => { let x = seed, c = ''; for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) { x = (x * 9301 + 49297) % 233280; const corner = (r < 3 && q < 3) || (r < 3 && q > 5) || (r > 5 && q < 3); if (corner || x / 233280 > .5) c += `<rect x="${q * 4}" y="${r * 4}" width="4" height="4"/>`; } return `<svg viewBox="0 0 36 36" width="64" height="64" style="background:#fff;border:1px solid #ddd;border-radius:4px" aria-label="做法卡 QR Code（示意）"><g fill="#3D3A40">${c}</g></svg>`; };

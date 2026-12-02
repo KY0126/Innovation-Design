@@ -213,27 +213,27 @@
   }
 
   // =====================================================================
-  // ④ 怎麼量：半遮罩 3 步（透天厝公版 2F）
+  // ④ 怎麼量：半遮罩 3 步（12/02 公版統一：長輩家公版臥室 A_bed.jpg）
   // =====================================================================
-  const WALLP = '100,132 146,145 146,123 100,110', FLOORP = '78,158 100,108 148,124 150,178';
+  const WALLP = '86,64 206,133 206,94 86,25', FLOORP = '41,105 86,64 206,133 132,203';
   const MSK = (poly) => `<defs><mask id="eam"><rect width="250" height="271" fill="#fff"/><polygon points="${poly}" fill="#000"/></mask></defs><rect width="250" height="271" fill="rgba(0,0,0,.5)" mask="url(#eam)"/><polygon points="${poly}" fill="none" stroke="#FFD34D" stroke-width="3"/>`;
   const PIN = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#F2B705" stroke-width="3" stroke-dasharray="6 4"/>` + [a, b].map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#D4003C" stroke="#fff" stroke-width="2"/><text x="${p[0]}" y="${p[1] + 4}" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">${i + 1}</text>`).join('');
   const XX = (x, y) => `<g stroke="#D4003C" stroke-width="4" stroke-linecap="round"><line x1="${x - 9}" y1="${y - 9}" x2="${x + 9}" y2="${y + 9}"/><line x1="${x + 9}" y1="${y - 9}" x2="${x - 9}" y2="${y + 9}"/></g><circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#D4003C" stroke-width="2"/>`;
   const HOW = {
     room: { n: '房間大小', steps: [
       ['先量臥室地板的長', '亮起來的是臥室地板；捲尺貼著牆腳，從這面牆量到對面牆', MSK(FLOORP)],
-      ['再量另一邊的寬', '長 × 寬 ÷ 3.3 就是坪數；從 <b>1</b> 量到 <b>2</b> 是寬', PIN([101, 110], [147, 125])],
-      ['不要量到衣櫃前面就停', '衣櫃、床頭櫃擋住也要量到牆，坪數才準', PIN([80, 156], [101, 110]) + XX(165, 125)],
+      ['再量另一邊的寬', '長 × 寬 ÷ 3.3 就是坪數；從 <b>1</b> 量到 <b>2</b> 是寬', PIN([92, 69], [200, 130])],
+      ['不要量到衣櫃前面就停', '衣櫃、床頭櫃擋住也要量到牆，坪數才準', PIN([46, 101], [86, 66]) + XX(105, 86) + XX(64, 118)],
     ] },
     wall: { n: '牆寬', steps: [
       ['站到要裝冷氣的那面牆前', '亮起來的就是要量的牆', MSK(WALLP)],
-      ['從左邊牆角拉到右邊牆角', '捲尺貼牆，從 <b>1</b> 拉到 <b>2</b>；在天花板下約 30 cm 的高度量（冷氣裝在那裡）', PIN([102, 125], [144, 137])],
-      ['不要量到窗框或衣櫃邊', '實際能用的寬度會比較小；遇到窗框、衣櫃，量到它們旁邊為止', PIN([102, 125], [144, 137]) + XX(165, 125) + XX(110, 205)],
+      ['從左邊牆角拉到右邊牆角', '捲尺貼牆，從 <b>1</b> 拉到 <b>2</b>；在天花板下約 30 cm 的高度量（冷氣裝在那裡）', PIN([90, 34], [202, 98])],
+      ['不要量到窗框或衣櫃邊', '實際能用的寬度會比較小；遇到窗框、衣櫃，量到它們旁邊為止', PIN([90, 34], [202, 98]) + XX(149, 59) + XX(105, 86)],
     ] },
     ceil: { n: '天花板高度', steps: [
       ['站到要裝冷氣的那面牆前', '量的是這面牆的地面到天花板', MSK(WALLP)],
-      ['從地面拉到天花板', '捲尺從地面 <b>1</b> 往上拉到天花板 <b>2</b>，拉直不要斜', PIN([124, 140], [124, 112])],
-      ['有樑的話量到樑底', '冷氣要裝在樑下面，量到樑底上方才夠空間', PIN([124, 140], [124, 112]) + XX(124, 104)],
+      ['從地面拉到天花板', '捲尺從地面 <b>1</b> 往上拉到天花板 <b>2</b>，拉直不要斜', PIN([189, 123], [189, 84])],
+      ['有樑的話量到樑底', '冷氣要裝在樑下面，量到樑底上方才夠空間', PIN([189, 123], [189, 84]) + XX(189, 72)],
     ] },
   };
   function howSheet() {
@@ -242,7 +242,7 @@
     const H = HOW[m.how], i = m.hs || 0, [t, x, svg] = H.steps[i];
     const d = document.createElement('div'); d.className = 'eahm'; d.id = 'eaHow';
     d.innerHTML = `<div class="mk" data-eh="skip"></div><div class="eash" role="dialog" aria-label="怎麼量｜${H.n}"><div class="dots">${[0, 1, 2].map((k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><button class="skip" data-eh="skip">我會量了</button><div class="stn">怎麼量｜${H.n}　${i + 1}／3</div><h4>${t}</h4>
-      <div class="gi"><img src="home/tpl/G_2F.jpg" alt="透天厝公版 2F"><svg viewBox="0 0 250 271">${svg}</svg></div><p class="tx">${x}</p>
+      <div class="gi"><img src="home/tpl/A_bed.jpg" alt="長輩家公版臥室"><svg viewBox="0 0 250 271">${svg}</svg></div><p class="tx">${x}</p>
       <div class="nb">${i ? '<button class="a" data-eh="prev">上一步</button>' : ''}<button class="b" data-eh="${i === 2 ? 'done' : 'next'}">${i === 2 ? '量好了，填數字' : '下一步'}</button></div></div>`;
     (document.getElementById('view') || document.body).appendChild(d);
     d.addEventListener('click', (e) => {

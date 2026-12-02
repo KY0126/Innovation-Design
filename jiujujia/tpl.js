@@ -20,6 +20,8 @@
   // 排序依三民區 2026 成交占比（實價登錄：大樓 70%、透天 17%、公寓 13%）：大樓→透天→公寓；同類型內先後為假設。
   const RANK = ['C', 'D', 'E', 'G', 'F', 'A', 'B'];
   TPL.sort((x, y) => RANK.indexOf(x.id) - RANK.indexOf(y.id));
+  // 12/02 畫面上的編號依排序重編（A 子女家…F 長輩家…G）；內部 id、圖檔名、存檔仍用原字母
+  TPL.forEach((t, i) => { t.no = 'ABCDEFG'[i]; });
   // 篩選條件：房子（住宅類型、房間數、室內坪數）、長輩動線（臥室在幾樓、臥室走到浴室）
   const GROUPS = {
     house: { name: '房子', subs: [
@@ -48,7 +50,7 @@
   const load = () => { try { return localStorage.getItem(KEY) || null; } catch (e) { return null; } };
   const save = id => { try { localStorage.setItem(KEY, id); } catch (e) { } };
   S.tpl = S.tpl || load();
-  window.JJJTPL = { TPL, get, current: () => S.tpl };
+  window.JJJTPL = { TPL, get, no: id => (get(id) || {}).no || id, current: () => S.tpl };
 
   const match = (t, f, skip) => SUBS.every(x => x.key === skip || !f[x.key] || x.val(t) === f[x.key]);
   const card = (t, pick) => t.open
@@ -77,7 +79,7 @@
     }
     const r = recommend(q), P = get(r.pick), N = r.near && get(r.near);
     return `<div class="tplstep">第 2 步／共 2 步｜最像你家的格局</div>
-      <div class="card tplrec"><b>最像你家的是</b>${P.role ? `<span class="tplrole">${P.role}</span>` : ''}<div class="tplrecn">${P.id}｜${esc(P.name)}</div>
+      <div class="card tplrec"><b>最像你家的是</b>${P.role ? `<span class="tplrole">${P.role}</span>` : ''}<div class="tplrecn">${P.no}｜${esc(P.name)}</div>
         ${N ? `<div class="tplnote" style="margin:8px 0">你家最像「${esc(N.name)}」，這款還沒開放，先用最接近的「${esc(P.name)}」；門市店員到府會再確認。</div>` : ''}
         <img class="tplimg" src="${IMG(P.id, '3d')}" alt="${esc(P.name)} 3D 示意"><div class="muted">${esc(P.area)}｜${esc(P.fit)}｜${esc(P.route)}</div></div>
       <div class="pad muted" style="font-size:.85em">答案會存進「認識你的家」，之後許願、擺擺看不用再填。</div>

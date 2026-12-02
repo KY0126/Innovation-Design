@@ -1,7 +1,7 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
 // 線上購物重做（12/02 定稿「示意_線上購物重做_定稿」）：首頁、分類坪數篩選、商品頁 3D／AR／放進我家看看、AR 擺完、
-// 揪夜安方案專區（預設收合、透天厝情境、組合優惠 2 件 95 折／3～4 件 9 折／5 件 85 折）、訪客購物車、安裝時段、新的下單 API
+// 揪夜安方案專區（預設收合、長輩家公版情境、組合優惠 2 件 95 折／3～4 件 9 折／5 件 85 折）、訪客購物車、安裝時段、新的下單 API
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const J = (page, p) => page.evaluate(async (u) => (await fetch('/api' + u, { headers: { 'X-JJJ': '1' } })).json(), p);
 
@@ -62,7 +62,7 @@ test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→
   expect(errs).toEqual([]);
 });
 
-test('揪夜安方案專區：預設收合、展開看透天厝情境；4 件 9 折 → 購物車提示再加扶手 85 折 → 下單、折扣與家電檔案', async ({ page }) => {
+test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 件 9 折 → 購物車提示再加扶手 85 折 → 下單、折扣與家電檔案', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.click('nav.nav [data-nav="cart"]');
   await page.click('.esyb');
@@ -72,7 +72,8 @@ test('揪夜安方案專區：預設收合、展開看透天厝情境；4 件 9 
   await expect(page.locator('#esZone')).toContainText('$2,340');
   await page.click('#esZone .ex');
   await expect(page.locator('#esZone .espin')).toHaveCount(3);
-  await expect(page.locator('#esZone .cap')).toContainText('透天厝公版・2F');
+  await expect(page.locator('#esZone .cap')).toContainText('長輩家公版｜臥室出門經走道約 4～5 公尺');
+  expect(await page.locator('#esZone .scn img').getAttribute('src')).toBe('home/tpl/A_plan.jpg');
   await expect(page.locator('.estiers .on')).toContainText('9 折');
   await expect(page.locator('.essbar')).toContainText('$2,340');
   await page.click('[data-esadd="night"]');
