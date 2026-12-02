@@ -1588,7 +1588,7 @@ function rr(){const sc=document.querySelector('.scroll'),y=sc?sc.scrollTop:0;ren
 function render(){
  const v=S.stack[S.stack.length-1];setCtx(v);
  document.documentElement.style.setProperty('--fs',S.big?'18px':'15px');
- const view=document.getElementById('view');view.innerHTML=(V[v]||V.boot)();
+ if(window.JJJPRE)JJJPRE.forEach(f=>{try{f(v)}catch(e){console.error(e)}});const view=document.getElementById('view');view.innerHTML=(V[v]||V.boot)();
  if(S.me&&!view.querySelector('nav.nav')){if(STAFF_TOP.includes(v))view.insertAdjacentHTML('beforeend',snav(v));else if(S.me.role==='family'&&!NO_NAV.includes(v)&&view.querySelector('.top'))view.insertAdjacentHTML('beforeend',nav(S.stack[0]==='m1'?'m1':S.stack[0]==='shop'?'cart':'home'))}if(v==='ar'&&(S.armode||'ar')==='ar')arApply(S.arT||0);
  if(S.guide&&TIP[v])view.insertAdjacentHTML('afterbegin',`<div class="tip" role="note">導覽：${TIP[v]}</div>`);
  if(S.fromLog)document.querySelectorAll('#view .sim').forEach(x=>x.remove());
@@ -1950,6 +1950,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261202a"></script><script src="family.js?v=20261201b"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261201a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261201a"></script><script src="elder.js?v=20261201b"></script><script src="tpl.js?v=20261203a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261127b"></script><script src="tplcad.js?v=20261203a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261201k"></script><script src="b4.js?v=20261202a"></script><script src="shop.js?v=20261202c"></script><script src="shopar.js?v=20261202b"></script>
+<script src="stage2.js?v=20261202a"></script><script src="family.js?v=20261201b"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261201a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261201a"></script><script src="elder.js?v=20261201b"></script><script src="tpl.js?v=20261203a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261130d"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261203b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261201k"></script><script src="b4.js?v=20261203a"></script><script src="shop.js?v=20261202c"></script><script src="shopar.js?v=20261202b"></script>
 <script src="guide.js?v=20261201a"></script></body>
 </html>
