@@ -29,5 +29,5 @@ export default [
       'getter-return': 'error',
     },
   },
-  { basePath, files: ['**/cad3d.js'], languageOptions: { sourceType: 'module' } },
+  { basePath, files: ['**/cad3d.js', '**/acmodel.js'], languageOptions: { sourceType: 'module' } },
 ];
