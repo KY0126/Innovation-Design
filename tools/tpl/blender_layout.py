@@ -57,6 +57,11 @@ M['rug']=mat('rug',srgb('E3DFD8'),1.0)
 M['altar']=mat('altar',srgb('7A4A2A'),0.35)
 M['slab']=mat('slab',srgb('EFEDE9'),0.9)
 M['scoot']=mat('scoot',srgb('B8BCC2'),0.3,0.3)
+M['iron']=mat('iron',srgb('3A3D42'),0.45,0.8)
+M['terr']=plank_mat('terr',srgb('D9D6D0'),srgb('CFCBC4'),0.6,0.3,0.003,srgb('B9B4AC'),0.3,square=True)
+M['shut']=mat('shut',srgb('B9BCC0'),0.4,0.7)
+M['thresh']=mat('thresh',srgb('9C9690'),0.5)
+M['lamp']=mat('lamp',srgb('E0303A'),0.4,emit=srgb('FF3A2A'),estr=6)
 def box(x,y,w,d,z0,h,m,bev=0.0):
     bpy.ops.mesh.primitive_cube_add(size=1)
     o=bpy.context.active_object; o.scale=(mm(w),mm(d),mm(h)); o.location=(mm(x+w/2),-mm(y+d/2),mm(z0+h/2))
@@ -154,13 +159,25 @@ for f in P['furn']:
     elif k=='chair': box(x,y,w,d,420,40,M['oak'],10); [box(a,b,35,35,0,420,M['oak']) for a,b in [[x+20,y+20],[x+w-55,y+20],[x+20,y+d-55],[x+w-55,y+d-55]]]
     elif k=='shoe': box(x,y,w,d,0,950,M['oak'],8)
     elif k=='desk': box(x,y,w,d,700,35,M['oak'],8); box(x,y,40,d,0,700,M['oak']); box(x+w-40,y,40,d,0,700,M['oak'])
-    elif k=='altar': box(x,y,w,d,0,880,M['altar'],10); box(x+w*0.38,y+d*0.25,w*0.24,d*0.5,880,260,M['altar'],10)
+    elif k=='altar':
+        box(x,y,w,d,0,880,M['altar'],10); box(x+w*0.38,y+d*0.25,w*0.24,d*0.5,880,260,M['altar'],10)
+        for lx in (x+w*0.15,x+w*0.78): box(lx,y+d*0.3,110,110,880,170,M['lamp'],30)
     elif k=='stairs':
         n=15; sd=d/n
-        for i in range(n): box(x,y+d-(i+1)*sd,w,sd,0,(i+1)*190,M['white'])
-        box(x-40,y,40,d,0,1000,M['oak'])
+        for i in range(n): box(x,y+d-(i+1)*sd,w,sd,0,(i+1)*190,M['terr'])
+        for i in range(0,n,3): box(x+w-60,y+d-(i+1)*sd+sd/2-20,40,40,(i+1)*190,900,M['iron'])
+        for i in range(n): box(x+w-70,y+d-(i+1)*sd,60,sd,(i+1)*190+900,50,M['oak'],10)
     elif k=='scooter': box(x,y,w,d,150,450,M['scoot'],200); cyl(x+w/2,y+150,170,0,140,M['black'],(0,math.pi/2,0)); cyl(x+w/2,y+d-150,170,0,140,M['black'],(0,math.pi/2,0))
     elif k=='rug': box(x,y,w,d,10,8,M['rug'],3)
+    elif k=='rail':
+        box(x,y,w,d,0,60,M['iron']); box(x,y,w,d,940,60,M['iron'],8); box(x,y,w,d,470,30,M['iron'])
+        i=x+60
+        while i<x+w-40: box(i,y+d/2-12,24,24,60,880,M['iron']); i+=180
+        for j in range(int(w//360)): cyl(x+180+j*360,y+d/2,90,700,24,M['iron'],(math.pi/2,0,0))
+    elif k=='shutter':
+        for j in range(14): box(x,y,w,d,j*72,64,M['shut'],6)
+        box(x-40,y-40,80,d+80,0,1000,M['iron']); box(x+w-40,y-40,80,d+80,0,1000,M['iron'])
+    elif k=='thresh': box(x,y,w,d,0,30,M['thresh'],4)
 # shadow catcher
 bpy.ops.mesh.primitive_plane_add(size=80,location=(mm((X0+X1)/2),-mm((Y0+Y1)/2),-0.181)); pl=bpy.context.active_object; pl.is_shadow_catcher=True
 # world & lights
