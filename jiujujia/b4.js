@@ -367,7 +367,10 @@
   (window.JJJPRE = window.JJJPRE || []).push(v => {
     const C = window.JJJCAD; if (!C || !C.useTpl) return;
     let t = '';
-    if (v === 'wnew') { const h = HOME0() || {}; t = (S.k4h && S.k4h.tpl) || h.tpl || S.tpl || ''; if (t === 'A' || !(window.JJJTPLCAD && window.JJJTPLCAD[t])) t = ''; }
+    if (v === 'wnew') { const h = HOME0() || {}; t = (S.k4h && S.k4h.tpl) || h.tpl || S.tpl || ''; }
+    // 12/03 揪心願作品頁：用作品存下來的公版顯示（舊作品沒存，就是長輩家）
+    else if (v === 'wk' && S.wkd) t = S.wkd.tpl || (S.wkd.story && S.wkd.story.tpl) || '';
+    if (t === 'A' || !(window.JJJTPLCAD && window.JJJTPLCAD[t])) t = '';
     C.useTpl(t);
     const n = S.wn; if (v === 'wnew' && n) { if (n.tpl == null) n.tpl = t; else if (n.tpl !== t) { n.tpl = t; n.build = []; n.hist = []; n.sel = null; } }
   });
