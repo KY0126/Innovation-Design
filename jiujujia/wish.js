@@ -260,7 +260,7 @@
     if (d.wcx) { n.cform = null; render(); return; }
     if (d.wcsave) { const f = n.cform; if (!f.name.trim()) { toast('請寫自訂零件的名稱'); return; } const tmp = Date.now() % 100000; n.cparts.push({ tmp, name: f.name.trim(), purpose: f.purpose.trim(), photo: f.photo, status: '待評估' }); n.sel = 'c' + tmp; n.cform = null; render(); return; }
     if (d.wterm) { n.terms[d.wterm] = !n.terms[d.wterm]; render(); return; }
-    if (d.wsend) { try { const r = await api('/wish/works', { method: 'POST', body: { title: n.story.hope, field: n.field, theme_id: n.theme_id, parent_id: n.parent_id, story: n.story, build: n.build, cparts: n.cparts, terms: n.terms } }); S.wn = null; S.stack = ['home', 'm2', 'wl2']; S.wtab = 'mine'; S.wl2d = null; toast(r.status === '草稿' ? '已存成草稿（擴展期開放）' : '作品已送出，開始累積共鳴'); openWk(r.id); } catch (er) { toast(er.message); } return; }
+    if (d.wsend) { try { const r = await api('/wish/works', { method: 'POST', body: { title: n.story.hope, field: n.field, theme_id: n.theme_id, parent_id: n.parent_id, tpl: n.tpl || '', story: Object.assign({}, n.story, { tpl: n.tpl || '' }), build: n.build, cparts: n.cparts, terms: n.terms } }); S.wn = null; S.stack = ['home', 'm2', 'wl2']; S.wtab = 'mine'; S.wl2d = null; toast(r.status === '草稿' ? '已存成草稿（擴展期開放）' : '作品已送出，開始累積共鳴'); openWk(r.id); } catch (er) { toast(er.message); } return; }
   }, true);
   view.addEventListener('input', e => { const t = e.target, n = S.wn; if (!n || !t.dataset) return; if (t.dataset.wst) { n.story[t.dataset.wst] = t.value; const b = document.querySelector('[data-wnext="1"]'); if (b) b.disabled = !n.story.hope.trim(); } if (t.dataset.wcf && n.cform) n.cform[t.dataset.wcf] = t.value; }, true);
   view.addEventListener('change', e => {
