@@ -2,7 +2,7 @@
 
 > 使用者 K.Y. 換 Claude 帳號繼續做這個專案。新帳號的記憶、對話、Claude Design 畫布、雲端工作資料夾都不會帶過去，**能帶過去的只有 GitHub repo 和使用者手上的 zip**。
 > 新視窗開工順序：`CLAUDE.md` → 本檔 → `docs/STATUS.md` → `docs/design/MD定稿確認清單.md` → 要接的題目的 MD。
-> 舊交接 `HANDOFF_1201`（PR #74，未合併）已併進本檔與 `docs/design/MD定稿確認清單.md`，PR #74 可關閉。
+> 12/01 的交接 PR #74 已合進本 PR（`docs/HANDOFF_1201.md` 留作紀錄、`docs/design/MD定稿確認清單.md`）；本 PR 合併後 #74 會一起顯示已合併。
 
 ## 0. 新帳號第一次要做的事
 
