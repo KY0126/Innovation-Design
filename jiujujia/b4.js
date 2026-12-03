@@ -131,7 +131,7 @@
     return `<div class="card k4walk" data-k4walkc="1"><b style="font-size:1.05em">第 ${Math.min(w.i, 2) + 1} 段：${esc(g.name)}</b><div class="k4bar"><i style="width:${(Math.min(w.i, 2) + 1) / 3 * 100}%"></i></div>
       <div class="k4seg">${segs.map((s, i) => `<span class="${i === Math.min(w.i, 2) ? 'on' : ''}">${esc(s.name)}</span>`).join('')}</div>
       <div class="rs" style="margin-top:6px">${g.lit ? '這一段亮：' + esc(g.names.join('、')) + '（' + g.lit + ' 個）' : '<b style="color:#A3002E">這一段沒有燈，半夜會暗</b>；建議放一個感應夜燈'}</div>
-      <div class="k4two"><button class="btn ghost" data-k4walk="${w.run ? 'pause' : 'play'}">${w.run ? '暫停' : (w.i >= 2 ? '再走一次' : '繼續')}</button>${ps && w.i < 2 ? '<button class="btn ghost" data-k4walk="next">跳到下一段</button>' : ''}<button class="btn ghost" data-k4walk="light">${S.wcmpPos != null && S.wcmpPos > 50 ? '切成關燈' : '切成開燈'}</button><button class="btn ghost" data-k4walk="stop">結束</button></div></div>`;
+      <div class="k4two"><button class="btn ghost" data-k4walk="${w.run ? 'pause' : 'play'}">${w.run ? '暫停' : (w.i >= 2 ? '再走一次' : '繼續')}</button>${ps && w.i < 2 ? '<button class="btn ghost" data-k4walk="next">下一段</button>' : ''}<button class="btn ghost" data-k4walk="light">${S.wcmpPos != null && S.wcmpPos > 50 ? '切成關燈' : '切成開燈'}</button><button class="btn ghost" data-k4walk="stop">結束</button></div></div>`;
   }
   let walkT = null;
   function walkStop() { if (walkT) { clearInterval(walkT); walkT = null; } }
@@ -191,7 +191,7 @@
       g.save(); g.translate(w.x, w.y); if (flip) g.scale(-1, 1); g.drawImage(o, -E.ax * s, -E.ay * s, E.w * s, E.h * s); g.restore();
     }
     // 沒有燈的段落：阿嬤旁邊標「暗」
-    if (!segs[w.seg].lit) { g.fillStyle = '#E62846'; const bx = w.x + 12, by = w.y - WALK_HT * .85; g.beginPath(); g.roundRect(bx, by, 22, 16, 4); g.fill(); g.fillStyle = '#fff'; g.font = '700 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('暗', bx + 11, by + 8.5); }
+    if (!segs[w.seg].lit) { g.fillStyle = '#E62846'; const bx = w.x + 12, by = w.y - WALK_HT * .85; g.beginPath(); g.roundRect(bx, by, 28, 20, 5); g.fill(); g.fillStyle = '#fff'; g.font = '700 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('暗', bx + 14, by + 10.5); }
     // 進度條
     const pw = d.bw - 20; g.fillStyle = 'rgba(80,80,90,.9)'; g.fillRect(10, d.bh - 12, pw, 4); g.fillStyle = '#D4003C'; g.fillRect(10, d.bh - 12, pw * Math.min(el / plan.T, 1), 4);
     g.restore(); return w;
