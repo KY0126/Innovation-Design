@@ -42,11 +42,11 @@ test('揪心願白板：業界平面圖、拖曳零件、移動、復原、離�
   // 點選放置（無拖曳）
   await page.click('[data-wcat="照明"]'); await page.click('[data-wsel="light"]'); await page.click('[data-wcad]', { position: { x: 60, y: 70 } });
   await expect(page.locator('[data-wpin]')).toHaveCount(2);
-  // 擺擺看兩步驟：擺放時只有 2D、畫面固定；擺好了看效果才有 3D 與開燈／關燈拖軸
+  // 擺擺看兩步驟：擺放時只有 2D、畫面固定；擺好了看效果才有照片與開燈／關燈拖軸（12/03 照片模式，不開放 720°）
   await expect(page.locator('[data-wview="3d"]')).toHaveCount(0);
   await page.click('[data-k4ph="view"]');
-  await expect(page.locator('.w3d canvas, .w3d .muted').first()).toBeVisible();
-  await expect(page.locator('.w3d .wcmp-h, .w3d .muted').first()).toBeVisible();
+  await expect(page.locator('.k4ph')).toBeVisible();
+  await expect(page.locator('.k4ph .wcmp-h')).toBeVisible();
   await page.click('[data-k4ph="place"]');
   await expect(page.locator('[data-wpin]')).toHaveCount(2);
   await page.click('[data-k4ph="view"]');
