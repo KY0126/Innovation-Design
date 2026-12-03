@@ -2,6 +2,12 @@
 // 讀 cad.js 的住宅模板：牆剖切到腰高、木地板與止滑磚材質、光影；零件位置與 2D 相同（mm）。
 // 手指拖曳旋轉、雙指或滾輪縮放；夜間模擬會讓夜燈與燈條亮起。
 import * as THREE from './vendor/three.module.min.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+// 12/03 真實家具：Poly Haven CC0 模型（home/models，見 README）；沒有的家具用圓角幾何建模
+const GLB = { sofa: 'sofa_02', stand: 'painted_wooden_nightstand', ward: 'painted_wooden_cabinet', shoe: 'painted_wooden_cabinet', chair: 'dining_chair_02', coffee: 'modern_coffee_table_01', dining: 'dining_table' };
+const MODELS = {}, GL = new GLTFLoader(); // 載入時一律當非金屬：沒有環境貼圖時金屬度會讓木頭發黑
+const model = n => MODELS[n] || (MODELS[n] = GL.loadAsync('home/models/' + n + '.glb').then(g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; [].concat(o.material).forEach(mt => { mt.metalness = 0; mt.metalnessMap = null; mt.envMapIntensity = 1; mt.needsUpdate = true; }); } }); return g.scene; }));
 
 // 12/03 多公版：o.tpl 指定公版（tplcad.js），沒指定就用 cad.js 的長輩家
 let C = window.JJJCAD;
@@ -34,6 +40,11 @@ function build(o) {
   const box = (w, h, d, mat, x, y, z, cast = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); b.castShadow = cast; b.receiveShadow = true; scene.add(b); return b; };
   const cyl = (r1, r2, h, mat, x, y, z, sz = 1) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 24), mat); b.scale.z = sz; b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
   const plant = (x, z, s = 1) => { cyl(.09 * s, .07 * s, .18 * s, M.pot, x, .09 * s, z); const l = new THREE.Mesh(new THREE.SphereGeometry(.17 * s, 12, 10), M.leaf); l.position.set(x, .3 * s, z); l.castShadow = true; scene.add(l); };
+  const rbox = (w, h, d, r, mat, x, y, z) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
+  const roomC = (x, z) => { for (const k of Object.keys(C.ROOMS)) { const [, rx, ry, rw, rh] = C.ROOMS[k]; if (m(rx) <= x && x <= m(rx + rw) && m(ry) <= z && z <= m(ry + rh)) return [m(rx + rw / 2), m(ry + rh / 2)]; } return [x, z]; };
+  const tables = C.FURN.filter(f => f[0] === 'table').map(f => [m(f[1] + f[3] / 2), m(f[2] + f[4] / 2)]);
+  // 放真實模型：朝向房間中心（椅子朝最近的桌子），以 90 度為單位轉，依家具框等比縮放、貼地
+  const place = (name, X, Z, W, D, face) => { const g = new THREE.Group(); scene.add(g); model(name).then(src => { const o = src.clone(true); let yaw = Math.atan2(face[0], face[1]); yaw = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2); o.rotation.y = yaw; const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()); let sc = Math.min(W / sz.x, D / sz.z); if (sz.y * sc > CUT - .03) sc = Math.min(sc, (CUT - .03) / sz.y); o.scale.setScalar(sc); const b2 = new THREE.Box3().setFromObject(o), c2 = b2.getCenter(new THREE.Vector3()); o.position.set(X + W / 2 - c2.x, -b2.min.y, Z + D / 2 - c2.z); g.add(o); if (R && R.built) draw(); }).catch(() => { }); };
   // 地坪
   // 底座：只到圖框（像建築剖切模型），四周留一點白邊
   box(m(B[2] - B[0]) + .3, .14, m(B[3] - B[1]) + .3, new THREE.MeshStandardMaterial({ color: night ? 0x34353b : 0xfbfaf8, roughness: .9 }), m((B[0] + B[2]) / 2), -.07, m((B[1] + B[3]) / 2), false);
@@ -61,17 +72,19 @@ function build(o) {
   C.FURN.forEach(([k, x, y, w, d]) => {
     if (!(x >= B[0] - 50 && y >= B[1] - 50 && x + w <= B[2] + 50 && y + d <= B[3] + 50)) return;
     const X = m(x), Z = m(y), W = m(w), D = m(d), cx = X + W / 2, cz = Z + D / 2;
-    if (k === 'bed') { box(W, .28, D, M.oak, cx, .14, cz); box(W, .9, .06, M.oak, cx, .45, Z + .03); box(W - .06, .2, D - .1, M.white, cx, .38, cz + .03); box(.11, .04, .26, M.slip, cx - .1, .02, Z + D + .2); box(.11, .04, .26, M.slip, cx + .06, .02, Z + D + .22); box(.58, .1, .34, M.linen, X + .38, .53, Z + .3); box(.58, .1, .34, M.linen, X + W - .38, .53, Z + .3); box(W + .02, .05, D * .62, M.duvet, cx, .5, Z + D - D * .31); }
+    const gk = k === 'table' ? (Math.max(W, D) >= 1.2 && Math.min(W, D) >= .7 ? 'dining' : 'coffee') : k;
+    if (GLB[gk]) { let f; if (k === 'chair' && tables.length) { const t = tables.slice().sort((a, b) => Math.hypot(a[0] - cx, a[1] - cz) - Math.hypot(b[0] - cx, b[1] - cz))[0]; f = [t[0] - cx, t[1] - cz]; } else { const rc = roomC(cx, cz); f = [rc[0] - cx, rc[1] - cz]; if (Math.hypot(f[0], f[1]) < .05) f = [0, -1]; } if (k === 'sofa') f = [0, -1]; place(GLB[gk], X, Z, W, D, f); if (k === 'sofa') { box(.5, .03, D * .8, M.throw, X + .35, .46, cz); plant(X + W + .25, Z + D - .2); } return; }
+    if (k === 'bed') { rbox(W, .28, D, .03, M.oak, cx, .14, cz); rbox(W, .95, .07, .03, M.oak, cx, .475, Z + .035); rbox(W - .08, .2, D - .14, .07, M.white, cx, .37, cz + .04); rbox(W - .02, .07, D * .62, .035, M.duvet, cx, .49, Z + D - D * .31); rbox(.6, .13, .36, .06, M.linen, X + .38, .52, Z + .3); rbox(.6, .13, .36, .06, M.linen, X + W - .38, .52, Z + .3); rbox(.11, .04, .26, .02, M.slip, cx - .1, .02, Z + D + .2); rbox(.11, .04, .26, .02, M.slip, cx + .06, .02, Z + D + .22); }
     else if (k === 'stand') { box(W, .5, D, M.oak, cx, .25, cz); cyl(.09, .12, .2, new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: .9 }), cx, .72, cz); }
     else if (k === 'ward' || k === 'shoe') { const hh = Math.min(k === 'ward' ? 2.1 : 1, CUT - .05); box(W, hh, D, M.white, cx, hh / 2, cz); }
-    else if (k === 'toilet') { box(W * .9, .42, .18, M.ceramic, cx, .55, Z + .12); cyl(.19, .15, .4, M.ceramic, cx, .2, Z + .45, 1.3); }
-    else if (k === 'basin') { box(W, .8, D, M.oak, cx, .4, cz); box(W + .02, .04, D + .02, M.ceramic, cx, .82, cz); cyl(.16, .12, .1, M.ceramic, cx, .88, cz + .03, .75); }
+    else if (k === 'toilet') { rbox(W * .85, .4, .2, .04, M.ceramic, cx, .55, Z + .12); const bowl = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.13, 0), new THREE.Vector2(.15, .2), new THREE.Vector2(.2, .36), new THREE.Vector2(.19, .4), new THREE.Vector2(.14, .38)], 32), M.ceramic); bowl.scale.z = 1.3; bowl.position.set(cx, 0, Z + .47); bowl.castShadow = bowl.receiveShadow = true; scene.add(bowl); rbox(.38, .03, .48, .1, M.ceramic, cx, .41, Z + .47); }
+    else if (k === 'basin') { rbox(W, .78, D, .02, M.oak, cx, .39, cz); rbox(W + .02, .06, D + .02, .02, M.ceramic, cx, .81, cz); cyl(.17, .13, .08, M.dark, cx, .82, cz + .02, .7); cyl(.015, .015, .16, M.chrome, cx, .92, Z + .06); }
     else if (k === 'shower') { box(W, .03, D, new THREE.MeshStandardMaterial({ color: 0xe4e2de, roughness: .4 }), cx, .015, cz, false); box(W, CUT - .05, .01, M.glass, cx, (CUT - .05) / 2, Z, false);  cyl(.14, .12, .32, M.stool, X + W * .3, .16, Z + D * .6); box(.04, .5, .3, M.towel, X + W - .05, CUT - .35, cz); }
     else if (k === 'sofa') { box(W, .42, D, M.sofa, cx, .21, cz); box(W, .4, .2, M.sofa, cx, .62, Z + D - .1); box(.18, .22, D, M.sofa, X + .09, .53, cz); box(.18, .22, D, M.sofa, X + W - .09, .53, cz);  box(.5, .03, D * .8, M.throw, X + .35, .44, cz); plant(X + W + .25, Z + D - .2); }
-    else if (k === 'tv') { box(W, .45, D, M.white, cx, .225, cz); box(1.2, .62, .04, M.dark, cx, .45 + .33, Z + .12); }
-    else if (k === 'washer') { box(W, .85, D, M.white, cx, .425, cz); cyl(.2, .2, .02, M.dark, cx, .86, cz);  plant(X - .25, cz, .9); }
+    else if (k === 'tv') { rbox(W, .45, D, .02, M.oak, cx, .225, cz); rbox(1.2, .68, .04, .015, M.dark, cx, .45 + .36, Z + .12); }
+    else if (k === 'washer') { rbox(W, .85, D, .04, M.white, cx, .425, cz); const ring = new THREE.Mesh(new THREE.TorusGeometry(.17, .025, 12, 32), M.chrome); ring.rotation.x = -Math.PI / 2; ring.position.set(cx, .855, cz); scene.add(ring); cyl(.15, .15, .01, M.glass, cx, .86, cz); plant(X - .25, cz, .9); }
     else if (k === 'counter') { box(W, .86, D, M.white, cx, .43, cz); box(W + .02, .04, D + .02, M.dark, cx, .88, cz);  cyl(.13, .13, .22, M.white, X + .25, 1.01, cz); }
-    else if (k === 'fridge') { const hh = Math.min(1.7, CUT - .05); box(W, hh, D, M.chrome, cx, hh / 2, cz); }
+    else if (k === 'fridge') { const hh = Math.min(1.7, CUT - .05); rbox(W, hh, D, .04, M.white, cx, hh / 2, cz); box(.02, hh * .4, .03, M.chrome, X + W - .08, hh * .6, Z + D + .01); }
     else if (k === 'table') box(W, .42, D, M.oak, cx, .21, cz);
     // 12/03 其他公版會用到的家具（長輩家沒有這些，不影響）
     else if (k === 'chair') box(W * .8, .45, D * .8, M.oak, cx, .225, cz);

@@ -1,4 +1,4 @@
-import bpy, json, math, sys, mathutils
+import bpy, math, json, math, sys, mathutils
 K=sys.argv[sys.argv.index('--')+1]; MODE=sys.argv[sys.argv.index('--')+2]; OUT=sys.argv[sys.argv.index('--')+3]
 SAMPLES=int(sys.argv[sys.argv.index('--')+4]) if len(sys.argv)>sys.argv.index('--')+4 else 96
 P=json.load(open('plans.json'))[K]
@@ -114,8 +114,43 @@ for o_,c,p,q,t,ext in WALLS:
         if e<=s: continue
         if o_=='h': box(s,c-t/2,e-s,t,0,SILL,M['wall']); box(s,c-t/2,e-s,t,SILL,6,M['cap']); box(s,c-15,e-s,30,SILL,WH-SILL,M['glass'])
         else: box(c-t/2,s,t,e-s,0,SILL,M['wall']); box(c-t/2,s,t,e-s,SILL,6,M['cap']); box(c-15,s,30,e-s,SILL,WH-SILL,M['glass'])
+# 12/03 真實家具：和網頁 3D（cad3d.js）用同一組 Poly Haven CC0 模型（jiujujia/home/models）
+import os
+from mathutils import Vector
+MDIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','jiujujia','home','models')
+GLBK={'sofa':'sofa_02','stand':'painted_wooden_nightstand','ward':'painted_wooden_cabinet','shoe':'painted_wooden_cabinet','chair':'dining_chair_02'}
+TABLES=[(f[1]+f[3]/2,f[2]+f[4]/2) for f in P['furn'] if f[0]=='table']
+def roomc(px,py):
+    for x,y,w,d,fn in P['rooms']:
+        if x<=px<=x+w and y<=py<=y+d: return (x+w/2,y+d/2)
+    return (px,py)
+def glb(name,x,y,w,d,face):
+    fp=os.path.join(MDIR,name+'.glb')
+    if not os.path.exists(fp): return False
+    before=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=fp)
+    objs=[o for o in bpy.data.objects if o not in before]
+    root=bpy.data.objects.new('m_'+name,None); bpy.context.collection.objects.link(root)
+    for o in objs:
+        if o.parent is None: o.parent=root
+    a=math.atan2(face[0],face[1]); a=round(a/(math.pi/2))*(math.pi/2); root.rotation_euler=(0,0,a)
+    bpy.context.view_layer.update()
+    pts=[o.matrix_world@Vector(c) for o in objs if o.type=='MESH' for c in o.bound_box]
+    if not pts: return False
+    mn=Vector((min(q.x for q in pts),min(q.y for q in pts),min(q.z for q in pts))); mx=Vector((max(q.x for q in pts),max(q.y for q in pts),max(q.z for q in pts)))
+    sc=min(mm(w)/max(mx.x-mn.x,1e-6),mm(d)/max(mx.y-mn.y,1e-6)); root.scale=(sc,sc,sc); bpy.context.view_layer.update()
+    pts=[o.matrix_world@Vector(c) for o in objs if o.type=='MESH' for c in o.bound_box]
+    cx=(min(q.x for q in pts)+max(q.x for q in pts))/2; cy=(min(q.y for q in pts)+max(q.y for q in pts))/2; mz=min(q.z for q in pts)
+    root.location=(root.location.x+mm(x+w/2)-cx, root.location.y+(-mm(y+d/2))-cy, root.location.z-mz)
+    return True
 for f in P['furn']:
     k,x,y,w,d=f[:5]; dr=f[5] if len(f)>5 else 'n'
+    if k in GLBK:
+        ccx,ccy=x+w/2,y+d/2
+        if k=='chair' and TABLES: t=min(TABLES,key=lambda t:(t[0]-ccx)**2+(t[1]-ccy)**2); face=(t[0]-ccx,t[1]-ccy)
+        else: rc=roomc(ccx,ccy); face=(rc[0]-ccx,rc[1]-ccy)
+        if k=='sofa': face={'n':(0,1),'s':(0,-1),'e':(-1,0),'w':(1,0)}.get(dr,(0,-1))
+        if abs(face[0])+abs(face[1])<1: face=(0,-1)
+        if glb(GLBK[k],x,y,w,d,face): continue
     if k=='bed':
         box(x,y,w,d,0,300,M['oak'],25); box(x+40,y+40,w-80,d-80,300,190,M['linen'],60)
         hx=dr in 'ns'; n=2 if (w if hx else d)>1100 else 1
