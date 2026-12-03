@@ -7,7 +7,7 @@
 
 | 項目 | 版本／位置 |
 |---|---|
-| 原型（Demo 版） | 12/02 晚：公版統一 S20（PR #88，main 87e7392）、選擇格局公版 S19（PR #87，main 33d1047）；main 820358e（12/02）：線上購物重做 PR #84、AR 放現場真實版 PR #85；介面總整理第 1～4 批 PR #78、#81、#82、#83；格局公版 PR #75；報修與預約到府 PR #72、#73 |
+| 原型（Demo 版） | 12/04：預約、報修、保固、方案與同意（定稿確認版 4＋4 輪修正，PR #98，main 5fe4ae9；截圖 `docs/design/預約報修定稿_1203/最終版介面_定稿確認版4_v5.png`）；12/02 晚：公版統一 S20（PR #88，main 87e7392）、選擇格局公版 S19（PR #87，main 33d1047）；main 820358e（12/02）：線上購物重做 PR #84、AR 放現場真實版 PR #85；介面總整理第 1～4 批 PR #78、#81、#82、#83；格局公版 PR #75；報修與預約到府 PR #72、#73 |
 | 原型（實用版） | `/live/app/`、`/live/admin/` 已上線；搬遷第 1～4 批與 LINE 小幫手已合併（#59～#63）；Supabase jjj 區 47 張表、5 支 Edge Function；收尾待總部帳號與手機實測 |
 | 實用版設計稿 | `docs/design/實用版_資料表權限與LINE循環.md`（v2，已確認） |
 | 決選構想計畫書 | 決選 v2（11/26 約 07:25，docx＋pdf＋md） |
@@ -38,8 +38,6 @@
 
 | 項目 | 你要做的事 |
 |---|---|
-| PR #98 預約、報修、保固、方案與同意（定稿確認版 4） | 看截圖與線上試用後說「合併」；示範數值（合作品牌、保養價 $2,500、店員回覆時限、保存 30／90 天）與條文待你和法務決定 |
-| PR #97 照片模式＋走一遍進 main | #94、#95 已由使用者手動合併進 main（12/03 11:25）；#96 合併進了 `stage2-b-real`，線上版還沒有，合併 #97 才會上線 |
 | 企業回饋（評審意見彙整 5 則）對應功能 | 12/03 盤點：四端主線都在，評審點名的技師覆核、實際成本、每案服務貢獻、停損門檻、服務商品包、責任表還沒做；等回覆 `docs/design/盤點與企業回饋優化_1202.md` 第 8 節 |
 | 第 6 步 ⑥ 手機實測 | ①～⑤ 已完成（11/26 21:00）：LINE Login「五子登科｜揪居家」Channel ID 2012816604、綁定 @071iyyoa、Callback 已設；Supabase 4 個 secrets 已存；Exposed schemas 已加 `jjj`；門市店員測試帳號 `e100001@staff.jiujujia.example`（高雄民族店，密碼 K.Y. 自設）。PR #55 合併後用手機測 |
 | 用語規範列出的 15 處禁用詞（基準線 9 組） | 決定要不要修 |
@@ -50,7 +48,7 @@
 
 ## 待更新進 zip（說「更新」時照這張清單做）
 
-- 原型快照換成 PR #98（stage2-home，定稿確認版 4）合併後的 main：新增 `jiujujia/home2.js`、`book5.js`、`plan3.js`、`legal4.js`、`home/banners/j0_hall.jpg`、`home/m1/`、`e2e/tests/final4.spec.js`；改 `app.html`、`guide.js` 與 7 個測試；定稿與實作截圖 `docs/design/預約報修定稿_1203/`。
+- 原型快照換成 PR #98（stage2-home，定稿確認版 4，12/04 已合併）後的 main：新增 `jiujujia/home2.js`、`book5.js`、`plan3.js`、`legal4.js`、`xp.js`、`tech2.js`、`home/banners/j0_hall.jpg`、`home/m1/`、`e2e/tests/final4.spec.js`；改 `app.html`、`guide.js` 與 7 個測試；定稿與實作截圖 `docs/design/預約報修定稿_1203/`。
 - 原型快照換成 12/03 合併後的 main（#93～#97）：公版寫實照片定稿、擺擺看真實家具（`jiujujia/home/models/`、`vendor/GLTFLoader.js` 等）、照片模式與走一遍動畫（`jiujujia/home/walk/`）；示意與素材 `docs/design/公版寫實化定稿_1203/`、`擺擺看真實家具_1203/`、`擺擺看照片模式_1203/`、`走一遍動畫_1203/`。
 
 - 原型快照換成公版統一 S20（stage2-tpl-unify）合併後的 main：新增 `jiujujia/home/tpl/A_plan.jpg`、`A_bed.jpg`、`e2e/tests/tpl-unify.spec.js`；改 `app.html`、`planmap.js`、`stage2.js`、`consultant.html`、`b4.js`、`shop.js`、`shopar.js`、`tpl.js`；定稿示意 `docs/design/img/示意_S20_公版統一_定稿.png`；未開放公版的 Gemini 提示詞 `docs/design/揪居家_未開放公版_Gemini提示詞與檢查標準.md`。舊的 `home/plan.jpg` 保留不刪（實用版與舊資料可能仍引用）。
@@ -105,6 +103,8 @@
 設計：`docs/design/實用版_Live版全功能搬遷設計.md`。Demo 不改寫；Live 真實量測用 `live-measure.js`（#57 已合併）。
 
 ## 之後要做
+
+- 12/04 決定：技師到府流程以「協力技師 App 定稿」為準。實作協力技師 App 的分支第一步先刪 `jiujujia/tech2.js`、`app.html` 載入它的那一行、`e2e/tests/final4.spec.js` 的「技師到府：打卡範圍圖…」那一項，再做新畫面（`tech2.js` 會把含 `rwRadar`／`#rwIn` 的打卡畫面換成舊設計）。在那之前線上版維持 main 這版。
 
 | 時間 | 項目 |
 |---|---|
