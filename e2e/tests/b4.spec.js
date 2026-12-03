@@ -78,6 +78,11 @@ test('擺擺看兩步驟：擺放（復原、全部清除）→ 看效果（開�
   await expect.poll(() => page.evaluate(() => Math.round(window.JJJAPP.S.wcmpPos))).toBeGreaterThan(70);
   await page.click('[data-k4walk="go"]');
   await expect(page.locator('.k4walk')).toContainText('第 1 段');
+  // 12/03 照片模式走一遍：阿嬤沿路線走（畫在照片上的 canvas），可跳到下一段
+  await expect(page.locator('.k4ph canvas[data-k4walkcv]')).toHaveCount(1);
+  await page.click('[data-k4walk="next"]');
+  await expect(page.locator('.k4walk')).toContainText('第 2 段');
+  await expect.poll(() => page.evaluate(() => window.JJJAPP.S.k4walk.el > 1)).toBe(true);
   await page.click('[data-k4walk="stop"]');
   await expect(page.locator('.k4walk')).toHaveCount(0);
   await page.click('[data-k4ph="place"]');
@@ -155,5 +160,18 @@ test('12/03 擺擺看跟著公版走：認識你的家選子女家 C，2D 與看
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.JJJCAD.tplNow())).toBe('');
   expect(await page.evaluate(() => !!window.JJJCAD.ROOMS.hall)).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('12/03 走一遍（照片模式）：走道沒放燈時，走道段標成沒有燈，文字卡提示要補燈', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await page.evaluate(() => localStorage.setItem('jjj_home0', JSON.stringify({ tpl: 'A', who: ['長輩獨居'], age: '75–84', floor: '' })));
+  await page.evaluate(() => window.JJJWISH.startNew());
+  await page.waitForSelector('[data-wst="hope"]');
+  await page.evaluate(() => { const n = window.JJJAPP.S.wn; Object.assign(n.story, { hope: '夜燈', stuck: '太暗', freq: '每天', types: ['防跌照明'] }); n.step = 1; window.JJJAPP.render(); n.build = [0, 2].map(i => window.JJJTPLNL.A[i]).map(([x, y], i) => ({ slot: i, part: 'light', x, y })); n.ph = 'view'; window.JJJAPP.render(); });
+  await page.click('[data-k4walk="go"]');
+  expect(await page.evaluate(() => window.JJJAPP.S.k4phw.segs.map(s => !!s.lit))).toEqual([true, false, true]);
+  await page.click('[data-k4walk="next"]');
+  await expect(page.locator('.k4walk')).toContainText('這一段沒有燈');
   expect(errs).toEqual([]);
 });
