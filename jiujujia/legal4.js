@@ -47,24 +47,24 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
   // ---------- 第二聯絡人（物業、保全）：3 點說明＋勾選 → 長輩本人確認 ----------
   V.c2edit = () => {
     const f = F(), w = f.c2w || '大樓物業管家', ok = !!f.c2ck;
-    return `${J.hdr('第二聯絡人')}<div class="scroll bk" style="padding-top:0"><div class="fh">修改第二聯絡人<small>夜間通報第 4 層：家人沒讀訊息時，請他們到場</small></div>
+    return `${J.hdr('第二聯絡人')}<div class="scroll bk" style="padding-top:0"><div class="fh">第二聯絡人<small>家人 10 分鐘沒讀異常通知時，由第二聯絡人到府查看</small></div>
       <div class="fm"><div class="lb">到場的人</div><div class="ch">${['大樓物業管家', '保全公司', '親友'].map(x => `<button data-lgc2w="${x}" aria-pressed="${w === x}">${x}</button>`).join('')}</div>
       <div class="sm"><div class="r"><span>名稱</span><b>${w === '保全公司' ? '示範保全（高雄）' : w === '親友' ? '李大明（姪子）' : '建工華廈管理室'}</b></div><div class="r"><span>電話</span><b>07-381-0000</b></div></div></div>
-      ${CS(w === '親友' ? '他會拿到什麼' : '物業或保全會拿到什麼', ['<b>只拿到</b>：哪一戶要去看、' + EN() + '的名字、你的電話', '<b>只在</b>：家人 10 分鐘都沒讀通知時才聯絡他們', '<b>可以隨時取消</b>，取消後立刻停止提供'], [ck('c2', '我已閱讀並同意提供以上資料', ok)], '看完整個資告知')}
-      <div class="hint o">要${EN()}本人在自己的手機同意後才生效。</div></div>
+      ${CS('提供給第二聯絡人的資料', ['<b>只拿到</b>：哪一戶要去看、' + EN() + '的名字、你的電話', '<b>只在</b>：家人 10 分鐘都沒讀通知時才聯絡他們', '<b>可以隨時取消</b>，取消後立刻停止提供'], [ck('c2', '我已閱讀並同意提供以上資料', ok)], '看完整個資告知')}
+      <div class="hint o">${EN()}本人同意後生效。</div></div>
       <div class="bkNx"><button class="btn ${ok ? '' : 'off'}" data-lg="c2send" ${ok ? '' : 'aria-disabled="true"'}>送給${EN()}確認</button></div>`;
   };
-  V.c2el = () => `${J.hdr(EN() + '的手機｜第二聯絡人')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">家人想請<br>${esc((ld().c2p || {}).w || '大樓物業管家')}<br>在緊急時來看你</div></div>
-    <div class="qt"><div class="r"><span>什麼時候</span><b>家人 10 分鐘沒讀通知時</b></div><div class="r"><span>他會知道</span><b>你的名字、哪一戶</b></div><div class="r"><span>可以取消</span><b>隨時</b></div></div></div>
-    <div class="bkNx eld"><button class="btn" data-lg="c2yes">我同意</button><button class="btn ghost" data-lg="c2no">我不要</button></div>`;
+  V.c2el = () => `${J.hdr('第二聯絡人設定')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">第二聯絡人設定</div><div style="color:#666;margin-top:6px">申請人：${ME()}<br>新增：${esc((ld().c2p || {}).w || '大樓物業管家')}</div></div>
+    <div class="qt"><div class="r"><span>聯絡時機</span><b>家人 10 分鐘沒讀通知時</b></div><div class="r"><span>提供資料</span><b>你的名字、哪一戶</b></div><div class="r"><span>取消</span><b>隨時可取消</b></div></div></div>
+    <div class="bkNx eld"><button class="btn" data-lg="c2yes">同意</button><button class="btn ghost" data-lg="c2no">不同意</button></div>`;
 
   // ---------- 邀請家人：長輩選家人可以看什麼 ----------
   const SEE = [['safe', '家裡平安狀態、每月摘要', 1], ['night', '夜間異常通知', 1], ['dev', '家電檔案與服務紀錄', 0], ['addr', '家裡地址', 0]];
   V.invel = () => { const f = F(), s = f.see || (f.see = Object.fromEntries(SEE.map(x => [x[0], !!x[2]])));
-    return `${J.hdr(EN() + '的手機｜誰可以看')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">${ME()}邀請<br>家人加入</div><div style="color:#666;margin-top:6px">加入後，他會看到：</div></div>
+    return `${J.hdr('家人加入申請')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">家人加入申請</div><div style="color:#666;margin-top:6px">邀請人：${ME()}<br>請選擇加入的家人可以查看的內容</div></div>
       <div class="box2">${SEE.map(([k, n]) => `<button class="rwx" data-lgsee="${k}" role="switch" aria-checked="${!!s[k]}"><span>${n}</span><span class="sw ${s[k] ? 'on' : ''}"></span></button>`).join('')}</div>
-      <div class="hint o" style="font-size:.85em">你可以之後在「家人與設定」改。</div></div>
-      <div class="bkNx eld"><button class="btn" data-lg="invYes">同意他加入</button><button class="btn ghost" data-lg="invNo">先不要</button></div>`; };
+      <div class="hint o" style="font-size:.85em">之後可以在「家人與設定」修改。</div></div>
+      <div class="bkNx eld"><button class="btn" data-lg="invYes">同意加入</button><button class="btn ghost" data-lg="invNo">不同意</button></div>`; };
 
   // ---------- 個資與同意紀錄（會員中心 › 一般設定） ----------
   V.consents = () => {
@@ -95,7 +95,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       const card = view.querySelector('[data-go="fam"]'); const box = card && card.parentElement;
       if (box && !box.querySelector('[data-go="c2edit"]')) box.insertAdjacentHTML('beforeend', `<button class="row" data-go="c2edit" style="width:100%"><span>第二聯絡人（物業、保全）</span><span class="muted">${ld().c2 ? esc(ld().c2.w) : '未設定'} <span class="chev">›</span></span></button><button class="row" data-go="consents" style="width:100%"><span>個資與同意紀錄</span><span class="chev">›</span></button>`);
       const ok = [...view.querySelectorAll('.okbox')].find(x => /邀請碼/.test(x.textContent));
-      if (ok && !ok.querySelector('[data-go="invel"]')) ok.insertAdjacentHTML('beforeend', `<div style="margin-top:6px">${ld().inv ? `${EN()}已同意（${esc(ld().inv.at)}）` : `加入前要${EN()}選他能看什麼 <button class="tag" data-go="invel">看${EN()}的確認畫面</button>`}</div>`);
+      if (ok && !ok.querySelector('[data-go="invel"]')) ok.insertAdjacentHTML('beforeend', `<div style="margin-top:6px">${ld().inv ? `${EN()}已同意（${esc(ld().inv.at)}）` : `等待${EN()}確認可查看的內容 <button class="tag" data-go="invel">查看</button>`}</div>`);
     }
     if (v === 'nset' && !view.querySelector('[data-lgmkt]')) { // 必要通知鎖住；行銷訊息另外同意
       const sc = view.querySelector('.scroll'), m = ld().mkt, open = F().mktOpen;
@@ -111,15 +111,15 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       if (sum) sum.insertAdjacentHTML('afterend', `<div class="bk" data-lgshop="1">${CS('結帳前請閱讀', ['<b>7 天猶豫期</b>：收到商品 7 天內可退貨，商品需完整', '<b>安裝</b>：技師到府安裝並回收舊機；安裝後的施工費不退', rent ? '<b>以租代買</b>：期滿前設備屬全國電子，期滿歸你；提前解約依租約計算' : '<b>發票</b>：開立電子發票，存到你的會員載具'], [ck('shop7', '我已閱讀退貨與 7 天猶豫期說明', F().shop7)].concat(rent ? [ck('rent', '我已閱讀並同意以租代買租約', F().rent)] : []), '看完整條款')}</div>`);
     }
     if (v === 'ai' && !ld().ai && !view.querySelector('.lgAi')) { // 揪問 AI 第一次使用
-      const sc = view.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div class="lgAi"><b>第一次使用揪問 AI</b>・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」<button class="btn ghost" data-lg="aiOk">我知道了</button></div>`);
+      const sc = view.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div class="lgAi"><b>揪問 AI 使用說明</b>・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」<button class="btn ghost" data-lg="aiOk">我知道了</button></div>`);
     }
   });
 
   // AR 第一次開相機前先說明
   function arSheet() {
     const v = document.getElementById('view'); if (!v || v.querySelector('.lgOv')) return;
-    v.insertAdjacentHTML('beforeend', `<div class="lgOv" role="dialog" aria-modal="true" aria-label="開相機前說明"><div class="sh bk"><div class="big">要開相機量走道和浴室</div><div class="wait"><div class="ln"><span>拍什麼</span><span>只量地面、門框、門檻，不拍人</span></div><div class="ln"><span>存多久</span><span>只存量到的尺寸；照片量完就刪除</span></div><div class="ln"><span>給誰看</span><span>你的門市店員和到府技師</span></div></div>
-      <div style="padding:0 12px">${ck('ar', `我知道了，這次由${EN()}同意在家裡量測`, F().arCk)}</div><div class="bt"><button class="btn ${F().arCk ? '' : 'off'}" data-lg="arOk">開啟相機</button><button class="btn ghost" data-lg="arNo">先不要</button></div></div></div>`);
+    v.insertAdjacentHTML('beforeend', `<div class="lgOv" role="dialog" aria-modal="true" aria-label="開相機前說明"><div class="sh bk"><div class="big">相機使用說明</div><div class="wait"><div class="ln"><span>拍什麼</span><span>只量地面、門框、門檻，不拍人</span></div><div class="ln"><span>存多久</span><span>只存量到的尺寸；照片量完就刪除</span></div><div class="ln"><span>給誰看</span><span>你的門市店員和到府技師</span></div></div>
+      <div style="padding:0 12px">${ck('ar', `我已了解，並已取得${EN()}同意在家中量測`, F().arCk)}</div><div class="bt"><button class="btn ${F().arCk ? '' : 'off'}" data-lg="arOk">開啟相機</button><button class="btn ghost" data-lg="arNo">先不要</button></div></div></div>`);
   }
   document.addEventListener('click', e => {
     const ar = e.target.closest('#arBtn[data-go="arm"]'); if (ar && !ld().ar && !F().arPass) { e.stopImmediatePropagation(); e.preventDefault(); return arSheet(); }

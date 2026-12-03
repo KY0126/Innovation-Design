@@ -12,9 +12,14 @@ test('已結案可以評價（技師看不到是誰評的）；方案區域圖�
   await expect(page.locator('.top h1')).toHaveText('評價這次服務');
   await expect(page.locator('.stars button')).toHaveCount(5);
   await expect(page.locator('#view')).toContainText('技師看不到是誰評的');
+  const sb = await page.locator('.stars button').first().evaluate(e => getComputedStyle(e).justifyContent);
+  expect(sb).toBe('center');
   await page.click('[data-rt="s|5"]'); await page.click('[data-rt="good|準時"]'); await page.click('[data-rt=send]');
   await expect(page.locator('#view .apSv', { hasText: '浴室門感測器' }).locator('[data-s4open]')).toHaveText('看紀錄');
   await go(page, ['home', 'pl']);
+  // 同心圓改成方案內容清單
+  await expect(page.locator('svg[role=img] title', { hasText: '同心圓' })).toHaveCount(0);
+  await expect(page.locator('.planInc')).toContainText('已包含');
   await expect(page.locator('.zn')).toHaveCount(6);
   await expect(page.locator('.zn.own')).toHaveCount(3);
   await page.click('[data-zone=廚房]');
@@ -26,9 +31,9 @@ test('已結案可以評價（技師看不到是誰評的）；方案區域圖�
   await expect(page.locator('[data-up=send]')).toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-up=ck]'); await page.click('[data-up=send]');
   await page.click('[data-zonemap] [data-go=upel]');
-  await expect(page.locator('.eld .big')).toContainText('升級「安心方案」');
+  await expect(page.locator('.eld .big')).toHaveText('方案升級申請');
   await page.click('[data-up=yes]');
-  await expect(page.locator('[data-zonemap]')).toContainText('下一期起每月 $449');
+  await expect(page.locator('[data-zonemap]')).toContainText('下期起每月 $449');
   expect(errs).toEqual([]);
 });
 
@@ -82,5 +87,21 @@ test('技師今日工單：狀態欄同寬靠右，不加勾勾', async ({ page 
   for (const t of await pks.allTextContents()) expect(t).not.toContain('✓');
   const w = await pks.evaluateAll(L => L.map(x => Math.round(x.getBoundingClientRect().width)));
   expect(new Set(w).size).toBe(1);
+  expect(errs).toEqual([]);
+});
+
+test('技師已指派：門市依距離、時段、資格派工，可看技師資料；預約第 4 步可指定上次的技師', async ({ page }) => {
+  const errs = await login(page, '0912000002');
+  await page.evaluate(() => localStorage.setItem('jjj_rb', JSON.stringify({ orders: [{ id: 'C1', kind: 'svc', ty: 'care', title: '浴室門感測器｜換電池', st: 0, p: 2, created: '2026/12/02' }] })));
+  await go(page, ['home', 'm2']);
+  await page.click('.svHero2 [data-go=techas]');
+  await expect(page.locator('.top h1')).toHaveText('技師資料');
+  await expect(page.locator('#view')).toContainText('由門市安排的原因');
+  await expect(page.locator('#view')).toContainText('手機號碼不公開');
+  await go(page, ['home', 'rb']); await page.click('[data-bkgo=care]');
+  await page.locator('[data-bkdev]').first().click(); await page.click('[data-bk=next]');
+  await page.locator('[data-bksym]').first().click(); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
+  await page.click('[data-bktech=last]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
+  await expect(page.locator('#view')).toContainText('指定吳技師');
   expect(errs).toEqual([]);
 });

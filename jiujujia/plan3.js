@@ -38,7 +38,7 @@
 .qt{background:var(--card);margin:10px 12px;border-radius:14px;padding:6px 14px}.qt .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F0ECE8;font-size:.95em}.qt .r:first-child{border-top:0}.qt .r span:first-child{color:#777;flex:none}.qt .r b{text-align:right}
 .qt .tot{font-size:1.15em;font-weight:900;color:var(--brand)}.oldn{text-decoration:line-through;color:#aaa;margin-right:6px}
 .eld{font-size:1.18em}.eld .big{font-size:1.6em;font-weight:900;line-height:1.35}.bkNx.eld .btn{font-size:1.15em;padding:16px}
-.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}.stars button{border:1.5px solid #D8D2CC;background:#fff;border-radius:12px;padding:10px 0;white-space:nowrap;font:inherit;font-size:.85em}.stars button[aria-pressed=true]{border-color:var(--brand);background:#FFF5F7;color:var(--brand);font-weight:800}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}.stars button{border:1.5px solid #D8D2CC;background:#fff;border-radius:12px;padding:10px 0;white-space:nowrap;font:inherit;font-size:.85em;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-width:0}.stars button[aria-pressed=true]{border-color:var(--brand);background:#FFF5F7;color:var(--brand);font-weight:800}
 `; document.head.appendChild(s);
   }
 
@@ -80,11 +80,23 @@
     const upc = isBasic() ? `<div class="pad3"><img src="home/banners/j0.jpg" alt=""><div class="tx"><b>升級安心方案</b><small>每季浴室清潔或家電清洗、每年到府檢查、門市店員每月關心</small><div class="r2"><span>$299 → $449／月</span><button class="btn" data-go="upq">看升級報價</button></div></div></div>` : '';
     const liv = `<div class="pad3"><img src="home/banners/j2.jpg" alt=""><div class="tx"><b>揪團聚｜客廳陪伴方案</b><span class="tg">擴展期</span><small>客廳視訊、用藥與作息提醒，家人遠端陪伴</small><div class="r2"><span>每月 +$150 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
     const cards = !up ? '' : own ? upc || `<div class="card muted">${up}已經在揪夜安方案裡。</div>` : up === '廚房' ? kit : up === '客廳' ? liv : `<div class="card muted">${up}的方案在擴展期開放，可以先登記優先通知。<button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
-    const ug = UP().agreed ? `<div class="okbox" style="margin:0 12px 10px">升級安心方案：${EN()}已在 ${esc(UP().at)} 同意，下一期起每月 $449</div>` : UP().sent ? `<div class="card muted" style="margin:0 12px 10px">升級安心方案：已送給${EN()}確認，等他在自己的手機按同意 <button class="tag" data-go="upel">看${EN()}的畫面</button></div>` : '';
-    return `<div data-zonemap="1"><div class="sec">家裡的空間<span class="muted" style="font-weight:400;font-size:.85em">　點一個區域，看那裡可以加什麼</span></div>${ug}<div class="zmap${up ? ' dim' : ''}"><div style="position:relative"><img src="home/tpl/A_2d.png" alt="公版區域圖">${z}</div></div>${cards}</div>`;
+    const ug = UP().agreed ? `<div class="okbox" style="margin:0 12px 10px">安心方案｜${EN()} ${esc(UP().at)} 已同意，下期起每月 $449</div>` : UP().sent ? `<div class="card" style="margin:0 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>升級安心方案<span class="muted" style="display:block;font-size:.85em">等待${EN()}確認</span></span><button class="tag" data-go="upel">查看</button></div>` : '';
+    return `<div data-zonemap="1"><div class="sec">空間與方案<span class="muted" style="font-weight:400;font-size:.85em">　點選區域，查看可加購的方案</span></div>${ug}<div class="zmap${up ? ' dim' : ''}"><div style="position:relative"><img src="home/tpl/A_2d.png" alt="公版區域圖">${z}</div></div>${cards}</div>`;
+  }
+  // 同心圓看不懂：換成「方案內容」清單（已包含／之後可加）
+  const DESC = { 家電檔案: '保固、電量提醒自動登錄', 夜間動線照明: '感應夜燈 3、門窗感測 2、智慧插座 1', 晨起平安確認: '門窗感測 1、人體感測 1', 用電異常提醒: '智慧插座 3、溫度感測 1', 門檻提示燈條: '浴室門口，夜間自動亮起', 異常時依序通知家人: '先問長輩，再通知家人與第二聯絡人', '影像確認（選配）': '走廊或門口攝影機，平常不上傳', 家電保養: '擴展期開放', 家電換新: '擴展期開放' };
+  function planList(view) {
+    const svg = [...view.querySelectorAll('svg[role=img]')].find(x => /同心圓/.test((x.querySelector('title') || {}).textContent || '')); if (!svg) return;
+    const wrap = svg.parentElement, col = svg.nextElementSibling; if (!col) return;
+    const inc = [], later = [];
+    [...col.children].forEach(x => { const t = x.textContent.trim(); if (/^○/.test(t)) later.push(t.replace(/^○\s*/, '').replace('（之後評估）', '')); else if (t) inc.push(t); });
+    if (!inc.includes('家電檔案')) inc.unshift('家電檔案');
+    ['家電保養', '家電換新'].forEach(n => { if (!inc.includes(n) && !later.includes(n)) later.push(n); });
+    const row = (n, on) => `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ${on ? 'ok' : 'mu'}" style="flex:none">${on ? '已包含' : '之後可加'}</span></div>`;
+    wrap.outerHTML = `<div class="planInc" style="margin-top:8px">${inc.map(n => row(n, 1)).join('')}${later.map(n => row(n, 0)).join('')}</div>`;
   }
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
-    if (v !== 'pl') return; const p = S.hh && S.hh.plan; if (!p || p.status === '待確認') return;
+    if (v !== 'pl') return; planList(view); const p = S.hh && S.hh.plan; if (!p || p.status === '待確認') return;
     const first = view.querySelector('.scroll > .card'); if (!first || view.querySelector('[data-zonemap]')) return;
     first.insertAdjacentHTML('afterend', zmap());
   });
@@ -93,15 +105,15 @@
   const diff = () => { const d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0), days = end.getDate() - d.getDate(); return { days, amt: Math.round((449 - 299) * days / 30), from: `${d.getMonth() + 1}/${d.getDate() + 1}`, to: `${end.getMonth() + 1}/${end.getDate()}` }; };
   V.upq = () => {
     const f = diff(), ok = !!S.upCk;
-    return `${J.hdr('升級報價單')}<div class="scroll bk" style="padding-top:0"><div class="fh">升級安心方案之後<small>確認後交給${EN()}本人同意</small></div>
+    return `${J.hdr('升級報價單')}<div class="scroll bk" style="padding-top:0"><div class="fh">升級報價<small>送出後由${EN()}本人確認</small></div>
       <div class="qt"><div class="r"><span>現在的方案</span><b>揪夜安｜基本方案 $299／月</b></div><div class="r"><span>升級後</span><b>揪夜安｜安心方案</b></div><div class="r"><span>多了什麼</span><b>每季清潔或清洗、每年到府檢查</b></div><div class="r"><span>這一期要補</span><b>${$n(f.amt)}（${f.from}～${f.to}）</b></div><div class="r"><span>下一期起每月</span><b><span class="oldn">$299</span><span class="tot">$449</span></b></div><div class="r"><span>生效日</span><b>${EN()}同意的那天</b></div></div>
       ${J.consent ? J.consent('升級前請閱讀', ['月付不綁約，可以隨時改回原方案', '設備歸你所有；退訂後家電檔案仍免費使用', `升級要${EN()}本人在自己的手機按同意才生效`], [`<button class="ckr" role="checkbox" aria-checked="${ok}" data-up="ck"><i></i><span>我已閱讀方案說明與費用</span></button>`], '看完整條款') : ''}</div>
       <div class="bkNx"><button class="btn ${ok ? '' : 'off'}" data-up="send" ${ok ? '' : 'aria-disabled="true"'}>送給${EN()}確認</button></div>`;
   };
-  V.upel = () => `${J.hdr(EN() + '的手機｜確認升級')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">家人想幫你<br>升級「安心方案」</div></div>
+  V.upel = () => `${J.hdr('方案升級申請')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">方案升級申請</div><div style="color:#666;margin-top:6px">申請人：${esc((S.me && S.me.name) || '家人')}<br>揪夜安｜基本方案 改為 安心方案</div></div>
     <div class="qt"><div class="r"><span>會多</span><b>每季清潔、每年到府檢查</b></div><div class="r"><span>每月</span><b>$299 變 $449</b></div><div class="r"><span>一次費用</span><b>不用</b></div></div>
-    <div class="hint o" style="font-size:.85em">不同意也沒關係，原本的方案照常運作。</div></div>
-    <div class="bkNx eld"><button class="btn" data-up="yes">我同意</button><button class="btn ghost" data-up="no">我不要</button></div>`;
+    <div class="hint o" style="font-size:.85em">不同意的話，原本的方案照常使用。</div></div>
+    <div class="bkNx eld"><button class="btn" data-up="yes">同意</button><button class="btn ghost" data-up="no">不同意</button></div>`;
 
   // ---------- 我的服務卡片：等你確認→比較；已結案→評價 ----------
   const wrap = () => {

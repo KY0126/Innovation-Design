@@ -19,7 +19,7 @@
   const ymd = t => { const d = new Date(t); return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); };
   const WK = '日一二三四五六';
 
-  const VIEWS = ['bk', 'bkwait', 'bkdone', 'askq'];
+  const VIEWS = ['bk', 'bkwait', 'bkdone', 'askq', 'techas'];
   VIEWS.forEach(v => { if (J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
   const aiHide = () => { const AI = window.JJJAI; if (AI && AI.HIDE) VIEWS.forEach(v => { if (!AI.HIDE.includes(v)) AI.HIDE.push(v); }); };
   aiHide(); window.addEventListener('load', aiHide);
@@ -174,11 +174,12 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       }
     } else if (s === 3) {
       body = selCard(b) + `<div class="fh">${survey(b) ? '選場勘時間' : '希望到府的時間'}<small>門市確認後會用 LINE 和 App 通知你</small></div><div class="fm"><div class="slots">${slots().map(([d, t]) => { const k = d + ' ' + t; return `<button data-bkslot="${k}" aria-pressed="${b.slot === k}">${d}<small>${t}</small></button>`; }).join('')}</div></div>`;
+      body += `<div class="fm"><div class="lb">技師<small>由綁定門市依距離、時段與資格安排</small></div><div class="ch">${[['any', '都可以'], ['last', '指定上次的吳技師']].map(([k, n]) => `<button data-bktech="${k}" aria-pressed="${(b.tech || 'any') === k}">${n}</button>`).join('')}</div><div class="hint">${(b.tech || 'any') === 'last' ? '吳技師這個時段沒空時，門市會先問你要改時間或換人' : '派好後通知你技師的名字、照片與資格'}</div></div>`;
       nx = next('下一步：確認送出', !!b.slot);
     } else {
       const fix = b.t === 'fix';
       body = `<div class="sm"><div class="h">${fix ? '報修內容' : '預約內容'}<button data-bk="edit0">修改</button></div><div class="r"><span>${b.t === 'ins' ? '項目' : '家電'}</span><b>${esc(label(b))}</b></div><div class="r"><span>${b.t === 'care' ? '要做' : '問題'}</span><b>${esc(b.sym.join('、'))}</b></div><div class="r"><span>${fix ? '能不能修' : survey(b) ? '場勘' : '費用'}</span><b>${fix ? (b.ask ? '可以（門市店員確認）' : '可以（全國電子購買）') : survey(b) ? '先場勘再報價' : '照價目表'}</b></div></div>
-        <div class="sm"><div class="h">${survey(b) ? '場勘時間' : '到府時間'}<button data-bk="edit3">修改</button></div><div class="r"><span>希望時間</span><b>${esc(b.slot || '')}</b></div></div>
+        <div class="sm"><div class="h">${survey(b) ? '場勘時間' : '到府時間'}<button data-bk="edit3">修改</button></div><div class="r"><span>希望時間</span><b>${esc(b.slot || '')}</b></div><div class="r"><span>技師</span><b>${b.tech === 'last' ? '指定吳技師' : '門市安排'}</b></div></div>
         <div class="sm"><div class="h">聯絡與地址</div><div class="r"><span>到府聯絡人</span><b>${EN()}（長輩）</b></div><div class="r"><span>地址</span><b>高雄市三民區建工路 123 號 5 樓</b></div></div>
         ${consent('送出前請閱讀', [`<b>費用</b>：${fix ? '原廠到府檢測後報價，你同意才維修' : survey(b) ? '場勘後給正式報價，你同意才施工' : '照價目表，材料與追加項目現場先問你'}；技師出發後取消收空趟費 $500`, '<b>7 天解除權</b>：依消費者保護法，可以在期限內解除', `<b>個資</b>：只用在這次${fix ? '報修' : '預約'}，給${fix ? '原廠' : '門市'}與技師聯絡你和${EN()}`], [ck('terms', '我已閱讀並同意服務條款、取消與費用說明、個資告知事項', b.ck.terms), ck('elder', `我已取得${EN()}同意到府，並提供他的聯絡資料`, b.ck.elder)], '看完整條款')}`;
       const need = ['terms', 'elder'].filter(k => !b.ck[k]).length;
@@ -190,7 +191,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   // 送給店員後的等待頁（這還不是報修單）
   V.bkwait = () => {
     const o = ORD().find(x => x.id === S.bkAsk) || {};
-    return `${J.hdr('問門市｜' + esc(o.topic || '能不能修'))}<div class="scroll bk" style="padding-top:0">${o.snap ? stp(Object.assign({}, o.snap, { step: 2 })) : ''}<div class="wait"><div class="big">${STAFF[0]}正在確認<br>${esc(o.q || '')}</div>
+    return `${J.hdr('問門市｜' + esc(o.topic || '能不能修'))}<div class="scroll bk" style="padding-top:0">${o.snap ? stp(Object.assign({}, o.snap, { step: 2 })) : ''}<div class="wait"><div class="big">店員確認中</div><div style="color:#666;margin:-8px 0 10px">${esc(o.q || '')}</div>
       <div class="ln"><span>已收到</span><span>${o.snap ? '家電、問題、照片都存好了，不用再填一次' : '你的問題已送到門市'}</span></div><div class="ln"><span>回覆時間</span><span>${STAFF[2]}</span></div><div class="ln"><span>回覆後</span><span>LINE 和 App 通知你${o.snap ? '，按「繼續預約」從第 4 步接著填' : ''}</span></div></div>
       ${o.snap ? '<div class="hint o">這還不是報修單，店員確認可以修之後才會預約到府。</div>' : ''}
       <div class="demo">示範：模擬門市店員回覆<div class="ch">${[['ok', '原廠可以修'], ['ws', '修繕工坊可以處理'], ['no', '不建議修']].map(([k, n]) => `<button data-bkreply="${o.id}|${k}">${n}</button>`).join('')}</div></div></div>
@@ -202,6 +203,17 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       <div class="ln"><span>單號</span><span>${esc(o.no || '')}｜已受理</span></div><div class="ln"><span>接下來</span><span>${o.ty === 'fix' ? `原廠 1～2 個工作天內打電話給${EN()}確認時間` : o.survey ? '門市店員帶技師到府場勘，之後給正式報價' : '門市確認到府時段後通知你'}</span></div><div class="ln"><span>通知</span><span>LINE 和 App 都會通知你</span></div></div></div>
       <div class="bkNx"><button class="btn" data-bk="toSvc">看進度（我的服務）</button><button class="btn ghost" data-bk="toHome">回揪居家</button></div>`;
   };
+
+  // ---------- 技師已指派（門市依距離、時段、資格派工；不讓使用者自己搜尋技師） ----------
+  V.techas = () => {
+    const rated = ORD().some(o => o.rating && o.rating.next === '指定這位技師');
+    return `${J.hdr('技師資料')}<div class="scroll bk" style="padding-top:12px"><div class="adv" style="padding:14px"><img src="map/real/icons/av_go.png" alt="" style="width:56px;height:64px;border-radius:12px;object-fit:contain;background:#F6F4F1"><span><b style="font-size:1.1em">吳技師</b><small>全國修繕工坊｜工號 W-0213</small></span></div>
+      <div class="sm"><div class="r"><span>證照</span><b>室內配線技術士（乙級）</b></div><div class="r"><span>年資</span><b>8 年</b></div><div class="r"><span>評價</span><b>4.9（128 則）</b></div><div class="r"><span>揪夜安安裝</span><b>36 次</b></div></div>
+      <div class="sm"><div class="h">由門市安排的原因</div><div class="r"><span>距離</span><b>離${EN()}家約 3 公里</b></div><div class="r"><span>時段</span><b>你選的時段有空</b></div><div class="r"><span>資格</span><b>可安裝揪夜安設備</b></div>${rated ? '<div class="r"><span>指定</span><b>你上次指定這位</b></div>' : ''}</div>
+      <div class="hint o">技師的手機號碼不公開，用轉接撥打；完整地址出發當天才給技師。到門口時，${EN()}的手機會收到 4 碼打卡碼。</div>
+      <div class="pad"><button class="btn ghost" data-bkask="換技師">想換技師（問門市）</button></div></div>`;
+  };
+  document.addEventListener('click', e => { const t = e.target.closest('[data-bkask]'); if (t && J.askStore) J.askStore(t.dataset.bkask === '換技師' ? '其他' : t.dataset.bkask); });
 
   // ---------- 問門市（共用介面，依入口自動帶入要問的事） ----------
   const TOPICS = ['能不能修', '揪夜安設備', '小家電送修', '到府估價', '換新', '方案變更', '第二聯絡人', '其他'];
@@ -242,7 +254,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (v !== 'm2' || S.home !== 'parents' || !window.JJJS4 || !A()) return;
     const on = A().services().find(x => !x.done && x.id !== 'b' && !/^[qQ]/.test(x.id) && window.JJJS4.pos(x.id) === 2); if (!on) return;
     const at = view.querySelector('.scroll'); if (!at || at.querySelector('.svHero2')) return;
-    const html = `<div class="hcard jhero svHero2" data-techgo="${on.id}"><div class="jbd"><div class="muted" style="font-size:.85em">技師出發中</div><h2 style="margin:2px 0 4px">吳技師約 7 分鐘到</h2><div class="muted" style="font-size:.88em">${esc(on.t)}</div><div class="jbts" style="margin-top:10px"><button class="btn" data-s4open="${on.id}">看技師位置</button><button class="btn ghost" data-bk="call">撥打（轉接）</button></div></div></div>`;
+    const html = `<div class="hcard jhero svHero2" data-techgo="${on.id}"><div class="jbd"><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:.85em">技師出發中</span><button class="tag" data-go="techas">技師資料</button></div><h2 style="margin:2px 0 4px">吳技師約 7 分鐘到</h2><div class="muted" style="font-size:.88em">${esc(on.t)}</div><div class="jbts" style="margin-top:10px"><button class="btn" data-s4open="${on.id}">看技師位置</button><button class="btn ghost" data-bk="call">撥打（轉接）</button></div></div></div>`;
     const top = at.querySelector('.hcard,.today-sum'); if (top) top.insertAdjacentHTML('beforebegin', html); else at.insertAdjacentHTML('afterbegin', html);
   });
 
@@ -268,7 +280,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     go('bk');
   }, true);
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-bk],[data-bkdev],[data-bkitem],[data-bkoth],[data-bksym],[data-bkslot],[data-bkck],[data-bkreply],[data-bkres],[data-askt],[data-askw]'); if (!t) return;
+    const t = e.target.closest('[data-bk],[data-bkdev],[data-bkitem],[data-bkoth],[data-bksym],[data-bkslot],[data-bktech],[data-bkck],[data-bkreply],[data-bkres],[data-askt],[data-askw]'); if (!t) return;
     const d = t.dataset, b = S.bk;
     const ta = document.getElementById('bkDesc'); if (ta && b) b.desc = ta.value;
     if (d.bkdev) { b.dev = +d.bkdev; b.oth = null; return keep(); }
@@ -276,6 +288,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (d.bkoth) { const [k, v] = d.bkoth.split('|'); b.oth[k] = b.oth[k] === v && k === 'photo' ? '' : v; if (k === 'photo' && /LINE/.test(v) && b.oth.photo) toast('已用 LINE 傳連結給' + EN() + '，拍完會自動帶進來'); return keep(); }
     if (d.bksym) { const i = b.sym.indexOf(d.bksym); if (b.t === 'care') b.sym = [d.bksym]; else i >= 0 ? b.sym.splice(i, 1) : b.sym.push(d.bksym); return keep(); }
     if (d.bkslot) { b.slot = d.bkslot; return keep(); }
+    if (d.bktech) { b.tech = d.bktech; return keep(); }
     if (d.bkck) { if (d.bkck === 'ack') b.oth.ack = !b.oth.ack; else b.ck[d.bkck] = !b.ck[d.bkck]; return keep(); }
     if (d.askt) { S.askq.topic = d.askt; return keep(); }
     if (d.askw) { S.askq.when = d.askw; return keep(); }
