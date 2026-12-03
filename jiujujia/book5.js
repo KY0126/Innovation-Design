@@ -71,7 +71,7 @@
 .bk .big{font-size:1.45em;font-weight:900;line-height:1.35;margin-bottom:14px}
 .bk .wait .ln{display:flex;gap:10px;padding:9px 0;border-top:1px solid #F0ECE8;font-size:.95em}.bk .wait .ln span:first-child{color:#888;flex:none;width:64px}
 .bk .demo{margin:8px 12px;padding:10px 12px;border:1px dashed #CFC8C2;border-radius:12px;font-size:.85em;color:#666}.bk .demo .ch{margin-top:6px}
-.bkNx{flex:none;padding:10px 12px;background:#F4F2F0;border-top:1px solid #E6E1DC}.bkNx .btn{margin:0}.bkNx .btn+.btn{margin-top:8px}.bkNx small{display:block;text-align:center;color:#888;font-size:.8em;margin-top:6px}
+.bkNx{flex:none;padding:10px 12px;background:#F4F2F0;border-top:1px solid #e6e1dc}.bkNx .btn{margin:0}.bkNx .btn+.btn{margin-top:8px}.bkNx small{display:block;text-align:center;color:#888;font-size:.8em;margin-top:6px}
 .bkNx .btn.off{opacity:.45}
 .pcb{display:block;width:calc(100% - 24px);margin:10px 12px;background:var(--card);border:0;border-radius:16px;overflow:hidden;text-align:left;font:inherit;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pcb .im{height:118px;background:#EEE center/cover no-repeat}

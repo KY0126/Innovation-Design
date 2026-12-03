@@ -30,7 +30,7 @@
 .h2i .bt button{border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85em;border:1.5px solid var(--brand);color:var(--brand);background:#fff;font-family:inherit;min-height:0;margin:0}
 .h2i .bt button.p{background:var(--brand);color:#fff}
 .ric{width:30px;height:30px;flex:none;margin-right:12px}
-.h2tt{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-bottom:1px solid var(--line,#E6E1DC)}
+.h2tt{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-bottom:1px solid var(--line,#e6e1dc)}
 .h2tt button{border:0;background:none;padding:12px 4px 10px;font:inherit;color:var(--muted);border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:6px}
 .h2tt button[aria-pressed=true]{color:var(--brand);font-weight:800;border-bottom-color:var(--brand)}
 .h2st{display:grid;grid-template-columns:repeat(4,auto);gap:6px;padding:10px 12px 4px}
@@ -47,10 +47,10 @@
 .h2c .bd{flex:1;min-width:0}.h2c .bd b{display:block}.h2c .bd small{display:block;color:var(--muted);font-size:.82em}
 .h2c .s4bar{width:100%}
 .h2c .fx{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid #EAE5E0;font-size:.92em}
-.h2c .fx .k{color:#777;flex:none;font-weight:600;padding-right:10px;border-right:1px solid #E6E1DC}
+.h2c .fx .k{color:#777;flex:none;font-weight:600;padding-right:10px;border-right:1px solid #e6e1dc}
 .h2c .fx .v{flex:1;font-weight:600}.h2c .fx .v b{color:var(--brand)}
 .h2c .fx button{flex:none;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.88em;min-height:0;margin:0}
-.h2cta{flex:none;padding:10px 12px;background:#F4F2F0;border-top:1px solid #E6E1DC}.h2cta .btn{margin:0}.h2cta small{display:block;text-align:center;color:#888;font-size:.78em;margin-top:6px}
+.h2cta{flex:none;padding:10px 12px;background:#F4F2F0;border-top:1px solid #e6e1dc}.h2cta .btn{margin:0}.h2cta small{display:block;text-align:center;color:#888;font-size:.78em;margin-top:6px}
 .h2emp{text-align:center;padding:48px 24px 20px}.h2emp b{display:block;font-size:1.1em}.h2emp p{color:#777;font-size:.92em;line-height:1.7;margin-top:8px}
 .h2bg{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:40;display:flex;align-items:flex-end}
 .h2sh{background:#fff;border-radius:20px 20px 0 0;width:100%;padding:10px 16px 16px}
