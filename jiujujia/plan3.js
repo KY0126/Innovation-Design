@@ -36,10 +36,9 @@
 .pad3 .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.pad3 .r2 span{font-weight:900}.pad3 .r2 .btn{margin:0;width:auto;padding:8px 14px}
 .pad3 .r2 .tot{color:var(--brand);font-weight:900}
 .pad3 .tg{font-size:.75em;border:1px solid #D8D2CC;border-radius:6px;padding:1px 6px;color:#666;margin-left:6px;font-weight:600}
-.planExp{position:relative;margin:10px 0 4px;border:1px solid #e6e1dc;border-radius:12px;overflow:hidden}
-.planExp .in{padding:10px 12px}.planExp .in b{display:block}.planExp ul{margin:4px 0 0 18px;font-size:.88em;line-height:1.7;color:#444}.planExp .pr{font-weight:800;margin-top:4px}
-.planExp::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.72)}
-.planExp .lab{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);background:#5C5650;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.9em;white-space:nowrap}
+.planH{font-size:.85em;color:#777;font-weight:700;padding:6px 0 2px}
+.planOne{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #F0ECE8}.planOne>span{flex:1;min-width:0}.planOne b{display:block;font-weight:600}.planOne small{display:block;color:#777;font-size:.85em;line-height:1.5}
+.planOne button{flex:none;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85em}
 .qt{background:var(--card);margin:10px 12px;border-radius:14px;padding:6px 14px}.qt .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F0ECE8;font-size:.95em}.qt .r:first-child{border-top:0}.qt .r span:first-child{color:#777;flex:none}.qt .r b{text-align:right}
 .qt .tot{font-size:1.15em;font-weight:900;color:var(--brand)}.oldn{text-decoration:line-through;color:#aaa;margin-right:6px}
 .eld{font-size:1.18em}.eld .big{font-size:1.6em;font-weight:900;line-height:1.35}.bkNx.eld .btn{font-size:1.15em;padding:16px}
@@ -97,10 +96,12 @@
     [...col.children].forEach(x => { const t = x.textContent.trim(); if (/^○/.test(t)) later.push(t.replace(/^○\s*/, '').replace('（之後評估）', '')); else if (t) inc.push(t); });
     if (!inc.includes('家電檔案')) inc.unshift('家電檔案');
     ['家電保養', '家電換新'].forEach(n => { if (!inc.includes(n) && !later.includes(n)) later.push(n); });
-    const EXP = { 家電保養: ['冷氣清洗每年 1 次', '洗衣機槽清洗', '除濕機濾網更換', '年度到府健檢', '每年 $1,990 起（示範）'], 家電換新: ['舊機到府估價與回收', '以舊換新折抵', '以租代買 24 期', '新機安裝與家電檔案自動登錄', '依商品報價'] };
-    const exp = n => { const L = EXP[n] || []; return `<div class="planExp"><div class="in"><b>${esc(n)}</b><ul>${L.slice(0, -1).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="pr">${esc(L[L.length - 1] || '')}</div></div><span class="lab">擴展期開放｜開發中</span></div>`; };
-    const row = (n, on) => !on && EXP[n] ? exp(n) : `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ${on ? 'ok' : 'mu'}" style="flex:none">${on ? '已包含' : '之後可加'}</span></div>`;
-    wrap.outerHTML = `<div class="planInc" style="margin-top:8px">${inc.map(n => row(n, 1)).join('')}${later.map(n => row(n, 0)).join('')}</div>`;
+    // 參考 ServiceTitan、Housecall Pro 的會員方案：分「方案已包含」與「加購／單次服務」，單次服務直接連到預約
+    const ONE = { 家電保養: ['不在月費內，可以單次預約', '冷氣清洗 $2,500 起、家電健檢；安心方案每季一次免費（示範）', '預約保養清洗', 'data-bkgo="care"'], 家電換新: ['不在月費內，需要時再用', '修或換新比較、以舊換新折抵、以租代買', '看換新建議', 'data-go="cmp3" data-k="washer"'] };
+    const row = (n, on) => on ? `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ok" style="flex:none">已包含</span></div>` : '';
+    const one = n => { const o = ONE[n]; return o ? `<div class="planOne"><span><b>${esc(n)}</b><small>${esc(o[1])}</small></span><button ${o[3]}>${esc(o[2])}</button></div>` : ''; };
+    const L2 = later.filter(n => ONE[n]), L3 = later.filter(n => !ONE[n]);
+    wrap.outerHTML = `<div class="planInc" style="margin-top:8px"><div class="planH">方案已包含</div>${inc.map(n => row(n, 1)).join('')}${L3.map(n => `<div class="row"><span>${esc(n)}</span><span class="rtag">擴展期開放</span></div>`).join('')}${L2.length ? `<div class="planH" style="margin-top:12px">單次使用（不在月費內）</div>${L2.map(one).join('')}` : ''}</div>`;
   }
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
     if (v !== 'pl') return; planList(view); const p = S.hh && S.hh.plan; if (!p || p.status === '待確認') return;
@@ -112,12 +113,12 @@
   const diff = () => { const d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0), days = end.getDate() - d.getDate(); return { days, amt: Math.round((449 - 299) * days / 30), from: `${d.getMonth() + 1}/${d.getDate() + 1}`, to: `${end.getMonth() + 1}/${end.getDate()}` }; };
   V.upq = () => {
     const f = diff(), ok = !!S.upCk;
-    return `${J.hdr('升級報價單')}<div class="scroll bk" style="padding-top:0"><div class="fh">升級報價<small>送出後由${EN()}本人確認</small></div>
+    return `${J.hdr('升級報價單')}<div class="scroll bk" style="padding-top:0"><div class="fh">揪夜安｜基本方案 改為 安心方案<small>送出後由${EN()}本人確認</small></div>
       <div class="qt"><div class="r"><span>現在的方案</span><b>揪夜安｜基本方案 $299／月</b></div><div class="r"><span>升級後</span><b>揪夜安｜安心方案</b></div><div class="r"><span>多了什麼</span><b>每季清潔或清洗、每年到府檢查</b></div><div class="r"><span>這一期要補</span><b>${$n(f.amt)}（${f.from}～${f.to}）</b></div><div class="r"><span>下一期起每月</span><b><span class="oldn">$299</span><span class="tot">$449</span></b></div><div class="r"><span>生效日</span><b>${EN()}同意的那天</b></div></div>
       ${J.consent ? J.consent('升級前請閱讀', ['月付不綁約，可以隨時改回原方案', '設備歸你所有；退訂後家電檔案仍免費使用', `升級要${EN()}本人在自己的手機按同意才生效`], [`<button class="ckr" role="checkbox" aria-checked="${ok}" data-up="ck"><i></i><span>我已閱讀方案說明與費用</span></button>`], '看完整條款') : ''}</div>
       <div class="bkNx"><button class="btn ${ok ? '' : 'off'}" data-up="send" ${ok ? '' : 'aria-disabled="true"'}>送給${EN()}確認</button></div>`;
   };
-  V.upel = () => `${J.hdr('方案升級申請')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">方案升級申請</div><div style="color:#666;margin-top:6px">申請人：${esc((S.me && S.me.name) || '家人')}<br>揪夜安｜基本方案 改為 安心方案</div></div>
+  V.upel = () => `${J.hdr('待確認')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">方案升級申請</div><div style="color:#666;margin-top:6px">申請人：${esc((S.me && S.me.name) || '家人')}<br>揪夜安｜基本方案 改為 安心方案</div></div>
     <div class="qt"><div class="r"><span>會多</span><b>每季清潔、每年到府檢查</b></div><div class="r"><span>每月</span><b>$299 變 $449</b></div><div class="r"><span>一次費用</span><b>不用</b></div></div>
     <div class="hint o" style="font-size:.85em">不同意的話，原本的方案照常使用。</div></div>
     <div class="bkNx eld"><button class="btn" data-up="yes">同意</button><button class="btn ghost" data-up="no">不同意</button></div>`;

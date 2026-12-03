@@ -35,7 +35,8 @@
 .lgOv .ln{display:flex;gap:10px;padding:9px 0;border-top:1px solid #F0ECE8;font-size:.92em}.lgOv .ln span:first-child{color:#888;flex:none;width:64px}
 .lgOv .bt{padding:8px 12px 0}.lgOv .bt .btn{margin:0}.lgOv .bt .btn+.btn{margin-top:8px}
 .lgInvRow{display:flex!important;align-items:center;gap:12px;border:0;background:none;font:inherit;text-align:left;padding:12px 0;border-top:1px solid var(--line,#EEE)}
-.lgInvRow .av{width:36px;height:36px;border-radius:50%;background:#ECE8E4;color:#6B655F;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.lgInvRow .av{width:36px;height:36px;border-radius:50%;background:#E3DFDB;flex:none}
+.lgMem{display:flex!important;align-items:center;gap:12px}.lgMem>img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}.lgMem>span:first-of-type{flex:1}
 .lgInvRow .n{flex:1;min-width:0}.lgInvRow .n b{display:block;font-weight:600}.lgInvRow .n .muted{display:block;font-size:.85em}
 .lgInvRow .mg{color:#555;font-size:.9em;flex:none;border:1px solid #D8D2CC;border-radius:999px;padding:4px 12px}
 .lgCode{margin:6px 12px 0;background:#F6F4F1;border-radius:14px;padding:14px;text-align:center}.lgCode b{display:block;font-size:1.8em;letter-spacing:6px;margin:4px 0}.lgCode small{color:#777;font-size:.82em}
@@ -52,21 +53,21 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
   // ---------- 第二聯絡人（物業、保全）：3 點說明＋勾選 → 長輩本人確認 ----------
   V.c2edit = () => {
     const f = F(), w = f.c2w || '大樓物業管家', ok = !!f.c2ck;
-    return `${J.hdr('第二聯絡人')}<div class="scroll bk" style="padding-top:0"><div class="fh">第二聯絡人<small>家人 10 分鐘沒讀異常通知時，由第二聯絡人到府查看</small></div>
+    return `${J.hdr('第二聯絡人')}<div class="scroll bk" style="padding-top:0"><div class="hint o" style="margin-top:12px;font-size:.88em">家人 10 分鐘沒讀異常通知時，由第二聯絡人到府查看</div>
       <div class="fm"><div class="lb">到場的人</div><div class="ch">${['大樓物業管家', '保全公司', '親友'].map(x => `<button data-lgc2w="${x}" aria-pressed="${w === x}">${x}</button>`).join('')}</div>
       <div class="sm"><div class="r"><span>名稱</span><b>${w === '保全公司' ? '示範保全（高雄）' : w === '親友' ? '李大明（姪子）' : '建工華廈管理室'}</b></div><div class="r"><span>電話</span><b>07-381-0000</b></div></div></div>
       ${CS('提供給第二聯絡人的資料', ['<b>只拿到</b>：哪一戶要去看、' + EN() + '的名字、你的電話', '<b>只在</b>：家人 10 分鐘都沒讀通知時才聯絡他們', '<b>可以隨時取消</b>，取消後立刻停止提供'], [ck('c2', '我已閱讀並同意提供以上資料', ok)], '看完整個資告知')}
       <div class="hint o">${EN()}本人同意後生效。</div></div>
       <div class="bkNx"><button class="btn ${ok ? '' : 'off'}" data-lg="c2send" ${ok ? '' : 'aria-disabled="true"'}>送給${EN()}確認</button></div>`;
   };
-  V.c2el = () => `${J.hdr('第二聯絡人設定')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">第二聯絡人設定</div><div style="color:#666;margin-top:6px">申請人：${ME()}<br>新增：${esc((ld().c2p || {}).w || '大樓物業管家')}</div></div>
+  V.c2el = () => `${J.hdr('待確認')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">第二聯絡人設定</div><div style="color:#666;margin-top:6px">申請人：${ME()}<br>新增：${esc((ld().c2p || {}).w || '大樓物業管家')}</div></div>
     <div class="qt"><div class="r"><span>聯絡時機</span><b>家人 10 分鐘沒讀通知時</b></div><div class="r"><span>提供資料</span><b>你的名字、哪一戶</b></div><div class="r"><span>取消</span><b>隨時可取消</b></div></div></div>
     <div class="bkNx eld"><button class="btn" data-lg="c2yes">同意</button><button class="btn ghost" data-lg="c2no">不同意</button></div>`;
 
   // ---------- 邀請家人：長輩選家人可以看什麼 ----------
   const SEE = [['safe', '家裡平安狀態、每月摘要', 1], ['night', '夜間異常通知', 1], ['dev', '家電檔案與服務紀錄', 0], ['addr', '家裡地址', 0]];
   V.invel = () => { const f = F(), s = f.see || (f.see = Object.fromEntries(SEE.map(x => [x[0], !!x[2]])));
-    return `${J.hdr('家人加入申請')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">家人加入申請</div><div style="color:#666;margin-top:6px">邀請人：${ME()}<br>請選擇加入的家人可以查看的內容</div></div>
+    return `${J.hdr('待確認')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">家人加入申請</div><div style="color:#666;margin-top:6px">邀請人：${ME()}<br>請選擇加入的家人可以查看的內容</div></div>
       <div class="box2">${SEE.map(([k, n]) => `<button class="rwx" data-lgsee="${k}" role="switch" aria-checked="${!!s[k]}"><span>${n}</span><span class="sw ${s[k] ? 'on' : ''}"></span></button>`).join('')}</div>
       <div class="hint o" style="font-size:.85em">之後可以在「家人與設定」修改。</div></div>
       <div class="bkNx eld"><button class="btn" data-lg="invYes">同意加入</button><button class="btn ghost" data-lg="invNo">不同意</button></div>`; };
@@ -99,10 +100,13 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
     if (v === 'hset') {
       const card = view.querySelector('[data-go="fam"]'); const box = card && card.parentElement;
       if (box && !box.querySelector('[data-go="c2edit"]')) box.insertAdjacentHTML('beforeend', `<button class="row" data-go="c2edit" style="width:100%"><span>第二聯絡人（物業、保全）</span><span class="muted">${ld().c2 ? esc(ld().c2.w) : '未設定'} <span class="chev">›</span></span></button><button class="row" data-go="consents" style="width:100%"><span>個資與同意紀錄</span><span class="chev">›</span></button>`);
+      // 成員加示範頭像
+      const AVN = { 李小姐: 'li', 陳小姐: 'chen', 林小姐: 'sis', 李大哥: 'boss', 鄭阿姨: 'chen' };
+      const mc = view.querySelector('.scroll > .card'); if (mc) [...mc.querySelectorAll(':scope > .row')].forEach((r, i) => { if (r.classList.contains('lgMem') || r.classList.contains('lgInvRow')) return; const nm = ((r.querySelector('b') || {}).textContent || '').trim(); const k = AVN[nm] || ['li', 'boss', 'chen', 'sis'][i % 4]; r.classList.add('lgMem'); r.insertAdjacentHTML('afterbegin', `<img src="home/av/${k}.png" alt="">`); });
       const ok = [...view.querySelectorAll('.okbox')].find(x => /邀請碼/.test(x.textContent));
       if (ok && S.invite) { // 參考 Apple 家人共享、Google 家庭群組：邀請中的人列在成員清單，點進去管理（重新傳送、取消）
         const inv = ld().inv, exp = (() => { const d = new Date(Date.now() + 7 * 864e5); return `${d.getMonth() + 1}/${d.getDate()}`; })();
-        const ib = view.querySelector('[data-a="invite"]'); ok.remove(); (ib || view.querySelector('.scroll .card')).insertAdjacentHTML(ib ? 'beforebegin' : 'beforeend', `<button class="row lgInvRow" data-lginv="1" style="width:100%"><span class="av">${inv ? '家' : '邀'}</span><span class="n"><b>${inv ? '新家人' : '邀請中的家人'}</b><span class="muted">${inv ? `已加入｜${EN()} ${esc(inv.at)} 確認可查看的內容` : `等待加入，${EN()}確認後生效｜${exp} 到期`}</span></span><span class="mg">${inv ? '設定' : '管理'}</span></button>`);
+        const ib = view.querySelector('[data-a="invite"]'); ok.remove(); (ib || view.querySelector('.scroll .card')).insertAdjacentHTML(ib ? 'beforebegin' : 'beforeend', `<button class="row lgInvRow" data-lginv="1" style="width:100%"><span class="av"></span><span class="n"><b>${inv ? '新家人' : '邀請中的家人'}</b><span class="muted">${inv ? `已加入｜${EN()} ${esc(inv.at)} 確認可查看的內容` : `等待加入，${EN()}確認後生效｜${exp} 到期`}</span></span><span class="mg">${inv ? '設定' : '管理'}</span></button>`);
       }
       if (F().invSheet && S.invite && !view.querySelector('.lgOv')) view.insertAdjacentHTML('beforeend', `<div class="lgOv" data-lginvx="bg" role="dialog" aria-modal="true" aria-label="管理邀請"><div class="sh"><div class="big">管理邀請</div>
         <div class="lgCode"><small>邀請碼</small><b>${esc(S.invite)}</b><small>家人註冊後輸入，7 天內有效，只能用一次</small></div>

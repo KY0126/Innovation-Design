@@ -99,7 +99,7 @@ test('預約技師到府 5 步：三種同版型；清單裡沒有這台→問�
   await page.click('[data-bk=next]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
   await expect(page.locator('[data-consent] li')).toHaveCount(3);
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
-  await expect(page.locator('.top h1')).toHaveText('報修完成');
+  await expect(page.locator('.bk .big')).toHaveText('報修已送出');
   await expect(page.locator('#view')).toContainText(/F-\d{8}-\d{2}｜已受理/);
   // 清單裡沒有這台 → 送給店員確認 → 等待頁
   await page.evaluate(() => window.JJJAPP.go('rb'));

@@ -20,14 +20,18 @@ test('已結案可以評價（技師看不到是誰評的）；方案區域圖�
   // 同心圓改成方案內容清單
   await expect(page.locator('svg[role=img] title', { hasText: '同心圓' })).toHaveCount(0);
   await expect(page.locator('.planInc')).toContainText('已包含');
-  await expect(page.locator('.planExp .lab').first()).toHaveText('擴展期開放｜開發中');
-  await expect(page.locator('.planExp').first()).toContainText('冷氣清洗每年 1 次');
+  // 家電保養、家電換新原型已有：列在「單次使用」並連到預約與換新比較，不蓋遮罩
+  await expect(page.locator('.planOne')).toHaveCount(2);
+  await expect(page.locator('.planOne [data-bkgo=care]')).toHaveText('預約保養清洗');
+  await expect(page.locator('.planOne.xp')).toHaveCount(0);
   await expect(page.locator('.zn')).toHaveCount(6);
   await expect(page.locator('.zn.own')).toHaveCount(3);
   await page.click('[data-zone=廚房]');
   await expect(page.locator('.zn.up')).toHaveText('廚房');
   await expect(page.locator('.zmap.dim')).toHaveCount(1);
   await expect(page.locator('.pad3')).toContainText('揪食光');
+  // 還在開發中的功能統一半遮罩＋「功能擴展中，敬請期待」
+  await expect(page.locator('.pad3.xp .xpl')).toHaveText('功能擴展中，敬請期待');
   await page.click('[data-zone=浴室]');
   await expect(page.locator('.pad3 .oldn')).toHaveText('$299');
   await page.click('[data-go=upq]');
@@ -49,11 +53,13 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   await page.click('[data-go=c2edit]');
   await expect(page.locator('[data-consent] li')).toHaveCount(3);
   await page.click('[data-lgck=c2]'); await page.click('[data-lg=c2send]');
-  await expect(page.locator('.top h1')).toContainText('第二聯絡人');
+  await expect(page.locator('.top h1')).toHaveText('待確認'); await expect(page.locator('.eld .big')).toHaveText('第二聯絡人設定');
   await page.click('[data-lg=c2yes]');
   await page.click('[data-a=invite]');
   // 邀請中的家人列在成員清單，點「管理」看邀請碼與長輩確認畫面（不用綠底卡片）
   await expect(page.locator('.lgInvRow')).toContainText('邀請中的家人');
+  await expect(page.locator('.lgInvRow .av')).toHaveText('');
+  await expect(page.locator('.lgMem img').first()).toHaveAttribute('src', /home\/av\//);
   await expect(page.locator('#view .okbox', { hasText: '邀請碼' })).toHaveCount(0);
   await page.click('[data-lginv]'); await expect(page.locator('.lgCode')).toBeVisible();
   await page.click('[data-lginva=elder]');

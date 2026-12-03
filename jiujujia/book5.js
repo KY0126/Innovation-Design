@@ -199,7 +199,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   };
   V.bkdone = () => {
     const o = ORD().find(x => x.id === S.bkDone) || {};
-    return `${J.hdr(o.ty === 'fix' ? '報修完成' : '預約完成')}<div class="scroll bk"><div class="wait"><div class="big">${o.ty === 'fix' ? '報修' : '預約'}已送出</div>
+    return `${J.hdr(TY[o.ty] || '預約技師到府')}<div class="scroll bk"><div class="wait"><div class="big">${o.ty === 'fix' ? '報修' : '預約'}已送出</div>
       <div class="ln"><span>單號</span><span>${esc(o.no || '')}｜已受理</span></div><div class="ln"><span>接下來</span><span>${o.ty === 'fix' ? `原廠 1～2 個工作天內打電話給${EN()}確認時間` : o.survey ? '門市店員帶技師到府場勘，之後給正式報價' : '門市確認到府時段後通知你'}</span></div><div class="ln"><span>通知</span><span>LINE 和 App 都會通知你</span></div></div></div>
       <div class="bkNx"><button class="btn" data-bk="toSvc">看進度（我的服務）</button><button class="btn ghost" data-bk="toHome">回揪居家</button></div>`;
   };
