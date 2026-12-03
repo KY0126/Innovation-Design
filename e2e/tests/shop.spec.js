@@ -89,6 +89,9 @@ test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 
   await page.fill('[data-esfm="name"]', '陳小姐'); await page.fill('[data-esfm="phone"]', '0912000002'); await page.fill('[data-esfm="address"]', '高雄市三民區建工路 1 號');
   await page.click('[data-esnext="2"]');
   await page.locator('[data-espay]').first().click();
+  // 12/03 定稿確認版 4：結帳前勾選退貨與 7 天猶豫期說明
+  await expect(page.locator('[data-lgshop] li')).toHaveCount(3);
+  await page.click('[data-lgck="shop7"]');
   await page.click('[data-esnext="3"]');
   await expect(page.locator('#view')).toContainText('訂單已成立');
   await expect(page.locator('#view')).toContainText('已折 NT$260');

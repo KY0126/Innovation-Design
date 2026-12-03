@@ -35,22 +35,46 @@ test('家電檔案依分類分組、有圖；家電詳情摘要卡＋收合段�
   expect(errs).toEqual([]);
 });
 
-test('我的服務合併 3 份清單、用 4 個數字圈；會員中心兩行；要處理的事一列一顆按鈕先顯示 3 項', async ({ page }) => {
+test('我的服務分三頁（維修／保養／修繕）＋狀態圈圈＋搜尋篩選＋固定預約鈕；會員中心 3 列；需處理在家電檔案', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => localStorage.setItem('jjj_rb', JSON.stringify({ orders: [{ id: 'F1', kind: 'fix', title: '洗衣機｜脫水異音', st: 1, p: 1, created: '2026/12/01' }, { id: 'S1', kind: 'svc', title: '浴室扶手 ×1', store: '建工二門市', date: '12/4（五）09:00–11:00', st: 0, p: 2, total: 800, created: '2026/12/01' }] })));
   await go(page, ['m1']);
+  await expect(page.locator('#view .sec', { hasText: '揪居家' })).toHaveCount(1);
+  await expect(page.locator('#view .ric')).toHaveCount(3);
+  await expect(page.locator('#view .row', { hasText: '報修與預約到府' })).toHaveCount(0);
   await page.click('#view [data-go="mysvc"]');
   await expect(page.locator('.top h1')).toHaveText('我的服務');
-  await expect(page.locator('#view .apSv').first().locator('.s4bar li')).toHaveCount(4);
-  await expect(page.locator('#view .apSv', { hasText: '等你確認' })).toContainText('確認報價');
-  await page.locator('#view .apSv', { hasText: '等你確認' }).locator('[data-s4open]').click();
+  await expect(page.locator('[data-h2t]')).toHaveText([/家電維修/, /保養清洗/, /修繕安裝/]);
+  await expect(page.locator('[data-h2s]')).toHaveText([/全部/, /已受理/, /處理中/, /已結案/]);
+  await expect(page.locator('.h2cta [data-rb="fix"]')).toHaveText('預約家電維修');
+  const card = page.locator('#view .apSv', { hasText: '洗衣機' });
+  await expect(card.locator('.s4bar li')).toHaveCount(4);
+  await expect(card.locator('.fx .k')).toHaveText('能不能修');
+  // 等你確認：先比較修與換新，再選「修這台」進原廠報價確認
+  await expect(card.locator('.fx .v')).toContainText('原廠報價 $2,800');
+  await card.locator('[data-cmpfix]').click();
+  await expect(page.locator('.top h1')).toHaveText('修或換新比較');
+  await expect(page.locator('.cmpT .hd')).toHaveText(['', '修這台', '換新甲款', '換新乙款']);
+  await page.click('[data-cmpgo^="fix|"]');
   await expect(page.locator('#view .s4now h4')).toContainText('原廠報價確認');
-  await go(page, ['home', 'm2']); await page.waitForTimeout(400);
-  const box = page.locator('.sec', { hasText: '要處理的事' }).locator('xpath=following-sibling::*[1]');
-  await expect(box.locator('.apTd').first()).toContainText('預約｜等你確認');
-  await expect(box.locator('.apTd:visible')).toHaveCount(3);
-  await box.locator('[data-tdall]').click();
-  expect(await page.locator('.sec', { hasText: '要處理的事' }).locator('xpath=following-sibling::*[1]').locator('.apTd:visible').count()).toBeGreaterThan(3);
+  await go(page, ['home', 'mysvc']);
+  await page.click('[data-h2t="ins"]');
+  await expect(page.locator('.h2cta [data-rb="svc"]')).toHaveText('預約修繕安裝');
+  await expect(page.locator('#view .apSv', { hasText: '浴室扶手' })).toBeVisible();
+  await page.fill('[data-h2q]', '找不到的東西'); await page.press('[data-h2q]', 'Enter');
+  await expect(page.locator('.h2emp')).toContainText('找不到符合的紀錄');
+  await page.fill('[data-h2q]', ''); await page.press('[data-h2q]', 'Enter');
+  await page.click('[data-h2f]'); await page.click('[data-h2fh="parents"]'); await page.click('[data-h2fa]');
+  await expect(page.locator('.h2fb i')).toHaveText('1');
+  await expect(page.locator('.h2af button')).toHaveText('長輩家 ✕');
+  // 揪居家主頁不再有「要處理的事」；紅圈數字＝家電檔案「需處理」項數
+  await page.evaluate(() => { window.JJJAPP.S.home = 'parents'; });
+  await go(page, ['home', 'm2']); await page.waitForTimeout(300);
+  await expect(page.locator('.sec', { hasText: '要處理的事' })).toHaveCount(0);
+  const n = await page.locator('.h2r[data-go="hf"] .h2n').textContent();
+  await page.click('.h2r[data-go="hf"]');
+  await expect(page.locator('.h2td .h2i')).toHaveCount(Number(n));
+  await expect(page.locator('.h2td [data-rbook]')).toHaveCount(1);
   await go(page, ['home', 'rb']);
   await expect(page.locator('#view [data-go="mysvc"]')).toContainText('我的服務');
   expect(errs).toEqual([]);

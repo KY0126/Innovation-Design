@@ -29,7 +29,7 @@ test('① 結帳兩條路：訂閱要填到府資訊；換新家電加入購物�
   await expect(page.locator('#view')).toContainText('洗脫烘洗衣機');
   await expect(page.locator('.esslot')).toBeVisible();
   await expect(page.locator('nav.nav [data-nav="cart"]')).toHaveAttribute('aria-current', 'page');
-  await page.click('[data-esnext="1"]'); await page.click('[data-esnext="2"]'); await page.locator('[data-espay]').first().click(); await page.click('[data-esnext="3"]');
+  await page.click('[data-esnext="1"]'); await page.click('[data-esnext="2"]'); await page.locator('[data-espay]').first().click(); await page.click('[data-lgck="shop7"]'); await page.click('[data-esnext="3"]');
   await expect(page.locator('#view')).toContainText('訂單已成立');
   const O = (await J(page, '/home/orders')).orders;
   expect(O[0].items[0].g).toBe('商品');
