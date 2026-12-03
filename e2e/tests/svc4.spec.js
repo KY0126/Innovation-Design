@@ -24,8 +24,8 @@ test('揪夜安服務進度：4 段 11 個時間點，已完成是實心紅底�
   // 第 2 段：已完成的第 1 段是實心紅底白色數字，不打勾
   await expect(stage(page).nth(0)).toHaveClass(/dn/);
   await expect(stage(page).nth(0).locator('i')).toHaveText('1');
-  await expect(page.locator('#view .s4now h4')).toContainText('技師出發');
-  await expect(page.locator('#view .s4fam')).toContainText('技師出發');
+  await expect(page.locator('#view .s4now h4')).toContainText('師傅出發');
+  await expect(page.locator('#view .s4fam')).toContainText('師傅出發');
   for (const n of ['到場報到', '身分核對', '施工進行', '現場追加確認']) { await page.click('[data-s4="jy|adv"]'); await expect(page.locator('#view .s4now h4')).toContainText(n); }
   await expect(page.locator('#view .s4pane')).toContainText('新的合計');
   await page.click('[data-s4="jy|addYes"]');
@@ -37,7 +37,7 @@ test('揪夜安服務進度：4 段 11 個時間點，已完成是實心紅底�
   await expect(pane).toContainText('已付');
   await expect(pane.locator('.s4tot')).toContainText('合計');
   await expect(pane.locator('.s4tot span')).toHaveText('$800');
-  await expect(pane).toContainText('現場付給技師（現金）');
+  await expect(pane).toContainText('現場付給師傅（現金）');
   await expect(pane).toContainText('LINE 不會跟你收款');
   await page.click('[data-s4="jy|px|add"]');
   await expect(pane.locator('.s4det')).toContainText('多向性扶手');
@@ -80,6 +80,6 @@ test('家電維修：5 步送出，服務進度第 1 段是原廠報價確認；
   await page.locator('.rbSheet [data-s4$="|resok"]').click();
   await expect(page.locator('.rbSheet')).toHaveCount(0);
   await page.locator('[data-s4$="|quoteYes"]').click();
-  await expect(page.locator('#view .s4now h4')).toContainText('技師出發');
+  await expect(page.locator('#view .s4now h4')).toContainText('師傅出發');
   expect(errs).toEqual([]);
 });

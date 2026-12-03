@@ -55,7 +55,7 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
     seen.add(st.n);
     if (st.h === '門市店員（電腦版）｜今天') ui.kpiQuote = await page.locator('.kpis > *', { hasText: '待整合報價' }).first().innerText();
     if (st.h === '整合成一張報價') ui.handoffNote = await page.getByText('家庭交付').count();
-    if (st.h === '技師｜今日工單') ui.techCard = await page.locator('.card.focus').first().innerText();
+    if (st.h === '師傅｜今日工單') ui.techCard = await page.locator('.card.focus').first().innerText();
     const has = t => st.btns.includes(t);
     if (has('goend')) { await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="goend"]')]); await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 }); continue; }
     if (has('login')) { await page.click('#jg [data-t="login"]'); await expect.poll(async () => { const p = await panel(page).catch(() => null); return !!p && !p.busy && !p.btns.includes('login'); }, { timeout: 20_000 }).toBeTruthy(); continue; }
@@ -86,9 +86,9 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
   expect(S.handoff[0].items.map(i => i.space).join('、'), '交付內容含走道與浴室').toMatch(/走道.*浴室|浴室.*走道/);
   expect(ui.kpiQuote, '門市店員端「今天」看得到待整合報價').toMatch(/待整合報價\s*[1-9]/);
   expect(ui.handoffNote, '門市店員端報價頁顯示家庭交付內容').toBeGreaterThan(0);
-  // ② 企業管理端派的工單 → 技師端今日工單
-  expect(ui.techCard, '吳技師今日工單是林媽媽家').toContain('林媽媽');
-  // ③ 技師回報差異 → 門市店員端待審差異 +1、工單多一筆差異
+  // ② 企業管理端派的工單 → 師傅端今日工單
+  expect(ui.techCard, '吳師傅今日工單是林媽媽家').toContain('林媽媽');
+  // ③ 師傅回報差異 → 門市店員端待審差異 +1、工單多一筆差異
   expect(S.diff.adv.kpi.review - S.start.adv.kpi.review, '門市店員待審差異 +1').toBe(1);
   expect((W(S.diff).diffs || []).length - (W(S.start).diffs || []).length, '工單差異紀錄 +1').toBe(1);
   // ④ 長輩驗收 → 工單完成、企業管理端關懷中家庭 +1

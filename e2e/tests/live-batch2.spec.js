@@ -20,7 +20,7 @@ function staffDB() {
   const db = {
     profiles: [
       { id: ADV, display_name: '王店員', role: 'advisor', store: 'Digital City 高雄民族店', disabled: false },
-      { id: TECH, display_name: '李技師', role: 'tech', store: 'Digital City 高雄民族店', disabled: false, created_at: now },
+      { id: TECH, display_name: '李師傅', role: 'tech', store: 'Digital City 高雄民族店', disabled: false, created_at: now },
       { id: FAM, display_name: '陳測試', role: 'family', is_friend: true },
     ],
     households: [
@@ -61,7 +61,7 @@ test('實用版第 2 批：門市店員用員工編號登入，轉到門市電�
   expect(home.kpi).toMatchObject({ consults: 1, dispatch: 1 });
   expect(home.consults[0]).toMatchObject({ household: '媽媽家', owner: '陳測試', status: '待指派', assessment: { measures: { corridor_cm: 82, threshold_cm: 2 } } });
   expect(home.reminders[0]).toMatchObject({ household: '媽媽家', device: '感應小夜燈｜走道' });
-  expect(home.techs).toEqual([{ id: TECH, name: '李技師' }]);
+  expect(home.techs).toEqual([{ id: TECH, name: '李師傅' }]);
   const cs = (await api(page, '/advisor/cases')).body.cases;
   expect(cs.map((c) => c.hid)).toEqual([7]);
   expect(cs[0]).toMatchObject({ stage: '待問診', owner: '陳測試', assessed: true });
@@ -116,7 +116,7 @@ test('實用版第 2 批：建立方案、圖面版本、長輩確認、正式�
   expect(errs).toEqual([]);
 });
 
-test('實用版第 2 批：提醒轉維護工單、排程派工（工作包指派技師）、差異回報核准產生新版本', async ({ page }, info) => {
+test('實用版第 2 批：提醒轉維護工單、排程派工（工作包指派師傅）、差異回報核准產生新版本', async ({ page }, info) => {
   desktopOnly(info);
   const errs = await fresh(page, false);
   const M = staffDB();
@@ -129,7 +129,7 @@ test('實用版第 2 批：提醒轉維護工單、排程派工（工作包指�
   expect(M.st.db.work_packages).toEqual([expect.objectContaining({ booking_id: b.id, code: 'S', name: '設備檢修' })]);
   expect(M.st.db.reminders[0]).toMatchObject({ status: '已建立工單', booking_id: b.id });
   expect((await api(page, '/advisor/home')).body.drafts[0]).toMatchObject({ household: '媽媽家', packages: ['設備檢修'], by_family: false });
-  // 排程：日期不能早於現在；選技師
+  // 排程：日期不能早於現在；選師傅
   expect((await api(page, '/admin/installs/' + b.id + '/schedule', { method: 'POST', body: { date: '2020-01-01', time: '10:00', tech_id: TECH } })).body.error).toBe('到府時間不能早於現在');
   const day = new Date(Date.now() + 3 * 864e5 + 8 * 36e5).toISOString().slice(0, 10);
   const s = (await api(page, '/admin/installs/' + b.id + '/schedule', { method: 'POST', body: { date: day, time: '10:00', tech_id: TECH } })).body;
@@ -137,10 +137,10 @@ test('實用版第 2 批：提醒轉維護工單、排程派工（工作包指�
   expect(b).toMatchObject({ status: '已指派', assignee_id: TECH, slot_start: day + 'T10:00' });
   expect(M.st.db.work_packages[0].assignee_id).toBe(TECH);
   expect(M.st.db.reminders[0].status).toBe('已派工');
-  // 技師回報差異（第 3 批由技師送出；這裡直接放進資料庫）→ 核准
+  // 師傅回報差異（第 3 批由師傅送出；這裡直接放進資料庫）→ 核准
   await api(page, '/advisor/plans', { method: 'POST', body: { household_id: 7, sel: { night: 1 }, c2n: '陳小弟' } });
-  M.st.db.site_diffs.push({ id: 51, booking_id: b.id, household_id: 7, pkg: 'B', pin_id: 'L2', level: '暫停', text: '走道插座被鞋櫃擋住，夜燈改裝對面', move: { x: 4.6, y: 3.9 }, status: '待審核', by_name: '李技師', created_at: new Date().toISOString() });
-  expect((await api(page, '/advisor/home')).body.insight).toBe('媽媽家的技師暫停施工等您核准，請先處理差異回報。');
+  M.st.db.site_diffs.push({ id: 51, booking_id: b.id, household_id: 7, pkg: 'B', pin_id: 'L2', level: '暫停', text: '走道插座被鞋櫃擋住，夜燈改裝對面', move: { x: 4.6, y: 3.9 }, status: '待審核', by_name: '李師傅', created_at: new Date().toISOString() });
+  expect((await api(page, '/advisor/home')).body.insight).toBe('媽媽家的師傅暫停施工等您核准，請先處理差異回報。');
   const pv = (await api(page, '/advisor/diffs/51', { method: 'POST', body: { action: 'approve', note: '同意' } })).body;
   expect(pv.pv).toMatchObject({ ver: 2, status: '差異已核准' });
   expect(pv.pv.pins.find((p) => p.id === 'L2')).toMatchObject({ x: 4.6, y: 3.9, note: '走道插座被鞋櫃擋住，夜燈改裝對面' });

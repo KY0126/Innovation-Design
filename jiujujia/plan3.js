@@ -60,15 +60,15 @@
       <div class="pad"><button class="btn ghost" data-cmpgo="ask">還是拿不定主意？問店員</button><button class="btn ghost" data-go="x28">以租代買試算</button></div></div>`;
   };
 
-  // ---------- 評價這次服務（技師看不到是誰評的） ----------
+  // ---------- 評價這次服務（師傅看不到是誰評的） ----------
   V.rate = () => {
     const o = ORD().find(x => x.id === S.rateId) || {}, r = S.rateF || (S.rateF = { s: 0, good: [], next: '都可以' });
-    return `${J.hdr('評價這次服務')}<div class="scroll bk" style="padding-top:0"><div class="fh">這次到府服務還好嗎？<small>吳技師｜${esc(o.title || '')}</small></div><div class="fm">
+    return `${J.hdr('評價這次服務')}<div class="scroll bk" style="padding-top:0"><div class="fh">這次到府服務還好嗎？<small>吳師傅｜${esc(o.title || '')}</small></div><div class="fm">
       <div class="lb">整體</div><div class="stars">${['很不好', '不好', '普通', '好', '很好'].map((t, i) => `<button data-rt="s|${i + 1}" aria-pressed="${r.s === i + 1}">${t}</button>`).join('')}</div>
       <div class="lb">做得好的地方<small>可複選</small></div><div class="ch">${['準時', '說明清楚', '有收拾乾淨', '對長輩有耐心', '有穿鞋套'].map(t => `<button data-rt="good|${t}" aria-pressed="${r.good.includes(t)}">${t}</button>`).join('')}</div>
       <div class="lb">想說的話<small>選填</small></div><textarea class="fld" id="rateTx" rows="2" placeholder="例：很有禮貌，長輩很放心"></textarea>
-      <div class="lb">下次</div><div class="ch">${['指定這位技師', '換一位', '都可以'].map(t => `<button data-rt="next|${t}" aria-pressed="${r.next === t}">${t}</button>`).join('')}</div></div>
-      <div class="hint o">技師看不到是誰評的；${EN()}也可以在自己的手機用大字評分。評分只給門市排班與服務品質參考。</div></div>
+      <div class="lb">下次</div><div class="ch">${['指定這位師傅', '換一位', '都可以'].map(t => `<button data-rt="next|${t}" aria-pressed="${r.next === t}">${t}</button>`).join('')}</div></div>
+      <div class="hint o">師傅看不到是誰評的；${EN()}也可以在自己的手機用大字評分。評分只給門市排班與服務品質參考。</div></div>
       <div class="bkNx"><button class="btn ${r.s ? '' : 'off'}" data-rt="send" ${r.s ? '' : 'aria-disabled="true"'}>送出評價</button></div>`;
   };
 

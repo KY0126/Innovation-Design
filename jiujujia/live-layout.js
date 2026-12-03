@@ -1,5 +1,5 @@
 // 實用版：各家真實格局（docs/design/實用版_Live版全功能搬遷設計.md 3-1 節）
-// 門市店員到府量好每個房間的寬深、地板材質、天花高度，存進 jjj.floorplans；家人、技師的 2D 施工圖、3D 鳥瞰、夜間模擬改用這份格局。
+// 門市店員到府量好每個房間的寬深、地板材質、天花高度，存進 jjj.floorplans；家人、師傅的 2D 施工圖、3D 鳥瞰、夜間模擬改用這份格局。
 // 做法：cad.js 的住宅模板是 3 排（上排臥室／浴室／洗衣陽台、中間走道、下排廚房／客廳＋玄關），
 // 依店員量的尺寸把模板座標分段等比例換算（牆、門窗、家具、電器、動線、裁切範圍一起換），2D、3D、夜間模擬不用重寫。
 // 範圍（設計文件「要做」）：房間尺寸、地板材質、天花高度；門窗位置跟著房間移動；不做斜牆、多樓層。
@@ -96,7 +96,7 @@
     let L = norm(d.layout || null);
     const m = document.createElement('div'); m.className = 'lvfp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'lvfpT');
     const meas = d.measures || {};
-    m.innerHTML = `<div><h3 id="lvfpT">${esc(d.household)}｜真實格局</h3><div class="mu">到府時用捲尺或 AR 量每個房間的內寬、內深（mm）。存檔後家人、技師看到的 2D 施工圖、3D 鳥瞰、夜間模擬都會換成這份格局。${meas.corridor_cm != null ? `家人 AR 量到走道寬 ${meas.corridor_cm} cm` : ''}${meas.threshold_cm != null ? `、浴室門檻 ${meas.threshold_cm} cm` : ''}</div>
+    m.innerHTML = `<div><h3 id="lvfpT">${esc(d.household)}｜真實格局</h3><div class="mu">到府時用捲尺或 AR 量每個房間的內寬、內深（mm）。存檔後家人、師傅看到的 2D 施工圖、3D 鳥瞰、夜間模擬都會換成這份格局。${meas.corridor_cm != null ? `家人 AR 量到走道寬 ${meas.corridor_cm} cm` : ''}${meas.threshold_cm != null ? `、浴室門檻 ${meas.threshold_cm} cm` : ''}</div>
       <div class="g"><form id="lvfpF" novalidate>
         <fieldset><legend>上排（臥室、浴室、洗衣陽台）</legend>${num('bed', L.bed, '臥室寬')}${num('bath', L.bath, '浴室寬')}${num('ldy', L.ldy, '洗衣陽台寬')}${num('top', L.top, '上排深')}</fieldset>
         <fieldset><legend>走道</legend>${num('hall', L.hall, '走道寬')}</fieldset>

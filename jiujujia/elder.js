@@ -1,5 +1,5 @@
 // 揪居家｜S27-1 存入長輩家（12/01 照這樣改）：第一次按「存入長輩家」時，跳出下方卡片問長輩稱呼與地址。
-// 0-3、0-4 不另做頁；地址只給綁定門市與到府技師看，可在「家人與設定」修改。資料存在瀏覽器與示範後端。
+// 0-3、0-4 不另做頁；地址只給綁定門市與到府師傅看，可在「家人與設定」修改。資料存在瀏覽器與示範後端。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { S, esc, toast } = J;
@@ -16,11 +16,11 @@
     const h = (S.hh && S.hh.household) || {}, v = S.elSheet || (S.elSheet = { name: h.elder_name || '', city: Object.keys(CITY)[0], dist: '', addr: '' }), c = v.city;
     const el = document.createElement('div');
     el.innerHTML = `<div class="rbBg" id="elBg"><div class="rbSheet elSh" role="dialog" aria-modal="true" aria-label="存入長輩家"><div class="grab"></div>
-      <b style="font-size:1.1em">存入「長輩家」</b><div class="muted" style="font-size:.86em;margin-top:2px">第一次存，先告訴我們這是誰的家。之後預約門市、技師到府都用這裡的資料。</div>
+      <b style="font-size:1.1em">存入「長輩家」</b><div class="muted" style="font-size:.86em;margin-top:2px">第一次存，先告訴我們這是誰的家。之後預約門市、師傅到府都用這裡的資料。</div>
       <label for="elName">長輩怎麼稱呼</label><input class="fld" id="elName" placeholder="例：林媽媽" value="${esc(v.name)}" autocomplete="off">
       <label>長輩家地址</label><div class="r2"><select id="elCity" aria-label="縣市">${Object.keys(CITY).map(k => `<option${k === c ? ' selected' : ''}>${k}</option>`).join('')}</select><select id="elDist" aria-label="行政區">${CITY[c].map(k => `<option${k === v.dist ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <input class="fld" id="elAddr" style="margin-top:8px" placeholder="路名、門牌、樓層" autocomplete="street-address" value="${esc(v.addr)}">
-      <div class="muted" style="font-size:.8em;margin-top:6px">地址只給綁定門市與到府技師看；可在「家人與設定」修改。</div><div class="err" id="elErr" role="alert"></div>
+      <div class="muted" style="font-size:.8em;margin-top:6px">地址只給綁定門市與到府師傅看；可在「家人與設定」修改。</div><div class="err" id="elErr" role="alert"></div>
       <button class="btn" data-el="ok">存入長輩家</button><button class="sk" data-el="skip">地址稍後再填</button></div></div>`;
     document.getElementById('view').appendChild(el.firstElementChild);
   }

@@ -461,7 +461,7 @@ async function busy(btn,fn,errEl){if(BUSY)return;BUSY=true;let txt='';if(btn){tx
  try{await fn()}catch(e){if(errEl&&errEl.isConnected)errEl.textContent=e.message;else toast(e.message||'發生錯誤')}
  finally{BUSY=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=txt}}}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-// 一個揪居家 App：家庭、門市店員、技師都從同一個登入頁進來，依帳號身分分流；總部改用企業管理端（電腦版）
+// 一個揪居家 App：家庭、門市店員、師傅都從同一個登入頁進來，依帳號身分分流；總部改用企業管理端（電腦版）
 const END='app';try{localStorage.setItem('jjj_end','app')}catch(e){}
 const roleOK=r=>r==='family'||r==='advisor'||r==='tech'||r==='ambassador'||r==='business';
 const WRONG={hq:'這是總部帳號，請改用 <a href="admin.html">企業管理端（電腦版）</a>。'};
@@ -570,7 +570,7 @@ function matCard(){const M=S.mat||(S.mat={}),n=MATS.filter(([k])=>M[k]!=null).le
  return `<div class="armat"><div class="mh"><b>材質確認</b><span class="pg">已確認 ${n}／${MATS.length}</span></div><div class="q">AI 從畫面判斷了 ${MATS.length} 種材質，會影響安裝方式；不確定可交給店員。</div>
  ${MATS.map(([k,nm,m,e])=>{const v=M[k];if(v!=null)return `<button class="mdone" data-mat="${k}|reset">✓ ${nm}：${v===1?m:v==='u'?'不確定，請店員確認':esc(v)+'（已修改）'}<span>已確認・可再改</span></button>`;
   const op=S.matOpen===k;return `<div class="mc"><div class="top"><span class="nm">${nm}</span><span class="chip">${m}</span><span class="pct">AI ${MPCT[k]}%</span></div><div class="why">→ ${e}</div>${op?`<div class="opts">${MOPT[k].map(x=>`<button data-mat="${k}|pick|${x}">${x}</button>`).join('')}<button data-mat="${k}|pick|u">不確定，請店員確認</button></div>`:`<div class="acts"><button class="ok" data-mat="${k}|ok">✓ 對，是${m}</button><button class="no" data-mat="${k}|no">不是，換一個</button></div>`}</div>`}).join('')}
- ${n<MATS.length?'<button class="mall" data-mat="all|ok">全部正確</button>':'<div class="q" style="margin-top:8px">確認後的材質會帶到門市店員的報價與技師的安裝方式。</div>'}
+ ${n<MATS.length?'<button class="mall" data-mat="all|ok">全部正確</button>':'<div class="q" style="margin-top:8px">確認後的材質會帶到門市店員的報價與師傅的安裝方式。</div>'}
  <div class="arnote" style="margin:8px 0 0">辨識在手機上完成；原始影像分析完即清除，只保存尺寸與材質文字；不取代專業評估。</div></div>`}
 function arSheetInner(){const t=S.arT||0,done=t>=AR_T,run=t>0&&!done,M=S.mat||(S.mat={}),n=MATS.filter(([k])=>M[k]!=null).length,left=MATS.length-n,col=done&&S.arCol;
  const hdl=done?`<button class="arhdl" data-a="arCol" aria-expanded="${!col}" aria-label="${col?'展開量測結果':'收合量測結果'}"><span></span></button>`:'';
@@ -663,17 +663,17 @@ const SIC={
  task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 11l2 2 4-4M9 17h6"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/></svg>',
  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>'};
-// 員工導覽列：門市店員「今日行程／案件／帳號」；技師「今日工單／工單紀錄／帳號」
+// 員工導覽列：門市店員「今日行程／案件／帳號」；師傅「今日工單／工單紀錄／帳號」
 const SNAV={ambassador:[['u0','任務',SIC.task],['u1','成果',SIC.star],['uacct','帳號',icon.user]],advisor:[['a1','今日行程',SIC.cal],['acases','案件',SIC.cases],['amy','帳號',icon.user]],tech:[['t1','今日工單',SIC.tool],['thist','工單紀錄',SIC.hist],['tacct','帳號',icon.user]]};
 function snav(cur){const L=SNAV[S.me&&S.me.role]||[];return `<nav class="nav snav" aria-label="主選單">${L.map(([k,l,i])=>`<button data-snav="${k}" ${cur===k?'aria-current="page"':''}>${i}<span>${l}</span></button>`).join('')}</nav>`}
 // 帳號頁：分組清單＋紅色外框登出（借鏡會員中心）
 function acctList(groups){return groups.map(([g,rows])=>`<div class="sec">${g}</div><div class="glist">${rows.map(([lab,sub,attr])=>`<button class="gi" ${attr}><span><b>${lab}</b>${sub?`<span class="muted" style="display:block;font-size:.88em">${sub}</span>`:''}</span><span class="chev">›</span></button>`).join('')}</div>`).join('')+`<div class="pad" style="margin-top:20px"><button class="btn logout" data-a="logout">登出</button></div>`}
 const AV={'chen@example.com':'chen','li@example.com':'li','amb@example.com':'sis','advisor@example.com':'advisor','tech@example.com':'tech','biz@example.com':'boss'};
 function avImg(u){const k=u&&(AV[u.email]||(u.role==='tech'||u.role==='technician'?'tech':u.role==='advisor'?'advisor':''));return k?`<span class="av" style="background:#C42D5A;overflow:hidden"><img src="home/av/${k}.png" alt="" style="width:100%;height:100%;object-fit:cover"></span>`:`<span class="av">${esc(((u&&u.name)||'?').slice(0,1))}</span>`}
-function meCard(){return `<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px">${avImg(S.me)}<div><b style="font-size:1.08em">${esc(S.me.name||'')}</b><div class="muted">${esc(S.me.role==='tech'?'協力技師':S.me.role==='ambassador'?'校園大使':'門市店員')}｜${esc(S.me.store||'全國電子')}</div></div></div>`}
+function meCard(){return `<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px">${avImg(S.me)}<div><b style="font-size:1.08em">${esc(S.me.name||'')}</b><div class="muted">${esc(S.me.role==='tech'?'師傅':S.me.role==='ambassador'?'校園大使':'門市店員')}｜${esc(S.me.store||'全國電子')}</div></div></div>`}
 const V={
 boot:()=>`<div class="ld">載入中…</div>`,
-login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代・林媽媽家','0912-000-001'],['li@example.com','李小姐','關懷中家庭','0912-000-002']]],['門市店員與協力技師（員工登入）',[['advisor@example.com','王小明','門市店員・高雄民族店','E0002'],['tech@example.com','吳技師','協力技師・高雄民族店','E0003']]],['延伸期新身分',[['amb@example.com','林同學','校園大使｜文藻外語大學','0912-000-005'],['biz@example.com','王主任','商用客戶｜樂齡日照中心','0912-000-006']]]];
+login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代・林媽媽家','0912-000-001'],['li@example.com','李小姐','關懷中家庭','0912-000-002']]],['門市店員與師傅（員工登入）',[['advisor@example.com','王小明','門市店員・高雄民族店','E0002'],['tech@example.com','吳師傅','師傅・高雄民族店','E0003']]],['延伸期新身分',[['amb@example.com','林同學','校園大使｜文藻外語大學','0912-000-005'],['biz@example.com','王主任','商用客戶｜樂齡日照中心','0912-000-006']]]];
  return `<div class="top"><h1>會員登入</h1></div><div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">Hello！請登入以獲得更完整體驗</div>
  <form id="loginForm" class="lgf" novalidate>
   <label class="muted">行動電話<span class="lgph"><span class="cc">+886</span><input class="fld" id="lgEmail" name="email" type="tel" autocomplete="username" inputmode="tel" placeholder="09xx-xxx-xxx" required></span></label>
@@ -689,13 +689,13 @@ login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代�
  <div class="lgreg">還不是會員？<button type="button" class="lglink b" data-go="register">註冊會員</button></div>
  <div class="lgnote">已是實體門市會員，也請點「註冊會員」用手機號碼開通</div>
  <button type="button" class="lgguest" data-a="guest">先逛逛</button>
- <div class="lgstaff">門市店員、協力技師請由 <button type="button" class="lglink u" data-go="staffLogin">員工登入</button></div>
+ <div class="lgstaff">門市店員、師傅請由 <button type="button" class="lglink u" data-go="staffLogin">員工登入</button></div>
  <div class="lgpad"></div></div>
  <button type="button" class="demo-strip" data-a="demoSheet" aria-expanded="${!!S.demoOpen}"><span><b>展示用</b>｜示範帳號一鍵登入</span><span class="go">${S.demoOpen?'收合':'展開'} ›</span></button>
  <div class="demo-sheet${S.demoOpen?' on':''}" aria-hidden="${!S.demoOpen}"><div class="grab"></div><b>展示用｜示範帳號</b><div class="muted" style="font-size:.85em">只在 Demo 版出現；資料都是示範，可重設。密碼皆為 demo1234</div>
  ${G.map(([g,L])=>`<div class="muted dg">${g}</div>${L.map(([e,n,r,id])=>`<button type="button" class="dacc" data-demo="${e}"><span style="display:flex;align-items:center;gap:8px">${AV[e]?`<img src="home/av/${AV[e]}.png" alt="" style="width:28px;height:28px;border-radius:50%;background:#C42D5A;object-fit:cover">`:''}${n}</span><span class="r">${r}｜${id}</span></button>`).join('')}`).join('')}
  <button type="button" class="lglink" data-a="demoSheet" style="display:block;margin:12px auto 0">收合</button></div>`},
-staffLogin:()=>`${hdr('員工登入',{aplus:false})}<div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">揪居家｜門市店員與協力技師專用</div>
+staffLogin:()=>`${hdr('員工登入',{aplus:false})}<div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">揪居家｜門市店員與師傅專用</div>
  <form id="staffForm" class="lgf" novalidate>
   <label class="muted">員工編號<input class="fld" id="stId" name="email" autocomplete="username" autocapitalize="characters" placeholder="例如：E123456" required></label>
   <label class="muted" style="display:block;margin-top:12px">密碼<input class="fld" id="stPw" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required></label>
@@ -703,7 +703,7 @@ staffLogin:()=>`${hdr('員工登入',{aplus:false})}<div class="scroll lgv"><div
   <div class="err" role="alert"></div>
   <button class="btn" type="submit">登入</button>
  </form>
- <div class="lgnote" style="text-align:left;margin:16px 0 0;line-height:1.8">・門市店員、技師共用這個入口，登入後依身分顯示工作畫面<br>・總部與門市主管請用 <a href="admin.html">企業管理端（電腦版）</a></div>
+ <div class="lgnote" style="text-align:left;margin:16px 0 0;line-height:1.8">・門市店員、師傅共用這個入口，登入後依身分顯示工作畫面<br>・總部與門市主管請用 <a href="admin.html">企業管理端（電腦版）</a></div>
  <div class="lgstaff">不是員工？<button type="button" class="lglink u" data-a="back">回會員登入</button></div></div>`,
 register:()=>regView(),
 fgpw:()=>fgView(),
@@ -899,7 +899,7 @@ a1:()=>{const L=S.cases,H=S.ahome;const K=H?H.kpi:null;const nx=L&&L[0],na=nx&&n
  ${nx?`<div class="card nexttrip" style="border:2px solid var(--brand)"><div class="muted" style="font-size:.85em">下一個行程</div><b style="font-size:1.08em">${esc(nx.label)}　${esc(nx.household)}</b><div class="muted" style="font-size:.88em">${esc(nx.elder_note||'')}</div>
   ${na?`<div style="margin:6px 0 2px;font-size:.92em">AR 量測：${nm.corridor_cm?'走道 '+nm.corridor_cm+' cm':''}${nm.threshold_cm!=null?'、門檻 '+nm.threshold_cm+' cm':''}</div><div style="font-size:.92em">${nl.length?nl.map(x=>`<span class="dot" style="background:${x[1]==='r'?'#E5484D':'#E6A23C'}"></span> ${esc(x[0])}${x[1]==='r'?'紅燈':'黃燈'}`).join('　'):'居家安全檢核：全部綠燈'}</div>`:'<div class="rs">家人尚未完成線上診斷，現場陪同填寫與量測</div>'}
   <button class="btn" data-a="advCase" data-id="${nx.id}" style="margin-top:10px">開始問診</button><button class="btn ghost" data-a="aHandElder">把手機轉給長輩確認（大字）</button></div>`:''}
- ${(()=>{const P=H?H.diffs.filter(d=>d.status==='待審核'):[];return P.length?`<div class="card" id="advD" ><b style="color:var(--brand-ink)">待審差異 ${P.length} 則</b><div style="margin:4px 0">${P.slice(0,2).map(d=>`<div class="rs" style="color:var(--ink)">${esc(d.by||'技師')}｜${esc(d.household||'')}：${esc(d.text)}</div>`).join('')}</div><div class="rs">請到<b style="color:var(--brand)">電腦版</b>（企業管理端）核准，核准後更新圖面版本</div></div>`:''})()}
+ ${(()=>{const P=H?H.diffs.filter(d=>d.status==='待審核'):[];return P.length?`<div class="card" id="advD" ><b style="color:var(--brand-ink)">待審差異 ${P.length} 則</b><div style="margin:4px 0">${P.slice(0,2).map(d=>`<div class="rs" style="color:var(--ink)">${esc(d.by||'師傅')}｜${esc(d.household||'')}：${esc(d.text)}</div>`).join('')}</div><div class="rs">請到<b style="color:var(--brand)">電腦版</b>（企業管理端）核准，核准後更新圖面版本</div></div>`:''})()}
  ${(()=>{const D=S.drafts||[];return D.length?`<div class="card"><b>方案草稿 ${D.length} 份</b>${D.map(d=>`<div class="rs" style="color:var(--ink)">${esc(d.elder_name)}家・${esc(mdx(d.created_at))} 到店陪同</div>`).join('')}<div class="rs">待電腦版整合成正式報價（有版本號），長輩同意的是正式版本</div></div>`:''})()}
  ${H&&H.installs.length?`<div class="sec">今日到府</div>${H.installs.map(w=>`<button class="card" data-board="${w.household_id}" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.label)}　${esc(w.household)}</b><span class="tag">${esc(w.status)}</span></div>${pkList(w.packages)}</button>`).join('')}`:''}
  <span id="advC"></span>
@@ -929,7 +929,7 @@ a2:()=>{const a=A(),c=S.case||{},as=c.assessment,an=as?as.answers:{},m=as?as.mea
  <div class="rs" style="margin-top:4px">全國電子 AI 顧問揪揪推薦：${esc(as.rec.n)}</div>`:'<div class="rs">家人尚未完成線上診斷，請於現場陪同填寫與量測。</div>'}
  ${c.devices&&c.devices.length?`<div class="rs" style="margin-top:8px">由購買紀錄自動帶入</div>${c.devices.map(d=>`<div class="row"><span>${esc(d.name)}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.years?'使用 '+d.years+' 年｜':'')}${esc(d.status)}</span></div>`).join('')}`:''}</div>
  <div class="ly"><h3>長輩心願（店員代記，選填）</h3><input class="fld" id="ewish" value="${esc(a.ewish||'')}" placeholder="例如：晚上起來看不到開關在哪裡"><div class="rs" style="margin-top:4px">送總部彙整為新的情境模板或服務</div></div>
- <div class="ly"><h3>尺寸夠不夠？</h3><button class="chip" data-a="remeas" aria-pressed="${!!a.remeas}">尺寸不足，需要到府複量</button><div class="rs">勾選後，技師會在安裝前先複量，再依實際尺寸調整圖面版本</div>${as?lightBasis():''}</div>
+ <div class="ly"><h3>尺寸夠不夠？</h3><button class="chip" data-a="remeas" aria-pressed="${!!a.remeas}">尺寸不足，需要到府複量</button><div class="rs">勾選後，師傅會在安裝前先複量，再依實際尺寸調整圖面版本</div>${as?lightBasis():''}</div>
  <div class="ly"><h3>預算與承諾程度</h3>${['先免費試用','單次服務','可接受月付'].map(b=>`<button class="chip" data-budget="${b}" aria-pressed="${a.budget===b}">${b}</button>`).join('')}</div>
  <div class="ly"><h3>到店的人</h3><button class="chip" data-a="escortT" aria-pressed="${!!a.escort}">長輩本人到店（陪同模式）</button><div class="rs">長輩不用手機時，由店員代為說明與填寫</div></div>
  <div class="pad"><button class="btn" data-a="advRec" ${a.goals.length?'':'disabled'}>產生建議方案</button></div></div>`},
@@ -954,7 +954,7 @@ a3:()=>{const a=A(),RS=RSNF();return `${stf('調整方案')}<div class="scroll">
 a4:()=>{const a=A(),t=totals();return `${stf('報價與方案')}<div class="scroll">
  ${stepper(ASTEP,2)}<div class="step">${EN()}家</div>
  <div class="ly"><h3>一次性費用</h3>${CAT.filter(c=>a.sel[c.id]&&c.p).map(c=>`<div class="row"><span>${c.n}</span><span>${fmt(c.p)}</span></div>`).join('')}${t.setup?`<div class="row"><span>規劃與安裝設定費</span><span>${fmt(t.setup)}</span></div>`:''}<div class="row"><b>合計</b><b>${fmt(t.one)}</b></div><div class="rs">試點定價，實際依門市盤點</div><div class="rs" style="margin-top:4px">安裝時段由店員統一排程、合併到府。</div>${a.remeas?'<div class="rs" style="margin-top:4px;color:var(--brand-ink)">已註記：安裝前先到府複量</div>':''}</div>
- <div class="ly"><h3>到府分工（統一排程、合併到府）</h3><div class="row"><span>夜間照明</span><span class="rs">協力技師｜夜燈、門檻提示燈條</span></div><div class="row"><span>關懷設備</span><span class="rs">協力技師｜閘道器、感測器、測試通知</span></div><div class="rs">同一天先裝照明、再裝關懷設備，${EN()}只要在家一次。</div></div>
+ <div class="ly"><h3>到府分工（統一排程、合併到府）</h3><div class="row"><span>夜間照明</span><span class="rs">師傅｜夜燈、門檻提示燈條</span></div><div class="row"><span>關懷設備</span><span class="rs">師傅｜閘道器、感測器、測試通知</span></div><div class="rs">同一天先裝照明、再裝關懷設備，${EN()}只要在家一次。</div></div>
  ${hasGuard()?`<div class="ly"><h3>長輩關懷</h3>
   <button class="plan" data-plan="basic" aria-pressed="${a.plan==='basic'}"><b>揪夜安｜基本方案　每月 NT$ 299</b><div class="rs">臥室到浴室：夜間照明、異常先問再通知、每週語音電話、家電檔案</div></button>
   <button class="plan" data-plan="two" aria-pressed="${a.plan==='two'}"><b>揪夜安｜安心方案（主推）　每月 NT$ 449</b><div class="rs">基本內容＋門市店員每月關心、年度健檢、免檢測費、冷氣清洗優惠</div></button>
@@ -1085,7 +1085,7 @@ acase:()=>{const c=S.acase;if(!c)return `${stf('案件詳情')}<div class="scrol
  <div class="sec">售後與關懷</div><div class="glist">${c.care_events.length||c.requests.length?c.care_events.map(e=>`<div class="gi" style="cursor:default"><span><b>${esc(e.title)}</b><span class="muted" style="display:block;font-size:.88em">${esc(String(e.occurred_at).slice(5,16).replace('-','/'))}｜${esc(e.outcome)}</span></span><span class="tag ${e.followed_up?'ok':''}">${e.followed_up?'已關心':'待關心'}</span></div>`).join('')+c.requests.map(q=>`<div class="gi" style="cursor:default"><span><b>${esc(q.kind)}</b><span class="muted" style="display:block;font-size:.88em">${esc(q.note||'')}</span></span><span class="tag ${q.status==='待處理'?'':'ok'}">${esc(q.status)}</span></div>`).join(''):'<div class="gi muted" style="cursor:default">目前沒有紀錄</div>'}</div>
  ${c.care||c.req?`<div class="pad" style="margin-top:12px"><button class="btn ghost" data-go="d3">到門市待辦處理</button></div>`:''}</div>`}
 });
-const TIP={login:'輸入 Email 與密碼登入；第一次使用請建立家庭帳號。',home:'點全國電子 AI 顧問揪揪的「幫長輩家做居家診斷」或「揪居家」卡片，從居家安全開始。',b1:'選擇由誰填寫；長輩本人會自動切換大字模式。',ar:'先量走道寬度、浴室門檻與距離，再到下一步回答全國電子 AI 顧問揪揪的問題。',b2:'選一個答案後按「下一題」。',b3:'看看紅黃綠燈、推薦理由與量測結果，再預約門市。',b4:'選門市與時段，也能先認識你的門市店員。',b5:'到「揪居家」看看預約後的變化。',m1:'「揪居家」集中管理長輩家與我家的家電與關懷。',m2:'上方紅卡告訴你今天的狀況與走到哪一步；「要處理的事」集中顯示需要行動的項目；往下可看長輩關懷、家人與揪心願。',hc:'看看關懷設備的保固與電量。',nset:'異常通知為必要，其他通知可依需要開關。',plan:'月付不綁約，可隨時變更或取消。',wish:'選類別、寫下心願後送出。',wall:'訂閱同場域方案的家庭可按「我也需要」；達門檻後總部評估，再訂出成團戶數開放預購。',pre:'預購達成團戶數才下單，未達全額退款。',obs:'先取得家人與長輩同意，再分步驟觀察。',obsR:'檢核結果可帶去門市，也能送出為揪心願。',pl:'確認方案前請填寫到府地址與聯絡電話。',ip:'技師開始安裝後，這裡會即時更新進度。',gl:'關懷事件由設備自動回報，依序先問長輩、再找家人。',a1:'點選一筆預約開始諮詢，或查看門市待辦。',d3:'門市負責事後關心、設備問題與家庭需求，不參與緊急處理。',a2:'勾選目標與預算，也可記錄長輩心願。',a3:'推薦項目已預先勾選；可點開 AI 建議與說明話術（擴展期導入）。',a4:'選擇付款方式，並填寫第二聯絡人。',a5:'三項同意都勾選後才能傳送方案。',a6:'方案已同步到家人的 App。',acard:'延續門市人物圖鑑：主打技、認證與團隊服務品質。',t1:'技師只看到工單所需資訊；完整地址在出發當天顯示。',t2:'帶入 AR 量測，按「開始安裝」進入步驟。',t3:'依序完成安裝、掃描序號、長輩測試與教學；與預演不同可回報差異。',t4:'完工後自動通知家人與門市店員。',n0:'選一個情境，演練先問長輩、再找家人的流程。',e1:'長輩按下「我很好」即結束，不會驚動家人。',c1:'家人同時收到 LINE 與語音電話，可請就近聯絡人前往。',c2:'就近聯絡人到場查看，由家人判斷是否撥打 119。',c3:'時間軸記錄了這次發生的每一步。'};
+const TIP={login:'輸入 Email 與密碼登入；第一次使用請建立家庭帳號。',home:'點全國電子 AI 顧問揪揪的「幫長輩家做居家診斷」或「揪居家」卡片，從居家安全開始。',b1:'選擇由誰填寫；長輩本人會自動切換大字模式。',ar:'先量走道寬度、浴室門檻與距離，再到下一步回答全國電子 AI 顧問揪揪的問題。',b2:'選一個答案後按「下一題」。',b3:'看看紅黃綠燈、推薦理由與量測結果，再預約門市。',b4:'選門市與時段，也能先認識你的門市店員。',b5:'到「揪居家」看看預約後的變化。',m1:'「揪居家」集中管理長輩家與我家的家電與關懷。',m2:'上方紅卡告訴你今天的狀況與走到哪一步；「要處理的事」集中顯示需要行動的項目；往下可看長輩關懷、家人與揪心願。',hc:'看看關懷設備的保固與電量。',nset:'異常通知為必要，其他通知可依需要開關。',plan:'月付不綁約，可隨時變更或取消。',wish:'選類別、寫下心願後送出。',wall:'訂閱同場域方案的家庭可按「我也需要」；達門檻後總部評估，再訂出成團戶數開放預購。',pre:'預購達成團戶數才下單，未達全額退款。',obs:'先取得家人與長輩同意，再分步驟觀察。',obsR:'檢核結果可帶去門市，也能送出為揪心願。',pl:'確認方案前請填寫到府地址與聯絡電話。',ip:'師傅開始安裝後，這裡會即時更新進度。',gl:'關懷事件由設備自動回報，依序先問長輩、再找家人。',a1:'點選一筆預約開始諮詢，或查看門市待辦。',d3:'門市負責事後關心、設備問題與家庭需求，不參與緊急處理。',a2:'勾選目標與預算，也可記錄長輩心願。',a3:'推薦項目已預先勾選；可點開 AI 建議與說明話術（擴展期導入）。',a4:'選擇付款方式，並填寫第二聯絡人。',a5:'三項同意都勾選後才能傳送方案。',a6:'方案已同步到家人的 App。',acard:'延續門市人物圖鑑：主打技、認證與團隊服務品質。',t1:'師傅只看到工單所需資訊；完整地址在出發當天顯示。',t2:'帶入 AR 量測，按「開始安裝」進入步驟。',t3:'依序完成安裝、掃描序號、長輩測試與教學；與預演不同可回報差異。',t4:'完工後自動通知家人與門市店員。',n0:'選一個情境，演練先問長輩、再找家人的流程。',e1:'長輩按下「我很好」即結束，不會驚動家人。',c1:'家人同時收到 LINE 與語音電話，可請就近聯絡人前往。',c2:'就近聯絡人到場查看，由家人判斷是否撥打 119。',c3:'時間軸記錄了這次發生的每一步。'};
 Object.assign(V,{
 nset:()=>{const n=S.ns||(S.ns={daily:false,monthly:true,kid:true});const row=(k,t,d,lock)=>`<button class="row" ${lock?'':`data-ns="${k}"`} style="width:100%"><span>${t}<span class="muted" style="display:block;font-size:.85em">${d}</span></span><span class="tag ${lock||n[k]?'ok':''}">${lock?'必要':(n[k]?'開啟':'關閉')}</span></button>`;
  return `${hdr('通知設定')}<div class="scroll" style="padding-top:12px">
@@ -1119,7 +1119,7 @@ const WT=[
  {id:'switch',n:'床邊大按鍵開關',d:'起身前先按一下，走道燈全亮',c:86,th:100,st:'res'},
  {id:'voice',n:'睡前語音報平安',d:'睡前按一下，家人就知道今晚平安',c:47,th:100,st:'res'},
  {id:'video',n:'長輩視訊教學',d:'學會用手機和孫子視訊',c:31,th:100,st:'res'}];
-const PRE={name:'可調光感應夜燈組',price:1990,early:1690,goal:60,now:41,items:['可調光感應小夜燈 ×3（三段亮度）','與現有閘道器連線，夜間亮度可在 App 調整','技師到府更換與長輩教學'],ship:'預計 12 月中出貨，由綁定門市安排更換'};
+const PRE={name:'可調光感應夜燈組',price:1990,early:1690,goal:60,now:41,items:['可調光感應小夜燈 ×3（三段亮度）','與現有閘道器連線，夜間亮度可在 App 調整','師傅到府更換與長輩教學'],ship:'預計 12 月中出貨，由綁定門市安排更換'};
 Object.assign(V,{
 wall:()=>{const T=S.topics;if(!T)return `${hdr('大家的心願')}<div class="ld">載入中…</div>`;return `${hdr('大家的心願')}<div class="scroll" style="padding-top:12px">
  <div class="pad muted" style="margin-bottom:4px">只顯示整理過的主題，不公開任何家庭的內容。訂閱同場域方案的家庭可按「我也需要」：30 天內 20 戶、90 天內 50 戶、最終 100 戶進入每季審查（市場性、長輩安全、成本），通過才開放預購；逾期封存，相似心願可合併重來。</div>
@@ -1131,7 +1131,7 @@ wall:()=>{const T=S.topics;if(!T)return `${hdr('大家的心願')}<div class="ld
   ${t.st==='pre'?`<button class="btn" data-go="pre" style="margin-top:10px">前往預購：${PRE.name}</button>`:(J()?`<button class="btn ghost" data-me="${t.id}" aria-pressed="${!!t.me}" style="margin-top:10px">${t.me?'已表示需要 ✓':'我也需要'}</button>`:`<button class="btn ghost" disabled style="margin-top:10px;opacity:.6">訂閱同場域方案後即可參與</button>`)}
  </div>`}).join('')}
  ${window.JJJS2&&JJJS2.wallTail?JJJS2.wallTail():''}
- <p class="pad muted" style="font-size:.85em">心願來源：家人提出、門市代長輩記錄、技師健檢回報。提案人：商品淨銷售額 1% 以購物金回饋、首批商品與商品頁列名（不做現金分潤）。</p></div>`},
+ <p class="pad muted" style="font-size:.85em">心願來源：家人提出、門市代長輩記錄、師傅健檢回報。提案人：商品淨銷售額 1% 以購物金回饋、首批商品與商品頁列名（不做現金分潤）。</p></div>`},
 pre:()=>{const PO=(S.topics&&S.topics.preorder)||{count:0,me:false},done=!!PO.me,now=PRE.now+PO.count,pct=Math.round(now/PRE.goal*100);return `${hdr('預購｜'+PRE.name)}<div class="scroll" style="padding-top:12px">
  <div class="card"><div class="rs">由揪居家家庭提案｜可調光感應夜燈</div><div class="big" style="margin:6px 0">${PRE.name}</div>
   ${PRE.items.map(x=>`<div class="row"><span>${x}</span></div>`).join('')}
@@ -1198,7 +1198,7 @@ obsR:()=>{const o=S.obs,r=obsRisks(o).slice(0,3);return `${hdr('居家安全檢�
  <div class="card" ><b>校園大使專屬推薦碼</b><div style="font-size:1.4em;font-weight:700;letter-spacing:2px;color:var(--brand);margin:6px 0">AMB-FCU-0326</div><div class="muted" style="font-size:.88em">想進一步改善的家庭，用這個推薦碼預約門市店員評估；企業管理端只記錄帶來的預約評估，不計成交。社區防跌健檢可認列服務學習時數。</div></div>
  <div class="card"><div class="rs">長輩家｜${o.type||''}｜由校園大使與家人完成</div><b style="font-size:1.1em">最需要注意的 ${r.length} 件事</b>
   ${r.map(([a,b],i)=>`<div class="row"><span><b>${i+1}. ${a}</b><span class="muted" style="display:block;font-size:.88em">建議：${b}</span></span></div>`).join('')}</div>
- <div class="card"><b>各空間燈號</b><div class="rs" style="margin-bottom:4px">依勾選結果自動標示；紅燈優先處理</div>${obsLights(o).map(([n,c,t])=>`<div class="row"><span><span class="dot" style="width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px;background:${c==='r'?'#D4003C':c==='y'?'#E0A030':'#138F3B'}"></span>${n}</span><span class="muted" style="font-size:.88em">${t}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:6px">這是 ① 先評估的結果。預約後，門市店員依檢核結果與 AR 量測尺寸，把家電與無障礙改善整合成一張報價；尺寸不足時才安排技師到府複量。</div></div>
+ <div class="card"><b>各空間燈號</b><div class="rs" style="margin-bottom:4px">依勾選結果自動標示；紅燈優先處理</div>${obsLights(o).map(([n,c,t])=>`<div class="row"><span><span class="dot" style="width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px;background:${c==='r'?'#D4003C':c==='y'?'#E0A030':'#138F3B'}"></span>${n}</span><span class="muted" style="font-size:.88em">${t}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:6px">這是 ① 先評估的結果。預約後，門市店員依檢核結果與 AR 量測尺寸，把家電與無障礙改善整合成一張報價；尺寸不足時才安排師傅到府複量。</div></div>
  ${(()=>{const m=(S.hh&&S.hh.assessment&&S.hh.assessment.measures)||{};return `<div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>AR 量測</b><span class="tag" style="background:#FAE0E8;color:#A3002E">手機量測</span></div>${Object.keys(m).length?measRows(m):'<div class="muted" style="margin-top:4px">尚未量測。做全國電子 AI 顧問揪揪居家診斷時，第一步就是 AR 量測。</div>'}<div class="muted" style="font-size:.85em;margin-top:4px">量測數字附在檢核結果，店員不必先到府丈量；原始影像分析完即清除，存入的成果保存六個月。</div></div>`})()}
  <div class="sec">推薦的門市店員</div>${advCard('Digital City 高雄民族店',true)}
  <div class="pad"><button class="btn" data-go="b4">帶著檢核結果預約門市</button><button class="btn ghost" data-a="obsWish">把觀察到的需求送出為揪心願</button><button class="btn ghost" data-a="obsShare">分享檢核結果給家人（示意）</button>
@@ -1231,7 +1231,7 @@ t1:()=>{const L=S.orders,T=L?L.filter(isToday):null;return `${stf('今日工單'
  <div class="step">${esc(S.me.name)}｜${esc(S.me.store||'')}｜今日 ${T?T.length:'—'} 張</div>
  <div class="sec" style="display:flex;justify-content:space-between;align-items:center"><span>今天要做</span><button class="tag" data-a="reload">重新整理</button></div>
  ${T?(T.length?T.map(ocard).join(''):'<div class="card muted">今天沒有工單。其他日期的工單在「工單紀錄」。</div>'):'<div class="card muted">載入中…</div>'}
- <p class="muted pad">技師只看得到工單所需資訊；完整地址在出發當天顯示。</p></div>`},
+ <p class="muted pad">師傅只看得到工單所需資訊；完整地址在出發當天顯示。</p></div>`},
 thist:()=>{const L=S.orders,T=['即將到來','已完成'],k=(S.sxTab||{}).th||0,F=L?L.filter(o=>!isToday(o)&&(k===1?o.status==='已完成':o.status!=='已完成')):null;return `${stf('工單紀錄',false)}<div class="scroll">
  <div class="sxt" role="tablist" style="padding:12px 12px 8px">${T.map((t,i)=>`<button role="tab" data-sxt="th|${i}" aria-selected="${i===k}">${t}</button>`).join('')}</div>
  ${F?(F.length?F.map(ocard).join(''):'<div class="card muted">這個分類目前沒有工單。</div>'):'<div class="card muted">載入中…</div>'}</div>`},
@@ -1292,7 +1292,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  const B=(go,t,g)=>`<button class="btn${g?' ghost':''}" data-go="${go}">${t}</button>`;
  let h,l,bt;
  if(J()){h=ev&&ev.outcome==='通知家人'?'需要留意':'今天'+EN()+'家一切正常';l=ev?esc(ev.when+' '+ev.title)+(ev.outcome==='長輩確認'?'，長輩已確認平安':'｜'+esc(ev.outcome)):'關懷設備正常運作，沒有需要詢問長輩的情況';bt=B('gl','關懷紀錄',1)+B('nset','通知設定',1)}
- else if(S.ph>=3){const w=ins&&ins.status==='待驗收';h=w?'技師已完工，請驗收':ins&&ins.slot?'到府安裝：'+esc(mdx(ins.label)):'已確認方案';l=ins&&ins.slot?esc(ins.label)+(ins.assignee?'｜'+esc(ins.assignee):''):'門市排定到府時間後會通知您';bt=B('ip',w?'去驗收':'看安裝進度')}
+ else if(S.ph>=3){const w=ins&&ins.status==='待驗收';h=w?'師傅已完工，請驗收':ins&&ins.slot?'到府安裝：'+esc(mdx(ins.label)):'已確認方案';l=ins&&ins.slot?esc(ins.label)+(ins.assignee?'｜'+esc(ins.assignee):''):'門市排定到府時間後會通知您';bt=B('ip',w?'去驗收':'看安裝進度')}
  else if(S.ph===2){h='門市店員方案已送達';l='請確認方案內容與費用；長輩本人同意才成交';bt=B('pl','看方案')}
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
  else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
@@ -1320,17 +1320,17 @@ pl:()=>{const H=S.hh,p=H&&H.plan;const qc=S.quote?`<div class="card" style="back
  ${H.pv?`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>方案圖面</b>${verTag(H.pv)}</div><div class="muted" style="font-size:.88em;margin-top:2px">${H.pv.status==='長輩已確認'||H.pv.status==='差異已核准'?EN()+'已在門市看過安裝前後對比並同意（'+esc((H.pv.locked_at||'').slice(5,16).replace('-','/'))+'）；施工依這個版本':H.pv.status==='草稿'?'店員規劃中，長輩確認後鎖定版本':esc(H.pv.reason||'')}</div>${(H.versions||[]).length>1?`<div class="rs" style="margin-top:4px">版本歷程：${H.versions.map(v=>'v'+v.ver+' '+esc(v.status)).join(' → ')}</div>`:''}</div>
  ${cmpPlan('pl',{L:H.assessment?H.assessment.lights:[],pins:H.pv.pins,path:!!a.sel.night})}`:''}
  <div class="card" style="display:flex;gap:10px;align-items:center"><div class="avt" style="background:var(--brand);width:40px;height:40px;font-size:1em">顧</div><div style="flex:1"><b>${esc(p.advisor||'門市店員')}</b><div class="muted" style="font-size:.88em">${esc(h.store)}｜居安規劃認證</div></div><button class="tag" data-a="lineAdv">請店員聯絡我</button></div>
- ${pend?`<div class="sec">到府安裝資料</div><div class="card"><label class="muted">到府地址<input class="fld" id="addr" autocomplete="street-address" value="${esc(h.address||'')}" placeholder="例如：高雄市三民區○○路○號"></label><label class="muted" style="display:block;margin-top:8px">聯絡電話<input class="fld" id="tel" inputmode="tel" autocomplete="tel" value="${esc(h.phone||'')}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">只提供給負責到府的技師，出發當天才顯示完整地址。</div></div>`:''}
+ ${pend?`<div class="sec">到府安裝資料</div><div class="card"><label class="muted">到府地址<input class="fld" id="addr" autocomplete="street-address" value="${esc(h.address||'')}" placeholder="例如：高雄市三民區○○路○號"></label><label class="muted" style="display:block;margin-top:8px">聯絡電話<input class="fld" id="tel" inputmode="tel" autocomplete="tel" value="${esc(h.phone||'')}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">只提供給負責到府的師傅，出發當天才顯示完整地址。</div></div>`:''}
  <div class="pad">${pend?'<button class="btn" data-a="plPay">確認方案</button>':`<div class="okbox">已確認方案。${ins&&ins.slot?'到府安裝：'+esc(ins.label)+(a.sel.night?'，夜間照明與關懷設備同一天完成':''):'門市會排定到府安裝時間，排定後顯示在「安裝進度」。'}</div>`}</div></div>`},
 ip:()=>{const H=S.hh,o=H&&H.install,p=H&&H.plan,sel=p?p.sel:{},m=(H&&H.assessment&&H.assessment.measures)||{};const d=!o?0:o.status==='已完成'?6:Math.max(0,Math.min(5,o.progress||0));const steps=IPSF(sel);
  return `${hdr('安裝進度')}<div class="scroll" style="padding-top:12px">
  ${window.JJJS4&&o&&o.code?window.JJJS4.block('jy'):`<div class="card"><div class="rs">工單 ${esc(o?o.code:'—')}</div><b style="font-size:1.08em">${o&&o.slot?esc(o.label)+' 到府安裝':'等待門市排定到府時間'}</b>
-  <div class="row" style="margin-top:4px"><span>技師</span><span>${o&&o.assignee?esc(o.assignee)+'｜關懷設備':'排定後顯示'}</span></div>${sel.night?'<div class="row"><span>同行</span><span style="text-align:right">技師｜夜間照明先裝</span></div>':''}</div>
+  <div class="row" style="margin-top:4px"><span>師傅</span><span>${o&&o.assignee?esc(o.assignee)+'｜關懷設備':'排定後顯示'}</span></div>${sel.night?'<div class="row"><span>同行</span><span style="text-align:right">師傅｜夜間照明先裝</span></div>':''}</div>
  ${ipTL(H,o,p,d,steps)}`}
- ${o&&o.status==='待驗收'?`<div class="card" style="border:2px solid var(--brand)"><b>技師已完工，請確認</b><div class="muted" style="margin:4px 0 8px">${EN()}可以在現場跟技師一起驗收；你也可以在這裡確認。</div><textarea class="fld" id="famRej" rows="2" placeholder="有問題的話寫在這裡，例如：浴室門口夜燈太亮"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="margin:0" data-a="famAcc">驗收完成</button><button class="btn ghost" style="margin:0" data-a="famRej">有問題，退回</button></div></div>`:''}
+ ${o&&o.status==='待驗收'?`<div class="card" style="border:2px solid var(--brand)"><b>師傅已完工，請確認</b><div class="muted" style="margin:4px 0 8px">${EN()}可以在現場跟師傅一起驗收；你也可以在這裡確認。</div><textarea class="fld" id="famRej" rows="2" placeholder="有問題的話寫在這裡，例如：浴室門口夜燈太亮"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="margin:0" data-a="famAcc">驗收完成</button><button class="btn ghost" style="margin:0" data-a="famRej">有問題，退回</button></div></div>`:''}
  ${H.acceptance&&H.acceptance.result==='通過'?`<div class="card" ><b>已驗收</b><div class="muted">${esc(H.acceptance.by_name)}（${esc(H.acceptance.by_role)}）${esc(H.acceptance.when)} 驗收通過，長輩關懷已啟用</div></div>`:''}
  ${(H.packages||[]).length?`<div class="sec">工作包｜統一排程、合併到府</div><div class="card" style="padding:4px 14px">${H.packages.map(k=>`<div class="row"><span><span class="dot" style="background:${k.status==='已完成'?'var(--ok)':PKC[k.code]}"></span> <b style="font-weight:500">${esc(k.name)}</b><span class="muted" style="display:block;font-size:.85em">${esc(k.team)}${k.assignee?'｜'+esc(k.assignee):''}</span></span><span class="tag ${k.status==='已完成'?'ok':''}">${k.status==='已完成'?'✓ 已完成':esc(k.status)}</span></div>`).join('')}</div>`:''}
- ${d===6?`<div class="card" ><b>完工報告</b>${m.corridor_cm||m.threshold_cm!=null?`<div class="row" style="margin-top:4px"><span>量測</span><span>${[m.corridor_cm?'走道 '+m.corridor_cm+' cm':'',m.threshold_cm!=null?'門檻 '+m.threshold_cm+' cm':''].filter(Boolean).join('、')}</span></div>`:''}<div class="row"><span>長輩實測</span><span>${EN()}已走一次夜間動線</span></div><div class="muted" style="font-size:.85em;margin-top:2px">技師依驗收清單完成，${esc((o.completed_at||'').slice(5,16).replace('-','/'))} 完工</div></div>`:''}
+ ${d===6?`<div class="card" ><b>完工報告</b>${m.corridor_cm||m.threshold_cm!=null?`<div class="row" style="margin-top:4px"><span>量測</span><span>${[m.corridor_cm?'走道 '+m.corridor_cm+' cm':'',m.threshold_cm!=null?'門檻 '+m.threshold_cm+' cm':''].filter(Boolean).join('、')}</span></div>`:''}<div class="row"><span>長輩實測</span><span>${EN()}已走一次夜間動線</span></div><div class="muted" style="font-size:.85em;margin-top:2px">師傅依驗收清單完成，${esc((o.completed_at||'').slice(5,16).replace('-','/'))} 完工</div></div>`:''}
  ${o&&o.diff?`<div class="card"><b>現場調整</b><div style="margin-top:4px">${esc(o.diff)}</div><div class="muted" style="font-size:.85em;margin-top:2px">已回報總部，用來修正情境模板</div></div>`:''}
  <div class="pad"><button class="btn ghost" data-a="ipList">查看設備清單</button></div></div>`},
 gl:()=>{const E0=(S.hh&&S.hh.care)||[],gt=(S.sxTab||{}).gl||0,E=E0.filter(e=>gt===0||(gt===1&&e.outcome!=='長輩確認'&&e.kind==='act')||(gt===2&&e.kind==='act')||(gt===3&&e.kind==='dev'));const asked=E.filter(e=>e.kind==='act').length,self=E.filter(e=>e.outcome==='長輩確認').length,fam=E.filter(e=>e.outcome==='通知家人').length;
@@ -1357,10 +1357,10 @@ function ipTL(H,o,p,d,steps){o=o||{};const st=o.status||'',pk=H.packages||[];
  const idx=st==='已完成'?5:st==='待驗收'?4:((o.progress||0)>0||pk.some(k=>k.status==='已完成'))?3:2;
  const dd=mdx(o.label),acc=mdx(H.acceptance&&H.acceptance.when);
  const now=(steps[Math.min(d,steps.length-1)]||[])[1]||'';
- const L=[['門市店員','整合報價',mdx(p&&p.created_at)],['長輩本人','確認同意',mdx(p&&p.confirmed_at)],['協力工班','先做需動工項目',dd],['協力技師','安裝設備',dd],['長輩','逐區驗收',acc]];
+ const L=[['門市店員','整合報價',mdx(p&&p.created_at)],['長輩本人','確認同意',mdx(p&&p.confirmed_at)],['施工師傅','先做需動工項目',dd],['師傅','安裝設備',dd],['長輩','逐區驗收',acc]];
  const R=L.map(([w,t,dt],i)=>i<idx?['dn',dt,w,t]:i===idx?['cu',dt||'現在',w+'｜'+(i===4?'等你驗收':'進行中'),i===3&&now?t+'，'+now:t]:['td','',w,t]);
- return `<div class="sec">服務進度 ${idx===5?'<span class="tag ok">已完工</span>':''}</div><div class="card">${JT(R)}<div class="muted" style="font-size:.82em;margin-top:2px">需要動工的項目由協力工班先完成，協力技師再安裝設備；前一步沒完成，後一步顯示等待。</div></div>`}
-function IPSF(sel){return [['出發','技師已出發','協力技師'],['到府','到府，開始安裝','先與'+EN()+'確認夜燈位置'],['照明','夜間照明完成','技師裝好夜燈與門檻提示燈條'],['安裝','關懷設備安裝完成','設備序號登錄到家電檔案'],['檢查','網路與通知檢查完成','確認閘道器連線'],['測試',EN()+'測試「我很好」按鈕','長輩知道怎麼結束詢問'],['完工','完工，長輩關懷啟用','完工報告同步到 App']]}
+ return `<div class="sec">服務進度 ${idx===5?'<span class="tag ok">已完工</span>':''}</div><div class="card">${JT(R)}<div class="muted" style="font-size:.82em;margin-top:2px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；前一步沒完成，後一步顯示等待。</div></div>`}
+function IPSF(sel){return [['出發','師傅已出發','師傅'],['到府','到府，開始安裝','先與'+EN()+'確認夜燈位置'],['照明','夜間照明完成','師傅裝好夜燈與門檻提示燈條'],['安裝','關懷設備安裝完成','設備序號登錄到家電檔案'],['檢查','網路與通知檢查完成','確認閘道器連線'],['測試',EN()+'測試「我很好」按鈕','長輩知道怎麼結束詢問'],['完工','完工，長輩關懷啟用','完工報告同步到 App']]}
 function chainHTML(){return `<div><b>1</b><span><b style="all:unset;font-weight:700">先問長輩</b>：燈光、語音，再撥家中電話</span></div>
   <div><b>2</b><span>通知家人${ON()}：LINE 加語音來電</span></div>
   <div><b>3</b><span>第二聯絡人${CN('第二聯絡人','（尚未設定）')}</span></div>
@@ -1411,7 +1411,7 @@ function cmpHall(id){const p=(CMP[id]&&CMP[id].p)||50;const G=[[31,80,'床邊'],
   <div class="cmph"><span>‹ ›</span></div><span class="cmpt l">安裝前</span><span class="cmpt r">安裝後</span>
   <input type="range" min="0" max="100" value="${p}" data-cmpr="${id}" aria-label="左右滑動，比較夜間走道安裝前與安裝後"></div>
  <div class="muted" style="font-size:.85em;margin-top:6px">起身時夜燈自動亮起，從床邊一路亮到浴室門口；前後對比為示意，不是施工圖。</div></div>`}
-// 方案圖面（店員編輯、技師施工圖層共用）
+// 方案圖面（店員編輯、師傅施工圖層共用）
 function planMap(pins,o={}){return `<div class="hpw pm ${o.edit?'edit':''}" ${o.edit?'data-pmap="1"':''}><img src="home/tpl/A_plan.jpg" alt="${EN()}家方案圖面"><svg viewBox="${HPV.join(' ')}" ${o.edit?'data-pmsvg="1"':''}>${o.path?hpPath():''}${hpPins(pins,{...o,click:true})}</svg></div>`}
 function lightBasis(){return `<details class="basis"><summary>燈號依據</summary><div class="rs" style="line-height:1.6;margin-top:4px">
  ・浴室門檻：依《建築物無障礙設施設計規範》，高差 0.5 cm 以下免處理（綠）；0.5～3 cm 需斜角處理（黃）；超過 3 cm 需設斜坡（紅）。<br>
@@ -1434,13 +1434,13 @@ share:()=>`${lhead('家人群組（示意）')}<div class="chat"><div class="sys
 apm:()=>{const B=S.board;if(!B)return `${stf('方案圖面')}<div class="ld">載入中…</div>`;const pv=B.pv,pins=(S.pmPins||(pv?pv.pins:[])),sel=S.pmSel,sp=pins.find(p=>p.id===sel),locked=pv&&pv.status!=='草稿',ins=B.install;
  return `${stf('方案圖面｜'+esc(B.household))}<div class="scroll">
  <div class="step">${pv?'目前版本 '+verTag(pv):'尚未建立圖面'}${B.versions&&B.versions.length>1?'｜歷程 '+B.versions.map(v=>'v'+v.ver).join(' → '):''}</div>
- <div class="card" style="margin:10px 12px 0;background:var(--brand-soft)"><b style="color:var(--brand-ink)">圖面編輯與差異核准請到門市電腦</b><div class="rs">手機只看圖面；移動標記、存新版本、核准技師差異，都在門市店員電腦版的「改善方案」與「驗收與售後」。</div></div>
+ <div class="card" style="margin:10px 12px 0;background:var(--brand-soft)"><b style="color:var(--brand-ink)">圖面編輯與差異核准請到門市電腦</b><div class="rs">手機只看圖面；移動標記、存新版本、核准師傅差異，都在門市店員電腦版的「改善方案」與「驗收與售後」。</div></div>
  <div class="ly"><h3>標記與工作包 <span class="rs" style="font-weight:400">點標記看說明</span></h3>${planMap(pins,{sel,letters:true,path:true})}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${['B','A'].map(k=>`<span class="rs"><span class="dot" style="background:${PKC[k]}"></span> ${k} ${PKN[k]}</span>`).join('')}</div>
   ${sp?`<div class="card" style="margin:10px 0 0;padding:10px;border:1.5px solid var(--brand)"><b>${esc(sp.label)}</b><div class="rs">${esc(sp.room||'')}｜座標 ${sp.x.toFixed(1)}, ${sp.y.toFixed(1)} 公尺${sp.note?'｜'+esc(sp.note):''}</div><div style="margin-top:6px"><span class="tag">${sp.pkg} ${PKN[sp.pkg]||''}</span></div></div>`:''}
 </div>
  ${ins?`<div class="ly"><h3>到府工單 ${esc(ins.code)}｜${esc(ins.label)}</h3>${ins.packages.map(k=>`<div class="row"><span><span class="dot" style="background:${PKC[k.code]}"></span> <b style="font-weight:500">${esc(k.name)}</b><span class="rs" style="display:block">${esc(k.team)}${k.assignee?'｜'+esc(k.assignee):''}${k.prereq?'｜需先完成 '+k.prereq:''}</span></span><span class="tag ${k.status==='已完成'?'ok':''}">${esc(k.status)}</span></div>`).join('')}</div>`:''}
- ${B.diffs.length?`<div class="ly"><h3>技師差異回報 <span class="rs" style="font-weight:400">請到門市電腦核准</span></h3>${B.diffs.map(d=>diffRow(d,true)).join('')}</div>`:''}
+ ${B.diffs.length?`<div class="ly"><h3>師傅差異回報 <span class="rs" style="font-weight:400">請到門市電腦核准</span></h3>${B.diffs.map(d=>diffRow(d,true)).join('')}</div>`:''}
  <div class="pad">${pv&&pv.status==='草稿'?'<button class="btn" data-go="aec">請長輩確認（安裝前後對比）</button>':''}<button class="btn ghost" data-a="advAgain">回到今天</button></div></div>`},
 // 店員：長輩確認（大字、同一張對比圖）
 aec:()=>{const B=S.board;if(!B)return V.apm();const pv=B.pv,pins=pv?pv.pins:[],as=B.assessment;
@@ -1451,7 +1451,7 @@ aec:()=>{const B=S.board;if(!B)return V.apm();const pv=B.pv,pins=pv?pv.pins:[],a
  <div class="card"><b>會裝這些</b>${pins.filter(p=>p.k!=='note').map(p=>`<div class="row"><span><span class="dot" style="background:${PKC[p.pkg]}"></span> ${esc(p.label)}</span><span class="rs">${esc(p.room||'')}</span></div>`).join('')}</div>
  <div class="card okbox" style="margin:0 12px 12px">${(pins.some(p=>/攝影機/.test(p.label||''))||!!(B.plan&&B.plan.sel&&B.plan.sel.cam))?'臥室浴室不裝鏡頭；走廊攝影機平常只在本機錄影、沒人看。':'不裝鏡頭、不錄音。'}晚上起床燈會自己亮；沒事時按一下「我很好」就好。</div>
  <div class="pad"><button class="btn" data-a="elderOk">${EN()}同意這一版</button><button class="btn ghost" data-a="back">還要再調整</button></div></div>`},
-// 技師：施工（上圖只標號碼、下方依區域展開清單）／案場資訊
+// 師傅：施工（上圖只標號碼、下方依區域展開清單）／案場資訊
 tc:()=>{const o=S.order;if(!o)return V.t1();const tab=S.ttab==='info'?'info':'work';
  const tabs=`<div class="tabs" role="tablist">${[['work','施工'],['info','案場資訊']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" data-ttab="${k}">${n}</button>`).join('')}</div>`;
  let body='';
@@ -1474,9 +1474,9 @@ tc:()=>{const o=S.order;if(!o)return V.t1();const tab=S.ttab==='info'?'info':'wo
  const items=instItems(o),m=o.measures||{};body=`<div class="ly"><h3>到府資訊</h3><div class="row"><span>時段</span><b>${esc(o.label)}</b></div><div class="row"><span>地點</span><span style="text-align:right">${esc(o.address)}</span></div><div class="row"><span>聯絡人</span><span style="text-align:right">${ON()}（家人）${o.phone?'<span class="muted" style="display:block">'+esc(o.phone)+'</span>':''}</span></div>${o.note?`<div class="row"><span>備註</span><span style="text-align:right">${esc(o.note)}</span></div>`:''}</div>
   <div class="ly"><h3>設備清單</h3>${items.length?items.map(([n,q])=>`<div class="row"><span>${esc(n)}</span><b>×${q}</b></div>`).join(''):'<div class="rs">依工單內容</div>'}</div>
   <div class="ly"><h3>AR 量測</h3>${Object.keys(m).length?measRows(m):'<div class="rs">尚無量測資料，請於現場量測</div>'}<div class="rs" style="margin-top:4px">長輩已同意安裝，不含任何鏡頭；不顯示長輩作息資料。</div></div>
-  ${(o.log||[]).length?`<div class="ly"><h3>狀態紀錄</h3>${(()=>{const fin=o.status==='已完成',acc=fin||o.status==='待驗收',L=o.log.map((x,i)=>['dn',esc(x.when).replace(' ','<br>'),esc(x.action),esc(x.name||'')+(x.detail?'｜'+esc(x.detail):'')]);if(!acc)L.push(['cu','現在','安裝中','依施工清單逐項完成，拍照才能按完成'],['td','','完成安裝','通知家人與門市店員']);if(!fin)L.push([acc?'cu':'td',acc?'現在':'','長輩驗收','技師陪長輩逐區確認']);return JT(L)})()}</div>`:''}`;
+  ${(o.log||[]).length?`<div class="ly"><h3>狀態紀錄</h3>${(()=>{const fin=o.status==='已完成',acc=fin||o.status==='待驗收',L=o.log.map((x,i)=>['dn',esc(x.when).replace(' ','<br>'),esc(x.action),esc(x.name||'')+(x.detail?'｜'+esc(x.detail):'')]);if(!acc)L.push(['cu','現在','安裝中','依施工清單逐項完成，拍照才能按完成'],['td','','完成安裝','通知家人與門市店員']);if(!fin)L.push([acc?'cu':'td',acc?'現在':'','長輩驗收','師傅陪長輩逐區確認']);return JT(L)})()}</div>`:''}`;
  return `${stf(esc(o.household)+'｜'+esc(o.code))}${stepper(TSTEP,0)}<div class="scroll"><div class="step">${esc(o.label)}｜${esc(o.kind)}｜統一排程、合併到府</div>${tabs}${body}</div>`},
-// 技師：請長輩驗收（大字，逐區確認）
+// 師傅：請長輩驗收（大字，逐區確認）
 tacc:()=>{const o=S.order;if(!o)return V.t1();const T=taskList(o),areas=[...new Set(T.map(t=>t.group))].filter(g=>g!=='開工'),A=S.acc||(S.acc={}),all=areas.every(g=>A[g]===1),bad=areas.filter(g=>A[g]===0);
  return `${stf('請'+EN()+'驗收')}${stepper(TSTEP,1)}<div class="scroll tacc" style="font-size:1.1em">
  <div class="step">把手機轉給${EN()}看｜一起走一次夜間動線</div>
@@ -1485,13 +1485,13 @@ tacc:()=>{const o=S.order;if(!o)return V.t1();const T=taskList(o),areas=[...new 
  ${bad.length?`<div class="card"><b>哪裡有問題？</b><textarea class="fld" id="accNote" rows="2" placeholder="例如：浴室門口夜燈太亮">${esc(S.accNote||'')}</textarea></div>`:''}
  <div class="card okbox" style="margin:0 12px 12px">驗收結果會同步到${ON()}的 App；${ON()}也可以在 App 上確認。</div></div>
  <div class="sum"><div style="font-size:.9em"><b>${areas.filter(g=>A[g]===1).length}／${areas.length} 區沒問題</b></div>${bad.length?`<button class="btn" data-a="accNo" style="width:auto;padding:12px 16px;margin:0">退回修正</button>`:`<button class="btn" data-a="accOk" ${all?'':'disabled'} style="width:auto;padding:12px 16px;margin:0">${EN()}確認，驗收完成</button>`}</div>`},
-// 技師：B／C／S 工作包步驟（一次只亮一步）
+// 師傅：B／C／S 工作包步驟（一次只亮一步）
 tp:()=>{const o=S.order,k=o&&(o.packages||[]).find(x=>x.code===S.tpkg);if(!k)return V.tc();const names=k.step_names||[],st=S.pst||{},cur=names.findIndex((_,i)=>!st[i]),all=cur<0;
  return `${stf(k.code+'｜'+esc(k.name))}<div class="scroll"><div class="step">${esc(o.household)}｜已完成 ${names.filter((_,i)=>st[i]).length}／${names.length}</div>
  <div class="ly">${names.map((n,i)=>`<button class="it ${i===cur?'cur':''}" data-pst="${i}" style="${i===cur?'background:var(--brand-soft);border-radius:10px;padding:10px 8px':i>cur&&cur>=0?'opacity:.5':''}"><span class="ck ${st[i]?'on':''}">${st[i]?'✓':i+1}</span><span style="flex:1"><b style="font-weight:500">${esc(n)}</b>${i===cur?'<div class="rs">現在做這一步</div>':''}</span></button>`).join('')}</div>
  <div class="pad"><button class="btn ghost" data-a="tDiffGo">現場異常／回報差異</button></div></div>
  <div class="sum"><div><b>${all?'全部完成':'下一步：'+esc(names[cur])}</b></div><button class="btn" data-a="pkDone" ${all?'':'disabled'} style="width:auto;padding:12px 18px;margin:0">完成工作包</button></div>`},
-// 技師：現場異常（輕微可繼續／需暫停等店員）
+// 師傅：現場異常（輕微可繼續／需暫停等店員）
 tdf:()=>{const o=S.order,f=S.tdf||(S.tdf={level:'輕微',text:'',photo:false});const pins=o&&o.pv?o.pv.pins:[],sp=pins.find(p=>p.id===S.tpin);
  return `${stf('現場異常')}<div class="scroll" style="padding-top:12px">
  <div class="card"><label><b>哪一個位置？</b><select id="tdfPin" class="fld" style="margin-top:6px" onchange="JJJ.S.tpin=this.value||null">${['<option value="">整張工單</option>'].concat(pins.filter(p=>p.k!=='note').map(p=>`<option value="${esc(p.id)}" ${p.id===S.tpin?'selected':''}>${esc(p.label)}${p.room?'｜'+esc(p.room):''}</option>`)).join('')}</select></label><div class="muted" style="font-size:.88em;margin-top:4px">${sp?sp.pkg+' '+PKN[sp.pkg]:'未指定標記'}</div></div>
@@ -1509,10 +1509,10 @@ async function openBoard(hid){const [b,q]=await Promise.all([api('/advisor/plan/
 async function refreshOrder(){if(!S.order)return;S.order=await api('/tech/orders/'+S.order.id)}
 function cmpSet(id,p){CMP[id]=CMP[id]||{};CMP[id].p=p;const w=document.querySelector('#cmp_'+id+' .cmpw');if(w)w.style.setProperty('--p',p+'%')}
 
-// ===== 技師施工清單：依區域分組、依施工順序編號；圖上只標號碼 =====
+// ===== 師傅施工清單：依區域分組、依施工順序編號；圖上只標號碼 =====
 const TSC={todo:['#D4003C','待施工'],done:['#A3002E','已完成'],diff:['#FF7A59','差異／暫停'],other:['#BDBBB5','其他人員／未解鎖']};
 const ACHK={'臥室':'從床上起身，床邊夜燈會自己亮','走道':'走到走道，夜燈一路亮到浴室門口','浴室':'浴室門檻燈條看得到，緊急按鈕坐著也按得到','玄關':'開關一次大門，家人手機收到測試','客廳':'閘道器燈號正常','收尾':'按一次「我很好」，詢問就結束；說明卡貼在床邊'};
-const PIN_SPEC={light:'感應小夜燈｜離地約 30 cm、朝走道方向',door:'門窗感測器｜貼在門框上緣，磁條對齊',btn:'浴室緊急按鈕｜馬桶旁，坐著伸手按得到',gw:'閘道器｜客廳插座旁，離地 1 公尺以上',motion:'人體感測器｜牆角約 2 公尺高',strip:'門檻提示燈條｜貼在門檻前緣',outlet:'床邊插座｜由技師加裝'};
+const PIN_SPEC={light:'感應小夜燈｜離地約 30 cm、朝走道方向',door:'門窗感測器｜貼在門框上緣，磁條對齊',btn:'浴室緊急按鈕｜馬桶旁，坐著伸手按得到',gw:'閘道器｜客廳插座旁，離地 1 公尺以上',motion:'人體感測器｜牆角約 2 公尺高',strip:'門檻提示燈條｜貼在門檻前緣',outlet:'床邊插座｜由師傅加裝'};
 function pkMine(o,c){const k=(o.packages||[]).find(x=>x.code===c);return !!(k&&k.mine)}
 function tState(t){if(t.done)return 'done';if(t.pin&&t.pin.st==='diff'||t.paused)return 'diff';if(!t.mine||t.locked)return 'other';return 'todo'}
 const MATI={D2:'安裝方式：背膠固定。門框為鋁框，依家人選定的背膠固定、不鑽孔；先清潔表面再貼合（AI 推薦・家人選定）',N1:'地板：磁磚。選磁磚用止滑條，貼在門檻內側（AI 辨識・家人已確認）'};
@@ -1648,7 +1648,7 @@ function regView(){const r=S.reg||(S.reg={step:0,src:'',city:'高雄市',dist:'�
   <div class="tm"><div><div class="tn">LINE 綁定禮（示意）</div><div class="ts">適用：全台門市、線上購物</div></div><div class="tb${r.line?' got':''}">${r.line?'已領取':'綁定後<br>領取'}</div></div>
   <div class="td"></div><div class="tf">領取後放進「會員中心 › 折價券」｜效期依活動公告</div></div></div>
   <div class="muted" style="margin:14px 2px 0;font-weight:700;color:#444">綁定後，LINE 也會通知你</div>
-  <div class="rgnl"><div><b>預約提醒</b><span>前一天提醒時間與門市</span></div><div><b>技師出發</b><span>出發就通知，可看到達時間</span></div><div><b>長輩平安</b><span>每日回報，有異常先通知你</span></div><div><b>保養提醒</b><span>家電該保養時，一鍵預約</span></div></div>
+  <div class="rgnl"><div><b>預約提醒</b><span>前一天提醒時間與門市</span></div><div><b>師傅出發</b><span>出發就通知，可看到達時間</span></div><div><b>長輩平安</b><span>每日回報，有異常先通知你</span></div><div><b>保養提醒</b><span>家電該保養時，一鍵預約</span></div></div>
   <button class="btn ln" data-a="rgLine" style="margin-top:14px">加入好友並綁定</button>
   <div class="rgalt"><button class="lglink" data-a="rgCode">改用 6 碼綁定碼</button>　｜　<button class="lglink" style="color:var(--muted)" data-a="rgSkip">稍後再說</button></div>`}
  return `${head.replace('<div class="top">','<div class="top">')}<div class="scroll rgv">${r.done?'':''}<div class="rgc">${body}</div></div>`}
@@ -1777,7 +1777,7 @@ document.getElementById('view').addEventListener('click',e=>{
  if(t.dataset.tgrp){S.topen=S.topen===t.dataset.tgrp?'__none':t.dataset.tgrp;S.tsel=null;rr();return}
  if(t.dataset.tsel){S.tsel=S.tsel===t.dataset.tsel?null:t.dataset.tsel;rr();return}
  if(t.dataset.tdone){busy(t,async()=>{await techDone(t.dataset.tdone);toast('已完成');rr()});return}
- if(t.dataset.pkfin){const c=t.dataset.pkfin;busy(t,async()=>{await techFinish(c);toast(S.order.status==='待驗收'?'全部施工完成，請長輩驗收':c==='A'?'關懷設備完成':'已完成，交給下一位技師');rr()});return}
+ if(t.dataset.pkfin){const c=t.dataset.pkfin;busy(t,async()=>{await techFinish(c);toast(S.order.status==='待驗收'?'全部施工完成，請長輩驗收':c==='A'?'關懷設備完成':'已完成，交給下一位師傅');rr()});return}
  if(t.dataset.acc){const [g,v]=t.dataset.acc.split('|');S.acc[g]=+v;rr();return}
  if(t.dataset.pkgo){const c=t.dataset.pkgo,o=S.order,k=(o.packages||[]).find(x=>x.code===c);if(!k)return;
   if(c==='A'){busy(t,async()=>{if(o.status==='已指派'||k.status==='未開始'){S.order=await api('/tech/orders/'+o.id+'/start',{method:'POST'})}S.tech={st:{...S.order.steps},diff:S.order.diff||''};go('t3')});return}
@@ -1872,7 +1872,7 @@ document.getElementById('view').addEventListener('click',e=>{
  else if(a==='tPhotoNow'){S.photo=S.photo||{};S.photo[t.dataset.k]=true;toast('已拍照（只拍設備位置，不含人像），附在完工報告');rr()}
  else if(a==='tDiffGo'){const tt=taskList(S.order).find(x=>x.key===S.tsel);S.tpin=tt&&tt.pin?tt.pin.id:null;S.tdf={level:'輕微',text:'',photo:false};go('tdf')}
  else if(a==='famAcc')busy(t,async()=>{applyHome(await api('/install/accept',{method:'POST',body:{}}));toast('已驗收，長輩關懷啟用');rr()});
- else if(a==='famRej'){const note=(document.getElementById('famRej').value||'').trim();if(!note){toast('請寫下哪裡有問題');return}busy(t,async()=>{applyHome(await api('/install/reject',{method:'POST',body:{note,areas:[]}}));toast('已退回，門市與技師會再處理');rr()})}
+ else if(a==='famRej'){const note=(document.getElementById('famRej').value||'').trim();if(!note){toast('請寫下哪裡有問題');return}busy(t,async()=>{applyHome(await api('/install/reject',{method:'POST',body:{note,areas:[]}}));toast('已退回，門市與師傅會再處理');rr()})}
  else if(a==='tAccGo'){S.acc={};S.accNote='';go('tacc')}
  else if(a==='accOk')busy(t,async()=>{const fp=!(S.order.log||[]).some(x=>/退回/.test(x.action||''));const code=S.order.code;S.order=await api('/tech/orders/'+S.order.id+'/accept',{method:'POST',body:{items:Object.keys(S.acc)}});try{await api('/tech/acceptance-result',{method:'POST',body:{code,first_pass:fp}})}catch(e){}toast(EN()+'驗收完成'+(fp?'（一次通過）':'（退回後通過）')+'，摘要已同步給家人');S.stack=['t1','t4'];render()});
  else if(a==='accNo'){const el=document.getElementById('accNote');const note=(el&&el.value||'').trim();if(!note){toast('請寫下哪裡有問題');return}busy(t,async()=>{S.order=await api('/tech/orders/'+S.order.id+'/reject',{method:'POST',body:{areas:Object.keys(S.acc).filter(g=>S.acc[g]===0),note}});toast('已退回，相關項目改回待施工');S.stack=['t1','tc'];S.ttab='work';render()})}
