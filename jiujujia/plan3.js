@@ -34,7 +34,12 @@
 .pad3{margin:10px 12px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pad3 img{width:100%;display:block;max-height:150px;object-fit:cover}.pad3 .tx{padding:10px 14px 14px}.pad3 .tx b{font-size:1.08em}.pad3 .tx small{display:block;color:#777;font-size:.85em;margin-top:2px;line-height:1.5}
 .pad3 .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.pad3 .r2 span{font-weight:900}.pad3 .r2 .btn{margin:0;width:auto;padding:8px 14px}
+.pad3 .r2 .tot{color:var(--brand);font-weight:900}
 .pad3 .tg{font-size:.75em;border:1px solid #D8D2CC;border-radius:6px;padding:1px 6px;color:#666;margin-left:6px;font-weight:600}
+.planExp{position:relative;margin:10px 0 4px;border:1px solid #e6e1dc;border-radius:12px;overflow:hidden}
+.planExp .in{padding:10px 12px}.planExp .in b{display:block}.planExp ul{margin:4px 0 0 18px;font-size:.88em;line-height:1.7;color:#444}.planExp .pr{font-weight:800;margin-top:4px}
+.planExp::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.72)}
+.planExp .lab{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);background:#5C5650;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.9em;white-space:nowrap}
 .qt{background:var(--card);margin:10px 12px;border-radius:14px;padding:6px 14px}.qt .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F0ECE8;font-size:.95em}.qt .r:first-child{border-top:0}.qt .r span:first-child{color:#777;flex:none}.qt .r b{text-align:right}
 .qt .tot{font-size:1.15em;font-weight:900;color:var(--brand)}.oldn{text-decoration:line-through;color:#aaa;margin-right:6px}
 .eld{font-size:1.18em}.eld .big{font-size:1.6em;font-weight:900;line-height:1.35}.bkNx.eld .btn{font-size:1.15em;padding:16px}
@@ -77,7 +82,7 @@
       return `<button class="zn${own ? ' own' : ''}${n === up ? ' up' : ''}" data-zone="${n}" aria-pressed="${n === up}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg}"><span>${n}</span>${own ? '<small>揪夜安｜已訂</small>' : ''}</button>`; }).join('');
     const own = up && ZN.find(x => x[0] === up)[5];
     const kit = `<div class="pad3"><img src="home/banners/j1.jpg" alt=""><div class="tx"><b>揪食光｜廚房安心方案</b><span class="tg">擴展期</span><small>爐火自動斷電、瓦斯偵測、用電異常提醒，有人幫忙看著</small><div class="r2"><span>每月 +$200 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
-    const upc = isBasic() ? `<div class="pad3"><img src="home/banners/j0.jpg" alt=""><div class="tx"><b>升級安心方案</b><small>每季浴室清潔或家電清洗、每年到府檢查、門市店員每月關心</small><div class="r2"><span>$299 → $449／月</span><button class="btn" data-go="upq">看升級報價</button></div></div></div>` : '';
+    const upc = isBasic() ? `<div class="pad3"><img src="home/banners/j0.jpg" alt=""><div class="tx"><b>升級安心方案</b><small>每季浴室清潔或家電清洗、每年到府檢查、門市店員每月關心</small><div class="r2"><span><span class="oldn">$299</span><span class="tot">$449</span>／月</span><button class="btn" data-go="upq">看升級報價</button></div></div></div>` : '';
     const liv = `<div class="pad3"><img src="home/banners/j2.jpg" alt=""><div class="tx"><b>揪團聚｜客廳陪伴方案</b><span class="tg">擴展期</span><small>客廳視訊、用藥與作息提醒，家人遠端陪伴</small><div class="r2"><span>每月 +$150 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
     const cards = !up ? '' : own ? upc || `<div class="card muted">${up}已經在揪夜安方案裡。</div>` : up === '廚房' ? kit : up === '客廳' ? liv : `<div class="card muted">${up}的方案在擴展期開放，可以先登記優先通知。<button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
     const ug = UP().agreed ? `<div class="okbox" style="margin:0 12px 10px">安心方案｜${EN()} ${esc(UP().at)} 已同意，下期起每月 $449</div>` : UP().sent ? `<div class="card" style="margin:0 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>升級安心方案<span class="muted" style="display:block;font-size:.85em">等待${EN()}確認</span></span><button class="tag" data-go="upel">查看</button></div>` : '';
@@ -92,7 +97,9 @@
     [...col.children].forEach(x => { const t = x.textContent.trim(); if (/^○/.test(t)) later.push(t.replace(/^○\s*/, '').replace('（之後評估）', '')); else if (t) inc.push(t); });
     if (!inc.includes('家電檔案')) inc.unshift('家電檔案');
     ['家電保養', '家電換新'].forEach(n => { if (!inc.includes(n) && !later.includes(n)) later.push(n); });
-    const row = (n, on) => `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ${on ? 'ok' : 'mu'}" style="flex:none">${on ? '已包含' : '之後可加'}</span></div>`;
+    const EXP = { 家電保養: ['冷氣清洗每年 1 次', '洗衣機槽清洗', '除濕機濾網更換', '年度到府健檢', '每年 $1,990 起（示範）'], 家電換新: ['舊機到府估價與回收', '以舊換新折抵', '以租代買 24 期', '新機安裝與家電檔案自動登錄', '依商品報價'] };
+    const exp = n => { const L = EXP[n] || []; return `<div class="planExp"><div class="in"><b>${esc(n)}</b><ul>${L.slice(0, -1).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="pr">${esc(L[L.length - 1] || '')}</div></div><span class="lab">擴展期開放｜開發中</span></div>`; };
+    const row = (n, on) => !on && EXP[n] ? exp(n) : `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ${on ? 'ok' : 'mu'}" style="flex:none">${on ? '已包含' : '之後可加'}</span></div>`;
     wrap.outerHTML = `<div class="planInc" style="margin-top:8px">${inc.map(n => row(n, 1)).join('')}${later.map(n => row(n, 0)).join('')}</div>`;
   }
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {

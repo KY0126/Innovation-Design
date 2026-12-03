@@ -34,6 +34,11 @@
 .lgOv .wait{margin:0 12px;padding:6px 6px 0}.lgOv .big{font-size:1.25em;font-weight:900;margin:0 12px 6px}
 .lgOv .ln{display:flex;gap:10px;padding:9px 0;border-top:1px solid #F0ECE8;font-size:.92em}.lgOv .ln span:first-child{color:#888;flex:none;width:64px}
 .lgOv .bt{padding:8px 12px 0}.lgOv .bt .btn{margin:0}.lgOv .bt .btn+.btn{margin-top:8px}
+.lgInvRow{display:flex!important;align-items:center;gap:12px;border:0;background:none;font:inherit;text-align:left;padding:12px 0;border-top:1px solid var(--line,#EEE)}
+.lgInvRow .av{width:36px;height:36px;border-radius:50%;background:#ECE8E4;color:#6B655F;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.lgInvRow .n{flex:1;min-width:0}.lgInvRow .n b{display:block;font-weight:600}.lgInvRow .n .muted{display:block;font-size:.85em}
+.lgInvRow .mg{color:#555;font-size:.9em;flex:none;border:1px solid #D8D2CC;border-radius:999px;padding:4px 12px}
+.lgCode{margin:6px 12px 0;background:#F6F4F1;border-radius:14px;padding:14px;text-align:center}.lgCode b{display:block;font-size:1.8em;letter-spacing:6px;margin:4px 0}.lgCode small{color:#777;font-size:.82em}
 .lgAi{background:var(--card);margin:10px 12px;border-radius:14px;padding:12px 14px;font-size:.9em;line-height:1.6;border:1px solid #EAE5E0}
 .lgAi b{display:block;font-size:1.05em;margin-bottom:4px}.lgAi .btn{margin-top:8px}
 .pks{display:inline-block;width:72px;text-align:center;justify-self:end;flex:none;padding:2px 0;border-radius:999px;font-size:.82em;border:1px solid #D8D2CC;background:#fff;color:#555;min-width:0}
@@ -95,7 +100,14 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       const card = view.querySelector('[data-go="fam"]'); const box = card && card.parentElement;
       if (box && !box.querySelector('[data-go="c2edit"]')) box.insertAdjacentHTML('beforeend', `<button class="row" data-go="c2edit" style="width:100%"><span>第二聯絡人（物業、保全）</span><span class="muted">${ld().c2 ? esc(ld().c2.w) : '未設定'} <span class="chev">›</span></span></button><button class="row" data-go="consents" style="width:100%"><span>個資與同意紀錄</span><span class="chev">›</span></button>`);
       const ok = [...view.querySelectorAll('.okbox')].find(x => /邀請碼/.test(x.textContent));
-      if (ok && !ok.querySelector('[data-go="invel"]')) ok.insertAdjacentHTML('beforeend', `<div style="margin-top:6px">${ld().inv ? `${EN()}已同意（${esc(ld().inv.at)}）` : `等待${EN()}確認可查看的內容 <button class="tag" data-go="invel">查看</button>`}</div>`);
+      if (ok && S.invite) { // 參考 Apple 家人共享、Google 家庭群組：邀請中的人列在成員清單，點進去管理（重新傳送、取消）
+        const inv = ld().inv, exp = (() => { const d = new Date(Date.now() + 7 * 864e5); return `${d.getMonth() + 1}/${d.getDate()}`; })();
+        const ib = view.querySelector('[data-a="invite"]'); ok.remove(); (ib || view.querySelector('.scroll .card')).insertAdjacentHTML(ib ? 'beforebegin' : 'beforeend', `<button class="row lgInvRow" data-lginv="1" style="width:100%"><span class="av">${inv ? '家' : '邀'}</span><span class="n"><b>${inv ? '新家人' : '邀請中的家人'}</b><span class="muted">${inv ? `已加入｜${EN()} ${esc(inv.at)} 確認可查看的內容` : `等待加入，${EN()}確認後生效｜${exp} 到期`}</span></span><span class="mg">${inv ? '設定' : '管理'}</span></button>`);
+      }
+      if (F().invSheet && S.invite && !view.querySelector('.lgOv')) view.insertAdjacentHTML('beforeend', `<div class="lgOv" data-lginvx="bg" role="dialog" aria-modal="true" aria-label="管理邀請"><div class="sh"><div class="big">管理邀請</div>
+        <div class="lgCode"><small>邀請碼</small><b>${esc(S.invite)}</b><small>家人註冊後輸入，7 天內有效，只能用一次</small></div>
+        <div class="box2" style="margin:10px 12px 0"><button class="rwx" data-lginva="line"><span>用 LINE 傳送邀請碼</span></button><button class="rwx" data-lginva="copy"><span>複製邀請碼</span></button><button class="rwx" data-lginva="elder"><span>${EN()}的確認畫面<small>家人加入前，由${EN()}選可查看的內容</small></span></button><button class="rwx" data-lginva="cancel"><span style="color:var(--brand)">取消邀請</span></button></div>
+        <div class="bt"><button class="btn ghost" data-lginvx="x">關閉</button></div></div></div>`);
     }
     if (v === 'nset' && !view.querySelector('[data-lgmkt]')) { // 必要通知鎖住；行銷訊息另外同意
       const sc = view.querySelector('.scroll'), m = ld().mkt, open = F().mktOpen;
@@ -126,8 +138,11 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
     const pay = e.target.closest('[data-esnext="3"]'); if (pay && !window.JJJ_LIVE) { const rent = /租/.test((S.esc && S.esc.pay) || ''); if (!F().shop7 || (rent && !F().rent)) { e.stopImmediatePropagation(); e.preventDefault(); toast('請先勾選結帳前要閱讀的事項'); } }
   }, true);
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-lg],[data-lgck],[data-lgc2w],[data-lgsee],[data-lgrec],[data-lgmkt]'); if (!t) return;
+    const t = e.target.closest('[data-lg],[data-lgck],[data-lgc2w],[data-lgsee],[data-lgrec],[data-lgmkt],[data-lginv],[data-lginvx],[data-lginva]'); if (!t) return;
     const d = t.dataset, f = F();
+    if (d.lginv) { f.invSheet = true; return keep(); }
+    if (d.lginvx) { if (d.lginvx === 'bg' && e.target !== t) return; f.invSheet = false; return keep(); }
+    if (d.lginva) { const a2 = d.lginva; if (a2 === 'line') toast('示範：用 LINE 傳送邀請碼'); if (a2 === 'copy') toast('已複製邀請碼'); if (a2 === 'cancel') { S.invite = null; set('inv', null); toast('已取消邀請，邀請碼失效'); } f.invSheet = false; if (a2 === 'elder') return go('invel'); return keep(); }
     if (d.lgck) { const k = d.lgck;
       if (k === 'c2') f.c2ck = !f.c2ck; else if (k === 'mkt') f.mktCk = !f.mktCk; else if (k === 'shop7') f.shop7 = !f.shop7; else if (k === 'rent') f.rent = !f.rent;
       else if (k === 'bath') { const on = !ld().bath; set('bath', on); toast(on ? '已同意：技師可以拍浴室裡面' : '已取消：技師不拍浴室裡面'); }

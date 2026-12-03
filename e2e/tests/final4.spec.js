@@ -20,13 +20,17 @@ test('已結案可以評價（技師看不到是誰評的）；方案區域圖�
   // 同心圓改成方案內容清單
   await expect(page.locator('svg[role=img] title', { hasText: '同心圓' })).toHaveCount(0);
   await expect(page.locator('.planInc')).toContainText('已包含');
+  await expect(page.locator('.planExp .lab').first()).toHaveText('擴展期開放｜開發中');
+  await expect(page.locator('.planExp').first()).toContainText('冷氣清洗每年 1 次');
   await expect(page.locator('.zn')).toHaveCount(6);
   await expect(page.locator('.zn.own')).toHaveCount(3);
   await page.click('[data-zone=廚房]');
   await expect(page.locator('.zn.up')).toHaveText('廚房');
   await expect(page.locator('.zmap.dim')).toHaveCount(1);
   await expect(page.locator('.pad3')).toContainText('揪食光');
-  await page.click('[data-zone=浴室]'); await page.click('[data-go=upq]');
+  await page.click('[data-zone=浴室]');
+  await expect(page.locator('.pad3 .oldn')).toHaveText('$299');
+  await page.click('[data-go=upq]');
   await expect(page.locator('.qt')).toContainText('$449');
   await expect(page.locator('[data-up=send]')).toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-up=ck]'); await page.click('[data-up=send]');
@@ -47,7 +51,12 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   await page.click('[data-lgck=c2]'); await page.click('[data-lg=c2send]');
   await expect(page.locator('.top h1')).toContainText('第二聯絡人');
   await page.click('[data-lg=c2yes]');
-  await page.click('[data-a=invite]'); await page.click('[data-go=invel]');
+  await page.click('[data-a=invite]');
+  // 邀請中的家人列在成員清單，點「管理」看邀請碼與長輩確認畫面（不用綠底卡片）
+  await expect(page.locator('.lgInvRow')).toContainText('邀請中的家人');
+  await expect(page.locator('#view .okbox', { hasText: '邀請碼' })).toHaveCount(0);
+  await page.click('[data-lginv]'); await expect(page.locator('.lgCode')).toBeVisible();
+  await page.click('[data-lginva=elder]');
   await expect(page.locator('[data-lgsee]')).toHaveCount(4);
   await page.click('[data-lgsee=addr]'); await page.click('[data-lg=invYes]');
   await go(page, ['home', 'm2', 'nset']);
