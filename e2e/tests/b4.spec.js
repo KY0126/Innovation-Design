@@ -69,7 +69,13 @@ test('擺擺看兩步驟：擺放（復原、全部清除）→ 看效果（開�
   await expect(page.locator('.k4cart')).toContainText('NT$ 980');
   await page.click('[data-k4ph="view"]');
   await expect(page.locator('.k4stp .on')).toContainText('看效果');
-  await expect(page.locator('[data-w3d="k4v"]')).toBeVisible();
+  // 12/03 照片模式：長輩家用定稿照片，不開放 720° 旋轉；夜間圖由照片算出
+  await expect(page.locator('.k4ph')).toBeVisible();
+  await expect(page.locator('[data-w3d="k4v"]')).toHaveCount(0);
+  await expect(page.locator('.k4ph img[data-k4night]')).toHaveAttribute('src', /^data:image\/jpeg/);
+  await expect(page.locator('.k4ph .w3tag')).toHaveCount(2);
+  { const r = await page.locator('.k4ph').boundingBox(); await page.mouse.click(r.x + r.width * .8, r.y + r.height / 2); }
+  await expect.poll(() => page.evaluate(() => Math.round(window.JJJAPP.S.wcmpPos))).toBeGreaterThan(70);
   await page.click('[data-k4walk="go"]');
   await expect(page.locator('.k4walk')).toContainText('第 1 段');
   await page.click('[data-k4walk="stop"]');
@@ -132,7 +138,7 @@ test('集章第 7 版：3 章二選一兌換聯名、我的收藏仍是 0 層；
   expect(errs).toEqual([]);
 });
 
-test('12/03 擺擺看跟著公版走：認識你的家選子女家 C，2D 與 3D 都換成子女家；離開擺擺看換回長輩家', async ({ page }) => {
+test('12/03 擺擺看跟著公版走：認識你的家選子女家 C，2D 與看效果照片都換成子女家；離開擺擺看換回長輩家', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => localStorage.setItem('jjj_home0', JSON.stringify({ tpl: 'C', who: ['長輩夫妻同住'], age: '75–84', floor: '' })));
   await page.evaluate(() => window.JJJWISH.startNew());
@@ -144,7 +150,8 @@ test('12/03 擺擺看跟著公版走：認識你的家選子女家 C，2D 與 3D
   await page.click('.wtile[data-wsel="light"]'); const b = await page.locator('.wcad svg').boundingBox(); await page.mouse.click(b.x + b.width * .5, b.y + b.height * .5);
   await expect.poll(() => page.evaluate(() => window.JJJAPP.S.wn.build.length)).toBe(1);
   await page.click('[data-k4ph="view"]');
-  await expect(page.locator('[data-w3d="k4v"] canvas')).toHaveCount(1);
+  await expect(page.locator('.k4ph > img')).toHaveAttribute('src', 'home/tpl/C_3d.jpg');
+  await expect(page.locator('.k4ph img[data-k4night]')).toHaveAttribute('src', /^data:image\/jpeg/);
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.JJJCAD.tplNow())).toBe('');
   expect(await page.evaluate(() => !!window.JJJCAD.ROOMS.hall)).toBe(true);

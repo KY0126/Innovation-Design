@@ -1,7 +1,7 @@
 // 揪居家｜介面總整理第 4 批（2026/12/01 使用者確認「全部照這樣改」）
 // ① 為你推薦三分頁（推薦｜揪心願｜集章）＋揪心願家庭／公益／企業（S11 第 9 版）
 // ② 第 0 步「認識你的家」、家庭許願新題目、公益表單（7 區塊 21 題）、企業表單（7 區塊 17 題）
-// ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（360° 旋轉、開燈／關燈拖軸、沿路走一遍、重新擺放）
+// ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（照片模式：定稿生活感照片、開燈／關燈拖軸、沿路走一遍、重新擺放；12/03 起不開放 720° 旋轉）
 // ④ 集章第 7 版（積木或揪揪一家人聯名，每階二選一）＋優惠券第 3 版（IKEA 模式）
 // 載入順序：wish.js、tpl.js 之後。示範資料存在瀏覽器（localStorage），不寫資料庫。
 (function () {
@@ -136,8 +136,46 @@
   let walkT = null;
   function walkStop() { if (walkT) { clearInterval(walkT); walkT = null; } }
   function walkRun() { walkStop(); walkT = setInterval(() => { const w = S.k4walk; if (!w || !w.run) { walkStop(); return; } if (w.i >= 2) { w.run = false; walkStop(); } else w.i++; if (S.stack[S.stack.length - 1] === 'wnew') rr(); }, 2000); }
+  // 12/03 照片模式（使用者確認：看效果不開放 720°）：用定稿生活感照片當底，夜間由同一張照片調暗、只留揪夜安燈光。
+  // 照片是生成圖，格局與平面圖只大致吻合：先用仿射換算，再依控制點（含三盞預設夜燈位置）修正，控制點上完全對齊。
+  // 鍵：tplNow()（'' 為長輩家）；box 為照片裁切範圍（像素），cp 為 [平面 x, y（mm）, 照片 x, y]。
+  const PHOTO = {"":{"img":"home/tpl/A_3d.jpg","box":[430,62,890,458],"m":[[0.05067,-0.04286,563.44015],[0.03187,0.0405,134.03912]],"cp":[[0,0,545,137],[1950,2250,595,302],[6700,450,885,380],[2950,1500,655,292],[4200,4050,585,402],[4950,3700,662,428],[5600,1975,760,370],[6000,5000,648,545],[6000,6250,600,592]],"w":1200,"h":900},"C":{"img":"home/tpl/C_3d.jpg","box":[715,335,1075,645],"m":[[0.04951,-0.03483,509.80419],[0.02809,0.0401,81.95365]],"cp":[[8350,2900,830,445],[8700,4300,785,503],[9750,2550,900,435],[9900,3350,878,490],[9575,325,975,385],[10450,1775,965,430],[6400,5450,630,480],[9225,7350,722,650],[2975,7300,400,450],[1050,1300,520,165]],"w":1200,"h":900}};
+  const phPt = (c, x, y) => { const a = (X, Y) => [c.m[0][0] * X + c.m[0][1] * Y + c.m[0][2], c.m[1][0] * X + c.m[1][1] * Y + c.m[1][2]], p = a(x, y); let sw = 0, du = 0, dv = 0; for (const [px, py, u, v] of c.cp) { const d2 = (x - px) ** 2 + (y - py) ** 2; if (d2 < 1) return [u, v]; const q = a(px, py), w = 1 / d2; sw += w; du += w * (u - q[0]); dv += w * (v - q[1]); } return [p[0] + du / sw, p[1] + dv / sw]; };
+  const phNight = {};
+  function photoBody(c, its) {
+    const [x0, y0, x1, y1] = c.box, bw = x1 - x0, bh = y1 - y0, p = S.wcmpPos == null ? 45 : S.wcmpPos, pk = Math.hypot(c.m[0][0], c.m[1][0]);
+    const L = its.filter(i => LIGHTS.includes(i.part)).map(i => { const q = phPt(c, i.x, i.y); return [Math.round(q[0] - x0), Math.round(q[1] - y0), Math.round(1400 * pk * (i.part === 'strip' ? 1.15 : 1))]; });
+    const key = c.img + '|' + bw + 'x' + bh + '|' + JSON.stringify(L), pos = (W, H, X, Y) => `position:absolute;width:${(W / bw * 100).toFixed(2)}%;left:${(-X / bw * 100).toFixed(2)}%;top:${(-Y / bh * 100).toFixed(2)}%`;
+    const tags = its.map(i => { const q = phPt(c, i.x, i.y), l = (q[0] - x0) / bw * 100, t = (q[1] - y0) / bh * 100; return l < 0 || l > 100 || t < 0 || t > 100 ? '' : `<span class="w3tag" style="left:${l.toFixed(1)}%;top:${t.toFixed(1)}%">${i.tag}</span>`; }).join('');
+    return `<div class="wcmp k4ph" data-wcmp="1" role="img" aria-label="照片示意：左邊開燈、右邊關燈只剩揪夜安亮" style="--p:${p}%;aspect-ratio:${bw}/${bh}"><img src="${c.img}" alt="" draggable="false" style="${pos(c.w, c.h, x0, y0)}"><div class="wcmp-b"><img data-k4night="${esc(key)}" ${phNight[key] ? `src="${phNight[key]}"` : ''} alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%"></div><div class="w3lab" style="z-index:1">${tags}</div><div class="wcmp-l" style="background:rgba(255,255,255,.92);color:#1D2433">開燈</div><div class="wcmp-r">關燈｜只剩揪夜安亮</div><div class="wcmp-h" role="slider" tabindex="0" aria-label="左右拖曳比較開燈與關燈" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i>‹ ›</i></div></div>`;
+  }
+  // 夜間圖：照片整體調暗偏藍＋每盞燈的暖光（以照片本身的明暗上色，所以光會落在地板與牆上）
+  function phDraw(img) {
+    const key = img.dataset.k4night; if (phNight[key]) { img.src = phNight[key]; return; }
+    const [src, sz, js] = [key.split('|')[0], key.split('|')[1], key.slice(key.indexOf('|', key.indexOf('|') + 1) + 1)], [bw, bh] = sz.split('x').map(Number), c = Object.values(PHOTO).find(v => v.img === src), L = JSON.parse(js), K = 2;
+    const im = new Image(); im.onload = () => {
+      const mk = () => { const v = document.createElement('canvas'); v.width = bw * K; v.height = bh * K; return v; }, day = mk(), g = mk(), w = mk(), out = mk();
+      day.getContext('2d').drawImage(im, c.box[0], c.box[1], bw, bh, 0, 0, bw * K, bh * K);
+      const o = out.getContext('2d'); o.drawImage(day, 0, 0); o.globalCompositeOperation = 'multiply'; o.fillStyle = 'rgb(26,31,51)'; o.fillRect(0, 0, out.width, out.height);
+      const gx = g.getContext('2d'); gx.fillStyle = '#000'; gx.fillRect(0, 0, g.width, g.height); gx.globalCompositeOperation = 'lighter';
+      L.forEach(([x, y, r]) => { gx.save(); gx.translate(x * K, y * K); gx.scale(1, .75); const gr = gx.createRadialGradient(0, 0, 0, 0, 0, r * K * 1.6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.9)'); gr.addColorStop(.65, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.beginPath(); gx.arc(0, 0, r * K * 1.6, 0, 7); gx.fill(); gx.restore(); });
+      const wx = w.getContext('2d'); wx.drawImage(day, 0, 0); wx.globalCompositeOperation = 'multiply'; wx.fillStyle = 'rgb(255,205,135)'; wx.fillRect(0, 0, w.width, w.height); wx.drawImage(g, 0, 0);
+      o.globalCompositeOperation = 'lighter'; o.drawImage(w, 0, 0); o.globalAlpha = .45; o.drawImage(w, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.fillStyle = '#FFECBE'; L.forEach(([x, y]) => { o.beginPath(); o.ellipse(x * K, y * K, 4 * K, 3 * K, 0, 0, 7); o.fill(); });
+      try { phNight[key] = out.toDataURL('image/jpeg', .85); } catch (e) { return; }
+      document.querySelectorAll('img[data-k4night]').forEach(el => { if (el.dataset.k4night === key) el.src = phNight[key]; });
+    }; im.src = src;
+  }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => { if (v === 'wnew') el.querySelectorAll('img[data-k4night]:not([src])').forEach(phDraw); });
   function viewBody(n) {
     const its = (n.build || []).map((b, k) => ({ b, k })).filter(({ b }) => b.part && b.x != null).map(({ b, k }) => ({ tag: 'E' + (k + 1), part: b.part, x: b.x, y: b.y, name: (partOf(b.part) || {}).n }));
+    const ph = PHOTO[(window.JJJCAD && window.JJJCAD.tplNow()) || ''];
+    if (ph) {
+      S.w3cfg = null;
+      return `<div class="card" style="padding:8px">${stp('view')}${photoBody(ph, its)}
+      <div class="k4badge">中間的軸左右拖：左邊開燈、右邊關燈｜照片是示意，格局以平面圖為準</div>
+      <div class="k4two"><button class="btn ghost" data-k4walk="go"><span aria-hidden="true">🚶</span> 沿路走一遍</button><button class="btn ghost" data-k4ph="place" style="border-color:#bbb;color:#555">重新擺放</button></div></div>
+      ${walkCard(n)}${cartBar(n)}`;
+    }
     S.w3cfg = { key: 'k4v', field: n.field, night: true, compare: true, dn: true, pos: S.wcmpPos == null ? 45 : S.wcmpPos, onPos: p => { S.wcmpPos = p; }, items: its };
     return `<div class="card" style="padding:8px">${stp('view')}
       <div class="w3d k4w3d" data-w3d="k4v" role="img" aria-label="${esc(n.field)} 3D，可 360 度旋轉"><div class="muted" style="padding:12px">3D 載入中…</div></div>
@@ -389,7 +427,7 @@
 .k4act{display:flex;align-items:center;gap:6px;margin-bottom:6px}.k4lock{flex:1;font-size:12px;color:var(--muted)}
 .k4two{display:flex;gap:8px;margin-top:8px}.k4two .btn{flex:1;margin:0;min-height:0;height:42px;font-size:14px;padding:0 6px}
 .k4tile img{pointer-events:none;-webkit-user-drag:none;width:52px;height:52px;object-fit:cover;border-radius:8px;background:#F6F4F1}
-.k4w3d{height:300px;background:#F6F4F1}.k4badge{font-size:12px;color:var(--muted);margin-top:6px}
+.k4w3d{height:300px;background:#F6F4F1}.k4ph{margin-top:0;background:#F6F4F1}.k4ph>img{max-width:none;pointer-events:none}.k4badge{font-size:12px;color:var(--muted);margin-top:6px}
 .k4cart .k4its{display:flex;gap:8px;overflow-x:auto;margin-top:8px}.k4it{flex:none;width:80px;position:relative;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px}.k4it img,.k4noimg{display:block;width:100%;height:52px;object-fit:cover;border-radius:6px;background:#F6F4F1}.k4it b{display:block;font-size:12px;line-height:1.3;margin-top:4px}.k4it i{position:absolute;right:-4px;top:-6px;background:#D4003C;color:#fff;font-style:normal;border-radius:10px;font-size:11px;padding:0 6px}
 .k4walk .k4seg{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.k4walk .k4seg .on{color:#D4003C;font-weight:700}
 .k4big{display:flex;align-items:baseline;gap:6px;margin-top:6px}.k4big b{font-size:34px}.k4big span{color:var(--muted)}
