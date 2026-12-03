@@ -31,11 +31,16 @@ for k, v in defs.P.items():
     doors = [[list(d['h']), list(d['c']), list(d['o']), d['w'], 'D'] for d in v['doors']]
     furn = [[f[0], f[1], f[2], f[3], f[4], H.get(f[0], 600)] + ([f[5]] if len(f) > 5 else []) for f in v['furn']]
     nl = NL.get(k, [])
-    if nl:
-        xs = [p[0] for p in nl]; ys = [p[1] for p in nl]; m = 1800
-        crop = [max(X0, min(xs) - m), max(Y0, min(ys) - m), min(X1, max(xs) + m), min(Y1, max(ys) + m)]
-    else: crop = [X0, Y0, X1, Y1]
-    inter = lambda r: not (r[1] + r[3] <= crop[0] or r[1] >= crop[2] or r[2] + r[4] <= crop[1] or r[2] >= crop[3])
+    # 12/03 臥室到浴室範圍：夜燈所在的房間＋浴室門口那盞夜燈旁的浴室，取整間房的外框，不從房間中間切開
+    near = lambda r, p, d: r[0] - d <= p[0] <= r[0] + r[2] + d and r[1] - d <= p[1] <= r[1] + r[3] + d
+    sel = [r for r in v['rooms'] if any(near(r, p, 0) for p in nl)] if nl else []
+    if nl:  # 再加上離最後一盞（浴室門口）最近的浴室
+        isbath = lambda r: any(f[0] in ('toilet', 'shower') and r[0] <= f[1] + f[3] / 2 <= r[0] + r[2] and r[1] <= f[2] + f[4] / 2 <= r[1] + r[3] for f in v['furn'])
+        dist = lambda r, p: ((max(r[0] - p[0], 0, p[0] - r[0] - r[2])) ** 2 + (max(r[1] - p[1], 0, p[1] - r[1] - r[3])) ** 2) ** .5
+        baths = sorted([r for r in v['rooms'] if isbath(r)], key=lambda r: dist(r, nl[-1]))
+        if baths and dist(baths[0], nl[-1]) <= 1200 and baths[0] not in sel: sel.append(baths[0])
+    crop = [min(r[0] for r in sel), min(r[1] for r in sel), max(r[0] + r[2] for r in sel), max(r[1] + r[3] for r in sel)] if sel else [X0, Y0, X1, Y1]
+    inter = lambda r: r[1] >= crop[0] - 1 and r[2] >= crop[1] - 1 and r[1] + r[3] <= crop[2] + 1 and r[2] + r[4] <= crop[3] + 1  # 整間在範圍內的房間
     route = [list(p) for p in nl] if nl else []
     out[k] = dict(ROOMS=rooms, WALLS=walls, WINS=wins, DOORS=doors, FURN=furn, NL=nl, X=[X0, Y0, X1, Y1], CROP={'臥室到浴室': crop}, TAGAT=tagat, ELEC=elec,
                   ROUTE={'臥室到浴室': route}, FRB=[kk for kk, r in rooms.items() if inter(r)])
