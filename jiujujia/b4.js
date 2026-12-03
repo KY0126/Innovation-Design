@@ -1,7 +1,7 @@
 // 揪居家｜介面總整理第 4 批（2026/12/01 使用者確認「全部照這樣改」）
 // ① 為你推薦三分頁（推薦｜揪心願｜集章）＋揪心願家庭／公益／企業（S11 第 9 版）
 // ② 第 0 步「認識你的家」、家庭許願新題目、公益表單（7 區塊 21 題）、企業表單（7 區塊 17 題）
-// ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（360° 旋轉、開燈／關燈拖軸、沿路走一遍、重新擺放）
+// ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（照片模式：定稿生活感照片、開燈／關燈拖軸、沿路走一遍、重新擺放；12/03 起不開放 720° 旋轉）
 // ④ 集章第 7 版（積木或揪揪一家人聯名，每階二選一）＋優惠券第 3 版（IKEA 模式）
 // 載入順序：wish.js、tpl.js 之後。示範資料存在瀏覽器（localStorage），不寫資料庫。
 (function () {
@@ -124,20 +124,128 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span><small class="muted" style="display:block">小計</small><b style="color:#D4003C;font-size:1.2em">NT$ ${nf(sum)}</b></span><button class="btn" data-k4cart="1" style="width:auto;margin:0;padding:0 18px">全部加入購物車</button></div></div>`;
   }
   const stp = ph => `<div class="k4stp"><span class="${ph === 'place' ? 'on' : 'dn'}"><b>${ph === 'place' ? '1' : '✓'}</b>擺放商品</span><span class="${ph === 'view' ? 'on' : ''}"><b>2</b>看效果</span></div>`;
-  function walkCard(n) {
+  function walkCard(n, ps) {
     const w = S.k4walk; if (!w) return '';
-    const segs = ROUTE.map(k => { const its = (n.build || []).filter(b => b.part && LIGHTS.includes(b.part) && b.x != null && roomOf(b.x, b.y) === k); return { k, name: ROOMS[k][4], lit: its.length, names: [...new Set(its.map(b => (partOf(b.part) || {}).n))] }; });
+    const segs = ps || ROUTE.map(k => { const its = (n.build || []).filter(b => b.part && LIGHTS.includes(b.part) && b.x != null && roomOf(b.x, b.y) === k); return { k, name: ROOMS[k][4], lit: its.length, names: [...new Set(its.map(b => (partOf(b.part) || {}).n))] }; });
     const g = segs[Math.min(w.i, 2)];
     return `<div class="card k4walk" data-k4walkc="1"><b style="font-size:1.05em">第 ${Math.min(w.i, 2) + 1} 段：${esc(g.name)}</b><div class="k4bar"><i style="width:${(Math.min(w.i, 2) + 1) / 3 * 100}%"></i></div>
       <div class="k4seg">${segs.map((s, i) => `<span class="${i === Math.min(w.i, 2) ? 'on' : ''}">${esc(s.name)}</span>`).join('')}</div>
       <div class="rs" style="margin-top:6px">${g.lit ? '這一段亮：' + esc(g.names.join('、')) + '（' + g.lit + ' 個）' : '<b style="color:#A3002E">這一段沒有燈，半夜會暗</b>；建議放一個感應夜燈'}</div>
-      <div class="k4two"><button class="btn ghost" data-k4walk="${w.run ? 'pause' : 'play'}">${w.run ? '暫停' : (w.i >= 2 ? '再走一次' : '繼續')}</button><button class="btn ghost" data-k4walk="light">${S.wcmpPos != null && S.wcmpPos > 50 ? '切成關燈' : '切成開燈'}</button><button class="btn ghost" data-k4walk="stop">結束</button></div></div>`;
+      <div class="k4two"><button class="btn ghost" data-k4walk="${w.run ? 'pause' : 'play'}">${w.run ? '暫停' : (w.i >= 2 ? '再走一次' : '繼續')}</button>${ps && w.i < 2 ? '<button class="btn ghost" data-k4walk="next">下一段</button>' : ''}<button class="btn ghost" data-k4walk="light">${S.wcmpPos != null && S.wcmpPos > 50 ? '切成關燈' : '切成開燈'}</button><button class="btn ghost" data-k4walk="stop">結束</button></div></div>`;
   }
   let walkT = null;
   function walkStop() { if (walkT) { clearInterval(walkT); walkT = null; } }
-  function walkRun() { walkStop(); walkT = setInterval(() => { const w = S.k4walk; if (!w || !w.run) { walkStop(); return; } if (w.i >= 2) { w.run = false; walkStop(); } else w.i++; if (S.stack[S.stack.length - 1] === 'wnew') rr(); }, 2000); }
+  function walkRun() { walkStop(); if (S.k4phw) { const w = S.k4walk; if (w) w.last = 0; requestAnimationFrame(walkTick); return; } walkT = setInterval(() => { const w = S.k4walk; if (!w || !w.run) { walkStop(); return; } if (w.i >= 2) { w.run = false; walkStop(); } else w.i++; if (S.stack[S.stack.length - 1] === 'wnew') rr(); }, 2000); }
+  // 12/03 照片模式（使用者確認：看效果不開放 720°）：用定稿生活感照片當底，夜間由同一張照片調暗、只留揪夜安燈光。
+  // 照片是生成圖，格局與平面圖只大致吻合：先用仿射換算，再依控制點（含三盞預設夜燈位置）修正，控制點上完全對齊。
+  // 鍵：tplNow()（'' 為長輩家）；box 為照片裁切範圍（像素），cp 為 [平面 x, y（mm）, 照片 x, y]。
+  const PHOTO = {"":{"img":"home/tpl/A_3d.jpg","walk":{"pts":[[648,285],[615,318],[585,350],[575,390],[585,430],[630,452],[660,432],[668,408],[690,385]],"cut":[2,5],"pause":{"0":1.0,"6":0.9}},"box":[430,62,890,458],"m":[[0.05067,-0.04286,563.44015],[0.03187,0.0405,134.03912]],"cp":[[0,0,545,137],[1950,2250,595,302],[6700,450,885,380],[2950,1500,655,292],[4200,4050,585,402],[4950,3700,662,428],[5600,1975,760,370],[6000,5000,648,545],[6000,6250,600,592]],"w":1200,"h":900},"C":{"img":"home/tpl/C_3d.jpg","walk":{"pts":[[838,456],[860,440],[885,402],[905,385],[922,374]],"cut":[1,3],"pause":{"0":1.0,"3":0.9}},"box":[715,270,1075,580],"m":[[0.04951,-0.03483,509.80419],[0.02809,0.0401,81.95365]],"cp":[[8350,2900,830,445],[8700,4300,785,503],[9750,2550,910,382],[9900,3350,878,490],[9575,325,975,385],[10450,1775,965,430],[6400,5450,630,480],[9225,7350,722,650],[2975,7300,400,450],[1050,1300,520,165]],"w":1200,"h":900}};
+  const phPt = (c, x, y) => { const a = (X, Y) => [c.m[0][0] * X + c.m[0][1] * Y + c.m[0][2], c.m[1][0] * X + c.m[1][1] * Y + c.m[1][2]], p = a(x, y); let sw = 0, du = 0, dv = 0; for (const [px, py, u, v] of c.cp) { const d2 = (x - px) ** 2 + (y - py) ** 2; if (d2 < 1) return [u, v]; const q = a(px, py), w = 1 / d2; sw += w; du += w * (u - q[0]); dv += w * (v - q[1]); } return [p[0] + du / sw, p[1] + dv / sw]; };
+
+  // 12/03 沿路走一遍（照片模式）：阿嬤走路影片拆成的畫格（正面、背面，依方向左右鏡像），沿照片上描好的路線走。
+  // 速度依影片裡踩地那隻腳的後退速度換算（腳不滑）；長輩步頻約每秒 1.6 步；起身與到浴室門口各停一下。
+  const ELDER = { front: { src: 'home/walk/elder_front.webp', w: 102, h: 196, n: 35, ax: 45.1, ay: 192, hv: 192, stand: 16, rate: 2.3 }, back: { src: 'home/walk/elder_back.webp', w: 96, h: 197, n: 19, ax: 57.8, ay: 192, hv: 192, stand: 11, rate: 0.9 } };
+  const WALK_HT = 64, WALK_SPD = 12.4, SEGN = ['臥室床邊', '走道', '浴室門口'];
+  const elderImg = {};
+  const eImg = k => elderImg[k] || (elderImg[k] = Object.assign(new Image(), { src: ELDER[k].src }));
+  function walkPlan(c) {
+    const W = c.walk, [x0, y0] = c.box, P = W.pts.map(([x, y]) => [x - x0, y - y0]), L = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), ev = []; let t = 0;
+    L.forEach((l, i) => { const pz = W.pause[i] || 0; if (pz) { ev.push({ p: 1, i, t, d: pz }); t += pz; } ev.push({ p: 0, i, t, d: l / WALK_SPD }); t += l / WALK_SPD; });
+    return { P, L, ev, T: t, tot: L.reduce((a, b) => a + b, 0), seg: i => i < W.cut[0] ? 0 : i < W.cut[1] ? 1 : 2, segT: [0, 1, 2].map(k => { const e = ev.find(e => (i => i < W.cut[0] ? 0 : i < W.cut[1] ? 1 : 2)(e.i) === k); return e ? e.t : t; }) };
+  }
+  // 每段亮不亮：路線上的點有沒有落在某盞燈的光圈裡（照片座標，與夜間圖同一個光圈）
+  function phSegs(d) {
+    const { plan, L } = d, tot = [0, 0, 0], cov = [0, 0, 0], names = [[], [], []];
+    plan.P.forEach((p, i) => { if (i === plan.P.length - 1) return; const q = plan.P[i + 1], k = plan.seg(i), n = Math.max(2, Math.round(plan.L[i] / 4));
+      for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = p[0] + (q[0] - p[0]) * u, y = p[1] + (q[1] - p[1]) * u; tot[k]++; let hit = false;
+        L.forEach(([lx, ly, r], m) => { if (Math.hypot(x - lx, (y - ly) / .75) < r * .7) { hit = true; if (!names[k].includes(d.ln[m])) names[k].push(d.ln[m]); } }); if (hit) cov[k]++; } });
+    // 一段裡有一半以上的路被燈照到才算「有燈」
+    return SEGN.map((name, k) => { const lit = tot[k] && cov[k] / tot[k] >= .5; return { name, lit: lit ? names[k].length : 0, names: lit ? names[k] : [] }; });
+  }
+  function walkPos(plan, el) {
+    let e = plan.ev[plan.ev.length - 1], u = 1;
+    for (const x of plan.ev) if (el >= x.t && el < x.t + x.d) { e = x; u = (el - x.t) / x.d; break; }
+    const p = plan.P[e.i], q = plan.P[e.i + 1], k = e.p ? 0 : u;
+    return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k, dx: q[0] - p[0], dy: q[1] - p[1], pause: !!e.p, i: e.i, seg: plan.seg(e.i), done: plan.L.slice(0, e.i).reduce((a, b) => a + b, 0) + plan.L[e.i] * k };
+  }
+  function walkDraw(cv, d, el, wt) {
+    const plan = d.plan, K = cv.width / d.bw, g = cv.getContext('2d'), w = walkPos(plan, el), segs = d.segs;
+    g.clearRect(0, 0, cv.width, cv.height); g.save(); g.scale(K, K); g.lineCap = 'round'; g.lineJoin = 'round';
+    // 路線：走過的實線、還沒走的虛線；沒有燈的段落用紅色
+    let acc = 0;
+    plan.P.slice(1).forEach((q, i) => { const p = plan.P[i], l = plan.L[i], dark = !segs[plan.seg(i)].lit, a = Math.min(Math.max((w.done - acc) / l, 0), 1); const m = [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a];
+      if (a > 0) { g.setLineDash([]); g.strokeStyle = dark ? '#E62846' : '#FFD696'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(m[0], m[1]); g.stroke(); }
+      if (a < 1) { g.setLineDash([3, 4]); g.strokeStyle = dark ? 'rgba(230,40,70,.85)' : 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+      acc += l; });
+    g.setLineDash([]);
+    // 阿嬤：往下走用正面、往上走用背面，往右走左右鏡像；亮度依腳下的夜燈光
+    const k = w.dy >= 0 ? 'front' : 'back', E = ELDER[k], im = eImg(k), s = WALK_HT / E.hv, flip = w.dx > 0;
+    const fi = w.pause ? E.stand : Math.floor(wt * 24 * E.rate / 2) % E.n;
+    let lum = 0; d.L.forEach(([lx, ly, r]) => { lum += Math.exp(-((Math.hypot(w.x - lx, (w.y - ly) / .75) / r) ** 2)); }); lum = Math.min(lum, 1.1);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w.x, w.y, 9, 3, 0, 0, 7); g.fill();
+    if (im.complete && im.naturalWidth) {
+      const o = d.off || (d.off = document.createElement('canvas')); o.width = E.w; o.height = E.h; const x = o.getContext('2d');
+      x.drawImage(im, fi * E.w, 0, E.w, E.h, 0, 0, E.w, E.h); x.globalCompositeOperation = 'multiply';
+      x.fillStyle = `rgb(${Math.round(255 * Math.min(.16 + lum * 1.05, 1))},${Math.round(255 * Math.min(.18 + lum * .84, 1))},${Math.round(255 * Math.min(.28 + lum * .58, 1))})`; x.fillRect(0, 0, E.w, E.h);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(im, fi * E.w, 0, E.w, E.h, 0, 0, E.w, E.h);
+      g.save(); g.translate(w.x, w.y); if (flip) g.scale(-1, 1); g.drawImage(o, -E.ax * s, -E.ay * s, E.w * s, E.h * s); g.restore();
+    }
+    // 沒有燈的段落：阿嬤旁邊標「暗」
+    if (!segs[w.seg].lit) { g.fillStyle = '#E62846'; const bx = w.x + 12, by = w.y - WALK_HT * .85; g.beginPath(); g.roundRect(bx, by, 28, 20, 5); g.fill(); g.fillStyle = '#fff'; g.font = '700 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('暗', bx + 14, by + 10.5); }
+    // 進度條
+    const pw = d.bw - 20; g.fillStyle = 'rgba(80,80,90,.9)'; g.fillRect(10, d.bh - 12, pw, 4); g.fillStyle = '#D4003C'; g.fillRect(10, d.bh - 12, pw * Math.min(el / plan.T, 1), 4);
+    g.restore(); return w;
+  }
+  function walkTick(ts) {
+    const w = S.k4walk, d = S.k4phw; if (!w || !d) return;
+    const cv = document.querySelector('canvas[data-k4walkcv]'); if (!cv) { if (w.run) requestAnimationFrame(walkTick); return; }
+    const dt = w.last ? Math.min((ts - w.last) / 1000, .1) : 0; w.last = ts;
+    if (w.run) { w.el = (w.el || 0) + dt; const p = walkPos(d.plan, w.el); if (!p.pause) w.wt = (w.wt || 0) + dt; }
+    const p = walkDraw(cv, d, w.el || 0, w.wt || 0);
+    if (w.run && w.el >= d.plan.T) { w.run = false; w.end = true; }
+    if (p.seg !== w.i || (!w.run && w.end && !w.shown)) { w.i = p.seg; if (w.end) w.shown = true; if (S.stack[S.stack.length - 1] === 'wnew') rr(); }
+    if (w.run) requestAnimationFrame(walkTick);
+  }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { const w = S.k4walk; if (v === 'wnew' && w && S.k4phw) { if (!w.run) requestAnimationFrame(ts => { w.last = 0; walkTick(ts); }); } });
+  const phNight = {};
+  function photoBody(c, its) {
+    const [x0, y0, x1, y1] = c.box, bw = x1 - x0, bh = y1 - y0, p = S.wcmpPos == null ? 45 : S.wcmpPos, pk = Math.hypot(c.m[0][0], c.m[1][0]);
+    const L = its.filter(i => LIGHTS.includes(i.part)).map(i => { const q = phPt(c, i.x, i.y); return [Math.round(q[0] - x0), Math.round(q[1] - y0), Math.round(1400 * pk * (i.part === 'strip' ? 1.15 : 1))]; });
+    const LT = its.filter(i => LIGHTS.includes(i.part));
+    S.k4phw = c.walk ? Object.assign(S.k4phw && S.k4phw.c === c ? S.k4phw : {}, { c, bw, bh, L, ln: LT.map(i => i.name || i.part), plan: (S.k4phw && S.k4phw.c === c && S.k4phw.plan) || walkPlan(c) }) : null;
+    if (S.k4phw) S.k4phw.segs = phSegs(S.k4phw);
+    const key = c.img + '|' + bw + 'x' + bh + '|' + JSON.stringify(L), pos = (W, H, X, Y) => `position:absolute;width:${(W / bw * 100).toFixed(2)}%;left:${(-X / bw * 100).toFixed(2)}%;top:${(-Y / bh * 100).toFixed(2)}%`;
+    const tags = its.map(i => { const q = phPt(c, i.x, i.y), l = (q[0] - x0) / bw * 100, t = (q[1] - y0) / bh * 100; return l < 0 || l > 100 || t < 0 || t > 100 ? '' : `<span class="w3tag" style="left:${l.toFixed(1)}%;top:${t.toFixed(1)}%">${i.tag}</span>`; }).join('');
+    return `<div class="wcmp k4ph" data-wcmp="1" role="img" aria-label="照片示意：左邊開燈、右邊關燈只剩揪夜安亮" style="--p:${p}%;aspect-ratio:${bw}/${bh}"><img src="${c.img}" alt="" draggable="false" style="${pos(c.w, c.h, x0, y0)}"><div class="wcmp-b"><img data-k4night="${esc(key)}" ${phNight[key] ? `src="${phNight[key]}"` : ''} alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%"></div>${S.k4walk && S.k4phw ? `<canvas data-k4walkcv="1" width="${bw * 2}" height="${bh * 2}" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas>` : ''}<div class="w3lab" style="z-index:1">${tags}</div><div class="wcmp-l" style="background:rgba(255,255,255,.92);color:#1D2433">開燈</div><div class="wcmp-r">關燈｜只剩揪夜安亮</div><div class="wcmp-h" role="slider" tabindex="0" aria-label="左右拖曳比較開燈與關燈" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i>‹ ›</i></div></div>`;
+  }
+  // 夜間圖：照片整體調暗偏藍＋每盞燈的暖光（以照片本身的明暗上色，所以光會落在地板與牆上）
+  function phDraw(img) {
+    const key = img.dataset.k4night; if (phNight[key]) { img.src = phNight[key]; return; }
+    const [src, sz, js] = [key.split('|')[0], key.split('|')[1], key.slice(key.indexOf('|', key.indexOf('|') + 1) + 1)], [bw, bh] = sz.split('x').map(Number), c = Object.values(PHOTO).find(v => v.img === src), L = JSON.parse(js), K = 2;
+    const im = new Image(); im.onload = () => {
+      const mk = () => { const v = document.createElement('canvas'); v.width = bw * K; v.height = bh * K; return v; }, day = mk(), g = mk(), w = mk(), out = mk();
+      day.getContext('2d').drawImage(im, c.box[0], c.box[1], bw, bh, 0, 0, bw * K, bh * K);
+      const o = out.getContext('2d'); o.drawImage(day, 0, 0); o.globalCompositeOperation = 'multiply'; o.fillStyle = 'rgb(26,31,51)'; o.fillRect(0, 0, out.width, out.height);
+      const gx = g.getContext('2d'); gx.fillStyle = '#000'; gx.fillRect(0, 0, g.width, g.height); gx.globalCompositeOperation = 'lighter';
+      L.forEach(([x, y, r]) => { gx.save(); gx.translate(x * K, y * K); gx.scale(1, .75); const gr = gx.createRadialGradient(0, 0, 0, 0, 0, r * K * 1.6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.9)'); gr.addColorStop(.65, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.beginPath(); gx.arc(0, 0, r * K * 1.6, 0, 7); gx.fill(); gx.restore(); });
+      const wx = w.getContext('2d'); wx.drawImage(day, 0, 0); wx.globalCompositeOperation = 'multiply'; wx.fillStyle = 'rgb(255,205,135)'; wx.fillRect(0, 0, w.width, w.height); wx.drawImage(g, 0, 0);
+      o.globalCompositeOperation = 'lighter'; o.drawImage(w, 0, 0); o.globalAlpha = .45; o.drawImage(w, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.fillStyle = '#FFECBE'; L.forEach(([x, y]) => { o.beginPath(); o.ellipse(x * K, y * K, 4 * K, 3 * K, 0, 0, 7); o.fill(); });
+      try { phNight[key] = out.toDataURL('image/jpeg', .85); } catch (e) { return; }
+      document.querySelectorAll('img[data-k4night]').forEach(el => { if (el.dataset.k4night === key) el.src = phNight[key]; });
+    }; im.src = src;
+  }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => { if (v === 'wnew') el.querySelectorAll('img[data-k4night]:not([src])').forEach(phDraw); });
   function viewBody(n) {
     const its = (n.build || []).map((b, k) => ({ b, k })).filter(({ b }) => b.part && b.x != null).map(({ b, k }) => ({ tag: 'E' + (k + 1), part: b.part, x: b.x, y: b.y, name: (partOf(b.part) || {}).n }));
+    const ph = PHOTO[(window.JJJCAD && window.JJJCAD.tplNow()) || ''];
+    if (ph) {
+      S.w3cfg = null;
+      return `<div class="card" style="padding:8px">${stp('view')}${photoBody(ph, its)}
+      <div class="k4badge">中間的軸左右拖：左邊開燈、右邊關燈｜照片是示意，格局以平面圖為準</div>
+      <div class="k4two"><button class="btn ghost" data-k4walk="go"><span aria-hidden="true">🚶</span> 沿路走一遍</button><button class="btn ghost" data-k4ph="place" style="border-color:#bbb;color:#555">重新擺放</button></div></div>
+      ${walkCard(n, S.k4phw ? S.k4phw.segs : null)}${cartBar(n)}`;
+    }
+    S.k4phw = null;
     S.w3cfg = { key: 'k4v', field: n.field, night: true, compare: true, dn: true, pos: S.wcmpPos == null ? 45 : S.wcmpPos, onPos: p => { S.wcmpPos = p; }, items: its };
     return `<div class="card" style="padding:8px">${stp('view')}
       <div class="w3d k4w3d" data-w3d="k4v" role="img" aria-label="${esc(n.field)} 3D，可 360 度旋轉"><div class="muted" style="padding:12px">3D 載入中…</div></div>
@@ -330,9 +438,10 @@
     if (d.k4rot && n) { const [i, dg] = d.k4rot.split('|').map(Number), b = n.build[i]; if (b) { n.hist.push(JSON.parse(JSON.stringify(n.build))); b.rot = (((b.rot || 0) + dg) % 360 + 360) % 360; } rr(); return; }
     if (d.k4walk && n) {
       const w = S.k4walk;
-      if (d.k4walk === 'go') { S.k4walk = { i: 0, run: true }; S.wcmpPos = 2; walkRun(); }
+      if (d.k4walk === 'go') { S.k4walk = { i: 0, run: true, el: 0, wt: 0 }; S.wcmpPos = 2; rr(); walkRun(); return; }
       else if (d.k4walk === 'pause') { if (w) w.run = false; walkStop(); }
-      else if (d.k4walk === 'play') { if (w) { if (w.i >= 2) w.i = 0; w.run = true; walkRun(); } }
+      else if (d.k4walk === 'play') { if (w) { if (w.end || (!S.k4phw && w.i >= 2)) { w.i = 0; w.el = 0; w.wt = 0; w.end = w.shown = false; } w.run = true; rr(); walkRun(); return; } }
+      else if (d.k4walk === 'next') { if (w && S.k4phw) { const nx = Math.min(w.i + 1, 2); w.el = S.k4phw.plan.segT[nx] + .01; w.i = nx; if (!w.run) { w.run = true; rr(); walkRun(); return; } } }
       else if (d.k4walk === 'light') { S.wcmpPos = S.wcmpPos != null && S.wcmpPos > 50 ? 2 : 98; }
       else { S.k4walk = null; walkStop(); S.wcmpPos = 45; }
       rr(); return;
@@ -389,7 +498,7 @@
 .k4act{display:flex;align-items:center;gap:6px;margin-bottom:6px}.k4lock{flex:1;font-size:12px;color:var(--muted)}
 .k4two{display:flex;gap:8px;margin-top:8px}.k4two .btn{flex:1;margin:0;min-height:0;height:42px;font-size:14px;padding:0 6px}
 .k4tile img{pointer-events:none;-webkit-user-drag:none;width:52px;height:52px;object-fit:cover;border-radius:8px;background:#F6F4F1}
-.k4w3d{height:300px;background:#F6F4F1}.k4badge{font-size:12px;color:var(--muted);margin-top:6px}
+.k4w3d{height:300px;background:#F6F4F1}.k4ph{margin-top:0;background:#F6F4F1}.k4ph>img{max-width:none;pointer-events:none}.k4badge{font-size:12px;color:var(--muted);margin-top:6px}
 .k4cart .k4its{display:flex;gap:8px;overflow-x:auto;margin-top:8px}.k4it{flex:none;width:80px;position:relative;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px}.k4it img,.k4noimg{display:block;width:100%;height:52px;object-fit:cover;border-radius:6px;background:#F6F4F1}.k4it b{display:block;font-size:12px;line-height:1.3;margin-top:4px}.k4it i{position:absolute;right:-4px;top:-6px;background:#D4003C;color:#fff;font-style:normal;border-radius:10px;font-size:11px;padding:0 6px}
 .k4walk .k4seg{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.k4walk .k4seg .on{color:#D4003C;font-weight:700}
 .k4big{display:flex;align-items:baseline;gap:6px;margin-top:6px}.k4big b{font-size:34px}.k4big span{color:var(--muted)}
