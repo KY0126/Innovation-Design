@@ -106,6 +106,11 @@
   function hf(view) {
     const sc = view.querySelector('.scroll'); if (!sc || sc.querySelector('.h2td')) return;
     const items = needItems(); if (!items.length) return;
+    (S.home === 'parents' ? (S.hh.reminders || []) : []).filter(r => !/已完成|略過/.test(r.status)).forEach(r => {
+      const row = [...view.querySelectorAll('.apR')].find(x => (x.querySelector('b') || {}).textContent && x.querySelector('b').textContent.startsWith(String(r.device).split('｜')[0])); if (!row) return;
+      const tg = row.querySelector('.apT,.apS'); const t = /電池/.test(r.kind + r.reason) ? '換電池' : '要健檢';
+      if (tg) { tg.className = 'apT'; tg.textContent = t; }
+    });
     sc.insertAdjacentHTML('afterbegin', `<div class="h2td" data-h2td="1"><div class="hd"><b>需處理 ${items.length} 項</b><small>依期限排序</small></div>${items.map(x => x.html).join('')}</div>`);
   }
 
@@ -140,7 +145,7 @@
   const TYPES = [['fix', '家電維修', '冰箱、冷氣、洗衣機、電視壞了'], ['care', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備換電池'], ['ins', '修繕安裝', '水電、扶手、燈具、空調移機']];
   const CTA = { fix: ['fix', '預約家電維修'], care: ['ac', '預約保養清洗'], ins: ['svc', '預約修繕安裝'] };
   const FIELD = { fix: '能不能修', care: '下一步', ins: '下一步' };
-  const typeOf = x => /家電維修/.test(x.k) ? 'fix' : /保養|設備問題/.test(x.k) ? 'care' : /空調/.test(x.k) ? (/清洗/.test(x.t) ? 'care' : 'ins') : 'ins';
+  const typeOf = x => x.ty || (/家電維修/.test(x.k) ? 'fix' : /保養|設備問題/.test(x.k) ? 'care' : /空調/.test(x.k) ? (/清洗/.test(x.t) ? 'care' : 'ins') : 'ins');
   const stOf = x => x.done ? 'end' : /進行中|等你確認/.test(x.st[0]) ? 'doing' : 'acc';
   const ST = [['all', '全部'], ['acc', '已受理'], ['doing', '處理中'], ['end', '已結案']];
   const GRP = [['doing', '處理中'], ['acc', '已受理'], ['end', '已結案']];
@@ -148,9 +153,9 @@
   const fN = () => (F().home !== 'all' ? 1 : 0) + (F().time !== 'all' ? 1 : 0);
   function svcCard(x) {
     const t = typeOf(x), img = A() ? A().img(x.t) : '';
-    const v = t === 'fix' && x.st[0] === '等你確認' ? `<b>可以修</b>，${esc(x.nx)}` : esc(x.nx || '');
-    const bt = x.lk ? `<button data-s4open="${x.lk[1]}">${esc(x.lk[0])}</button>` : '';
-    return `<div class="h2c apSv" data-h2svc="${t}"><img src="${img}" alt=""><div class="bd"><b>${esc(x.t)}</b><small>${x.in}</small></div>${x.bar || ''}<div class="fx"><span class="k">${FIELD[t]}</span><span class="v">${v}<span style="display:none">${esc(x.st[0])}</span></span>${bt}</div></div>`;
+    const v = x.fv || (t === 'fix' && x.st[0] === '等你確認' ? `<b>可以修</b>，${esc(x.nx)}` : esc(x.nx || ''));
+    const bt = x.btn != null && x.btn !== '' ? x.btn : x.lk ? `<button data-s4open="${x.lk[1]}">${esc(x.lk[0])}</button>` : '';
+    return `<div class="h2c apSv" data-h2svc="${t}"><img src="${img}" alt=""><div class="bd"><b>${esc(x.t)}</b><small>${x.in}</small></div>${x.bar || ''}<div class="fx"><span class="k">${x.fk || FIELD[t]}</span><span class="v">${v}<span style="display:none">${esc(x.st[0])}</span></span>${bt}</div></div>`;
   }
   V.mysvc = () => {
     const all = A() ? A().services() : [];

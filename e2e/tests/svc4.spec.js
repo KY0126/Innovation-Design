@@ -60,19 +60,18 @@ test('揪夜安服務進度：4 段 11 個時間點，已完成是實心紅底�
   expect(errs).toEqual([]);
 });
 
-test('家電維修：送出時帶希望檢測時間，服務進度第 1 段是原廠報價確認；改期與月曆', async ({ page }) => {
+test('家電維修：5 步送出，服務進度第 1 段是原廠報價確認；改期與月曆', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.go('rb'); });
-  await page.click('[data-rb=fix]');
-  await expect(page.locator('[data-s28box="rbfix"]')).toContainText('希望檢測的時間');
-  await expect(page.locator('[data-rbfslot="什麼時候都可以"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.click('[data-s28="rbfix|cal"]');
-  await expect(page.locator('.s28cal')).toBeVisible();
-  await page.locator('.s28cal button:not([aria-disabled])').nth(2).click();
-  await expect(page.locator('.s28cal')).toHaveCount(0);
-  await page.click('[data-rb=fixCk] i'); await page.click('[data-rb=fixSubmit]');
-  await expect(page.locator('.top h1')).toHaveText('服務進度');
-  await page.locator('[data-s4open]').last().click();
+  // 12/03 定稿確認版 4：報修改成 5 步；送出後在「我的服務 › 家電維修」看進度
+  await page.click('[data-bkgo=fix]');
+  await page.locator('[data-bkdev]').filter({ hasText: '洗衣機' }).click();
+  await page.click('[data-bk=next]'); await page.click('[data-bksym="異音"]'); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
+  await page.locator('[data-bkslot]').nth(2).click(); await page.click('[data-bk=next]');
+  await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
+  await page.click('[data-bk=toSvc]');
+  await expect(page.locator('.top h1')).toHaveText('我的服務');
+  await page.locator('#view .apSv', { hasText: '洗衣機：異音' }).locator('[data-s4open]').click();
   await expect(page.locator('#view .s4now h4')).toContainText('原廠報價確認');
   await expect(page.locator('#view .s4pane')).toContainText('$2,800');
   await page.click('#view .s4hd [data-s4$="|res"]');
