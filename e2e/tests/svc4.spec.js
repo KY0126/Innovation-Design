@@ -71,7 +71,8 @@ test('家電維修：5 步送出，服務進度第 1 段是原廠報價確認；
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
   await page.click('[data-bk=toSvc]');
   await expect(page.locator('.top h1')).toHaveText('我的服務');
-  await page.locator('#view .apSv', { hasText: '洗衣機：異音' }).locator('[data-s4open]').click();
+  await page.locator('#view .apSv', { hasText: '洗衣機：異音' }).locator('[data-cmpfix]').click();
+  await page.click('[data-cmpgo^="fix|"]');
   await expect(page.locator('#view .s4now h4')).toContainText('原廠報價確認');
   await expect(page.locator('#view .s4pane')).toContainText('$2,800');
   await page.click('#view .s4hd [data-s4$="|res"]');

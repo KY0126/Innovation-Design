@@ -76,7 +76,7 @@
 .pcb{display:block;width:calc(100% - 24px);margin:10px 12px;background:var(--card);border:0;border-radius:16px;overflow:hidden;text-align:left;font:inherit;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pcb .im{height:118px;background:#EEE center/cover no-repeat}
 .pcb .tx{padding:10px 14px 12px;display:flex;align-items:center;gap:10px}.pcb .tx b{display:block;font-size:1.1em}.pcb .tx small{display:block;color:#777;font-size:.85em;line-height:1.5;margin-top:2px}.pcb .cv{margin-left:auto;color:var(--brand);font-size:1.4em}
-.svHero2{margin:12px}
+.svHero2{margin:12px}.svHero2 .jbts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.svHero2 .jbts .btn{margin:0!important}
 body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
 `; document.head.appendChild(s);
   }
@@ -242,9 +242,8 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (v !== 'm2' || S.home !== 'parents' || !window.JJJS4 || !A()) return;
     const on = A().services().find(x => !x.done && x.id !== 'b' && !/^[qQ]/.test(x.id) && window.JJJS4.pos(x.id) === 2); if (!on) return;
     const at = view.querySelector('.scroll'); if (!at || at.querySelector('.svHero2')) return;
-    const first = at.querySelector('.h2l') || at.firstElementChild;
     const html = `<div class="hcard jhero svHero2" data-techgo="${on.id}"><div class="jbd"><div class="muted" style="font-size:.85em">技師出發中</div><h2 style="margin:2px 0 4px">吳技師約 7 分鐘到</h2><div class="muted" style="font-size:.88em">${esc(on.t)}</div><div class="jbts" style="margin-top:10px"><button class="btn" data-s4open="${on.id}">看技師位置</button><button class="btn ghost" data-bk="call">撥打（轉接）</button></div></div></div>`;
-    if (first && first.classList.contains('h2l')) first.insertAdjacentHTML('beforebegin', html); else at.insertAdjacentHTML('afterbegin', html);
+    const top = at.querySelector('.hcard,.today-sum'); if (top) top.insertAdjacentHTML('beforebegin', html); else at.insertAdjacentHTML('afterbegin', html);
   });
 
   // ---------- 動作 ----------

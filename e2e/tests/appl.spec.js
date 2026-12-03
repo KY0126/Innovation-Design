@@ -50,7 +50,12 @@ test('我的服務分三頁（維修／保養／修繕）＋狀態圈圈＋搜�
   const card = page.locator('#view .apSv', { hasText: '洗衣機' });
   await expect(card.locator('.s4bar li')).toHaveCount(4);
   await expect(card.locator('.fx .k')).toHaveText('能不能修');
-  await card.locator('[data-s4open]').click();
+  // 等你確認：先比較修與換新，再選「修這台」進原廠報價確認
+  await expect(card.locator('.fx .v')).toContainText('原廠報價 $2,800');
+  await card.locator('[data-cmpfix]').click();
+  await expect(page.locator('.top h1')).toHaveText('修或換新比較');
+  await expect(page.locator('.cmpT .hd')).toHaveText(['', '修這台', '換新甲款', '換新乙款']);
+  await page.click('[data-cmpgo^="fix|"]');
   await expect(page.locator('#view .s4now h4')).toContainText('原廠報價確認');
   await go(page, ['home', 'mysvc']);
   await page.click('[data-h2t="ins"]');
