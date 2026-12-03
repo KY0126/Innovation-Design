@@ -169,7 +169,7 @@
   let m3d = null;
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, el) => {
     const h = el && el.querySelector('[data-tpl3d]'); if (!h || !S.tpl3dcfg) return; const cfg = S.tpl3dcfg;
-    (m3d = m3d || import('./cad3d.js?v=20261203a')).then(M => { if (h.isConnected) M.mount(h, cfg); }).catch(er => { h.innerHTML = '<div class="muted" style="padding:12px">這台裝置無法顯示 3D：' + esc(er.message) + '</div>'; });
+    (m3d = m3d || import('./cad3d.js?v=20261203c')).then(M => { if (h.isConnected) M.mount(h, cfg); }).catch(er => { h.innerHTML = '<div class="muted" style="padding:12px">這台裝置無法顯示 3D：' + esc(er.message) + '</div>'; });
   });
   // 揪居家主頁的居家地圖：顯示選了哪個公版；「選房型開始擺」改成先選公版
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, el) => {
