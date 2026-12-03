@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 // 12/03 真實家具：Poly Haven CC0 模型（home/models，見 README）；沒有的家具用圓角幾何建模
 const GLB = { sofa: 'sofa_02', stand: 'painted_wooden_nightstand', ward: 'painted_wooden_cabinet', shoe: 'painted_wooden_cabinet', chair: 'dining_chair_02', coffee: 'modern_coffee_table_01', dining: 'dining_table' };
 const MODELS = {}, GL = new GLTFLoader(); // 載入時一律當非金屬：沒有環境貼圖時金屬度會讓木頭發黑
-const model = n => MODELS[n] || (MODELS[n] = GL.loadAsync('home/models/' + n + '.glb').then(g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; [].concat(o.material).forEach(mt => { mt.metalness = 0; mt.metalnessMap = null; mt.envMapIntensity = 1; mt.needsUpdate = true; }); } }); return g.scene; }));
+const model = n => MODELS[n] || (MODELS[n] = GL.loadAsync('home/models/' + n + '.glb').then(g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; [].concat(o.material).forEach(mt => { mt.metalness = 0; mt.metalnessMap = null; mt.envMapIntensity = 1; mt.needsUpdate = true; }); } }); return g.scene; }));
 
 // 12/03 多公版：o.tpl 指定公版（tplcad.js），沒指定就用 cad.js 的長輩家
 let C = window.JJJCAD;
