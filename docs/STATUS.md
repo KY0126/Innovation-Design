@@ -32,7 +32,8 @@
 
 | 項目 | 你要做的事 |
 |---|---|
-| PR #94 子女家範圍修正、PR #95 擺擺看真實家具、PR #96 擺擺看照片模式 | 依序說「合併」（#96 疊在 #95 上） |
+| PR #97 照片模式＋走一遍進 main | #94、#95 已由使用者手動合併進 main（12/03 11:25）；#96 合併進了 `stage2-b-real`，線上版還沒有，合併 #97 才會上線 |
+| 企業回饋（評審意見彙整 5 則）對應功能 | 12/03 盤點：四端主線都在，評審點名的技師覆核、實際成本、每案服務貢獻、停損門檻、服務商品包、責任表還沒做；等回覆 `docs/design/盤點與企業回饋優化_1202.md` 第 8 節 |
 | 第 6 步 ⑥ 手機實測 | ①～⑤ 已完成（11/26 21:00）：LINE Login「五子登科｜揪居家」Channel ID 2012816604、綁定 @071iyyoa、Callback 已設；Supabase 4 個 secrets 已存；Exposed schemas 已加 `jjj`；門市店員測試帳號 `e100001@staff.jiujujia.example`（高雄民族店，密碼 K.Y. 自設）。PR #55 合併後用手機測 |
 | 用語規範列出的 15 處禁用詞（基準線 9 組） | 決定要不要修 |
 | LINE 分頁選單與 12 個拼圖按鈕 | 用手機實測 |
@@ -41,6 +42,8 @@
 | 另一視窗 10:28 未提交的改動：門市店員電腦版頂部加「登出」＋ `e2e/tests/advisor-logout.spec.js` | 已備份到 git stash「他窗1028_店員電腦版登出」與 /tmp/他窗_1028；依 11/30 全站規則，電腦版登出要放側邊欄底部，決定沿用或改寫 |
 
 ## 待更新進 zip（說「更新」時照這張清單做）
+
+- 原型快照換成 12/03 合併後的 main（#93～#97）：公版寫實照片定稿、擺擺看真實家具（`jiujujia/home/models/`、`vendor/GLTFLoader.js` 等）、照片模式與走一遍動畫（`jiujujia/home/walk/`）；示意與素材 `docs/design/公版寫實化定稿_1203/`、`擺擺看真實家具_1203/`、`擺擺看照片模式_1203/`、`走一遍動畫_1203/`。
 
 - 原型快照換成公版統一 S20（stage2-tpl-unify）合併後的 main：新增 `jiujujia/home/tpl/A_plan.jpg`、`A_bed.jpg`、`e2e/tests/tpl-unify.spec.js`；改 `app.html`、`planmap.js`、`stage2.js`、`consultant.html`、`b4.js`、`shop.js`、`shopar.js`、`tpl.js`；定稿示意 `docs/design/img/示意_S20_公版統一_定稿.png`；未開放公版的 Gemini 提示詞 `docs/design/揪居家_未開放公版_Gemini提示詞與檢查標準.md`。舊的 `home/plan.jpg` 保留不刪（實用版與舊資料可能仍引用）。
 - 原型快照換成選擇格局公版 S19 定稿（stage2-s19-tpl）合併後的 main：改 `jiujujia/tpl.js`、`e2e/tests/tpl.spec.js`、`e2e/tests/home.spec.js`；定稿示意 `docs/design/img/示意_S19_選擇格局公版_定稿.png`。
