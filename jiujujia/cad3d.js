@@ -13,6 +13,8 @@ function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c
 const woodC = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), ph = 64; seed = 7; for (let i = 0; i < 8; i++) { let x = -rnd() * 200; while (x < 512) { const L = 190 + rnd() * 210, t = .88 + rnd() * .14; g.fillStyle = `rgb(${200 * t | 0},${170 * t | 0},${132 * t | 0})`; g.fillRect(x, i * ph, L, ph); for (let k = 0; k < 8; k++) { g.strokeStyle = `rgba(120,85,55,${.05 + rnd() * .08})`; g.lineWidth = 1 + rnd(); const yy = i * ph + rnd() * ph; g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + L * .3, yy + rnd() * 4 - 2, x + L * .7, yy + rnd() * 4 - 2, x + L, yy); g.stroke(); } g.fillStyle = 'rgba(90,65,45,.55)'; g.fillRect(x, i * ph, 2, ph); x += L; } g.fillStyle = 'rgba(90,65,45,.5)'; g.fillRect(0, i * ph, 512, 2); } return c; })();
 const tileC = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#cfcac4'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const t = .95 + rnd() * .05; g.fillStyle = `rgb(${226 * t | 0},${224 * t | 0},${219 * t | 0})`; g.fillRect(i * 128 + 2, j * 128 + 2, 124, 124); } return c; })();
 const fromC = (c, rx, ry) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+// 12/03 B 寫實化：花色被單（淡粉底、小碎花）
+const duvetC = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f3e9e2'; g.fillRect(0, 0, 256, 256); seed = 11; for (let i = 0; i < 70; i++) { const x = rnd() * 256, y = rnd() * 256, r = 4 + rnd() * 7, hue = rnd() < .6 ? '#d99aa0' : '#e8b9a0'; g.fillStyle = hue; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.arc(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7, r * .45, 0, 7); g.fill(); } g.fillStyle = '#f7e6a8'; g.beginPath(); g.arc(x, y, r * .3, 0, 7); g.fill(); g.fillStyle = '#9bb08f'; g.beginPath(); g.ellipse(x + r, y + r * .6, r * .5, r * .22, .6, 0, 7); g.fill(); } return c; })();
 const fab = col => tex(64, 64, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); for (let k = 0; k < 300; k++) { g.fillStyle = `rgba(0,0,0,${rnd() * .05})`; g.fillRect(rnd() * w, rnd() * h, 1, 1); } }, 4, 4);
 
 function build(o) {
@@ -26,10 +28,12 @@ function build(o) {
     ceramic: new THREE.MeshStandardMaterial({ color: 0xfdfdfb, roughness: .15 }), glass: new THREE.MeshStandardMaterial({ color: 0xdfeff3, roughness: .05, transparent: true, opacity: .3 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: .25, metalness: .9 }), dark: new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: .4 }), door: new THREE.MeshStandardMaterial({ color: 0xe8e2d8, roughness: .7 }),
     mat: new THREE.MeshStandardMaterial({ map: fab('#7e8b95'), roughness: 1 }), red: new THREE.MeshStandardMaterial({ color: 0xd4003c, roughness: .45 }),
+    duvet: new THREE.MeshStandardMaterial({ map: fromC(duvetC, 1.5, 1.5), roughness: .95 }), leaf: new THREE.MeshStandardMaterial({ color: 0x5f8a4e, roughness: .8 }), pot: new THREE.MeshStandardMaterial({ color: 0xb9876a, roughness: .7 }), stool: new THREE.MeshStandardMaterial({ color: 0x8fb6d8, roughness: .5 }), towel: new THREE.MeshStandardMaterial({ map: fab('#e9dcc6'), roughness: 1 }), throw: new THREE.MeshStandardMaterial({ map: fab('#d8c7ad'), roughness: 1 }), slip: new THREE.MeshStandardMaterial({ color: 0x9a8f86, roughness: .9 }),
     led: new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc985, emissiveIntensity: night ? 3.2 : .5 }), cust: new THREE.MeshStandardMaterial({ color: 0xfaeeda, roughness: .8 })
   };
   const box = (w, h, d, mat, x, y, z, cast = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); b.castShadow = cast; b.receiveShadow = true; scene.add(b); return b; };
   const cyl = (r1, r2, h, mat, x, y, z, sz = 1) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 24), mat); b.scale.z = sz; b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
+  const plant = (x, z, s = 1) => { cyl(.09 * s, .07 * s, .18 * s, M.pot, x, .09 * s, z); const l = new THREE.Mesh(new THREE.SphereGeometry(.17 * s, 12, 10), M.leaf); l.position.set(x, .3 * s, z); l.castShadow = true; scene.add(l); };
   // 地坪
   // 底座：只到圖框（像建築剖切模型），四周留一點白邊
   box(m(B[2] - B[0]) + .3, .14, m(B[3] - B[1]) + .3, new THREE.MeshStandardMaterial({ color: night ? 0x34353b : 0xfbfaf8, roughness: .9 }), m((B[0] + B[2]) / 2), -.07, m((B[1] + B[3]) / 2), false);
@@ -57,16 +61,16 @@ function build(o) {
   C.FURN.forEach(([k, x, y, w, d]) => {
     if (!(x >= B[0] - 50 && y >= B[1] - 50 && x + w <= B[2] + 50 && y + d <= B[3] + 50)) return;
     const X = m(x), Z = m(y), W = m(w), D = m(d), cx = X + W / 2, cz = Z + D / 2;
-    if (k === 'bed') { box(W, .28, D, M.oak, cx, .14, cz); box(W, .9, .06, M.oak, cx, .45, Z + .03); box(W - .06, .2, D - .1, M.white, cx, .38, cz + .03); box(.58, .1, .34, M.linen, X + .38, .53, Z + .3); box(.58, .1, .34, M.linen, X + W - .38, .53, Z + .3); box(W + .02, .05, D * .62, M.sage, cx, .5, Z + D - D * .31); }
+    if (k === 'bed') { box(W, .28, D, M.oak, cx, .14, cz); box(W, .9, .06, M.oak, cx, .45, Z + .03); box(W - .06, .2, D - .1, M.white, cx, .38, cz + .03); box(.11, .04, .26, M.slip, cx - .1, .02, Z + D + .2); box(.11, .04, .26, M.slip, cx + .06, .02, Z + D + .22); box(.58, .1, .34, M.linen, X + .38, .53, Z + .3); box(.58, .1, .34, M.linen, X + W - .38, .53, Z + .3); box(W + .02, .05, D * .62, M.duvet, cx, .5, Z + D - D * .31); }
     else if (k === 'stand') { box(W, .5, D, M.oak, cx, .25, cz); cyl(.09, .12, .2, new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: .9 }), cx, .72, cz); }
     else if (k === 'ward' || k === 'shoe') { const hh = Math.min(k === 'ward' ? 2.1 : 1, CUT - .05); box(W, hh, D, M.white, cx, hh / 2, cz); }
     else if (k === 'toilet') { box(W * .9, .42, .18, M.ceramic, cx, .55, Z + .12); cyl(.19, .15, .4, M.ceramic, cx, .2, Z + .45, 1.3); }
     else if (k === 'basin') { box(W, .8, D, M.oak, cx, .4, cz); box(W + .02, .04, D + .02, M.ceramic, cx, .82, cz); cyl(.16, .12, .1, M.ceramic, cx, .88, cz + .03, .75); }
-    else if (k === 'shower') { box(W, .03, D, new THREE.MeshStandardMaterial({ color: 0xe4e2de, roughness: .4 }), cx, .015, cz, false); box(W, CUT - .05, .01, M.glass, cx, (CUT - .05) / 2, Z, false); }
-    else if (k === 'sofa') { box(W, .42, D, M.sofa, cx, .21, cz); box(W, .4, .2, M.sofa, cx, .62, Z + D - .1); box(.18, .22, D, M.sofa, X + .09, .53, cz); box(.18, .22, D, M.sofa, X + W - .09, .53, cz); }
+    else if (k === 'shower') { box(W, .03, D, new THREE.MeshStandardMaterial({ color: 0xe4e2de, roughness: .4 }), cx, .015, cz, false); box(W, CUT - .05, .01, M.glass, cx, (CUT - .05) / 2, Z, false);  cyl(.14, .12, .32, M.stool, X + W * .3, .16, Z + D * .6); box(.04, .5, .3, M.towel, X + W - .05, CUT - .35, cz); }
+    else if (k === 'sofa') { box(W, .42, D, M.sofa, cx, .21, cz); box(W, .4, .2, M.sofa, cx, .62, Z + D - .1); box(.18, .22, D, M.sofa, X + .09, .53, cz); box(.18, .22, D, M.sofa, X + W - .09, .53, cz);  box(.5, .03, D * .8, M.throw, X + .35, .44, cz); plant(X + W + .25, Z + D - .2); }
     else if (k === 'tv') { box(W, .45, D, M.white, cx, .225, cz); box(1.2, .62, .04, M.dark, cx, .45 + .33, Z + .12); }
-    else if (k === 'washer') { box(W, .85, D, M.white, cx, .425, cz); cyl(.2, .2, .02, M.dark, cx, .86, cz); }
-    else if (k === 'counter') { box(W, .86, D, M.white, cx, .43, cz); box(W + .02, .04, D + .02, M.dark, cx, .88, cz); }
+    else if (k === 'washer') { box(W, .85, D, M.white, cx, .425, cz); cyl(.2, .2, .02, M.dark, cx, .86, cz);  plant(X - .25, cz, .9); }
+    else if (k === 'counter') { box(W, .86, D, M.white, cx, .43, cz); box(W + .02, .04, D + .02, M.dark, cx, .88, cz);  cyl(.13, .13, .22, M.white, X + .25, 1.01, cz); }
     else if (k === 'fridge') { const hh = Math.min(1.7, CUT - .05); box(W, hh, D, M.chrome, cx, hh / 2, cz); }
     else if (k === 'table') box(W, .42, D, M.oak, cx, .21, cz);
     // 12/03 其他公版會用到的家具（長輩家沒有這些，不影響）
