@@ -120,3 +120,22 @@ test('技師已指派：門市依距離、時段、資格派工，可看技師�
   await expect(page.locator('#view')).toContainText('指定吳技師');
   expect(errs).toEqual([]);
 });
+
+test('技師到府：打卡範圍圖＋打卡後會發生什麼；打卡碼 4 格輸入；頁首標題置中', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html');
+  await page.fill('#lgEmail', 'tech@example.com'); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn');
+  await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1');
+  const off = await page.evaluate(() => { const h = document.querySelector('#view .stf h1'), v = document.querySelector('#view').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(h); const t = r.getBoundingClientRect(); return Math.abs(t.left + t.width / 2 - (v.left + v.width / 2)); });
+  expect(off).toBeLessThan(4);
+  await page.click('button.card[data-a=tOpen]');
+  await page.evaluate(() => { const g = document.getElementById('jg'); if (g) g.hidden = true; window.JJJAPP.go('tc'); });
+  await expect(page.locator('.t2 .geo')).toContainText('在打卡範圍內');
+  await expect(page.locator('.t2 .nx .it')).toHaveCount(3);
+  await page.click('[data-a=rwRadar]');
+  await expect(page.locator('.t2 .otp .bx span')).toHaveCount(4);
+  await page.click('[data-a=rwFill]');
+  await expect(page.locator('.t2 .otp .bx span').nth(3)).not.toHaveText('');
+  await page.click('[data-a=rwCode]');
+  await expect(page.locator('.t2 .otp')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});

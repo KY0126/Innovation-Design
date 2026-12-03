@@ -7,6 +7,8 @@
   if (!document.getElementById('xpCss')) {
     const s = document.createElement('style'); s.id = 'xpCss'; s.textContent = `
 .xp{position:relative!important;overflow:hidden}
+.top>span:last-child:empty{flex:none;width:64px;min-width:64px}
+.stf{position:relative}.stf h1{position:absolute;left:84px;right:84px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .xp::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.74);pointer-events:none;z-index:4}
 .xp>.xpl{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);background:#5C5650;color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;white-space:nowrap;pointer-events:none;line-height:1.5}
 `; document.head.appendChild(s);
