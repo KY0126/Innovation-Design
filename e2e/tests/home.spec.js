@@ -2,14 +2,16 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 // 揪居家主頁定稿（11/30 15:32 照這樣改）：頂部目前的家、現在這一步、居家地圖（施工平面圖 2D／3D、尺寸輸入）、四格
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
-test('評估前：公版地圖、四格、家人與設定、為你推薦', async ({ page }) => {
+test('評估前：公版地圖、狀態清單、家人與設定、為你推薦', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
   await expect(page.locator('.hst li')).toHaveText(['1先評估', '2再改善', '3後關心']);
   await expect(page.locator('[data-hmapcard] svg.cad')).toBeVisible();
   await expect(page.locator('.hmap.tpl')).toContainText('從公版開始');
-  await expect(page.locator('.htile b')).toHaveText(['家電檔案', '長輩關懷', '我的方案', '為你推薦']);
-  await page.click('.htile[data-go=rec]'); await expect(page.locator('#view')).toContainText('揪居家，讓家更有電');
+  // 12/03 定稿確認版 4：四宮格改狀態清單＋為你推薦橫幅
+  await expect(page.locator('.h2r b')).toHaveText(['家電檔案', '長輩關懷', '方案與費用']);
+  await expect(page.locator('.htile')).toHaveCount(0);
+  await page.click('.h2rec'); await expect(page.locator('#view')).toContainText('揪居家，讓家更有電');
   await expect(page.locator('[data-k4rt]')).toHaveCount(3);
   await page.click('[data-k4rt="wish"]'); await expect(page.locator('[data-wcreate]')).toBeVisible();
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'm2']; A.render(); });

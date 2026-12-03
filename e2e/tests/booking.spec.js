@@ -57,7 +57,10 @@ test('主線：地圖點浴室 → 選項目 → 加購比較 → 地點與需�
   await expect(page.locator('#view')).toContainText('保固到期日');
   expect(await bathLight(page)).toBe('g');
   await page.click('[data-rb=home]');
-  await expect(page.locator('#view')).toContainText('保固到');
+  // 12/03 定稿確認版 4：預約紀錄改到「我的服務 › 修繕安裝」
+  await page.evaluate(() => window.JJJAPP.go('mysvc'));
+  await page.click('[data-h2t="ins"]');
+  await expect(page.locator('#view .h2g', { hasText: '已結案' })).toBeVisible();
   expect(errs).toEqual([]);
 });
 
