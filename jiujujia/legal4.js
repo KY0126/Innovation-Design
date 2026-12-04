@@ -7,7 +7,7 @@
   const render = () => J.render(), go = v => J.go(v);
   const keep = () => { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('#view .scroll'); if (s2) s2.scrollTop = y; };
   const EN = () => esc((S.ctx && S.ctx.elder) || '長輩');
-  const ME = () => esc((S.me && S.me.name) || '你');
+  const ME = () => esc((window.JJJFS && JJJFS.isElder() && S.ctx && S.ctx.owner) || (S.me && S.me.name) || '你'); // 長輩本人登入時，申請人是家人
   const KEY = 'jjj_consent';
   const ld = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
   const sv = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } };

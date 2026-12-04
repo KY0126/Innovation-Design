@@ -1,0 +1,206 @@
+// 揪居家｜全端串接層（stage2-fullstack，2026/12/04 使用者「照這個順序」）
+// 問題：11/30 之後的新功能（預約 5 步、報修、修繕工坊打卡、同意紀錄、升級報價、長輩地址、格局公版、購物車、揪心願提案表單）
+//       只存在消費者自己的瀏覽器，門市店員、師傅、門市主管、總部都看不到。
+// 做法（改動最小）：這幾個 key 的讀寫改存進同一個資料庫（sql.js 模擬後端）的 household_docs，依「目前登入者的家庭」分開存；
+//       頁面程式照舊用 localStorage.getItem／setItem，不用逐支改寫。店員、師傅、主管、總部透過 /api/svc/…、/api/admin/… 讀寫同一份資料。
+// 身分：家庭（陳小姐）＝自己的家；長輩本人（林媽媽）＝綁定的家；店員、師傅、總部＝最近操作的家庭（示範只有同一台電腦切換四端）。
+// 載入順序：store3.js 之後。實用版（JJJ_LIVE）不載入。
+(function () {
+  const S = window.JJJSTORE; if (!S || window.JJJ_LIVE) return;
+  const { all, one, run, persist, J, ERR, parse } = S;
+  const W = () => globalThis.__DBW;
+
+  // ---------- 要搬進資料庫的 key（業務資料；介面偏好、導覽進度不搬） ----------
+  const BIZ = ['jjj_rb', 'jjj_rw', 'jjj_consent', 'jjj_up', 'jjj_elder_saved', 'jjj_home0', 'jjj_tpl', 'jjj_ecart', 'jjj_es_home', 'jjj_stamp', 'jjj_pub_forms', 'jjj_corp_forms', 'jjj_pub_sup'];
+  const SQL = `CREATE TABLE IF NOT EXISTS household_docs (
+  household_id INTEGER NOT NULL, k TEXT NOT NULL, data TEXT NOT NULL,
+  updated_by INTEGER, updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  PRIMARY KEY (household_id, k)
+);
+CREATE TABLE IF NOT EXISTS elder_links (user_id INTEGER PRIMARY KEY, household_id INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS svc_events (
+  id INTEGER PRIMARY KEY, household_id INTEGER, order_id TEXT, actor_id INTEGER, role TEXT, action TEXT, note TEXT,
+  at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);`;
+  const p2 = n => String(n).padStart(2, '0');
+  const now = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+  const has = t => { try { return !!W().prepare("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name=?").get(t); } catch (e) { return false; } };
+  function ensureT() { if (!W()) return false; if (!has('household_docs')) { W().exec(SQL); seed(); } return true; }
+
+  // 示範帳號：長輩本人（林媽媽，綁定陳小姐的家）、門市主管（林店長，只看高雄民族店）
+  function seed() {
+    const pw = (one("SELECT pw_hash FROM users WHERE email='advisor@example.com'") || {}).pw_hash; if (!pw) return;
+    run("INSERT OR IGNORE INTO users(email,name,role,store,pw_hash) VALUES('elder@example.com','林媽媽','family',NULL,?)", [pw]);
+    run("INSERT OR IGNORE INTO users(email,name,role,store,pw_hash) VALUES('store.mgr@example.com','林店長','hq','Digital City 高雄民族店',?)", [pw]);
+    const el = one("SELECT id FROM users WHERE email='elder@example.com'"), ch = one("SELECT h.id FROM households h JOIN users u ON u.id=h.owner_id WHERE u.email='chen@example.com' ORDER BY h.id LIMIT 1");
+    if (el && ch) run('INSERT OR IGNORE INTO elder_links(user_id,household_id) VALUES(?,?)', [el.id, ch.id]);
+  }
+
+  // ---------- 目前登入者 ----------
+  let CUR = null; // { id, role, store, email }
+  const setUser = u => { CUR = u && u.id ? { id: u.id, role: u.role, store: u.store || null, email: u.email || '' } : null; };
+  const isElder = u => !!(u && u.role === 'family' && one('SELECT household_id AS h FROM elder_links WHERE user_id=?', [u.id]));
+  const isMgr = u => !!(u && u.role === 'hq' && u.store);
+  function hidOf(u) {
+    if (!u || !ensureT()) return null;
+    if (u.role === 'family') {
+      const e = one('SELECT household_id AS h FROM elder_links WHERE user_id=?', [u.id]); if (e) return e.h;
+      const h = one('SELECT id FROM households WHERE owner_id=? ORDER BY id LIMIT 1', [u.id]); return h ? h.id : null;
+    }
+    const f = one("SELECT value FROM config WHERE key='doc_focus'"); if (f) return +f.value;
+    const h = one('SELECT id FROM households ORDER BY id LIMIT 1'); return h ? h.id : null;
+  }
+  const hid = () => { try { return hidOf(CUR); } catch (e) { return null; } };
+
+  // ---------- 文件讀寫（同步；頁面照舊用 localStorage） ----------
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  const raw = { get: k => g0.call(localStorage, k), set: (k, v) => s0.call(localStorage, k, v), del: k => r0.call(localStorage, k) };
+  function docGet(h, k) { const r = one('SELECT data FROM household_docs WHERE household_id=? AND k=?', [h, k]); return r ? r.data : null; }
+  function docSet(h, k, v, by) {
+    run("INSERT INTO household_docs(household_id,k,data,updated_by,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(household_id,k) DO UPDATE SET data=excluded.data,updated_by=excluded.updated_by,updated_at=excluded.updated_at", [h, k, String(v), by || null, now()]);
+  }
+  function focus(h) { run("INSERT INTO config(key,value,updated_at) VALUES('doc_focus',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [String(h)]); }
+  // 登入前（訪客）存在瀏覽器的值，登入後搬進這個家
+  function adopt(h, k) { const v = raw.get(k); if (v == null) return; docSet(h, k, v, CUR && CUR.id); raw.del(k); persist(); }
+  SP.getItem = function (k) {
+    if (this === localStorage && BIZ.includes(k)) { const h = hid(); if (h != null) { adopt(h, k); return docGet(h, k); } }
+    return g0.call(this, k);
+  };
+  SP.setItem = function (k, v) {
+    if (this === localStorage && BIZ.includes(k)) { const h = hid(); if (h != null) { docSet(h, k, v, CUR && CUR.id); if (CUR && CUR.role === 'family') focus(h); persist(); return; } }
+    return s0.call(this, k, v);
+  };
+  SP.removeItem = function (k) {
+    if (this === localStorage && BIZ.includes(k)) { const h = hid(); if (h != null) { run('DELETE FROM household_docs WHERE household_id=? AND k=?', [h, k]); persist(); } }
+    return r0.call(this, k);
+  };
+
+  // ---------- 記住登入者（登入、登出、/me 的回應） ----------
+  const f0 = window.fetch;
+  window.fetch = async (u, o = {}) => {
+    const url = typeof u === 'string' ? u : (u && u.url) || '';
+    const r = await f0(u, o);
+    if (/\/api\/(me|auth\/login|auth\/logout|auth\/register)(\?|$)/.test(url)) {
+      try {
+        if (/logout/.test(url)) setUser(null);
+        else { const d = await r.clone().json(); if (d && d.user) setUser(d.user); else if (/\/me/.test(url)) setUser(null); }
+        await S.start(); ensureT();
+      } catch (e) { }
+    }
+    return r;
+  };
+
+  // ---------- 服務單（預約 5 步、報修、保養、修繕、問門市）共用規則 ----------
+  const FLAT_STD = ['預約確認', '到府前準備', '師傅出發', '到場報到', '身分核對', '施工進行', '現場追加確認', '完工驗收', '完工付款', '建檔保固'];
+  const FLAT_FIX = ['報修受理', '原廠報價確認', '師傅出發', '到場報到', '維修進行', '完工付款', '建檔保固'];
+  const OLDLEN = { svc: 7, fix: 4, ac: 5 };
+  const flat = o => o.kind === 'fix' ? FLAT_FIX : FLAT_STD;
+  function pos(o) { // 與 svc4.js 的 pos() 相同算法
+    const N = flat(o).length; let d = 0;
+    if (o.p == null) { if (o.done) d = N; else if (o.kind === 'fix') d = Math.min(1, o.st || 0); else d = Math.round((o.st || 0) / ((OLDLEN[o.kind] || 7) - 1) * (N - 1)); }
+    return Math.min(N, Math.max(d, o.s4 || 0, o.p || 0));
+  }
+  const TYN = { fix: '家電維修', care: '保養清洗', ins: '修繕安裝' };
+  function status(o) {
+    if (o.kind === 'ask') return o.reply ? '店員已回覆' : '待店員回覆';
+    const p = pos(o), F = flat(o); if (p >= F.length) return '已完工';
+    if (p === 0) return o.kind === 'fix' ? '待受理' : '待門市確認';
+    return F[p];
+  }
+  function cards() {
+    return all("SELECT d.household_id AS hid, d.data, h.elder_name, h.store, h.address, u.name AS owner FROM household_docs d JOIN households h ON h.id=d.household_id LEFT JOIN users u ON u.id=h.owner_id WHERE d.k='jjj_rb'");
+  }
+  function list(scope) {
+    const out = [];
+    for (const r of cards()) {
+      if (scope && scope.store && r.store !== scope.store) continue;
+      const D = parse(r.data) || {}, el = parse(docGet(r.hid, 'jjj_elder_saved') || 'null');
+      for (const o of D.orders || []) {
+        const p = pos(o), F = flat(o);
+        out.push({ hid: r.hid, household: (el && el.name ? el.name : r.elder_name) + '家', elder: el && el.name ? el.name : r.elder_name, owner: r.owner, store: r.store,
+          address: (el && el.addr) || r.address || '', id: o.id, no: o.no || '', kind: o.kind, ty: o.ty || (o.kind === 'fix' ? 'fix' : o.kind === 'ac' ? 'care' : 'ins'), type: o.kind === 'ask' ? '問門市' : TYN[o.ty] || '服務',
+          title: o.title || o.q || '', topic: o.topic || '', date: o.date || '', created: o.created || '', reply: o.reply || null, tech: o.tech || null, techId: o.techId || null, pref: o.pref || 'any',
+          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: o.kind !== 'ask' && p >= F.length });
+      }
+    }
+    return out.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+  }
+  function patch(h, id, fn) {
+    const D = parse(docGet(h, 'jjj_rb') || '{}') || {}; const o = (D.orders || []).find(x => x.id === id); if (!o) return null;
+    fn(o); docSet(h, 'jjj_rb', JSON.stringify(D)); return o;
+  }
+  const log = (h, id, u, a, note) => run('INSERT INTO svc_events(household_id,order_id,actor_id,role,action,note,at) VALUES(?,?,?,?,?,?,?)', [h, id, u ? u.id : null, u ? (isMgr(u) ? 'manager' : u.role) : null, a, note || null, now()]);
+  const notify = (h, title, body) => { try { run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [h, 'owner', 'App', 'svc', title, body || '', 'mysvc', now()]); } catch (e) { } };
+  const scopeOf = u => u.role === 'hq' && !u.store ? null : { store: u.store };
+  const canSee = (u, h) => { const s = scopeOf(u); if (!s) return true; const r = one('SELECT store FROM households WHERE id=?', [h]); return !!r && r.store === s.store; };
+  const REPLY = { ok: '原廠可以修', ws: '修繕工坊可以處理', no: '不建議修，建議比較換新', ans: '已回覆' };
+
+  // ---------- 長輩本人：待確認清單（由家人送出的申請算出來） ----------
+  function pending(h) {
+    const L = [], up = parse(docGet(h, 'jjj_up') || '{}') || {}, cs = parse(docGet(h, 'jjj_consent') || '{}') || {};
+    if (up.sent && !up.agreed) L.push({ k: 'up', t: '方案升級申請', s: '揪夜安基本方案升級成安心方案', go: 'upel' });
+    if (cs.c2p) L.push({ k: 'c2', t: '第二聯絡人設定', s: '新增：' + (cs.c2p.w || '大樓物業管家'), go: 'c2el' });
+    return L;
+  }
+
+  S.add('household_docs', SQL, [
+    // 長輩本人
+    ['GET', /^\/api\/elder\/home$/, 'any', (u) => {
+      if (!isElder(u)) return ERR('不是長輩帳號', 403);
+      const h = hidOf(u), hh = one('SELECT h.id,h.elder_name,h.store,u.name AS owner FROM households h LEFT JOIN users u ON u.id=h.owner_id WHERE h.id=?', [h]);
+      const svc = list().filter(o => o.hid === h && o.kind !== 'ask' && !o.done);
+      return J({ household: hh, pending: pending(h), services: svc });
+    }],
+    // 門市店員、門市主管、總部：服務單與問門市
+    ['GET', /^\/api\/svc\/orders$/, ['advisor', 'hq'], (u) => {
+      const L = list(scopeOf(u)), techs = all("SELECT id,name,store FROM users WHERE role='tech' AND disabled=0 ORDER BY id").filter(t => !scopeOf(u) || t.store === u.store);
+      return J({ orders: L, techs, me: { role: isMgr(u) ? 'manager' : u.role, store: u.store } });
+    }],
+    ['POST', /^\/api\/svc\/act$/, ['advisor', 'hq'], (u, m, b) => {
+      const h = +b.hid, a = String(b.a || ''); if (!canSee(u, h)) return ERR('沒有權限', 403);
+      let msg = '', o;
+      try { o = patch(h, String(b.id || ''), o => {
+        if (a === 'reply') { if (o.kind !== 'ask') throw new Error('這張不是問門市'); const r = REPLY[b.r] ? b.r : 'ans'; o.reply = r; o.replyText = String(b.text || REPLY[r]).slice(0, 120); o.replyBy = u.name; o.replyAt = now(); msg = u.name + '回覆了：' + o.replyText; }
+        else if (a === 'confirm') { if (o.kind === 'ask') throw new Error('問門市不用確認時段'); o.p = Math.max(pos(o), 1); o.confirmed = now(); msg = '門市已確認' + (o.kind === 'fix' ? '報修，原廠會聯繫到府時間' : '到府時間：' + (o.date || '')); }
+        else if (a === 'assign') { const t = one("SELECT id,name FROM users WHERE id=? AND role='tech'", [+b.tech]); if (!t) throw new Error('找不到這位師傅'); o.tech = t.name; o.techId = t.id; o.p = Math.max(pos(o), 1); o.confirmed = o.confirmed || now(); msg = '已安排' + t.name + '到府'; }
+        else if (a === 'fixprog') { if (o.kind !== 'fix') throw new Error('只有原廠維修由門市更新進度'); const N = FLAT_FIX.length; o.p = Math.min(N, pos(o) + 1); if (o.p >= N) o.done = true; msg = '維修進度：' + (FLAT_FIX[o.p] || '已完工'); }
+        else throw new Error('不支援的動作');
+      }); } catch (e) { return ERR(e.message, 400); }
+      if (!o) return ERR('找不到這張單', 404);
+      log(h, o.id, u, a, msg); notify(h, msg, o.title || ''); persist();
+      return J({ ok: true, status: status(o) });
+    }],
+    // 師傅：指派給我的服務單
+    ['GET', /^\/api\/tech\/svc$/, 'tech', (u) => J({ orders: list().filter(o => o.techId === u.id) })],
+    ['POST', /^\/api\/tech\/svc\/act$/, 'tech', (u, m, b) => {
+      const h = +b.hid, a = String(b.a || ''); let msg = '';
+      const T = { go: [2, '師傅出發'], arrive: [4, '師傅已到場'], start: [5, '開始施工'], done: [null, '完工，等長輩驗收'] };
+      if (!T[a]) return ERR('不支援的動作', 400);
+      let o; try { o = patch(h, String(b.id || ''), o => {
+        if (o.techId !== u.id) throw new Error('這張單沒有指派給你');
+        const fix = o.kind === 'fix', to = a === 'done' ? (fix ? 5 : 7) : a === 'start' && fix ? 4 : T[a][0];
+        o.p = Math.max(pos(o), to); msg = u.name + T[a][1];
+      }); } catch (e) { return ERR(e.message, 400); }
+      if (!o) return ERR('找不到這張單', 404);
+      log(h, o.id, u, a, msg); notify(h, msg, o.title || ''); persist();
+      return J({ ok: true, status: status(o) });
+    }],
+    // 總部、門市主管：家庭端送出的其他資料
+    ['GET', /^\/api\/admin\/family-docs$/, ['hq', 'advisor'], (u) => {
+      const s = scopeOf(u), R = all("SELECT d.household_id AS hid, d.k, d.data, d.updated_at, h.elder_name, h.store FROM household_docs d JOIN households h ON h.id=d.household_id WHERE d.k IN ('jjj_up','jjj_consent','jjj_pub_forms','jjj_corp_forms','jjj_elder_saved')").filter(r => !s || r.store === s.store);
+      const up = [], cs = [], forms = [], elders = [];
+      for (const r of R) {
+        const v = parse(r.data); if (v == null) continue;
+        if (r.k === 'jjj_up' && v.sent) up.push({ hid: r.hid, household: r.elder_name + '家', store: r.store, status: v.agreed ? '長輩已同意' : '等長輩本人確認', at: v.at || r.updated_at });
+        if (r.k === 'jjj_consent') { if (v.c2p) cs.push({ hid: r.hid, household: r.elder_name + '家', item: '第二聯絡人', status: '等長輩本人確認' }); if (v.c2) cs.push({ hid: r.hid, household: r.elder_name + '家', item: '第二聯絡人：' + (v.c2.w || ''), status: '已同意 ' + (v.c2.at || '') }); if (v.inv) cs.push({ hid: r.hid, household: r.elder_name + '家', item: '家人加入', status: '已同意 ' + (v.inv.at || '') }); if (v.mkt) cs.push({ hid: r.hid, household: r.elder_name + '家', item: '行銷訊息', status: '已同意 ' + v.mkt }); }
+        if ((r.k === 'jjj_pub_forms' || r.k === 'jjj_corp_forms') && Array.isArray(v)) v.forEach((f, i) => forms.push({ hid: r.hid, kind: r.k === 'jjj_pub_forms' ? '機構公益專案' : '企業合作提案', n: i + 1, fields: f, at: r.updated_at }));
+        if (r.k === 'jjj_elder_saved' && v.name) elders.push({ hid: r.hid, name: v.name, addr: v.addr || '' });
+      }
+      const ev = all('SELECT e.*, u.name FROM svc_events e LEFT JOIN users u ON u.id=e.actor_id ORDER BY e.id DESC LIMIT 30').filter(e => !s || canSee(u, e.household_id));
+      return J({ upgrades: up, consents: cs, forms, elders, events: ev });
+    }],
+  ], seed);
+  ensureT();
+
+  window.JJJFS = { BIZ, hid, user: () => CUR, isElder: () => isElder(CUR), isMgr: () => isMgr(CUR), pending: () => { const h = hid(); return h == null ? [] : pending(h); }, raw };
+})();

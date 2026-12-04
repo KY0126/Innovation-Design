@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204a"></script>
 <script src="planmap.js?v=20261202a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
@@ -219,7 +219,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const M={scan:'示範：掃到家電名片，帶出陳小姐家',walk:'示範：已登記現場來客',mq:'示範：查到陳小姐（林媽媽家）',mreg:'示範：用顧客手機收簡訊驗證碼開通會員',bind:'示範：請顧客掃描揪居家 LINE 官方帳號 QR 完成綁定',scanc:'示範：已核銷 LINE 綁定禮',renew:'示範：已送出續約提醒',pause:'示範：已暫停，下個月不扣款',call:'示範：已記錄回電',wnew:'示範：已代記心願',wrep:'示範：已回覆',bbknew:'示範：開啟擺擺看空白格局'};let t=document.getElementById('xtoast');if(!t){t=document.createElement('div');t.id='xtoast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3D3A40;color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;font-size:14px';document.body.appendChild(t)}t.textContent=M[x.dataset.x]||'示範';clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),2400)});
 function render(){nav();{const c=document.getElementById('phaseChip');if(c){const p=window.JJJPHASE?JJJPHASE():0;c.textContent='營運階段：'+['試點期｜只賣揪夜安','擴展期｜全家場域可訂','延伸期｜新客群開放'][p]}}const T={wb:'今日案件',cases:'案件',prod:'商品與方案模板',quote:'整合報價',sched:'排程與派工',after:'售後與待辦',case:'案件詳細'};NAV.forEach(([k,n])=>{if(!T[k])T[k]=n});T.card='我的角色卡';T.pw='變更密碼';
  document.getElementById('title').textContent=T[ST.view]||'';const v=document.getElementById('view');
- const nv=vNew(ST.view);v.innerHTML=nv?nv:ST.view==='case'?vCase():ST.view==='wb'?vWb():ST.view==='cases'?vCases():ST.view==='prod'?vProd():ST.view==='quote'?vQuoteList():ST.view==='sched'?vSched():vAfter()}
+ const nv=(window.JCONV||vNew)(ST.view);/* JCONV：全端串接 fs-adv.js 接手部分頁面 */v.innerHTML=nv?nv:ST.view==='case'?vCase():ST.view==='wb'?vWb():ST.view==='cases'?vCases():ST.view==='prod'?vProd():ST.view==='quote'?vQuoteList():ST.view==='sched'?vSched():vAfter()}
 function row(p,sub,tag){return `<button class="item" data-case="${p.household_id}"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">${esc(sub||'')}</span></span>${tag||''}<span class="mu">›</span></button>`}
 
 // 門市店員的居安規劃認證（取自教育訓練系統，示意）與接案說明提示
@@ -397,10 +397,11 @@ function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.
  g.innerHTML=`<div class="n">店員端導覽 ${i+1}／${G.length}</div><h3>${h}</h3><p class="mu" style="margin:0 0 10px">${d}</p><div style="display:flex;gap:6px"><button class="b pri" id="gN">${i===G.length-1?'完成':'下一步'}</button><button class="b" id="gX">關閉</button></div>`;
  g.querySelector('#gN').onclick=()=>guide(i+1);g.querySelector('#gX').onclick=()=>g.remove()}
 document.getElementById('guideBtn').onclick=()=>window.JJJGUIDE&&JJJGUIDE.start();
-window.JCON={ST,render};
+window.JCON={ST,render,api,esc,pg,tbl,vNew};
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
+<script src="fs-adv.js?v=20261204a"></script>
 <script src="guide.js?v=20261130d"></script>
 </body>
 </html>
