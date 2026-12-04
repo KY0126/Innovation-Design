@@ -70,6 +70,7 @@
       <div class="card"><b>目前營運階段：${PHASES[ph()]}</b><div class="muted" style="font-size:.85em;margin-top:4px">試點只做揪夜安。決策點二（試點結束、四項門檻同時達標）通過後開放擴展期；決策點三（單店約 194 戶）通過後開放延伸期。</div></div>
       <div class="ly"><h3>擴展期｜同一個家多顧幾個地方</h3></div>
       <div class="card" style="padding:4px 14px">
+        ${row('x35', '情境方案', '全國電子商品配成家裡的 10 個情境', 1)}
         ${row('x24', '全家場域方案', '揪食光 +200、揪團聚 +150、揪清爽 +100', 1)}
         ${row('x26', '揪全家：全屋方案', '每月 699 元，比分開訂省 200 元', 1)}
         ${row('x30', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
@@ -99,7 +100,8 @@
       <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
       ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">四個場域都要了，改用<b>揪全家 699 元</b>每月可省 ${sum - 699} 元。</div><button class="btn" data-go="x26" style="margin-top:8px">改看揪全家</button>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
-      <button class="btn ghost" data-go="x25" style="margin:0 12px 12px;width:calc(100% - 24px)">揪食光：先看廚房診斷結果</button>`);
+      <button class="btn ghost" data-go="x25" style="margin:0 12px 12px;width:calc(100% - 24px)">揪食光：先看廚房診斷結果</button>
+      <button class="btn ghost" data-go="x35" style="margin:0 12px 12px;width:calc(100% - 24px)">看全部情境方案</button>`);
     },
 
     // F25 揪食光：廚房診斷
