@@ -199,6 +199,20 @@ CREATE TABLE IF NOT EXISTS svc_events (
       const ev = all('SELECT e.*, u.name FROM svc_events e LEFT JOIN users u ON u.id=e.actor_id ORDER BY e.id DESC LIMIT 30').filter(e => !s || canSee(u, e.household_id));
       return J({ upgrades: up, consents: cs, forms, elders, events: ev });
     }],
+    // 每案服務貢獻與停損門檻：先做留空架構（12/04 使用者：財務數字之後自己填）
+    ['GET', /^\/api\/admin\/fin$/, ['hq'], (u) => {
+      const P = parse((one("SELECT value FROM config WHERE key='fin_params'") || {}).value || '{}') || {};
+      const ev = all("SELECT household_id AS hid, order_id AS id, action, at FROM svc_events WHERE action IN ('arrive','done') ORDER BY id");
+      const hrs = {}; for (const e of ev) { const k = e.hid + '|' + e.id; hrs[k] = hrs[k] || {}; hrs[k][e.action] = e.at; }
+      const L = list(scopeOf(u)).filter(o => o.kind !== 'ask').map(o => { const t = hrs[o.hid + '|' + o.id] || {}, h = t.arrive && t.done ? Math.max(0, (new Date(t.done.replace(' ', 'T')) - new Date(t.arrive.replace(' ', 'T'))) / 36e5) : null; return { no: o.no || o.created, household: o.household, store: o.store, type: o.type, title: o.title, hours: h == null ? null : Math.round(h * 10) / 10, done: o.done || o.step >= 7 }; });
+      return J({ params: P, orders: L });
+    }],
+    ['PUT', /^\/api\/admin\/fin$/, ['hq'], (u, m, b) => {
+      if (u.store) return ERR('門市主管不能改財務參數', 403);
+      const P = {}; for (const k of ['labor', 'margin', 'stop']) { const v = b[k]; if (v === '' || v == null) continue; const n = Number(v); if (!isFinite(n) || n < 0) return ERR('請輸入大於或等於 0 的數字', 400); P[k] = n; }
+      run("INSERT INTO config(key,value,updated_at) VALUES('fin_params',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [JSON.stringify(P)]); persist();
+      return J({ ok: true, params: P });
+    }],
   ], seed);
   ensureT();
 

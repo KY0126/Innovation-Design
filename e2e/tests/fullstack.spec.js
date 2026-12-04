@@ -60,6 +60,12 @@ test('預約修繕：家人送出 → 店員確認派工 → 師傅出發到完�
   await expect(page.locator('#who')).toContainText('總部');
   await expect(page.locator('#view')).toContainText('機構與企業提案');
   await expect(page.locator('#view')).toContainText('吳師傅完工');
+  // 每案服務貢獻：財務參數留空時顯示「待填」；總部填工時單價後算出施工成本
+  await expect(page.locator('#view')).toContainText('每案服務貢獻與停損門檻');
+  await expect(page.locator('#view tr', { hasText: '修繕安裝' }).last()).toContainText('待填');
+  await page.fill('[data-fin=labor]', '600'); await page.click('[data-finsave]');
+  await expect(page.locator('[data-fin=labor]')).toHaveValue('600');
+  await expect(page.locator('#view')).toContainText('$0');
   expect(errs).toEqual([]);
 });
 

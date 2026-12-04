@@ -14,8 +14,9 @@ async function tapDemo(page, sel) {
   await page.$eval(sel, (e) => e.click());
 }
 // 全國修繕工坊接入後：師傅要先雷達打卡、輸入長輩打卡碼才看得到施工步驟（示範用帶入號碼）
+// 師傅 App 定稿（12/04）：到府服務四步與覆核由 tech3.spec.js 測；其他測試直接標成已到府、已覆核，進原型的施工圖與步驟
 async function clockIn(page) {
-  const r = page.locator('#view [data-a="rwRadar"]');
-  if (await r.count()) { await r.click(); await page.click('#view [data-a="rwFill"]'); await page.click('#view [data-a="rwCode"]'); await page.waitForTimeout(500); }
+  await page.evaluate(() => { const T = window.JJJT3, S = window.JJJAPP.S; if (!T || !S.order) return; T.put({ go: Date.now(), arrived: Date.now(), in: Date.now(), k4: Date.now(), rv: Date.now() }); S.t3real = true; window.JJJ.render(); });
+  await page.waitForTimeout(300);
 }
 module.exports = { fresh, expect, tapDemo, clockIn };

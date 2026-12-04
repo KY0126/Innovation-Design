@@ -1093,7 +1093,7 @@ const SHORT=s=>String(s||'').replace('Digital City ','');
 function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'c-rd','暫停':'c-am','已指派':'c-bl','進行中':'c-am','已完成':'c-ok','已取消':'c-mu','待分類':'c-rd','已分類':'c-am','已回覆':'c-ok'}[s]||'c-mu';return `<span class="badge ${c}">${esc(s)}</span>`}
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
- if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;return}
+ if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
  else if(tab==='bk'){const [b,s]=await Promise.all([api('/admin/bookings'),api('/admin/staff')]);LD.bk=b;LD.staff=s}
  else if(['wl','wpick','wpts','wlaunch','wold'].includes(tab)){const [a,b,c,d,e]=await Promise.all([api('/admin/wish/board'),api('/admin/wish/parts'),api('/admin/wish/points'),api('/admin/wish/comments'),api('/admin/wishes')]);LD.wb=a;LD.wparts=b.parts;LD.wpts=c.points;LD.wcm=d.comments;LD.wl=e.wishes;if(!LD.wl.some(w=>w.id===LD.wsel))LD.wsel=LD.wl.length?LD.wl[0].id:null}
@@ -1266,8 +1266,12 @@ V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu
  <div class="panel">${LIVEH('問門市','家人在 App 問、門市店員回覆')}<div class="pb">${T(['送出','門市','家庭','要問的事','狀態','回覆人'],Q.map(o=>[esc(o.created),esc(SHORT(o.store)),esc(o.household),esc(o.title),bd(o.status),'—']),'目前沒有問題。')}</div></div>
  <div class="panel">${LIVEH('長輩本人確認','家人送出、長輩本人在自己的手機同意才生效')}<div class="pb">${T(['家庭','項目','狀態'],EL.map(r=>[esc(r[0]),esc(r[1]),bd(r[2])]),'目前沒有申請。')}</div></div>
  ${D.me&&D.me.role==='manager'?'':`<div class="panel">${LIVEH('機構與企業提案','揪心願「機構發起公益專案」「企業合作提案」，由總部審核')}<div class="pb">${T(['類型','內容','送出時間','狀態'],(F.forms||[]).map(f=>[esc(f.kind),FS(f),esc(f.at),bd('等總部審核')]),'目前沒有提案。')}</div></div>`}
+ ${LD.fin?(()=>{const P=LD.fin.params||{},has=k=>P[k]!=null,W='<span class="c-mu">待填</span>';return `<div class="panel">${LIVEH('每案服務貢獻與停損門檻','財務參數由總部填；沒填的欄位顯示「待填」')}<div class="pb">
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">${[['labor','師傅工時單價（元／小時）'],['margin','設備毛利率（%）'],['stop','停損門檻：單案服務貢獻低於（元）']].map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}<input data-fin="${k}" inputmode="decimal" value="${has(k)?P[k]:''}" placeholder="待填" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:200px"></label>`).join('')}<button class="b" data-finsave="1">儲存參數</button></div>
+ ${T(['單號','家庭','服務','實際工時','施工成本','收入','設備成本','服務貢獻'],LD.fin.orders.map(o=>{const c=o.hours!=null&&has('labor')?Math.round(o.hours*P.labor):null;return [esc(o.no),esc(o.household),esc(o.type),o.hours!=null?o.hours+' 小時':(o.done?W:'<span class="c-mu">施工中</span>'),c!=null?'$'+c.toLocaleString():W,W,W,W]}),'目前沒有服務單。')}</div></div>`})():''}
  <div class="panel">${LIVEH('最近動態','店員回覆、派工、師傅回報')}<div class="pb">${T(['時間','角色','內容'],(F.events||[]).slice(0,12).map(e=>[esc(e.at),esc({advisor:'門市店員',tech:'師傅',manager:'門市主管',hq:'總部'}[e.role]||e.role||''),esc((e.name?e.name+'：':'')+(e.note||e.action))]),'目前沒有動態。')}</div></div>`};
 addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&cur==='svc'&&ME)setTimeout(()=>liveRender(),90)});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});
 authStart();
 })();
 </script>
