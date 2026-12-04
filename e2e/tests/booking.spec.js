@@ -84,10 +84,10 @@ test('入口：推廣卡 5 秒自動關閉、今天不再顯示；換到非試�
   expect(errs).toEqual([]);
 });
 
-test('預約技師到府 5 步：三種同版型；清單裡沒有這台→問門市→店員回覆→繼續預約從第 4 步', async ({ page }) => {
+test('預約師傅到府 5 步：三種同版型；清單裡沒有這台→問門市→店員回覆→繼續預約從第 4 步', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.S.home = 'parents'; A.go('rb'); });
-  await expect(page.locator('.top h1')).toHaveText('預約技師到府');
+  await expect(page.locator('.top h1')).toHaveText('預約師傅到府');
   await expect(page.locator('.pcb')).toHaveCount(3);
   // 家電維修（全國電子購買）：第 3 步紅底白字直接通過
   await page.click('[data-bkgo=fix]');

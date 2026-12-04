@@ -1,5 +1,5 @@
 // 揪居家｜真實地圖（MapLibre GL + PMTiles，底圖 © OpenStreetMap 貢獻者，ODbL）
-// 圖資只含高雄三民區一帶（試點範圍）；技師位置與路線為示範資料，正式版改接技師 App 的 GPS 回報。
+// 圖資只含高雄三民區一帶（試點範圍）；師傅位置與路線為示範資料，正式版改接師傅 App 的 GPS 回報。
 const BASE = new URL('./', import.meta.url).href;
 const css = href => new Promise(ok => { if (document.querySelector(`link[href="${href}"]`)) return ok(); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = ok; document.head.appendChild(l); });
 const js = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('地圖元件載入失敗')); document.head.appendChild(s); });
@@ -68,8 +68,8 @@ function addCss() {
 export function marker(map, ll, html, opt = {}) { addCss(); const el = document.createElement('div'); el.innerHTML = html; return new maplibregl.Marker({ element: el, ...opt }).setLngLat(ll).addTo(map); }
 export const storePin = (map, ll, name, w = 34) => marker(map, ll, `<div class="rmPin"><img src="${ICON('store')}" width="${w}" alt="">${tag(name, '#3D3A40')}</div>`, { anchor: 'top', offset: [0, -Math.round(w * 1.25)] });
 export const homePin = (map, ll, w = 32) => marker(map, ll, `<img src="${ICON('home')}" width="${w}" alt="住家">`, { anchor: 'bottom' });
-export function vanMarker(map, ll, deg) { const m = marker(map, ll, `<div class="rmVan" aria-label="技師工程車"><i></i><img src="${ICON('van')}" alt="" style="transform:rotate(${deg}deg)"></div>`); m.turn = d => { const i = m.getElement().querySelector('img'); if (i) i.style.transform = `rotate(${d}deg)`; }; return m; }
-// 技師頭像：k = go 出發中｜work 施工中｜free 空檔；沒有照片時顯示姓氏
+export function vanMarker(map, ll, deg) { const m = marker(map, ll, `<div class="rmVan" aria-label="師傅工程車"><i></i><img src="${ICON('van')}" alt="" style="transform:rotate(${deg}deg)"></div>`); m.turn = d => { const i = m.getElement().querySelector('img'); if (i) i.style.transform = `rotate(${d}deg)`; }; return m; }
+// 師傅頭像：k = go 出發中｜work 施工中｜free 空檔；沒有照片時顯示姓氏
 export const ST = { go: ['出發中', '#C42D5A'], work: ['施工中', '#B07A10'], free: ['空檔', '#3C8D5A'] };
 export function avatar(map, ll, { name, k = 'free', photo = true, text, left = false }) {
   const [lab, c] = ST[k] || ST.free;

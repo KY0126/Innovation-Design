@@ -1,14 +1,14 @@
 // 揪居家｜全國修繕工坊接入（示範版）
-// ① 工作包帶入修繕工坊預約 ② 技師卡標示修繕工坊 ③ 雷達打卡上班 ④ 長輩給 4 碼打卡碼 ⑤ 技師輸入才開工
+// ① 工作包帶入修繕工坊預約 ② 師傅卡標示修繕工坊 ③ 雷達打卡上班 ④ 長輩給 4 碼打卡碼 ⑤ 師傅輸入才開工
 // ⑥ LINE 通知家人（示意） ⑦ 完工報告主動顯示修繕工坊施工紀錄 ⑧ 家電檔案顯示保固到期、接月費
-// 進門與完工時間只在背景記錄（給門市與總部看工時），不顯示給家人與技師。資料存在瀏覽器（示範）。
+// 進門與完工時間只在背景記錄（給門市與總部看工時），不顯示給家人與師傅。資料存在瀏覽器（示範）。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, esc, toast, hdr } = J;
   // 導覽規則（全 App 一致）：
-  //  一般頁（預約修繕、技師即時位置、到府紀錄、完工報告）：上方「‹ 返回｜標題｜大字」＋下方 App 主選單
+  //  一般頁（預約修繕、師傅即時位置、到府紀錄、完工報告）：上方「‹ 返回｜標題｜大字」＋下方 App 主選單
   //  全螢幕任務頁（長輩打卡碼、LINE 通知示意）：只有上方列，不放主選單、不放揪問 AI，畫面只做一件事
-  //  技師：工單清單有下方工作選單；進到單一工單（打卡、施工）只留上方「‹ 返回｜標題」
+  //  師傅：工單清單有下方工作選單；進到單一工單（打卡、施工）只留上方「‹ 返回｜標題」
   ['rwc', 'rwl'].forEach(v => { if (J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
   ['trk', 'trd'].forEach(v => { const i = J.NO_NAV ? J.NO_NAV.indexOf(v) : -1; if (i >= 0) J.NO_NAV.splice(i, 1); });
   const aiHide = () => { const AI = window.JJJAI; if (AI && AI.HIDE) ['rwb', 'rwc', 'rwl'].forEach(v => { if (!AI.HIDE.includes(v)) AI.HIDE.push(v); }); };
@@ -22,7 +22,7 @@
   const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const md = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); };
   const ins = () => (S.hh && S.hh.install) || {};
-  const techOf = o => { const a = (o && o.assignee) || '吳技師'; return /技師$/.test(a) ? a : a + '技師'; };
+  const techOf = o => { const a = (o && o.assignee) || '吳師傅'; return /師傅$/.test(a) ? a : a + '師傅'; };
   const jobItems = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? ['床邊感應夜燈 ×1', '走道感應夜燈 ×1', '浴室門口門檻燈條 ×1'] : ['關懷設備安裝']; };
   const msg = (k, text, btn) => { const r = get(k), L = (r.msgs || []).concat([{ t: Date.now(), text, btn: btn || '' }]); put(k, { msgs: L }); };
   // 門市排定時段「12/4（五）09:00–11:00」轉成時間選擇的推薦值
@@ -62,8 +62,8 @@
       .concat(jobItems().map(x => { const [n, q] = x.split(' ×'); return [n, q ? '×' + q : '']; }))
       .concat([['施工方式', '背膠、不鑽孔'], ['長輩同意', p && p.version ? 'v' + p.version + '｜已確認' : '已確認']]);
     const fx = labelSlot(o.label);
-    const pickCard = J.s28reg ? (r.booked ? `<div class="card"><b>到府時段</b><div style="margin-top:6px">${esc(r.slotText || o.label || '門市排定的時段')}</div><div class="rs" style="margin-top:6px">技師出發前可以在「服務進度」改期，免費。</div></div>`
-      : J.s28reg({ key: 'rwb', title: '選到府時段', recLab: '門市排定', recSub: '與送裝合併到府', fixed: fx, warn: p => esc((S.ctx && S.ctx.elder) || '長輩') + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '與送裝合併到府；AR 判斷不了的地方，才另派技師場勘。' })) : '';
+    const pickCard = J.s28reg ? (r.booked ? `<div class="card"><b>到府時段</b><div style="margin-top:6px">${esc(r.slotText || o.label || '門市排定的時段')}</div><div class="rs" style="margin-top:6px">師傅出發前可以在「服務進度」改期，免費。</div></div>`
+      : J.s28reg({ key: 'rwb', title: '選到府時段', recLab: '門市排定', recSub: '與送裝合併到府', fixed: fx, warn: p => esc((S.ctx && S.ctx.elder) || '長輩') + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '與送裝合併到府；AR 判斷不了的地方，才另派師傅場勘。' })) : '';
     return `${hdr('預約修繕')}<div class="scroll" style="padding-top:12px">
     <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 3 個月</div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">工作包（不必重新丈量）</div>${rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
@@ -71,21 +71,21 @@
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">到府前準備</div>
       <div class="row"><span>停車</span><span>大樓地下室（示範）</span></div><div class="row"><span>電梯</span><span>有</span></div><div class="row"><span>長輩在家</span><span>上午都在</span></div></div>
     <div class="pad">${r.booked ? '<div class="card" style="text-align:center"><b>已交給全國修繕工坊</b></div>' : S.s4emb ? '' : '<button class="btn" data-a="rwBook">確認預約</button>'}
-    <div class="rs" style="margin-top:8px">施工由全國修繕工坊排協力工班；技師出發、到府、完工都會用 LINE 通知你。</div></div></div>`;
+    <div class="rs" style="margin-top:8px">施工由全國修繕工坊排施工師傅；師傅出發、到府、完工都會用 LINE 通知你。</div></div></div>`;
   };
 
   // ---------- ④ 長輩／家人：打卡碼 ----------
   V.rwc = () => {
     const o = ins(), r = get(kOf(o)), n = techOf(o);
-    if (!r.code || r.in) return `${hdr('技師到了')}<div class="scroll"><div class="card" style="margin-top:12px">${r.in ? '<b>✓ 技師已進門，確認是本人</b>' : '技師還沒到，到樓下時這裡會出現打卡碼。'}</div></div>`;
-    return `${hdr('技師到了')}<div class="scroll rwWhite" style="padding-top:12px">
+    if (!r.code || r.in) return `${hdr('師傅到了')}<div class="scroll"><div class="card" style="margin-top:12px">${r.in ? '<b>✓ 師傅已進門，確認是本人</b>' : '師傅還沒到，到樓下時這裡會出現打卡碼。'}</div></div>`;
+    return `${hdr('師傅到了')}<div class="scroll rwWhite" style="padding-top:12px">
     <div class="card trkTech" style="display:flex;gap:12px;align-items:center"><img src="map/real/icons/av_go.png" alt="" style="width:52px;height:62px">
       <div style="flex:1"><b>全國電子 ${esc(n)}</b><div class="muted" style="font-size:.88em">已到樓下，正在等您開門</div><div class="muted" style="font-size:.85em">全國修繕工坊｜開門前對照照片</div><span class="rwTag ok" style="margin-top:4px">已通知家人</span></div></div>
-    <div style="text-align:center;margin-top:18px"><b style="color:#C42D5A;font-size:1.15em">開門後，把這組號碼告訴技師</b>
+    <div style="text-align:center;margin-top:18px"><b style="color:#C42D5A;font-size:1.15em">開門後，把這組號碼告訴師傅</b>
       <div class="rwCode" aria-label="打卡碼 ${r.code.split('').join(' ')}">${r.code.split('').map(c => `<span>${c}</span>`).join('')}</div>
       <div class="muted" style="font-size:.88em">5 分鐘內有效，只能用一次<br>家裡電話也會念兩次這組號碼</div></div>
-    <div class="card" style="margin-top:14px"><b>技師今天會做</b>${jobItems().map(x => `<div class="row"><span>${esc(x)}</span></div>`).join('')}</div>
-    <div class="pad"><div class="rwBt"><button class="btn" data-a="trkCall">撥打技師（轉接）</button><button class="btn ghost" data-a="trkCall">不是他？撥客服</button></div></div></div>`;
+    <div class="card" style="margin-top:14px"><b>師傅今天會做</b>${jobItems().map(x => `<div class="row"><span>${esc(x)}</span></div>`).join('')}</div>
+    <div class="pad"><div class="rwBt"><button class="btn" data-a="trkCall">撥打師傅（轉接）</button><button class="btn ghost" data-a="trkCall">不是他？撥客服</button></div></div></div>`;
   };
 
   // ---------- ⑥ LINE 通知家人（示意） ----------
@@ -93,7 +93,7 @@
     const r = get(kOf(ins())), L = r.msgs || [];
     const go = b => /位置/.test(b) ? 'trk' : /完工/.test(b) ? 'rwr' : '';
     return `<div class="rwLtop"><button class="back" data-a="back" aria-label="返回上一頁">‹</button><h1>揪居家<br><small>LINE 官方帳號（示意）</small></h1></div><div class="scroll"><div class="rwLine">
-    ${L.length ? L.map(m => `<div class="rwB"><span class="av">揪</span><div class="bb">${esc(m.text)}${m.btn ? `<button class="bt" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div><span class="tm">${hm(m.t)}</span></div>`).join('') : '<div class="card">技師出發、到府確認本人、施工完成時，會用 LINE 通知長輩指定的家人。</div>'}
+    ${L.length ? L.map(m => `<div class="rwB"><span class="av">揪</span><div class="bb">${esc(m.text)}${m.btn ? `<button class="bt" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div><span class="tm">${hm(m.t)}</span></div>`).join('') : '<div class="card">師傅出發、到府確認本人、施工完成時，會用 LINE 通知長輩指定的家人。</div>'}
     <div class="card" style="font-size:.85em">只通知長輩指定的家人；訊息不寫地址、不附長輩照片。</div></div></div>`;
   };
 
@@ -103,9 +103,9 @@
     const remind = new Date(until.getTime() - 14 * 864e5), st = r.star || 0;
     return `${hdr('完工報告')}<div class="scroll" style="padding-top:12px">
     <div class="card"><b>擺擺看模擬 vs 完工照片</b><div class="rwPics"><figure><img src="repair/before.jpg" alt="改善前：夜間走道很暗"><figcaption>改善前</figcaption></figure><figure><img src="repair/after.jpg" alt="改善後：夜燈與門檻燈條亮起"><figcaption>完工</figcaption></figure></div>
-      <div class="rs" style="margin-top:6px">照片為示意（AI 生成）；正式版為技師完工實拍。</div><div style="color:#3B6D11;margin-top:4px"><b>長輩實際走一次：一次通過</b></div></div>
+      <div class="rs" style="margin-top:6px">照片為示意（AI 生成）；正式版為師傅完工實拍。</div><div style="color:#3B6D11;margin-top:4px"><b>長輩實際走一次：一次通過</b></div></div>
     <div class="card" style="padding:4px 14px"><div style="margin:8px 0 2px"><span class="rwTag ok">修繕工坊施工紀錄</span><span class="rwTag am">原本要開口才看得到</span></div>
-      <div class="row"><span>技師</span><span>${esc(techOf(o))}｜T-0318</span></div><div class="row"><span>施工日期</span><span>${md(done)}</span></div>
+      <div class="row"><span>師傅</span><span>${esc(techOf(o))}｜T-0318</span></div><div class="row"><span>施工日期</span><span>${md(done)}</span></div>
       ${jobItems().map(x => `<div class="row"><span>${esc(x.split(' ×')[0])}</span><span>×${esc(x.split(' ×')[1] || '1')}</span></div>`).join('')}
       <div class="row"><span>更換配件</span><span style="text-align:right">${esc(o.diff ? '依現場回報：' + o.diff : '無')}</span></div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">保固</div><div class="row"><span>施工保固</span><span>3 個月｜到 ${until.getFullYear()}/${md(until)}</span></div><div class="row"><span>商品保固</span><span>已寫進家電檔案</span></div>
@@ -114,7 +114,7 @@
     <div class="pad"><button class="btn" data-a="rwShare">分享給家人（LINE）</button></div></div>`;
   };
 
-  // ---------- ③⑤ 技師：打卡上班才看得到施工步驟 ----------
+  // ---------- ③⑤ 師傅：打卡上班才看得到施工步驟 ----------
   const tc0 = V.tc;
   V.tc = () => {
     const o = S.order; if (!o || guideOn() || o.status === '待驗收' || o.status === '已完成') return tc0();
@@ -140,7 +140,7 @@
     const o = ins(); if (!o || !o.code) return; const k = kOf(o), r = get(k);
     const add = (html, after) => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; (after || sc.firstElementChild) ? (after || sc.firstElementChild).after(el) : sc.prepend(el); return el; };
     if (v === 'ip' || v === 'm2') {
-      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 24px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">技師到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴技師｜點這裡看大字</div></button>`);
+      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 24px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
     }
     if (v === 'ip') {
       add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>全國修繕工坊</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給修繕工坊｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);
@@ -178,11 +178,11 @@
     const a = b.dataset.a;
     if (a === 'rwStar') { put(kOf(ins()), { star: +b.dataset.i }); toast('謝謝評分，會給門市排班參考'); return J.render(); }
     if (a === 'rwShare') return toast('示範：正式版會把完工報告用 LINE 傳給長輩指定的家人');
-    if (a === 'rwBook') { const k = kOf(ins()), txt = (J.s28val && J.s28val('rwb')) || ins().label || ''; put(k, { booked: Date.now(), slotText: txt }); msg(k, '已預約全國修繕工坊：' + txt + '；工作包已帶入，技師出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
+    if (a === 'rwBook') { const k = kOf(ins()), txt = (J.s28val && J.s28val('rwb')) || ins().label || ''; put(k, { booked: Date.now(), slotText: txt }); msg(k, '已預約全國修繕工坊：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
     const o = S.order; if (!o) return; const k = kOf(o);
     if (a === 'rwRadar') {
       const code = String(Math.floor(1000 + Math.random() * 9000));
-      if (!(get(k).msgs || []).some(m => /出發/.test(m.text))) msg(k, techOf(o) + '出發了，約 20 分鐘到', '查看技師位置');
+      if (!(get(k).msgs || []).some(m => /出發/.test(m.text))) msg(k, techOf(o) + '出發了，約 20 分鐘到', '查看師傅位置');
       put(k, { radar: Date.now(), code, codeAt: Date.now() });
       msg(k, techOf(o) + '已到樓下，打卡碼已傳給長輩（家裡電話也會念）');
       toast('已打卡上班；打卡碼已傳給長輩'); return J.render();
@@ -198,7 +198,7 @@
       if (err) err.textContent = bad >= 3 ? '錯誤 3 次，已通知家人與門市' : '號碼不對，請再跟長輩確認一次'; return;
     }
     put(k, { in: Date.now(), bad: 0 });
-    msg(k, '✓ 技師已到，確認是本人：長輩開門後給了打卡碼，' + techOf(o) + '開始施工');
+    msg(k, '✓ 師傅已到，確認是本人：長輩開門後給了打卡碼，' + techOf(o) + '開始施工');
     toast('打卡完成，開始施工'); J.render();
   });
   document.addEventListener('input', e => { if (e.target && e.target.id === 'rwIn') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); const er = document.getElementById('rwErr'); if (er) er.textContent = ''; } });

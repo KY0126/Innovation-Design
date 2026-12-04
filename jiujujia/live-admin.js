@@ -1,5 +1,5 @@
 // 實用版員工登入（/live/admin/、門市店員電腦版）：員工編號＋密碼，帳號由總部建立（D2）
-// 登入後：總部留在後台（admin.html，資料由 live-staff.js 接 Supabase）、門市店員轉門市電腦版、技師轉揪居家 App
+// 登入後：總部留在後台（admin.html，資料由 live-staff.js 接 Supabase）、門市店員轉門市電腦版、師傅轉揪居家 App
 // 第 4 批起，原本的簡化後台（家庭清單＋送出正式報價）由 Demo 同一套後台取代；舊版留在 git 紀錄
 (function () {
   if (!window.JJJ_LIVE) return;
@@ -20,7 +20,7 @@
     ME = data && ['advisor', 'tech', 'hq'].includes(data.role) && !data.disabled ? data : null;
     return ME;
   }
-  // 門市店員：門市電腦版（consultant.html）；技師：揪居家 App（手機）
+  // 門市店員：門市電腦版（consultant.html）；師傅：揪居家 App（手機）
   function route() {
     if (!ADM || !ME) return false;
     if (ME.role === 'advisor') { location.href = 'consultant.html?mode=live'; return true; }
@@ -38,6 +38,6 @@
   }
 
   window.JJJLIVEADM = { login };
-  // 已登入過：門市店員、技師直接轉到自己的畫面（總部由 admin.html 自己進後台）
+  // 已登入過：門市店員、師傅直接轉到自己的畫面（總部由 admin.html 自己進後台）
   (async () => { if (ADM && (await loadMe())) route(); })();
 })();

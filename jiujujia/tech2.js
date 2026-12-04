@@ -1,5 +1,5 @@
-// 揪居家｜技師到府打卡與輸入打卡碼重新設計（12/03 使用者：路線 7 ⑥⑦ 介面不好看，參考業界改）
-// 參考：Jobber 以客戶住家周圍的地理圍欄提醒或自動開始計時；Urban Company 技師要在客戶位置、輸入客戶給的開工碼才能開始；Uber 上車前核對 4 碼。
+// 揪居家｜師傅到府打卡與輸入打卡碼重新設計（12/03 使用者：路線 7 ⑥⑦ 介面不好看，參考業界改）
+// 參考：Jobber 以客戶住家周圍的地理圍欄提醒或自動開始計時；Urban Company 師傅要在客戶位置、輸入客戶給的開工碼才能開始；Uber 上車前核對 4 碼。
 // 保留原本的 data-a="rwRadar" / "rwCode" / "rwFill" 與 #rwIn、#rwErr，打卡與驗證邏輯不變（repair.js）。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -47,7 +47,7 @@
       return `${top}<div class="scroll t2" style="background:#F4F2F0">${job}
         <div class="geo"><div class="map" aria-label="打卡範圍"><span class="st"></span><span class="st2"></span><span class="rg"></span><img class="hm" src="map/real/icons/home.png" alt="長輩家"><img class="vn" src="map/real/icons/van.png" alt="你的位置"><span class="r100">打卡範圍 100 公尺</span></div>
           <div class="row2"><b>距離 18 公尺</b><span class="ok">在打卡範圍內</span></div><small>到長輩家 100 公尺內才能打卡；位置只在打卡這一刻記錄，不持續追蹤（示範）</small></div>
-        <div class="nx"><div class="h">打卡後</div><div class="it"><i>1</i><span>4 碼打卡碼傳到長輩手機，家裡電話也會念兩次</span></div><div class="it"><i>2</i><span>通知家人「技師到了」</span></div><div class="it"><i>3</i><span>長輩開門後，請他告訴你 4 碼</span></div></div></div>
+        <div class="nx"><div class="h">打卡後</div><div class="it"><i>1</i><span>4 碼打卡碼傳到長輩手機，家裡電話也會念兩次</span></div><div class="it"><i>2</i><span>通知家人「師傅到了」</span></div><div class="it"><i>3</i><span>長輩開門後，請他告訴你 4 碼</span></div></div></div>
         <div class="t2Bar"><button class="btn" data-a="rwRadar">到了，打卡上班</button></div>`;
     }
     const at = (() => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })();

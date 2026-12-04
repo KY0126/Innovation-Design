@@ -37,7 +37,7 @@ test('電腦版「改善方案」可以移動標記並存成新版本', async ({
   expect(errs).toEqual([]);
 });
 
-test('技師回報差異後，電腦版「驗收與售後」可以核准', async ({ page }, info) => {
+test('師傅回報差異後，電腦版「驗收與售後」可以核准', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html');
@@ -49,7 +49,7 @@ test('技師回報差異後，電腦版「驗收與售後」可以核准', async
   }, H);
   await page.goto('/jiujujia/consultant.html?view=case&hid=3&tab=8');
   await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(2500);
-  await expect(page.locator('#view')).toContainText('技師現場差異');
+  await expect(page.locator('#view')).toContainText('師傅現場差異');
   await expect(page.locator('#view [data-cdfok]')).toHaveCount(1);
   await page.click('#view [data-cdfok]'); await page.waitForTimeout(1000);
   await expect(page.locator('#view [data-cdfok]')).toHaveCount(0);

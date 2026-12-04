@@ -21,7 +21,7 @@ test('電腦版：標準手機框 393×852 等比縮放，導覽面板在手機�
 
 for (const [name, url, demo] of [
   ['揪居家 App｜家庭', '/jiujujia/app.html', '[data-demo="chen@example.com"]'],
-  ['揪居家 App｜技師', '/jiujujia/app.html', '[data-demo="tech@example.com"]'],
+  ['揪居家 App｜師傅', '/jiujujia/app.html', '[data-demo="tech@example.com"]'],
   ['揪居家 App｜門市店員', '/jiujujia/app.html', '[data-demo="advisor@example.com"]'],
   ['門市店員（門市電腦）', '/jiujujia/consultant.html', '#cLogin [data-demo]'],
   ['企業管理端', '/jiujujia/admin.html', '#gate [data-demo="manager@example.com"]'],

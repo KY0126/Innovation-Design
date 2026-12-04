@@ -18,7 +18,7 @@ test('試點分析：上方即時指標由資料庫計算並標明來源，下�
   await page.evaluate(() => window.JJJA.go('wish')); await page.waitForTimeout(800);
   await expect(page.locator('#view')).toContainText('心願總數');
   await page.evaluate(() => window.JJJA.go('partner')); await page.waitForTimeout(800);
-  await expect(page.locator('#view')).toContainText('吳技師');
+  await expect(page.locator('#view')).toContainText('吳師傅');
   expect(errs).toEqual([]);
 });
 

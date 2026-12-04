@@ -61,7 +61,7 @@
     DEV2.forEach(([c, x, z]) => { g += `<g transform="translate(${X(x)},${Z(z)})"><circle r="9" fill="#D4003C" stroke="#fff" stroke-width="2"/><text y="4" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${c}</text></g>`; });
     return `<div class="card zmap">${tabs}<svg viewBox="0 0 290 290" style="width:100%;display:block;background:#fff" role="img" aria-label="林媽媽家 2D 平面圖：揪夜安設備位置與夜間路線">${g}</svg>
       <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝門窗感測器　鈕＝緊急按鈕；虛線是床邊到浴室的夜間路線</div>
-      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，門市店員用來整合報價、技師當施工圖底圖。</div></div>`;
+      <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，門市店員用來整合報價、師傅當施工圖底圖。</div></div>`;
   }
 
   Object.assign(V, {
@@ -107,7 +107,7 @@
       <div class="card"><b>林媽媽家廚房（示意）</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">依 AR 量測與家電檔案判斷</div>
       ${[['r', '爐具', '傳統瓦斯爐、無熄火保護'], ['r', '偵測器', '沒有煙霧與瓦斯偵測器'], ['y', '插座', '電鍋與微波爐共用一個插座'], ['g', '照明', '流理台亮度足夠']].map(([c, n, d]) => `<div style="padding:6px 0;border-top:1px solid var(--line,#eee)">${light(c)}<b>${n}</b><div class="rs" style="margin-left:18px">${d}</div></div>`).join('')}</div>
       <div class="card"><b>建議組合</b><div class="rs" style="line-height:1.8">IH 爐或熄火保護瓦斯爐、煙霧與瓦斯偵測器、排油煙機（商品不指名品牌）</div>
-      <div class="muted" style="font-size:.85em;margin-top:6px">瓦斯管線與插座迴路由協力工班施工；協力技師負責設備安裝與教學。</div></div>
+      <div class="muted" style="font-size:.85em;margin-top:6px">瓦斯管線與插座迴路由師傅施工；師傅負責設備安裝與教學。</div></div>
       <div class="pad">${act(1, '加購揪食光', 'data-co="food"')}</div>`),
 
     // F26 揪全家
@@ -122,7 +122,7 @@
 
     // F27 家電換新建議
     x27: () => page('家電換新建議', `${bar(1)}
-      <div class="card"><div class="muted" style="font-size:.85em">依家電檔案的使用年限與用電變化判斷。原則是先保養延壽，效能真的不足才建議換新，舊機由技師回收。</div></div>
+      <div class="card"><div class="muted" style="font-size:.85em">依家電檔案的使用年限與用電變化判斷。原則是先保養延壽，效能真的不足才建議換新，舊機由師傅回收。</div></div>
       ${[['客廳冷氣', '11 年', '用電比去年多約 18%', 'y', '先清洗保養，再觀察一季', null], ['洗衣機', '13 年', '脫水異音、門封老化', 'r', '建議換新（含舊機回收）', 'x28'], ['冰箱', '6 年', '用電穩定', 'g', '維持年度健檢即可', null]].map(([n, y, d, c, s, nx]) => `<div class="card">${light(c)}<b>${n}</b> <span class="muted">已用 ${y}</span><div class="rs" style="margin-left:18px">${d}</div><div style="margin:6px 0 0 18px;font-size:.92em"><b>${s}</b></div>${nx ? `<button class="btn ghost" data-go="${nx}" style="margin-top:8px">看以租代買試算</button>` : ''}</div>`).join('')}`),
 
     // F28 以租代買試算
@@ -197,7 +197,7 @@
       ${t === 'old'
         ? `<div class="card"><b>老宅翻修</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量測現況並對照家電檔案，翻修時一次換掉老舊家電，並一併做揪夜安的夜間動線改善；家電配合裝潢時程進場。</div></div>`
         : `<div class="card"><b>搬新家</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量好每個空間，直接配好全屋家電與揪全家；大型家電可用以租代買。新成屋可由合作建商在交屋時配好。</div></div>`}
-      <div class="card" style="background:var(--note)"><div class="muted" style="font-size:.88em">泥作、水電等工程由協力工班施工。</div></div>
+      <div class="card" style="background:var(--note)"><div class="muted" style="font-size:.88em">泥作、水電等工程由師傅施工。</div></div>
       <div class="pad">${act(2, '預約到府 AR 全屋配置', 'data-co="reno"')}</div>`);
     },
 
@@ -324,7 +324,7 @@
     strip: { n: '門檻提示燈條', c: '條', p: 590, tool: 0, min: 8, step: s => `在${s}貼門檻提示燈條，讓高低差在夜裡看得見` },
     btn: { n: '床邊大按鍵開關', c: '鈕', p: 490, tool: 0, min: 5, step: s => `把無線大按鍵開關貼在${s}伸手就按得到的地方` },
     mat: { n: '止滑地墊', c: '墊', p: 350, tool: 0, min: 2, step: s => `在${s}鋪止滑地墊，邊緣貼平不翹起` },
-    rail: { n: '起身扶手', c: '扶', p: 2800, tool: 1, min: 40, step: s => `在${s}安裝起身扶手（需鑽孔，由技師施工）` },
+    rail: { n: '起身扶手', c: '扶', p: 2800, tool: 1, min: 40, step: s => `在${s}安裝起身扶手（需鑽孔，由師傅施工）` },
   };
   const DEMO_BUILD = { 0: 'light', 2: 'light', 3: 'strip', 4: 'light' }; // 「可調光感應夜燈」示範做法
   const bld = () => L.s.build || (L.s.build = {});
@@ -358,7 +358,7 @@
       return page('拼出你的心願', `
       <div class="card" style="background:var(--note)"><div class="rs">先選零件，再點地圖上的「＋」擺放；再點一次可移除。只在示意屋型上拼，不需要真的動手改裝。</div></div>
       <div class="card" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>林媽媽家｜臥室到浴室</b><span class="seg" role="group" aria-label="白天或夜間"><button data-bnight="0" aria-pressed="${!night}">白天</button><button data-bnight="1" aria-pressed="${night}">夜間</button></span></div>${buildSvg(b, night, true)}</div>
-      <div class="card"><b>零件盤</b><div style="margin-top:6px">${Object.entries(ITEMS).map(([k, it]) => `<button class="slot" style="margin:0 6px 8px 0" data-bitem="${k}" aria-pressed="${sel === k}">${it.c}｜${it.n}${it.tool ? '（需技師）' : ''}</button>`).join('')}</div>${sel ? `<div class="muted" style="font-size:.85em">已選「${ITEMS[sel].n}」，點地圖上的＋擺放</div>` : ''}</div>
+      <div class="card"><b>零件盤</b><div style="margin-top:6px">${Object.entries(ITEMS).map(([k, it]) => `<button class="slot" style="margin:0 6px 8px 0" data-bitem="${k}" aria-pressed="${sel === k}">${it.c}｜${it.n}${it.tool ? '（需師傅）' : ''}</button>`).join('')}</div>${sel ? `<div class="muted" style="font-size:.85em">已選「${ITEMS[sel].n}」，點地圖上的＋擺放</div>` : ''}</div>
       <div class="pad">${n ? '<button class="btn" data-go="wcard">產生預覽圖與做法卡</button>' : '<button class="btn ghost" disabled style="opacity:.6">先擺一個零件</button>'}</div>`);
     },
     // 做法卡（像食譜：材料、難度、步驟、小撇步）
@@ -368,15 +368,15 @@
       return page('做法卡', `
       <div class="card" style="padding:8px 10px"><b>心願預覽圖｜夜間</b>${buildSvg(b, true, false)}</div>
       <div class="card"><div style="display:flex;justify-content:space-between"><b>適用空間</b><span>臥室到浴室，走道約 3 公尺</span></div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px"><b>難度與時間</b><span>${tool ? '<span class="tag" style="background:#FBF0DC;color:#9A6A12">含需技師步驟</span>' : '<span class="tag ok">免工具</span>'}　約 ${mins} 分鐘</span></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px"><b>難度與時間</b><span>${tool ? '<span class="tag" style="background:#FBF0DC;color:#9A6A12">含需師傅步驟</span>' : '<span class="tag ok">免工具</span>'}　約 ${mins} 分鐘</span></div></div>
       <div class="card"><b>零件清單</b>${Object.entries(cnt).map(([k, c]) => `<div class="row"><span>${ITEMS[k].n} ×${c}</span><span class="muted">約 ${(ITEMS[k].p * c).toLocaleString('en-US')} 元</span></div>`).join('')}<div class="row"><b>合計</b><b>約 ${sum.toLocaleString('en-US')} 元</b></div><div class="muted" style="font-size:.8em">價格為示意；門市或全國電子線上購物都買得到，商品不指名品牌。</div></div>
-      <div class="card"><b>步驟</b>${list.map((x, i) => `<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="color:#D4003C;flex:none">${i + 1}</b><span class="rs">${x.it.step(x.slot)}${x.it.tool ? ' <span class="tag" style="background:#FBF0DC;color:#9A6A12">需技師</span>' : ''}</span></div>`).join('')}<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="color:#D4003C">${list.length + 1}</b><span class="rs">關燈從床邊實走一次到浴室，太亮就調低</span></div></div>
-      <div class="card" style="background:var(--note)"><b>小撇步</b><div class="rs">夜燈不要直射眼睛；背膠款先擦乾淨牆面；鑽孔、配線與扶手一律請技師施工。</div></div>
+      <div class="card"><b>步驟</b>${list.map((x, i) => `<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="color:#D4003C;flex:none">${i + 1}</b><span class="rs">${x.it.step(x.slot)}${x.it.tool ? ' <span class="tag" style="background:#FBF0DC;color:#9A6A12">需師傅</span>' : ''}</span></div>`).join('')}<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="color:#D4003C">${list.length + 1}</b><span class="rs">關燈從床邊實走一次到浴室，太亮就調低</span></div></div>
+      <div class="card" style="background:var(--note)"><b>小撇步</b><div class="rs">夜燈不要直射眼睛；背膠款先擦乾淨牆面；鑽孔、配線與扶手一律請師傅施工。</div></div>
       <div class="card"><div style="display:flex;gap:12px;align-items:center">${qr(list.length * 97 + sum)}<div><b>分享這張做法卡</b><div class="rs">全國電子 App 揪心願頁的短網址與 QR Code（示意），可經 LINE 官方帳號分享給家人。</div></div></div></div>
       <div class="pad">
         <button class="btn" data-wdo="2">我照著做了（第 2 關）</button>
         <button class="btn ghost" data-go="wremix">我改了這樣做（第 3 關）</button>
-        ${tool ? '<button class="btn ghost" data-req="照做法卡請技師施工">請門市店員安排技師照這份做法施工</button>' : ''}
+        ${tool ? '<button class="btn ghost" data-req="照做法卡請師傅施工">請門市店員安排師傅照這份做法施工</button>' : ''}
         ${L.s.wf ? '<button class="btn ghost" data-wattach="1">附加到我的心願</button>' : ''}
       </div>`);
     },

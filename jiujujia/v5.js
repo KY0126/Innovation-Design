@@ -16,7 +16,7 @@
       combo: { fast: 'h_inst', cheap: 'h_inst', nodrill: 'h_inst' },
       opts: [
         { id: 'h_inst', t: '全國電子安裝', n: '感應夜燈', p: '千元內', lv: 1, d: '當天', by: '全國電子安裝', r: 'g', rec: 1 },
-        { id: 'h_part', t: '簡易施工', n: '感應夜燈＋止滑卡扣地板', p: '一到三千元', lv: 2, d: '半天', by: '協力工班', r: 'g', floor: 'click', note: '不拆除、可復原，適合租屋' },
+        { id: 'h_part', t: '簡易施工', n: '感應夜燈＋止滑卡扣地板', p: '一到三千元', lv: 2, d: '半天', by: '施工師傅', r: 'g', floor: 'click', note: '不拆除、可復原，適合租屋' },
         { id: 'h_free', t: '免費調整', n: '鞋櫃移出走廊', p: '免費', lv: 0, d: '當天', by: '家人自行調整', r: 'r', note: '走道變寬，但暗的問題還在', more: 1 },
         { id: 'h_none', t: '不處理', n: '維持現況', p: '—', lv: 0, d: '—', by: '—', r: 'r', note: '保留紅燈與風險說明', more: 1 }
       ] },
@@ -24,10 +24,10 @@
       combo: { fast: 'b_inst', cheap: 'b_inst', nodrill: 'b_inst' },
       opts: [
         { id: 'b_inst', t: '全國電子安裝', n: '斜坡墊＋止滑地墊', p: '千元內', lv: 1, d: '當天', by: '全國電子安裝', r: 'g', ramp: 1, rec: 1 },
-        { id: 'b_part', t: '簡易施工', n: '木作斜坡＋地面止滑', p: '一到三千元', lv: 2, d: '半天', by: '協力工班', r: 'g', ramp: 1 },
+        { id: 'b_part', t: '簡易施工', n: '木作斜坡＋地面止滑', p: '一到三千元', lv: 2, d: '半天', by: '施工師傅', r: 'g', ramp: 1 },
         { id: 'b_eng', t: '改造工程', n: '打除門檻、換止滑磚', p: '三千元以上', lv: 3, d: '約 3 天', by: '需到府估價', r: 'g', floor: 'tile', est: 1, sub: 1 },
         { id: 'b_free', t: '免費調整', n: '移除浴室地墊', p: '免費', lv: 0, d: '當天', by: '家人自行調整', r: 'y', note: '仍為黃燈：門檻高差還在', more: 1 },
-        { id: 'b_door2', t: '簡易施工', n: '浴室門｜可從外側解鎖的把手', p: '一到三千元', lv: 2, d: '半天', by: '協力工班', r: 'y', note: '長輩若在浴室跌倒擋住門，家人可從外側開門', more: 1, door: 1 },
+        { id: 'b_door2', t: '簡易施工', n: '浴室門｜可從外側解鎖的把手', p: '一到三千元', lv: 2, d: '半天', by: '施工師傅', r: 'y', note: '長輩若在浴室跌倒擋住門，家人可從外側開門', more: 1, door: 1 },
         { id: 'b_door3', t: '改造工程', n: '浴室門｜改外開門或橫拉門', p: '三千元以上', lv: 3, d: '約 1–3 天', by: '需到府估價', r: 'y', est: 1, more: 1, door: 1 },
         { id: 'b_none', t: '不處理', n: '維持現況', p: '—', lv: 0, d: '—', by: '—', r: 'y', note: '保留黃燈與風險說明', more: 1 }
       ] }
@@ -92,7 +92,7 @@
       ${o.note ? `<div class="muted" style="font-size:.82em;margin:2px 0 0 26px">${e(o.note)}</div>` : ''}${fl}</div>`;
   }
 
-  // 安裝方式：AI 依門框材質推薦，由家人選定（技師照著做）
+  // 安裝方式：AI 依門框材質推薦，由家人選定（師傅照著做）
   const MOUNT = { tape: { n: '背膠固定，不鑽孔', d: '門框為鋁框，AI 推薦；可完整撕除、不留孔', rec: 1 }, drill: { n: '鑽孔固定', d: '較牢固，但會在門框留下孔洞' } };
   const mountCard = () => `<div class="card"><b>安裝方式</b><span class="muted" style="font-size:.82em">　AI 依門框材質推薦，你來決定</span>
     ${Object.keys(MOUNT).map(k => { const m = MOUNT[k], on = ST.mount === k; return `<div class="v5o ${on ? 'on' : ''}" role="radio" tabindex="0" aria-checked="${on}" data-v5mount="${k}" style="width:100%;margin:8px 0 0;border:1px solid var(--line);border-radius:10px;padding:8px 10px${on ? ';border:2px solid var(--brand)' : ''}"><span class="rd"></span><b>${e(m.n)}</b>${m.rec ? '<span class="v5rec">AI 推薦</span>' : ''}<div class="muted" style="font-size:.84em;margin:2px 0 0 26px">${e(m.d)}</div></div>`; }).join('')}</div>`;
@@ -141,15 +141,15 @@
     const sel = J.S.hh && J.S.hh.plan ? J.S.hh.plan.sel : { night: 1 };
     return `${CSS}${J.hdr('改善方案｜林媽媽家')}<div class="scroll" style="padding-top:10px">
       ${J.cmpPlan ? J.cmpPlan('v5c', { L: lights(), pins: J.DPINS(sel && sel.night ? sel : { night: 1 }, picks.find(([k]) => k === 'bath')[1].ramp ? 0 : 2), path: true, title: '全屋改善前後（示意）' }) : ''}
-      <div class="card"><b>已選的改善方式</b>${all.map(([k, o]) => `<div class="row"><span><span class="v5chip">${/簡易施工|改造工程/.test(o.t) ? '協力工班' : /全國/.test(o.t) ? '全國電子' : o.t === '免費調整' ? '自行調整' : '—'}</span>${e(SP[k].n)}｜${e(o.n)}</span><span class="muted" style="font-size:.85em">${e(o.d)}</span></div>`).join('')}
+      <div class="card"><b>已選的改善方式</b>${all.map(([k, o]) => `<div class="row"><span><span class="v5chip">${/簡易施工|改造工程/.test(o.t) ? '施工師傅' : /全國/.test(o.t) ? '全國電子' : o.t === '免費調整' ? '自行調整' : '—'}</span>${e(SP[k].n)}｜${e(o.n)}</span><span class="muted" style="font-size:.85em">${e(o.d)}</span></div>`).join('')}
         <div class="row"><span><span class="v5chip">安裝方式</span>${e(MOUNT[ST.mount].n)}</span><span class="muted" style="font-size:.85em">家人選定</span></div>
         <div class="row"><span>六個空間</span><b style="color:${allGreen ? LC.g[1] : LC.y[1]}">● ${allGreen ? '全部綠燈（預估）' : '仍有待處理'}</b></div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">需要動工的項目由協力工班先完成，協力技師再安裝設備；完工後依實際條件重新判定燈號。</div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由協力工班報價、門市店員整合。</div></div>
-      <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '協力工班先、協力技師後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
-        <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。協力工班施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
+        <div class="muted" style="font-size:.8em;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>
+        <div class="muted" style="font-size:.8em;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>
+      <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '施工師傅先、安裝師傅後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
+        <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。師傅施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號只協助排序、不取代專業評估；對比為示意、不是施工圖。</div>
-      <div class="v5bar"><div class="r"><span>一張報價（${est ? '含改造工程' : '全國電子＋協力工班'}）</span><b>${PR[lv] || '免費'}${est ? '・需到府估價' : ''}</b></div>
+      <div class="v5bar"><div class="r"><span>一張報價（${est ? '含改造工程' : '全國電子＋施工師傅'}）</span><b>${PR[lv] || '免費'}${est ? '・需到府估價' : ''}</b></div>
         <button class="btn" data-v5handoff>請門市店員確認並報價</button></div></div>`;
   };
   if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給門市店員整合成一張報價。'; }

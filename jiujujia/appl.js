@@ -86,7 +86,7 @@
     const O = ORD().filter(o => String(o.title || '').includes(String(d.name).replace(/客廳/, '')));
     const L = O.map(o => [o.created || '', (o.kind === 'fix' ? '家電維修｜' : o.kind === 'ac' ? '空調｜' : '修繕與安裝｜') + o.title.split('｜').pop(), o.id]);
     if (/冷氣/.test(d.name)) L.push(['2025/07', '冷氣清洗｜建工二門市・全國修繕工坊', ''], ['2023/06', '冷媒補充｜原廠服務站', '']);
-    if (care(d)) { const ins = (S.hh && S.hh.install) || {}; L.unshift([ins.label ? String(ins.label).split('（')[0] : '12/1', '修繕工坊施工｜' + (ins.assignee || '吳技師'), 'jy']); }
+    if (care(d)) { const ins = (S.hh && S.hh.install) || {}; L.unshift([ins.label ? String(ins.label).split('（')[0] : '12/1', '修繕工坊施工｜' + (ins.assignee || '吳師傅'), 'jy']); }
     return L;
   }
   V.hc = () => {
@@ -107,7 +107,7 @@
       ${sec('log', '服務紀錄', esc(L[0] ? L[0][0] + ' ' + L[0][1] : '—'), L.map(([a, b, g]) => kv(esc(a) + ' ' + esc(b), g ? `<button class="lk" data-s4open="${g}">看服務進度 ›</button>` : '')).join(''))}</div>`;
     const R = showRen ? REN[k] : null;
     const ren = R ? `<div class="apSec" style="padding-bottom:12px"><button data-hco="${d.id}|ren" aria-expanded="true"><span>換新與以租代買</span><span><em>˄</em></span></button>
-        <div class="s4m" style="font-size:.84em;color:var(--muted)">已用 ${d.years} 年、${esc(d.status)}，修理不划算；換新時技師免費回收舊機。</div>
+        <div class="s4m" style="font-size:.84em;color:var(--muted)">已用 ${d.years} 年、${esc(d.status)}，修理不划算；換新時師傅免費回收舊機。</div>
         <div class="apCur"><img src="${img(d.name)}" alt=""><span><b>${R.cur[0]}</b><small>${R.cur[1]}</small></span></div>
         <div class="apG" style="margin:6px 0 4px"><span>同類推薦（容量接近）</span><button class="rbLk" style="color:var(--brand)" data-go="cmp3" data-k="${k}">比較 3 款 ›</button></div>
         <div class="apPs">${R.P.map(([id, n, , g, , sv, pr, , , rk]) => `<button class="apP" data-apcard="${k}|${id}">${rk ? '<span class="rk">推薦</span>' : ''}<img src="${img(d.name)}" alt=""><b>${esc(n.replace(/（.款）/, ''))}<br>（${id}款）</b><small>${g}能效</small><div class="pr">${$n(pr)}</div><div class="sv">每年約省 ${$n(sv)} 電費</div></button>`).join('')}</div>

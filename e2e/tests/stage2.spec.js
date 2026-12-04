@@ -219,10 +219,10 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   await page.click('[data-bitem="rail"]'); await page.click('[data-bslot="5"]');
   await page.click('[data-bnight="1"]');
   await page.click('#view button[data-go="wcard"]'); await page.waitForTimeout(300);
-  // 做法卡：零件清單、步驟、需技師、分享 QR
+  // 做法卡：零件清單、步驟、需師傅、分享 QR
   await expect(v).toContainText('感應夜燈 ×2');
-  await expect(v).toContainText('含需技師步驟');
-  await expect(v).toContainText('請門市店員安排技師照這份做法施工');
+  await expect(v).toContainText('含需師傅步驟');
+  await expect(v).toContainText('請門市店員安排師傅照這份做法施工');
   await expect(v.locator('svg[aria-label*="QR"]')).toHaveCount(1);
   await page.click('[data-wdo="2"]');
   // 改版：必填、換角度、轉成新心願

@@ -1,15 +1,15 @@
 // 揪居家｜總部：即時派工地圖（⑥）
-// 只在「出發到抵達」與「施工中」顯示技師位置；空檔或下班只顯示所屬門市，不追蹤個人位置。
-// 技師、家庭、時間皆為示範資料；正式版接技師 App 的位置回報（約每 10 秒）。
+// 只在「出發到抵達」與「施工中」顯示師傅位置；空檔或下班只顯示所屬門市，不追蹤個人位置。
+// 師傅、家庭、時間皆為示範資料；正式版接師傅 App 的位置回報（約每 10 秒）。
 import * as R from './realmap.js?v=20261127a';
 
 const TECHS = [
-  { n: '吳技師', st: '民族店', k: 'go', job: 'W-20261127-06｜李先生家｜夜間照明 3 盞', note: '7 分鐘後抵達', today: 4 },
-  { n: '陳技師', st: '民族店', k: 'work', job: 'W-20261127-04｜林媽媽家｜夜燈＋門檻燈條', note: '預計 17:30 完成', today: 1, at: [120.3205, 22.6630] },
-  { n: '林技師', st: '民族店', k: 'free', note: '下一件 18:00', today: 3 },
+  { n: '吳師傅', st: '民族店', k: 'go', job: 'W-20261127-06｜李先生家｜夜間照明 3 盞', note: '7 分鐘後抵達', today: 4 },
+  { n: '陳師傅', st: '民族店', k: 'work', job: 'W-20261127-04｜林媽媽家｜夜燈＋門檻燈條', note: '預計 17:30 完成', today: 1, at: [120.3205, 22.6630] },
+  { n: '林師傅', st: '民族店', k: 'free', note: '下一件 18:00', today: 3 },
 ];
 // 非試點門市：只列基本資訊，不上地圖
-const OTHERS = [['蔡技師', '澄清店', '今日 3 件'], ['黃技師', '三民中華店', '今日 3 件']];
+const OTHERS = [['蔡師傅', '澄清店', '今日 3 件'], ['黃師傅', '三民中華店', '今日 3 件']];
 const CAP = 12;
 let CACHE = null, F = 'all';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +25,7 @@ function side() {
    <div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><b>${go.n}｜${esc(go.job)}</b>
     <span style="font-size:12.5px">● 16:35 出發　○ 預計 16:42 抵達　○ 施工、長輩驗收</span>
     <span class="c-mu" style="font-size:12px">若比預計晚 15 分鐘，自動通知家庭與門市</span>
-    <div style="display:flex;gap:6px"><button class="b" data-dpa="re">改派給空檔技師</button><button class="b" data-dpa="call">撥給技師</button></div></div>
+    <div style="display:flex;gap:6px"><button class="b" data-dpa="re">改派給空檔師傅</button><button class="b" data-dpa="call">撥給師傅</button></div></div>
    <div class="c-mu" style="font-size:12px;display:flex;flex-direction:column;gap:2px"><b style="color:inherit">其他門市（非試點，只列基本資訊）</b>${OTHERS.map(([n, s, t]) => `<span>${n}｜${s}｜${t}</span>`).join('')}</div>`;
 }
 export async function mountDispatch(el, { toast } = {}) {
@@ -50,6 +50,6 @@ export async function mountDispatch(el, { toast } = {}) {
   document.addEventListener('click', e => {
     const f = e.target.closest('[data-dpf]'), a = e.target.closest('[data-dpa]');
     if (f) { F = f.dataset.dpf; CACHE.draw(); const se = document.getElementById('dpSide'); if (se) se.innerHTML = side(); }
-    if (a && toast) toast(a.dataset.dpa === 're' ? '示範：會列出同門市空檔技師（林技師），確認後通知家庭新的到府時間' : '示範：經由門市總機轉接技師');
+    if (a && toast) toast(a.dataset.dpa === 're' ? '示範：會列出同門市空檔師傅（林師傅），確認後通知家庭新的到府時間' : '示範：經由門市總機轉接師傅');
   });
 }
