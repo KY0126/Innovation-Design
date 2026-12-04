@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261204a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1094,6 +1094,7 @@ function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
  if(tab==='pkp'){LD.pkp=await api('/pk-prices');return}
+ if(tab==='ref'){LD.ref=await api('/admin/ref');return}
  if(tab==='appr'){LD.appr=ME&&ME.role==='hq'?await api('/admin/approvals'):{rules:null,items:[]};return}
  if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
@@ -1259,6 +1260,7 @@ window.JJJA={api,toast,go:t=>{cur=t;location.hash=t;liveRender()}};
 TABS.splice(TABS.findIndex(t=>t[0]==='bk')+1,0,['svc','服務單與同意',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('bk')+1,0,'svc');LIVE.push('svc');
 if(true){TABS.splice(TABS.findIndex(t=>t[0]==='svc')+1,0,['appr','主管核准',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('svc')+1,0,'appr');LIVE.push('appr')}
 TABS.splice(TABS.findIndex(t=>t[0]==='kpi')+1,0,['pkp','服務包價格',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('kpi')+1,0,'pkp');LIVE.push('pkp');
+TABS.splice(TABS.findIndex(t=>t[0]==='pkp')+1,0,['ref','推薦碼',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('pkp')+1,0,'ref');LIVE.push('ref');
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
@@ -1289,7 +1291,17 @@ V.pkp=()=>{const D=LD.pkp;if(!D)return '<div class="panel pb c-mu">載入中…<
  ${G.map(([g,L])=>`<div style="font-weight:700;margin:10px 0 6px">${g}</div><table class="wide"><thead><tr><th>項目</th><th style="width:180px">價格（元）</th><th style="width:160px">參考預設</th></tr></thead><tbody>${L.map(([k,n])=>`<tr><td>${n}</td><td>${ed?`<input data-pkp="${k}" inputmode="numeric" value="${P[k]}" style="height:32px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:140px;text-align:right">`:'$'+Number(P[k]).toLocaleString()}</td><td class="c-mu" style="text-align:right">$${Number(Df[k]).toLocaleString()}</td></tr>`).join('')}</tbody></table>`).join('')}
  ${ed?'<div style="margin-top:12px"><button class="b" data-pkpsave="1">儲存價格</button></div>':''}
  <div class="c-mu" style="margin-top:10px;font-size:13px">參考預設依同業行情：扶手安裝每支 600～1,000 元（PRO360 行情）、基本出工費 750 元（特力屋）、居家安全方案設定費 500～4,000 元（中華電信）。</div></div></div>`};
-addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp')&&ME)setTimeout(()=>liveRender(),90)});
+// ===== 推薦碼（stage2-referral，12/04）：總部設定折價券金額與每人上限，看推薦紀錄（store5.js） =====
+V.ref=()=>{const D=LD.ref;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const R=D.rules,Df=D.defaults,ed=D.edit&&ME&&ME.role==='hq'&&!ME.store,$=n=>'$'+Number(n||0).toLocaleString();
+ const bd=s=>`<span class="badge ${s==='已發券'?'c-ok':s==='已評估'?'c-bl':'c-am'}">${esc(s)}</span>`;
+ const K=[['推薦筆數',D.items.length],['已完成居家評估',D.items.filter(x=>x.stage==='已發券'||x.stage==='已評估').length],['已發折價券',D.coupons+' 張'],['折價券總額',$(D.total)]];
+ const inp=(k,l)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}${ed?`<input data-refr="${k}" inputmode="numeric" value="${R[k]}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px;text-align:right">`:`<b style="font-size:15px">${k==='amount'?$(R[k]):R[k]+' 人'}</b>`}<span class="c-mu" style="font-size:12px">參考預設 ${k==='amount'?$(Df[k]):Df[k]+' 人'}</span></label>`;
+ return `<div class="kpis">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+ <div class="panel">${LIVEH('推薦規則',ed?'總部設定，家人 App「我的推薦碼」同步顯示':'由總部設定；門市主管只能查看')}<div class="pb"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">${inp('amount','揪夜安加裝包折價券（雙方各得，元）')}${inp('cap','每人最多推薦幾位得券')}${ed?'<button class="b" data-refsave="1">儲存規則</button>':''}</div>
+ <div class="c-mu" style="margin-top:8px;font-size:13px">好友輸入推薦碼並完成第一次居家評估才發券；超過上限的推薦只發給好友。校園大使推薦碼（WZU-）只發給好友，校園大使記在成果裡。改了金額只影響之後發的券。</div></div></div>
+ <div class="panel">${LIVEH('推薦紀錄','')}<div class="pb">${D.items.length?`<table class="wide"><thead><tr><th>輸入日</th><th>推薦人</th><th>推薦碼</th><th>好友</th><th>門市</th><th>進度</th><th>推薦人得券</th></tr></thead><tbody>${D.items.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.referrer)}</td><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(SHORT(x.store))}</td><td>${bd(x.stage)}</td><td>${x.mine?'是':x.capped?'已達上限':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="c-mu">還沒有推薦紀錄。</div>'}</div></div>`};
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-refsave]'))return;const body={};document.querySelectorAll('[data-refr]').forEach(i=>{body[i.dataset.refr]=i.value.trim()});try{await api('/admin/ref-rules',{method:'PUT',body});toast('推薦規則已儲存，家人 App 同步顯示');liveRender()}catch(er){toast(er.message)}});
+addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp'||cur==='ref')&&ME)setTimeout(()=>liveRender(),90)});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-pkpsave]'))return;const body={};document.querySelectorAll('[data-pkp]').forEach(i=>{body[i.dataset.pkp]=i.value.trim()});try{await api('/admin/pk-prices',{method:'PUT',body});toast('服務包價格已儲存，各端同步顯示');liveRender()}catch(er){toast(er.message)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
  if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
