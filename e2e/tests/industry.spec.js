@@ -79,3 +79,27 @@ test('主管核准：折讓超過門檻送主管，核准後家人看得到；�
   expect(O.find(o => o.id === 'S2').pending).toBeFalsy();
   expect(errs).toEqual([]);
 });
+
+test('服務包價格：預設示範價各端一致，總部改了家人 App 跟著變，門市主管只能看', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await fam(page);
+  await page.evaluate(() => { window.JJJAPP.S.stack.push('spk'); window.JJJ.render(); });
+  await expect(page.locator('#view [data-pk=std]')).toContainText('$2,500');
+  await page.click('[data-pkx=add]');
+  await expect(page.locator('#view [data-pk=add]')).toContainText('$250／公尺');
+  await expect(page.locator('#view [data-pk=add]')).toContainText('基本出工費 $750');
+  await as(page, 'store.mgr@example.com', '/jiujujia/admin.html');
+  await page.click('#nav [data-tab="pkp"]');
+  await expect(page.locator('#view')).toContainText('門市主管只能查看');
+  await expect(page.locator('[data-pkp]')).toHaveCount(0);
+  await as(page, 'manager@example.com', '/jiujujia/admin.html');
+  await page.click('#nav [data-tab="pkp"]');
+  await page.fill('[data-pkp=std]', '2800'); await page.click('[data-pkpsave]');
+  await expect(page.locator('[data-pkp=std]')).toHaveValue('2800');
+  await as(page, 'advisor@example.com', '/jiujujia/consultant.html');
+  await page.click('#nav [data-v="prod"]');
+  await expect(page.locator('#view')).toContainText('安裝與設定 $2,800');
+  await fam(page);
+  await page.evaluate(() => { window.JJJAPP.S.stack.push('spk'); window.JJJ.render(); });
+  await expect(page.locator('#view [data-pk=std]')).toContainText('$2,800');
+  expect(errs).toEqual([]);
+});
