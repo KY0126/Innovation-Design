@@ -90,7 +90,7 @@
     return L;
   }
   V.hc = () => {
-    const d = devs(null).find(x => x.id === S.hc); if (!d) return V.hf();
+    const d = devs(S.home !== 'mine').find(x => x.id === S.hc); if (!d) return V.hf(); // 12/05：只看目前這個家的家電
     const st = state(d), op = S.hcOpen || (S.hcOpen = {}), k = renOf(d), showRen = st[0] === '建議換新' && k;
     const isOpen = s => op[d.id + s] != null ? op[d.id + s] : false;
     const sec = (s, t, sum, body, ext) => `<div class="apSec"><button data-hco="${d.id}|${s}" aria-expanded="${isOpen(s)}"><span>${t}${ext ? ' <span class="apT">擴展期</span>' : ''}</span><span>${isOpen(s) ? '<em>收起 ˄</em>' : sum + '<em>˅</em>'}</span></button>${isOpen(s) ? body : ''}</div>`;

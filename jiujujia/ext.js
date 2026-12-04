@@ -64,10 +64,10 @@
   const J = window.JJJ; if (!J) return;
   const { V, S, api, esc, toast, render } = J;
   const row = d => `<div class="gi" style="cursor:default"><span><b>${esc(d.name)}</b><span class="muted" style="display:block;font-size:.85em">保固：${esc(d.warranty || '—')}${d.years != null ? '｜使用 ' + d.years + ' 年' : ''}</span></span>${d.repairing ? '<span class="tag">報修中</span>' : `<button class="tag" data-repair="${d.id}">線上報修</button>`}</div>`;
-  V.wty = () => { const W = S.wty; return `${J.hdr('保固清單')}<div class="scroll" style="padding-top:12px">${!W ? '<div class="card muted">載入中…</div>' : `
-    <div class="sec">我的購買｜${W.mine.length}</div><div class="glist">${W.mine.length ? W.mine.map(row).join('') : '<div class="gi muted" style="cursor:default">沒有資料</div>'}</div>
-    <div class="sec">揪居家｜長輩家（家人共用）｜${W.parents.length}</div><div class="glist">${W.parents.length ? W.parents.map(row).join('') : '<div class="gi muted" style="cursor:default">沒有資料</div>'}</div>
-    ${W.care.length ? `<div class="sec">揪夜安方案設備｜${W.care.length}</div><button class="card" data-go="hf" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px)"><span><b>由綁定門市負責</b><span class="muted" style="display:block;font-size:.85em">${esc(W.care.map(d => d.name).join('、'))}；故障請找門市店員</span></span><span class="chev">›</span></button>` : ''}`}
+  // 12/05：跟著目前的家（家列切換），不再並列我家與長輩家
+  V.wty = () => { const W = S.wty, mn = S.home === 'mine', L = W ? (mn ? W.mine : W.parents) : []; return `${J.hdr('保固清單')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:12px">${!W ? '<div class="card muted">載入中…</div>' : `
+    <div class="sec">${mn ? '我家的家電' : '揪居家｜' + esc((J.homeName && J.homeName()) || '長輩家') + '（家人共用）'}｜${L.length}</div><div class="glist">${L.length ? L.map(row).join('') : '<div class="gi muted" style="cursor:default">沒有資料</div>'}</div>
+    ${W.care.length && !mn ? `<div class="sec">揪夜安方案設備｜${W.care.length}</div><button class="card" data-go="hf" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px)"><span><b>由綁定門市負責</b><span class="muted" style="display:block;font-size:.85em">${esc(W.care.map(d => d.name).join('、'))}；故障請找門市店員</span></span><span class="chev">›</span></button>` : ''}`}
     <div class="glist" style="margin-top:12px"><button class="gi" data-go="reqs"><span><b>線上報修清單</b></span><span class="chev">›</span></button></div></div>`; };
   J.LOAD.wty = async () => { S.wty = await api('/home/warranty'); };
   document.getElementById('view').addEventListener('click', async e => {

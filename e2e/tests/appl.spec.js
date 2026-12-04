@@ -64,9 +64,17 @@ test('我的服務分三頁（維修／保養／修繕）＋狀態圈圈＋搜�
   await page.fill('[data-h2q]', '找不到的東西'); await page.press('[data-h2q]', 'Enter');
   await expect(page.locator('.h2emp')).toContainText('找不到符合的紀錄');
   await page.fill('[data-h2q]', ''); await page.press('[data-h2q]', 'Enter');
-  await page.click('[data-h2f]'); await page.click('[data-h2fh="parents"]'); await page.click('[data-h2fa]');
+  // 12/05：進階篩選不再有「哪一個家（兩個家）」；改由上方家列切換，一次只看一個家
+  await page.click('[data-h2f]'); await expect(page.locator('[data-h2fh]')).toHaveCount(0);
+  await page.click('[data-h2fm="y"]'); await page.click('[data-h2fa]');
   await expect(page.locator('.h2fb i')).toHaveText('1');
-  await expect(page.locator('.h2af button')).toHaveText('長輩家 ✕');
+  await expect(page.locator('.h2af button')).toHaveText('今年 ✕');
+  await page.click('[data-h2fx="time"]');
+  await expect(page.locator('#view [data-homebar="parents"]')).toBeVisible();
+  await page.click('[data-hb="sw"]'); await page.click('[data-hbk="mine"]');
+  await expect(page.locator('#view .apSv')).toHaveCount(0);
+  await page.click('[data-hb="sw"]'); await page.click('.jhbg [data-hbk="parents"]');
+  await expect(page.locator('#view .apSv', { hasText: '浴室扶手' })).toBeVisible();
   // 揪居家主頁不再有「要處理的事」；紅圈數字＝家電檔案「需處理」項數
   await page.evaluate(() => { window.JJJAPP.S.home = 'parents'; });
   await go(page, ['home', 'm2']); await page.waitForTimeout(300);
