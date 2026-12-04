@@ -5,7 +5,7 @@
 //   ③ iPhone 與其他手機：拍一張旁邊放了尺的照片，點尺上兩個刻度定比例，冷氣照比例出現、拖曳擺放，再點天花板、地面量高度
 //   ④ 都不行：手動輸入（房間坪數、牆寬、天花板高度），每格有半遮罩「怎麼量」3 步教學
 //   ⑤ 結果：選一張照片（點牆兩端，用牆寬定比例）或用公版場景，冷氣照實際大小擺進去
-// 照片只在手機裡處理、不上傳，只存數字（同 docs/design/實用版_資料表權限與LINE循環.md M3）。量測為估算，以技師到府確認為準。
+// 照片只在手機裡處理、不上傳，只存數字（同 docs/design/實用版_資料表權限與LINE循環.md M3）。量測為估算，以師傅到府確認為準。
 // 載入順序：shop.js 之後。
 (function () {
   const J = window.JJJ, SH = window.JJJSHOP; if (!J || !SH) return;
@@ -266,7 +266,7 @@
         <button data-ea="xr" class="${xrOK ? 'rec' : ''}" ${xrOK ? '' : 'disabled'}><span class="ic">📱</span><span style="flex:1"><b>開相機 AR</b><small>${xrOK ? '冷氣照實際大小貼在牆上，可以量上方留空、離地' : '這台手機不支援（Android Chrome 才能用）'}</small></span>${xrOK ? '<span class="tg">建議</span>' : ''}</button>
         <label class="pb ${xrOK ? '' : 'rec'}" data-eapb="1"><input type="file" accept="image/*" capture="environment" data-eaf="ruler" hidden><span class="ic">📷</span><span style="flex:1"><b>拍照擺放</b><small>牆邊放一把尺拍一張，點尺上兩個刻度定比例（iPhone 也能用）</small></span>${xrOK ? '' : '<span class="tg">建議</span>'}</label>
         <button data-ea="man"><span class="ic">📏</span><span style="flex:1"><b>手動輸入尺寸</b><small>開不了相機時，用捲尺量 3 個數字</small></span></button></div>
-        <div class="eanote">照片只在手機裡處理，不上傳；量測為估算，最後以技師到府確認為準</div></div>`;
+        <div class="eanote">照片只在手機裡處理，不上傳；量測為估算，最後以師傅到府確認為準</div></div>`;
     }
     // ---- ③ 照片＋尺 ----
     if (ea.mode === 'photo') {

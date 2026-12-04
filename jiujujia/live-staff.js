@@ -1,4 +1,4 @@
-// 實用版（Live）員工端 API：門市店員（第 2 批）；技師（第 3 批）、總部（第 4 批）接在後面
+// 實用版（Live）員工端 API：門市店員（第 2 批）；師傅（第 3 批）、總部（第 4 批）接在後面
 // 接在 live-api.js 的路由表後面：同一套 Demo 畫面（app.html 店員模式、consultant.html），回傳格式同 Demo 模擬後端（backend.js、store*.js）
 // 權限由資料庫把關（jjj.is_store_staff：本門市門市店員或總部）；這裡再檢查一次，訊息才會跟 Demo 一樣
 (function () {
@@ -80,7 +80,7 @@
       return L;
     }
     // 工作包（同 Demo 的 ensurePackages）
-    const PKG = { A: ['關懷設備安裝', '協力技師'], B: ['夜間照明', '協力技師'], S: ['設備檢修', '協力技師'] };
+    const PKG = { A: ['關懷設備安裝', '師傅'], B: ['夜間照明', '師傅'], S: ['設備檢修', '師傅'] };
     async function ensurePackages(bid, hid, sel, o = {}) {
       const have = new Set((await q(db('work_packages').select('code').eq('booking_id', bid))).map((x) => x.code));
       const add = async (code, who) => { if (have.has(code)) return; await q(db('work_packages').insert({ booking_id: bid, household_id: hid, code, name: PKG[code][0], team: PKG[code][1], assignee_id: who || null })); have.add(code); };
@@ -161,7 +161,7 @@
     add('GET', /^\/api\/advisor\/home$/, ADV, async (c, m, b, qs) => {
       const st = storeOf(c, qs), d = today(), H = await storeHH(st), I = ids(H), name = (id) => { const h = H.find((x) => x.id === id); return h ? Ce(h) : ''; };
       const none = { today: d, store: st || '全部門市', kpi: { consults: 0, waiting: 0, review: 0, dispatch: 0, care: 0 }, insight: '今天的待辦都處理完了。', consults: [], diffs: [], drafts: [], reminders: [], waiting: [], installs: [], techs: [] };
-      const techs = (await q(inStore(db('profiles').select('id, display_name').eq('role', 'tech').eq('disabled', false), st).order('created_at'))).map((t) => ({ id: t.id, name: t.display_name || '技師' }));
+      const techs = (await q(inStore(db('profiles').select('id, display_name').eq('role', 'tech').eq('disabled', false), st).order('created_at'))).map((t) => ({ id: t.id, name: t.display_name || '師傅' }));
       if (!I.length) return J({ ...none, techs });
       const [cons, sd, dr, rm, wt, ins, care] = await Promise.all([
         q(db('bookings').select('*').in('household_id', I).eq('kind', '門市諮詢').in('status', ['待指派', '已指派']).like('slot_start', d + '%').order('slot_start')),
@@ -180,8 +180,8 @@
       const installs = await Promise.all(ins.map(async (x) => ({ ...(await nfN(x)), household_id: x.household_id, household: name(x.household_id), packages: (await work.packagesOf(x.id)).map((p) => ({ code: p.code, name: p.name, assignee: p.assignee, status: p.status })) })));
       const kpi = { consults: cons.length, waiting: waiting.length, review: diffs.length, dispatch: drafts.length + reminders.length, care: care.length };
       const stop = diffs.find((x) => x.level === '暫停');
-      const insight = stop ? `${stop.household}的技師暫停施工等您核准，請先處理差異回報。` : drafts.length ? `${drafts[0].household}已從 App 一鍵預約維護，確認時段後即可派工。`
-        : diffs.length ? `有 ${diffs.length} 則技師差異回報待審核，核准後圖面會產生新版本。` : waiting.length ? `${waiting[0].household}的方案已送出 ${waiting[0].since} 起尚未確認，可以打電話關心。` : '今天的待辦都處理完了。';
+      const insight = stop ? `${stop.household}的師傅暫停施工等您核准，請先處理差異回報。` : drafts.length ? `${drafts[0].household}已從 App 一鍵預約維護，確認時段後即可派工。`
+        : diffs.length ? `有 ${diffs.length} 則師傅差異回報待審核，核准後圖面會產生新版本。` : waiting.length ? `${waiting[0].household}的方案已送出 ${waiting[0].since} 起尚未確認，可以打電話關心。` : '今天的待辦都處理完了。';
       return J({ today: d, store: st || '全部門市', kpi, insight, consults: await jaList(cons), diffs, drafts, reminders, waiting, installs, techs });
     });
     add('POST', /^\/api\/advisor\/plans$/, ADV, async (c, m, body) => {
@@ -319,12 +319,12 @@
       const dd = v2(body.date, 10), tt = v2(body.time, 5), S = T().parseSlot(`${dd}T${tt}`);
       if (!S) throw new E('請選擇日期與時間'); if (S < T().now()) throw new E('到府時間不能早於現在');
       const tech = await q(db('profiles').select('id, display_name, store, role, disabled').eq('id', String(body.tech_id || '')).maybeSingle());
-      if (!tech || tech.role !== 'tech' || tech.disabled) throw new E('請選擇技師');
+      if (!tech || tech.role !== 'tech' || tech.disabled) throw new E('請選擇師傅');
       const x = `${dd}T${tt}`, end = new Date(S.getTime() + 2 * 36e5), y = T().slotOf(end, T().hm(end));
       const clash = await q(db('bookings').select('code').eq('assignee_id', tech.id).neq('id', g.id).in('status', ['已指派', '進行中']).lt('slot_start', y).gt('slot_end', x).limit(1));
       if (clash.length) throw new E(`${tech.display_name} 在這個時段已有工單 ${clash[0].code}`, 409);
       await q(db('bookings').update({ slot_start: x, slot_end: y, assignee_id: tech.id, status: '已指派' }).eq('id', g.id));
-      // 工作包：A／S 給主技師，B（夜間照明）給第二位技師或同門市另一位（同 Demo 的 wD）
+      // 工作包：A／S 給主師傅，B（夜間照明）給第二位師傅或同門市另一位（同 Demo 的 wD）
       await q(db('work_packages').update({ assignee_id: tech.id }).eq('booking_id', g.id).in('code', ['A', 'S']));
       const pb = await q(db('work_packages').select('id, assignee_id').eq('booking_id', g.id).eq('code', 'B').maybeSingle());
       if (pb) { let who = body.tech_b_id ? String(body.tech_b_id) : null;
@@ -332,7 +332,7 @@
         if (who) await q(db('work_packages').update({ assignee_id: who }).eq('id', pb.id)); }
       await q(db('reminders').update({ status: '已派工' }).eq('booking_id', g.id));
       await touch(h.id);
-      await rpc('notify_household', { p_household: h.id, p_kind: 'install', p_title: g.kind === '設備維護' ? '維護已排定' : '到府安裝已排定', p_body: `${label(x, y)}｜技師 ${tech.display_name || ''}`, p_link: 'install' });
+      await rpc('notify_household', { p_household: h.id, p_kind: 'install', p_title: g.kind === '設備維護' ? '維護已排定' : '到府安裝已排定', p_body: `${label(x, y)}｜師傅 ${tech.display_name || ''}`, p_link: 'install' });
       await audit(g.kind === '設備維護' ? '派工' : '排定到府安裝', g.code, `${label(x, y)}｜${tech.display_name || ''}`);
       return J({ ok: true, label: label(x, y) });
     });
@@ -356,7 +356,7 @@
     add('DELETE', /^\/api\/advisor\/floorplan\/(\d+)$/, ADV, async (c, m) => { const h = await hhOf(c, m[1]); await q(db('floorplans').delete().eq('household_id', h.id)); await audit('改回範本格局', Ce(h)); return J({ ok: true }); });
 
     // 格局編輯入口：App 店員模式的「案件詳情」、門市電腦版的個案頁
-    const fpCard = (hid, fp) => `<div class="card lv-fp" style="margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><span><b>真實格局</b><span class="muted" style="display:block;font-size:.85em">${fp ? '已畫好｜家人與技師看到的施工圖、3D 都用這份' : '尚未畫｜家人目前看到的是示意格局'}</span></span><button class="btn" style="width:auto;padding:8px 14px" data-lvfp="${hid}">${fp ? '修改格局' : '到府畫格局'}</button></div>`;
+    const fpCard = (hid, fp) => `<div class="card lv-fp" style="margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><span><b>真實格局</b><span class="muted" style="display:block;font-size:.85em">${fp ? '已畫好｜家人與師傅看到的施工圖、3D 都用這份' : '尚未畫｜家人目前看到的是示意格局'}</span></span><button class="btn" style="width:auto;padding:8px 14px" data-lvfp="${hid}">${fp ? '修改格局' : '到府畫格局'}</button></div>`;
     const fpState = {};
     async function fpLoad(hid) { if (fpState[hid] === undefined) { try { const r = await q(db('floorplans').select('household_id').eq('household_id', hid).maybeSingle()); fpState[hid] = !!r; } catch (e) { fpState[hid] = false; } } return fpState[hid]; }
     (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
@@ -373,7 +373,7 @@
       window.JJJLAYOUT.editor(hid, (L) => { fpState[hid] = !!L; document.querySelectorAll('.lv-fp').forEach((x) => x.remove()); if (window.JJJAPP && window.JJJAPP.render) window.JJJAPP.render(); else if (window.JCON) window.JCON.render(); }).catch((x) => alert(x.message));
     });
 
-    // ── 技師（第 3 批） ──
+    // ── 師傅（第 3 批） ──
     const TECH = ['tech', 'hq'];
     const STEPS = ['m', 'ph0', 'g', 's', 'b', 'scan', 'fine', 'test', 'ph1', 'rc', 'teach'];
     // 工單詳情（同 Demo 的 Q4）：電話、地址到府當天或施工中才完整顯示
@@ -501,7 +501,7 @@
       const pkg = pin ? pin.pkg : ['A', 'B', 'C', 'S'].includes(body.pkg) ? body.pkg : 'A', level = body.level === '暫停' ? '暫停' : '輕微';
       const move = body.move && Number.isFinite(Number(body.move.x)) ? { x: Number(body.move.x), y: Number(body.move.y) } : null;
       const me = await q(db('profiles').select('display_name').eq('id', c.uid).maybeSingle());
-      await q(db('site_diffs').insert({ booking_id: b.id, household_id: b.household_id, pkg, pin_id: pin ? pin.id : null, level, text, photo: !!body.photo, move, by_id: c.uid, by_name: (me && me.display_name) || '技師', status: '待審核' }));
+      await q(db('site_diffs').insert({ booking_id: b.id, household_id: b.household_id, pkg, pin_id: pin ? pin.id : null, level, text, photo: !!body.photo, move, by_id: c.uid, by_name: (me && me.display_name) || '師傅', status: '待審核' }));
       if (pin) await pinState(b.household_id, pkg, 'diff', pin.id);
       if (level === '暫停') await q(db('work_packages').update({ status: '暫停' }).eq('booking_id', b.id).eq('code', pkg));
       await audit(level === '暫停' ? '回報差異（暫停施工）' : '回報差異', b.code, text.slice(0, 40)); return reload(b, c);
@@ -622,7 +622,7 @@
       ['試點漏斗', 'inst', '到府安裝完成', '戶', null, 1, 'bookings', (r) => r.inst],
       ['服務品質', 'plan_min', '單次規劃時間（平均）', '分', 30, 0, 'metrics（門市店員計時）', (r) => (r.plan_s ? Math.round(r.plan_s / 6) / 10 : null)],
       ['服務品質', 'first_pass', '驗收一次通過率', '%', 90, 1, 'acceptance_results', (r) => pct(r.fp, r.fpn)],
-      ['服務品質', 'diff', '技師現場差異（待核准）', '件', null, 1, 'site_diffs', (r) => r.diffs],
+      ['服務品質', 'diff', '師傅現場差異（待核准）', '件', null, 1, 'site_diffs', (r) => r.diffs],
       ['服務品質', 'bot', 'LINE 小幫手答得出來', '%', 80, 1, 'bot_logs（LINE 官方帳號）', (r) => pct(r.bota, r.bot)],
       ['長輩關懷', 'care', '關懷事件', '件', null, 1, 'care_events', (r) => r.care],
       ['長輩關懷', 'self', '長輩自己按「我很好」', '%', 60, 1, 'care_events', (r) => pct(r.self, r.act)],

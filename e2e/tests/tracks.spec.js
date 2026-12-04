@@ -10,7 +10,7 @@ async function panel(page) {
 }
 for (const [role, url, demo, first] of [
   ['家庭', '/jiujujia/app.html', 'chen@example.com', '首頁就有揪居家入口'],
-  ['技師', '/jiujujia/app.html', 'tech@example.com', '技師｜今日工單'],
+  ['師傅', '/jiujujia/app.html', 'tech@example.com', '師傅｜今日工單'],
   ['門市店員', '/jiujujia/consultant.html', null, '門市店員（電腦版）｜今天'],
   ['總部', '/jiujujia/admin.html', null, '企業管理端｜即時總覽'],
 ]) {

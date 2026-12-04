@@ -140,7 +140,7 @@ export function buildReal(scene, D, { mat, NIGHT, skip = new Set() }) {
   const house = i => { const g = new THREE.Group(), BB = batch(mat); townhouse(BB, 'h' + i, new THREE.Matrix4(), NIGHT); const tmp = new THREE.Group(); BB.build(tmp); tmp.children.slice().forEach(c => { c.userData.base = 0; g.add(c); }); g.applyMatrix4(keep[i]); return g; };
   return { store, house, graph: roadGraph(roads) };
 }
-// 道路網：技師車沿真實道路行駛
+// 道路網：師傅車沿真實道路行駛
 function roadGraph(roads) {
   const N = [], key = {}, adj = [];
   const id = p => { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); if (key[k] == null) { key[k] = N.length; N.push(p); adj.push([]); } return key[k]; };

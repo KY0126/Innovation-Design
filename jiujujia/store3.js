@@ -13,9 +13,9 @@
   // ===================== ① 線上購物購物車（實體商品） =====================
   const SHOP = [
     { sku: 'light', n: '感應夜燈', price: 390 }, { sku: 'strip', n: '門檻提示燈條', price: 590 }, { sku: 'btn', n: '床邊大按鍵開關', price: 490 },
-    { sku: 'mat', n: '止滑地墊', price: 350 }, { sku: 'rail', n: '起身扶手（含技師安裝）', price: 2800 }, { sku: 'gas', n: '瓦斯偵測器', price: 1290 },
+    { sku: 'mat', n: '止滑地墊', price: 350 }, { sku: 'rail', n: '起身扶手（含師傅安裝）', price: 2800 }, { sku: 'gas', n: '瓦斯偵測器', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', price: 690 }, { sku: 'plug', n: '智慧插座', price: 590 }, { sku: 'ih', n: 'IH 單口爐', price: 2490 },
-    { sku: 'speaker', n: '語音報平安音箱', price: 1490 }, { sku: 'hygro', n: '溫濕度計', price: 490 }, { sku: 'rack', n: '電動曬衣架（含技師安裝）', price: 6990 },
+    { sku: 'speaker', n: '語音報平安音箱', price: 1490 }, { sku: 'hygro', n: '溫濕度計', price: 490 }, { sku: 'rack', n: '電動曬衣架（含師傅安裝）', price: 6990 },
     { sku: 'washer', n: '洗脫烘洗衣機（1 級能效，含舊機回收）', price: 26900 }, { sku: 'ac', n: '1 級變頻冷氣（含標準安裝、舊機回收）', price: 32900 }, { sku: 'fridge', n: '1 級能效冰箱（含舊機回收）', price: 28900 },
     { sku: 'dimlight', n: '可調光感應夜燈（心願預購）', price: 590 },
   ];
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (id INTEGER PRIMARY KEY, user_id INTE
       const hid = hidOfUser(u.id) || 0, total = L.reduce((a, x) => a + x.price * x.qty, 0), code = 'EC' + Date.now().toString(36).slice(-6).toUpperCase();
       run('INSERT INTO orders(household_id,code,items,monthly,one_time,pay,status,note,by_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)', [hid, code, JSON.stringify(L.map(x => ({ id: x.sku, n: x.name + (x.qty > 1 ? ' ×' + x.qty : ''), monthly: 0, one: x.price * x.qty, g: '商品' }))), 0, total, String(b.pay), '已成立', JSON.stringify({ name: b.name, phone: b.phone, address: b.address, kind: '線上購物' }), u.id, now()]);
       run('DELETE FROM cart_items WHERE user_id=?', [u.id]);
-      notify(hid, '線上購物訂單已成立 ' + code, '商品將依物流配送；大型家電由技師到府安裝', 'order');
+      notify(hid, '線上購物訂單已成立 ' + code, '商品將依物流配送；大型家電由師傅到府安裝', 'order');
       persist(); return J({ code, total });
     }],
     // 揪問 AI 轉真人：揪居家相關轉綁定門市店員（同時進門市待辦）；購物、會員相關轉全國電子客服
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (id INTEGER PRIMARY KEY, user_id INTE
     ['長輩關懷與隱私', '有異常時會怎麼通知？', '先用燈光與語音問長輩本人，長輩按「我很好」就結束；沒有回應才依序通知主要聯絡人（LINE＋語音電話）、第二聯絡人、就近聯絡人。由家人判斷是否撥打 119，門市不參與緊急處理。', '異常、通知、沒回應、跌倒、緊急、怎麼通知', 'all', PROP, ''],
     ['長輩關懷與隱私', '長輩不同意可以安裝嗎？', '不行。不論子女或長輩付費，都要長輩本人確認、同意才成交；長輩不同意，子女不能代為下單。', '不同意、代簽、代下單、長輩同意', 'all', PROP, ''],
     ['評估與到府安裝', '手機不支援 AR 怎麼辦？', 'Android 手機可在揪居家裡用 AR 點兩點量距離；iPhone 與其他手機可拍一張旁邊放了尺的照片換算長度，或用捲尺量好後手動輸入。都量不準時，門市會派人到府補量。', 'AR、量不準、iPhone、量測、捲尺、測量', 'family', PROP, ''],
-    ['評估與到府安裝', '誰會來家裡安裝？', '協力技師負責設備安裝與教學；需要打門檻、改浴室門等工程時，由協力工班先施工，協力技師後安裝。', '誰來、技師、工班、施工、安裝', 'all', PROP, ''],
+    ['評估與到府安裝', '誰會來家裡安裝？', '師傅負責設備安裝與教學；需要打門檻、改浴室門等工程時，由施工師傅先做，安裝師傅後安裝。', '誰來、師傅、施工師傅、施工、安裝', 'all', PROP, ''],
     ['評估與到府安裝', '安裝要多久？', '揪夜安臥室到浴室一般半天內完成；含改造工程時，門市店員會先排工程再排安裝，完成後請長輩跟著走一次動線驗收。', '多久、時間、半天、驗收', 'all', PROP, ''],
     ['揪心願', '誰可以按「我也需要」？', '只有訂閱該場域方案的家庭可以按「我也需要」（例如臥室到浴室的作品要訂閱揪夜安）；其他人可以先追蹤，有進度會通知。', '我也需要、支持、按讚、共鳴、誰可以', 'all', PROP, ''],
     ['揪心願', '作品達到 100 戶之後呢？', '共鳴分三段：30 天內 20 戶、90 天內 50 戶、累積 100 戶後進入總部每季審查。通過後開放預購，達成團戶數才量產，未達全額退款。', '100 戶、門檻、審查、預購、量產', 'all', PROP, ''],
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS faq_logs (id INTEGER PRIMARY KEY, user_id INTEGER, ro
       const hid = await myHousehold(u), d = one('SELECT * FROM devices WHERE id=? AND household_id=?', [+b.device_id, hid]); if (!d) return ERR('找不到家電', 404);
       if (d.source === '到府安裝') return ERR('揪夜安關懷設備請找門市店員處理', 400);
       if (one("SELECT id FROM requests WHERE household_id=? AND kind='線上報修' AND status='待處理' AND note LIKE ?", [hid, d.name + '｜%'])) return J({ duplicate: true });
-      run("INSERT INTO requests(household_id,user_id,kind,note) VALUES(?,?,'線上報修',?)", [hid, u.id, d.name + '｜' + String(b.note || '待技師聯絡').slice(0, 60)]);
+      run("INSERT INTO requests(household_id,user_id,kind,note) VALUES(?,?,'線上報修',?)", [hid, u.id, d.name + '｜' + String(b.note || '待師傅聯絡').slice(0, 60)]);
       persist(); return J({ ok: true });
     }],
   ]);

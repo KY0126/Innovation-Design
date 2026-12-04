@@ -91,7 +91,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
   // ---------- 掛在既有畫面 ----------
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
     if (S.me && S.me.role && S.me.role !== 'family' && !/^t|^rw/.test(v)) return;
-    // 技師今日工單：狀態欄同寬、靠右，不用勾勾
+    // 師傅今日工單：狀態欄同寬、靠右，不用勾勾
     view.querySelectorAll('.pks').forEach(x => { x.textContent = x.textContent.replace(/^✓\s*/, ''); });
     if (v === 'm1') { // 一般設定加「個資與同意紀錄」
       const sec = [...view.querySelectorAll('.sec')].find(x => x.textContent.trim() === '一般設定'); const box = sec && sec.nextElementSibling;
@@ -120,11 +120,11 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
         ${open && !m ? `<div class="bk">${CS('收行銷訊息前請閱讀', ['只用你的手機與 LINE 帳號寄送優惠與活動', '不影響安全通知與服務進度通知', '可以在這裡或「個資與同意紀錄」隨時取消'], [ck('mkt', '我同意收到全國電子與揪居家的行銷訊息', F().mktCk)])}<div class="pad"><button class="btn ${F().mktCk ? '' : 'off'}" data-lg="mktOk">確認開啟</button></div></div>` : ''}`);
     }
     if (v === 'rwc') { // 打卡碼頁：浴室裡面要長輩同意才拍
-      const pad = [...view.querySelectorAll('.scroll .pad')].pop(); if (pad && !view.querySelector('[data-lgbath]')) pad.insertAdjacentHTML('beforebegin', `<div class="bk" data-lgbath="1">${CS('技師要拍施工前照片', ['只拍設備位置，<b>不拍人</b>', '浴室裡面要你同意才拍', '照片放在完工報告，給你和家人看'], [ck('bath', '可以拍浴室裡面', ld().bath)])}</div>`);
+      const pad = [...view.querySelectorAll('.scroll .pad')].pop(); if (pad && !view.querySelector('[data-lgbath]')) pad.insertAdjacentHTML('beforebegin', `<div class="bk" data-lgbath="1">${CS('師傅要拍施工前照片', ['只拍設備位置，<b>不拍人</b>', '浴室裡面要你同意才拍', '照片放在完工報告，給你和家人看'], [ck('bath', '可以拍浴室裡面', ld().bath)])}</div>`);
     }
     if (v === 'escart' && S.esc && S.esc.step === 2 && !view.querySelector('[data-lgshop]')) { // 結帳：退貨與 7 天猶豫期；以租代買租約
       const sum = view.querySelector('.essum'); const rent = /租/.test(S.esc.pay || '');
-      if (sum) sum.insertAdjacentHTML('afterend', `<div class="bk" data-lgshop="1">${CS('結帳前請閱讀', ['<b>7 天猶豫期</b>：收到商品 7 天內可退貨，商品需完整', '<b>安裝</b>：技師到府安裝並回收舊機；安裝後的施工費不退', rent ? '<b>以租代買</b>：期滿前設備屬全國電子，期滿歸你；提前解約依租約計算' : '<b>發票</b>：開立電子發票，存到你的會員載具'], [ck('shop7', '我已閱讀退貨與 7 天猶豫期說明', F().shop7)].concat(rent ? [ck('rent', '我已閱讀並同意以租代買租約', F().rent)] : []), '看完整條款')}</div>`);
+      if (sum) sum.insertAdjacentHTML('afterend', `<div class="bk" data-lgshop="1">${CS('結帳前請閱讀', ['<b>7 天猶豫期</b>：收到商品 7 天內可退貨，商品需完整', '<b>安裝</b>：師傅到府安裝並回收舊機；安裝後的施工費不退', rent ? '<b>以租代買</b>：期滿前設備屬全國電子，期滿歸你；提前解約依租約計算' : '<b>發票</b>：開立電子發票，存到你的會員載具'], [ck('shop7', '我已閱讀退貨與 7 天猶豫期說明', F().shop7)].concat(rent ? [ck('rent', '我已閱讀並同意以租代買租約', F().rent)] : []), '看完整條款')}</div>`);
     }
     if (v === 'ai' && !ld().ai && !view.querySelector('.lgAi')) { // 揪問 AI 第一次使用
       const sc = view.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div class="lgAi"><b>揪問 AI 使用說明</b>・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」<button class="btn ghost" data-lg="aiOk">我知道了</button></div>`);
@@ -134,7 +134,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
   // AR 第一次開相機前先說明
   function arSheet() {
     const v = document.getElementById('view'); if (!v || v.querySelector('.lgOv')) return;
-    v.insertAdjacentHTML('beforeend', `<div class="lgOv" role="dialog" aria-modal="true" aria-label="開相機前說明"><div class="sh bk"><div class="big">相機使用說明</div><div class="wait"><div class="ln"><span>拍什麼</span><span>只量地面、門框、門檻，不拍人</span></div><div class="ln"><span>存多久</span><span>只存量到的尺寸；照片量完就刪除</span></div><div class="ln"><span>給誰看</span><span>你的門市店員和到府技師</span></div></div>
+    v.insertAdjacentHTML('beforeend', `<div class="lgOv" role="dialog" aria-modal="true" aria-label="開相機前說明"><div class="sh bk"><div class="big">相機使用說明</div><div class="wait"><div class="ln"><span>拍什麼</span><span>只量地面、門框、門檻，不拍人</span></div><div class="ln"><span>存多久</span><span>只存量到的尺寸；照片量完就刪除</span></div><div class="ln"><span>給誰看</span><span>你的門市店員和到府師傅</span></div></div>
       <div style="padding:0 12px">${ck('ar', `我已了解，並已取得${EN()}同意在家中量測`, F().arCk)}</div><div class="bt"><button class="btn ${F().arCk ? '' : 'off'}" data-lg="arOk">開啟相機</button><button class="btn ghost" data-lg="arNo">先不要</button></div></div></div>`);
   }
   document.addEventListener('click', e => {
@@ -149,7 +149,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
     if (d.lginva) { const a2 = d.lginva; if (a2 === 'line') toast('示範：用 LINE 傳送邀請碼'); if (a2 === 'copy') toast('已複製邀請碼'); if (a2 === 'cancel') { S.invite = null; set('inv', null); toast('已取消邀請，邀請碼失效'); } f.invSheet = false; if (a2 === 'elder') return go('invel'); return keep(); }
     if (d.lgck) { const k = d.lgck;
       if (k === 'c2') f.c2ck = !f.c2ck; else if (k === 'mkt') f.mktCk = !f.mktCk; else if (k === 'shop7') f.shop7 = !f.shop7; else if (k === 'rent') f.rent = !f.rent;
-      else if (k === 'bath') { const on = !ld().bath; set('bath', on); toast(on ? '已同意：技師可以拍浴室裡面' : '已取消：技師不拍浴室裡面'); }
+      else if (k === 'bath') { const on = !ld().bath; set('bath', on); toast(on ? '已同意：師傅可以拍浴室裡面' : '已取消：師傅不拍浴室裡面'); }
       else if (k === 'ar') { f.arCk = !f.arCk; const ov = document.querySelector('.lgOv'); if (ov) { ov.remove(); arSheet(); } return; }
       return keep(); }
     if (d.lgc2w) { f.c2w = d.lgc2w; return keep(); }

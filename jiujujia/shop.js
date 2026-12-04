@@ -23,14 +23,14 @@
     { sku: 'strip', n: '門檻提示燈條', cat: 'care', img: A + '09.jpg', price: 590 },
     { sku: 'btn', n: '床邊大按鍵開關', cat: 'care', img: A + '10.jpg', price: 490 },
     { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 350 },
-    { sku: 'rail', n: '起身扶手（含技師安裝）', cat: 'care', img: SH + 'rail.jpg', price: 2800, inst: 1 },
+    { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 2800, inst: 1 },
     { sku: 'gas', n: '瓦斯偵測器', cat: 'care', img: A + '11.jpg', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', cat: 'care', img: A + '11.jpg', price: 690 },
     { sku: 'plug', n: '智慧插座', cat: 'care', img: A + '12.jpg', price: 590 },
     { sku: 'ih', n: 'IH 單口爐', cat: 'care', img: A + '12.jpg', price: 2490 },
     { sku: 'speaker', n: '語音報平安音箱', cat: 'care', img: A + '12.jpg', price: 1490 },
     { sku: 'hygro', n: '溫濕度計', cat: 'care', img: A + '12.jpg', price: 490 },
-    { sku: 'rack', n: '電動曬衣架（含技師安裝）', cat: 'care', img: A + '12.jpg', price: 6990, inst: 1 },
+    { sku: 'rack', n: '電動曬衣架（含師傅安裝）', cat: 'care', img: A + '12.jpg', price: 6990, inst: 1 },
     { sku: 'washer', n: '洗脫烘洗衣機（1 級能效，含舊機回收）', cat: 'wash', img: A + '01.jpg', price: 26900, inst: 1 },
     { sku: 'ac', n: '1 級變頻冷氣（含標準安裝、舊機回收）', cat: 'ac', img: A + '02.jpg', price: 32900, inst: 1 },
     { sku: 'fridge', n: '1 級能效冰箱（含舊機回收）', cat: 'fridge', img: A + '04.jpg', price: 28900, inst: 1 },
@@ -46,7 +46,7 @@
       { sku: 'btn', q: 1, pin: [1], why: '躺著就按得到' },
       { sku: 'strip', q: 1, pin: [3], why: '浴室門檻高 3 cm' },
       { sku: 'mat', q: 1, pin: [3], why: '浴室門口地面濕' },
-      { sku: 'rail', q: 1, pin: [1], why: '床邊起身用｜含技師安裝', opt: 1 },
+      { sku: 'rail', q: 1, pin: [1], why: '床邊起身用｜含師傅安裝', opt: 1 },
     ],
   };
   const TIERS = [[2, 0.95, '95 折'], [3, 0.9, '9 折'], [5, 0.85, '85 折']];
@@ -242,7 +242,7 @@
     const ch = (k, v, on) => `<button data-esf="${k}|${v}" aria-pressed="${on}">${v}</button>`;
     return shell(top('冷暖空調', { ph: '在冷暖空調中搜尋' }) + demo(),
       `<div class="esflt"><div class="lb">坪數（依你家：臥室 ${ROOM} 坪）</div><div class="eschip">${SIZES.map(([v]) => ch('size', v, f.size === v)).join('')}</div>
-      <div class="lb">能效、價格、安裝</div><div class="eschip">${ch('g1', '1 級能效', !!f.g1)}${ch('price', '2 萬以下', f.price === '2 萬以下')}${ch('price', '2～3 萬', f.price === '2～3 萬')}<button aria-pressed="true" disabled>技師到府安裝</button></div></div>
+      <div class="lb">能效、價格、安裝</div><div class="eschip">${ch('g1', '1 級能效', !!f.g1)}${ch('price', '2 萬以下', f.price === '2 萬以下')}${ch('price', '2～3 萬', f.price === '2～3 萬')}<button aria-pressed="true" disabled>師傅到府安裝</button></div></div>
       <div class="esbar"><span>符合 ${L.length} 筆</span><span>排序：價格低到高</span></div>
       <div class="esgrid">${L.map((p) => card(p, 'esgc')).join('') || '<div class="muted" style="grid-column:1/-1;padding:20px;text-align:center">沒有符合的商品，換個坪數試試</div>'}</div><div style="height:12px"></div>`);
   };
@@ -266,14 +266,14 @@
         <button class="ex" data-esz="1" aria-expanded="false">看方案內容與長輩家情境 ⌄</button></div>`, foot: null };
     }
     const pins = NIGHT.pins.map(([n, x, y], i) => `<div class="espin" style="left:${x}%;top:${y}%">${i + 1}<i><b>${n}</b><small>${per[i]} 件</small></i></div>`).join('');
-    const cards = NIGHT.items.map((x) => { const q = BY[x.sku], on = !!sel[x.sku]; return `<button class="escd" data-esn="${x.sku}" aria-pressed="${on}">${x.sku === p.sku ? '<span class="me">這件</span>' : ''}<span class="k">${on ? '✓' : ''}</span><img src="${q.img}" alt=""><span class="loc">${x.pin.map((i) => `<span class="pn">${i}</span>`).join('')}${x.pin.length > 1 ? '各 1 顆' : NIGHT.pins[x.pin[0] - 1][0]}</span><b>${esc(q.n.replace('（背膠免鑽孔）', '').replace('（含技師安裝）', ''))}${x.q > 1 ? ' ×' + x.q : ''}</b><small>${esc(x.why)}</small><em>${$(q.price * x.q)}</em></button>`; }).join('');
+    const cards = NIGHT.items.map((x) => { const q = BY[x.sku], on = !!sel[x.sku]; return `<button class="escd" data-esn="${x.sku}" aria-pressed="${on}">${x.sku === p.sku ? '<span class="me">這件</span>' : ''}<span class="k">${on ? '✓' : ''}</span><img src="${q.img}" alt=""><span class="loc">${x.pin.map((i) => `<span class="pn">${i}</span>`).join('')}${x.pin.length > 1 ? '各 1 顆' : NIGHT.pins[x.pin[0] - 1][0]}</span><b>${esc(q.n.replace('（背膠免鑽孔）', '').replace('（含師傅安裝）', ''))}${x.q > 1 ? ' ×' + x.q : ''}</b><small>${esc(x.why)}</small><em>${$(q.price * x.q)}</em></button>`; }).join('');
     const tiers = TIERS.map((t, i) => { const nx = TIERS[i + 1], on = c.tier && c.tier[0] === t[0], isNext = c.next && c.next[0] === t[0]; return `<span class="${on ? 'on' : isNext ? 'nx' : ''}"><b>${t[0]}${nx && nx[0] - 1 > t[0] ? '～' + (nx[0] - 1) : ''} 件</b>${t[2]}</span>`; }).join('');
     const miss = c.next && c.next[0] - c.n === 1 ? NIGHT.items.find((x) => !sel[x.sku]) : null;
     return {
       html: `<div class="estz" id="esZone"><div class="hd"><span class="tg2">揪夜安方案專區</span><span class="in">依${EN()}家評估</span><h3>揪夜安｜臥室到浴室</h3><p>晚上起身，從床邊到浴室一路有光、不滑倒</p>
         <div class="scn"><img src="${NIGHT.img}" alt="長輩家公版：臥室、走道、浴室">${pins}<div class="cap">長輩家公版｜臥室出門經走道約 4～5 公尺</div></div></div>
         <div class="sb2">已依評估勾好，可以取消；起身扶手為加購</div><div class="escards">${cards}</div>
-        <div class="estiers">${tiers}</div>${miss ? `<div class="eshint">再加${esc(BY[miss.sku].n.replace('（含技師安裝）', ''))}就是 ${c.next[0]} 件，整組 ${c.next[2]}</div>` : c.next ? `<div class="eshint">再選 ${c.next[0] - c.n} 件就 ${c.next[2]}</div>` : ''}
+        <div class="estiers">${tiers}</div>${miss ? `<div class="eshint">再加${esc(BY[miss.sku].n.replace('（含師傅安裝）', ''))}就是 ${c.next[0]} 件，整組 ${c.next[2]}</div>` : c.next ? `<div class="eshint">再選 ${c.next[0] - c.n} 件就 ${c.next[2]}</div>` : ''}
         <button class="escl" data-esz="0" aria-expanded="true">收合方案 ︿</button></div>`,
       foot: `<div class="essbar"><div class="l">已選 ${c.n} 件 ${c.off ? `<s>${$(c.sum)}</s>` : ''}<br>${c.off ? '組合價' : '小計'}<b>${$(c.sum - c.off)}</b>${c.off ? `<i>省 ${$(c.off)}</i>` : ''}</div><button data-esadd="night" ${c.n ? '' : 'disabled'}>${c.n} 件加入購物車</button></div>`,
     };
@@ -289,9 +289,9 @@
       ${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
     let foot = `<div class="esab"><button class="a" data-esadd="${p.sku}">加入購物車</button><button class="b" data-esbuy="${p.sku}">直接購買</button></div>`;
     if (f) body += `<div class="esfit" id="esFit"><h4>放進我家看看｜${EN()}家 臥室</h4><div class="mp"><div>臥室大小<b>${ROOM} 坪</b>AR 量測</div><div>這台適合<b>${p.fit[0]}～${p.fit[1]} 坪</b>${p.kw}kW</div></div>
-      <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}<button class="a" data-es="ar">AR 放現場看看</button></div><div class="nt">依房間尺寸估算，最後以技師到府確認為準</div></div>`;
+      <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}<button class="a" data-es="ar">AR 放現場看看</button></div><div class="nt">依房間尺寸估算，最後以師傅到府確認為準</div></div>`;
     if (inNight(p.sku)) { const z = nightZone(p); body += z.html; if (z.foot) foot = z.foot; }
-    body += `<div class="esacc">${ACC.map(([k, l]) => `<div><button data-esacc="${k}" aria-expanded="${!!acc[k]}">${l}<span>${acc[k] ? '－' : '＋'}</span></button>${acc[k] ? `<p>${k === 'spec' ? (p.size ? `機身 ${p.size.join('×')} cm（寬×高×深）；` : '') + (p.spec ? p.spec.map(([a, b]) => a + ' ' + b).join('；') : '規格以官網為準') : k === 'ship' ? (p.inst ? '技師到府安裝，<b>結帳時可選安裝時段</b>，不用等門市來電。' : '宅配到府，約 2～3 個工作天。') : (p.cat === 'care' ? '揪夜安設備由綁定門市負責保固與檢修。' : '原廠保固；裝好後自動放進「家電檔案」，到期前會提醒。')}</p>` : ''}</div>`).join('')}</div><div style="height:12px"></div>`;
+    body += `<div class="esacc">${ACC.map(([k, l]) => `<div><button data-esacc="${k}" aria-expanded="${!!acc[k]}">${l}<span>${acc[k] ? '－' : '＋'}</span></button>${acc[k] ? `<p>${k === 'spec' ? (p.size ? `機身 ${p.size.join('×')} cm（寬×高×深）；` : '') + (p.spec ? p.spec.map(([a, b]) => a + ' ' + b).join('；') : '規格以官網為準') : k === 'ship' ? (p.inst ? '師傅到府安裝，<b>結帳時可選安裝時段</b>，不用等門市來電。' : '宅配到府，約 2～3 個工作天。') : (p.cat === 'care' ? '揪夜安設備由綁定門市負責保固與檢修。' : '原廠保固；裝好後自動放進「家電檔案」，到期前會提醒。')}</p>` : ''}</div>`).join('')}</div><div style="height:12px"></div>`;
     return shell(head, body, foot);
   };
 
@@ -320,7 +320,7 @@
       if (!S.me) body += '<div class="esgst">還沒登入也可以先放購物車；按「去結帳」再登入，商品會保留</div>';
       const qty = (x) => `<div class="esq"><button data-esq="${x.sku}|${x.qty - 1}" aria-label="減少">−</button><span>${x.qty}</span><button data-esq="${x.sku}|${x.qty + 1}" aria-label="增加">＋</button></div>`;
       const nIds = cb.items.map((x) => x.sku);
-      body += L.filter((x) => !nIds.includes(x.sku)).map((x) => { const p = BY[x.sku]; return `<div class="esci"><img src="${p.img}" alt=""><div class="t">${esc(p.n)}<small>${p.inst ? '技師到府安裝' : '宅配'}${x.src ? '｜來自' + esc(x.src) : ''}</small><b>${$(p.price * x.qty)}</b>${qty(x)}</div></div>`; }).join('');
+      body += L.filter((x) => !nIds.includes(x.sku)).map((x) => { const p = BY[x.sku]; return `<div class="esci"><img src="${p.img}" alt=""><div class="t">${esc(p.n)}<small>${p.inst ? '師傅到府安裝' : '宅配'}${x.src ? '｜來自' + esc(x.src) : ''}</small><b>${$(p.price * x.qty)}</b>${qty(x)}</div></div>`; }).join('');
       if (cb.items.length) {
         const r = cb.tier ? cb.tier[1] : 1, nx = cb.next, miss = nx && nx[0] - cb.n === 1 ? BY[cb.missing[0]] : null;
         const nxOff = miss ? Math.round((cb.sum + miss.price) * (1 - nx[1])) - cb.off : 0;

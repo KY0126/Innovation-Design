@@ -1,5 +1,5 @@
 // 揪居家導覽：右側說明面板＋畫面上的編號框（和 Demo 影片同一套呈現方式）
-// 不加遮罩、不跳視窗；一個揪居家 App（家庭／門市店員／技師）＋企業管理端（電腦版），換身分時真的登出再登入
+// 不加遮罩、不跳視窗；一個揪居家 App（家庭／門市店員／師傅）＋企業管理端（電腦版），換身分時真的登出再登入
 (function () {
   if (window.JJJ_LIVE) return; // 實用版不顯示導覽
   const PAGE = /admin\.html/.test(location.pathname) ? 'adm' : /consultant\.html/.test(location.pathname) ? 'con' : 'app';
@@ -14,7 +14,7 @@
     admin: { n: '企業管理端（電腦版）', page: 'adm', url: 'admin.html' },
   };
   const PLACE = { app: '揪居家 App', con: '企業管理端（電腦版）', adm: '企業管理端（電腦版）' };
-  const WHO = { 'chen@example.com': '陳小姐（三明治世代）', 'li@example.com': '李小姐（關懷中家庭）', 'advisor@example.com': '王小明（門市店員）', 'tech@example.com': '吳技師（協力技師）', 'manager@example.com': '張經理（總部）' };
+  const WHO = { 'chen@example.com': '陳小姐（三明治世代）', 'li@example.com': '李小姐（關懷中家庭）', 'advisor@example.com': '王小明（門市店員）', 'tech@example.com': '吳師傅（師傅）', 'manager@example.com': '張經理（總部）' };
   const CH = ['先評估', '再改善', '後關心', '總部', '接下來'];
   const F = (o) => Object.assign({ end: 'family', as: 'chen@example.com' }, o);
   const A = (o) => Object.assign({ end: 'advisor', as: 'advisor@example.com' }, o);
@@ -38,19 +38,19 @@
       flow: ['App｜家庭'], act: { click: '#arDemo', label: '幫我開始量', wait: 8800 } }),
     F({ ch: 0, t: '量尺寸、認材質',
       items: [['~床邊到浴室走道寬@.card', '自動量出<b>走道 92 cm、門檻 2 cm</b>與插座位置'], ['[data-mat="bath|ok"]', 'AI 判讀<b>浴室地板是磁磚</b>，家人按「✓ 對」才算數'], ['~帶入量測結果', '三種材質都確認後，才能<b>帶入量測結果</b>']],
-      why: 'AI 只提出建議，最後由人確認，避免誤判一路傳到施工現場。材質會決定技師的安裝方式，例如鋁框門改用背膠。',
-      flow: ['App｜家庭', '門市店員（電腦版）・案件量測', 'App｜技師・安裝方式'], act: { fn: 'diag', label: '幫我確認材質並答完五題' } }),
+      why: 'AI 只提出建議，最後由人確認，避免誤判一路傳到施工現場。材質會決定師傅的安裝方式，例如鋁框門改用背膠。',
+      flow: ['App｜家庭', '門市店員（電腦版）・案件量測', 'App｜師傅・安裝方式'], act: { fn: 'diag', label: '幫我確認材質並答完五題' } }),
     F({ ch: 0, t: '推薦：夜間動線照明', nav: ['home', 'b3'],
       items: [['~夜間動線照明', '依五個作息問題，推薦<b>夜間動線照明</b>'], ['#cmp_b3', '<b>安裝前後對比</b>：左右拖曳中間把手'], ['[data-go="optA"]', '看哪裡需要處理']],
       why: '先給一個最需要的建議，不一次塞滿商品；前後對比讓家人在家就看得到裝了之後的樣子。',
       flow: ['App｜家庭'], act: { click: '[data-go="optA"]', label: '幫我點 ③' } }),
     F({ ch: 0, mode: 'short', t: '全家場域方案：3D 與 2D', nav: ['home', 'm2', 'x24'],
       items: [['.zmap', '同一張林媽媽家的圖：<b>3D 看是哪個空間，2D 看設備位置</b>'], ['[data-zm]', '上方切換 3D 居家模型與 2D 平面圖'], ['~揪夜安@.card', '試點期只開放<b>揪夜安</b>，其他場域標擴展期']],
-      why: '先讓家人看懂「是哪個空間」，再讓門市店員與技師看清楚設備位置；需求寫在商品前面，家人知道為什麼買。',
-      flow: ['App｜家庭', '門市店員（電腦版）・方案圖面', 'App｜技師・施工圖'] }),
+      why: '先讓家人看懂「是哪個空間」，再讓門市店員與師傅看清楚設備位置；需求寫在商品前面，家人知道為什麼買。',
+      flow: ['App｜家庭', '門市店員（電腦版）・方案圖面', 'App｜師傅・施工圖'] }),
     F({ ch: 0, mode: 'short', t: '交給門市店員：預約門市諮詢', nav: ['home', 'b4'],
       items: [['~選擇門市', '選門市與時段，<b>長輩本人到店確認</b>'], ['~你的門市店員', '先認識<b>你的門市店員</b>：認證與主打技'], ['~自動帶給門市店員', 'AR 量測與診斷結果<b>自動帶給店員</b>，到店不用再講一次']],
-      why: '家人只要面對一位門市店員；報價、工班與安裝由門市整合，長輩本人同意才成交。',
+      why: '家人只要面對一位門市店員；報價、施工師傅與安裝由門市整合，長輩本人同意才成交。',
       flow: ['App｜家庭', '門市店員（電腦版）・新進案件', '企業管理端｜預約與派工'], last: '接下來換成李小姐（App｜家庭），看已經裝好揪夜安的家庭。' }),
     F({ ch: 0, mode: 'full', t: '看結果：先講結論', nav: ['home', 'b3', 'optA'],
       items: [['~個地方建議處理', '先講結論：<b>幾個地方</b>建議處理'], ['~居家安全地圖@.card', '六個空間用<b>紅黃綠燈</b>標出風險'], ['[data-v5go="hall"]', '走道：<b>紅燈</b>，偏暗又有門檻']],
@@ -69,8 +69,8 @@
       why: '能用免費調整或小設備解決的，就不推大工程；確定後回到全屋總覽。',
       flow: ['App｜家庭'], act: { click: '[data-v5ok]', label: '幫我確定' } }),
     F({ ch: 0, mode: 'full', t: '交給門市店員',
-      items: [['[data-v5toC]', '全國電子與協力工班的項目，放在<b>同一張清單</b>']],
-      why: '家人只要面對一位門市店員，不必自己分別聯絡水電、工班與門市。',
+      items: [['[data-v5toC]', '全國電子與施工師傅的項目，放在<b>同一張清單</b>']],
+      why: '家人只要面對一位門市店員，不必自己分別聯絡水電、施工師傅與門市。',
       flow: ['App｜家庭'], act: { click: '[data-v5toC]', label: '幫我打開' } }),
     F({ ch: 0, mode: 'full', t: '請門市店員報價', nav: ['home', 'b3', 'optA', 'optC'],
       items: [['~全屋改善前後@.card', '<b>全屋改善前後</b>：六個空間全部綠燈（預估）'], ['~已選的改善方式@.card', '已選的方式：<b>簡易施工＋全國電子安裝</b>'], ['[data-v5handoff]', '<b>請門市店員確認並報價</b>']],
@@ -89,13 +89,13 @@
       why: 'AI 分析是參考，不是正式鑑定。門市店員先讀懂理由，才能向家人說清楚。',
       flow: ['App｜家庭・AR 量測', '門市店員（電腦版）'] }),
     A({ ch: 0, t: '整合成一張報價', nav: { view: 'case', hid: 3, tab: 5 },
-      items: [['~整合報價（編輯中）@.panel', '設備、安裝與<b>協力工班工程</b>合成一張'], ['~報價版本@.panel', '每次修改都留下<b>版本</b>']],
+      items: [['~整合報價（編輯中）@.panel', '設備、安裝與<b>施工師傅工程</b>合成一張'], ['~報價版本@.panel', '每次修改都留下<b>版本</b>']],
       why: '家電與工程不再各報各的價。待估價項目不套用示範價格；送出後保留版本，<b>最新一版就是正式版本</b>，長輩同意的是這一版。',
       flow: ['門市店員（電腦版）', 'App｜家庭・專屬方案'], act: { click: '[data-q="send"]', label: '幫我送出正式版本' } }),
     A({ ch: 1, t: '工作包與施工順序', nav: { view: 'case', hid: 3, tab: 7 },
-      items: [['~協力工班施工@.pkc', '<b>協力工班</b>先做需要動工的項目'], ['~關懷設備@.pkc', '<b>協力技師</b>再安裝設備'], ['~長輩逐區驗收@.pkc', '最後由<b>長輩逐區驗收</b>']],
+      items: [['~師傅施工@.pkc', '<b>施工師傅</b>先做需要動工的項目'], ['~關懷設備@.pkc', '<b>師傅</b>再安裝設備'], ['~長輩逐區驗收@.pkc', '最後由<b>長輩逐區驗收</b>']],
       why: '先工程後設備，前一步沒完成，後一步顯示等待，避免剛裝好的設備被施工拆掉。',
-      flow: ['門市店員（電腦版）', 'App｜技師・工作包', '企業管理端｜工單'], last: '接下來回到揪居家 App，王小明在門市把手機轉給長輩，確認正式版本。' }),
+      flow: ['門市店員（電腦版）', 'App｜師傅・工作包', '企業管理端｜工單'], last: '接下來回到揪居家 App，王小明在門市把手機轉給長輩，確認正式版本。' }),
     P({ ch: 1, t: '門市店員手機版｜下一個行程', nav: ['home'],
       items: [['.nexttrip', '最上方是<b>下一個行程</b>：AR 量到的尺寸與燈號'], ['[data-a="aHandElder"]', '到府時<b>把手機轉給長輩</b>，大字確認']],
       why: '手機版只用在問診與長輩確認；報價、派工、差異核准都在門市電腦，畫面不會擠在一起。',
@@ -103,35 +103,35 @@
     P({ ch: 1, t: '把手機轉給長輩：同意正式版本', pre: async J => { await J.openBoard(3); J.tourGo(['a1', 'apm', 'aec']); },
       items: [['~報價版本@.card', '顯示電腦版送出的<b>正式版本</b>，長輩同意的是這一版'], ['~會裝這些@.card', '大字列出<b>會裝哪些</b>，長輩看得懂'], ['[data-a="elderOk"]', '長輩本人按<b>同意這一版</b>才成交']],
       why: '門市店員在門市把手機轉給長輩，用大字說明。手機版只產出方案草稿，長輩同意的是電腦版整合好的正式報價（有版本號），避免各說各話。',
-      flow: ['App｜門市店員', 'App｜家庭・專屬方案', '企業管理端｜預約與派工'], last: '接下來換成吳技師，看他怎麼照圖安裝。' }),
-    T({ ch: 1, t: '技師｜今日工單', nav: ['t1'],
-      items: [['.card.focus', '今天的工單聚焦，<b>只看得到自己的</b>'], ['[data-snav="thist"]', '其他日期或已完成的工單在「<b>工單紀錄</b>」'], ['~技師只看得到工單所需資訊', '只看得到<b>工單所需資訊</b>，完整地址出發當天才顯示']],
-      why: '技師只拿到完成工作需要的資訊；住址與作息不會出現在其他人的畫面。',
-      flow: ['企業管理端｜派工', 'App｜技師'], act: { click: '.card.focus', label: '幫我打開工單 ①' } }),
+      flow: ['App｜門市店員', 'App｜家庭・專屬方案', '企業管理端｜預約與派工'], last: '接下來換成吳師傅，看他怎麼照圖安裝。' }),
+    T({ ch: 1, t: '師傅｜今日工單', nav: ['t1'],
+      items: [['.card.focus', '今天的工單聚焦，<b>只看得到自己的</b>'], ['[data-snav="thist"]', '其他日期或已完成的工單在「<b>工單紀錄</b>」'], ['~師傅只看得到工單所需資訊', '只看得到<b>工單所需資訊</b>，完整地址出發當天才顯示']],
+      why: '師傅只拿到完成工作需要的資訊；住址與作息不會出現在其他人的畫面。',
+      flow: ['企業管理端｜派工', 'App｜師傅'], act: { click: '.card.focus', label: '幫我打開工單 ①' } }),
     T({ ch: 1, t: '現在這一步', 
       items: [['.tnow', '最上方固定<b>現在這一步</b>，按「完成這一步」就往下'], ['.tnow [data-a="tDiffNow"]', '現場不符，直接<b>回報差異</b>，不用往下找']],
-      why: '技師在現場只要看最上面一張卡；完成一步就換下一步，差異回報也不用滑到清單最下面。',
-      flow: ['App｜技師'] }),
+      why: '師傅在現場只要看最上面一張卡；完成一步就換下一步，差異回報也不用滑到清單最下面。',
+      flow: ['App｜師傅'] }),
     T({ ch: 1, t: '施工圖只標號碼',
       items: [['.tmapc', '施工圖只標<b>順序號碼</b>，顏色代表狀態'], ['[data-tgrp="玄關"]', '依區域分組，點開就看到該區工作']],
       why: '圖上不放文字，現場一眼就知道下一步；桃紅待施工、深莓已完成、橘色差異、灰色是其他人員。',
-      flow: ['App｜技師'], act: { click: '[data-tgrp="玄關"]', label: '幫我展開「玄關」②' } }),
+      flow: ['App｜師傅'], act: { click: '[data-tgrp="玄關"]', label: '幫我展開「玄關」②' } }),
     T({ ch: 1, t: 'AI 帶出安裝方式，現場不符就回報', pre: J => { J.S.topen = '玄關'; J.S.tsel = 'pin:D2'; J.render(); },
       items: [['.trow.sel', '大門是鋁框：AI 帶出<b>背膠固定、不鑽孔</b>'], ['[data-a="tDiffGo"]', '現場不符就<b>回報差異</b>']],
-      why: '家人在評估時選定的安裝方式（例如鋁框門用背膠、不鑽孔），直接變成技師的施工依據。差異回報會出現在門市店員（電腦版）「今天」，由門市店員核准並更新圖面版本；手機版只提醒。',
-      flow: ['App｜技師', '門市店員（電腦版）・待審差異'], act: { fn: 'diff', label: '幫我回報一則差異' } }),
+      why: '家人在評估時選定的安裝方式（例如鋁框門用背膠、不鑽孔），直接變成師傅的施工依據。差異回報會出現在門市店員（電腦版）「今天」，由門市店員核准並更新圖面版本；手機版只提醒。',
+      flow: ['App｜師傅', '門市店員（電腦版）・待審差異'], act: { fn: 'diff', label: '幫我回報一則差異' } }),
     T({ ch: 1, t: '全部完成，請長輩驗收',
       items: [['.sum', '做完按「完成安裝」，工單變成<b>待驗收</b>']],
-      why: '技師不能自己結案，要由長輩確認才算完成。',
-      flow: ['App｜技師', 'App｜家庭・服務進度'], act: { fn: 'finish', label: '幫我做完其餘項目' } }),
+      why: '師傅不能自己結案，要由長輩確認才算完成。',
+      flow: ['App｜師傅', 'App｜家庭・服務進度'], act: { fn: 'finish', label: '幫我做完其餘項目' } }),
     T({ ch: 1, t: '長輩逐區驗收', pre: J => { J.S.acc = {}; J.S.accNote = ''; J.go('tacc'); },
       items: [['.tacc', '大字逐區確認：夜燈會不會亮、按鈕按不按得到']],
       why: '全部沒問題才驗收完成，摘要同步到家人的 App；有問題就退回，相關項目改回待施工。',
-      flow: ['App｜技師', 'App｜家庭・服務進度'], act: { fn: 'accept', label: '幫長輩驗收' }, last: '接下來換成李小姐（App｜家庭），看已經在用揪夜安的家庭。' }),
+      flow: ['App｜師傅', 'App｜家庭・服務進度'], act: { fn: 'accept', label: '幫長輩驗收' }, last: '接下來換成李小姐（App｜家庭），看已經在用揪夜安的家庭。' }),
     L({ ch: 1, mode: 'short', t: '安裝進度與驗收紀錄', nav: ['home', 'm2', 'ch', 'ip'], home: 'parents',
       items: [['.s4hd', '分 4 段：預約、到府、施工、完工，<b>已完成的段可以點開看當時畫面</b>']],
       why: '家人不在現場也知道裝到哪裡；驗收由長輩本人確認，紀錄同步給門市店員。',
-      flow: ['App｜技師', 'App｜家庭', '門市店員（電腦版）'] }),
+      flow: ['App｜師傅', 'App｜家庭', '門市店員（電腦版）'] }),
     L({ ch: 2, t: '後關心｜揪居家', nav: ['home', 'm2', 'hf'], home: 'parents',
       items: [['[data-h2td] .hd', '家電檔案最上面，一眼看到<b>需處理幾項</b>'], ['~夜燈@.h2i', '夜燈裝滿一年<b>主動提醒</b>'], ['[data-rbook]', '<b>一鍵預約</b>就送出維護工單草稿']],
       why: '有人顧著，卻不打擾：平常只顯示一句狀態，有事才提醒。',
@@ -147,29 +147,29 @@
     M({ ch: 3, t: '企業管理端｜即時總覽', nav: { tab: 'live' },
       items: [['#nav', '側欄 7 項：即時總覽、派工與工單、服務地圖、家庭、揪心願、人員與夥伴、試點分析'], ['.today3', '總部與門市主管看到的是<b>同一份即時資料</b>']],
       why: '揪居家 App 與企業管理端資料即時串接；總部不用等月報，就能看到每一戶走到哪一步。',
-      flow: ['App｜家庭', '門市店員（電腦版）', 'App｜技師', '企業管理端'] }),
+      flow: ['App｜家庭', '門市店員（電腦版）', 'App｜師傅', '企業管理端'] }),
     M({ ch: 3, t: '預約與派工', nav: { tab: 'bk' },
-      items: [['~門市諮詢預約@.panel', '剛才的報價請求與一鍵預約，出現在這裡'], ['~到府工單@.panel', '合併到府：同一天排好技師']],
-      why: '一次到府就把夜燈與關懷設備裝好，減少技師來回。',
-      flow: ['App｜家庭', '企業管理端', 'App｜技師'], act: { click: '#nav [data-tab="bk"]', label: '打開預約與派工' } }),
+      items: [['~門市諮詢預約@.panel', '剛才的報價請求與一鍵預約，出現在這裡'], ['~到府工單@.panel', '合併到府：同一天排好師傅']],
+      why: '一次到府就把夜燈與關懷設備裝好，減少師傅來回。',
+      flow: ['App｜家庭', '企業管理端', 'App｜師傅'], act: { click: '#nav [data-tab="bk"]', label: '打開預約與派工' } }),
     M({ ch: 3, t: '工單', nav: { tab: 'wo' },
       items: [['details.job[open]', '每張工單都有<b>工作包、檢核清單、照片與狀態紀錄</b>']],
-      why: '技師的差異回報、門市店員的核准都留在工單裡，事後查得到。',
-      flow: ['App｜技師', '企業管理端'] }),
+      why: '師傅的差異回報、門市店員的核准都留在工單裡，事後查得到。',
+      flow: ['App｜師傅', '企業管理端'] }),
     M({ ch: 3, t: '揪心願', nav: { tab: 'wl' },
       items: [['#nav [data-tab="wl"]', '家庭設計的作品與心願集中在<b>揪心願</b>，上方分頁依工作順序排，紅字是待辦數'], ['~共鳴中@.panel', '共鳴中的作品看離 100 戶還差多少；達門檻才進審查看板，舊的文字心願在待審查，回覆後邀請拼成作品']],
       why: '先看需求再下單：心願達到門檻才開預購，門市不必壓庫存。',
       flow: ['App｜家庭', '企業管理端'] }),
-    M({ ch: 3, mode: 'full', t: '協力工班', nav: { tab: 'partner' },
-      items: [['~協力工班名單@.panel', '<b>協力工班</b>：每類每店一家，看保險與保固'], ['~協力工班工單@.panel', '協力工班的工單與進度']],
-      why: '會動到房子的工程交給簽約的協力工班，協力技師專心安裝設備。',
+    M({ ch: 3, mode: 'full', t: '施工師傅', nav: { tab: 'partner' },
+      items: [['~師傅名單@.panel', '<b>施工師傅</b>：每類每店一家，看保險與保固'], ['~施工師傅工單@.panel', '施工師傅的工單與進度']],
+      why: '會動到房子的工程交給簽約廠商的施工師傅，安裝師傅專心安裝設備。',
       flow: ['門市店員（電腦版）', '企業管理端'] }),
     M({ ch: 3, t: '服務地圖', nav: { tab: 'ops' },
       items: [['#mapView', '全台、縣市、門市街區，三層往下看']],
       why: '總部依導入階段決定擴張順序，每一戶的狀態都看得到。',
       flow: ['企業管理端'] }),
     M({ ch: 3, t: '試點分析', nav: { tab: 'kpi' },
-      items: [['~試點漏斗@.mg', '續訂率、轉換率、技師負荷、誤報率、驗收一次通過率，<b>達標才擴展</b>']],
+      items: [['~試點漏斗@.mg', '續訂率、轉換率、師傅負荷、誤報率、驗收一次通過率，<b>達標才擴展</b>']],
       why: '試點是為了驗證假設，不是為了衝量；沒達標就回到前面的步驟調整。',
       flow: ['企業管理端'] }),
     M({ ch: 4, t: '營運階段開關', nav: { tab: 'phase' },
@@ -189,7 +189,7 @@
   const FULL = LS.get('jjj_g_full') === '1';
   const STEPS = ALL.filter(s => FULL ? s.mode !== 'short' : s.mode !== 'full');
   const GRP = s => s.end === 'family' ? 'family' : s.end === 'tech' ? 'tech' : s.end === 'admin' ? 'admin' : 'advisor';
-  const GN = { family: '家庭', advisor: '門市店員', tech: '技師', admin: '總部' };
+  const GN = { family: '家庭', advisor: '門市店員', tech: '師傅', admin: '總部' };
   const track = i => { const g = GRP(STEPS[i]); const L = STEPS.map((x, k) => [x, k]).filter(([x]) => GRP(x) === g).map(([, k]) => k); return { g, L, pos: L.indexOf(i) + 1 }; };
   const num = i => FULL ? i + 1 : track(i).pos;
   const nextIdx = i => { if (FULL) return i + 1; const t = track(i); return t.pos < t.L.length ? t.L[t.pos] : -1; };
@@ -235,7 +235,7 @@ body.jgSheet{padding-bottom:48vh!important}body.jgSheet #view .scroll{padding-bo
 /* 右下角浮動元件（開啟導覽、瀏覽器展示版）約 110px 高：各頁捲動區底部留白，最後的按鈕才不會被蓋住 */
 .scroll{padding-bottom:76px!important}
 body>.ft,#app .ft,.ft{padding-bottom:70px!important}
-/* 底部有固定操作列（技師完工列）時，浮動元件改放到上方；AR 量測為全螢幕畫面，量測時先隱藏 */
+/* 底部有固定操作列（師傅完工列）時，浮動元件改放到上方；AR 量測為全螢幕畫面，量測時先隱藏 */
 body:has(.sum) #jgOpen{bottom:auto;top:66px}
 body:has(.sum) #webDemo{bottom:86px!important;top:auto}
 body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
@@ -363,7 +363,7 @@ body.jgSheet #webDemo{display:none!important}
         foot = `${i && (FULL || track(i).pos > 1) ? '<button data-t="prev">上一步</button>' : ''}<button class="p" data-t="login">幫我換帳號</button>`;
         s._items = []; setBoxes([]);
       } else {
-        const L1 = PAGE === 'app' ? '這是<b>揪居家 App</b>的登入頁：家庭、門市店員、技師都從這裡登入' : PAGE === 'con' ? '這是<b>企業管理端（電腦版）</b>的門市店員登入頁，在門市電腦整合報價、排工作包' : '這是<b>企業管理端（電腦版）</b>的登入頁，總部與門市主管使用';
+        const L1 = PAGE === 'app' ? '這是<b>揪居家 App</b>的登入頁：家庭、門市店員、師傅都從這裡登入' : PAGE === 'con' ? '這是<b>企業管理端（電腦版）</b>的門市店員登入頁，在門市電腦整合報價、排工作包' : '這是<b>企業管理端（電腦版）</b>的登入頁，總部與門市主管使用';
         const W1 = PAGE === 'app' ? '一個 App 依帳號身分分流；總部帳號會提示改用企業管理端（電腦版）。' : '手機用揪居家 App，電腦用企業管理端；帳號放錯入口會提示改用哪一邊，資料即時串接。';
         body = `${tlHtml(s.ch)}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>${PLACE[PAGE]}登入</h2><div class="sec">看畫面上的編號</div><div class="li"><i>1</i><span>${L1}</span></div><div class="li"><i>2</i><span>示範帳號<b>一鍵登入｜${WHO[s.as]}</b></span></div><div class="sec">為什麼這樣設計</div><div class="why">${W1}</div>`;
         foot = `${i && (FULL || track(i).pos > 1) ? '<button data-t="prev">上一步</button>' : ''}<button class="p" data-t="login">幫我登入 ②</button>`;
@@ -372,7 +372,7 @@ body.jgSheet #webDemo{display:none!important}
       }
     } else {
       const items = s.items.map((it, k) => `<div class="li" data-k="${k}"><i>${k + 1}</i><span>${it[1]}</span></div>`).join('');
-      const mine = { family: 'App｜家庭', tech: 'App｜技師', advisor: '門市店員（電腦版）', advisorApp: 'App｜門市店員', admin: '企業管理端' }[s.end];
+      const mine = { family: 'App｜家庭', tech: 'App｜師傅', advisor: '門市店員（電腦版）', advisorApp: 'App｜門市店員', admin: '企業管理端' }[s.end];
       const flow = s.flow.length === 1 ? `資料存在${s.flow[0]}。` : `從${s.flow[0]}送出，${s.flow.slice(1).join('、')}即時看到。`;
       const fl = flash; flash = null;
       body = `${tlHtml(s.ch)}${fl ? `<div class="jgn">${fl.t}${fl.sub ? `<small>${fl.sub}</small>` : ''}</div>` : ''}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>${s.t}</h2><div class="sec s1">看畫面上的編號</div>${items}<div class="rest"><div class="sec">為什麼這樣設計</div><div class="why">${s.why}</div><div class="sec">資料去哪裡</div><div class="flow">${flow}</div>${s.last ? `<div class="msg">${s.last}</div>` : ''}${tocHtml(i)}</div>`;

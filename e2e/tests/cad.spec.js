@@ -54,7 +54,7 @@ test('揪心願白板：業界平面圖、拖曳零件、移動、復原、離�
   await page.click('[data-wnext="2"]');
   await expect(page.locator('#view')).toContainText('設備表');
   await expect(page.locator('#view .wsr')).toHaveCount(2);
-  await expect(page.locator('#view .wsr').first()).toContainText('技師安裝');
+  await expect(page.locator('#view .wsr').first()).toContainText('師傅安裝');
   await page.click('[data-wnext="3"]'); await page.click('[data-k4="notify|App"]'); await page.click('[data-wterm="rules"]'); await page.click('[data-wterm="license"]'); await page.click('[data-wsend]');
   await expect(page.locator('.top h1')).toHaveText('作品');
   // 作品頁：座標有存下來；平面圖、3D、夜間分頁；設備施工圖
@@ -93,13 +93,13 @@ test('作品沒有會發光的零件時，作品頁不放關燈看看', async ({
   expect(errs).toEqual([]);
 });
 
-test('技師施工圖：業界畫法、依工種自動開圖層、顯示範圍、展開某區放大', async ({ page }, info) => {
+test('師傅施工圖：業界畫法、依工種自動開圖層、顯示範圍、展開某區放大', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="tech@example.com"]'); await page.waitForTimeout(1500);
   await page.locator('[data-a="tOpen"]').first().click();
   await clockIn(page);
   await expect(page.locator('.tcad svg.cad')).toBeVisible();
-  // 吳技師負責關懷設備：預設只開弱電與感測
+  // 吳師傅負責關懷設備：預設只開弱電與感測
   await expect(page.locator('.tlhead')).toContainText('弱電與感測');
   await expect(page.locator('.tlhead')).toContainText('未開圖層');
   const n0 = await page.locator('.tcad [data-tpin]').count();

@@ -57,7 +57,7 @@ test('實用版第 4 批：總部用員工編號登入同一套後台；總覽�
   expect(it.bot).toMatchObject({ l: 'LINE 小幫手答得出來', v: 80, ok: true });
   // 帳號
   expect((await api(page, '/admin/users')).body.users.map((u) => u.role)).toEqual(['hq', 'advisor']);
-  const nu = (await api(page, '/admin/users', { method: 'POST', body: { email: 'E100009', name: '林技師', role: 'tech', store: 'Digital City 高雄民族店' } })).body;
+  const nu = (await api(page, '/admin/users', { method: 'POST', body: { email: 'E100009', name: '林師傅', role: 'tech', store: 'Digital City 高雄民族店' } })).body;
   expect(nu).toEqual({ id: '00000000-0000-4000-8000-000000000009', temp_password: 'Tmp12345ab' });
   expect(M.st.calls.find((c) => c.name === 'staff-admin' && c.body.action === 'create').body).toMatchObject({ email: 'E100009', role: 'tech' });
   expect((await api(page, '/admin/users/00000000-0000-4000-8000-000000000009', { method: 'POST', body: { reset_password: true } })).body.temp_password).toBe('Tmp99');
@@ -84,7 +84,7 @@ test('實用版第 4 批：FAQ 缺口來自 LINE 小幫手答不出來的問題�
   expect(f.gaps[0]).toMatchObject({ q: '可以幫忙換燈泡嗎', n: 2 });
   expect(f.stats).toEqual({ asked: 3, matched: 1, handed: 0 });
   expect(f.faq.length).toBeGreaterThan(10);
-  expect((await api(page, '/admin/faq', { method: 'POST', body: { cat: '家電保固與報修', q: '可以幫忙換燈泡嗎？', a: '揪夜安的夜燈由技師免費更換；一般燈泡請到門市購買。' } })).body.ok).toBe(true);
+  expect((await api(page, '/admin/faq', { method: 'POST', body: { cat: '家電保固與報修', q: '可以幫忙換燈泡嗎？', a: '揪夜安的夜燈由師傅免費更換；一般燈泡請到門市購買。' } })).body.ok).toBe(true);
   expect((await api(page, '/faq')).body.faq.some((x) => x.q === '可以幫忙換燈泡嗎？')).toBe(true);
   // 心願：回覆會通知家人
   await api(page, '/admin/wishes/31', { method: 'POST', body: { class: '夜間照明', reply: '已排入下次到府時加裝門口夜燈' } });

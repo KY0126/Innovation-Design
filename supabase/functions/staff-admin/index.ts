@@ -1,4 +1,4 @@
-// 總部建立、停用、重設員工帳號（生活顧問、技師、總部）；只有總部可以呼叫
+// 總部建立、停用、重設員工帳號（生活顧問、師傅、總部）；只有總部可以呼叫
 // 員工帳號：員工編號 E123456 → e123456@staff.jiujujia.example；臨時密碼只回傳這一次，請當面交給同仁
 import { createClient } from "npm:@supabase/supabase-js@2";
 

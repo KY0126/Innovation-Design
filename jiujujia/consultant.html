@@ -113,7 +113,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 <div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 AI 分析</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
 <form id="cLogin" novalidate><h3>門市店員登入</h3><div class="sub">請用門市配發的帳號；需已取得居安規劃認證</div><label>Email<input name="email" type="email" autocomplete="username"></label><label>密碼<input name="password" type="password" autocomplete="current-password"></label><div class="er" role="alert"></div><button class="go" type="submit">登入門市店員端</button>
 <div class="dm"><b>示範帳號</b><button type="button" data-demo="advisor@example.com">▶ 一鍵登入｜王小明（高雄民族店）</button></div>
-<div class="oth">家庭與技師 → <a href="app.html">揪居家 App（手機）</a>　總部 → <a href="admin.html">企業管理端（電腦版）</a></div></form></div></div>
+<div class="oth">家庭與師傅 → <a href="app.html">揪居家 App（手機）</a>　總部 → <a href="admin.html">企業管理端（電腦版）</a></div></form></div></div>
 <div class="app">
  <aside class="side" aria-label="門市店員端選單">
   <div class="logo"><i></i>揪居家｜門市店員端</div>
@@ -133,7 +133,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const api=async(p,o={})=>{const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json','X-JJJ':'1'},body:o.body?JSON.stringify(o.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'操作失敗');return d};
 const LC={r:['紅燈','var(--r)'],y:['黃燈','var(--y)'],g:['綠燈','var(--g)']};
 // 側邊欄 5 組 16 項（11/30 使用者照表確認，MD 清單 K11、K12）：只看自己門市
-const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['member','會員查詢'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','協力工班'],['act','活動']];
+const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['member','會員查詢'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','師傅管理'],['act','活動']];
 const NAVG={wb:'今日工作',cases:'案件',member:'顧客',after:'售後',prod:'工具'};
 const TABS=['案件摘要','AI 分析','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
 const ST={view:'wb',hid:3,tab:0,me:null,home:null,todos:null,plans:{},ids:[2,3,4]};
@@ -142,16 +142,16 @@ const IDS=()=>ST.ids;
 const OPTS={
  '走道':{why:'夜間偏暗、有門檻，寬 92 cm',l:'r',items:[
   {t:'免費調整',n:'鞋櫃移出走廊',p:0,est:false,d:'當天',by:'家人自行調整',dep:'—',acc:'店員電話確認',chk:'無'},
-  {t:'全國電子安裝',n:'感應夜燈',p:900,est:false,d:'當天',by:'協力技師',dep:'確認插座位置',acc:'關燈測試感應距離與亮度',chk:'插座是否被家具擋住'},
-  {t:'簡易施工',n:'止滑卡扣地板（淺橡木）',p:2400,est:false,d:'半天',by:'協力工班｜地坪止滑',dep:'先於夜燈安裝',acc:'不拆除、可復原；協力工班書面保固',chk:'地面平整度'}]},
+  {t:'全國電子安裝',n:'感應夜燈',p:900,est:false,d:'當天',by:'師傅',dep:'確認插座位置',acc:'關燈測試感應距離與亮度',chk:'插座是否被家具擋住'},
+  {t:'簡易施工',n:'止滑卡扣地板（淺橡木）',p:2400,est:false,d:'半天',by:'施工師傅｜地坪止滑',dep:'先於夜燈安裝',acc:'不拆除、可復原；廠商書面保固',chk:'地面平整度'}]},
  '浴室':{why:'門檻 2 cm、磁磚地',l:'y',items:[
-  {t:'全國電子安裝',n:'斜坡墊＋止滑地墊',p:800,est:false,d:'當天',by:'協力技師',dep:'—',acc:'長輩實際走一次',chk:'門檻實際高度'},
-  {t:'簡易施工',n:'木製斜坡＋地面止滑',p:2600,est:false,d:'半天',by:'協力工班｜木作、地坪止滑',dep:'先於感測器安裝',acc:'協力工班書面保固',chk:'門框材質'},
-  {t:'改造工程',n:'移除門檻、更換止滑磁磚',p:null,est:true,d:'約 3 天',by:'協力工班｜泥作（含防水）',dep:'需事前核准的補助，核准前不施工',acc:'防水測試＋協力工班書面保固',chk:'需到府估價、確認防水層'}]},
+  {t:'全國電子安裝',n:'斜坡墊＋止滑地墊',p:800,est:false,d:'當天',by:'師傅',dep:'—',acc:'長輩實際走一次',chk:'門檻實際高度'},
+  {t:'簡易施工',n:'木製斜坡＋地面止滑',p:2600,est:false,d:'半天',by:'施工師傅｜木作、地坪止滑',dep:'先於感測器安裝',acc:'廠商書面保固',chk:'門框材質'},
+  {t:'改造工程',n:'移除門檻、更換止滑磁磚',p:null,est:true,d:'約 3 天',by:'施工師傅｜泥作（含防水）',dep:'需事前核准的補助，核准前不施工',acc:'防水測試＋廠商書面保固',chk:'需到府估價、確認防水層'}]},
  '浴室門':{why:'門往內開，長輩若在浴室跌倒可能擋住門',l:'y',items:[
-  {t:'全國電子安裝',n:'防夾門擋',p:300,est:false,d:'當天',by:'協力技師',dep:'—',acc:'開關門測試',chk:'無'},
-  {t:'簡易施工',n:'可從外側解鎖的把手',p:1800,est:false,d:'半天',by:'協力工班｜門窗（限浴室門）',dep:'—',acc:'外側解鎖測試',chk:'門扇材質'},
-  {t:'改造工程',n:'改為外開門或橫拉門',p:null,est:true,d:'約 1–3 天',by:'協力工班｜門窗（限浴室門）',dep:'租屋須房東同意',acc:'協力工班書面保固',chk:'需到府估價'}]}};
+  {t:'全國電子安裝',n:'防夾門擋',p:300,est:false,d:'當天',by:'師傅',dep:'—',acc:'開關門測試',chk:'無'},
+  {t:'簡易施工',n:'可從外側解鎖的把手',p:1800,est:false,d:'半天',by:'施工師傅｜門窗（限浴室門）',dep:'—',acc:'外側解鎖測試',chk:'門扇材質'},
+  {t:'改造工程',n:'改為外開門或橫拉門',p:null,est:true,d:'約 1–3 天',by:'施工師傅｜門窗（限浴室門）',dep:'租屋須房東同意',acc:'廠商書面保固',chk:'需到府估價'}]}};
 // 店員勾選、正式報價、補助、家庭交付與款式都存在資料庫，經 /api 讀寫（工作包 1）
 const SEL=window.JJJ_LIVE?{}:{3:{'走道':[1],'浴室':[0],'浴室門':[1]}},QUO={},SUB={},CH={};let HO=[],DR=[];
 const save=()=>{const hid=ST.hid;api('/advisor/selections/'+hid,{method:'PUT',body:{sel:SEL[hid]||{}}}).catch(()=>{});api('/advisor/subsidy/'+hid,{method:'PUT',body:{data:SUB[hid]||{}}}).catch(()=>{})};
@@ -163,7 +163,7 @@ const addM=(d,m)=>{const x=new Date(d.replace(' ','T'));x.setMonth(x.getMonth()+
 
 // 門市店員（門市電腦）登入頁：企業管理端（電腦版）的一部分；手機外出用揪居家 App
 function gateLogin(){return new Promise(res=>{const g=document.getElementById('cGate'),f=document.getElementById('cLogin'),er=f.querySelector('.er');g.hidden=false;
- const WR={family:'這是家庭帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',tech:'這是技師帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',hq:'這是總部帳號，請改用 <a href="admin.html">企業管理端（電腦版）</a>。'};
+ const WR={family:'這是家庭帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',tech:'這是師傅帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',hq:'這是總部帳號，請改用 <a href="admin.html">企業管理端（電腦版）</a>。'};
  async function go(email,pw){er.textContent='';try{const d=await api('/auth/login',{method:'POST',body:{email,password:pw}});if(d.user.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}er.innerHTML=WR[d.user.role]||'這個帳號不能在這裡登入。';return}g.hidden=true;res(d.user)}catch(x){er.textContent=x.message}}
  f.onsubmit=e=>{e.preventDefault();go(f.email.value.trim(),f.password.value)};
  f.querySelector('[data-demo]').onclick=e=>go(e.currentTarget.dataset.demo,'demo1234')})}
@@ -203,7 +203,7 @@ function tbl(h,rows){return `<table class="actbl"><thead><tr>${h.map(x=>`<th>${x
 function fams(){return cases().map(p=>p.household).filter(Boolean)}
 function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家庭');
  if(k==='visit')return pg('預約與來客 <small>預約諮詢、現場購買分開排；掃家電名片 QR 直接帶出顧客</small>',`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="b pri" data-x="scan">掃家電名片 QR</button><button class="b" data-x="walk">登記現場來客</button></div>`+tbl(['時間','類型','顧客','狀態'],[['14:00','預約諮詢',f(0),'<span class="tag">待接待</span>'],['10:30（明天）','預約諮詢',f(1),'<span class="tag ok">已指派</span>'],['現場','現場購買','走進來的顧客','<span class="tag gray">可直接開擺擺看</span>']]));
- if(k==='msg')return pg('訊息 <small>揪問 AI 轉過來的問題、LINE 官方帳號對話，統一在這裡回覆</small>',tbl(['來源','顧客','內容','狀態'],[['揪問 AI 轉店員',f(0),'夜燈太亮，媽媽睡不著，可以調嗎？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(1),'技師明天幾點到？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(2),'謝謝，安裝好了','<span class="tag ok">已回覆</span>']]));
+ if(k==='msg')return pg('訊息 <small>揪問 AI 轉過來的問題、LINE 官方帳號對話，統一在這裡回覆</small>',tbl(['來源','顧客','內容','狀態'],[['揪問 AI 轉店員',f(0),'夜燈太亮，媽媽睡不著，可以調嗎？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(1),'師傅明天幾點到？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(2),'謝謝，安裝好了','<span class="tag ok">已回覆</span>']]));
  if(k==='member')return pg('會員查詢 <small>輸入手機號碼，帶出家庭、家電檔案與保固；也可現場協助辦會員、補綁 LINE</small>',`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="mq" placeholder="輸入手機號碼，例如 0912000001" style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit"><button class="b pri" data-x="mq">查詢</button><button class="b" data-x="mreg">協助辦會員</button></div>`+tbl(['會員','綁定家庭','家電檔案','LINE'],[['陳小姐｜0912-000-001',f(0),'5 台｜2 台待處理','已綁定'],['李小姐｜0912-000-002',f(1),'3 台','未綁定 <button class="b" data-x="bind">協助補綁</button>']]));
  if(k==='coupon')return pg('優惠核銷 <small>掃會員條碼核銷 LINE 綁定禮、聯盟點數與折價券</small>',`<button class="b pri" data-x="scanc" style="margin-bottom:10px">掃會員條碼</button>`+tbl(['時間','會員','項目','狀態'],[['今天 11:20','陳小姐','LINE 綁定禮（示意）','<span class="tag ok">已核銷</span>'],['今天 10:05','李小姐','聯盟點數 200 點（示意）','<span class="tag ok">已核銷</span>']]));
  if(k==='subs')return pg('訂閱與方案 <small>續約、暫停；加購打掃與陪伴分階段開放</small>',tbl(['家庭','方案','到期','操作'],cases().filter(p=>p.phase>=3).map(p=>[esc(p.household),'揪夜安｜月費','續約前 30 天提醒','<button class="b" data-x="renew">續約</button> <button class="b" data-x="pause">暫停</button>']).concat([['—','加購：到府打掃、陪伴','分階段開放','<span class="tag gray">擴展期</span>']])));
@@ -211,7 +211,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
  if(k==='repair')return pg('報修與保固 <small>線上報修清單與保固狀態</small>',tbl(['家庭','設備','問題','保固'],[[f(0),'浴室門感測器','電量 12%','保固 2 年內'],[f(1),'床邊夜燈','亮度想調低','保固 2 年內']]));
  if(k==='wish')return pg('揪心願 <small>門市代記顧客心願、回覆本店心願；選品與出題由總部負責</small>',`<button class="b pri" data-x="wnew" style="margin-bottom:10px">幫顧客代記一則心願</button>`+tbl(['家庭','心願','狀態'],[[f(0),'希望夜燈不要太亮，媽媽怕睡不著','已回覆'],[f(1),'爸爸晚上起床找不到電燈開關','<button class="b" data-x="wrep">回覆</button>']]));
  if(k==='bbk')return pg('擺擺看（情境桌） <small>走進來的顧客直接擺給他看；已有案件的家庭帶入量好的格局</small>',`<button class="b pri" data-x="bbknew" style="margin-bottom:12px">開空白格局（現場顧客）</button><div class="mu" style="margin-bottom:6px">已有案件，帶入格局與目前方案：</div>`+cases().map(p=>`<button class="item" data-case="${p.household_id}" data-tabgo="2"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">開啟擺擺看（空間與成果）</span></span><span class="mu">›</span></button>`).join(''));
- if(k==='crew')return pg('協力工班 <small>查看協力技師可排的時段；帳號由總部管理</small>',tbl(['技師','可排時段','本週工單'],[['陳技師','週一～週五 上午','2 張'],['吳技師','週二、週四 全天','1 張']]));
+ if(k==='crew')return pg('師傅管理 <small>查看師傅可排的時段；帳號由總部管理</small>',tbl(['師傅','可排時段','本週工單'],[['陳師傅','週一～週五 上午','2 張'],['吳師傅','週二、週四 全天','1 張']]));
  if(k==='act')return `<div class="panel" style="background:#F4F2F0"><div class="pb mu">擴展期開放：社區健檢日、校園大使、飲料店聯名集章。以下為預覽，按鈕暫不能使用。</div></div>`+pg('活動',tbl(['活動','對象','狀態'],[['社區健檢日','社區長輩與家人','<span class="tag gray">擴展期</span>'],['校園大使任務','合作大學','<span class="tag gray">擴展期</span>'],['飲料店聯名集章','LINE 會員','<span class="tag gray">擴展期</span>']]));
  if(k==='card')return pg('我的角色卡 <small>主打技、認證與團隊服務品質</small>',certCard());
  if(k==='pw')return pg('變更密碼 <small>門市店員帳號由公司開立；忘記密碼請洽門市主管</small>',`<div class="mu">示範版：請在揪居家 App 的帳號頁變更密碼。</div>`);
@@ -225,7 +225,7 @@ function row(p,sub,tag){return `<button class="item" data-case="${p.household_id
 // 門市店員的居安規劃認證（取自教育訓練系統，示意）與接案說明提示
 function certCard(){const C=[['情境模板與相容性','依場域選設備、檢查相容與安裝限制'],['長輩溝通與陪同模式','用長輩聽得懂的話說明，尊重本人決定'],['隱私與同意','預設不裝鏡頭；長輩本人同意才成交'],['異常處理流程','先問長輩、再依序通知家人']];
  return `<div class="panel" style="margin-bottom:14px"><div class="ph">我的居安規劃認證 <small>取自既有教育訓練系統（示意）｜四門基礎課通過後才能接案</small></div><div class="pb"><div class="certs">${C.map(([n,d])=>`<div class="cert"><span class="tag ok">已完成</span><b>${n}</b><span class="mu">${d}</span></div>`).join('')}<div class="cert adv"><span class="tag">進階課</span><b>跌倒風險辨識、評估表與量測</b><span class="mu">已完成｜可帶家人看 AR 量測結果</span></div></div></div></div>`}
-const TIPS={'鞋櫃移出走廊':'走道先清空，夜裡起身就不會撞到東西，這項家人自己就能做。','感應夜燈':'走道偏暗，媽媽夜裡起床看不清楚，所以先裝感應夜燈，人一走過就亮。','止滑卡扣地板（淺橡木）':'卡扣地板不用拆舊地板，止滑又能復原，工班半天就做完。','斜坡墊＋止滑地墊':'浴室門檻 2 公分，加斜坡墊就不容易踢到，磁磚地也比較不滑。','木製斜坡＋地面止滑':'木製斜坡比較穩，地面另做止滑，由協力工班施工並提供書面保固。','移除門檻、更換止滑磁磚':'這項會動到防水層，要先到府估價，費用會另出新版本報價。','防夾門擋':'門擋可避免門突然關上夾到手。','可從外側解鎖的把手':'萬一媽媽在浴室跌倒擋住門，家人也能從外面打開。','改為外開門或橫拉門':'改門要先到府估價；如果是租屋，需要房東同意。'};
+const TIPS={'鞋櫃移出走廊':'走道先清空，夜裡起身就不會撞到東西，這項家人自己就能做。','感應夜燈':'走道偏暗，媽媽夜裡起床看不清楚，所以先裝感應夜燈，人一走過就亮。','止滑卡扣地板（淺橡木）':'卡扣地板不用拆舊地板，止滑又能復原，施工師傅半天就做完。','斜坡墊＋止滑地墊':'浴室門檻 2 公分，加斜坡墊就不容易踢到，磁磚地也比較不滑。','木製斜坡＋地面止滑':'木製斜坡比較穩，地面另做止滑，由師傅施工並提供書面保固。','移除門檻、更換止滑磁磚':'這項會動到防水層，要先到府估價，費用會另出新版本報價。','防夾門擋':'門擋可避免門突然關上夾到手。','可從外側解鎖的把手':'萬一媽媽在浴室跌倒擋住門，家人也能從外面打開。','改為外開門或橫拉門':'改門要先到府估價；如果是租屋，需要房東同意。'};
 function tips(p){const items=chosen(p.household_id);
  return `<div class="panel" style="margin-top:12px"><div class="ph">向家人說明提示 <small>情境模板自動帶出；店員確認後照著說即可</small></div><div class="pb"><ul class="tips">${items.map(i=>`<li><b>${esc(i.sp)}｜${esc(i.n)}</b>${esc(TIPS[i.n]||'')}</li>`).join('')}
  <li><b>鏡頭</b>揪夜安預設不裝鏡頭，要不要加裝由林媽媽本人決定。</li><li><b>費用</b>設備與設定費一次付清，月費基本 299 元、安心 449 元，兄弟姊妹可以分攤。</li>${(()=>{const p=window.JJJPHASE?JJJPHASE():0;return p>=1?'<li><b>擴展期加購</b>揪食光 +200、揪團聚 +150、揪清爽 +100 元／月；四個場域都要時改用揪全家 699 元，每月省 200 元。家電換新可提以租代買（36／60 期）。</li>'+(p>=2?'<li><b>延伸期</b>搬新家或老宅翻修可用 AR 配置全屋家電；育兒與寵物家庭可開對應模式。</li>':''):'<li><b>其他場域</b>揪食光、揪團聚、揪清爽與揪全家在擴展期開放，現在可先幫家人登記。</li>'})()}<li><b>成交</b>報價要林媽媽本人在 App 大字確認，才算成交。</li></ul></div></div>`}
@@ -246,7 +246,7 @@ function vWb(){const h=ST.home,ho=handoffs(),P=cases(),stg=ST.stg||'all';
  ${stg!=='all'?'<div style="margin:-6px 0 10px"><button class="b" data-stg="all">顯示全部案件</button></div>':''}
  <div class="wb2"><div>${left}</div>
  <div><div class="panel"><div class="ph">今天 <small>${esc(h.today)}</small></div><div class="pb">${(h.consults||[]).map(c=>`<button class="item" data-case="${c.household_id}"><span class="t"><b>${esc((c.label.split('）')[1]||c.label))}</b>｜${esc(c.household)}<div class="s">${esc(c.kind)}</div></span><span class="mu">›</span></button>`).join('')||'<span class="mu">今天沒有預約</span>'}</div></div>
- <div class="panel decide"><div class="ph">需要你決定 <small>技師現場差異</small></div><div class="pb">${diffs.length?diffs.map(d=>`<button class="item" data-case="${d.household_id||3}" data-tabgo="8"><span class="t"><b>${esc(d.household||'')}</b>｜${esc(d.text)}<div class="s">${esc(d.by||'技師')}｜${esc(d.level||'')}</div></span><span class="tag am">待核准</span></button>`).join(''):'<span class="mu">目前沒有待核准的差異</span>'}</div></div></div></div>`}
+ <div class="panel decide"><div class="ph">需要你決定 <small>師傅現場差異</small></div><div class="pb">${diffs.length?diffs.map(d=>`<button class="item" data-case="${d.household_id||3}" data-tabgo="8"><span class="t"><b>${esc(d.household||'')}</b>｜${esc(d.text)}<div class="s">${esc(d.by||'師傅')}｜${esc(d.level||'')}</div></span><span class="tag am">待核准</span></button>`).join(''):'<span class="mu">目前沒有待核准的差異</span>'}</div></div></div></div>`}
 function vCases(){if(!ST.acases){if(!ST.acLoading){ST.acLoading=1;api('/advisor/cases').then(d=>{ST.acases=d.cases;ST.acLoading=0;render()}).catch(()=>{ST.acLoading=0})}return '<div class="panel"><div class="pb mu">載入中…</div></div>'}
  const SG=['全部','待問診','待報價','待長輩確認','施工中','售後'],f=ST.acf||'全部',q=(ST.acq||'').trim(),L=ST.acases.filter(c=>(f==='全部'||c.stage===f)&&(!q||(c.household+c.owner+(c.elder_note||'')).includes(q)));
  return `<div class="panel"><div class="ph">案件 <small>與手機版「案件」同一份資料；只顯示消費者授權分享、本門市服務的家庭</small></div><div class="pb">
@@ -265,7 +265,7 @@ function tSum(p){const pl=p.plan||{};return `<div class="grid"><div class="panel
  <tr><th>住宅</th><td>${esc(p.household)}（${esc(p.elder_note||'')}）</td></tr><tr><th>服務需求</th><td>揪夜安｜臥室到浴室夜間動線</td></tr>
  <tr><th>負責店員</th><td>${esc(pl.advisor||ST.me.name)}｜${esc(ST.me.store)}</td></tr><tr><th>案件狀態</th><td>${esc(stage(p)[0])}</td></tr>
  <tr><th>方案</th><td>${pl.monthly?`月付 ${pl.monthly} 元｜設定費 ${pl.one_time.toLocaleString()} 元（示範資料）`:'尚未建立'}</td></tr></table></div></div>
- <div class="panel"><div class="ph">接手方式</div><div class="pb">${(()=>{const k=p.phase>=9?10:p.phase>=3?8:p.phase>=2?7:p.phase>=1?2:0,pl=p.plan||{},D={6:mdx(pl.created_at),7:mdx(pl.confirmed_at)};return JT(['分享規劃成果','確認權限','討論需求','解讀 AI 分析','必要時現場核對','商品與改善方式','整合報價','長輩本人確認','協調施工','驗收與售後'].map((t,i)=>i<k?['dn',D[i]||'',(i+1)+' '+t]:i===k?['cu','現在',(i+1)+' '+t+'｜進行中',i===8?'協力工班先施工，協力技師再安裝':'']:['td','',(i+1)+' '+t]))})()}
+ <div class="panel"><div class="ph">接手方式</div><div class="pb">${(()=>{const k=p.phase>=9?10:p.phase>=3?8:p.phase>=2?7:p.phase>=1?2:0,pl=p.plan||{},D={6:mdx(pl.created_at),7:mdx(pl.confirmed_at)};return JT(['分享規劃成果','確認權限','討論需求','解讀 AI 分析','必要時現場核對','商品與改善方式','整合報價','長輩本人確認','協調施工','驗收與售後'].map((t,i)=>i<k?['dn',D[i]||'',(i+1)+' '+t]:i===k?['cu','現在',(i+1)+' '+t+'｜進行中',i===8?'施工師傅先做，安裝師傅再安裝':'']:['td','',(i+1)+' '+t]))})()}
  <p class="mu sm" style="margin:10px 0 0">消費者未存入「長輩家」或「我家」的成果，店員不能自行加入家庭履歷；需保存時須明確告知並取得授權。</p></div></div></div>`}
 function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚未完成 AR 量測與 AI 分析。</div>';const m=a.measures||{},A=a.answers||{};
  return `<div class="grid"><div class="panel"><div class="ph">AI 智慧分析與改善建議 <small>依明確規則判斷燈號</small></div><div class="pb"><table><tr><th>空間</th><th>燈號</th><th>分析理由</th></tr>
@@ -273,8 +273,8 @@ function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚�
  <p class="mu sm">規則：門檻高差 ≤ 0.5 cm 綠燈、0.5–3 cm 黃燈、＞ 3 cm 紅燈；走道昏暗合併門檻或寬度小於 80 cm 判為紅燈。燈號只協助排序，不取代專業評估。</p></div></div>
  <div class="panel"><div class="ph">AR 量測與問卷</div><div class="pb"><table><tr><th>走道寬</th><td>${m.corridor_cm} cm</td></tr><tr><th>浴室門檻</th><td>${m.threshold_cm} cm</td></tr><tr><th>床邊到浴室</th><td>約 ${m.bed_bath_m} 公尺</td></tr><tr><th>沿路插座</th><td>${m.outlets} 個</td></tr>
  ${Object.entries(A).map(([k,v])=>`<tr><th>${({live:'獨居時間',night:'夜間起床',light:'走道照明',phone:'手機能力',worry:'最擔心'})[k]||k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></div>
- <div class="panel"><div class="ph">待現場確認</div><div class="pb"><div class="item"><span class="t">門檻實際高度與門框材質</span><span class="tag am">技師核對</span></div><div class="item"><span class="t">插座是否被家具擋住</span><span class="tag am">技師核對</span></div><div class="item"><span class="t">地面材質與止滑係數</span><span class="tag am">AI 無法可靠判定</span></div>
- <p class="mu sm">AI 初始分析、使用者修正與技師現場核對分開保存，用來計算「AI 分析結果與現場核對一致率」。</p></div></div></div>`}
+ <div class="panel"><div class="ph">待現場確認</div><div class="pb"><div class="item"><span class="t">門檻實際高度與門框材質</span><span class="tag am">師傅核對</span></div><div class="item"><span class="t">插座是否被家具擋住</span><span class="tag am">師傅核對</span></div><div class="item"><span class="t">地面材質與止滑係數</span><span class="tag am">AI 無法可靠判定</span></div>
+ <p class="mu sm">AI 初始分析、使用者修正與師傅現場核對分開保存，用來計算「AI 分析結果與現場核對一致率」。</p></div></div></div>`}
 function tSpace(p){const created=(p.assessment||{}).created_at||'2026-10-17 21:10:00';
  return `<div class="grid"><div class="panel"><div class="ph">空間成果 <small>2D 平面圖｜示意，不是施工圖</small></div><div class="pb"><img src="home/tpl/A_2d.png" alt="${esc(p.household)}平面圖示意（長輩家公版）" style="width:100%;border-radius:8px"></div></div>
  <div class="panel"><div class="ph">資料保存狀態</div><div class="pb"><table><tr><th>資料類型</th><th>狀態</th></tr>
@@ -321,15 +321,15 @@ function tWork(p){const PV=(p.pv||{}).pins||[],ch=chosen(p.household_id).filter(
  const st=[ch.length?(pDone?'dn':'cu'):'dn',bDone?'dn':(pDone||!ch.length)?'cu':'td',aDone?'dn':bDone?'cu':'td',acc?'dn':aDone?'cu':'td'];
  const pinRows=pk=>{const X=L(pk),cur=X.findIndex(x=>x.st!=='done');return X.map((x,i)=>x.st==='done'?`<span class="ok">✓ ${esc(x.label)}</span>`:x.st==='diff'?`<span class="df">! ${esc(x.label)}（差異待確認）</span>`:i===cur&&st[pk==='B'?1:2]==='cu'?`<span class="now">● ${esc(x.label)}（施工中）</span>`:`<span class="no">○ ${esc(x.label)}</span>`).join('<br>')||'<span class="no">—</span>'};
  const T={dn:'tag dnr',cu:'tag cu2',td:'tag gray'};
- const C=[['P','協力工班施工',ch.length?ch.map(i=>esc(i.n)).join('、'):'本案無協力工班項目',ch.length?(pDone?'完成（示範資料）':'待排程（示範資料）'):'不適用',ch.length?ch.map(i=>(pDone?'<span class="ok">✓ ':'<span class="no">○ ')+esc(i.n)+'</span>').join('<br>')+'<br><span class="no">完工拍照後，技師的工作才解鎖</span>':'<span class="no">本案沒有需要動工的項目</span>'],
-  ['B','夜間照明','協力技師',bn?`${bd}／${bn} 完成`:'—',pinRows('B')],
-  ['A','關懷設備','協力技師',an?`${ad}／${an} 完成`:'—',pinRows('A')],
-  ['V','長輩逐區驗收','技師陪同',acc?'已驗收':'等待',['臥室','走道','浴室','玄關'].map(r=>(acc?'<span class="ok">✓ ':'<span class="no">○ ')+r+'</span>').join('<br>')+'<br><span class="no">長輩說有問題就退回相關項目</span>']];
- return `<div class="panel"><div class="ph">工作包與施工順序 <small>需要動工的項目由協力工班先完成，協力技師再安裝設備</small></div><div class="pb">
- <div class="item" style="border:1px dashed #D4003C;border-radius:6px;padding:6px 8px;margin-bottom:8px"><span class="t"><b>AI 推薦人力</b><div class="s">依時段與地區，推薦這週有空的協力工班「示範地坪 C」與協力技師「吳技師」，同一天先施工、後安裝，一次到府</div></span><span class="sm mu">示範資料</span></div>
+ const C=[['P','師傅施工',ch.length?ch.map(i=>esc(i.n)).join('、'):'本案無施工師傅項目',ch.length?(pDone?'完成（示範資料）':'待排程（示範資料）'):'不適用',ch.length?ch.map(i=>(pDone?'<span class="ok">✓ ':'<span class="no">○ ')+esc(i.n)+'</span>').join('<br>')+'<br><span class="no">完工拍照後，師傅的工作才解鎖</span>':'<span class="no">本案沒有需要動工的項目</span>'],
+  ['B','夜間照明','師傅',bn?`${bd}／${bn} 完成`:'—',pinRows('B')],
+  ['A','關懷設備','師傅',an?`${ad}／${an} 完成`:'—',pinRows('A')],
+  ['V','長輩逐區驗收','師傅陪同',acc?'已驗收':'等待',['臥室','走道','浴室','玄關'].map(r=>(acc?'<span class="ok">✓ ':'<span class="no">○ ')+r+'</span>').join('<br>')+'<br><span class="no">長輩說有問題就退回相關項目</span>']];
+ return `<div class="panel"><div class="ph">工作包與施工順序 <small>需要動工的項目由施工師傅先完成，安裝師傅再安裝設備</small></div><div class="pb">
+ <div class="item" style="border:1px dashed #D4003C;border-radius:6px;padding:6px 8px;margin-bottom:8px"><span class="t"><b>AI 推薦人力</b><div class="s">依時段與地區，推薦這週有空的「示範地坪 C」與師傅「吳師傅」，同一天先施工、後安裝，一次到府</div></span><span class="sm mu">示範資料</span></div>
  <div class="jh">${st.map(x=>`<div class="s ${x}"><i></i></div>`).join('')}</div>
  <div class="wk">${C.map(([k,n,team,tg,body],i)=>`<div class="pk${O[k]?' open':''}"><b>${n}</b><button class="tg" data-pk="${k}" aria-expanded="${!!O[k]}">${O[k]?'收合 ▴':'明細 ▾'}</button><div class="sm">${team}</div><span class="${T[st[i]]}" style="margin-top:6px;display:inline-block">${tg}</span>${O[k]?`<div class="acc">${body}</div>`:''}</div>`).join('')}</div>
- <p class="mu sm" style="margin-top:10px">前置工作未完成時，後續工單顯示等待；支援待料、延期、客戶改期與異常。技師現場差異回報後由店員核准，店員不能覆蓋技師的原始核對紀錄。</p></div></div>`}
+ <p class="mu sm" style="margin-top:10px">前置工作未完成時，後續工單顯示等待；支援待料、延期、客戶改期與異常。師傅現場差異回報後由店員核准，店員不能覆蓋師傅的原始核對紀錄。</p></div></div>`}
 // ---------- 方案圖面（P4，從手機移到電腦版） ----------
 function pmState(p){if(!ST.pm||ST.pm.hid!==p.household_id)ST.pm={hid:p.household_id,pins:null,sel:null,dirty:false};return ST.pm}
 function planPanel(p){const pv=p.pv,M=pmState(p),pins=M.pins||(pv?pv.pins:[]),sp=pins.find(x=>x.id===M.sel),locked=pv&&pv.status!=='草稿',K=JJJPM.PKC,N=JJJPM.PKN;
@@ -341,7 +341,7 @@ function planPanel(p){const pv=p.pv,M=pmState(p),pins=M.pins||(pv?pv.pins:[]),sp
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="b" data-cpadd="1">＋ 床邊插座（B）</button><button class="b pri" data-cpsave="1" ${M.dirty?'':'disabled'}>${locked?'存成新版本':'儲存圖面'}</button></div>
   ${locked&&M.dirty?'<div class="note" style="margin-top:8px">已鎖定的版本不會被覆蓋；儲存後產生新版本，需請長輩再確認一次。</div>':''}
  </div></div></div></div>`}
-function diffPanel(list){const L=(list||[]).filter(d=>d.status==='待審核');return `<div class="panel" style="margin-bottom:12px"><div class="ph">技師現場差異 <small>差異核准只在電腦版｜待核准 ${L.length} 件</small></div><div class="pb">${L.length?L.map(d=>`<div class="item"><span class="t"><b>${esc(d.household||'')}</b>｜${esc(d.pkg||'')} ${esc((JJJPM.PKN||{})[d.pkg]||'')}${d.pin?'｜'+esc(d.pin):''}<div class="s">${esc(d.text)}｜${esc(d.by||'')}｜${esc(d.when||'')}${d.level==='暫停'?'｜暫停施工中':''}</div></span><span style="display:flex;gap:6px;flex:none"><button class="b pri" data-cdfok="${d.id}" data-hid="${d.household_id||ST.hid}">核准</button><button class="b" data-cdfno="${d.id}" data-hid="${d.household_id||ST.hid}">退回</button></span></div>`).join(''):'<span class="mu">目前沒有待核准的差異</span>'}</div></div>`}
+function diffPanel(list){const L=(list||[]).filter(d=>d.status==='待審核');return `<div class="panel" style="margin-bottom:12px"><div class="ph">師傅現場差異 <small>差異核准只在電腦版｜待核准 ${L.length} 件</small></div><div class="pb">${L.length?L.map(d=>`<div class="item"><span class="t"><b>${esc(d.household||'')}</b>｜${esc(d.pkg||'')} ${esc((JJJPM.PKN||{})[d.pkg]||'')}${d.pin?'｜'+esc(d.pin):''}<div class="s">${esc(d.text)}｜${esc(d.by||'')}｜${esc(d.when||'')}${d.level==='暫停'?'｜暫停施工中':''}</div></span><span style="display:flex;gap:6px;flex:none"><button class="b pri" data-cdfok="${d.id}" data-hid="${d.household_id||ST.hid}">核准</button><button class="b" data-cdfno="${d.id}" data-hid="${d.household_id||ST.hid}">退回</button></span></div>`).join(''):'<span class="mu">目前沒有待核准的差異</span>'}</div></div>`}
 document.addEventListener('click',e=>{
  if(ST.view!=='case')return;const p=ST.plans[ST.hid];if(!p)return;const M=pmState(p);
  const pg=e.target.closest('[data-pin]');if(pg&&e.target.closest('[data-pmap]')){M.sel=M.sel===pg.dataset.pin?null:pg.dataset.pin;render();return}
@@ -361,7 +361,7 @@ function tAfter(p){const hid=p.household_id,s=SUB[hid]||{};const rq=(ST.todos.re
  <div class="item"><span class="t">核准狀態</span><select data-sub="ok" aria-label="核准狀態"><option ${!s.ok||s.ok==='待評估'?'selected':''}>待評估</option><option ${s.ok==='已核准'?'selected':''}>已核准</option><option ${s.ok==='不符資格'?'selected':''}>不符資格</option></select></div>
  <p class="mu sm">門市店員協助轉介，不代辦、不保證核准；需事前核准的工程，核准前不派工。</p></div></div>
  <div class="panel"><div class="ph">驗收、保固與後續需求</div><div class="pb">${rq.map(r=>`<div class="item"><span class="t"><b>${esc(r.kind)}</b><div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')||'<div class="mu">目前沒有售後需求。</div>'}
- <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">協力工班施工保固</span><span class="tag gray">協力工班書面保固</span></div></div></div></div>`}
+ <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">師傅施工保固</span><span class="tag gray">廠商書面保固</span></div></div></div></div>`}
 function vProd(){ST.hid=ST.hid||(window.JJJ_LIVE?IDS()[0]:3);return `<div class="note" style="margin-bottom:12px">${window.JJJ_LIVE?'以本門市第一個案件為例':'以林媽媽家為例'}；實際操作請從「案件管理」進入個案。</div>${tProd()}<div style="height:12px"></div>${tOpt(ST.plans[3])}`}
 function vQuoteList(){return `<div class="panel"><div class="ph">報價總覽</div><div class="pb">${cases().map(p=>{const L=quotes(p.household_id);return `<button class="item" data-case="${p.household_id}" data-tabgo="5"><span class="t"><b>${esc(p.household)}</b><div class="s">${L.length?`最新 v${L[0].v}｜NT$${L[0].total.toLocaleString()}`:'尚未送出報價'}</div></span><span class="tag ${L.length?'ok':'gray'}">${L.length?L.length+' 個版本':'待報價'}</span></button>`}).join('')}</div></div>`}
 function vSched(){return cases().filter(p=>p.phase>=3).map(p=>`<div style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">${esc(p.household)}</h3>${tWork(p)}</div>`).join('')}
@@ -387,9 +387,9 @@ document.addEventListener('change',e=>{const t=e.target;
 const G=[['wb',null,'店員工作台','首頁直接列出今天要做的事：今日預約、家庭交付的改善選擇、新進 AI 分析與售後。'],
  ['case',1,'AI 分析','先解釋燈號與分析理由；AI 無法判定的項目列為待現場確認，不直接當成正式鑑定。'],
  ['case',3,'改善方案','四類改善方式逐項勾選：免費調整、全國電子安裝、簡易施工、改造工程（需到府估價）。'],
- ['case',5,'整合報價','一張報價整合設備、安裝與協力工班；待估價項目不套用示範價格，送出後保留版本。'],
+ ['case',5,'整合報價','一張報價整合設備、安裝與施工師傅；待估價項目不套用示範價格，送出後保留版本。'],
  ['case',6,'長輩確認','長輩本人到門市確認才成交；影像確認版需書面同意。'],
- ['case',7,'工單與排程','協力工班先做需要動工的項目，協力技師再安裝設備，前置未完成就等待。'],
+ ['case',7,'工單與排程','施工師傅先做需要動工的項目，師傅再安裝設備，前置未完成就等待。'],
  ['case',8,'驗收與售後','記錄補助轉介 1966、核准狀態、保固與後續需求。導覽到這裡結束，可以自由操作。']];
 function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.remove();return}const [v,tab,h,d]=G[i];
  if(v==='case'){ST.view='case';ST.hid=window.JJJ_LIVE?(IDS()[0]||0):3;ST.tab=tab}else ST.view=v;render();

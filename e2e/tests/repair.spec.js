@@ -1,7 +1,7 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
-// 全國修繕工坊接入：技師雷達打卡上班 → 輸入長輩打卡碼才看得到施工步驟；家庭看得到打卡碼、修繕工坊卡片與 LINE 通知
-test('技師：沒打卡看不到施工步驟；打卡碼錯誤有提示，正確才開工', async ({ page }) => {
+// 全國修繕工坊接入：師傅雷達打卡上班 → 輸入長輩打卡碼才看得到施工步驟；家庭看得到打卡碼、修繕工坊卡片與 LINE 通知
+test('師傅：沒打卡看不到施工步驟；打卡碼錯誤有提示，正確才開工', async ({ page }) => {
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="tech@example.com"]'); await page.waitForTimeout(2500);
@@ -33,7 +33,7 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(2500);
   const code = await page.evaluate(() => (window.JJJ.S.hh && window.JJJ.S.hh.install && window.JJJ.S.hh.install.code) || null);
   test.skip(!code, '示範家庭尚未排定安裝');
-  await page.evaluate(c => localStorage.setItem('jjj_rw', JSON.stringify({ [c]: { radar: Date.now(), code: '4827', codeAt: Date.now(), msgs: [{ t: Date.now(), text: '吳技師已到樓下，打卡碼已傳給長輩' }] } })), code);
+  await page.evaluate(c => localStorage.setItem('jjj_rw', JSON.stringify({ [c]: { radar: Date.now(), code: '4827', codeAt: Date.now(), msgs: [{ t: Date.now(), text: '吳師傅已到樓下，打卡碼已傳給長輩' }] } })), code);
   await page.evaluate(() => window.JJJ.go('ip')); await page.waitForTimeout(800);
   await expect(page.locator('#view')).toContainText('全國修繕工坊');
   await expect(page.locator('#view')).toContainText('打卡碼 4827');
@@ -42,7 +42,7 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   await page.click('#view [data-go="rwc"]'); await page.waitForTimeout(500);
   await expect(page.locator('#view .rwCode span')).toHaveCount(4);
   await page.locator('#view').screenshot({ path: 'test-results/repair-3-elder.png' });
-  await expect(page.locator('#view')).toContainText('開門後，把這組號碼告訴技師');
+  await expect(page.locator('#view')).toContainText('開門後，把這組號碼告訴師傅');
   await page.evaluate(() => window.JJJ.go('rwl')); await page.waitForTimeout(500);
   await expect(page.locator('#view')).toContainText('打卡碼已傳給長輩');
   await page.locator('#view').screenshot({ path: 'test-results/repair-4-line.png' });

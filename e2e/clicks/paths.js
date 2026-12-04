@@ -4,7 +4,7 @@ const TASKS = [
   ['T2', '找到林媽媽家的通知設定', 'app.html', 'chen@example.com', '家庭（陳小姐）'],
   ['T3', '看長輩家昨晚有沒有異常', 'app.html', 'li@example.com', '家庭（李家）'],
   ['T4', '找到黃先生家的報價草稿並送出', 'consultant.html', 'advisor@example.com', '門市店員（電腦）'],
-  ['T5', '回報「浴室門是推拉門」現場差異', 'app.html', 'tech@example.com', '技師'],
+  ['T5', '回報「浴室門是推拉門」現場差異', 'app.html', 'tech@example.com', '師傅'],
   ['T6', '找到待回覆的揪心願', 'admin.html', 'manager@example.com', '總部'],
 ];
 const mk = (S) => TASKS.map(([id, name, page, who, whoName]) => ({ id, name, page, who, whoName, ...S[id] }));
@@ -15,7 +15,7 @@ const LAND = (S) => [
   { id: 'L4', name: '會員中心', page: 'app.html', who: 'chen@example.com', steps: ['[data-nav="m1"]'] },
   { id: 'L5', name: '門市店員手機版首頁', page: 'app.html', who: 'advisor@example.com' },
   { id: 'L6', name: '門市店員電腦版首頁', page: 'consultant.html', who: 'advisor@example.com' },
-  { id: 'L7', name: '技師施工頁', page: 'app.html', who: 'tech@example.com', steps: ['[data-id="6"]'] },
+  { id: 'L7', name: '師傅施工頁', page: 'app.html', who: 'tech@example.com', steps: ['[data-id="6"]'] },
   { id: 'L8', name: '企業管理端首頁', page: 'admin.html', who: 'manager@example.com' },
 ];
 const TXT = { fill: '#tdfTxt', text: '浴室門是推拉門，感測器要改裝在門框側邊' };

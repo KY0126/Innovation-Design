@@ -193,12 +193,12 @@
   function adOn() { if (S.rbAdSeen) return false; try { return localStorage.getItem('jjj_rb_ad') !== new Date().toDateString(); } catch (e) { return true; } }
   function adHtml() {
     if (!adOn()) return '';
-    const T = [['專業技師', '修繕工坊技師到府', '<path d="M14 6a5 5 0 0 0-6.6 6.2L3 16.6 5.4 19l4.4-4.4A5 5 0 0 0 16 8l-2.6 2.6-2.4-.6-.6-2.4z"/>'], ['透明價格', '照價目表，材料另計', '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'], ['品質保障', '完工附照片再驗收', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>'], ['保固三個月', '大家電移機除外', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/><path d="M9.5 14.5l2 2 3.5-3.5"/>']];
+    const T = [['專業師傅', '修繕工坊師傅到府', '<path d="M14 6a5 5 0 0 0-6.6 6.2L3 16.6 5.4 19l4.4-4.4A5 5 0 0 0 16 8l-2.6 2.6-2.4-.6-.6-2.4z"/>'], ['透明價格', '照價目表，材料另計', '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'], ['品質保障', '完工附照片再驗收', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>'], ['保固三個月', '大家電移機除外', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/><path d="M9.5 14.5l2 2 3.5-3.5"/>']];
     return `<div class="rbAdBg" id="rbAd" role="dialog" aria-modal="true" aria-label="全國修繕工坊"><div class="rbAd">
       <div class="rbAdH"><img class="ph" src="${IMG('after')}" alt=""><div class="gr"></div><span class="tg">全國修繕工坊</span>
       <button class="rbAdX" data-rb="adClose" aria-label="關閉"><svg viewBox="0 0 40 40" width="42" height="42"><circle cx="20" cy="20" r="17" fill="rgba(0,0,0,.45)"/><circle id="rbAdRing" cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="107" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/><path d="M14.5 14.5l11 11M25.5 14.5l-11 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><i id="rbAdN">5</i></button>
       <img class="fam" src="home/jiu_family.png" alt="揪揪一家人"></div>
-      <div class="rbAdB"><h2>家裡小修小裝，<br>交給我們到府裝修</h2><p>揪揪一家人和修繕工坊技師，一起幫你顧好家</p>
+      <div class="rbAdB"><h2>家裡小修小裝，<br>交給我們到府裝修</h2><p>揪揪一家人和修繕工坊師傅，一起幫你顧好家</p>
       <div class="rbAdG">${T.map(([a, b, p]) => `<div><span class="ic">${icon(p)}</span><b>${a}</b><small>${b}</small></div>`).join('')}</div>
       <button class="btn" style="margin-top:14px" data-rb="adGo">開始預約</button><button class="btn ghost" data-rb="adPrice">先看價目表</button></div></div>
       <div class="rbAdNo" aria-live="polite"><span id="rbAdS">5</span> 秒後自動關閉・<button data-rb="adToday">今天不再顯示</button></div></div>`;
@@ -242,7 +242,7 @@
       const svg = window.JJJCAD ? window.JJJCAD.plan('全屋', [], { px: 340, route: '臥室到浴室' }) : '';
       body = `${card(`<div class="rbLab">在哪裡做</div><div class="hmap" style="max-height:220px;overflow:hidden">${svg}</div>
           <div class="rbChips">${['bath', 'hall', 'bed'].map(k => `<button data-rbroom="${k}" aria-pressed="${r.rooms.includes(k)}">${RN[k]}</button>`).join('')}</div>
-          <div class="muted" style="font-size:.85em">在居家地圖點位置；AR 量過的尺寸一起給技師</div>${kv('施工地址', esc(addr()))}`)}
+          <div class="muted" style="font-size:.85em">在居家地圖點位置；AR 量過的尺寸一起給師傅</div>${kv('施工地址', esc(addr()))}`)}
         ${card(`<label class="rbLab" for="rbDesc">請描述需求（必填）</label><textarea id="rbDesc" class="fld" rows="3" placeholder="例：浴室門口裝一支扶手">${esc(r.desc)}</textarea>
           <div class="rbPh">${r.rooms.includes('bath') ? `<figure><img src="${IMG('before')}" alt=""><figcaption>浴室門口</figcaption></figure>` : ''}<button data-rb="photo">＋ 照片</button></div>`)}
         ${J.s28reg ? J.s28reg(T28.rbs(st)) : ''}
@@ -252,7 +252,7 @@
     } else {
       const elder = S.home === 'parents' || r.from === 'room';
       const C = [['terms', `我已閱讀並同意 <u data-rb="terms">服務條款</u>（2026/11/30 版）`], ['fee', `我已了解 <u data-rb="fee">取消與費用說明</u>（單獨視窗，含 7 天解除權）`], ['priv', `我已閱讀 <u data-rb="privacy">個資告知事項</u>，同意只為這次修繕蒐集與利用`]]
-        .concat(elder ? [['elder', `這是${EN()}家：我已取得${EN()}同意到府施工並提供聯絡資料<small>技師出發前，會再打電話通知${EN()}</small>`]] : []);
+        .concat(elder ? [['elder', `這是${EN()}家：我已取得${EN()}同意到府施工並提供聯絡資料<small>師傅出發前，會再打電話通知${EN()}</small>`]] : []);
       const need = C.length - C.filter(([k]) => r.ck[k]).length;
       body = `${card(kv('服務門市', esc(st.n)) + kv('門市電話', esc(st.t)) + kv('施工地址', esc(addr())) + kv('施工位置', r.rooms.map(k => RN[k]).join('、') || '—') + kv('希望到府時間', esc(r.date || '—')) + kv('方便接電話時段', esc(slotTxt(r.slots)))
           + kv('到府聯絡人', elder ? EN() : esc((S.me && S.me.name) || '')) + kv('到府聯絡電話', esc(HH().phone || '07-381-2345'))
@@ -287,9 +287,9 @@
       ${STORES.map(s => `<button class="rbSto" data-rbstore="${esc(s.n)}" aria-pressed="${r.store === s.n}"><span><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span><span class="rbTag ${s.pilot ? 'ok' : ''}">${s.pilot ? '試點開通特殊安裝' : '一般服務'}</span></button>`).join('')}
       <div class="rbWarn">特殊服務門市只有北北基桃竹宜花 16 家；換門市後，項目清單會依這家能做的服務更新。</div>`);
     if (sh.t === 'fee') return wrap('取消與費用說明', `<div class="rbSh"><b>取消與費用說明</b>${X}</div>
-      <div class="rbLt"><b>可以免費取消或改期</b><p>技師出發前，在「服務進度」按取消或改期，<b>不收任何費用</b>。</p></div>
+      <div class="rbLt"><b>可以免費取消或改期</b><p>師傅出發前，在「服務進度」按取消或改期，<b>不收任何費用</b>。</p></div>
       <div class="rbLt"><b>7 天解除權</b><p>在 App 預約屬於通訊交易，依消費者保護法，你在接受服務後 <b>7 天內可以解除契約</b>，不需說明理由。</p></div>
-      <div class="rbLt"><b>可能另外收的費用</b><p>技師到府後無法施工或其他因素：<b>空趟費 $500</b><br>需要第二次到府：<b>二次施工費 $500／次</b><br>單程超過 15 公里：<b>加程費 $150／趟</b><br>材料費另計，到府前會先報價</p></div>
+      <div class="rbLt"><b>可能另外收的費用</b><p>師傅到府後無法施工或其他因素：<b>空趟費 $500</b><br>需要第二次到府：<b>二次施工費 $500／次</b><br>單程超過 15 公里：<b>加程費 $150／趟</b><br>材料費另計，到府前會先報價</p></div>
       <div class="rbLt" style="border:0"><b>保固</b><p>完工後<b>保固三個月</b>，<b>大家電移機除外</b>；保固範圍見服務條款。</p></div>
       <div class="muted" style="font-size:.78em;margin:6px 2px 10px">費用取自全國修繕工坊公告，以門市公告為準。取消規則為示範，正式版本依全國電子法務確認。</div>
       <button class="btn" data-rb="feeOk">我已了解</button>`);
@@ -340,7 +340,7 @@
     const a = S.rba || (S.rba = { svc: '拆運裝套餐', how: 'survey', out: '陽台', ck: false });
     return `${J.hdr('空調移機與清洗')}<div class="scroll" style="padding-top:12px">
       <div class="rbChips pad">${['清洗', '拆運裝套餐', '拆機', '運送', '安裝'].map(x => `<button data-rbac="${x}" aria-pressed="${a.svc === x}">${x}</button>`).join('')}</div>
-      ${card(`<div class="rbLab">怎麼處理</div><button class="rbSto" data-rbhow="survey" aria-pressed="${a.how === 'survey'}"><span><b>先場勘再報價</b><small>場勘費 $500／台；不確定管線、室外機能不能裝時選這個</small></span></button><button class="rbSto" data-rbhow="direct" aria-pressed="${a.how === 'direct'}"><span><b>直接預約施工</b><small>技師到場確認後施工</small></span></button>`)}
+      ${card(`<div class="rbLab">怎麼處理</div><button class="rbSto" data-rbhow="survey" aria-pressed="${a.how === 'survey'}"><span><b>先場勘再報價</b><small>場勘費 $500／台；不確定管線、室外機能不能裝時選這個</small></span></button><button class="rbSto" data-rbhow="direct" aria-pressed="${a.how === 'direct'}"><span><b>直接預約施工</b><small>師傅到場確認後施工</small></span></button>`)}
       ${card(`<div class="rbLab">冷氣（從家電檔案帶入：客廳冷氣）</div><div class="rbPh"><figure style="width:50%"><img src="${IMG('ac_clean')}" alt=""><figcaption>室內機</figcaption></figure><figure style="width:50%"><img src="${IMG('ac_outdoor')}" alt=""><figcaption>室外機</figcaption></figure></div>
         ${kv('型式', '一對一分離式')}${kv('能力', '3.6 KW 以內')}${kv(a.svc === '清洗' ? '分離式室內機清洗' : '拆＋運＋裝套餐', a.svc === '清洗' ? '$1,899／台' : '$6,000／組')}
         <div class="rbLab" style="margin-top:8px">室外機位置</div><div class="rbChips">${['陽台', '外牆（需吊掛）', '頂樓'].map(x => `<button data-rbout="${x}" aria-pressed="${a.out === x}">${x}</button>`).join('')}</div>`)}
@@ -351,7 +351,7 @@
   };
 
   // ---------- 服務進度（⑨）、完工（⑩） ----------
-  const TLS = { svc: ['已受理', '專人聯繫確認', '協調派工時間', '技師出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
+  const TLS = { svc: ['已受理', '專人聯繫確認', '協調派工時間', '師傅出發', '施工中', '完工', '已結案'], fix: ['已受理', '原廠檢測中', '維修中', '已結案'], ac: ['已受理', '專人聯繫確認', '場勘', '施工', '已結案'] };
   const TL = o => TLS[o.kind] || TLS.svc;
   V.rbprog = () => {
     const f = S.rbpf || 'all', O = ORD().slice().reverse().filter(o => f === 'all' || o.kind === f);
@@ -362,17 +362,17 @@
       ${O.length ? O.map(o => card(`<div class="rbLh"><b>${esc(o.title)}</b><span class="tag">${o.kind === 'fix' ? '家電維修' : o.kind === 'ac' ? '空調' : '修繕與安裝'}</span></div>
         ${kv('地點', EN() + '家')}${kv(o.kind === 'fix' ? '處理單位' : '服務單位', o.kind === 'fix' ? '原廠' : '全國修繕工坊 ' + esc(o.store || ''))}${o.total ? kv('預估施工費', $n(o.total)) : ''}
         ${window.JJJS4 ? window.JJJS4.mini(o.id) + `<button class="btn" data-s4open="${o.id}">看服務進度</button>` : ''}
-        ${o.done ? `<button class="btn ghost" data-rb="done" data-id="${o.id}">看完工報告</button>` : `<button class="btn ghost" data-rbadv="${o.id}">示範：推進到下一步</button>${o.kind === 'svc' ? `<button class="btn ghost" data-rbfin="${o.id}">示範：技師完工，${EN()}用打卡碼驗收</button>` : ''}`}`)).join('') : card('<span class="muted">目前沒有服務紀錄</span>')}
+        ${o.done ? `<button class="btn ghost" data-rb="done" data-id="${o.id}">看完工報告</button>` : `<button class="btn ghost" data-rbadv="${o.id}">示範：推進到下一步</button>${o.kind === 'svc' ? `<button class="btn ghost" data-rbfin="${o.id}">示範：師傅完工，${EN()}用打卡碼驗收</button>` : ''}`}`)).join('') : card('<span class="muted">目前沒有服務紀錄</span>')}
       <div class="pad"><button class="btn" data-rb="entry">預約新的服務</button></div></div>`;
   };
   V.rbdone = () => {
     const o = ORD().find(x => x.id === S.rbo) || ORD().filter(x => x.done).slice(-1)[0]; if (!o) return V.rbprog();
     const L = adj((H().assessment && H().assessment.lights) || []), b = L.find(x => roomKey(x[0]) === 'bath');
     return `${J.hdr('完工報告')}<div class="scroll" style="padding-top:12px">
-      ${card(`<div class="rbLh"><b>完工報告</b><span class="tag">修繕與安裝</span></div>${kv('完工日期', ymd(o.doneAt))}${kv('服務門市', esc(o.store))}${kv('技師', '陳技師')}
+      ${card(`<div class="rbLh"><b>完工報告</b><span class="tag">修繕與安裝</span></div>${kv('完工日期', ymd(o.doneAt))}${kv('服務門市', esc(o.store))}${kv('師傅', '陳師傅')}
         ${(o.lines || []).map(([n, q]) => kv(n + ' ×' + q, esc(o.place || ''))).join('')}${(o.tags || []).includes('strip') ? kv('門檻提示燈條 ×1', '浴室門檻（揪夜安）') : ''}
         <div class="rbPh"><figure><img src="${IMG('before')}" alt=""><figcaption>施工前</figcaption></figure><figure><img src="${IMG('after')}" alt=""><figcaption>施工後</figcaption></figure></div>
-        ${kv('驗收人', EN())}${kv('驗收方式', '長輩打卡碼')}${kv('技師資格', '電類由合格電器承裝業人員施工')}${kv('保固期間', '三個月')}${kv('保固到期日', esc(o.warrantyTo))}`)}
+        ${kv('驗收人', EN())}${kv('驗收方式', '長輩打卡碼')}${kv('師傅資格', '電類由合格電器承裝業人員施工')}${kv('保固期間', '三個月')}${kv('保固到期日', esc(o.warrantyTo))}`)}
       ${b ? card(`<b>居家地圖｜浴室${b[1] === 'g' ? '轉綠燈' : LN[b[1]]}</b><div class="muted" style="font-size:.88em;margin-top:4px">${esc(b[2])}</div><button class="btn ghost" data-rb="home">回${EN()}家的居家地圖</button>`) : ''}</div>`;
   };
 
@@ -387,9 +387,9 @@
   };
   V.rbterms = () => {
     const t = S.rbtt || 'priv';
-    const P = [['誰蒐集', '全國電子股份有限公司'], ['為了什麼', '只用在這次服務：安排修繕與安裝、聯繫你和到府對象、開立收據、處理保固與客訴'], ['蒐集哪些', '姓名、手機、地址；到府對象（例如家人）的姓名與電話；施工位置、AR 量到的尺寸、施工前後照片'], ['用多久、給誰', '服務期間及保固結束後依法保存；只提供給派工門市與施工技師，在台灣境內使用'], ['你的權利', '可以查詢、閱覽、要求複本、補充或更正、<b>停止使用或刪除</b>，在「會員中心 › 個資與隱私」申請'], ['不提供的話', '<b>無法安排到府服務</b>；照片可以不提供，但技師需要到場確認']];
+    const P = [['誰蒐集', '全國電子股份有限公司'], ['為了什麼', '只用在這次服務：安排修繕與安裝、聯繫你和到府對象、開立收據、處理保固與客訴'], ['蒐集哪些', '姓名、手機、地址；到府對象（例如家人）的姓名與電話；施工位置、AR 量到的尺寸、施工前後照片'], ['用多久、給誰', '服務期間及保固結束後依法保存；只提供給派工門市與施工師傅，在台灣境內使用'], ['你的權利', '可以查詢、閱覽、要求複本、補充或更正、<b>停止使用或刪除</b>，在「會員中心 › 個資與隱私」申請'], ['不提供的話', '<b>無法安排到府服務</b>；照片可以不提供，但師傅需要到場確認']];
     const body = t === 'priv' ? card(`<div class="muted" style="font-size:.8em;margin-bottom:6px">2026/11/30 版</div>${P.map(([k, v]) => `<div class="rbKV"><span style="width:76px">${k}</span><b style="text-align:left;flex:1">${v}</b></div>`).join('')}`)
-      : t === 'fee' ? card('<div class="rbLt"><b>取消與費用</b><p>技師出發前可免費取消或改期；空趟費 $500、二次施工費 $500／次、加程費 $150／趟；7 天解除權依消費者保護法。</p></div>')
+      : t === 'fee' ? card('<div class="rbLt"><b>取消與費用</b><p>師傅出發前可免費取消或改期；空趟費 $500、二次施工費 $500／次、加程費 $150／趟；7 天解除權依消費者保護法。</p></div>')
         : card('<div class="rbLt"><b>服務條款（示範）</b><p>費用、取消改期、保固範圍與除外、施工損壞處理、驗收方式。正式條文依全國電子法務確認。</p></div>');
     return `${J.hdr('服務條款與告知事項')}<div class="scroll" style="padding-top:12px">
       <div class="rbSeg" role="tablist">${[['terms', '服務條款'], ['priv', '個資告知'], ['fee', '取消與費用']].map(([k, n]) => `<button role="tab" data-rbtt="${k}" aria-selected="${t === k}">${n}</button>`).join('')}</div>${body}

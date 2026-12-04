@@ -13,7 +13,7 @@ async function tapDemo(page, sel) {
   await page.locator(sel).first().waitFor({ state: 'attached' });
   await page.$eval(sel, (e) => e.click());
 }
-// 全國修繕工坊接入後：技師要先雷達打卡、輸入長輩打卡碼才看得到施工步驟（示範用帶入號碼）
+// 全國修繕工坊接入後：師傅要先雷達打卡、輸入長輩打卡碼才看得到施工步驟（示範用帶入號碼）
 async function clockIn(page) {
   const r = page.locator('#view [data-a="rwRadar"]');
   if (await r.count()) { await r.click(); await page.click('#view [data-a="rwFill"]'); await page.click('#view [data-a="rwCode"]'); await page.waitForTimeout(500); }

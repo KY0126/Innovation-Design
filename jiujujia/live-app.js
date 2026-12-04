@@ -347,7 +347,7 @@
     await loadMe();
     LV.ready = true;
     if (window.JJJAPP) window.JJJAPP.render();
-    // 員工（門市店員、技師）在後台用員工編號登入後回到 App：直接進員工畫面（店員 a1、技師 t1）
+    // 員工（門市店員、師傅）在後台用員工編號登入後回到 App：直接進員工畫面（店員 a1、師傅 t1）
     if (LV.user && LV.me && LV.me.role !== 'family' && window.JJJLIVEAPI) return toApp('staff');
     if (saved && LV.user) return afterLogin(saved);
     if (invite || wishId) {

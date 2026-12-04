@@ -1,17 +1,17 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
-// 12/03 定稿確認版 4：評價、方案區域圖與升級、法律權益與同意紀錄、技師工單對齊
+// 12/03 定稿確認版 4：評價、方案區域圖與升級、法律權益與同意紀錄、師傅工單對齊
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const go = (page, st) => page.evaluate(s => { const A = window.JJJAPP; A.S.home = 'parents'; A.S.stack = s; A.render(); }, st);
 
-test('已結案可以評價（技師看不到是誰評的）；方案區域圖點一區浮起來，升級報價單交給長輩本人同意', async ({ page }) => {
+test('已結案可以評價（師傅看不到是誰評的）；方案區域圖點一區浮起來，升級報價單交給長輩本人同意', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => localStorage.setItem('jjj_rb', JSON.stringify({ orders: [{ id: 'S0', kind: 'svc', ty: 'care', title: '浴室門感測器｜換電池', st: 6, p: 9, done: true, created: '2026/11/20' }] })));
   await go(page, ['home', 'mysvc']); await page.click('[data-h2t=care]');
   await page.click('[data-rate="S0"]');
   await expect(page.locator('.top h1')).toHaveText('評價這次服務');
   await expect(page.locator('.stars button')).toHaveCount(5);
-  await expect(page.locator('#view')).toContainText('技師看不到是誰評的');
+  await expect(page.locator('#view')).toContainText('師傅看不到是誰評的');
   const sb = await page.locator('.stars button').first().evaluate(e => getComputedStyle(e).justifyContent);
   expect(sb).toBe('center');
   await page.click('[data-rt="s|5"]'); await page.click('[data-rt="good|準時"]'); await page.click('[data-rt=send]');
@@ -94,7 +94,7 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   expect(errs).toEqual([]);
 });
 
-test('技師今日工單：狀態欄同寬靠右，不加勾勾', async ({ page }) => {
+test('師傅今日工單：狀態欄同寬靠右，不加勾勾', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html');
   await page.fill('#lgEmail', 'tech@example.com'); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn');
   await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1');
@@ -105,23 +105,23 @@ test('技師今日工單：狀態欄同寬靠右，不加勾勾', async ({ page 
   expect(errs).toEqual([]);
 });
 
-test('技師已指派：門市依距離、時段、資格派工，可看技師資料；預約第 4 步可指定上次的技師', async ({ page }) => {
+test('師傅已指派：門市依距離、時段、資格派工，可看師傅資料；預約第 4 步可指定上次的師傅', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => localStorage.setItem('jjj_rb', JSON.stringify({ orders: [{ id: 'C1', kind: 'svc', ty: 'care', title: '浴室門感測器｜換電池', st: 0, p: 2, created: '2026/12/02' }] })));
   await go(page, ['home', 'm2']);
   await page.click('.svHero2 [data-go=techas]');
-  await expect(page.locator('.top h1')).toHaveText('技師資料');
+  await expect(page.locator('.top h1')).toHaveText('師傅資料');
   await expect(page.locator('#view')).toContainText('由門市安排的原因');
   await expect(page.locator('#view')).toContainText('手機號碼不公開');
   await go(page, ['home', 'rb']); await page.click('[data-bkgo=care]');
   await page.locator('[data-bkdev]').first().click(); await page.click('[data-bk=next]');
   await page.locator('[data-bksym]').first().click(); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
   await page.click('[data-bktech=last]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
-  await expect(page.locator('#view')).toContainText('指定吳技師');
+  await expect(page.locator('#view')).toContainText('指定吳師傅');
   expect(errs).toEqual([]);
 });
 
-test('技師到府：打卡範圍圖＋打卡後會發生什麼；打卡碼 4 格輸入；頁首標題置中', async ({ page }) => {
+test('師傅到府：打卡範圍圖＋打卡後會發生什麼；打卡碼 4 格輸入；頁首標題置中', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html');
   await page.fill('#lgEmail', 'tech@example.com'); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn');
   await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1');

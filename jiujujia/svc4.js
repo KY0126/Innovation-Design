@@ -16,7 +16,7 @@
   const svk = (k, d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) { } };
   const ins = () => (S.hh && S.hh.install) || {};
   const jyKey = () => ins().code || 'demo';
-  const tech = () => { const a = ins().assignee || '吳技師'; return /技師$/.test(a) ? a : a + '技師'; };
+  const tech = () => { const a = ins().assignee || '吳師傅'; return /師傅$/.test(a) ? a : a + '師傅'; };
   const md = d => (d.getMonth() + 1) + '/' + d.getDate();
   const mdw = d => md(d) + '（' + WK[d.getDay()] + '）';
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -168,9 +168,9 @@
 
   // ================= 服務進度 4 段 =================
   const STG = ['預約', '到府', '施工', '完工'];
-  const SUB_STD = [['預約確認', '到府前準備'], ['技師出發', '到場報到', '身分核對'], ['施工進行', '現場追加確認'], ['完工驗收', '完工付款', '建檔保固']];
-  const SUB_FIX = [['報修受理', '原廠報價確認'], ['技師出發', '到場報到'], ['維修進行'], ['完工付款', '建檔保固']];
-  const ICON = { 預約確認: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 14l2 2 4-4', 報修受理: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 15h6', 到府前準備: 'M8 4h8v3H8zM6 6H5v15h14V6h-1M8 12h8M8 16h5', 技師出發: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z', 到場報到: 'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z', 身分核對: 'M4 6h16v12H4zM9 13a2 2 0 100-4 2 2 0 000 4zM6 16c1-2 5-2 6 0M14 10h4M14 13h3', 施工進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 維修進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 現場追加確認: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v8M8 12h8', 原廠報價確認: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3', 完工驗收: 'M12 11a3 3 0 100-6 3 3 0 000 6zM6 20c0-4 3-6 6-6s6 2 6 6', 完工付款: 'M3 7h18v12H3zM3 11h18M16 15h2', 建檔保固: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
+  const SUB_STD = [['預約確認', '到府前準備'], ['師傅出發', '到場報到', '身分核對'], ['施工進行', '現場追加確認'], ['完工驗收', '完工付款', '建檔保固']];
+  const SUB_FIX = [['報修受理', '原廠報價確認'], ['師傅出發', '到場報到'], ['維修進行'], ['完工付款', '建檔保固']];
+  const ICON = { 預約確認: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 14l2 2 4-4', 報修受理: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 15h6', 到府前準備: 'M8 4h8v3H8zM6 6H5v15h14V6h-1M8 12h8M8 16h5', 師傅出發: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z', 到場報到: 'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z', 身分核對: 'M4 6h16v12H4zM9 13a2 2 0 100-4 2 2 0 000 4zM6 16c1-2 5-2 6 0M14 10h4M14 13h3', 施工進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 維修進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 現場追加確認: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v8M8 12h8', 原廠報價確認: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3', 完工驗收: 'M12 11a3 3 0 100-6 3 3 0 000 6zM6 20c0-4 3-6 6-6s6 2 6 6', 完工付款: 'M3 7h18v12H3zM3 11h18M16 15h2', 建檔保固: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
   const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n] || ICON.施工進行}"/></svg>`;
   function rec(id) { if (id === 'jy') return ldk(RW)[jyKey()] || {}; return (ldk(RB).orders || []).find(o => o.id === id) || null; }
   function upd(id, patch) {
@@ -203,15 +203,15 @@
       預約確認: [k === 'jy' ? '工作包帶入，不必重新丈量；確認內容後送出' : '確認項目、地點與到府時間後送出', '子女畫面', ''],
       報修受理: ['已收到報修，原廠會依你選的時間電話確認', '子女畫面', ''],
       原廠報價確認: ['原廠已檢測並報價，同意後才開始維修', '子女畫面', ''],
-      到府前準備: ['填好停車、電梯、長輩在家時段，技師出發前會看到', '子女畫面', ''],
-      技師出發: [T + '已出發，約 12 分鐘到', '子女畫面', '技師出發'],
-      到場報到: [T + '已在 100 公尺內打卡，等候開門', '技師手機同步', '技師到樓下'],
-      身分核對: [EN() + '看大字 4 碼，開門後告訴技師', '長輩畫面', '技師到樓下、打卡碼已傳給長輩'],
-      施工進行: ['依施工步驟逐項完成', '技師進度同步', '本人開門、開始施工'],
-      維修進行: ['原廠技師依報價更換零件', '技師進度同步', '本人開門、開始維修'],
+      到府前準備: ['填好停車、電梯、長輩在家時段，師傅出發前會看到', '子女畫面', ''],
+      師傅出發: [T + '已出發，約 12 分鐘到', '子女畫面', '師傅出發'],
+      到場報到: [T + '已在 100 公尺內打卡，等候開門', '師傅手機同步', '師傅到樓下'],
+      身分核對: [EN() + '看大字 4 碼，開門後告訴師傅', '長輩畫面', '師傅到樓下、打卡碼已傳給長輩'],
+      施工進行: ['依施工步驟逐項完成', '師傅進度同步', '本人開門、開始施工'],
+      維修進行: ['原廠師傅依報價更換零件', '師傅進度同步', '本人開門、開始維修'],
       現場追加確認: [T + '回報現場差異，門市店員已核准，請你決定', '子女畫面', '現場有追加，等你確認'],
       完工驗收: ['一起走一次夜間動線，長輩逐區驗收並按「我很好」', '長輩畫面', '完工、請長輩驗收'],
-      完工付款: ['有追加費用時在這裡付款；也可以現場付給技師（現金）', '子女畫面', '完工'],
+      完工付款: ['有追加費用時在這裡付款；也可以現場付給師傅（現金）', '子女畫面', '完工'],
       建檔保固: ['設備寫進家電檔案，保固到 ' + warrantyTo(id), '子女畫面', '完工'],
     };
     return D[n] || ['', '子女畫面', ''];
@@ -234,7 +234,7 @@
   const PREP = [['park', '停車', ['大樓地下室', '路邊停車格', '附近沒有停車位']], ['lift', '電梯', ['有', '沒有（走樓梯）']], ['home', '長輩在家時段', ['上午都在', '下午都在', '整天都在']], ['door', '進門方式', ['管理員通報後開門', '直接按門鈴', '家人會在現場']]];
   function prep(id, live) {
     const r = rec(id) || {}, v = r.prepv || {};
-    return `${mini(id === 'jy' ? '揪夜安｜確認送出' : '到府前準備')}<div class="s4c" style="margin-top:12px"><h3>到府前準備</h3><div class="s4m">技師出發前會看到，避免到了進不去${live ? '；點一下可以改' : ''}</div>
+    return `${mini(id === 'jy' ? '揪夜安｜確認送出' : '到府前準備')}<div class="s4c" style="margin-top:12px"><h3>到府前準備</h3><div class="s4m">師傅出發前會看到，避免到了進不去${live ? '；點一下可以改' : ''}</div>
       ${PREP.map(([k, n, L]) => `<div class="s4kv"><span>${n}</span>${live ? `<button data-s4prep="${id}|${k}">${esc(L[v[k] || 0])}</button>` : `<span>${esc(L[v[k] || 0])}</span>`}</div>`).join('')}</div>`;
   }
   // ---------- 新畫面 2：現場追加確認 ----------
@@ -243,11 +243,11 @@
   function add(id, live) {
     const r = rec(id) || {}, b = baseFee(id), when = r.addAt ? new Date(r.addAt) : null;
     return `${mini('現場有變動，請確認')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>${esc(tech())}</b> 回報現場差異<div class="s4m">${EN()}家・${id === 'jy' ? '揪夜安安裝' : esc(r.title || '修繕與安裝')}</div></div></div></div>
-      <div class="s4c"><h3>現場狀況</h3><div style="font-size:.92em">走道靠浴室那段牆面沒有扶手，長輩說晚上會扶牆走，建議多裝一支扶手。</div><div class="s4ph">現場照片（技師拍攝）</div>${kv('門市店員', '王小明已核准')}</div>
+      <div class="s4c"><h3>現場狀況</h3><div style="font-size:.92em">走道靠浴室那段牆面沒有扶手，長輩說晚上會扶牆走，建議多裝一支扶手。</div><div class="s4ph">現場照片（師傅拍攝）</div>${kv('門市店員', '王小明已核准')}</div>
       <div class="s4c"><h3>費用變動</h3>${kv(b.n, $n(b.v))}${kv('追加：' + ADD.n, $n(ADD.v))}<div class="s4tot"><b>新的合計</b><span>${$n(b.v + ADD.v)}</span></div>
         <div class="s4m" style="margin-top:8px">追加項目照全國修繕工坊價目表計價；材料另計，以門市公告為準。</div></div>
       ${r.add ? `<div class="s4c" style="text-align:center"><b>${r.add === 'yes' ? '你已同意追加' : '這次先不要，照原工作包施工'}</b>${when ? `<div class="s4m">${md(when)} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}</div>` : ''}</div>`
-        : live ? `<div class="pad"><button class="btn" data-s4="${id}|addYes">同意追加</button><button class="btn ghost" data-s4="${id}|addNo">這次先不要，照原工作包施工</button><div class="s4m" style="text-align:center;margin-top:6px">長輩在現場時，也可以由長輩在技師手機上按同意</div></div>` : ''}`;
+        : live ? `<div class="pad"><button class="btn" data-s4="${id}|addYes">同意追加</button><button class="btn ghost" data-s4="${id}|addNo">這次先不要，照原工作包施工</button><div class="s4m" style="text-align:center;margin-top:6px">長輩在現場時，也可以由長輩在師傅手機上按同意</div></div>` : ''}`;
   }
   // ---------- 新畫面 3：原廠報價確認 ----------
   function quote(id, live) {
@@ -275,15 +275,15 @@
     const sum = `<div class="s4c" style="margin-top:12px"><h3>${title}</h3><div class="s4m">完工・長輩已驗收</div><div style="margin-top:6px">${L.map(x => `<button class="s4sr" ${live ? `data-s4="${id}|px|${x.k}"` : ''} aria-expanded="${!!ex[x.k]}"><span class="l">${esc(x.n)}</span><span class="r">${x.paid ? `<span class="pd">${esc(x.pd)}</span>` : ''}<b style="font-weight:500">${$n(x.v)}</b><span class="cv">${ex[x.k] ? '˄' : '˅'}</span></span></button>
       ${ex[x.k] ? `<div class="s4det">${x.det.map(([a, b]) => `<div class="x"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>` : ''}`).join('')}</div>
       <div class="s4tot"><b>合計</b><span>${$n(due)}</span></div><div class="s4m" style="text-align:right;margin-top:6px">對金額有疑問？聯絡門市 ›</div></div>`;
-    if (r.paid) return `${mini('付款')}${sum}<div class="s4c" style="text-align:center"><b>${r.paid === 'none' ? '這次不用另外付款' : '已付款 ' + $n(r.paidAmt || due)}</b><div class="s4m">${r.paid === 'cash' ? '現場付給技師（現金）・付款紀錄與收據已寄到會員中心' : r.paid === 'app' ? 'App 行動支付・發票' + (INV.find(x => x[0] === inv) || INV[0])[1] : ''}</div></div>`;
+    if (r.paid) return `${mini('付款')}${sum}<div class="s4c" style="text-align:center"><b>${r.paid === 'none' ? '這次不用另外付款' : '已付款 ' + $n(r.paidAmt || due)}</b><div class="s4m">${r.paid === 'cash' ? '現場付給師傅（現金）・付款紀錄與收據已寄到會員中心' : r.paid === 'app' ? 'App 行動支付・發票' + (INV.find(x => x[0] === inv) || INV[0])[1] : ''}</div></div>`;
     if (!due) return `${mini('付款')}${sum}<div class="s4c" style="text-align:center"><b>這次不用另外付款</b><div class="s4m">施工費已在確認方案時付清，現場沒有追加</div></div>${live ? `<div class="pad"><button class="btn" data-s4="${id}|payNone">下一步</button></div>` : ''}`;
     return `${mini('付款')}${sum}<div class="s4sec">付款方式</div>
       <button class="s4opt" ${live ? `data-s4="${id}|pm|app"` : ''} aria-pressed="${m === 'app'}"><i></i><span><b>App 行動支付</b><small>付款後明細寄到會員中心</small></span></button>
-      <button class="s4opt" ${live ? `data-s4="${id}|pm|cash"` : ''} aria-pressed="${m === 'cash'}"><i></i><span><b>現場付給技師（現金）</b><small>技師收款後，App 立即出現付款紀錄與收據</small></span></button>
+      <button class="s4opt" ${live ? `data-s4="${id}|pm|cash"` : ''} aria-pressed="${m === 'cash'}"><i></i><span><b>現場付給師傅（現金）</b><small>師傅收款後，App 立即出現付款紀錄與收據</small></span></button>
       <button class="s4ir" ${live ? `data-s4="${id}|inv"` : ''}><span class="l">發票</span><span>${inv === 'member' ? '存入會員載具' : (INV.find(x => x[0] === inv) || INV[0])[1]}<em>›</em></span></button>
       <button class="s4ir" ${live ? `data-s4="${id}|share"` : ''}><span class="l">分攤</span><span>可分享給家人一起付<em>›</em></span></button>
       <div class="s4note">LINE 不會跟你收款，也不會傳付款連結。有疑問請撥客服 0800-021-921。</div>
-      ${live ? `<div class="pad"><button class="btn" data-s4="${id}|pay">${m === 'cash' ? '技師收款後完成 ' + $n(due) : '確認付款 ' + $n(due)}</button></div>` : ''}`;
+      ${live ? `<div class="pad"><button class="btn" data-s4="${id}|pay">${m === 'cash' ? '師傅收款後完成 ' + $n(due) : '確認付款 ' + $n(due)}</button></div>` : ''}`;
   }
   function invSheet(id) {
     const r = rec(id) || {}, inv = r.invd || r.inv || 'member';
@@ -291,11 +291,11 @@
       ${INV.map(([k, n, s]) => `<button class="s4opt" style="width:100%;margin:8px 0" data-s4="${id}|iv|${k}" aria-pressed="${inv === k}"><i></i><span style="flex:1"><b>${n}</b><small>${s}</small>${inv === k && k !== 'member' ? `<input class="s4in" placeholder="${k === 'phone' ? '/ABC1234' : k === 'tax' ? '8 碼統一編號' : '愛心碼'}" aria-label="${n}">` : ''}</span></button>`).join('')}
       <button class="btn" style="margin-top:12px" data-s4="${id}|ivok">確定</button></div></div>`;
   }
-  // ---------- 技師端、長輩端畫面（同步顯示） ----------
+  // ---------- 師傅端、長輩端畫面（同步顯示） ----------
   function techIn() { const o = ins(); return `${mini('打卡上班')}<div class="s4c" style="margin-top:12px"><b>${EN()}家</b><div class="s4m">${esc(o.label || '')}</div><div style="color:#3B6D11;margin-top:4px">雷達：距離 18 公尺，在範圍內（示範）</div></div>
     <div class="rwRadar" style="pointer-events:none"><i></i><i></i><button tabindex="-1">打卡上班</button></div><div style="text-align:center;padding-bottom:12px"><b>到了，按一下</b><div class="s4m">在長輩家 100 公尺內才按得下去</div></div>`; }
-  function elderCode(id) { const r = rec('jy'), c = (r.code || '4827').split(''); return `${mini('技師到了')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>全國電子 ${esc(tech())}</b><div class="s4m">已到樓下，正在等您開門<br>全國修繕工坊｜開門前對照照片</div></div></div></div>
-    <div style="text-align:center;margin-top:14px"><b style="color:var(--brand)">開門後，把這組號碼告訴技師</b><div class="rwCode">${c.map(x => `<span>${esc(x)}</span>`).join('')}</div><div class="s4m">5 分鐘內有效，只能用一次</div></div><div style="height:10px"></div>`; }
+  function elderCode(id) { const r = rec('jy'), c = (r.code || '4827').split(''); return `${mini('師傅到了')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>全國電子 ${esc(tech())}</b><div class="s4m">已到樓下，正在等您開門<br>全國修繕工坊｜開門前對照照片</div></div></div></div>
+    <div style="text-align:center;margin-top:14px"><b style="color:var(--brand)">開門後，把這組號碼告訴師傅</b><div class="rwCode">${c.map(x => `<span>${esc(x)}</span>`).join('')}</div><div class="s4m">5 分鐘內有效，只能用一次</div></div><div style="height:10px"></div>`; }
   function work(id, cur) {
     const k = kind(id), L = k === 'fix' ? [['確認故障位置', '對照報修描述'], ['更換避震吊桿 ×4', '依原廠報價'], ['試運轉', '脫水測試'], ['清潔現場', '舊零件帶走']]
       : [['量測動線寬度與門檻', '床邊到浴室門口的走道寬度、浴室門檻高度'], ['拍攝施工前照片', '只拍設備位置，不拍人'], ['安裝床邊、走道感應夜燈', '背膠、不鑽孔'], ['浴室門口門檻燈條', '黏貼於門檻'], ['請長輩按一次「我很好」', '確認長輩知道怎麼結束詢問']];
@@ -318,7 +318,7 @@
       case '報修受理': return summary(id);
       case '原廠報價確認': return quote(id, live);
       case '到府前準備': return prep(id, live);
-      case '技師出發': return emb('trk', '技師即時位置');
+      case '師傅出發': return emb('trk', '師傅即時位置');
       case '到場報到': return techIn();
       case '身分核對': return elderCode(id);
       case '施工進行': case '維修進行': return work(id, live);
@@ -346,16 +346,16 @@
   function block(id) {
     const k = kind(id), F = flat(k), p = pos(id), n = F.length, v = (S.s4v && S.s4v[id] != null && S.s4v[id] <= Math.min(p, n - 1)) ? S.s4v[id] : Math.min(p, n - 1);
     const cur = F[v], live = v === p && p < n, h = header(id), SB = subs(k)[cur.s], [desc, who, fam] = tx(id, cur.n);
-    const canRes = p < idxOf(k, '技師出發') && (id !== 'jy' || rec('jy').booked);
+    const canRes = p < idxOf(k, '師傅出發') && (id !== 'jy' || rec('jy').booked);
     const chips = SB.map((nm, j) => { const fi = F.findIndex(x => x.s === cur.s && x.j === j); return `<button data-s4v="${id}|${fi}" class="${fi < p ? 'sd' : fi === p ? 'sc' : ''}${fi === v && fi !== p ? ' sv' : ''}" ${fi > p ? 'disabled' : ''} aria-pressed="${fi === v}">${ico(nm)}${nm}</button>`; }).join('');
-    const act = live ? ({ 預約確認: [k === 'jy' && !rec('jy').booked ? '確認送出' : '', 'book'], 到府前準備: ['送出預約', 'prep'], 技師出發: ['打電話給技師', 'call'], 建檔保固: ['看家電檔案', 'hf'] }[cur.n] || ['', '']) : p >= n && cur.n === '建檔保固' ? ['看家電檔案', 'hf'] : ['', ''];
-    const demo = live && ['技師出發', '到場報到', '身分核對', '施工進行', '維修進行', '完工驗收', '報修受理'].includes(cur.n) || (live && cur.n === '預約確認' && k !== 'jy');
+    const act = live ? ({ 預約確認: [k === 'jy' && !rec('jy').booked ? '確認送出' : '', 'book'], 到府前準備: ['送出預約', 'prep'], 師傅出發: ['打電話給師傅', 'call'], 建檔保固: ['看家電檔案', 'hf'] }[cur.n] || ['', '']) : p >= n && cur.n === '建檔保固' ? ['看家電檔案', 'hf'] : ['', ''];
+    const demo = live && ['師傅出發', '到場報到', '身分核對', '施工進行', '維修進行', '完工驗收', '報修受理'].includes(cur.n) || (live && cur.n === '預約確認' && k !== 'jy');
     const dn = []; const cs = p >= n ? 4 : F[p].s; for (let s = cs - 1; s >= 0; s--) dn.push(s);
     const open = S.s4open && S.s4open[id] != null ? S.s4open[id] : dn[0];
     return `<div class="s4" data-s4id="${id}"><div class="s4hd"><div class="t"><span>${h.t}</span><span class="tag">${p >= n ? '已完工' : h.tag}</span></div><div class="s"><span>${h.info}</span>${canRes ? `<button data-s4="${id}|res">改期</button>` : ''}</div>${bar(id)}</div>
       <div class="s4now"><h4><span>${cur.s + 1}</span> ${STG[cur.s]}｜${cur.n}</h4><div class="s4sub" role="group" aria-label="${STG[cur.s]}的小步驟">${chips}</div><p>${desc}</p></div>
       ${v !== Math.min(p, n - 1) ? `<div class="s4back"><span>這是當時的畫面</span><button data-s4v="${id}|${Math.min(p, n - 1)}">回到目前進度 ›</button></div>` : ''}
-      <div class="s4pane" data-emb="${cur.n === '技師出發' ? 'trk' : ''}"><span class="who">${who}</span>${paneOf(id, cur.n, live)}</div>
+      <div class="s4pane" data-emb="${cur.n === '師傅出發' ? 'trk' : ''}"><span class="who">${who}</span>${paneOf(id, cur.n, live)}</div>
       ${fam && (v < p || live) ? `<div class="s4fam"><span>✓ 已同步通知家人：${fam}</span>${k === 'jy' ? '<button data-go="rwl">看訊息 ›</button>' : ''}</div>` : ''}
       ${act[0] ? `<div class="s4act"><button class="btn" data-s4="${id}|${act[1]}">${act[0]}</button></div>` : ''}
       ${demo ? `<div class="s4act"><button class="btn ghost" data-s4="${id}|adv">示範：推進到下一步</button></div>` : ''}
@@ -366,8 +366,8 @@
   function sheet(id) {
     const t = S.s4sh.t;
     if (t === 'inv') return invSheet(id);
-    if (t === 'res') { const r = rec(id) || {}; return `<div class="rbBg" data-s4="${id}|shx"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="改期"><div class="grab"></div><b style="display:block;font-size:1.05em">改期</b><div class="s4m">${esc(header(id).info)}｜技師出發前改期免費</div>
-      ${s28({ key: 'res_' + id, title: '改到哪一天', recLab: '最快可改到', recSub: '技師出發前改期免費', warn: p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家') })}
+    if (t === 'res') { const r = rec(id) || {}; return `<div class="rbBg" data-s4="${id}|shx"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="改期"><div class="grab"></div><b style="display:block;font-size:1.05em">改期</b><div class="s4m">${esc(header(id).info)}｜師傅出發前改期免費</div>
+      ${s28({ key: 'res_' + id, title: '改到哪一天', recLab: '最快可改到', recSub: '師傅出發前改期免費', warn: p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家') })}
       <button class="btn" data-s4="${id}|resok">確認改期</button></div></div>`; }
     return '';
   }
@@ -393,7 +393,7 @@
   // ---------- 服務進度頁（單一服務） ----------
   V.svp = () => { const id = S.s4id || 'jy'; return `${J.hdr('服務進度')}<div class="scroll">${block(id)}</div>`; };
 
-  // 嵌入地圖：中間大格是「技師即時位置」時，掛上真實地圖
+  // 嵌入地圖：中間大格是「師傅即時位置」時，掛上真實地圖
   const mapHook = (v, view) => {
     if (v !== 'svp' && v !== 'ip') return;
     const pn = view.querySelector('.s4pane[data-emb="trk"]'); if (!pn) return;
@@ -404,9 +404,9 @@
   // ---------- 動作 ----------
   function next(id, n) { const F = flat(kind(id)), p = pos(id), q = Math.min(F.length, n == null ? p + 1 : n); setPos(id, q); if (S.s4v) delete S.s4v[id];
     if (id === 'jy') { const nm = (F[q] || {}).n, r = rec('jy');
-      if (nm === '技師出發') lineMsg(tech() + '出發了，約 12 分鐘到');
+      if (nm === '師傅出發') lineMsg(tech() + '出發了，約 12 分鐘到');
       if (nm === '身分核對' && !r.code) { upd('jy', { radar: r.radar || Date.now(), code: '4827', codeAt: Date.now() }); lineMsg(tech() + '已到樓下，打卡碼已傳給長輩（家裡電話也會念）'); }
-      if (nm === '施工進行' && !r.in) { upd('jy', { in: Date.now() }); lineMsg('技師已到，確認是本人：' + tech() + '開始施工'); }
+      if (nm === '施工進行' && !r.in) { upd('jy', { in: Date.now() }); lineMsg('師傅已到，確認是本人：' + tech() + '開始施工'); }
     } else if (q >= idxOf(kind(id), '建檔保固')) { const r = rec(id); if (!r.doneAt) { const w = new Date(); w.setMonth(w.getMonth() + 3); upd(id, { doneAt: Date.now(), warrantyTo: w.getFullYear() + '/' + String(w.getMonth() + 1).padStart(2, '0') + '/' + String(w.getDate()).padStart(2, '0') }); } }
   }
   document.addEventListener('click', e => {
@@ -421,11 +421,11 @@
     if (a === 'shx' || a === 'invx') { if (e.target !== t) return; S.s4sh = null; return keep(); }
     if (a === 'op') { S.s4open = S.s4open || {}; S.s4open[id] = S.s4open[id] === +x ? -1 : +x; return keep(); }
     if (a === 'adv') { next(id, p0 + 1); toast('示範：已推進到「' + ((flat(kind(id))[pos(id)] || {}).n || '全部完成') + '」'); return keep(); }
-    if (a === 'book') { if (id === 'jy') { const txt = J.s28val('rwb', REG.rwb) || ins().label || ''; upd('jy', { booked: Date.now(), slotText: txt }); lineMsg('已預約全國修繕工坊：' + txt + '；工作包已帶入，技師出發時會再通知你'); toast('已交給全國修繕工坊'); } next(id, p0 + 1); return keep(); }
-    if (a === 'prep') { upd(id, { prep: Date.now() }); next(id, p0 + 1); toast('已送出：技師出發前會看到到府前準備'); return keep(); }
-    if (a === 'call') return toast('示範：由門市轉接技師，不顯示技師手機');
+    if (a === 'book') { if (id === 'jy') { const txt = J.s28val('rwb', REG.rwb) || ins().label || ''; upd('jy', { booked: Date.now(), slotText: txt }); lineMsg('已預約全國修繕工坊：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給全國修繕工坊'); } next(id, p0 + 1); return keep(); }
+    if (a === 'prep') { upd(id, { prep: Date.now() }); next(id, p0 + 1); toast('已送出：師傅出發前會看到到府前準備'); return keep(); }
+    if (a === 'call') return toast('示範：由門市轉接師傅，不顯示師傅手機');
     if (a === 'hf') { if (id === 'jy') upd('jy', { s4end: true }); else setPos(id, N(id)); return go('hf'); }
-    if (a === 'addYes' || a === 'addNo') { upd(id, { add: a === 'addYes' ? 'yes' : 'no', addAt: Date.now() }); if (id === 'jy') lineMsg(a === 'addYes' ? '你已同意現場追加：' + ADD.n + ' ' + $n(ADD.v) : '這次不追加，照原工作包施工'); next(id, idxOf(kind(id), '完工驗收')); toast(a === 'addYes' ? '已同意追加，技師會接著施工' : '已回覆：照原工作包施工'); return keep(); }
+    if (a === 'addYes' || a === 'addNo') { upd(id, { add: a === 'addYes' ? 'yes' : 'no', addAt: Date.now() }); if (id === 'jy') lineMsg(a === 'addYes' ? '你已同意現場追加：' + ADD.n + ' ' + $n(ADD.v) : '這次不追加，照原工作包施工'); next(id, idxOf(kind(id), '完工驗收')); toast(a === 'addYes' ? '已同意追加，師傅會接著施工' : '已回覆：照原工作包施工'); return keep(); }
     if (a === 'quoteYes' || a === 'quoteNo') { upd(id, { quote: a === 'quoteYes' ? 'yes' : 'no' }); if (a === 'quoteYes') { next(id, p0 + 1); toast('已同意維修，原廠會聯繫到府時間'); } else toast('已回覆這次先不修'); return keep(); }
     if (a === 'px') { const ex = Object.assign({}, r.payx || {}); ex[x] = !ex[x]; upd(id, { payx: ex }); return keep(); }
     if (a === 'pm') { upd(id, { paym: x }); return keep(); }
