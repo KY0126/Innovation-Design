@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204a"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1093,6 +1093,7 @@ const SHORT=s=>String(s||'').replace('Digital City ','');
 function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'c-rd','暫停':'c-am','已指派':'c-bl','進行中':'c-am','已完成':'c-ok','已取消':'c-mu','待分類':'c-rd','已分類':'c-am','已回覆':'c-ok'}[s]||'c-mu';return `<span class="badge ${c}">${esc(s)}</span>`}
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
+ if(tab==='pkp'){LD.pkp=await api('/pk-prices');return}
  if(tab==='appr'){LD.appr=ME&&ME.role==='hq'?await api('/admin/approvals'):{rules:null,items:[]};return}
  if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
@@ -1257,6 +1258,7 @@ window.JJJA={api,toast,go:t=>{cur=t;location.hash=t;liveRender()}};
 // ===== 全端串接（stage2-fullstack，12/04）：家庭在 App 送出的服務單、長輩本人確認、機構與企業提案（store4.js） =====
 TABS.splice(TABS.findIndex(t=>t[0]==='bk')+1,0,['svc','服務單與同意',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('bk')+1,0,'svc');LIVE.push('svc');
 if(true){TABS.splice(TABS.findIndex(t=>t[0]==='svc')+1,0,['appr','主管核准',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('svc')+1,0,'appr');LIVE.push('appr')}
+TABS.splice(TABS.findIndex(t=>t[0]==='kpi')+1,0,['pkp','服務包價格',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('kpi')+1,0,'pkp');LIVE.push('pkp');
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
@@ -1281,7 +1283,14 @@ V.appr=()=>{const D=LD.appr;if(!D)return '<div class="panel pb c-mu">載入中�
  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">折讓超過多少元要主管核准<input data-aprr="discount" inputmode="numeric" value="${R.discount}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px"></label>
  <button class="b" data-aprsave="1">儲存規則</button></div><div class="c-mu" style="margin-top:8px;font-size:13px">還沒確認時段的預約，店員可以直接取消；門市主管與總部自己操作不用核准。</div></div></div>
  <div class="panel">${LIVEH('處理紀錄','')}<div class="pb">${T(['送出','家庭','申請','結果','主管','原因','處理時間'],H.slice(0,20).map(x=>[esc(x.at),esc(x.household),esc(K(x)),bd(x.status),esc(x.dec_name||''),esc(x.decide_note||'—'),esc(x.decided_at||'')]),'還沒有紀錄。')}</div></div>`};
-addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr')&&ME)setTimeout(()=>liveRender(),90)});
+V.pkp=()=>{const D=LD.pkp;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const P=D.prices,Df=D.defaults,ed=ME&&ME.role==='hq'&&!ME.store;
+ const G=[['揪夜安｜標準安裝包',[['std','安裝與設定（每次）']]],['揪夜安｜加裝包',[['add_light','多一盞感應夜燈（每盞）'],['add_strip','止滑條（每公尺）'],['add_btn','緊急按鈕（每個）'],['add_door','第二個門感應器（每個）'],['base','另外排時間到府的基本出工費']]],['揪夜安｜居家改善包',[['fix_visit','到府覆核（0＝免費）'],['fix_rail','扶手安裝，不含扶手（每支）'],['fix_ramp','門檻斜坡墊安裝（每處）'],['fix_floor','止滑地板（每坪；0＝現場報價）']]]];
+ return `<div class="panel">${LIVEH('服務包價格',ed?'總部設定，家人 App、師傅 App、門市店員電腦版同步顯示':'由總部設定；門市主管只能查看')}<div class="pb">
+ ${G.map(([g,L])=>`<div style="font-weight:700;margin:10px 0 6px">${g}</div><table class="wide"><thead><tr><th>項目</th><th style="width:180px">價格（元）</th><th style="width:160px">參考預設</th></tr></thead><tbody>${L.map(([k,n])=>`<tr><td>${n}</td><td>${ed?`<input data-pkp="${k}" inputmode="numeric" value="${P[k]}" style="height:32px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:140px;text-align:right">`:'$'+Number(P[k]).toLocaleString()}</td><td class="c-mu" style="text-align:right">$${Number(Df[k]).toLocaleString()}</td></tr>`).join('')}</tbody></table>`).join('')}
+ ${ed?'<div style="margin-top:12px"><button class="b" data-pkpsave="1">儲存價格</button></div>':''}
+ <div class="c-mu" style="margin-top:10px;font-size:13px">參考預設依同業行情：扶手安裝每支 600～1,000 元（PRO360 行情）、基本出工費 750 元（特力屋）、居家安全方案設定費 500～4,000 元（中華電信）。</div></div></div>`};
+addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp')&&ME)setTimeout(()=>liveRender(),90)});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-pkpsave]'))return;const body={};document.querySelectorAll('[data-pkp]').forEach(i=>{body[i.dataset.pkp]=i.value.trim()});try{await api('/admin/pk-prices',{method:'PUT',body});toast('服務包價格已儲存，各端同步顯示');liveRender()}catch(er){toast(er.message)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
  if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});

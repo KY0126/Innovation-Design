@@ -4,7 +4,9 @@
 //  ・Urban Company：服務包卡片寫價格、工時，「看內容」再展開包含與不包含
 //  ・特力屋：基本出工費、依品類計價；改造工程先免費到府丈量，估價單列清工項再施工
 // 這裡做成：每個場域三種服務包——標準安裝包（照套組、一次做完）、加裝包（單項，跟標準安裝包合併到府）、居家改善包（先 AR 量測、到府覆核後報價）。
-// 只有揪夜安開放；其他場域照原型做法蓋半遮罩「功能擴展中，敬請期待」。金額照門市正式報價，這裡不寫示範價。
+// 只有揪夜安開放；其他場域照原型做法蓋半遮罩「功能擴展中，敬請期待」。
+// 價格（12/04 使用者：參考同業先寫示範價，再讓管理端改）：扶手安裝 PRO360 行情每支 600～1,000 元、特力屋基本出工費 750 元、
+// 中華電信居家安全方案設定費 500～4,000 元；總部在企業管理端「服務包價格」修改（store4.js /api/admin/pk-prices）。
 // 入口：消費者 x35 情境方案揪夜安卡片下方「看服務包」、師傅帳號「可以接的場域」；門市店員電腦版「商品與方案模板」下方同一份資料（fs-adv.js）。
 (function () {
   const PK = {
@@ -17,20 +19,23 @@
     ],
     // 揪夜安的三種服務包
     packs: [
-      { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備與設定費一次付清，金額以門市正式報價為準', time: '約 2 小時', who: '安裝師傅 1 位',
+      { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',
         inc: ['感應夜燈 ×3（臥室床邊、走道、浴室門口）', '門檻提示燈條 ×1', '床邊大按鍵開關 ×1', '門感應器 ×1（浴室門）', '閘道器 ×1', '設定 App 與 LINE 通知，教長輩用一次', '完工前和長輩逐區驗收'],
         exc: ['鑽孔穿牆走線、加裝插座', '扶手、斜坡、地板等改造工程（看居家改善包）', '舊燈具拆除回收'],
         prep: ['床邊、走道各有一個能用的插座', '家裡 Wi-Fi 名稱和密碼', '到府當天長輩在家'] },
-      { id: 'add', n: '加裝包', how: '單項加購，跟標準安裝包合併到府', price: '單項定價，門市報價時逐項列出', time: '每項約 10～20 分鐘', who: '同一位安裝師傅',
+      { id: 'add', n: '加裝包', how: '單項加購，跟標準安裝包合併到府', price: '單項定價，和標準安裝包一起付', pr: [['多一盞感應夜燈', 'add_light', '盞'], ['止滑條', 'add_strip', '公尺'], ['緊急按鈕', 'add_btn', '個'], ['第二個門感應器', 'add_door', '個']], time: '每項約 10～20 分鐘', who: '同一位安裝師傅',
         inc: ['多一盞感應夜燈', '止滑條（每 1 公尺）', '緊急按鈕', '浴室門口第二個門感應器'],
         exc: ['要另外排時間到府的項目', '需要鑽牆或配電的項目'],
         prep: ['在預約第 3 步一起勾選，才能同一趟裝好'], note: '加裝包要跟標準安裝包同一次預約；之後才加，要另外排時間到府。' },
-      { id: 'fix', n: '居家改善包', how: '先 AR 量測，師傅到府覆核尺寸後再報價', price: '依 AR 量測與到府覆核結果報價（地板按坪、門檻按公尺）', time: '到府覆核 30 分鐘；施工依工項，通常半天到 1 天', who: '施工師傅（必要時水電、泥作師傅）',
+      { id: 'fix', n: '居家改善包', how: '先 AR 量測，師傅到府覆核尺寸後再報價', price: '依 AR 量測與到府覆核結果報價，長輩本人同意後才施工', pr: [['到府覆核', 'fix_visit', '次'], ['扶手安裝（不含扶手）', 'fix_rail', '支'], ['門檻斜坡墊安裝', 'fix_ramp', '處'], ['止滑地板', 'fix_floor', '坪']], time: '到府覆核 30 分鐘；施工依工項，通常半天到 1 天', who: '施工師傅（必要時水電、泥作師傅）',
         inc: ['浴室斜坡墊或門檻改善', '扶手（浴室、走道）', '止滑地板', '施工後清潔'],
         exc: ['結構、管線大改（另請專業廠商評估）', '長照補助申請（門市店員協助轉介 1966）'],
         prep: ['先用揪居家 App 做一次 AR 量測', '報價由長輩本人同意後才施工'], note: '施工前會先寄報價，長輩本人在自己的手機同意才會排工。' },
     ],
     warranty: '設備保固 5 年、施工保固 1 年',
+    // 圖片：使用者用 Gemini 產生後放進 jiujujia/pk/（提示詞見 docs/design/全端串接_1204/服務包圖片_Gemini提示詞.md）；檔案還沒放之前自動不顯示
+    img: { std: 'pk/pack_std.jpg', add: 'pk/pack_add.jpg', fix: 'pk/pack_fix.jpg' },
+    pimg: [['感應夜燈', 'pk/p_nightlight.jpg'], ['多一盞感應夜燈', 'pk/p_nightlight.jpg'], ['門檻提示燈條', 'pk/p_lightstrip.jpg'], ['床邊大按鍵開關', 'pk/p_bigswitch.jpg'], ['門感應器', 'pk/p_doorsensor.jpg'], ['浴室門口第二個門感應器', 'pk/p_doorsensor.jpg'], ['閘道器', 'pk/p_gateway.jpg'], ['止滑條', 'pk/p_antislip.jpg'], ['緊急按鈕', 'pk/p_sosbutton.jpg'], ['浴室斜坡墊', 'pk/p_ramp.jpg'], ['扶手', 'pk/p_rail.jpg'], ['止滑地板', 'pk/p_floor.jpg']],
   };
   window.JJJPK = PK;
 
@@ -53,12 +58,16 @@
 .zpk .zmore{background:none;border:0;color:#D4003C;font:inherit;font-weight:700;padding:8px 0 0}
 `; document.head.appendChild(s);
   }
-  const det = p => `<div class="zsec">包含</div><ul>${p.inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  const PR = () => (window.JJJFS && window.JJJFS.pkPrices ? window.JJJFS.pkPrices() : {});
+  const $p = (k, u) => { const v = PR()[k]; if (v == null) return '門市報價'; if (v === 0) return k === 'fix_visit' ? '免費' : '現場報價'; return '$' + v.toLocaleString('en-US') + (u === '次' ? '' : '／' + u); };
+  const prices = p => (p.pr || []).length ? `<div class="zsec">價格</div><div>${p.pr.map(([n, k, u]) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #F0F0F0"><span>${esc(n)}</span><b>${$p(k, u)}</b></div>`).join('')}${p.id === 'add' ? `<div class="zsub" style="margin-top:4px">另外排時間到府加收基本出工費 ${$p('base', '次')}</div>` : ''}</div>` : '';
+  const im = x => { const m = PK.pimg.find(([k]) => x.indexOf(k) === 0); return m ? `<img src="${m[1]}" alt="" onerror="this.remove()" style="width:36px;height:36px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
+  const det = p => prices(p) + `<div class="zsec">包含</div><ul>${p.inc.map(x => `<li>${im(x)}${esc(x)}</li>`).join('')}</ul>
     <div class="zsec">不包含</div><ul class="zno">${p.exc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <div class="zsec">你要準備</div><ul>${p.prep.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.note ? `<div class="znote">${esc(p.note)}</div>` : ''}`;
-  const pcard = (p, open) => `<div class="zpc" data-pk="${p.id}"><h3>${esc(p.n)}</h3><div class="zsub">${esc(p.how)}</div>
+  const pcard = (p, open) => `<div class="zpc" data-pk="${p.id}"><img src="${PK.img[p.id]}" alt="" onerror="this.remove()" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px"><h3>${esc(p.n)}</h3><div class="zsub">${esc(p.how)}</div>
     <div class="zmeta"><span>${esc(p.time)}</span><span>${esc(p.who)}</span><span>${esc(PK.warranty)}</span></div>
-    <div class="zsub" style="margin-top:8px">${esc(p.price)}</div>
+    <div style="margin-top:8px"><b style="font-size:1.1em">${p.id === 'std' ? $p('std', '次') : p.id === 'add' ? $p('add_strip', '公尺').replace(/^\$/, '$') + ' 起' : $p('fix_rail', '支') + ' 起'}</b> <span class="zsub">${esc(p.price)}</span></div>
     ${open ? det(p) + `<button class="zmore" data-pkx="${p.id}">收起</button>` : `<button class="zmore" data-pkx="${p.id}">看內容</button>`}</div>`;
   // 消費者：場域服務包
   V.spk = () => {

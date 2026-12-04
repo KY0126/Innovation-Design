@@ -144,6 +144,9 @@ CREATE TABLE IF NOT EXISTS svc_events (
   const rules = () => Object.assign({}, RULES0, parse((one("SELECT value FROM config WHERE key='approval_rules'") || {}).value || '{}') || {});
   const needApprove = (u, kind, amt, o) => { if (isMgr(u) || (u.role === 'hq' && !u.store)) return false; const R = rules(); if (kind === 'cancel') return R.cancel === 'approve' && !!(o && (o.tech || pos(o) >= 1)); if (kind === 'discount') return amt > R.discount; return false; };
   function applyApproved(h, id, kind, amt, by) { return patch(h, id, o => { o.pending = null; if (kind === 'cancel') o.cancel = { at: now(), by }; if (kind === 'discount') o.discount = { amount: amt, by, at: now() }; }); }
+  // 服務包價格：預設為同業參考的示範價（12/04 使用者同意「先寫再讓管理端改」），總部在企業管理端「服務包價格」修改
+  const PK0 = { std: 2500, add_light: 300, add_strip: 250, add_btn: 300, add_door: 300, fix_visit: 0, fix_rail: 800, fix_ramp: 600, fix_floor: 0, base: 750 };
+  const pkPrices = () => Object.assign({}, PK0, parse((one("SELECT value FROM config WHERE key='pk_prices'") || {}).value || '{}') || {});
   const REPLY = { ok: '原廠可以修', ws: '修繕工坊可以處理', no: '不建議修，建議比較換新', ans: '已回覆' };
 
   // ---------- 長輩本人：待確認清單（由家人送出的申請算出來） ----------
@@ -211,6 +214,14 @@ CREATE TABLE IF NOT EXISTS svc_events (
       } else return ERR('不支援的動作', 400);
       run('INSERT INTO care_followups(household_id,device_id,action,by_id,at) VALUES(?,?,?,?,?)', [d.household_id, d.id, b.a, u.id, now()]); persist();
       return J({ ok: true });
+    }],
+    ['GET', /^\/api\/pk-prices$/, 'any', () => J({ prices: pkPrices(), defaults: PK0 })],
+    ['PUT', /^\/api\/admin\/pk-prices$/, ['hq'], (u, m, b) => {
+      if (u.store) return ERR('服務包價格由總部設定', 403);
+      const P = parse((one("SELECT value FROM config WHERE key='pk_prices'") || {}).value || '{}') || {};
+      for (const k of Object.keys(PK0)) { if (b[k] === undefined || b[k] === '') continue; const n = Number(b[k]); if (!Number.isInteger(n) || n < 0 || n > 200000) return ERR('價格要是 0 到 200,000 的整數', 400); P[k] = n; }
+      run("INSERT INTO config(key,value,updated_at) VALUES('pk_prices',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [JSON.stringify(P)]); persist();
+      return J({ ok: true, prices: pkPrices() });
     }],
     // 主管核准（同業做法：每個動作可設「店員可直接做／要主管核准」，折讓設金額門檻）
     ['GET', /^\/api\/admin\/approvals$/, ['hq'], (u) => {
@@ -283,5 +294,5 @@ CREATE TABLE IF NOT EXISTS svc_events (
   ], seed);
   ensureT();
 
-  window.JJJFS = { BIZ, hid, user: () => CUR, isElder: () => isElder(CUR), isMgr: () => isMgr(CUR), pending: () => { const h = hid(); return h == null ? [] : pending(h); }, raw };
+  window.JJJFS = { pkPrices: () => { try { ensureT(); return pkPrices(); } catch (e) { return Object.assign({}, PK0); } }, BIZ, hid, user: () => CUR, isElder: () => isElder(CUR), isMgr: () => isMgr(CUR), pending: () => { const h = hid(); return h == null ? [] : pending(h); }, raw };
 })();

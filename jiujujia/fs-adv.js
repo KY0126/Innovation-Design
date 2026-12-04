@@ -60,7 +60,7 @@
     if (k === 'repair') return vRepair();
     const h = v0(k);
     if (k === 'subs') { if (!F.docs) load().then(render); return h + `<div style="margin-top:14px">${vElder()}</div>`; }
-    if (k === 'prod' && window.JJJPK && C.vProd) { const P = window.JJJPK; return (h || C.vProd()) + `<div style="margin-top:14px">${pg('揪夜安服務包 <small>跟家人 App、師傅 App 同一份內容；' + esc(P.warranty) + '</small>', tbl(['服務包', '怎麼做', '計價', '工時', '包含', '不包含'], P.packs.map(p => ['<b>' + esc(p.n) + '</b>', esc(p.how), esc(p.price), esc(p.time), esc(p.inc.join('、')), esc(p.exc.join('、'))])))}</div>`; }
+    if (k === 'prod' && window.JJJPK && C.vProd) { const P = window.JJJPK; return (h || C.vProd()) + `<div style="margin-top:14px">${pg('揪夜安服務包 <small>跟家人 App、師傅 App 同一份內容；' + esc(P.warranty) + '</small>', tbl(['服務包', '怎麼做', '價格', '工時', '包含', '不包含'], P.packs.map(p => { const R = window.JJJFS ? window.JJJFS.pkPrices() : {}; return ['<b>' + esc(p.n) + '</b>', esc(p.how), (p.pr || []).map(([n, k, u]) => esc(n) + ' ' + (R[k] ? '$' + R[k].toLocaleString() + (u === '次' ? '' : '／' + u) : k === 'fix_visit' ? '免費' : '現場報價')).join('<br>'), esc(p.time), esc(p.inc.join('、')), esc(p.exc.join('、'))]; })))}</div>`; }
     if (k === 'after') { if (!F.care) api('/svc/care-due').then(d => { F.care = d; render(); }).catch(() => { F.care = { items: [] }; render(); }); return vCare() + `<div style="margin-top:14px">${h}</div>`; }
     return h;
   };
