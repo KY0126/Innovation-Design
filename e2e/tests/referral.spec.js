@@ -99,8 +99,8 @@ test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門�
   await expect(page.locator('#view [data-sbst="dn"]')).toHaveCount(1);
   await expect(page.locator('#view [data-sbst="cu"]')).toContainText('門市轉介 1966');
   await expect(page.locator('#view [data-sbst="todo"]')).toHaveCount(2);
-  expect(await page.locator('#view [data-sbst="dn"] b').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(214, 0, 58)');
-  expect(await page.locator('#view [data-sbst="cu"] b').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
+  await expect(page.locator('#view [data-sbst="dn"] b')).toHaveCSS('background-color', 'rgb(214, 0, 58)');
+  await expect(page.locator('#view [data-sbst="cu"] b')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('#view')).toContainText('門市店員已收到');
 
   await as(page, 'advisor@example.com', '/jiujujia/consultant.html');

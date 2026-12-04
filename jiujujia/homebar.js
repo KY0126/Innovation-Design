@@ -108,12 +108,19 @@
     if (a === 'bg' && e.target !== t) return;
     e.stopPropagation(); e.preventDefault();
     const box = document.getElementById('view');
-    if (a === 'sw') { if (!box.querySelector('.jhbg')) box.insertAdjacentHTML('beforeend', sheet()); return; }
-    if (a === 'bg') { const b = box.querySelector('.jhbg'); if (b) b.remove(); return; }
+    if (a === 'sw') { S.hbSheet = true; if (!box.querySelector('.jhbg')) box.insertAdjacentHTML('beforeend', sheet()); return; }
+    if (a === 'bg') { S.hbSheet = false; const b = box.querySelector('.jhbg'); if (b) b.remove(); return; }
     if (a === 'pick') { pick(t.dataset.hbk); return; }
     if (a === 'own') { J.go('hset'); return; }
-    if (a === 'add') { const b = box.querySelector('.jhbg'); if (b) b.remove(); J.go('tpl'); }
+    if (a === 'add') { S.hbSheet = false; const b = box.querySelector('.jhbg'); if (b) b.remove(); J.go('tpl'); }
   }, true);
+
+  // 畫面重畫（例如資料載入完成）後，切換面板若還開著就補回去
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
+    if (!S.hbSheet) return;
+    if (!view.querySelector('[data-homebar]')) { S.hbSheet = false; return; }
+    if (!view.querySelector('.jhbg')) view.insertAdjacentHTML('beforeend', sheet());
+  });
 
   // 我家首頁（F_S03_3）：「我家的提醒」只看我家的家電（保養、保固到期）
   function mineTop() {
