@@ -204,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .meas{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .mf{display:block;font-size:.9em;color:var(--muted)}.mf>span:first-child{display:block}
 .unit{display:flex;align-items:center;gap:6px}.unit .fld{margin-top:4px;min-width:0}.unit i{font-style:normal;flex:none}
-.agline{display:flex;align-items:center;gap:8px;margin-top:16px}.agav{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.agline{display:flex;align-items:center;gap:8px;margin-top:16px}.agav{width:36px;height:36px;border-radius:50%;background:var(--brand-soft);object-fit:cover;flex:none}
 select.fld{appearance:auto;-webkit-appearance:auto}
 .slot[data-slot]{font-size:.92em;padding:10px 8px;line-height:1.35}
 @media print{.top,.stf,.nav,.sum,.pad .btn,#envBadge{display:none!important}.shell{border:0!important;box-shadow:none!important;max-height:none!important;height:auto!important}}
@@ -734,7 +734,7 @@ ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&
  <div class="pad"><button class="btn" data-a="arNext">下一步：全國電子 AI 顧問揪揪問答</button><button class="btn ghost" data-a="arSkip">先略過，到門市再請店員量</button></div></div>`},
 b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('全國電子 AI 顧問揪揪居家診斷',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
  ${stepper(FSTEP,1)}<div class="muted" style="margin:6px 0">第 ${i+1} 題，共 ${Q.length} 題</div>
- <div class="agline"><span class="agav">✦</span><span class="muted">全國電子 AI 顧問揪揪問</span></div>
+ <div class="agline"><img class="agav" src="home/jiujiu_ai.png" alt="揪揪"><span class="muted">全國電子 AI 顧問揪揪問</span></div>
  <div class="big" style="margin:6px 0 14px">${qt}</div>
  ${q.o.map(o=>`<button class="opt" data-ans="${o}" aria-pressed="${sel===o}">${o}</button>`).join('')}
  ${i===0?'<p class="muted">家中家電會由您的購買紀錄自動帶入，不用另外填寫。</p>':''}
