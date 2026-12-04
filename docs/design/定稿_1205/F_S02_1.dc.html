@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>定稿｜保固補貼紀錄</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#D6003A}
+</style>
+</helmet>
+<div style="width:390px;min-height:1290px;box-sizing:border-box;background:#F4F2F0;font-family:'Noto Sans TC',sans-serif;color:#2B2B29;font-size:15px">
+<div style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px;background:#fff;border-bottom:1px solid #E6E1DD"><a href="#" style="color:#2B2B29;text-decoration:none;font-size:16px">‹ 返回</a><b style="font-size:17px">保固補貼紀錄</b><span style="width:52px"></span></div><div style="background:#fff;padding:12px 14px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #E6E1DD">
+<span style="position:relative;flex:none;width:56px;height:56px"><img src="/_blob/1ec9650a38ec73363ee9fcde37d47545" alt="" style="width:56px;height:56px;border-radius:16px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px #D6003A"><img src="/_blob/155ddce11df6cf4704da71994990f5bd" alt="陳小姐（你）" style="position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1.5px #D6003A;background:#fff"></span>
+<span style="flex:1;min-width:0"><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#D6003A;border-radius:10px;padding:1px 8px">長輩家</span><b style="display:block;font-size:19px;margin-top:2px">林媽媽家 <span style="font-size:13px;color:#D6003A">切換 ▾</span></b><span style="display:block;font-size:12px;color:#77716D;white-space:nowrap">高雄民族店｜成員 4 位</span></span>
+<a href="#" aria-label="家人與設定" style="display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;flex:none;color:#2B2B29;padding:0 2px"><span style="display:grid;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4.5px #D6003A"><img src="/_blob/96a8bf756f572864ba2174ce09556b5c" alt="林媽媽（家的主人）" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:block"></span><span style="font-size:11px;font-weight:700;line-height:1">林媽媽</span></a>
+</div>
+
+<div style="font-size:14px;font-weight:700;color:#77716D;padding:14px 16px 8px">保固</div>
+<div style="background:#fff;border-radius:14px;margin:0 12px 12px;padding:12px 14px;display:flex;gap:12px;align-items:center">
+<img src="/_blob/da8568cac556a88f4199b3170d789d58" alt="揪夜安感應夜燈" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#F4F2F0">
+<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>揪夜安設備與施工</b><span style="font-size:12px;border-radius:12px;padding:2px 9px;background:#F1EEEB;color:#77716D;white-space:nowrap">安裝後開始</span></div><div style="font-size:13px;color:#77716D;margin-top:3px">設備保固 5 年、施工保固 1 年｜由綁定門市負責</div></div>
+</div>
+<div style="background:#fff;border-radius:14px;margin:0 12px 12px;padding:0 14px">
+<sc-for list="{{devs}}" as="d" hint-placeholder-count="4">
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #F0ECE8">
+<img src="{{d.img}}" alt="{{d.n}}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#F4F2F0">
+<span style="flex:1"><b>{{d.n}}</b><span style="display:block;font-size:13px;color:#77716D">保固：{{d.w}}</span></span>
+<span style="font-size:12px;border-radius:12px;padding:2px 9px;background:{{d.bg}};color:{{d.fg}};white-space:nowrap">{{d.s}}</span>
+</div>
+</sc-for>
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;color:#2B2B29;text-decoration:none"><span><b>看全部保固與線上報修</b><span style="display:block;font-size:13px;color:#77716D">只列林媽媽家的家電</span></span><span style="color:#D6003A;font-size:18px">›</span></a>
+</div>
+<div style="font-size:14px;font-weight:700;color:#77716D;padding:6px 16px 8px">補貼</div>
+<div style="background:#fff;border-radius:14px;margin:0 12px 12px;padding:14px">
+<div style="display:flex;gap:12px;align-items:center">
+<img src="/_blob/eca662b53430159314058d5298938e27" alt="床邊扶手" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#F4F2F0">
+<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>長照居家無障礙改善補助</b><span style="font-size:12px;border-radius:12px;padding:2px 9px;background:#FBE6EC;color:#B00030;white-space:nowrap">申請中</span></div><div style="font-size:13px;color:#77716D;margin-top:3px">扶手、斜坡、止滑等改善；長輩符合長照需要等級（2～8 級）可申請，由 1966 受理</div></div>
+</div>
+<div style="position:relative;margin-top:40px">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative">
+<div style="position:absolute;left:12.5%;right:12.5%;top:14px;height:2px;background:#D9D3CF"></div>
+<div style="position:absolute;left:12.5%;width:25%;top:14px;height:2px;background:#D6003A"></div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;position:relative">
+<span style="width:30px;height:30px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:14px;font-weight:700;background:{{s.bg}};color:{{s.fg}};border:2px solid {{s.bd}}">{{s.no}}</span>
+<span style="font-size:12px;text-align:center;line-height:1.3;color:{{s.tc}};font-weight:{{s.fw}}">{{s.t}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="font-size:14px;margin-top:12px">門市店員已收到，會先打電話跟你確認</div>
+<div style="font-size:12px;color:#77716D;margin-top:6px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div>
+</div>
+<div style="background:#fff;border-radius:14px;margin:0 12px 16px;padding:14px;opacity:.55">
+<b>員工家庭福利補助</b><div style="font-size:13px;color:#77716D;margin-top:3px">公司福委會補助員工爸媽家的揪夜安｜擴展期開放</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1290}}'>
+class Component extends DCLogic {
+renderVals() {
+const ok = { bg: '#E7F5EC', fg: '#1E7A44' }, mu = { bg: '#F1EEEB', fg: '#77716D' };
+const done = { bg: '#D6003A', fg: '#fff', bd: '#D6003A', tc: '#D6003A', fw: 700 };
+const cur = { bg: '#fff', fg: '#D6003A', bd: '#D6003A', tc: '#D6003A', fw: 700 };
+const todo = { bg: '#fff', fg: '#77716D', bd: '#B5AEA9', tc: '#77716D', fw: 400 };
+return {
+devs: [
+{ n: '客廳冷氣', w: '已過保', s: '已過保', img: '/_blob/84c622a9114b98a1e68932b9b2247548', ...mu },
+{ n: '洗衣機', w: '已過保', s: '已過保', img: '/_blob/9051a924db8fe67c3f21de68423f0b1d', ...mu },
+{ n: '冰箱', w: '2027-03 到期', s: '保固中', img: '/_blob/58050050978ddbb0f1dbdce21dbe82e9', ...ok },
+{ n: '電視', w: '已過保', s: '已過保', img: '/_blob/f1758adab239c7305b5c7fb5764e5301', ...mu }
+],
+steps: [
+{ no: '1', t: '家人申請', ...done },
+{ no: '2', t: '門市轉介 1966', ...cur },
+{ no: '3', t: '照管專員評估', ...todo },
+{ no: '4', t: '核定結果', ...todo }
+]
+};
+}
+}
+</script>
+</body>
+</html>
