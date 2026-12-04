@@ -4,9 +4,10 @@ const { fresh, expect } = require('./helpers');
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const stage = page => page.locator('#view .s4hd .s4bar li');
 
+// 門市排定的日期用「今天＋3 天」：寫死日期會在當天過期，畫面改推「最快可到府」而誤判失敗（12/04 發生）
 test('揪夜安服務進度：4 段 11 個時間點，已完成是實心紅底數字，可回看當時畫面，付款用合計', async ({ page }) => {
   const errs = await login(page, '0912000002');
-  const has = await page.evaluate(() => { const o = window.JJJ.S.hh && window.JJJ.S.hh.install; if (!o || !o.code) return false; o.status = '已排程'; o.label = '12/4（五）09:00–11:00'; o.completed_at = null; return true; });
+  const has = await page.evaluate(() => { const o = window.JJJ.S.hh && window.JJJ.S.hh.install; if (!o || !o.code) return false; o.status = '已排程'; const d = new Date(Date.now() + 3 * 864e5); o.label = (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日一二三四五六'[d.getDay()] + '）09:00–11:00'; o.completed_at = null; return true; });
   test.skip(!has, '示範家庭沒有安裝工單');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.s4id = 'jy'; A.go('svp'); });
   await expect(page.locator('.top h1')).toHaveText('服務進度');
