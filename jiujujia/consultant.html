@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261204a"></script>
 <script src="planmap.js?v=20261202a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
@@ -356,12 +356,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cdfok],[da
  api('/advisor/diffs/'+id,{method:'POST',body:{action:ok?'approve':'reject'}}).then(async d=>{if(d&&d.household_id)ST.plans[d.household_id]=d;else if(hid)ST.plans[hid]=await api('/advisor/plan/'+hid);try{ST.home=await api('/advisor/home')}catch(x){}render()}).catch(x=>{b.disabled=false;console.warn(x)})});
 function tAfter(p){const hid=p.household_id,s=SUB[hid]||{};const rq=(ST.todos.requests||[]).filter(r=>r.household===p.household);
  return `${diffPanel(p.diffs)}<div class="grid"><div class="panel"><div class="ph">補助轉介 <small>長照居家無障礙改善補助</small></div><div class="pb">
+ ${s.req?`<div class="item"><span class="t">家人在 App 申請協助轉介<div class="s">${esc(s.req.by||'')}｜${esc(s.req.at||'')}</div></span><span class="tag am">待門市聯絡</span></div>`:''}
  <div class="item"><span class="t">長輩是否已有長照服務</span><select data-sub="has" aria-label="是否已有長照服務"><option ${s.has==='未確認'||!s.has?'selected':''}>未確認</option><option ${s.has==='有'?'selected':''}>有</option><option ${s.has==='沒有'?'selected':''}>沒有</option></select></div>
  <div class="item"><span class="t">已轉介 1966</span><input type="checkbox" data-sub="ref" ${s.ref?'checked':''} aria-label="已轉介 1966"></div>
  <div class="item"><span class="t">核准狀態</span><select data-sub="ok" aria-label="核准狀態"><option ${!s.ok||s.ok==='待評估'?'selected':''}>待評估</option><option ${s.ok==='已核准'?'selected':''}>已核准</option><option ${s.ok==='不符資格'?'selected':''}>不符資格</option></select></div>
  <p class="mu sm">門市店員協助轉介，不代辦、不保證核准；需事前核准的工程，核准前不派工。</p></div></div>
  <div class="panel"><div class="ph">驗收、保固與後續需求</div><div class="pb">${rq.map(r=>`<div class="item"><span class="t"><b>${esc(r.kind)}</b><div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')||'<div class="mu">目前沒有售後需求。</div>'}
- <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">師傅施工保固</span><span class="tag gray">廠商書面保固</span></div></div></div></div>`}
+ <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">師傅施工保固</span><span class="tag gray">完工起 1 年</span></div></div></div></div>`}
 function vProd(){ST.hid=ST.hid||(window.JJJ_LIVE?IDS()[0]:3);return `<div class="note" style="margin-bottom:12px">${window.JJJ_LIVE?'以本門市第一個案件為例':'以林媽媽家為例'}；實際操作請從「案件管理」進入個案。</div>${tProd()}<div style="height:12px"></div>${tOpt(ST.plans[3])}`}
 function vQuoteList(){return `<div class="panel"><div class="ph">報價總覽</div><div class="pb">${cases().map(p=>{const L=quotes(p.household_id);return `<button class="item" data-case="${p.household_id}" data-tabgo="5"><span class="t"><b>${esc(p.household)}</b><div class="s">${L.length?`最新 v${L[0].v}｜NT$${L[0].total.toLocaleString()}`:'尚未送出報價'}</div></span><span class="tag ${L.length?'ok':'gray'}">${L.length?L.length+' 個版本':'待報價'}</span></button>`}).join('')}</div></div>`}
 function vSched(){return cases().filter(p=>p.phase>=3).map(p=>`<div style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">${esc(p.household)}</h3>${tWork(p)}</div>`).join('')}
@@ -401,7 +402,7 @@ window.JCON={ST,render,api,esc,pg,tbl,vNew,vProd};
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script>
+<script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script>
 <script src="guide.js?v=20261130d"></script>
 </body>
 </html>

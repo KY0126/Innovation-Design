@@ -65,7 +65,7 @@
     const pickCard = J.s28reg ? (r.booked ? `<div class="card"><b>到府時段</b><div style="margin-top:6px">${esc(r.slotText || o.label || '門市排定的時段')}</div><div class="rs" style="margin-top:6px">師傅出發前可以在「服務進度」改期，免費。</div></div>`
       : J.s28reg({ key: 'rwb', title: '選到府時段', recLab: '門市排定', recSub: '與送裝合併到府', fixed: fx, warn: p => esc((S.ctx && S.ctx.elder) || '長輩') + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '與送裝合併到府；AR 判斷不了的地方，才另派師傅場勘。' })) : '';
     return `${hdr('預約修繕')}<div class="scroll" style="padding-top:12px">
-    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 3 個月</div></div>
+    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 1 年</div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">工作包（不必重新丈量）</div>${rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
     ${pickCard}
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">到府前準備</div>
@@ -99,7 +99,7 @@
 
   // ---------- ⑦ 完工報告 ----------
   V.rwr = () => {
-    const o = ins(), r = get(kOf(o)), done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setMonth(until.getMonth() + 3);
+    const o = ins(), r = get(kOf(o)), done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setFullYear(until.getFullYear() + 1);
     const remind = new Date(until.getTime() - 14 * 864e5), st = r.star || 0;
     return `${hdr('完工報告')}<div class="scroll" style="padding-top:12px">
     <div class="card"><b>擺擺看模擬 vs 完工照片</b><div class="rwPics"><figure><img src="repair/before.jpg" alt="改善前：夜間走道很暗"><figcaption>改善前</figcaption></figure><figure><img src="repair/after.jpg" alt="改善後：夜燈與門檻燈條亮起"><figcaption>完工</figcaption></figure></div>
@@ -108,7 +108,7 @@
       <div class="row"><span>師傅</span><span>${esc(techOf(o))}｜T-0318</span></div><div class="row"><span>施工日期</span><span>${md(done)}</span></div>
       ${jobItems().map(x => `<div class="row"><span>${esc(x.split(' ×')[0])}</span><span>×${esc(x.split(' ×')[1] || '1')}</span></div>`).join('')}
       <div class="row"><span>更換配件</span><span style="text-align:right">${esc(o.diff ? '依現場回報：' + o.diff : '無')}</span></div></div>
-    <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">保固</div><div class="row"><span>施工保固</span><span>3 個月｜到 ${until.getFullYear()}/${md(until)}</span></div><div class="row"><span>商品保固</span><span>已寫進家電檔案</span></div>
+    <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">保固</div><div class="row"><span>施工保固</span><span>1 年｜到 ${until.getFullYear()}/${md(until)}</span></div><div class="row"><span>商品保固</span><span>已寫進家電檔案</span></div>
       <div class="rs" style="margin:4px 0 8px;color:#C42D5A">${md(remind)} 提醒：保固到期前，由揪居家月費接手</div></div>
     <div class="card"><b>給${esc(techOf(o))}評分</b><div class="rwStar" role="group" aria-label="評分">${[1, 2, 3, 4, 5].map(i => `<button data-a="rwStar" data-i="${i}" class="${i <= st ? 'on' : ''}" aria-label="${i} 顆星" aria-pressed="${i <= st}">★</button>`).join('')}</div></div>
     <div class="pad"><button class="btn" data-a="rwShare">分享給家人（LINE）</button></div></div>`;
@@ -146,12 +146,12 @@
       add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>全國修繕工坊</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給修繕工坊｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);
       if ((r.msgs || []).length) add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>LINE 通知家人</b><div class="muted" style="font-size:.88em">${esc(r.msgs[r.msgs.length - 1].text.slice(0, 22))}…</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwl">看訊息</button></div>`);
       if (o.status === '已完成') {
-        const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setMonth(until.getMonth() + 3);
-        add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><span class="rwTag ok">修繕工坊施工紀錄</span><div style="margin-top:4px"><b>${esc(techOf(o))}｜${md(done)} 完工</b></div><div class="muted" style="font-size:.88em">施工保固 3 個月｜到 ${until.getFullYear()}/${md(until)}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwr">完工報告</button></div>`);
+        const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setFullYear(until.getFullYear() + 1);
+        add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><span class="rwTag ok">修繕工坊施工紀錄</span><div style="margin-top:4px"><b>${esc(techOf(o))}｜${md(done)} 完工</b></div><div class="muted" style="font-size:.88em">施工保固 1 年｜到 ${until.getFullYear()}/${md(until)}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwr">完工報告</button></div>`);
       }
     }
     if (v === 'hf' && o.status === '已完成') {
-      const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setMonth(until.getMonth() + 3);
+      const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setFullYear(until.getFullYear() + 1);
       const H = S.hh || {}, p = H.plan, m = (H.assessment && H.assessment.measures) || {};
       const tl = [[md(done), '修繕工坊施工｜' + techOf(o), jobItems().map(x => x.split(' ×')[0]).join('、'), 'rwr'],
         ['', '門市店員審核報價', p && p.version ? 'v' + p.version + '｜長輩已同意' : '長輩已同意', ''],

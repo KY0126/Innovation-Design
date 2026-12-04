@@ -20,7 +20,7 @@
   const cat = d => care(d) ? 'care' : /電視/.test(d.name) ? 'tv' : 'big';
   const CATN = { big: '大型家電', tv: '電視影音', care: '揪夜安設備（門市負責）' };
   const state = d => care(d) ? ['正常', ''] : (/異音|故障|不運轉/.test(d.status || '') || (d.warn && d.years >= 12)) ? ['建議換新', 'r'] : d.warn ? ['需保養', 'y'] : ['正常', ''];
-  const wty = d => care(d) ? '施工保固到 2027/03/01' : /過保/.test(d.warranty || '') ? '已過保' : String(d.warranty || '').replace(/(\d{4})-(\d\d) 到期/, '保固到 $1/$2');
+  const wty = d => care(d) ? '施工保固到 2027/12/01' : /過保/.test(d.warranty || '') ? '已過保' : String(d.warranty || '').replace(/(\d{4})-(\d\d) 到期/, '保固到 $1/$2');
   const home = d => d.home === 'parents' ? '長輩家' : '我家';
   const devs = p => ((S.hh && S.hh.devices) || []).filter(d => p == null || d.home === (p ? 'parents' : 'mine'));
   const tagH = ([t, c]) => t === '正常' ? '<span class="apS">正常</span>' : `<span class="apT ${c}">${t}</span>`;
@@ -97,13 +97,13 @@
     const kv = (a, b) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`;
     const L = logs(d);
     const head = `<div class="apHd"><div class="t"><img src="${img(d.name)}" alt="${esc(d.name)}"><div><b class="nm">${esc(d.name)}${d.qty > 1 ? ' ×' + d.qty : ''}</b><small>${home(d)}・${esc(room(d))}｜${care(d) ? '揪夜安設備（門市負責）' : '購買紀錄自動帶入'}</small>${tagH(st)}</div></div>
-      <div class="apSt">${care(d) ? `<div><span>安裝</span><b>12/1</b></div><div><span>施工保固</span><b>到 2027/03/01</b></div><div><span>電池</span><b>${/感測/.test(d.name) ? '約 3 週' : '約 11 個月'}</b></div>`
+      <div class="apSt">${care(d) ? `<div><span>安裝</span><b>12/1</b></div><div><span>施工保固</span><b>到 2027/12/01</b></div><div><span>電池</span><b>${/感測/.test(d.name) ? '約 3 週' : '約 11 個月'}</b></div>`
         : `<div><span>使用</span><b>${d.years != null ? d.years + ' 年' : '—'}</b></div><div><span>保固</span><b>${/過保/.test(d.warranty || '') ? '已過保' : esc(String(d.warranty || '').replace(' 到期', ''))}</b></div><div><span>${st[0] === '建議換新' ? '狀況' : '用電'}</span><b class="${d.warn ? 'r' : ''}">${esc(st[0] === '建議換新' ? d.status : d.warn && /用電/.test(d.status) ? d.status.replace('用電', '') : (d.kwh ? '約 ' + d.kwh + ' 度' : '正常'))}</b></div>`}</div>
       <div class="apBt">${care(d) ? `<button class="btn" data-req="設備問題">找門市店員</button>`
         : st[0] === '建議換新' ? `<button class="btn" data-rbfix="${d.id}">我要報修</button><button class="btn ghost" data-s4mt="${esc(d.name)}">預約保養</button>`
           : `<button class="btn" data-s4mt="${esc(d.name)}">預約保養</button><button class="btn ghost" data-rbfix="${d.id}">我要報修</button>`}</div></div>`;
     if (care(d)) return `${J.hdr('家電詳情')}<div class="scroll">${head}
-      ${sec('wty', '保固', '施工保固 3 個月', kv('施工保固', '到 2027/03/01（全國修繕工坊）') + kv('設備保固', esc(d.warranty || '保固 2 年')) + kv('負責', '綁定門市｜門市店員'))}
+      ${sec('wty', '保固', '施工保固 1 年', kv('施工保固', '到 2027/12/01（全國修繕工坊）') + kv('設備保固', esc(d.warranty || '保固 2 年')) + kv('負責', '綁定門市｜門市店員'))}
       ${sec('log', '服務紀錄', esc(L[0] ? L[0][0] + ' ' + L[0][1] : '—'), L.map(([a, b, g]) => kv(esc(a) + ' ' + esc(b), g ? `<button class="lk" data-s4open="${g}">看服務進度 ›</button>` : '')).join(''))}</div>`;
     const R = showRen ? REN[k] : null;
     const ren = R ? `<div class="apSec" style="padding-bottom:12px"><button data-hco="${d.id}|ren" aria-expanded="true"><span>換新與以租代買</span><span><em>˄</em></span></button>

@@ -1,0 +1,104 @@
+const { test } = require('playwright/test');
+const { fresh, expect } = require('./helpers');
+// 12/04 會員中心「我的推薦碼」「保固補貼紀錄」（stage2-referral）：原本是原 App 功能的佔位，改成接上資料庫
+async function as(page, email, url) {
+  await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }).catch(() => {}));
+  await page.evaluate(e => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ email: e, password: 'demo1234' }) }), email);
+  await page.goto(url);
+}
+const fam = async (page, email = 'chen@example.com') => { await as(page, email, '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); };
+const m1 = async (page, name) => { await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['m1']; A.render(); }); await page.locator('#view button.row', { hasText: name }).click(); };
+const sql = (page, q) => page.evaluate(s => globalThis.__DBW.prepare(s).all(), q);
+
+test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦碼，完成居家評估後雙方各得一張', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await fam(page);
+  await m1(page, '我的推薦碼');
+  await expect(page.locator('#view h1')).toHaveText('我的推薦碼');
+  const code = await page.locator('[data-refcode]').innerText();
+  expect(code).toMatch(/^JJ\d{4}$/);
+  await expect(page.locator('#view .tk')).toContainText('好友完成居家評估，你和好友各得 $300');
+  await expect(page.locator('#view .tk .tf')).toContainText('每人最多 20 位好友得券');
+  // 示範資料：黃○○、周○○ 已完成居家評估（已發券），王○○ 已預約
+  await expect(page.locator('#view')).toContainText('推薦紀錄｜3 位');
+  await expect(page.locator('#view .gi:has(.rfpg)', { hasText: '黃○○' })).toContainText('已發券');
+  await expect(page.locator('#view .gi:has(.rfpg)', { hasText: '王○○' })).toContainText('已預約');
+  await expect(page.locator('#view')).toContainText('我的折價券｜2 張');
+  await expect(page.locator('#view .tk .tb')).toContainText('2 張');
+
+  // 錯的碼、自己的碼都擋下
+  await page.fill('#rfCode', 'JJ0000'); await page.click('[data-ref=enter]');
+  await expect(page.locator('#toast, .toast').first()).toContainText('找不到這個推薦碼');
+  await page.fill('#rfCode', code); await page.click('[data-ref=enter]');
+  await expect(page.locator('#toast, .toast').first()).toContainText('不能輸入自己的推薦碼');
+
+  // 輸入李小姐的推薦碼
+  const li = (await sql(page, "SELECT c.code FROM ref_codes c JOIN users u ON u.id=c.user_id WHERE u.email='li@example.com'"))[0].code;
+  await page.fill('#rfCode', li.toLowerCase()); await page.click('[data-ref=enter]');
+  await expect(page.locator('#view')).toContainText('已輸入李○○的推薦碼 ' + li);
+  await expect(page.locator('#view')).toContainText('完成第一次居家評估後，你會得到一張 $300 折價券');
+  await expect(page.locator('#rfCode')).toHaveCount(0);
+
+  // 完成居家評估（示範：直接寫一筆評估）→ 雙方各得一張
+  await page.evaluate(() => { globalThis.__DBW.prepare("INSERT INTO assessments(household_id,user_id,answers,measures,lights,rec) VALUES(1,6,'{}','{}','[]','{}')").run(); });
+  await page.evaluate(async () => { await window.JJJ.LOAD.ref(); window.JJJ.render(); });
+  await expect(page.locator('#view')).toContainText('我的折價券｜3 張');
+  await expect(page.locator('#view .gi', { hasText: '輸入李○○的推薦碼' })).toContainText('揪夜安加裝包折價券 $300');
+  await fam(page, 'li@example.com'); await m1(page, '我的推薦碼');
+  await expect(page.locator('#view .gi:has(.rfpg)', { hasText: '陳○○' })).toContainText('已發券');
+  await expect(page.locator('#view')).toContainText('我的折價券｜1 張');
+  // 李小姐已做過居家評估，不能再輸入推薦碼
+  await expect(page.locator('#view')).toContainText('推薦碼要在第一次居家評估前輸入');
+  expect(errs).toEqual([]);
+});
+
+test('推薦規則：總部改金額與上限，家人 App 同步；門市主管只能看；校園大使推薦碼也收', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html');
+  await as(page, 'manager@example.com', '/jiujujia/admin.html');
+  await page.click('#nav [data-tab="ref"]');
+  await expect(page.locator('#view')).toContainText('推薦規則');
+  await expect(page.locator('#view')).toContainText('黃○○');
+  await page.fill('[data-refr=amount]', '500'); await page.fill('[data-refr=cap]', '10');
+  await page.click('[data-refsave]');
+  await expect(page.locator('[data-refr=amount]')).toHaveValue('500');
+  await as(page, 'store.mgr@example.com', '/jiujujia/admin.html');
+  await page.click('#nav [data-tab="ref"]');
+  await expect(page.locator('#view')).toContainText('由總部設定；門市主管只能查看');
+  await expect(page.locator('[data-refr]')).toHaveCount(0);
+
+  await fam(page); await m1(page, '我的推薦碼');
+  await expect(page.locator('#view .tk')).toContainText('各得 $500');
+  await expect(page.locator('#view .tk .tf')).toContainText('每人最多 10 位好友得券');
+  await page.fill('#rfCode', 'wzu-0012'); await page.click('[data-ref=enter]');
+  await expect(page.locator('#view')).toContainText('已輸入校園大使林同學的推薦碼 WZU-0012');
+
+  await as(page, 'amb@example.com', '/jiujujia/app.html');
+  await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'u0');
+  await expect(page.locator('#view')).toContainText('家人在 App 會員中心「我的推薦碼」輸入');
+  await expect(page.locator('#view')).toContainText('已有 1 位輸入、0 位完成評估');
+  expect(errs).toEqual([]);
+});
+
+test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門市協助轉介 1966，店員在電腦版更新，家人看到進度', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await fam(page);
+  await m1(page, '保固補貼紀錄');
+  await expect(page.locator('#view h1')).toHaveText('保固補貼紀錄');
+  await expect(page.locator('#view')).toContainText('設備保固 5 年、施工保固 1 年');
+  await expect(page.locator('#view .sbdim')).toContainText('擴展期開放');
+  await page.click('[data-sub=req]');
+  await expect(page.locator('#view .sbpg span.on')).toHaveCount(1);
+  await expect(page.locator('#view')).toContainText('門市店員已收到');
+
+  await as(page, 'advisor@example.com', '/jiujujia/consultant.html');
+  await page.click('#nav [data-v="after"]');
+  const row = page.locator('#view tr', { hasText: '林媽媽家' }).filter({ hasText: '長照居家無障礙改善' });
+  await expect(row).toContainText('待門市聯絡');
+  await row.locator('[data-sbadv^="ref"]').click();
+  await expect(page.locator('#view tr', { hasText: '長照居家無障礙改善' }).first()).toContainText('等照管專員評估');
+  // 案件頁「驗收與售後 › 補助轉介」是同一份資料
+  expect((await page.evaluate(() => fetch('/api/advisor/subsidy/1').then(r => r.json()))).data.ref).toBe(true);
+
+  await fam(page); await m1(page, '保固補貼紀錄');
+  await expect(page.locator('#view .sbpg span.on')).toHaveCount(3);
+  await expect(page.locator('#view')).toContainText('已轉介 1966，等照管專員到府評估');
+  expect(errs).toEqual([]);
+});
