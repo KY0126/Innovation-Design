@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204a"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -995,7 +995,7 @@ const SIMH=t=>`<div class="simh"><span class="badge c-mu">模擬</span>${t}</div
 const LIVEH=(t,sub)=>`<div class="ph">${t} <span style="display:flex;gap:6px;align-items:center"><small>${sub||''}</small><span class="badge c-ok">即時</span></span></div>`;
 const _V0=Object.assign({},V);
 V.kpi=()=>{const M=LD.met;const st=(CFG&&CFG.stores)||[];return `<div class="panel">${LIVEH('試點實績','每個指標都標明讀哪張資料表；新身分加入時登記新來源即可')}<div class="pb">
- ${ME&&ME.role==='hq'?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="b" data-mst="" aria-pressed="${!LD.mst}">全部門市</button>${st.map(o=>{const x=o.name||o;return `<button class="b" data-mst="${esc(x)}" aria-pressed="${LD.mst===x}">${esc(o.short||SHORT(x))}</button>`}).join('')}</div>`:''}
+ ${ME&&ME.role==='hq'&&!ME.store?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="b" data-mst="" aria-pressed="${!LD.mst}">全部門市</button>${st.map(o=>{const x=o.name||o;return `<button class="b" data-mst="${esc(x)}" aria-pressed="${LD.mst===x}">${esc(o.short||SHORT(x))}</button>`}).join('')}</div>`:''}
  ${!M?'<span class="c-mu">載入中…</span>':M.groups.map(g=>`<div class="mg"><b>${esc(g.g)}</b><div class="mgi">${g.items.map(x=>`<div class="mk ${x.ok===false?'bad':x.ok?'good':''}"><span class="l">${esc(x.l)}</span><b>${x.v==null?'—':(x.u==='元'?'NT$ '+Number(x.v).toLocaleString('en-US'):x.v+(x.u==='%'?'%':' '+x.u))}</b><span class="s">${x.t!=null?`目標 ${x.hi===0?'≤':'≥'}${x.t}${x.u==='%'?'%':' '+x.u}｜`:''}來源：${esc(x.src)}</span></div>`).join('')}</div></div>`).join('')}
  ${M?`<div class="c-mu" style="font-size:12.5px;margin-top:6px">更新時間 ${esc(M.at)}｜資料筆數少時比例僅供參考</div>`:''}</div></div>`+SIMH('以下為試點規劃的營運模擬（第 '+month+' 個月），不是實際營運數字')+_V0.kpi()};
 V.wish=()=>{const W2=LD.ws;const bar=(L)=>{const mx=Math.max(1,...L.map(x=>x.n));return L.map(x=>`<div class="hb"><span>${esc(x.k)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join('')};
@@ -1088,11 +1088,12 @@ async function api(path,opt={}){
 async function lbusy(btn,fn){if(LBUSY)return;LBUSY=true;const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='處理中…'}
  try{await fn()}catch(e){toast(e.message||'發生錯誤')}finally{LBUSY=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}}
 const LOADING='<div class="panel"><div class="pb c-mu">載入中…</div></div>';
-const ROLE={hq:'總部',advisor:'門市店員',tech:'師傅',family:'家庭'};const DEMO_E={'manager@example.com':'E0001','advisor@example.com':'E0002'};
+const ROLE={hq:'總部',advisor:'門市店員',tech:'師傅',family:'家庭'};const DEMO_E={'manager@example.com':'E0001','advisor@example.com':'E0002','store.mgr@example.com':'E0004'};
 const SHORT=s=>String(s||'').replace('Digital City ','');
 function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'c-rd','暫停':'c-am','已指派':'c-bl','進行中':'c-am','已完成':'c-ok','已取消':'c-mu','待分類':'c-rd','已分類':'c-am','已回覆':'c-ok'}[s]||'c-mu';return `<span class="badge ${c}">${esc(s)}</span>`}
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
+ if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
  else if(tab==='bk'){const [b,s]=await Promise.all([api('/admin/bookings'),api('/admin/staff')]);LD.bk=b;LD.staff=s}
  else if(['wl','wpick','wpts','wlaunch','wold'].includes(tab)){const [a,b,c,d,e]=await Promise.all([api('/admin/wish/board'),api('/admin/wish/parts'),api('/admin/wish/points'),api('/admin/wish/comments'),api('/admin/wishes')]);LD.wb=a;LD.wparts=b.parts;LD.wpts=c.points;LD.wcm=d.comments;LD.wl=e.wishes;if(!LD.wl.some(w=>w.id===LD.wsel))LD.wsel=LD.wl.length?LD.wl[0].id:null}
@@ -1162,14 +1163,14 @@ acct:()=>{const U=LD.users;if(!U)return LOADING;const st=(CFG&&CFG.stores)||[];
 });
 function showGate(msg){ME=null;document.getElementById('gate').hidden=false;const e=document.querySelector('#gate .gerr');if(e)e.textContent=msg||'';const d=document.getElementById('gDemo');
  const BT='display:block;width:100%;margin-top:8px;padding:8px;border-radius:10px;border:2px solid #D4003C;background:#FAE0E8;color:#A3002E;font-weight:900;cursor:pointer';
- d.innerHTML=CFG&&CFG.demo?`<div class="g-demo demo-accounts"><button type="button" id="gDemoT"><span><b>展示用</b>｜示範帳號一鍵登入</span><span class="go">展開 ›</span></button><div class="lst"><button type="button" data-demo="manager@example.com"><b>張經理</b><br><span class="c-mu">總部／門市主管｜E0001</span></button><button type="button" data-demo="advisor@example.com"><b>王小明</b><br><span class="c-mu">門市店員（門市電腦）｜E0002</span></button></div></div>`:''}
+ d.innerHTML=CFG&&CFG.demo?`<div class="g-demo demo-accounts"><button type="button" id="gDemoT"><span><b>展示用</b>｜示範帳號一鍵登入</span><span class="go">展開 ›</span></button><div class="lst"><button type="button" data-demo="manager@example.com"><b>張經理</b><br><span class="c-mu">總部｜E0001</span></button><button type="button" data-demo="store.mgr@example.com"><b>林店長</b><br><span class="c-mu">門市主管（高雄民族店）｜E0004</span></button><button type="button" data-demo="advisor@example.com"><b>王小明</b><br><span class="c-mu">門市店員（門市電腦）｜E0002</span></button></div></div>`:''}
 async function enterHQ(u){ME=u;
  if(u.role==='family'||u.role==='tech'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('這是'+(u.role==='tech'?'師傅':'家庭')+'帳號，請改用揪居家 App（手機）。');return}
  if(u.role==='advisor'){location.href='consultant.html';return}
  document.getElementById('gate').hidden=true;
- document.getElementById('who').textContent=(ROLE[u.role]||'')+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?'總部／門市主管':(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
- document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'?'全部試點門市':SHORT(u.store))+'</b>';
- const ai=TABS.findIndex(t=>t[0]==='acct');if(u.role!=='hq'&&ai>=0)TABS.splice(ai,1);
+ document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
+ document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'&&!u.store?'全部試點門市':SHORT(u.store))+'</b>';if(u.role==='hq'&&u.store)LD.mst=u.store; // 門市主管只看自己的門市
+ const ai=TABS.findIndex(t=>t[0]==='acct');if((u.role!=='hq'||u.store)&&ai>=0)TABS.splice(ai,1);
  if(!TABS.some(t=>t[0]===cur))cur='live';
  await liveRender()}
 async function liveRender(){if(ALIAS[cur])cur=ALIAS[cur];hqRender();if(LIVE.includes(cur)){try{await loadLive(cur)}catch(e){toast(e.message)}if(LIVE.includes(cur))hqRender()}}
@@ -1181,7 +1182,7 @@ async function authStart(){
  if(!u){showGate();return}
  enterHQ(u)}
 document.getElementById('gForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]'),er=f.querySelector('.gerr');er.textContent='';b.disabled=true;
- try{const id=f.email.value.trim(),SID={E0001:'manager@example.com',E0002:'advisor@example.com',E0003:'tech@example.com'},email=id.includes('@')?id:SID[id.toUpperCase()];if(!email){er.textContent='找不到這個員工編號';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noGate:true});f.password.value='';await enterHQ(d.user)}catch(x){er.textContent=x.message}finally{b.disabled=false}});
+ try{const id=f.email.value.trim(),SID={E0001:'manager@example.com',E0002:'advisor@example.com',E0003:'tech@example.com',E0004:'store.mgr@example.com'},email=id.includes('@')?id:SID[id.toUpperCase()];if(!email){er.textContent='找不到這個員工編號';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noGate:true});f.password.value='';await enterHQ(d.user)}catch(x){er.textContent=x.message}finally{b.disabled=false}});
 document.getElementById('gate').addEventListener('click',async e=>{if(e.target.closest('#gDemoT')){e.target.closest('.g-demo').classList.toggle('on');return}if(e.target.closest('#gForgot')){const er=document.querySelector('#gate .gerr');if(er)er.textContent='忘記密碼請洽資訊處服務台重設。';return}const dm=e.target.closest('button[data-demo]');if(dm){dm.disabled=true;try{const d=await api('/auth/login',{method:'POST',body:{email:dm.dataset.demo,password:(CFG&&CFG.demo_password)||'demo1234'},noGate:true});await enterHQ(d.user)}catch(x){const er=document.querySelector('#gate .gerr');if(er)er.textContent=x.message}finally{dm.disabled=false}return}const b=e.target.closest('button[data-fill]');if(!b)return;const f=document.getElementById('gForm');f.email.value=b.dataset.fill;f.password.value=(CFG&&CFG.demo_password)||''});
 document.getElementById('pwBtn').addEventListener('click',e=>{const b=e.currentTarget;b.textContent='員工帳號請洽資訊處服務台變更';setTimeout(()=>b.textContent='變更密碼',3000)});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}for(const k of ['ov','bk','staff','wl','hh','users'])delete LD[k];document.getElementById('gForm').reset();location.hash='';cur='live';showGate()});
@@ -1252,6 +1253,25 @@ function fqFilter(){const q=((document.getElementById('fqFind')||{}).value||'').
 document.addEventListener('input',e=>{if(e.target.id==='fqFind')fqFilter()});document.addEventListener('change',e=>{if(e.target.id==='fqStF')fqFilter()});
 document.addEventListener('click',e=>{if(e.target.id==='fqDrw'){LD.fqOpen=false;LD.fed=null;hqRender()}});
 window.JJJA={api,toast,go:t=>{cur=t;location.hash=t;liveRender()}};
+// ===== 全端串接（stage2-fullstack，12/04）：家庭在 App 送出的服務單、長輩本人確認、機構與企業提案（store4.js） =====
+TABS.splice(TABS.findIndex(t=>t[0]==='bk')+1,0,['svc','服務單與同意',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('bk')+1,0,'svc');LIVE.push('svc');
+V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
+ const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
+ const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
+ const K=[['未完工服務單',O.filter(o=>!o.done).length],['待門市確認',O.filter(o=>/^待/.test(o.status)).length],['待店員回覆',Q.filter(o=>!o.reply).length],['等長輩本人確認',EL.filter(x=>/^等/.test(x[2])).length]];
+ const T=(h,rows,empty)=>rows.length?`<table class="wide"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="c-mu">${empty}</div>`;
+ const FS=f=>esc(Object.values(f.fields||{}).filter(v=>typeof v==='string').join('｜').slice(0,60)||'（已送出）');
+ return `<div class="kpis">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+ <div class="panel">${LIVEH('服務單','家庭在 App 送出、門市店員確認與派工、師傅回報'+(D.me&&D.me.role==='manager'?'｜只顯示'+SHORT(D.me.store):''))}<div class="pb">${T(['單號','門市','家庭','類型','內容','進度','師傅'],O.map(o=>[esc(o.no||o.created),esc(SHORT(o.store)),esc(o.household),esc(o.type),esc(o.title),bd(o.status),esc(o.tech||'未指派')]),'目前沒有服務單。')}</div></div>
+ <div class="panel">${LIVEH('問門市','家人在 App 問、門市店員回覆')}<div class="pb">${T(['送出','門市','家庭','要問的事','狀態','回覆人'],Q.map(o=>[esc(o.created),esc(SHORT(o.store)),esc(o.household),esc(o.title),bd(o.status),'—']),'目前沒有問題。')}</div></div>
+ <div class="panel">${LIVEH('長輩本人確認','家人送出、長輩本人在自己的手機同意才生效')}<div class="pb">${T(['家庭','項目','狀態'],EL.map(r=>[esc(r[0]),esc(r[1]),bd(r[2])]),'目前沒有申請。')}</div></div>
+ ${D.me&&D.me.role==='manager'?'':`<div class="panel">${LIVEH('機構與企業提案','揪心願「機構發起公益專案」「企業合作提案」，由總部審核')}<div class="pb">${T(['類型','內容','送出時間','狀態'],(F.forms||[]).map(f=>[esc(f.kind),FS(f),esc(f.at),bd('等總部審核')]),'目前沒有提案。')}</div></div>`}
+ ${LD.fin?(()=>{const P=LD.fin.params||{},has=k=>P[k]!=null,W='<span class="c-mu">待填</span>';return `<div class="panel">${LIVEH('每案服務貢獻與停損門檻','財務參數由總部填；沒填的欄位顯示「待填」')}<div class="pb">
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">${[['labor','師傅工時單價（元／小時）'],['margin','設備毛利率（%）'],['stop','停損門檻：單案服務貢獻低於（元）']].map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}<input data-fin="${k}" inputmode="decimal" value="${has(k)?P[k]:''}" placeholder="待填" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:200px"></label>`).join('')}<button class="b" data-finsave="1">儲存參數</button></div>
+ ${T(['單號','家庭','服務','實際工時','施工成本','收入','設備成本','服務貢獻'],LD.fin.orders.map(o=>{const c=o.hours!=null&&has('labor')?Math.round(o.hours*P.labor):null;return [esc(o.no),esc(o.household),esc(o.type),o.hours!=null?o.hours+' 小時':(o.done?W:'<span class="c-mu">施工中</span>'),c!=null?'$'+c.toLocaleString():W,W,W,W]}),'目前沒有服務單。')}</div></div>`})():''}
+ <div class="panel">${LIVEH('最近動態','店員回覆、派工、師傅回報')}<div class="pb">${T(['時間','角色','內容'],(F.events||[]).slice(0,12).map(e=>[esc(e.at),esc({advisor:'門市店員',tech:'師傅',manager:'門市主管',hq:'總部'}[e.role]||e.role||''),esc((e.name?e.name+'：':'')+(e.note||e.action))]),'目前沒有動態。')}</div></div>`};
+addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&cur==='svc'&&ME)setTimeout(()=>liveRender(),90)});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});
 authStart();
 })();
 </script>

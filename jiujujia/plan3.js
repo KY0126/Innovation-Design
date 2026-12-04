@@ -118,7 +118,7 @@
       ${J.consent ? J.consent('升級前請閱讀', ['月付不綁約，可以隨時改回原方案', '設備歸你所有；退訂後家電檔案仍免費使用', `升級要${EN()}本人在自己的手機按同意才生效`], [`<button class="ckr" role="checkbox" aria-checked="${ok}" data-up="ck"><i></i><span>我已閱讀方案說明與費用</span></button>`], '看完整條款') : ''}</div>
       <div class="bkNx"><button class="btn ${ok ? '' : 'off'}" data-up="send" ${ok ? '' : 'aria-disabled="true"'}>送給${EN()}確認</button></div>`;
   };
-  V.upel = () => `${J.hdr('待確認')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">方案升級申請</div><div style="color:#666;margin-top:6px">申請人：${esc((S.me && S.me.name) || '家人')}<br>揪夜安｜基本方案 改為 安心方案</div></div>
+  V.upel = () => `${J.hdr('待確認')}<div class="scroll bk eld" style="padding-top:12px"><div style="padding:14px"><div class="big">方案升級申請</div><div style="color:#666;margin-top:6px">申請人：${esc((window.JJJFS && window.JJJFS.isElder() && S.ctx && S.ctx.owner) || (S.me && S.me.name) || '家人')}<br>揪夜安｜基本方案 改為 安心方案</div></div>
     <div class="qt"><div class="r"><span>會多</span><b>每季清潔、每年到府檢查</b></div><div class="r"><span>每月</span><b>$299 變 $449</b></div><div class="r"><span>一次費用</span><b>不用</b></div></div>
     <div class="hint o" style="font-size:.85em">不同意的話，原本的方案照常使用。</div></div>
     <div class="bkNx eld"><button class="btn" data-up="yes">同意</button><button class="btn ghost" data-up="no">不同意</button></div>`;
