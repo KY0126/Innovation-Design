@@ -39,7 +39,8 @@
   // 工單（tc）：還沒到府就走到府服務；到了還沒覆核就覆核；之後是照服務包施工。原型的施工圖與步驟從施工頁下方「看施工圖」進去
   const tc0 = V.tc;
   V.tc = () => {
-    const o = S.order; if (!o || o.status === '待驗收' || o.status === '已完成' || S.t3real) return tc0();
+    const g = document.getElementById('jg'), guide = !!(g && !g.hidden); // 導覽進行中照原型畫面走（導覽步驟指向原型元件）
+    const o = S.order; if (!o || guide || o.status === '待驗收' || o.status === '已完成' || S.t3real) return tc0();
     const r = get();
     if (!r.in) return r.go ? (r.arrived ? V.k3() : V.k2()) : V.k1();
     if (!r.rv) return r.k4 ? V.trv() : V.k4();
@@ -47,7 +48,7 @@
   };
   // 驗收通過後先填實際成本，再看完工摘要；從工單紀錄打開已完工的工單看完工摘要
   const t40 = V.t4;
-  V.t4 = () => { if (S.t3cost) return T.tcost; if (S.stack.includes('thist')) return T.thist2; return t40(); };
+  V.t4 = () => { const g = document.getElementById('jg'); if (g && !g.hidden) return t40(); if (S.t3cost) return T.tcost; if (S.stack.includes('thist')) return T.thist2; return t40(); };
   // 帳號（定稿）
   V.tacct = () => T.tacct;
   ['ta1', 'ta2', 'ta2u', 'ta2c', 'ta3', 'ta4', 'ta4c', 'ta5', 'ta6', 'ta6c', 'ta7', 'ta8'].forEach(k => { V[k] = () => T[k]; });
