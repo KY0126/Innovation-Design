@@ -18,6 +18,11 @@
   PRIMARY KEY (household_id, k)
 );
 CREATE TABLE IF NOT EXISTS elder_links (user_id INTEGER PRIMARY KEY, household_id INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY, household_id INTEGER, order_id TEXT, kind TEXT, amount INTEGER, note TEXT, status TEXT NOT NULL DEFAULT '待主管核准',
+  requested_by INTEGER, decided_by INTEGER, decide_note TEXT, at TEXT NOT NULL DEFAULT (datetime('now','localtime')), decided_at TEXT
+);
+CREATE TABLE IF NOT EXISTS care_followups (id INTEGER PRIMARY KEY, household_id INTEGER, device_id INTEGER, action TEXT, by_id INTEGER, at TEXT NOT NULL DEFAULT (datetime('now','localtime')));
 CREATE TABLE IF NOT EXISTS svc_events (
   id INTEGER PRIMARY KEY, household_id INTEGER, order_id TEXT, actor_id INTEGER, role TEXT, action TEXT, note TEXT,
   at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
@@ -25,7 +30,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   const p2 = n => String(n).padStart(2, '0');
   const now = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
   const has = t => { try { return !!W().prepare("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name=?").get(t); } catch (e) { return false; } };
-  function ensureT() { if (!W()) return false; if (!has('household_docs')) { W().exec(SQL); seed(); } return true; }
+  function ensureT() { if (!W()) return false; if (!has('household_docs')) { W().exec(SQL); seed(); } else if (!has('approvals')) W().exec(SQL); return true; }
 
   // 示範帳號：長輩本人（林媽媽，綁定陳小姐的家）、門市主管（林店長，只看高雄民族店）
   function seed() {
@@ -102,6 +107,8 @@ CREATE TABLE IF NOT EXISTS svc_events (
   }
   const TYN = { fix: '家電維修', care: '保養清洗', ins: '修繕安裝' };
   function status(o) {
+    if (o.cancel) return '已取消';
+    if (o.pending) return '待主管核准';
     if (o.kind === 'ask') return o.reply ? '店員已回覆' : '待店員回覆';
     const p = pos(o), F = flat(o); if (p >= F.length) return '已完工';
     if (p === 0) return o.kind === 'fix' ? '待受理' : '待門市確認';
@@ -120,7 +127,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
         out.push({ hid: r.hid, household: (el && el.name ? el.name : r.elder_name) + '家', elder: el && el.name ? el.name : r.elder_name, owner: r.owner, store: r.store,
           address: (el && el.addr) || r.address || '', id: o.id, no: o.no || '', kind: o.kind, ty: o.ty || (o.kind === 'fix' ? 'fix' : o.kind === 'ac' ? 'care' : 'ins'), type: o.kind === 'ask' ? '問門市' : TYN[o.ty] || '服務',
           title: o.title || o.q || '', topic: o.topic || '', date: o.date || '', created: o.created || '', reply: o.reply || null, tech: o.tech || null, techId: o.techId || null, pref: o.pref || 'any',
-          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: o.kind !== 'ask' && p >= F.length });
+          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: !!o.cancel || (o.kind !== 'ask' && p >= F.length), pending: o.pending || null, discount: o.discount || null, canceled: !!o.cancel });
       }
     }
     return out.sort((a, b) => String(b.id).localeCompare(String(a.id)));
@@ -133,6 +140,10 @@ CREATE TABLE IF NOT EXISTS svc_events (
   const notify = (h, title, body) => { try { run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [h, 'owner', 'App', 'svc', title, body || '', 'mysvc', now()]); } catch (e) { } };
   const scopeOf = u => u.role === 'hq' && !u.store ? null : { store: u.store };
   const canSee = (u, h) => { const s = scopeOf(u); if (!s) return true; const r = one('SELECT store FROM households WHERE id=?', [h]); return !!r && r.store === s.store; };
+  const RULES0 = { cancel: 'approve', discount: 500 }; // 示範值：取消已派工的預約要主管核准；折讓超過 500 元要主管核准（門市主管可在企業管理端改）
+  const rules = () => Object.assign({}, RULES0, parse((one("SELECT value FROM config WHERE key='approval_rules'") || {}).value || '{}') || {});
+  const needApprove = (u, kind, amt, o) => { if (isMgr(u) || (u.role === 'hq' && !u.store)) return false; const R = rules(); if (kind === 'cancel') return R.cancel === 'approve' && !!(o && (o.tech || pos(o) >= 1)); if (kind === 'discount') return amt > R.discount; return false; };
+  function applyApproved(h, id, kind, amt, by) { return patch(h, id, o => { o.pending = null; if (kind === 'cancel') o.cancel = { at: now(), by }; if (kind === 'discount') o.discount = { amount: amt, by, at: now() }; }); }
   const REPLY = { ok: '原廠可以修', ws: '修繕工坊可以處理', no: '不建議修，建議比較換新', ans: '已回覆' };
 
   // ---------- 長輩本人：待確認清單（由家人送出的申請算出來） ----------
@@ -160,15 +171,70 @@ CREATE TABLE IF NOT EXISTS svc_events (
       const h = +b.hid, a = String(b.a || ''); if (!canSee(u, h)) return ERR('沒有權限', 403);
       let msg = '', o;
       try { o = patch(h, String(b.id || ''), o => {
+        if (o.cancel) throw new Error('這張單已經取消');
+        if (o.pending) throw new Error('這張單正在等主管核准');
         if (a === 'reply') { if (o.kind !== 'ask') throw new Error('這張不是問門市'); const r = REPLY[b.r] ? b.r : 'ans'; o.reply = r; o.replyText = String(b.text || REPLY[r]).slice(0, 120); o.replyBy = u.name; o.replyAt = now(); msg = u.name + '回覆了：' + o.replyText; }
         else if (a === 'confirm') { if (o.kind === 'ask') throw new Error('問門市不用確認時段'); o.p = Math.max(pos(o), 1); o.confirmed = now(); msg = '門市已確認' + (o.kind === 'fix' ? '報修，原廠會聯繫到府時間' : '到府時間：' + (o.date || '')); }
         else if (a === 'assign') { const t = one("SELECT id,name FROM users WHERE id=? AND role='tech'", [+b.tech]); if (!t) throw new Error('找不到這位師傅'); o.tech = t.name; o.techId = t.id; o.p = Math.max(pos(o), 1); o.confirmed = o.confirmed || now(); msg = '已安排' + t.name + '到府'; }
+        else if (a === 'cancel' || a === 'discount') {
+          const amt = a === 'discount' ? Math.round(Number(b.amount)) : null;
+          if (a === 'discount' && (!isFinite(amt) || amt <= 0 || amt > 100000)) throw new Error('折讓金額要是 1 到 100,000 的整數');
+          if (needApprove(u, a, amt, o)) { o.pending = a; b.__queue = { kind: a, amount: amt, note: String(b.note || '').slice(0, 60) }; msg = (a === 'cancel' ? '取消預約' : '折讓 $' + amt) + '已送門市主管核准'; }
+          else { if (a === 'cancel') o.cancel = { at: now(), by: u.name }; else o.discount = { amount: amt, by: u.name, at: now() }; msg = a === 'cancel' ? '門市已取消這次預約' : '門市給你折讓 $' + amt; }
+        }
         else if (a === 'fixprog') { if (o.kind !== 'fix') throw new Error('只有原廠維修由門市更新進度'); const N = FLAT_FIX.length; o.p = Math.min(N, pos(o) + 1); if (o.p >= N) o.done = true; msg = '維修進度：' + (FLAT_FIX[o.p] || '已完工'); }
         else throw new Error('不支援的動作');
       }); } catch (e) { return ERR(e.message, 400); }
       if (!o) return ERR('找不到這張單', 404);
+      if (b.__queue) { run('INSERT INTO approvals(household_id,order_id,kind,amount,note,requested_by,at) VALUES(?,?,?,?,?,?,?)', [h, o.id, b.__queue.kind, b.__queue.amount, b.__queue.note, u.id, now()]); log(h, o.id, u, a + '_req', msg); persist(); return J({ ok: true, status: status(o), queued: true }); }
       log(h, o.id, u, a, msg); notify(h, msg, o.title || ''); persist();
       return J({ ok: true, status: status(o) });
+    }],
+    // 保養到期：家電檔案裡「需保養」「建議換新」的家電（同業做法：未排程清單，逾期在最上面，可從列上直接排）
+    ['GET', /^\/api\/svc\/care-due$/, ['advisor', 'hq'], (u) => {
+      const sc = scopeOf(u), D = all("SELECT d.id, d.household_id AS hid, d.name, d.years, d.status, d.warn, h.elder_name, h.store, u.name AS owner FROM devices d JOIN households h ON h.id=d.household_id LEFT JOIN users u ON u.id=h.owner_id WHERE d.warn=1").filter(r => !sc || r.store === sc.store);
+      const F = all('SELECT f.*, u.name AS by_name FROM care_followups f LEFT JOIN users u ON u.id=f.by_id ORDER BY f.id');
+      const L = D.map(d => { const fu = F.filter(f => f.device_id === d.id), last = fu[fu.length - 1], renew = /異音|故障|不運轉/.test(d.status || '') || d.years >= 12;
+        const docs = parse(docGet(d.hid, 'jjj_rb') || '{}') || {}, booked = (docs.orders || []).some(o => !o.cancel && o.kind === 'ac' && pos(o) < FLAT_STD.length && String(o.title || '').indexOf(d.name) === 0);
+        return { id: d.id, hid: d.hid, household: d.elder_name + '家', owner: d.owner, store: d.store, name: d.name, years: d.years, need: renew ? '建議換新' : '需保養', state: booked ? '已預約' : last ? (last.action === 'remind' ? '已提醒家人' : '已代約') : '還沒聯絡', last: last ? last.at + '｜' + (last.by_name || '') : '' }; })
+        .sort((a, b) => (a.state === '還沒聯絡' ? 0 : a.state === '已提醒家人' ? 1 : 2) - (b.state === '還沒聯絡' ? 0 : b.state === '已提醒家人' ? 1 : 2) || (a.need === '建議換新' ? -1 : 1));
+      return J({ items: L, remind_days: 30 });
+    }],
+    ['POST', /^\/api\/svc\/care-act$/, ['advisor', 'hq'], (u, m, b) => {
+      const d = one('SELECT d.*, h.store FROM devices d JOIN households h ON h.id=d.household_id WHERE d.id=?', [+b.device_id]); if (!d) return ERR('找不到這台家電', 404);
+      if (!canSee(u, d.household_id)) return ERR('沒有權限', 403);
+      if (b.a === 'remind') { notify(d.household_id, d.name + '該保養了', '門市店員提醒：在揪居家 App 按「預約保養」，選你方便的時間'); }
+      else if (b.a === 'book') {
+        const D = parse(docGet(d.household_id, 'jjj_rb') || '{}') || {}; D.orders = D.orders || []; const t = new Date(), id = 'C' + t.getTime();
+        D.orders.push({ id, no: 'C-' + now().slice(0, 10).replace(/-/g, '') + '-S' + String(D.orders.length + 1).padStart(2, '0'), kind: 'ac', ty: 'care', title: d.name + '｜保養清洗', st: 0, p: 0, created: now().slice(0, 10).replace(/-/g, '/'), date: '門市已電話確認，時段待排', by: '門市代約｜' + u.name, pref: 'any' });
+        docSet(d.household_id, 'jjj_rb', JSON.stringify(D)); notify(d.household_id, '門市幫你約了' + d.name + '保養', '時間確定後會再通知你');
+      } else return ERR('不支援的動作', 400);
+      run('INSERT INTO care_followups(household_id,device_id,action,by_id,at) VALUES(?,?,?,?,?)', [d.household_id, d.id, b.a, u.id, now()]); persist();
+      return J({ ok: true });
+    }],
+    // 主管核准（同業做法：每個動作可設「店員可直接做／要主管核准」，折讓設金額門檻）
+    ['GET', /^\/api\/admin\/approvals$/, ['hq'], (u) => {
+      const sc = scopeOf(u), A = all('SELECT a.*, r.name AS req_name, d.name AS dec_name, h.elder_name, h.store FROM approvals a LEFT JOIN users r ON r.id=a.requested_by LEFT JOIN users d ON d.id=a.decided_by LEFT JOIN households h ON h.id=a.household_id ORDER BY a.id DESC').filter(x => !sc || x.store === sc.store);
+      const T = {}; for (const o of list(sc)) T[o.hid + '|' + o.id] = o;
+      return J({ rules: rules(), items: A.map(x => ({ ...x, household: x.elder_name + '家', order: T[x.household_id + '|' + x.order_id] || null })) });
+    }],
+    ['POST', /^\/api\/admin\/approvals\/(\d+)$/, ['hq'], (u, m, b) => {
+      const x = one('SELECT * FROM approvals WHERE id=?', [+m[1]]); if (!x) return ERR('找不到這筆申請', 404);
+      if (!canSee(u, x.household_id)) return ERR('沒有權限', 403);
+      if (x.status !== '待主管核准') return ERR('這筆已經處理過', 409);
+      const ok = b.decision === 'ok', note = String(b.note || '').slice(0, 60);
+      if (!ok && !note) return ERR('退回要寫原因，店員才知道怎麼跟家人說', 400);
+      run('UPDATE approvals SET status=?, decided_by=?, decide_note=?, decided_at=? WHERE id=?', [ok ? '已核准' : '已退回', u.id, note || null, now(), x.id]);
+      if (ok) { applyApproved(x.household_id, x.order_id, x.kind, x.amount, u.name); notify(x.household_id, x.kind === 'cancel' ? '門市已取消這次預約' : '門市給你折讓 $' + x.amount, ''); }
+      else patch(x.household_id, x.order_id, o => { o.pending = null; });
+      log(x.household_id, x.order_id, u, ok ? 'approve' : 'reject', (ok ? '核准' : '退回') + (x.kind === 'cancel' ? '取消預約' : '折讓 $' + x.amount) + (note ? '：' + note : '')); persist();
+      return J({ ok: true });
+    }],
+    ['PUT', /^\/api\/admin\/approval-rules$/, ['hq'], (u, m, b) => {
+      const R = {}; if (b.cancel != null) { if (!['approve', 'allow'].includes(b.cancel)) return ERR('取消規則只能是 approve 或 allow', 400); R.cancel = b.cancel; }
+      if (b.discount != null && b.discount !== '') { const n = Number(b.discount); if (!Number.isInteger(n) || n < 0 || n > 100000) return ERR('折讓門檻要是 0 到 100,000 的整數', 400); R.discount = n; }
+      run("INSERT INTO config(key,value,updated_at) VALUES('approval_rules',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [JSON.stringify(Object.assign(rules(), R))]); persist();
+      return J({ ok: true, rules: rules() });
     }],
     // 師傅：指派給我的服務單
     ['GET', /^\/api\/tech\/svc$/, 'tech', (u) => J({ orders: list().filter(o => o.techId === u.id) })],
@@ -178,6 +244,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
       if (!T[a]) return ERR('不支援的動作', 400);
       let o; try { o = patch(h, String(b.id || ''), o => {
         if (o.techId !== u.id) throw new Error('這張單沒有指派給你');
+        if (o.cancel) throw new Error('這張單已經取消');
         const fix = o.kind === 'fix', to = a === 'done' ? (fix ? 5 : 7) : a === 'start' && fix ? 4 : T[a][0];
         o.p = Math.max(pos(o), to); msg = u.name + T[a][1];
       }); } catch (e) { return ERR(e.message, 400); }
