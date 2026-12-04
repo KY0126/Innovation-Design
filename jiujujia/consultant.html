@@ -397,11 +397,11 @@ function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.
  g.innerHTML=`<div class="n">店員端導覽 ${i+1}／${G.length}</div><h3>${h}</h3><p class="mu" style="margin:0 0 10px">${d}</p><div style="display:flex;gap:6px"><button class="b pri" id="gN">${i===G.length-1?'完成':'下一步'}</button><button class="b" id="gX">關閉</button></div>`;
  g.querySelector('#gN').onclick=()=>guide(i+1);g.querySelector('#gX').onclick=()=>g.remove()}
 document.getElementById('guideBtn').onclick=()=>window.JJJGUIDE&&JJJGUIDE.start();
-window.JCON={ST,render,api,esc,pg,tbl,vNew};
+window.JCON={ST,render,api,esc,pg,tbl,vNew,vProd};
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="fs-adv.js?v=20261204a"></script>
+<script src="svcpk.js?v=20261204a"></script><script src="fs-adv.js?v=20261204b"></script>
 <script src="guide.js?v=20261130d"></script>
 </body>
 </html>

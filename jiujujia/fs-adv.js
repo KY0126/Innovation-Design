@@ -34,9 +34,11 @@
       if (!o.tech) return `${sel(o)} <button class="b pri" data-fsa="assign|${o.hid}|${esc(o.id)}">確認時段並派工</button>`;
       return `<span class="mu">${esc(o.tech)}處理中</span>`;
     };
+    const more = o => o.done || o.pending ? '' : `<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input data-fsamt="${o.hid}|${esc(o.id)}" inputmode="numeric" placeholder="折讓金額" aria-label="折讓金額" style="width:96px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit"><button class="b" data-fsa="discount|${o.hid}|${esc(o.id)}">折讓</button><button class="b" data-fsa="cancel|${o.hid}|${esc(o.id)}">取消預約</button></div>`;
+    const act2 = o => o.pending ? '<span class="mu">等門市主管核准</span>' : act(o) + more(o);
     const open = L.filter(o => !o.done).length;
     return pg(`報修與保固 <small>家人在揪居家 App 送出的維修、保養、修繕預約；確認時段、安排師傅｜未完成 ${open} 張</small>`,
-      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type), esc(o.title), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act(o)]))
+      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type), esc(o.title) + (o.discount ? `<div class="mu" style="font-size:12px">折讓 $${o.discount.amount.toLocaleString()}｜${esc(o.discount.by)}</div>` : ''), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act2(o)]))
         : '<div class="mu">目前沒有預約或報修。</div>');
   }
   function vElder() {
@@ -44,24 +46,42 @@
     const L = (F.docs.upgrades || []).map(x => [esc(x.household), '方案升級（揪夜安安心方案）', tg(x.status)]).concat((F.docs.consents || []).map(x => [esc(x.household), esc(x.item), tg(x.status)]));
     return pg('長輩本人確認 <small>家人送出的申請，要長輩本人在自己的手機同意才生效</small>', L.length ? tbl(['家庭', '項目', '狀態'], L) : '<div class="mu">目前沒有申請。</div>');
   }
+  function vCare() {
+    if (!F.care) return pg('保養到期', '<div class="mu">載入中…</div>');
+    const L = F.care.items;
+    const act = x => x.state === '已預約' ? '<span class="mu">已預約</span>' : `<button class="b" data-fscare="remind|${x.id}">傳提醒給家人</button> <button class="b" data-fscare="book|${x.id}">電話確認後代約</button>`;
+    return pg(`保養到期 <small>家電檔案裡該保養或建議換新的家電；還沒聯絡的排最上面｜共 ${L.length} 台</small>`,
+      L.length ? tbl(['家庭', '家電', '使用年數', '狀態', '聯絡', '最近一次', '處理'], L.map(x => [esc(x.household) + `<div class="mu" style="font-size:12px">${esc(x.owner || '')}</div>`, esc(x.name), x.years + ' 年', tg(x.need === '建議換新' ? '建議換新' : '待保養'), tg(x.state === '還沒聯絡' ? '待聯絡' : x.state), esc(x.last || '—'), act(x)]))
+        : '<div class="mu">這個月沒有到期的家電。</div>');
+  }
   const v0 = vNew;
   window.JCONV = function (k) {
     if (k === 'msg') return vMsg();
     if (k === 'repair') return vRepair();
     const h = v0(k);
     if (k === 'subs') { if (!F.docs) load().then(render); return h + `<div style="margin-top:14px">${vElder()}</div>`; }
+    if (k === 'prod' && window.JJJPK && C.vProd) { const P = window.JJJPK; return (h || C.vProd()) + `<div style="margin-top:14px">${pg('揪夜安服務包 <small>跟家人 App、師傅 App 同一份內容；' + esc(P.warranty) + '</small>', tbl(['服務包', '怎麼做', '計價', '工時', '包含', '不包含'], P.packs.map(p => ['<b>' + esc(p.n) + '</b>', esc(p.how), esc(p.price), esc(p.time), esc(p.inc.join('、')), esc(p.exc.join('、'))])))}</div>`; }
+    if (k === 'after') { if (!F.care) api('/svc/care-due').then(d => { F.care = d; render(); }).catch(() => { F.care = { items: [] }; render(); }); return vCare() + `<div style="margin-top:14px">${h}</div>`; }
     return h;
   };
   // 進入頁面時重新讀；別的分頁（家人、師傅）改了資料也重新讀
-  document.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t && ['msg', 'repair', 'subs'].includes(t.dataset.v)) { F.d = null; F.docs = null; } }, true);
-  addEventListener('storage', e => { if (e.key === 'jjj_web_db_v7' && ['msg', 'repair', 'subs'].includes(ST.view)) setTimeout(() => load().then(render), 90); });
+  document.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t && ['msg', 'repair', 'subs', 'after'].includes(t.dataset.v)) { F.d = null; F.docs = null; F.care = null; } }, true);
+  addEventListener('storage', e => { if (e.key === 'jjj_web_db_v7' && ['msg', 'repair', 'subs', 'after'].includes(ST.view)) { F.care = null; setTimeout(() => load().then(render), 90); } });
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-fsa]'); if (!b || F.busy) return;
     const [a, hid, id, r] = b.dataset.fsa.split('|'), body = { a, hid: +hid, id, r };
     if (a === 'assign') { const s = document.querySelector(`[data-fstech="${hid}|${CSS.escape(id)}"]`); body.tech = s ? +s.value : 0; }
+    if (a === 'discount') { const s = document.querySelector(`[data-fsamt="${hid}|${CSS.escape(id)}"]`); body.amount = s ? s.value.trim() : ''; }
     F.busy = true; b.disabled = true;
-    try { const d = await api('/svc/act', { method: 'POST', body }); say('已更新：' + d.status + '，家人的 App 會收到通知'); await load(); render(); }
+    try { const d = await api('/svc/act', { method: 'POST', body }); say(d.queued ? '已送門市主管核准，核准後會通知家人' : '已更新：' + d.status + '，家人的 App 會收到通知'); await load(); render(); }
     catch (er) { b.disabled = false; say(er.message || '更新失敗'); }
+    finally { F.busy = false; }
+  });
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fscare]'); if (!b || F.busy) return;
+    const [a, id] = b.dataset.fscare.split('|'); F.busy = true; b.disabled = true;
+    try { await api('/svc/care-act', { method: 'POST', body: { a, device_id: +id } }); say(a === 'remind' ? '已傳提醒，家人在 App 和 LINE 會收到' : '已建立保養預約，到「報修與保固」排時段與師傅'); F.care = await api('/svc/care-due'); render(); }
+    catch (er) { b.disabled = false; say(er.message || '操作失敗'); }
     finally { F.busy = false; }
   });
 })();

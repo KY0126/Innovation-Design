@@ -1093,6 +1093,7 @@ const SHORT=s=>String(s||'').replace('Digital City ','');
 function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'c-rd','暫停':'c-am','已指派':'c-bl','進行中':'c-am','已完成':'c-ok','已取消':'c-mu','待分類':'c-rd','已分類':'c-am','已回覆':'c-ok'}[s]||'c-mu';return `<span class="badge ${c}">${esc(s)}</span>`}
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
+ if(tab==='appr'){LD.appr=ME&&ME.role==='hq'?await api('/admin/approvals'):{rules:null,items:[]};return}
  if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
  else if(tab==='bk'){const [b,s]=await Promise.all([api('/admin/bookings'),api('/admin/staff')]);LD.bk=b;LD.staff=s}
@@ -1255,6 +1256,7 @@ document.addEventListener('click',e=>{if(e.target.id==='fqDrw'){LD.fqOpen=false;
 window.JJJA={api,toast,go:t=>{cur=t;location.hash=t;liveRender()}};
 // ===== 全端串接（stage2-fullstack，12/04）：家庭在 App 送出的服務單、長輩本人確認、機構與企業提案（store4.js） =====
 TABS.splice(TABS.findIndex(t=>t[0]==='bk')+1,0,['svc','服務單與同意',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('bk')+1,0,'svc');LIVE.push('svc');
+if(true){TABS.splice(TABS.findIndex(t=>t[0]==='svc')+1,0,['appr','主管核准',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('svc')+1,0,'appr');LIVE.push('appr')}
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
@@ -1270,7 +1272,18 @@ V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">${[['labor','師傅工時單價（元／小時）'],['margin','設備毛利率（%）'],['stop','停損門檻：單案服務貢獻低於（元）']].map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}<input data-fin="${k}" inputmode="decimal" value="${has(k)?P[k]:''}" placeholder="待填" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:200px"></label>`).join('')}<button class="b" data-finsave="1">儲存參數</button></div>
  ${T(['單號','家庭','服務','實際工時','施工成本','收入','設備成本','服務貢獻'],LD.fin.orders.map(o=>{const c=o.hours!=null&&has('labor')?Math.round(o.hours*P.labor):null;return [esc(o.no),esc(o.household),esc(o.type),o.hours!=null?o.hours+' 小時':(o.done?W:'<span class="c-mu">施工中</span>'),c!=null?'$'+c.toLocaleString():W,W,W,W]}),'目前沒有服務單。')}</div></div>`})():''}
  <div class="panel">${LIVEH('最近動態','店員回覆、派工、師傅回報')}<div class="pb">${T(['時間','角色','內容'],(F.events||[]).slice(0,12).map(e=>[esc(e.at),esc({advisor:'門市店員',tech:'師傅',manager:'門市主管',hq:'總部'}[e.role]||e.role||''),esc((e.name?e.name+'：':'')+(e.note||e.action))]),'目前沒有動態。')}</div></div>`};
-addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&cur==='svc'&&ME)setTimeout(()=>liveRender(),90)});
+V.appr=()=>{const D=LD.appr;if(!D)return '<div class="panel pb c-mu">載入中…</div>';if(!D.rules)return '<div class="panel pb c-mu">主管核准由門市主管與總部處理。</div>';
+ const R=D.rules,P=D.items.filter(x=>x.status==='待主管核准'),H=D.items.filter(x=>x.status!=='待主管核准'),bd=s=>`<span class="badge ${/已核准/.test(s)?'c-ok':/待/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`,K=x=>x.kind==='cancel'?'取消預約':'折讓 $'+Number(x.amount||0).toLocaleString();
+ const T=(h,rows,empty)=>rows.length?`<table class="wide"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="c-mu">${empty}</div>`;
+ return `<div class="panel">${LIVEH('待核准｜'+P.length+' 件','門市店員送來的取消與折讓；退回要寫原因')}<div class="pb">${T(['送出','門市','家庭','申請','單號與內容','店員','處理'],P.map(x=>[esc(x.at),esc(SHORT(x.store)),esc(x.household),esc(K(x)),esc(x.order?((x.order.no||'')+' '+x.order.title):x.order_id),esc(x.req_name||''),`<input data-aprn="${x.id}" placeholder="原因（退回必填）" style="height:30px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 8px;width:150px"> <button class="b" data-apr="${x.id}|ok" style="background:#D4003C;color:#fff;border-color:#D4003C">核准</button> <button class="b" data-apr="${x.id}|no">退回</button>`]),'目前沒有待核准的申請。')}</div></div>
+ <div class="panel">${LIVEH('核准規則','哪些事店員可以直接做、哪些要主管核准')}<div class="pb"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+ <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">取消已確認或已派工的預約<select data-aprr="cancel" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 8px"><option value="approve" ${R.cancel==='approve'?'selected':''}>要主管核准</option><option value="allow" ${R.cancel==='allow'?'selected':''}>店員可直接做</option></select></label>
+ <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">折讓超過多少元要主管核准<input data-aprr="discount" inputmode="numeric" value="${R.discount}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px"></label>
+ <button class="b" data-aprsave="1">儲存規則</button></div><div class="c-mu" style="margin-top:8px;font-size:13px">還沒確認時段的預約，店員可以直接取消；門市主管與總部自己操作不用核准。</div></div></div>
+ <div class="panel">${LIVEH('處理紀錄','')}<div class="pb">${T(['送出','家庭','申請','結果','主管','原因','處理時間'],H.slice(0,20).map(x=>[esc(x.at),esc(x.household),esc(K(x)),bd(x.status),esc(x.dec_name||''),esc(x.decide_note||'—'),esc(x.decided_at||'')]),'還沒有紀錄。')}</div></div>`};
+addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr')&&ME)setTimeout(()=>liveRender(),90)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
+ if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});
 authStart();
 })();
