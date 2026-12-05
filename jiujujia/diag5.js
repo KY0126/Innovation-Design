@@ -139,7 +139,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
       <div class="d5rc" style="margin-top:12px"><small>揪夜安｜試點方案</small><span class="n">${esc(r.n)}</span><div class="d5why">長輩半夜從臥室走到浴室，一路有燈；沒回到床上，家人會收到通知。</div></div>
       <div class="d5h"><b>怎麼運作</b></div><div class="d5l" data-d5how="1">${[['起身就亮', '床邊感應燈先亮，走道夜燈接著亮'], ['沒回床就通知', '超過設定時間沒回到臥室，LINE 通知家人'], ['每週一份報告', '夜間起身次數變多時提醒你留意']].map(([a, b], i) => `<div class="d5how"><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></div>`).join('')}</div>
       <div class="d5h"><b>包含設備</b><small>依你家量到的尺寸</small></div>${devRows(r)}
-      <div class="d5h"><b>費用與保固</b></div><div class="d5l"><div class="d5r"><span>費用</span><b style="font-size:.92em">門市店員報價後才會有金額</b></div><div class="d5r"><span>施工保固</span><b>完工起 1 年</b></div></div><div style="height:12px"></div></div>${bar()}${sheet(as)}`;
+      <div class="d5h"><b>費用與保固</b></div><div class="d5l" data-d5fee="1"><div class="d5r"><span>月費</span><b>$${(window.JJJFEE || { night: 199 }).night}／月<small style="display:inline;font-weight:400">（示範值）</small></b></div><div class="d5r"><span>設備與安裝</span><b style="font-size:.92em">照服務包一次付，門市店員報價</b></div><div class="d5r"><span>設備保固</span><b>5 年</b></div><div class="d5r"><span>施工保固</span><b>完工起 1 年</b></div></div><div style="height:12px"></div></div>${bar()}${sheet(as)}`;
   };
 
   // ---------- 之後還可以加（F_S05_6） ----------
@@ -186,6 +186,30 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
       } catch (er) { t.disabled = false; toast(er.message); }
     }
   }, true);
+  // ---------- 居家評估紀錄（12/05 決定事項 6）：每個家的首頁一張卡，依目前的家列日期、診斷名稱、狀態 ----------
+  function recCard() {
+    const as = S.hh && S.hh.assessment, D = S.b3Diag, k = S.home === 'mine' ? 'mine' : 'parents';
+    const own = as && (D ? (D.home || 'parents') === k : k === 'parents');
+    const st = !own ? '' : D && D.status === '已送出' ? '已送出' : !D && S.booked ? '已送出' : '未送出';
+    const row = own ? `<div class="d5r"><span class="l"><span><b>${esc(as.rec.scene)}｜${esc(as.rec.n)}</b><small>${esc(String((D && D.saved_at) || as.created_at || '').slice(0, 10).replace(/-/g, '/'))}｜<span class="tag ${st === '已送出' ? 'ok' : ''}" style="font-size:11px" data-d5recst>${st}</span></small></span></span>
+        <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none"><button class="a" data-d5r="view" style="border:0;background:none;font:inherit;font-weight:700;color:#D6003A;padding:0;margin:0;min-height:0">看結果</button>${st === '未送出' ? '<button data-d5r="send" style="border:1.5px solid #D6003A;color:#D6003A;background:#fff;border-radius:16px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;margin:0;min-height:0">送門市店員報價</button>' : ''}</span></div>`
+      : '<div class="d5r"><span class="muted" style="font-size:.9em">還沒有居家評估紀錄；做完評估按「先存起來」就會出現在這裡</span></div>';
+    return `<section class="d5l" data-d5reccard="${k}" style="padding:10px 14px 4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>居家評估紀錄</b><small class="muted" style="font-size:12px">${esc(hn())}</small></div>${row}</section>`;
+  }
+  J.recCard = recCard;
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, el) => {
+    if (v !== 'm2' || !S.hh || !S.me || S.me.role !== 'family') return;
+    if (S.b3DiagU !== S.me.id) { S.b3DiagU = S.me.id; S.b3Diag = undefined; loadDiag().then(() => { if (S.stack[S.stack.length - 1] === 'm2') render(); }); return; }
+    const sc = el.querySelector('.scroll'); if (!sc || sc.querySelector('[data-d5reccard]')) return;
+    const at = sc.querySelector('[data-minetop]') || sc.querySelector('.h2l') || sc.querySelector('[data-homebar]');
+    if (at) at.insertAdjacentHTML('afterend', recCard()); else sc.insertAdjacentHTML('afterbegin', recCard());
+  });
+  view.addEventListener('click', e => {
+    const t = e.target.closest('[data-d5r]'); if (!t) return; e.stopPropagation();
+    if (t.dataset.d5r === 'send') S.b3Sheet = 'send';
+    J.go('b3');
+  }, true);
+
   // 離開結果頁就收起面板與放大圖
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push(v => { if (!/^b3/.test(v)) { S.b3Sheet = null; S.b3Big = false; } });
 })();

@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS coupons (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL, amount INTEGER NOT NULL, source TEXT, ref_id INTEGER,
   status TEXT NOT NULL DEFAULT '可使用', at TEXT NOT NULL
 );`;
-  const RULE0 = { amount: 300, cap: 20 }; // 示範值，總部可改
+  // 示範值，總部可改；12/05 決定事項：折價券效期發券起 180 天（到期前 30、7 天 LINE 提醒）；揪居家加碼送點（全國電子會員點數）完成居家評估 50、完成安裝 100
+  const RULE0 = { amount: 300, cap: 20, days: 180, bonus_assess: 50, bonus_install: 100 };
   const rules = () => Object.assign({}, RULE0, parse((one("SELECT value FROM config WHERE key='ref_rules'") || {}).value || '{}') || {});
   const TITLE = '揪夜安加裝包折價券';
   const mask = n => { n = String(n || '').trim(); return n ? n[0] + '○○' : '好友'; };
@@ -74,7 +75,11 @@ CREATE TABLE IF NOT EXISTS coupons (
       const R = rules(), mine = all('SELECT * FROM referrals WHERE referrer_id=? ORDER BY id DESC', [u.id]).map(rec);
       const e = one('SELECT r.*, u.name AS rname, u.role AS rrole FROM referrals r JOIN users u ON u.id=r.referrer_id WHERE r.referee_id=?', [u.id]);
       const can = !e && !assessed(u.id);
-      const C = all('SELECT id,title,amount,source,status,at FROM coupons WHERE user_id=? ORDER BY id DESC', [u.id]);
+      const DAY = 864e5, t0 = Date.now(), ymd = d => `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`;
+      const C = all('SELECT id,title,amount,source,status,at FROM coupons WHERE user_id=? ORDER BY id DESC', [u.id]).map(c => {
+        const ex = new Date(new Date(String(c.at).replace(' ', 'T')).getTime() + R.days * DAY), left = Math.ceil((ex.getTime() - t0) / DAY);
+        return { ...c, expires: ymd(ex), left, status: c.status === '可使用' && left < 0 ? '已過期' : c.status };
+      });
       persist();
       return J({ code: codeOf(u), rules: R, records: mine, got: mine.filter(x => x.mine).length, coupons: C,
         entered: e ? { code: e.code, by: e.rrole === 'ambassador' ? '校園大使' + e.rname : mask(e.rname), stage: stage(e) } : null,
@@ -99,7 +104,7 @@ CREATE TABLE IF NOT EXISTS coupons (
     ['PUT', /^\/api\/admin\/ref-rules$/, ['hq'], (u, m, b) => {
       if (u.store) return ERR('推薦碼規則由總部設定', 403);
       const P = rules();
-      for (const [k, lo, hi, msg] of [['amount', 0, 5000, '折價券金額要是 0 到 5,000 的整數'], ['cap', 1, 200, '每人上限要是 1 到 200 的整數']]) {
+      for (const [k, lo, hi, msg] of [['amount', 0, 5000, '折價券金額要是 0 到 5,000 的整數'], ['cap', 1, 200, '每人上限要是 1 到 200 的整數'], ['days', 30, 730, '折價券效期要是 30 到 730 天'], ['bonus_assess', 0, 1000, '加碼點數要是 0 到 1,000 的整數'], ['bonus_install', 0, 1000, '加碼點數要是 0 到 1,000 的整數']]) {
         if (b[k] === undefined || b[k] === '') continue; const n = Number(b[k]); if (!Number.isInteger(n) || n < lo || n > hi) return ERR(msg, 400); P[k] = n;
       }
       run("INSERT INTO config(key,value,updated_at) VALUES('ref_rules',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [JSON.stringify(P)]); persist();

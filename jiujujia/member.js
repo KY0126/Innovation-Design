@@ -10,6 +10,9 @@
   const elder = () => (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩';
   const img = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
   const devs = () => ((S.hh && S.hh.devices) || []).filter(d => d.home === (mine() ? 'mine' : 'parents') && d.source !== '到府安裝');
+  // 12/05 決定事項 3：價格集中在這裡（示範值）；揪夜安月費、標準安裝包（服務包價格以總部設定為準）、冷氣清洗
+  const FEE = window.JJJFEE = window.JJJFEE || { night: 199, std: 2500, acClean: 2500, note: '示範值' };
+  const $n = n => '$' + Number(n).toLocaleString('en-US');
   const sw = (on, at) => `<button class="mbsw" role="switch" aria-checked="${!!on}" ${at}><i></i></button>`;
 
   if (!document.getElementById('mbCss')) {
@@ -35,7 +38,8 @@
 .mdCh{display:flex;gap:6px;flex-wrap:wrap;padding:12px 12px 4px}.mdCh button{font:inherit;font-size:13px;border:1px solid #E6E1DD;border-radius:16px;padding:5px 11px;background:#fff;margin:0;min-height:0;color:#2B2B29}
 .mdCh button[aria-pressed=true]{border-color:#D6003A;color:#D6003A;font-weight:700}
 .mdAsk .q{background:#F4F2F0;border-radius:12px;padding:10px 12px;font-size:14px}.mdAsk .a{margin-top:10px;font-size:14px;line-height:1.6}
-.mdAsk .bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.mdAsk .bt button{text-align:center;font:inherit;font-size:13px;border:1px solid #DDD8D4;border-radius:10px;padding:8px 0;background:#fff;color:#2B2B29;margin:0;min-height:0}
+.mdAsk .bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.mdAsk .bt .mnoff{display:block;text-align:center;font-size:13px;border:1px solid #DDD8D4;border-radius:10px;padding:8px 0;color:#2B2B29;text-decoration:none}
+.mdAsk .bt button{text-align:center;font:inherit;font-size:13px;border:1px solid #DDD8D4;border-radius:10px;padding:8px 0;background:#fff;color:#2B2B29;margin:0;min-height:0}
 .mdAsk .bt button.p{background:#D6003A;border-color:#D6003A;color:#fff;font-weight:700}
 .mdAsk .in{display:flex;gap:8px;margin-top:10px}.mdAsk .in .fld{margin:0}.mdAsk .in .btn{width:auto;flex:none;padding:0 16px;margin:0}
 .mbr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F0ECE8;min-width:0}.mbr:last-child{border-bottom:0}
@@ -66,6 +70,9 @@
   const catOf = n => /電視/.test(n) ? '電視' : /冷氣/.test(n) ? '冷氣' : /冰箱/.test(n) ? '冰箱' : /洗/.test(n) ? '洗衣機' : /除濕/.test(n) ? '除濕機' : '電視';
   const CH = { 冷氣: ['清洗濾網', '錯誤代碼', '遙控器設定', '省電模式', '定時開關'], 電視: ['訊號來源', '錯誤代碼', '遙控器設定', '畫面設定', '定時開關'], 冰箱: ['溫度設定', '錯誤代碼', '除霜', '省電模式'], 洗衣機: ['清洗槽', '錯誤代碼', '脫水異音', '洗衣程式'], 除濕機: ['清水箱', '錯誤代碼', '濕度設定', '定時開關'] };
   const Q = { 清洗濾網: '濾網多久要洗一次？', 錯誤代碼: '遙控器顯示 E1 是什麼意思？', 遙控器設定: '遙控器沒反應怎麼辦？', 省電模式: '怎麼開省電模式？', 定時開關: '怎麼設定定時關機？' };
+  // 12/05 決定事項 4：不轉存原文，回答只給重點並標說明書頁碼（示範頁碼）
+  const KP = { 清洗濾網: ['約兩週清一次', '拔插頭後取下濾網，用清水沖、陰乾再裝回'], 錯誤代碼: ['先關機拔插頭 3 分鐘再開', '同一個代碼一直出現就報修，並告訴門市代碼'], 遙控器設定: ['先換電池', '對準機器接收窗再按，仍沒反應就重新配對'], 省電模式: ['按「節能」或「ECO」鍵', '冷氣設 26–28 度比較省電'], 定時開關: ['按「定時」設定幾小時後關', '再按一次可以取消'], 訊號來源: ['按「輸入」或「訊號源」選 HDMI', '確認線材插在對的孔'], 畫面設定: ['選「標準」或「省電」模式', '亮度不要開到最高'], 溫度設定: ['冷藏 3–5 度、冷凍零下 18 度', '門不要開太久'], 除霜: ['依說明書指示按除霜鍵', '除霜時先把食物移出'], 清洗槽: ['每月跑一次槽洗淨', '洗完把門打開通風'], 脫水異音: ['衣物放均勻再脫水', '仍有聲音就報修'], 洗衣程式: ['一般衣物用「標準」', '厚重衣物用「強力」'], 清水箱: ['水箱滿了會自動停', '每週清洗一次水箱'], 濕度設定: ['室內濕度設 50–60%', '關窗效果比較好'] };
+  const PG = k => 8 + (Object.keys(KP).indexOf(k) % 7) * 3;
   function form() {
     const f = S.manF || (S.manF = { cat: '電視', br: BR[0], md: CAT.電視[0] });
     const sel = S.manSel && S.manSel.home === S.home ? devs().find(d => d.id === S.manSel.id) : null;
@@ -96,19 +103,19 @@
       <div class="mdHd"><img src="${img(name)}" alt=""><span style="flex:1"><b>${esc(name)}｜${esc(hn())}</b><span class="muted" style="display:block;font-size:.87em">${esc(f.br)} ${esc(f.md)}｜保固：${esc(wt)}</span></span></div>
       <div class="mdCh" role="group" aria-label="常用章節">${ch.map(x => `<button data-mnc="${esc(x)}" aria-pressed="${x === k}">${esc(x)}</button>`).join('')}</div>
       <div class="sec">問說明書</div><div class="card mdAsk" style="${big ? 'font-size:1.2em' : ''}"><div class="q" data-mnqq>${esc(q)}</div>
-        <div class="a">依說明書「${esc(k)}」一節：[說明書原文的處理方式]。<span class="muted" style="display:block;font-size:12px;margin-top:2px">出處：原廠說明書第 [頁碼] 頁</span></div>
+        <div class="a" data-mnkp><b>重點</b><ul style="margin:4px 0 0;padding-left:20px">${(KP[k] || ['照說明書步驟操作', '做不來就預約保養或報修']).map(x => `<li>${esc(x)}</li>`).join('')}</ul><span class="muted" style="display:block;font-size:12px;margin-top:4px" data-mnpg>說明書第 ${PG(k)} 頁（示範頁碼）</span></div>
         <div class="in"><input class="fld" id="mnAsk" placeholder="想問什麼？例如：濾網怎麼拆" aria-label="問說明書"><button class="btn" data-mnask="1">問</button></div>
-        <div class="bt"><button data-mnorig="1">看原文</button><button data-hc="${sel ? sel.id : ''}" ${sel ? '' : 'disabled'}>預約保養</button><button class="p" ${sel && toE ? `data-rbfix="${sel.id}"` : sel ? `data-hc="${sel.id}"` : 'disabled'}>我要報修</button></div></div>
+        <div class="bt"><a class="mnoff" href="#" data-mnoff="1">官網說明書</a><button ${sel ? `data-s4mt="${esc(sel.name)}"` : 'disabled'}>預約保養</button><button class="p" ${sel ? `data-rbfix="${sel.id}"` : 'disabled'}>我要報修</button></div></div>
       <div class="card" style="padding:2px 14px">
         <div class="mbr"><span>大字版、念給我聽</span><span class="v">${big ? '開' : '關'} ${sw(big, 'data-mnbig="1"')}</span></div>
         <div class="mbr"><span>${toE ? '傳給' + esc(elder()) + '（LINE，大字圖卡）' : '傳給家人（LINE，大字圖卡）'}</span><button class="v" data-mnsend="1" style="border:0;background:none;color:#06C755;font-weight:700;font:inherit;margin:0;padding:0;min-height:0">傳送</button></div>
-        <div class="mbr"><span>原廠說明書 PDF</span><button class="v" data-mnpdf="1" style="border:0;background:none;font:inherit;color:#77716D;margin:0;padding:0;min-height:0">下載</button></div></div>
-      <p class="muted pad" style="font-size:.8em">[ ] 內為待接原廠說明書資料；型號為示範資料。</p></div>`;
+        <div class="mbr"><span>品牌官網說明書（PDF）<small>連到品牌官網，不轉存原文｜示範連結</small></span><a class="v" href="#" data-mnoff="1" style="color:#D6003A;font-weight:700;text-decoration:none">開啟</a></div></div>
+      <p class="muted pad" style="font-size:.8em">回答只整理重點，詳細步驟請看品牌官網說明書；頁碼與型號為示範資料。</p></div>`;
   };
 
   // ---------- 揪居家｜五子登科 LINE（F_S04_3）：通知開關依目前的家 ----------
-  const LN = { parents: [['plan', '方案好了', 1, '門市送出正式報價就通知全家'], ['night', '昨晚還好嗎', 1, '先問長輩，長輩沒回覆才通知你'], ['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['month', '每月摘要', 0, '每月 1 號，全家一起看'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約']],
-    mine: [['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約']] };
+  const LN = { parents: [['plan', '方案好了', 1, '門市送出正式報價就通知全家'], ['night', '昨晚還好嗎', 1, '先問長輩，長輩沒回覆才通知你'], ['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['month', '每月摘要', 0, '每月 1 號，全家一起看'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約'], ['cpn30', '折價券快到期（30 天前）', 0, '推薦折價券到期前 30 天提醒'], ['cpn7', '折價券快到期（7 天前）', 0, '到期前 7 天再提醒一次']],
+    mine: [['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約'], ['cpn30', '折價券快到期（30 天前）', 0, '推薦折價券到期前 30 天提醒'], ['cpn7', '折價券快到期（7 天前）', 0, '到期前 7 天再提醒一次']] };
   const lnKey = () => 'jjj_line_' + (mine() ? 'mine' : 'parents');
   const lnGet = () => { try { return Object.assign({ mt: false }, JSON.parse(localStorage.getItem(lnKey()) || '{}')); } catch (e) { return { mt: false }; } };
   V.lineo = () => {
@@ -141,10 +148,10 @@
   };
 
   // ---------- 電子發票（F_S04_5）：依目前的家；發票／手機條碼分頁（載具是個人的，不分家） ----------
-  const INV = { parents: [['pk/p_nightlight.jpg', '揪夜安標準安裝包', '12/08｜高雄民族店', '$2,500', '未開獎'], ['pk/p_nightlight.jpg', '揪夜安月費（12 月）', '12/01｜自動扣款', '[月費]', '未開獎'], ['ac', '客廳冷氣清洗保養', '11/20｜門市代約', '[金額]', '未中獎']],
-    mine: [['ac', '冷氣清洗保養', '11/05｜門市代約', '[金額]', '未中獎']] };
+  const INV = { parents: [['pk/p_nightlight.jpg', '揪夜安標準安裝包', '12/08｜高雄民族店', FEE.std, '未開獎', 'std'], ['pk/p_nightlight.jpg', '揪夜安月費（12 月）', '12/01｜自動扣款', FEE.night, '未開獎', 'mon'], ['ac', '客廳冷氣清洗保養', '11/20｜門市代約', FEE.acClean, '未中獎', 'care']],
+    mine: [['ac', '冷氣清洗保養', '11/05｜門市代約', FEE.acClean, '未中獎', 'care']] };
   V.einv = () => {
-    const t = S.invT || 'inv', k = mine() ? 'mine' : 'parents', L = INV[k];
+    const t = S.invT || 'inv', k = mine() ? 'mine' : 'parents', L = INV[k], tot = L.reduce((a, x) => a + x[3], 0), part = c => L.filter(x => x[5] === c).reduce((a, x) => a + x[3], 0);
     const seg = `<div class="mbseg" role="tablist">${[['inv', '發票'], ['bc', '手機條碼']].map(([x, n]) => `<button role="tab" data-invt="${x}" aria-selected="${t === x}">${n}</button>`).join('')}</div>`;
     if (t === 'bc') {
       const W = [2, 1, 3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 1, 2, 1, 3, 1, 2, 1, 2, 3, 1, 2, 1, 2, 3, 1], G = [2, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2, 1, 2, 3, 1, 2, 2];
@@ -153,51 +160,46 @@
     }
     return `${J.hdr('電子發票')}${bar()}${seg}<div class="scroll">
       <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 16px 8px"><span class="muted" style="font-size:.87em">上一期</span><b style="font-size:1.12em">115 年 11–12 月</b><span style="font-size:.87em;color:#C9C3BF">下一期</span></div>
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-end"><span><span class="muted" style="font-size:.87em">${esc(hn())}這期花費</span><b style="display:block;font-size:30px;line-height:1.2">[金額]</b></span><span class="muted" style="text-align:right;font-size:.87em">${L.length} 張發票<span style="display:block">1/25 開獎後自動對獎</span></span></div>
-        ${k === 'parents' ? '<div class="mbbar"><span style="flex:5;background:#D6003A"></span><span style="flex:3;background:#F08AA5"></span><span style="flex:2;background:#F3C9D3"></span></div><div class="muted" style="display:flex;gap:12px;font-size:12px;margin-top:6px"><span>安裝</span><span>月費</span><span>保養</span></div>' : ''}</div>
-      <div class="card" style="padding:2px 14px" data-invlist="${k}">${L.map(([im, n, d, a, r]) => `<div class="mbinv"><img src="${im === 'ac' ? img('冷氣') : im}" alt=""><span style="flex:1;min-width:0"><b>${n}</b><span class="muted" style="display:block;font-size:12px">${d}</span></span><span style="text-align:right"><b>${a}</b><span class="muted" style="display:block;font-size:11px">${r}</span></span></div>`).join('')}</div>
-      ${k === 'parents' ? `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span style="display:flex"><img src="home/av/chen.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff"><img src="home/av/boss.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff;margin-left:-10px"></span><span style="flex:1"><b>兄弟姊妹分攤</b><span class="muted" style="display:block;font-size:12px">這期每人 [金額]｜陳先生還沒確認</span></span><button data-invsh="1" style="background:#06C755;color:#fff;border:0;border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;margin:0;min-height:0">LINE 傳明細</button></div></div>` : ''}
-      <p class="muted pad" style="font-size:.8em">只列${esc(hn())}的發票；${mine() ? '長輩家的發票切到「' + esc(J.homeInfo ? J.homeInfo('parents').name : '長輩家') + '」看' : '我家的發票切到「我家」看'}。金額為示意。</p></div>`;
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-end"><span><span class="muted" style="font-size:.87em">${esc(hn())}這期花費</span><b style="display:block;font-size:30px;line-height:1.2" data-invtot>${$n(tot)}</b></span><span class="muted" style="text-align:right;font-size:.87em">${L.length} 張發票<span style="display:block">1/25 開獎後自動對獎</span></span></div>
+        ${k === 'parents' ? `<div class="mbbar"><span style="flex:${part('std')};background:#D6003A"></span><span style="flex:${Math.max(part('mon'), 150)};background:#F08AA5"></span><span style="flex:${part('care')};background:#F3C9D3"></span></div><div class="muted" style="display:flex;gap:12px;font-size:12px;margin-top:6px"><span>安裝 ${$n(part('std'))}</span><span>月費 ${$n(part('mon'))}</span><span>保養 ${$n(part('care'))}</span></div>` : ''}</div>
+      <div class="card" style="padding:2px 14px" data-invlist="${k}">${L.map(([im, n, d, a, r]) => `<div class="mbinv"><img src="${im === 'ac' ? img('冷氣') : im}" alt=""><span style="flex:1;min-width:0"><b>${n}</b><span class="muted" style="display:block;font-size:12px">${d}</span></span><span style="text-align:right"><b>${$n(a)}</b><span class="muted" style="display:block;font-size:11px">${r}</span></span></div>`).join('')}</div>
+      ${k === 'parents' ? `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span style="display:flex"><img src="home/av/chen.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff"><img src="home/av/boss.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff;margin-left:-10px"></span><span style="flex:1"><b>兄弟姊妹分攤</b><span class="muted" style="display:block;font-size:12px">這期每人 ${$n(Math.round(tot / 2))}｜陳先生還沒確認</span></span><button data-invsh="1" style="background:#06C755;color:#fff;border:0;border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;margin:0;min-height:0">LINE 傳明細</button></div></div>` : ''}
+      <p class="muted pad" style="font-size:.8em">只列${esc(hn())}的發票；${mine() ? '長輩家的發票切到「' + esc(J.homeInfo ? J.homeInfo('parents').name : '長輩家') + '」看' : '我家的發票切到「我家」看'}。揪夜安月費 ${$n(FEE.night)}、標準安裝包 ${$n(FEE.std)}、冷氣清洗 ${$n(FEE.acClean)} 為${FEE.note}。</p></div>`;
   };
 
-  // ---------- 會員點數（F_S04_6）：算在本人，不分家；點數規則數字待使用者決定 ----------
+  // ---------- 會員點數（F_S04_6；12/05 決定事項 2）：不另做點數制，沿用全國電子會員點數；揪居家只在完成居家評估、完成安裝加碼送點 ----------
   V.mpts = () => {
-    const t = S.mptT || 'earn', R = S.ref, cap = R && R.rules ? R.rules.cap : 20, got = R ? R.records.filter(x => x.stage === '已發券').length : 0;
-    const H = S.hh || {}, ass = H.assessment ? 1 : 0, acc = H.acceptance && (H.acceptance.done || H.acceptance.at || H.acceptance.ok) ? 1 : 0;
-    const seg = `<div class="mbseg" style="--n:3;margin-top:0" role="tablist">${[['earn', '賺點'], ['use', '換點'], ['log', '紀錄']].map(([x, n]) => `<button role="tab" data-mptt="${x}" aria-selected="${t === x}">${n}</button>`).join('')}</div>`;
-    const top = `<div class="mbpt"><div style="display:flex;justify-content:space-between;align-items:flex-start"><span><span style="font-size:13px">我的點數</span><b style="display:block;font-size:40px;line-height:1.1">[點數]</b></span><span style="background:rgba(255,255,255,.18);border-radius:14px;padding:4px 10px;font-size:12px">折抵方式 [待你決定]</span></div>
-      <div style="margin-top:14px;font-size:13px">下一個獎勵：再 [N] 點換「揪夜安加裝包折價券 $300」</div><div style="height:8px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:6px;overflow:hidden"><span style="display:block;width:62%;height:8px;background:#fff"></span></div>
-      <div style="margin-top:12px;background:#fff;color:#B00030;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700">[N] 點將在 [日期] 到期，記得先用</div></div>`;
-    const E = [['home/av/chen.png', '推薦好友完成居家評估', '跟推薦券一起發', got, cap, '<button data-go="ref">去推薦</button>'], ['home/tpl/A_3d.jpg', '完成第一次居家評估', '先評估', ass, 1, ass ? '<span>已完成</span>' : '<button data-go="m2">去評估</button>'], ['pk/p_rail.jpg', '長輩完成驗收', '再改善', acc, 1, acc ? '<span>已完成</span>' : '<button data-go="m2">看進度</button>'], ['pk/p_nightlight.jpg', '連續 3 個月平安回報', '後關心｜示範', 1, 3, '<button data-go="ch">進行中</button>']];
-    let body = '';
-    if (t === 'earn') body = `<div class="sec">照顧爸媽家，順便賺點</div><div class="card" style="padding:2px 14px" data-mpearn="1">${E.map(([im, n, s, a, b, bt]) => `<div class="mbe"><img src="${im}" alt=""><span style="flex:1;min-width:0"><b>${n}</b><span class="muted" style="display:block;font-size:12px">${s}</span><span class="mbpg"><i style="width:${Math.round(Math.min(a, b) / b * 100)}%"></i></span><span class="muted" style="font-size:11px">${a}／${b}</span></span><span class="r"><b>+[點]</b>${bt}</span></div>`).join('')}</div>`;
-    else if (t === 'use') body = `<div class="sec">用點數換</div><div class="card" style="padding:2px 14px"><div class="mbe"><img src="pk/pack_add.jpg" alt=""><span style="flex:1"><b>揪夜安加裝包折價券 $300</b><span class="muted" style="display:block;font-size:12px">門市報價時折抵</span></span><span class="r"><b>[N] 點</b><span>[待你決定]</span></span></div></div>`;
-    else { const P = S.ptsd; body = `<div class="sec">點數紀錄</div>${!P ? '<div class="card muted">載入中…</div>' : `<div class="glist">${P.items.map(x => `<div class="gi" style="cursor:default"><span><b>${esc(x.reason)}</b><span class="muted" style="display:block;font-size:.85em">${esc(x.title || '')}｜${esc(String(x.created_at).slice(0, 10))}</span></span><span><b>+${x.points}</b> <span class="tag ${x.status === '已入帳' ? 'ok' : ''}">${esc(x.status)}</span></span></div>`).join('') || '<div class="gi muted" style="cursor:default">還沒有點數紀錄</div>'}</div>`}`; }
-    return `${J.hdr('會員點數')}<div class="scroll">${top}${seg}${body}<p class="muted pad" style="font-size:.8em">點數算在你本人，不分家；點數多少、效期多久待你決定（[ ] 內為待定數字）。</p></div>`;
+    const R = (S.ref && S.ref.rules) || { bonus_assess: 50, bonus_install: 100 }, H = S.hh || {};
+    const ass = !!H.assessment, ins = /完成|已完工/.test(String((H.install || {}).status || '')) || !!(H.acceptance && (H.acceptance.done || H.acceptance.at || H.acceptance.ok));
+    const E = [['home/tpl/A_3d.jpg', '完成居家評估', '先評估｜第一次完成時送', R.bonus_assess, ass, '<button data-go="m2">去評估</button>'], ['pk/p_nightlight.jpg', '完成安裝', '再改善｜長輩驗收完成時送', R.bonus_install, ins, '<button data-go="m2">看進度</button>']];
+    const P = S.ptsd;
+    return `${J.hdr('會員點數')}<div class="scroll">
+      <div class="mbpt" data-mptop="1"><span style="font-size:13px">會員點數</span><b style="display:block;font-size:22px;line-height:1.4">揪居家沿用全國電子會員點數</b><div style="margin-top:8px;font-size:13px;line-height:1.6">1 點折抵 1 元；交易點數自發送日起 1 年內有效。揪居家不另做點數，只在下面兩件事加碼送點。</div></div>
+      <div class="sec">揪居家加碼送點</div><div class="card" style="padding:2px 14px" data-mpbonus="1">${E.map(([im, n, s, p, ok, bt]) => `<div class="mbe"><img src="${im}" alt=""><span style="flex:1;min-width:0"><b>${n}</b><span class="muted" style="display:block;font-size:12px">${s}</span></span><span class="r"><b>+${p} 點</b>${ok ? '<span>已加碼</span>' : bt}</span></div>`).join('')}</div>
+      <p class="muted pad" style="font-size:.8em;margin-top:-4px">加碼點數為示範值，總部可在企業管理端「推薦碼」改。</p>
+      <div class="sec">點數紀錄</div>${!P ? '<div class="card muted">載入中…</div>' : `<div class="glist">${P.items.map(x => `<div class="gi" style="cursor:default"><span><b>${esc(x.reason)}</b><span class="muted" style="display:block;font-size:.85em">${esc(x.title || '')}｜${esc(String(x.created_at).slice(0, 10))}</span></span><span><b>+${x.points}</b> <span class="tag ${x.status === '已入帳' ? 'ok' : ''}">${esc(x.status)}</span></span></div>`).join('') || '<div class="gi muted" style="cursor:default">還沒有點數紀錄</div>'}</div>`}</div>`;
   };
   J.LOAD.mpts = async () => { try { S.ref = await api('/ref/me'); } catch (e) { } try { S.ptsd = await api('/points'); } catch (e) { } };
 
   // ---------- 事件 ----------
   const view = document.getElementById('view');
   view.addEventListener('click', e => {
-    const t = e.target.closest('[data-mnd],[data-mnq],[data-mnscan],[data-mnc],[data-mnask],[data-mnorig],[data-mnbig],[data-mnsend],[data-mnpdf],[data-lns],[data-lnqr],[data-lninv],[data-prfh],[data-invt],[data-invsh],[data-mptt]'); if (!t || t.disabled) return;
+    const o = e.target.closest('[data-mnoff]'); if (o) { e.preventDefault(); toast('示範：正式版開啟品牌官網的說明書 PDF'); return; }
+    const t = e.target.closest('[data-mnd],[data-mnq],[data-mnscan],[data-mnc],[data-mnask],[data-mnbig],[data-mnsend],[data-lns],[data-lnqr],[data-lninv],[data-prfh],[data-invt],[data-invsh]'); if (!t || t.disabled) return;
     const d = t.dataset; e.stopPropagation();
     if (d.mnd) { const id = +d.mnd; S.manSel = S.manSel && S.manSel.id === id ? null : { home: S.home, id }; return render(); }
     if (d.mnq) { S.manCh = null; S.manQ = null; return J.go('mand'); }
     if (d.mnscan) return toast('示範：用相機掃家電上的型號貼紙，自動帶入型號');
     if (d.mnc) { S.manCh = d.mnc; S.manQ = null; return render(); }
     if (d.mnask) { const v = ((document.getElementById('mnAsk') || {}).value || '').trim(); if (!v) return toast('請輸入想問的事'); S.manQ = v; return render(); }
-    if (d.mnorig) return toast('示範：打開原廠說明書這一節的原文');
     if (d.mnbig) { S.manBig = !S.manBig; return render(); }
     if (d.mnsend) return toast(mine() ? '示範：用 LINE 傳大字圖卡給家人' : '示範：用 LINE 傳大字圖卡給' + elder());
-    if (d.mnpdf) return toast('示範：下載原廠說明書 PDF');
     if (d.lns) { const st = lnGet(); st[d.lns] = !(st[d.lns] !== false); try { localStorage.setItem(lnKey(), JSON.stringify(st)); } catch (er) { } render(); return toast((st[d.lns] ? '已開啟' : '已關閉') + '「' + t.getAttribute('aria-label') + '」通知｜' + hn()); }
     if (d.lnqr) { S.lnQr = !S.lnQr; return render(); }
     if (d.lninv) return toast('示範：用 LINE 傳邀請給' + d.lninv);
     if (d.prfh) { S.stack = ['home', 'm2']; if (J.homePick) J.homePick(d.prfh); else { S.home = d.prfh; render(); } return; }
     if (d.invt) { S.invT = d.invt; return render(); }
     if (d.invsh) return toast('示範：用 LINE 傳這期明細給兄弟姊妹');
-    if (d.mptt) { S.mptT = d.mptt; return render(); }
   }, true);
   view.addEventListener('change', e => {
     const t = e.target.closest && e.target.closest('[data-mnf]'); if (!t) return;

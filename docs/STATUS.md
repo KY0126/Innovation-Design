@@ -3,6 +3,18 @@
 > 唯一的進度檔（CLAUDE.md W5）。每完成一件就更新；新視窗開工先讀這份（W6）。
 > 最後更新：2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
 
+## 12/05 待決定 9 題（使用者 09:50「根據建議的實作」；分支 stage2-decide）
+- 流程卡：1 開分支、登記 ✅｜2 九題實作 ✅｜3 測試（新增 `e2e/tests/decide.spec.js` 6 項）✅｜4 截圖 `docs/design/決定事項實作_1205/` ✅｜5 開 PR ✅｜6 合併：使用者已說「全部結束後自動合併」，由主視窗合併 ⬜。
+- 1 推薦折價券效期：發券起 180 天（總部可改，`ref_rules.days`）；折價券頁顯示到期日與「還剩 N 天」，30 天內紅字；過期自動移到票券紀錄蓋「已過期」章；LINE 頁通知清單加「折價券快到期（30 天前）」「（7 天前）」。
+- 2 會員點數：不另做點數制，會員點數頁改成「揪居家沿用全國電子會員點數」；揪居家只在完成居家評估（50 點）、完成安裝（100 點）加碼送點，示範值，總部在企業管理端「推薦碼」改（`ref_rules.bonus_assess`、`bonus_install`）；拿掉換點與 [待你決定] 佔位。
+- 3 月費：揪夜安月費 $199（示範值）、標準安裝包 $2,500、冷氣清洗 $2,500 集中在 `window.JJJFEE`（`member.js`）；電子發票、完整方案頁改用這組數字。注意：領域鐵律 R7（基本 299／安心 449）與方案頁原有月費沒動，待使用者確認要不要統一。
+- 4 說明書：不轉存原文；問說明書只給重點並標「說明書第 N 頁（示範頁碼）」，加「品牌官網說明書（PDF）」示範連結；品牌維持甲牌、乙牌。
+- 5 我家的預約：共用同一條預約（`book5.js`），家電、家名、地址、到府聯絡人依目前的家；我家不需要長輩同意那一勾；單子記著是哪個家，我的服務依家篩選；我家首頁「預約保養」直接進預約；送出後留在目前的家。
+- 6 居家評估紀錄：每個家的揪居家主頁一張卡（`diag5.js`，資料 `diag_sends`），列日期、診斷名稱、未送出／已送出；未送出可直接開送出面板。
+- 7 尺寸分頁說明維持「送門市店員報價時一起帶給門市店員」。
+- 8 完整方案頁「費用與保固」加「設備保固 5 年」，並列月費 $199（示範值）、設備與安裝照服務包一次付。
+- 9 zip 不動，清單記在「待更新進 zip」。
+
 ## 12/05 定稿完整版實作（使用者 00:59「照這樣改」建立全端，完成後「合併」，都完成後一併告知；分支 stage2-member2）
 - 定稿畫面：畫布「定稿完整版」頁 21 張（S01～S05），HTML 副本在 `docs/design/定稿_1205/`（F_S0x_y.dc.html）。
 - 流程卡：1 合併 PR #110 ✅（00:59 使用者已說「合併」，main 17d9ae7）｜2 開分支 stage2-member2、登記 ✅｜3 S03 兩個家分開＋統一家列（格局圖＋房子圖示＋長輩家／自己的家＋切換＋家的主人頭像紅圈與名字）、切換面板、所有介面一次只看一個家、王阿姨頭像 ✅（`jiujujia/homebar.js`）｜4 S01 推薦碼逐字框、折價券張數紅底白字圓圈、折價券可使用／票券紀錄＋紅色印章 ✅｜5 S02 保固補貼紀錄跟著目前的家、商品圖、進度圈（完成紅實心、正在做空心紅、還沒做灰）✅｜6 S04 說明書（保留原查詢＋從家電帶入＋問說明書）、揪居家｜五子登科 LINE、個人資料、電子發票、會員點數 ✅（`jiujujia/member.js`）｜7 S05 診斷結果頁四分頁（結論／風險／設備／尺寸）、完整方案頁、之後還可以加頁、底部先存起來／送門市店員報價 ✅（`jiujujia/diag5.js`、`store6.js`、店員端 `diag-adv.js`）｜8 測試、手機截圖、獨立審查 ✅｜9 開 PR ✅（PR #111）｜10 合併 ✅（12/05，main 8dc9f98）。
@@ -102,6 +114,7 @@
 
 ## 待更新進 zip（說「更新」時照這張清單做）
 
+- 定稿完整版與 9 題決定（stage2-member2、stage2-decide）：新增 `jiujujia/homebar.js`、`member.js`、`diag5.js`、`store6.js`、`diag-adv.js`、`home/av/wang.png`、`e2e/tests/member2.spec.js`、`diag5.spec.js`、`decide.spec.js`；`docs/design/定稿_1205/`、`docs/design/定稿實作_1205/`、`docs/design/決定事項實作_1205/`；改 `app.html`、`admin.html`、`consultant.html`、`ref.js`、`store5.js`、`book5.js`、`home2.js`、`appl.js`、`ext.js`、`legal4.js`、`guide.js`、`shop.js`。
 - 原型快照換成推薦碼與保固補貼（stage2-referral）合併後的 main：新增 `jiujujia/store5.js`、`ref.js`、`sub-adv.js`、`e2e/tests/referral.spec.js`、`docs/design/推薦碼與保固補貼_1204/`；改 `app.html`、`admin.html`、`consultant.html`、`appl.js`、`repair.js`。
 - 人物頭像整組換（stage2-avatars-v2，12/04）：`jiujujia/home/av/` 換 advisor、chen、sis、tech、boss，新增 grandma、bro、tech2、tech3、clerk_lin、clerk_zhang、huang；舊圖封存 `jiujujia/home/av/舊版/v1_20261204/`。李小姐 `li.png` 尚未重畫，畫風與新組不同。jiujujia-handoff 的 S23-1 師傅 App 定稿 5 張（00 藍圖、05、15、16、附錄 LINE 大字頁）同步換新師傅頭像，舊圖封存在該資料夾 `舊版/v1_20261204/`。
 - 原型快照換成 PR #98（stage2-home，定稿確認版 4，12/04 已合併）後的 main：新增 `jiujujia/home2.js`、`book5.js`、`plan3.js`、`legal4.js`、`xp.js`、`tech2.js`、`home/banners/j0_hall.jpg`、`home/m1/`、`e2e/tests/final4.spec.js`；改 `app.html`、`guide.js` 與 7 個測試；定稿與實作截圖 `docs/design/預約報修定稿_1203/`。

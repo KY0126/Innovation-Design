@@ -158,7 +158,7 @@
     return `<div class="h2c apSv" data-h2svc="${t}"><img src="${img}" alt=""><div class="bd"><b>${esc(x.t)}</b><small>${x.in}</small></div>${x.bar || ''}<div class="fx"><span class="k">${x.fk || FIELD[t]}</span><span class="v">${v}<span style="display:none">${esc(x.st[0])}</span></span>${bt}</div></div>`;
   }
   V.mysvc = () => {
-    const all = A() && S.home !== 'mine' ? A().services() : []; // 12/05：預約與報修都記在長輩家；只看目前這個家
+    const all = A() ? A().services().filter(x => (x.home || 'parents') === (S.home === 'mine' ? 'mine' : 'parents')) : []; // 12/05：只看目前這個家（單子記著是哪個家）
     const tt = S.msT2 || 'fix', sf = S.msS || 'all', q = (S.msQ || '').trim();
     const byT = k => all.filter(x => typeOf(x) === k);
     const L0 = byT(tt).filter(x => !q || (x.t + x.k + (x.id || '')).includes(q));
