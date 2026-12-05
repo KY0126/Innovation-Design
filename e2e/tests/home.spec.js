@@ -15,7 +15,9 @@ test('評估前：公版地圖、狀態清單、家人與設定、為你推薦',
   await expect(page.locator('[data-k4rt]')).toHaveCount(3);
   await page.click('[data-k4rt="wish"]'); await expect(page.locator('[data-wcreate]')).toBeVisible();
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'm2']; A.render(); });
-  await page.click('.hfam'); await expect(page.locator('.top h1')).toHaveText('家人與設定');
+  // 12/05 統一家列：右邊家的主人頭像（林媽媽）點了到家人與設定
+  await expect(page.locator('[data-hb="own"]')).toContainText('林媽媽');
+  await page.click('[data-hb="own"]'); await expect(page.locator('.top h1')).toHaveText('家人與設定');
   expect(errs).toEqual([]);
 });
 test('輸入尺寸：公版變成自己家，2D 面積跟著變、來源標手動量，可切 3D', async ({ page }) => {

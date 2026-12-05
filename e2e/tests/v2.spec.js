@@ -83,9 +83,14 @@ test('④ 家電分工：會員中心保固清單分兩區；線上報修進線�
   await expect(page.locator('#view [data-go="mysvc"]')).toContainText('我的服務');
   await expect(page.locator('#view [data-go="bks"]')).toHaveCount(0);
   await app(page, "A=>{A.go('wty')}");
-  await expect(page.locator('#view')).toContainText('我的購買');
-  await expect(page.locator('#view')).toContainText('揪居家｜長輩家');
+  // 12/05：保固清單跟著目前的家（家列切換），一次只看一個家
+  await expect(page.locator('#view')).toContainText('（家人共用）');
   await expect(page.locator('#view')).toContainText('由綁定門市負責');
+  await expect(page.locator('#view')).not.toContainText('我家的家電');
+  await page.click('[data-hb="sw"]'); await page.click('[data-hbk="mine"]');
+  await expect(page.locator('#view')).toContainText('我家的家電');
+  await expect(page.locator('#view')).not.toContainText('由綁定門市負責');
+  await page.click('[data-hb="sw"]'); await page.click('.jhbg [data-hbk="parents"]');
   await expect(page.locator('nav.nav [data-nav="m1"]')).toHaveAttribute('aria-current', 'page');
   await page.locator('[data-repair]').first().click();
   await expect(page.locator('#view .tag', { hasText: '報修中' })).toHaveCount(1);

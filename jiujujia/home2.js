@@ -150,7 +150,7 @@
   const ST = [['all', '全部'], ['acc', '已受理'], ['doing', '處理中'], ['end', '已結案']];
   const GRP = [['doing', '處理中'], ['acc', '已受理'], ['end', '已結案']];
   const F = () => S.msF || (S.msF = { home: 'all', time: 'all' });
-  const fN = () => (F().home !== 'all' ? 1 : 0) + (F().time !== 'all' ? 1 : 0);
+  const fN = () => (F().time !== 'all' ? 1 : 0);
   function svcCard(x) {
     const t = typeOf(x), img = A() ? A().img(x.t) : '';
     const v = x.fv || (t === 'fix' && x.st[0] === '等你確認' ? `<b>可以修</b>，${esc(x.nx)}` : esc(x.nx || ''));
@@ -158,23 +158,22 @@
     return `<div class="h2c apSv" data-h2svc="${t}"><img src="${img}" alt=""><div class="bd"><b>${esc(x.t)}</b><small>${x.in}</small></div>${x.bar || ''}<div class="fx"><span class="k">${x.fk || FIELD[t]}</span><span class="v">${v}<span style="display:none">${esc(x.st[0])}</span></span>${bt}</div></div>`;
   }
   V.mysvc = () => {
-    const all = A() ? A().services() : [];
+    const all = A() && S.home !== 'mine' ? A().services() : []; // 12/05：預約與報修都記在長輩家；只看目前這個家
     const tt = S.msT2 || 'fix', sf = S.msS || 'all', q = (S.msQ || '').trim();
     const byT = k => all.filter(x => typeOf(x) === k);
-    const L0 = byT(tt).filter(x => !q || (x.t + x.k + (x.id || '')).includes(q)).filter(x => F().home === 'all' || F().home === 'parents');
+    const L0 = byT(tt).filter(x => !q || (x.t + x.k + (x.id || '')).includes(q));
     const cnt = k => L0.filter(x => k === 'all' || stOf(x) === k).length;
     const L = L0.filter(x => sf === 'all' || stOf(x) === sf);
     const tabs = `<div class="h2tt" role="tablist">${TYPES.map(([k, n]) => `<button role="tab" data-h2t="${k}" aria-pressed="${tt === k}">${n}${num(byT(k).filter(x => !x.done).length)}</button>`).join('')}</div>`;
     const chips = `<div class="h2st" role="group" aria-label="狀態">${ST.map(([k, n]) => `<button data-h2s="${k}" aria-pressed="${sf === k}">${n}${num(cnt(k), k === 'end')}</button>`).join('')}</div>`;
     const sr = all.length ? `<div class="h2sr"><input data-h2q="1" value="${esc(q)}" placeholder="搜尋家電名稱、單號" aria-label="搜尋家電名稱、單號" enterkeyhint="search"><button class="h2fb" data-h2f="1" aria-label="進階篩選">${fN() ? `<i>${fN()}</i>` : ''}</button></div>` : '';
-    const af = fN() ? `<div class="h2af">${F().home !== 'all' ? `<button data-h2fx="home">長輩家 ✕</button>` : ''}${F().time !== 'all' ? `<button data-h2fx="time">${{ m3: '近 3 個月', y: '今年' }[F().time]} ✕</button>` : ''}</div>` : '';
+    const af = fN() ? `<div class="h2af">${F().time !== 'all' ? `<button data-h2fx="time">${{ m3: '近 3 個月', y: '今年' }[F().time]} ✕</button>` : ''}</div>` : '';
     const body = L.length ? GRP.filter(([k]) => sf === 'all' || sf === k).map(([k, n]) => { const G = L.filter(x => stOf(x) === k); return G.length ? `<div class="h2g">${n}${num(G.length, k === 'end')}</div>${G.map(svcCard).join('')}` : ''; }).join('')
       : `<div class="h2emp"><b>${q || fN() ? '找不到符合的紀錄' : '還沒有' + TYPES.find(x => x[0] === tt)[1]}</b><p>${q || fN() ? '換個關鍵字，或清除篩選條件。' : `需要時按下方「${CTA[tt][1]}」；送出後進度會出現在這裡。`}</p></div>`;
     const sheet = S.msSheet ? `<div class="h2bg" data-h2fc="bg"><div class="h2sh" role="dialog" aria-modal="true" aria-label="進階篩選"><div class="grab"></div><h3>進階篩選<button data-h2fr="1">全部清除</button></h3>
-      <div class="lb">哪一個家</div><div class="ch">${[['all', '兩個家'], ['mine', '我家'], ['parents', '長輩家']].map(([k, n]) => `<button data-h2fh="${k}" aria-pressed="${S.msSheet.home === k}">${n}</button>`).join('')}</div>
       <div class="lb">時間</div><div class="ch">${[['m3', '近 3 個月'], ['y', '今年'], ['all', '全部']].map(([k, n]) => `<button data-h2fm="${k}" aria-pressed="${S.msSheet.time === k}">${n}</button>`).join('')}</div>
       <div class="bt"><button class="btn ghost" data-h2fc="x">取消</button><button class="btn" data-h2fa="1">看結果</button></div></div></div>` : '';
-    return `${J.hdr('我的服務')}${tabs}<div class="scroll" style="padding-top:0">${chips}${sr}${af}${body}</div><div class="h2cta"><button class="btn" data-rb="${CTA[tt][0]}">${CTA[tt][1]}</button><small>${TYPES.find(x => x[0] === tt)[2]}；其他服務在上方切換</small></div>${sheet}`;
+    return `${J.hdr('我的服務')}${J.homeBar ? J.homeBar() : ''}${tabs}<div class="scroll" style="padding-top:0">${chips}${sr}${af}${body}</div><div class="h2cta"><button class="btn" data-rb="${CTA[tt][0]}">${CTA[tt][1]}</button><small>${TYPES.find(x => x[0] === tt)[2]}；其他服務在上方切換</small></div>${sheet}`;
   };
 
   // ---------- 事件 ----------

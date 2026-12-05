@@ -101,7 +101,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       const card = view.querySelector('[data-go="fam"]'); const box = card && card.parentElement;
       if (box && !box.querySelector('[data-go="c2edit"]')) box.insertAdjacentHTML('beforeend', `<button class="row" data-go="c2edit" style="width:100%"><span>第二聯絡人（物業、保全）</span><span class="muted">${ld().c2 ? esc(ld().c2.w) : '未設定'} <span class="chev">›</span></span></button><button class="row" data-go="consents" style="width:100%"><span>個資與同意紀錄</span><span class="chev">›</span></button>`);
       // 成員加示範頭像
-      const AVN = { 李小姐: 'li', 陳小姐: 'chen', 林小姐: 'sis', 李大哥: 'boss', 鄭阿姨: 'chen' };
+      const AVN = { 李小姐: 'li', 陳小姐: 'chen', 林小姐: 'sis', 李大哥: 'boss', 鄭阿姨: 'chen', 王阿姨: 'wang' };
       const mc = view.querySelector('.scroll > .card'); if (mc) [...mc.querySelectorAll(':scope > .row')].forEach((r, i) => { if (r.classList.contains('lgMem') || r.classList.contains('lgInvRow')) return; const nm = ((r.querySelector('b') || {}).textContent || '').trim(); const k = AVN[nm] || ['li', 'boss', 'chen', 'sis'][i % 4]; r.classList.add('lgMem'); r.insertAdjacentHTML('afterbegin', `<img src="home/av/${k}.png" alt="">`); });
       const ok = [...view.querySelectorAll('.okbox')].find(x => /邀請碼/.test(x.textContent));
       if (ok && S.invite) { // 參考 Apple 家人共享、Google 家庭群組：邀請中的人列在成員清單，點進去管理（重新傳送、取消）

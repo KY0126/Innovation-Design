@@ -21,7 +21,9 @@ test('第一次存入長輩家跳出卡片：稱呼必填、地址可稍後再�
   await page.fill('#elAddr', '府前路 1 號');
   await page.click('.elSh [data-el="ok"]');
   await expect(page.locator('.elSh')).toHaveCount(0);
-  await expect(page.locator('.top h1')).toHaveText('揪居家');
+  // 12/05 定稿：結果頁「先存起來」存好後跳出「已存到」面板（不再直接跳到揪居家主頁）
+  await expect(page.locator('[data-d5sheet="save"]')).toContainText('已存到「王媽媽家」');
+  await page.click('[data-d5sheet="save"] .ok');
   expect(await page.evaluate(() => window.JJJAPP.S.hh.household.address)).toBe('台南市東區府前路 1 號');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'b3']; A.render(); });
   await page.locator('#view [data-a="save"]').click();

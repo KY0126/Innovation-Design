@@ -94,10 +94,13 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   await expect(page.locator('#view')).toContainText('全部服務');
   await expect(page.locator('#view [data-go="x24"]').first()).toBeVisible();
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
-  await page.click('[data-home="mine"]'); await page.waitForTimeout(300);
+  // 12/05 統一家列：點「切換」開切換面板，選我家
+  await page.click('[data-hb="sw"]'); await page.click('[data-hbk="mine"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view [data-go="x34"]')).toBeVisible();
   // F15 家電健康卡 → F27
-  const id = await page.evaluate(() => (window.JJJ.S.hh.devices.find(d => d.source === '購買紀錄' && d.years < 10) || {}).id);
+  // 12/05：家電詳情只看目前這個家的家電；切回長輩家再看長輩家的家電
+  await page.click('[data-hb="sw"]'); await page.click('.jhbg [data-hbk="parents"]'); await page.waitForTimeout(300);
+  const id = await page.evaluate(() => (window.JJJ.S.hh.devices.find(d => d.home === window.JJJ.S.home && d.source === '購買紀錄' && d.years < 10) || {}).id);
   if (id !== undefined) {
     await page.evaluate(i => { window.JJJ.S.hc = i; window.JJJ.go('hc'); }, id); await page.waitForTimeout(300);
     // 家電詳情改成摘要卡＋收合段落（12/01）：正常的家電不出現換新比較，保養段落看得到

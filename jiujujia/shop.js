@@ -83,7 +83,8 @@
   if (ST && ST.now && !window.JJJ_LIVE) {
     const { one, run, persist, J: SJ, ERR } = ST;
     const hidOf = (uid) => { const r = one('SELECT id FROM households WHERE owner_id=?', [uid]) || one('SELECT household_id AS id FROM members WHERE user_id=?', [uid]); return r ? r.id : null; };
-    ST.add('shop_order', 'SELECT 1;', [
+    // 12/05：原本 SQL 是 SELECT 1，表永遠不存在，每次 /api 呼叫都重存整個資料庫，會蓋掉其他分頁剛寫入的資料（例如門市店員的登入）；改成建一張標記表
+    ST.add('shop_order', 'CREATE TABLE IF NOT EXISTS shop_order (done INTEGER);', [
       ['POST', /^\/api\/shop\/order$/, 'any', (u, m, b) => {
         if (!u) return ERR('請先登入', 401);
         const Q = quote(b.items); if (!Q.items.length) return ERR('購物車是空的', 400);

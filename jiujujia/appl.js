@@ -74,7 +74,7 @@
     const G = ['big', 'tv', 'care'].map(k => [k, L.filter(d => cat(d) === k)]).filter(([, x]) => x.length);
     const row = d => `<button class="apR" data-hc="${d.id}"><img src="${img(d.name)}" alt=""><span class="n"><b>${esc(d.name)}${d.qty > 1 ? ' ×' + d.qty : ''}</b><small>${esc(room(d))}｜${care(d) ? esc(wty(d)) : (d.years != null ? '使用 ' + d.years + ' 年' : '') + '｜' + esc(wty(d))}</small></span>${tagH(state(d))}<span class="cv">›</span></button>`;
     const H = S.hh || {}, eco = window.JJJAPP && false;
-    return `${J.hdr('家電檔案')}<div class="scroll" style="padding-top:12px">
+    return `${J.hdr('家電檔案')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:12px">
       <div class="apChips" role="group" aria-label="篩選"><button data-hff="all" aria-pressed="${f === 'all'}">全部 ${D.length}</button><button data-hff="need" aria-pressed="${f === 'need'}">需處理 ${need.length}</button><button data-hff="wty" aria-pressed="${f === 'wty'}">依保固到期</button></div>
       ${G.length ? G.map(([k, x]) => `<div class="apG"><span>${CATN[k]}</span><span>${x.length} ${k === 'care' ? '項' : '台'}</span></div><div class="apL">${x.map(row).join('')}</div>`).join('') : '<div class="card muted">目前沒有需要處理的家電</div>'}
       ${p ? '<div class="muted pad" style="font-size:.8em">家電檔案依全國電子購買紀錄自動帶入；揪夜安設備由門市負責保固與檢修。</div>' : ''}${eco ? '' : ''}</div>`;
@@ -90,7 +90,7 @@
     return L;
   }
   V.hc = () => {
-    const d = devs(null).find(x => x.id === S.hc); if (!d) return V.hf();
+    const d = devs(S.home !== 'mine').find(x => x.id === S.hc); if (!d) return V.hf(); // 12/05：只看目前這個家的家電
     const st = state(d), op = S.hcOpen || (S.hcOpen = {}), k = renOf(d), showRen = st[0] === '建議換新' && k;
     const isOpen = s => op[d.id + s] != null ? op[d.id + s] : false;
     const sec = (s, t, sum, body, ext) => `<div class="apSec"><button data-hco="${d.id}|${s}" aria-expanded="${isOpen(s)}"><span>${t}${ext ? ' <span class="apT">擴展期</span>' : ''}</span><span>${isOpen(s) ? '<em>收起 ˄</em>' : sum + '<em>˅</em>'}</span></button>${isOpen(s) ? body : ''}</div>`;
