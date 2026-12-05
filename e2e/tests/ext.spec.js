@@ -10,7 +10,7 @@ test('校園大使：登入看到自己的導覽列；陪同居家觀察送出 �
   await tapDemo(page, '[data-demo="amb@example.com"]'); await page.waitForTimeout(1500);
   // 12/05 小安登入先到家人成員主頁，切換到校園大使
   await page.click('[data-mamb]'); await page.waitForTimeout(800);
-  await expect(page.locator('nav.snav button')).toHaveText(['任務', '成果', '帳號']);
+  await expect(page.locator('nav.snav button')).toHaveText(['任務', '團購', '成果', '帳號']);
   await page.click('[data-go="uvisit"]');
   await page.fill('#uvF', '林媽媽家'); await page.fill('#uvN', '走道晚上很暗');
   for (const k of ['a', 'b', 'c']) await page.click(`[data-uvck="${k}"]`);
@@ -26,7 +26,7 @@ test('校園大使：登入看到自己的導覽列；陪同居家觀察送出 �
   await page.click('[data-mamb]'); await page.waitForTimeout(800);
   await page.click('[data-snav="u1"]');
   await expect(page.locator('#view')).toContainText('已確認');
-  await expect(page.locator('#view .card').first()).toContainText('50');
+  await expect(page.locator('#view')).toContainText('+50');
   expect(errs).toEqual([]);
 });
 
