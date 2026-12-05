@@ -15,7 +15,7 @@ test('家列：長輩家紅框格局圖、家的主人林媽媽；切換面板�
   await go(page, 'm2', 'home');
   const bar = page.locator('#view [data-homebar]');
   await expect(bar).toHaveAttribute('data-homebar', 'parents');
-  await expect(bar).toContainText('長輩家'); await expect(bar).toContainText('林媽媽家'); await expect(bar).toContainText('高雄民族店｜成員 4 位');
+  await expect(bar).toContainText('長輩家'); await expect(bar).toContainText('林媽媽家'); await expect(bar).toContainText('高雄民族店｜成員 5 位'); // 12/05 小安加入林媽媽家
   await expect(bar.locator('.jhpic img')).toHaveAttribute('src', /A_3d/);
   await expect(bar.locator('[data-hb="own"]')).toContainText('林媽媽');
   await expect(bar.locator('[data-hb="own"] img')).toHaveCount(1); // 家人頭像不排在家列上

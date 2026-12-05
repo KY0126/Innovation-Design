@@ -8,6 +8,8 @@ test('校園大使：登入看到自己的導覽列；陪同居家觀察送出 �
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="amb@example.com"]'); await page.waitForTimeout(1500);
+  // 12/05 小安登入先到家人成員主頁，切換到校園大使
+  await page.click('[data-mamb]'); await page.waitForTimeout(800);
   await expect(page.locator('nav.snav button')).toHaveText(['任務', '成果', '帳號']);
   await page.click('[data-go="uvisit"]');
   await page.fill('#uvF', '林媽媽家'); await page.fill('#uvN', '走道晚上很暗');
@@ -21,6 +23,7 @@ test('校園大使：登入看到自己的導覽列；陪同居家觀察送出 �
   await page.locator('[data-avok]').first().click(); await page.waitForTimeout(600);
   await logout(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="amb@example.com"]'); await page.waitForTimeout(1500);
+  await page.click('[data-mamb]'); await page.waitForTimeout(800);
   await page.click('[data-snav="u1"]');
   await expect(page.locator('#view')).toContainText('已確認');
   await expect(page.locator('#view .card').first()).toContainText('50');
@@ -54,6 +57,7 @@ test('育兒與寵物模式：延伸期可走加購與訂閱下單', async ({ pa
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.JJJPHASE_SET(2)); await page.waitForTimeout(300); // 12/05 預設改試點期：本測試走擴展期／延伸期功能
   await page.evaluate(() => { JJJAPP.S.stack = ['home', 'm2']; JJJAPP.go('x34'); }); await page.waitForTimeout(400);
   await page.click('[data-co="baby"]');
   await expect(page.locator('#view')).toContainText('育兒模式');

@@ -9,6 +9,7 @@ const logout = page => J(page, '/auth/logout', { method: 'POST' });
 test('① 結帳兩條路：訂閱要填到府資訊；換新家電加入購物車走線上購物，兩邊都在購買紀錄', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page, 'li@example.com');
+  await page.evaluate(() => window.JJJPHASE_SET(2)); await page.waitForTimeout(300); // 12/05 預設改試點期：本測試走擴展期／延伸期功能
   await app(page, "A=>{A.S.stack=['home','m2'];A.go('x24')}");
   await page.click('[data-x24="food"]'); await page.click('[data-co="fields"]');
   await page.click('[data-co-next="1"]');

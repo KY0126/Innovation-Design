@@ -78,13 +78,16 @@ test('推薦規則：總部改金額與上限，家人 App 同步；門市主管
   await expect(page.locator('#view .tk')).toContainText('各得 $500');
   await expect(page.locator('#view .tk .tf')).toContainText('每人最多 10 位好友得券');
   await page.click('[data-ref=in]');
+  // 12/05 小安是林媽媽家（陳小姐家）的家人成員：同一個家庭不能互相推薦，大使碼也一樣
   await page.fill('#rfCode', 'wzu-0012'); await page.click('[data-ref=enter]');
-  await expect(page.locator('#view')).toContainText('已輸入校園大使林同學的推薦碼 WZU-0012');
+  await expect(page.locator('#toast')).toContainText('同一個家庭的家人不能互相推薦');
 
   await as(page, 'amb@example.com', '/jiujujia/app.html');
+  await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'm0');
+  await page.click('[data-mamb]');
   await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'u0');
   await expect(page.locator('#view')).toContainText('家人在 App 會員中心「我的推薦碼」輸入');
-  await expect(page.locator('#view')).toContainText('已有 1 位輸入、0 位完成評估');
+  await expect(page.locator('#view')).toContainText('已有 0 位輸入、0 位完成評估');
   expect(errs).toEqual([]);
 });
 

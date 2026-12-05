@@ -17,10 +17,15 @@
 
   // ---------- F35 全部服務 ----------
   V.x0 = () => {
-    const card = (g, t, d, n) => `<button class="svc" ${g}><b>${t}${badge(n)}</b><span class="muted">${d}</span></button>`;
+    // 12/05 S11 第 4 版：每項服務都是照片卡（同「預約師傅到府」）；未開放的保留照片和文字，只蓋半透明遮罩＋標籤（xp.js）
+    const IMG = { pl: 'home/svc/j0.jpg', x24: 'pk/pack_add.jpg', x26: 'home/svc/j4.jpg', x25: 'home/svc/j1.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', hf: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg', u3: 'home/svc/amb.jpg' };
+    const card = (g, t, d, n) => { const k = (g.match(/data-go="(\w+)"/) || [])[1] || (/data-hc/.test(g) ? 'hf' : ''), im = IMG[k];
+      return `<button class="svc svp" ${g}>${im ? `<span class="im" style="background-image:url(${im})"></span>` : '<span class="im" style="background:#F4F2F0"></span>'}<span class="tx"><b>${t}${badge(n)}</b><span class="muted">${d}</span></span></button>`; };
     const old = oldest();
     return page('全部服務', `
-      <div class="pad muted" style="margin-bottom:8px;font-size:.9em">目前營運階段：${PH[ph()]}。還沒開放的服務也能先看內容，開放時優先通知。</div>
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span><b>目前營運階段：${PH[ph()]}</b><span class="muted" style="display:block;font-size:.85em;margin-top:2px">還沒開放的服務也能先看內容，可登記開放時優先通知</span></span>
+        <button type="button" class="jsw" role="switch" aria-checked="${ph() === 2}" aria-label="評審預覽：全部開放" data-xprev="1"><span></span></button></div>
+      <div class="muted" style="margin:-4px 16px 8px;font-size:.82em;text-align:right">評審預覽${ph() === 2 ? '已開啟：全部功能可操作' : '：打開後全部功能可操作'}</div>
       <div class="sec">長輩家的安全</div><div class="svcg">
         ${card('data-go="pl"', '揪夜安', '臥室到浴室的夜間照明與關懷', 0)}
         ${card('data-go="x24"', '全家場域方案', '廚房、客廳、洗衣陽台加購', 1)}
@@ -35,7 +40,7 @@
       <div class="sec">新家庭</div><div class="svcg">
         ${card('data-go="x33"', '新家與老宅翻修', 'AR 配置全屋家電', 2)}
         ${card('data-go="x34"', '育兒與寵物模式', '嬰兒房溫濕度、寵物出門模式', 2)}
-        ${card('data-go="u3"', '校園大使短影音', '孫輩把居家觀察拍成 60 秒', 1)}</div>
+        ${card('data-go="u3"', '校園大使短影音', '孫輩把居家觀察拍成 60 秒', 0)}</div>
       <div class="glist" style="margin-top:14px"><button class="gi" data-go="ords"><span><b>全部訂單</b><span class="muted" style="display:block;font-size:.88em">加購、訂閱、以租代買、活動報名</span></span><span class="chev">›</span></button></div>
       <p class="pad muted" style="font-size:.85em">揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）另有專用版本。</p>`);
   };
@@ -155,6 +160,18 @@
   J.LOAD.x30 = async () => { S.links = (await api('/home/device-links')).links; };
   J.LOAD.x32 = J.LOAD.ords; J.LOAD.u3 = async () => { S.vids = (await api('/videos')).videos; };
 
+  // 12/05 S11：服務照片卡、評審預覽開關（打開＝全部開放；關掉回試點期）
+  if (!document.getElementById('svpCss')) { const st = document.createElement('style'); st.id = 'svpCss'; st.textContent = `
+.svc.svp{padding:0;overflow:hidden;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);gap:0;text-align:center}
+.svc.svp .im{display:block;height:96px;background:#EEE center/cover no-repeat}
+.svc.svp .tx{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px}
+.jsw{flex:none;width:52px;height:30px;border-radius:15px;border:0;background:#D9D4CF;position:relative;padding:0;cursor:pointer}
+.jsw span{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.jsw[aria-checked="true"]{background:var(--brand)}.jsw[aria-checked="true"] span{left:25px}`; document.head.appendChild(st); }
+  document.getElementById('view').addEventListener('click', e => {
+    const t = e.target.closest('[data-xprev]'); if (!t || !window.JJJPHASE_SET) return; e.stopPropagation();
+    const on = ph() !== 2; window.JJJPHASE_SET(on ? 2 : 0).then(() => { toast(on ? '評審預覽已開啟：全部功能可操作' : '已回到試點期'); render(); });
+  });
   document.getElementById('view').addEventListener('click', async e => {
     const t = e.target.closest('[data-coslot],[data-cq],[data-shnext],[data-shpay],[data-shdone],[data-addcart],[data-co],[data-coi],[data-co-next],[data-co-agree],[data-copay],[data-co-done],[data-co-leave],[data-hcs],[data-hcseg],[data-rent],[data-ptn],[data-ocancel],[data-x31e],[data-crev],[data-x30save],[data-cook],[data-u3send]');
     if (!t || t.disabled) return; e.stopPropagation();

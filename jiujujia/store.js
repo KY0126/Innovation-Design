@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS acceptance_results (
   // ---------- 路由 ----------
   // 每一支都寫成 [方法, 路徑樣式, 需要的身分, 處理]
   const R = [
-    ['GET', /^\/api\/ops\/phase$/, null, () => { const r = one("SELECT value FROM config WHERE key='phase'"); return J({ phase: r ? +r.value : 2 }); }],
+    ['GET', /^\/api\/ops\/phase$/, null, () => { const r = one("SELECT value FROM config WHERE key='phase'"); return J({ phase: r ? +r.value : 0 }); }],
     ['PUT', /^\/api\/ops\/phase$/, 'any', (u, m, b) => {
       // 示範：分享連結 ?phase= 也要能切換，所以不限總部；正式版只允許總部
       const p = Math.max(0, Math.min(2, b.phase | 0));
