@@ -40,7 +40,7 @@
   J.LOAD.ugbn = async () => { await load(); S.a8cfg = await api('/gb/cfg'); };
   const cur = () => (D().groups || []).find(g => g.status === '進行中');
   const daysLeft = g => Math.max(0, Math.ceil((new Date(g.ends.replace(' ', 'T')) - Date.now()) / 864e5));
-  const shareUrl = id => location.origin + location.pathname + '#gb=' + id;
+  const shareUrl = id => location.origin + location.pathname + '?openExternalBrowser=1#gb=' + id;   // LINE 連結改用手機的瀏覽器開
   const loading = t => `${J.stf(t, false)}<div class="scroll"><div class="card muted" style="margin-top:12px">載入中…</div></div>`;
 
   // ---------- S14-1 任務首頁 ----------
@@ -163,17 +163,17 @@
   };
   // LINE 打開 app.html#gb=1：登入後直接到團購頁
   // LINE 打開 app.html#gb=1：先登入（未登入會在登入頁），登入後直接到這一團
-  const watchGb = () => {
-    const m = /#gb=(\d+)/.exec(location.hash); if (!m) return;
-    S.gbId = +m[1]; let n = 0, done = null;
-    const t = setInterval(() => {
-      if (++n > 600) return clearInterval(t);
-      const me = S.me && S.me.role ? (S.me.email || S.me.id) : null, top = (S.stack || [])[S.stack.length - 1];
-      if (!me || me === done || !top || /^(login|staffLogin|register|fgpw|boot)$/.test(top)) return;
-      clearInterval(t); done = me; S.gbId = +m[1]; S.stack = [S.stack[0] || 'home', 'gb']; J.LOAD.gb().then(render).catch(() => {});
-    }, 400);
-  };
-  watchGb(); window.addEventListener('hashchange', watchGb);
+  let deep = null, dT = null, keep = null;
+  const readGb = () => { const m = /#gb=(\d+)/.exec(location.hash); deep = m ? +m[1] : null; };
+  const ready = v => S.me && S.me.role && !/^(login|staffLogin|register|fgpw|boot)$/.test(v || '') && (S.me.role !== 'family' || S.hh);
+  const openGb = () => { const id = deep; deep = null; if (!id) return; S.gbId = id; setTimeout(() => { S.stack = [S.stack[0] || 'home', 'gb']; J.LOAD.gb().then(render).catch(() => { }); }, 0); };
+  readGb(); window.addEventListener('hashchange', () => { readGb(); if (deep && ready(S.stack[S.stack.length - 1])) openGb(); });
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(() => {
+    // 登入流程最後會把畫面設回首頁；連結打開後 5 秒內、使用者還沒點畫面，被設回首頁就再換回來
+    if (keep && Date.now() < keep.until && S.stack.length === 1 && S.stack[0] !== 'gb') { deep = keep.d; keep = null; }
+    if (!deep) return; clearTimeout(dT); dT = setTimeout(() => { if (deep && ready(S.stack[S.stack.length - 1])) { keep = { d: deep, until: Date.now() + 5000 }; openGb(); } }, 300);
+  });
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { keep = null; }, true));
   document.getElementById('view').addEventListener('input', e => { const t = e.target.closest('[data-a8sub]'); if (t) F().subs[+t.dataset.a8sub] = t.value; });
   document.getElementById('view').addEventListener('change', e => { if (e.target.id === 'a8file' && e.target.files[0]) { F().file = e.target.files[0].name; render(); } });
   document.getElementById('view').addEventListener('click', async e => {
