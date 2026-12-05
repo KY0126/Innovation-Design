@@ -1,20 +1,20 @@
 # 揪居家｜進度檔（STATUS）
 
 > 唯一的進度檔（CLAUDE.md W5）。每完成一件就更新；新視窗開工先讀這份（W6）。
-> 最後更新：2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
+> 最後更新：2026/12/05 14:00（換帳號交接 `docs/HANDOFF_1205.md`；9 題 PR #113 已合併 main 15d56f1；交接 zip 已更新）；2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
 
 ## 12/05 待決定 9 題（使用者 09:50「根據建議的實作」；分支 stage2-decide）
 - 月費：建議的 $199 和領域鐵律 R7（基本 299／安心 449）衝突，主視窗依 R7 改成揪夜安月費 $299（基本方案；安心方案 $449），電子發票合計 $5,299；要改 R7 數字請使用者決定。
-- 流程卡：1 開分支、登記 ✅｜2 九題實作 ✅｜3 測試（新增 `e2e/tests/decide.spec.js` 6 項）✅｜4 截圖 `docs/design/決定事項實作_1205/` ✅｜5 開 PR ✅（PR #113）｜6 合併：使用者已說「全部結束後自動合併」，由主視窗合併 ⬜。
+- 流程卡：1 開分支、登記 ✅｜2 九題實作 ✅｜3 測試（新增 `e2e/tests/decide.spec.js` 6 項）✅｜4 截圖 `docs/design/決定事項實作_1205/` ✅｜5 開 PR ✅（PR #113）｜6 合併 ✅（PR #113，12/05 13:30，main 15d56f1）。
 - 1 推薦折價券效期：發券起 180 天（總部可改，`ref_rules.days`）；折價券頁顯示到期日與「還剩 N 天」，30 天內紅字；過期自動移到票券紀錄蓋「已過期」章；LINE 頁通知清單加「折價券快到期（30 天前）」「（7 天前）」。
 - 2 會員點數：不另做點數制，會員點數頁改成「揪居家沿用全國電子會員點數」；揪居家只在完成居家評估（50 點）、完成安裝（100 點）加碼送點，示範值，總部在企業管理端「推薦碼」改（`ref_rules.bonus_assess`、`bonus_install`）；拿掉換點與 [待你決定] 佔位。
-- 3 月費：揪夜安月費 $199（示範值）、標準安裝包 $2,500、冷氣清洗 $2,500 集中在 `window.JJJFEE`（`member.js`）；電子發票、完整方案頁改用這組數字。注意：領域鐵律 R7（基本 299／安心 449）與方案頁原有月費沒動，待使用者確認要不要統一。
+- 3 月費：依領域鐵律 R7，揪夜安月費 $299（基本方案；安心方案 $449）、標準安裝包 $2,500、冷氣清洗 $2,500 集中在 `window.JJJFEE`（`member.js`）；電子發票（合計 $5,299）、完整方案頁用這組數字。
 - 4 說明書：不轉存原文；問說明書只給重點並標「說明書第 N 頁（示範頁碼）」，加「品牌官網說明書（PDF）」示範連結；品牌維持甲牌、乙牌。
 - 5 我家的預約：共用同一條預約（`book5.js`），家電、家名、地址、到府聯絡人依目前的家；我家不需要長輩同意那一勾；單子記著是哪個家，我的服務依家篩選；我家首頁「預約保養」直接進預約；送出後留在目前的家。
 - 6 居家評估紀錄：每個家的揪居家主頁一張卡（`diag5.js`，資料 `diag_sends`），列日期、診斷名稱、未送出／已送出；未送出可直接開送出面板。
 - 7 尺寸分頁說明維持「送門市店員報價時一起帶給門市店員」。
-- 8 完整方案頁「費用與保固」加「設備保固 5 年」，並列月費 $199（示範值）、設備與安裝照服務包一次付。
-- 9 zip 不動，清單記在「待更新進 zip」。
+- 8 完整方案頁「費用與保固」加「設備保固 5 年」，並列月費 $299（基本方案；安心方案 $449）、設備與安裝照服務包一次付。
+- 9 zip：12/05 14:00 使用者說「更新」，已照「待更新進 zip」清單更新交接 repo 並重打包（見 `docs/HANDOFF_1205.md`）。
 
 ## 12/05 定稿完整版實作（使用者 00:59「照這樣改」建立全端，完成後「合併」，都完成後一併告知；分支 stage2-member2）
 - 定稿畫面：畫布「定稿完整版」頁 21 張（S01～S05），HTML 副本在 `docs/design/定稿_1205/`（F_S0x_y.dc.html）。
@@ -78,7 +78,7 @@
 | 原型（實用版） | `/live/app/`、`/live/admin/` 已上線；搬遷第 1～4 批與 LINE 小幫手已合併（#59～#63）；Supabase jjj 區 47 張表、5 支 Edge Function；收尾待總部帳號與手機實測 |
 | 實用版設計稿 | `docs/design/實用版_資料表權限與LINE循環.md`（v2，已確認） |
 | 決選構想計畫書 | 決選 v2（11/26 約 07:25，docx＋pdf＋md） |
-| 交接 zip | 最終版 v3（原型快照為 main 204e02f） |
+| 交接 zip | 最終版 v4（12/05 換帳號交接；原型快照為 main 最新，Releases 自動打包） |
 | LINE 官方帳號 | 五子登科：歡迎訊息、12 則自動回覆、頭貼、分頁圖文選單（richmenuswitch）已上線 |
 | 示意總表畫布 | 「揪居家｜示意總表」 https://claude.ai/artifact/F6cGkPQESBkpKSzsWg9zja （12/04 新開：舊連結 9AMwfpvt… 在這個帳號找不到；S01 推薦碼與折價券、S02 保固補貼紀錄、S03 我家與長輩家拆開） |
 
@@ -115,27 +115,7 @@
 
 ## 待更新進 zip（說「更新」時照這張清單做）
 
-- 定稿完整版與 9 題決定（stage2-member2、stage2-decide）：新增 `jiujujia/homebar.js`、`member.js`、`diag5.js`、`store6.js`、`diag-adv.js`、`home/av/wang.png`、`e2e/tests/member2.spec.js`、`diag5.spec.js`、`decide.spec.js`；`docs/design/定稿_1205/`、`docs/design/定稿實作_1205/`、`docs/design/決定事項實作_1205/`；改 `app.html`、`admin.html`、`consultant.html`、`ref.js`、`store5.js`、`book5.js`、`home2.js`、`appl.js`、`ext.js`、`legal4.js`、`guide.js`、`shop.js`。
-- 原型快照換成推薦碼與保固補貼（stage2-referral）合併後的 main：新增 `jiujujia/store5.js`、`ref.js`、`sub-adv.js`、`e2e/tests/referral.spec.js`、`docs/design/推薦碼與保固補貼_1204/`；改 `app.html`、`admin.html`、`consultant.html`、`appl.js`、`repair.js`。
-- 人物頭像整組換（stage2-avatars-v2，12/04）：`jiujujia/home/av/` 換 advisor、chen、sis、tech、boss，新增 grandma、bro、tech2、tech3、clerk_lin、clerk_zhang、huang；舊圖封存 `jiujujia/home/av/舊版/v1_20261204/`。李小姐 `li.png` 尚未重畫，畫風與新組不同。jiujujia-handoff 的 S23-1 師傅 App 定稿 5 張（00 藍圖、05、15、16、附錄 LINE 大字頁）同步換新師傅頭像，舊圖封存在該資料夾 `舊版/v1_20261204/`。
-- 原型快照換成 PR #98（stage2-home，定稿確認版 4，12/04 已合併）後的 main：新增 `jiujujia/home2.js`、`book5.js`、`plan3.js`、`legal4.js`、`xp.js`、`tech2.js`、`home/banners/j0_hall.jpg`、`home/m1/`、`e2e/tests/final4.spec.js`；改 `app.html`、`guide.js` 與 7 個測試；定稿與實作截圖 `docs/design/預約報修定稿_1203/`。
-- 原型快照換成 12/03 合併後的 main（#93～#97）：公版寫實照片定稿、擺擺看真實家具（`jiujujia/home/models/`、`vendor/GLTFLoader.js` 等）、照片模式與走一遍動畫（`jiujujia/home/walk/`）；示意與素材 `docs/design/公版寫實化定稿_1203/`、`擺擺看真實家具_1203/`、`擺擺看照片模式_1203/`、`走一遍動畫_1203/`。
-
-- 原型快照換成公版統一 S20（stage2-tpl-unify）合併後的 main：新增 `jiujujia/home/tpl/A_plan.jpg`、`A_bed.jpg`、`e2e/tests/tpl-unify.spec.js`；改 `app.html`、`planmap.js`、`stage2.js`、`consultant.html`、`b4.js`、`shop.js`、`shopar.js`、`tpl.js`；定稿示意 `docs/design/img/示意_S20_公版統一_定稿.png`；未開放公版的 Gemini 提示詞 `docs/design/揪居家_未開放公版_Gemini提示詞與檢查標準.md`。舊的 `home/plan.jpg` 保留不刪（實用版與舊資料可能仍引用）。
-- 原型快照換成選擇格局公版 S19 定稿（stage2-s19-tpl）合併後的 main：改 `jiujujia/tpl.js`、`e2e/tests/tpl.spec.js`、`e2e/tests/home.spec.js`；定稿示意 `docs/design/img/示意_S19_選擇格局公版_定稿.png`。
-- 原型快照換成 AR 放現場真實版（stage2-shop-ar）合併後的 main：新增 `jiujujia/shopar.js`、`acmodel.js`、`home/shop/room_plate.jpg`、`e2e/tests/shopar.spec.js`；定稿示意 `docs/design/img/示意_S18_AR放現場真實版_定稿.png`。
-- 原型快照換成線上購物重做（stage2-shop，PR #84 已合併）的 main：新增 `jiujujia/shop.js`、`home/shop/ar_room.jpg`、`e2e/tests/shop.spec.js`；定稿示意 `docs/design/img/示意_線上購物重做_定稿.png`。
-- `15_揪揪IP與周邊/揪揪一家人_周邊商品_定稿.png` 換成補揪阿嬤的 6 款版（repo `docs/design/img/`，舊 5 款版封存在 `docs/design/img/舊版/`）；角色規範補揪阿嬤（11/30）。
-- 原型快照換成修繕工坊接入 PR #66（stage2-repair-workshop）合併後的 main：新增 `jiujujia/repair.js`、`jiujujia/repair/`（完工報告前後示意圖）、`e2e/tests/repair.spec.js`；11/30 依示意圖重排畫面並統一上下導覽（一般頁上方列＋主選單；長輩打卡碼、LINE 示意為全螢幕任務頁；師傅單一工單只留上方列）；AI 改名「全國電子 AI 顧問揪揪」（原阿國），浮動按鈕與對話頭像改用揪揪光滑版 `jiujujia/home/jiujiu_ai.png`。
-
-- 原型快照換成介面總整理第 4 批合併後的 main：新增 `jiujujia/b4.js`、`home/brick/`（三層積木、聯名商品）、`home/shop/`（扶手、地墊）、`home/tpl/G_*`；`docs/context/用語規範.md` 加 G20～G23（舊版封存 `docs/context/舊版/`）。
-- 原型快照換成介面總整理第 1～3 批合併後的 main（83462bb）：新增 `svc4.js`、`appl.js`、`elder.js`、`home/appl/`。
-- 原型快照換成 PR #43 之後的 main（圖 6 ② 3D 邊界修正）。
-- 新增專案規範：`CLAUDE.md`、`docs/context/` 七份、`docs/STATUS.md`。
-- 新增測試基礎：`tests/`、e2e 新 projects、CI `checks`。
-- 新增 `.claude/agents/`、`.claude/skills/`、`docs/prd/`、`.github/` 範本（PR #46 已合併，main 5d47e88）。
-- 原型快照換成 PR #47、#48 之後的 main（`/app/` 轉址、實用版骨架 `/live/`）。
-- 新增 `docs/design/`、`supabase/`（jjj 區，PR 合併後）。
+- （12/05 14:00 已全部更新進交接 repo `KY0126/jiujujia-handoff` 與 Releases 的 zip；舊清單見 git 歷史）
 
 ## 進行中
 
