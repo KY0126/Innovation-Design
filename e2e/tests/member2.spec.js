@@ -67,7 +67,7 @@ test('兩個家資料不混：我家首頁、家電檔案、保固補貼、電�
   await expect(page.locator('#view [data-homebar]')).toHaveCount(0);
   await go(page, 'mpts');
   await expect(page.locator('#view [data-homebar]')).toHaveCount(0);
-  await expect(page.locator('#view')).toContainText('[待你決定]');
+  await expect(page.locator('#view')).toContainText('揪居家沿用全國電子會員點數');
   expect(errs).toEqual([]);
 });
 
@@ -89,7 +89,8 @@ test('推薦碼逐字紅框、折價券張數圓圈；折價券可使用／票�
   await expect(page.locator('.rfcp[data-cpn="use"] svg[aria-label="已領取印章"]')).toHaveCount(2);
   await page.click('[data-cpnt="rec"]');
   await expect(page.locator('svg[aria-label="已使用印章"]')).toHaveCount(1);
-  await expect(page.locator('svg[aria-label="已過期印章"]')).toHaveCount(1);
+  // 12/05 決定事項：已過期依效期自動移過來（示範資料的券都還在效期內）
+  await expect(page.locator('svg[aria-label="已過期印章"]')).toHaveCount(0);
   await expect(page.locator('#view')).toContainText('示意');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = []; window.JJJ.go('m1'); });
   await expect(page.locator('#view button.card[data-go="cpn"]')).toContainText('2 張');

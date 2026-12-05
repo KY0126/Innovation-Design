@@ -18,6 +18,7 @@
 .rfcp .m{padding:8px 14px 12px}.rfcp .m b{display:block;font-size:22px;font-weight:900;color:#2B2B29}.rfcp .m small{font-size:13px;color:#555}
 .rfcp .f{border-top:1.5px dashed #DDD8D4;font-size:12px;color:#888;padding:8px 14px 10px}
 .rfstp{position:absolute;right:10px;top:-10px;transform:rotate(-12deg);mix-blend-mode:multiply;opacity:.92}
+.rfexp{display:block;margin-top:2px}.rfexp.soon{color:#B00030;font-weight:700}
 .rfnote{font-size:12px;color:#888;text-align:center;margin-top:14px}
 .rfbt{display:flex;gap:8px;padding:0 14px 12px}.rfbt button{flex:1;border-radius:22px;padding:9px 8px;font-weight:700;font-size:.86em;border:1.5px solid var(--brand);color:var(--brand);background:#fff}.rfbt button.ln{background:#06C755;border-color:#06C755;color:#fff}
 .rfst{display:flex;gap:10px;align-items:flex-start;padding:7px 0}.rfst i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:.78em;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -75,17 +76,17 @@
   const stamp = t => { const id = 'rfInk' + (++inkN); return `<svg class="rfstp" role="img" aria-label="${t}印章" width="96" height="62" viewBox="0 0 96 62"><defs><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="${inkN}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter></defs><g filter="url(#${id})"><rect x="3" y="3" width="90" height="56" rx="5" fill="none" stroke="#B3261E" stroke-width="4"/><rect x="9" y="9" width="78" height="44" rx="2" fill="none" stroke="#B3261E" stroke-width="1.4"/><text x="48" y="39" text-anchor="middle" font-family="'Noto Serif TC',serif" font-weight="900" font-size="22" letter-spacing="2" fill="#B3261E">${t}</text></g></svg>`; };
   const day = a => String(a || '').slice(0, 10).replace(/-/g, '/');
   const cpCard = (c, used) => `<div class="rfcp${used ? ' used' : ''}" data-cpn="${used ? 'rec' : 'use'}"><div class="h">${used ? '' : '<span class="pill">推薦好友</span>'}</div><div class="m"><b>${$(c.amount)}</b><small>${esc(c.title)}</small></div>
-      <div class="f">${used ? esc(c.note) : `${esc(c.source || '')}｜${day(c.at)} 領取｜效期 [待你決定]`}</div>${stamp(used ? c.stamp : '已領取')}</div>`;
+      <div class="f">${used ? esc(c.note) : `${esc(c.source || '')}｜${day(c.at)} 領取<span class="rfexp${c.left <= 30 ? ' soon' : ''}" data-cpnexp>到期 ${esc(c.expires || '')}｜還剩 ${c.left} 天</span>`}</div>${stamp(used ? c.stamp : '已領取')}</div>`;
   V.cpn = () => {
     const D = S.ref, tab = S.cpnT || 'use';
     const tabs = `<div class="rftb" role="tablist">${[['use', '可使用'], ['rec', '票券紀錄']].map(([k, n]) => `<button role="tab" data-cpnt="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</div>`;
     if (!D) return `${J.hdr('折價券')}${tabs}<div class="scroll"><div class="card muted" style="margin-top:12px">載入中…</div></div>`;
     const U = D.coupons.filter(c => c.status === '可使用');
-    const O = D.coupons.filter(c => c.status !== '可使用').map(c => ({ amount: c.amount, title: c.title, stamp: c.status, note: (c.source || '') + '｜' + day(c.at) }));
-    // 示意：階段 3 接上門市報價核銷後才會有真的「已使用」；「已過期」等效期決定
-    const SAMPLE = [{ amount: D.rules.amount, title: '揪夜安加裝包折價券', stamp: '已使用', note: '高雄民族店報價折抵｜示意' }, { amount: D.rules.amount, title: '揪夜安加裝包折價券', stamp: '已過期', note: '效期到期｜示意' }];
+    const O = D.coupons.filter(c => c.status !== '可使用').map(c => ({ amount: c.amount, title: c.title, stamp: c.status, note: (c.source || '') + '｜' + (c.status === '已過期' ? c.expires + ' 到期' : day(c.at)) }));
+    // 示意：階段 3 接上門市報價核銷後才會有真的「已使用」；「已過期」依效期（發券起 D.rules.days 天）自動移過來
+    const SAMPLE = [{ amount: D.rules.amount, title: '揪夜安加裝包折價券', stamp: '已使用', note: '高雄民族店報價折抵｜示意' }];
     const body = tab === 'use'
-      ? (U.length ? U.map(c => cpCard(c)).join('') : '<div class="card muted" style="margin:14px 0 0">還沒有可使用的折價券；推薦好友完成居家評估就會得到</div>') + '<div class="rfnote">用掉或過期的券會移到「票券紀錄」</div>'
+      ? (U.length ? U.map(c => cpCard(c)).join('') : '<div class="card muted" style="margin:14px 0 0">還沒有可使用的折價券；推薦好友完成居家評估就會得到</div>') + `<div class="rfnote">效期發券起 ${D.rules.days || 180} 天，到期前 30 天、7 天用 LINE 提醒；用掉或過期的券會移到「票券紀錄」</div>`
       : O.concat(SAMPLE).map(c => cpCard(c, true)).join('') + '<div class="rfnote">示意資料：階段 3 接上門市報價核銷後才會出現「已使用」</div>';
     return `${J.hdr('折價券')}${tabs}<div class="scroll"><div class="rfcpw">${body}</div></div>`;
   };

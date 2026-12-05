@@ -128,12 +128,12 @@
   function mineTop() {
     const D = ((S.hh && S.hh.devices) || []).filter(d => d.home === 'mine'), R = [];
     D.forEach(d => {
-      if (/冷氣/.test(d.name) && (d.years || 0) >= 1) R.push([d.name + '該清洗了', '上次保養超過 1 年', '預約保養', d.id]);
+      if (/冷氣/.test(d.name) && (d.years || 0) >= 1) R.push([d.name + '該清洗了', '上次保養超過 1 年', '預約保養', d.id, d.name]);
       const m = String(d.warranty || '').match(/(\d{4})-(\d{2}) 到期/);
       if (m) R.push([d.name + '保固 ' + m[1] + '/' + m[2] + ' 到期', '到期前 30 天再提醒你', '看保固', d.id]);
     });
     return `<div class="card" data-minetop="1" style="padding:14px 16px 6px"><div class="muted" style="font-size:.87em">我家的提醒</div>
-      ${R.length ? R.map(([t, s, b, id], i) => `<div class="row" style="padding:12px 0;${i === R.length - 1 ? 'border-bottom:0' : ''}"><span><b>${esc(t)}</b><span class="muted" style="display:block;font-size:.87em">${s}</span></span><button class="tag" data-hc="${id}" style="background:none;color:#0B7480;font-weight:700">${b}</button></div>`).join('') : '<div class="row" style="border-bottom:0"><span class="muted">目前沒有要處理的事</span></div>'}</div>`;
+      ${R.length ? R.map(([t, s, b, id, mt], i) => `<div class="row" style="padding:12px 0;${i === R.length - 1 ? 'border-bottom:0' : ''}"><span><b>${esc(t)}</b><span class="muted" style="display:block;font-size:.87em">${s}</span></span><button class="tag" ${mt ? `data-s4mt="${esc(mt)}"` : `data-hc="${id}"`} style="background:none;color:#0B7480;font-weight:700">${b}</button></div>`).join('') : '<div class="row" style="border-bottom:0"><span class="muted">目前沒有要處理的事</span></div>'}</div>`;
   }
 
   Object.assign(J, { homeBar, homeIs, homeName: () => info().name, homeInfo: info, homeSheet: sheet, homePick: pick, mineTop });

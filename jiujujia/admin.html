@@ -3,7 +3,7 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261204a"></script>
+<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script>
 <script src="phase.js?v=20261124a"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1295,10 +1295,10 @@ V.pkp=()=>{const D=LD.pkp;if(!D)return '<div class="panel pb c-mu">載入中…<
 V.ref=()=>{const D=LD.ref;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const R=D.rules,Df=D.defaults,ed=D.edit&&ME&&ME.role==='hq'&&!ME.store,$=n=>'$'+Number(n||0).toLocaleString();
  const bd=s=>`<span class="badge ${s==='已發券'?'c-ok':s==='已評估'?'c-bl':'c-am'}">${esc(s)}</span>`;
  const K=[['推薦筆數',D.items.length],['已完成居家評估',D.items.filter(x=>x.stage==='已發券'||x.stage==='已評估').length],['已發折價券',D.coupons+' 張'],['折價券總額',$(D.total)]];
- const inp=(k,l)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}${ed?`<input data-refr="${k}" inputmode="numeric" value="${R[k]}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px;text-align:right">`:`<b style="font-size:15px">${k==='amount'?$(R[k]):R[k]+' 人'}</b>`}<span class="c-mu" style="font-size:12px">參考預設 ${k==='amount'?$(Df[k]):Df[k]+' 人'}</span></label>`;
+ const inp=(k,l)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}${ed?`<input data-refr="${k}" inputmode="numeric" value="${R[k]}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px;text-align:right">`:`<b style="font-size:15px">${U(k,R[k])}</b>`}<span class="c-mu" style="font-size:12px">參考預設 ${U(k,Df[k])}</span></label>`,U=(k,v)=>k==='amount'?$(v):v+({cap:' 人',days:' 天'}[k]||' 點');
  return `<div class="kpis">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
- <div class="panel">${LIVEH('推薦規則',ed?'總部設定，家人 App「我的推薦碼」同步顯示':'由總部設定；門市主管只能查看')}<div class="pb"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">${inp('amount','揪夜安加裝包折價券（雙方各得，元）')}${inp('cap','每人最多推薦幾位得券')}${ed?'<button class="b" data-refsave="1">儲存規則</button>':''}</div>
- <div class="c-mu" style="margin-top:8px;font-size:13px">好友輸入推薦碼並完成第一次居家評估才發券；超過上限的推薦只發給好友。校園大使推薦碼（WZU-）只發給好友，校園大使記在成果裡。改了金額只影響之後發的券。</div></div></div>
+ <div class="panel">${LIVEH('推薦規則',ed?'總部設定，家人 App「我的推薦碼」同步顯示':'由總部設定；門市主管只能查看')}<div class="pb"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">${inp('amount','揪夜安加裝包折價券（雙方各得，元）')}${inp('cap','每人最多推薦幾位得券')}${inp('days','折價券效期（發券起幾天）')}${inp('bonus_assess','加碼送點：完成居家評估')}${inp('bonus_install','加碼送點：完成安裝')}${ed?'<button class="b" data-refsave="1">儲存規則</button>':''}</div>
+ <div class="c-mu" style="margin-top:8px;font-size:13px">好友輸入推薦碼並完成第一次居家評估才發券；超過上限的推薦只發給好友。校園大使推薦碼（WZU-）只發給好友，校園大使記在成果裡。改了金額只影響之後發的券。折價券到期前 30 天、7 天用 LINE 提醒。加碼送點加在全國電子會員點數，揪居家不另做點數制。</div></div></div>
  <div class="panel">${LIVEH('推薦紀錄','')}<div class="pb">${D.items.length?`<table class="wide"><thead><tr><th>輸入日</th><th>推薦人</th><th>推薦碼</th><th>好友</th><th>門市</th><th>進度</th><th>推薦人得券</th></tr></thead><tbody>${D.items.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.referrer)}</td><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(SHORT(x.store))}</td><td>${bd(x.stage)}</td><td>${x.mine?'是':x.capped?'已達上限':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="c-mu">還沒有推薦紀錄。</div>'}</div></div>`};
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-refsave]'))return;const body={};document.querySelectorAll('[data-refr]').forEach(i=>{body[i.dataset.refr]=i.value.trim()});try{await api('/admin/ref-rules',{method:'PUT',body});toast('推薦規則已儲存，家人 App 同步顯示');liveRender()}catch(er){toast(er.message)}});
 addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp'||cur==='ref')&&ME)setTimeout(()=>liveRender(),90)});
