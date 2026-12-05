@@ -53,17 +53,17 @@ test('2 會員點數沿用全國電子點數，揪居家加碼送點；總部改
   expect(errs).toEqual([]);
 });
 
-test('3／8 月費 $199（示範值）集中一個常數：電子發票、完整方案頁；完整方案頁有設備保固 5 年；全站沒有 [月費]／[金額] 佔位', async ({ page }) => {
+test('3／8 月費 $299（R7 基本方案）集中一個常數：電子發票、完整方案頁；完整方案頁有設備保固 5 年；全站沒有 [月費]／[金額] 佔位', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'li@example.com');
-  expect(await page.evaluate(() => window.JJJFEE.night)).toBe(199);
+  expect(await page.evaluate(() => window.JJJFEE.night)).toBe(299);
   await go(page, 'einv');
-  await expect(page.locator('[data-invlist]')).toContainText('$199');
+  await expect(page.locator('[data-invlist]')).toContainText('$299');
   await expect(page.locator('[data-invlist]')).toContainText('$2,500');
-  await expect(page.locator('[data-invtot]')).toHaveText('$5,199');
+  await expect(page.locator('[data-invtot]')).toHaveText('$5,299');
   await expect(page.locator('#view')).not.toContainText('[金額]');
   await page.evaluate(() => { window.JJJAPP.S.home = 'parents'; window.JJJAPP.S.stack = ['home', 'b3']; window.JJJ.go('b3full'); });
   const fee = page.locator('[data-d5fee]');
-  await expect(fee).toContainText('$199／月'); await expect(fee).toContainText('示範值');
+  await expect(fee).toContainText('$299／月'); await expect(fee).toContainText('安心方案 $449');
   await expect(fee.locator('.d5r', { hasText: '設備保固' })).toContainText('5 年');
   await expect(fee.locator('.d5r', { hasText: '施工保固' })).toContainText('完工起 1 年');
   expect(errs).toEqual([]);

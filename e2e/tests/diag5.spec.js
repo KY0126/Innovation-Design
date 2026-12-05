@@ -56,7 +56,7 @@ test('結果頁：家列＋步驟列、四分頁各一屏；完整方案；之�
   await expect(page.locator('.top h1')).toHaveText('揪夜安完整方案');
   await expect(page.locator('#view [data-homebar]')).toBeVisible();
   await expect(page.locator('[data-d5how] .d5how i')).toHaveText(['1', '2', '3']);
-  // 12/05 決定事項 3、8：月費 $199（示範值）、設備與安裝照服務包一次付、設備保固 5 年
+  // 12/05 決定事項 3、8：月費 $299（R7 基本方案）、設備與安裝照服務包一次付、設備保固 5 年
   await expect(page.locator('#view')).toContainText('照服務包一次付，門市店員報價');
   await expect(page.locator('#view')).toContainText('完工起 1 年');
   await page.click('[data-a="back"]');

@@ -139,7 +139,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
       <div class="d5rc" style="margin-top:12px"><small>揪夜安｜試點方案</small><span class="n">${esc(r.n)}</span><div class="d5why">長輩半夜從臥室走到浴室，一路有燈；沒回到床上，家人會收到通知。</div></div>
       <div class="d5h"><b>怎麼運作</b></div><div class="d5l" data-d5how="1">${[['起身就亮', '床邊感應燈先亮，走道夜燈接著亮'], ['沒回床就通知', '超過設定時間沒回到臥室，LINE 通知家人'], ['每週一份報告', '夜間起身次數變多時提醒你留意']].map(([a, b], i) => `<div class="d5how"><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></div>`).join('')}</div>
       <div class="d5h"><b>包含設備</b><small>依你家量到的尺寸</small></div>${devRows(r)}
-      <div class="d5h"><b>費用與保固</b></div><div class="d5l" data-d5fee="1"><div class="d5r"><span>月費</span><b>$${(window.JJJFEE || { night: 199 }).night}／月<small style="display:inline;font-weight:400">（示範值）</small></b></div><div class="d5r"><span>設備與安裝</span><b style="font-size:.92em">照服務包一次付，門市店員報價</b></div><div class="d5r"><span>設備保固</span><b>5 年</b></div><div class="d5r"><span>施工保固</span><b>完工起 1 年</b></div></div><div style="height:12px"></div></div>${bar()}${sheet(as)}`;
+      <div class="d5h"><b>費用與保固</b></div><div class="d5l" data-d5fee="1"><div class="d5r"><span>月費</span><b>$${(window.JJJFEE || { night: 299 }).night}／月<small style="display:inline;font-weight:400">（基本方案；安心方案 $449）</small></b></div><div class="d5r"><span>設備與安裝</span><b style="font-size:.92em">照服務包一次付，門市店員報價</b></div><div class="d5r"><span>設備保固</span><b>5 年</b></div><div class="d5r"><span>施工保固</span><b>完工起 1 年</b></div></div><div style="height:12px"></div></div>${bar()}${sheet(as)}`;
   };
 
   // ---------- 之後還可以加（F_S05_6） ----------

@@ -10,8 +10,8 @@
   const elder = () => (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩';
   const img = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
   const devs = () => ((S.hh && S.hh.devices) || []).filter(d => d.home === (mine() ? 'mine' : 'parents') && d.source !== '到府安裝');
-  // 12/05 決定事項 3：價格集中在這裡（示範值）；揪夜安月費、標準安裝包（服務包價格以總部設定為準）、冷氣清洗
-  const FEE = window.JJJFEE = window.JJJFEE || { night: 199, std: 2500, acClean: 2500, note: '示範值' };
+  // 12/05 決定事項 3：價格集中在這裡；揪夜安月費依 R7 基本方案 299（安心 449）、標準安裝包（服務包價格以總部設定為準）、冷氣清洗
+  const FEE = window.JJJFEE = window.JJJFEE || { night: 299, std: 2500, acClean: 2500, note: '基本方案（R7）' };
   const $n = n => '$' + Number(n).toLocaleString('en-US');
   const sw = (on, at) => `<button class="mbsw" role="switch" aria-checked="${!!on}" ${at}><i></i></button>`;
 
