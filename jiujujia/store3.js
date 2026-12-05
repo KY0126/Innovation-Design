@@ -6,7 +6,7 @@
   const { all, one, run, persist, myHousehold, J, ERR, parse } = S;
   const now = S.now, lastId = S.lastId;
   const n1 = (sql, a = []) => { try { return (one(sql, a) || {}).n || 0; } catch (e) { return 0; } };
-  const phaseNow = () => { const r = one("SELECT value FROM config WHERE key='phase'"); return r ? +r.value : 2; };
+  const phaseNow = () => { const r = one("SELECT value FROM config WHERE key='phase'"); return r ? +r.value : 0; };
   const hidOfUser = uid => { const r = one('SELECT id FROM households WHERE owner_id=?', [uid]) || one('SELECT household_id AS id FROM members WHERE user_id=?', [uid]); return r ? r.id : null; };
   const notify = (hid, title, body, link, kind = 'plan') => { if (hid) run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [hid, 'owner', 'App', kind, title, body || '', link || '', now()]); };
 

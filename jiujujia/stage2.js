@@ -10,9 +10,18 @@
   const need = n => n === 2 ? '延伸期' : '擴展期';
   // 階段標示：目前階段已開放 → 可操作；否則顯示「○○開放」並停用按鈕
   const open = n => ph() >= n;
-  const bar = n => open(n)
-    ? `<div class="card" style="background:var(--note);padding:8px 14px"><span class="tag ok">${need(n)}已開放</span> <span class="muted" style="font-size:.85em">目前營運階段：${PHASES[ph()]}</span></div>`
-    : `<div class="card" style="background:var(--note);padding:8px 14px"><span class="rtag">${need(n)}開放</span> <span class="muted" style="font-size:.85em">目前為${PHASES[ph()]}，可先看內容；開放時優先通知</span></div>`;
+  // 12/05 S11 第 4 版：頁首改成這個服務的照片；未開放時照片上蓋半透明遮罩＋標籤，下面可「登記優先通知」，原本內容照常顯示
+  const HIMG = { x24: 'pk/pack_add.jpg', x25: 'home/svc/j1.jpg', x26: 'home/svc/j4.jpg', x27: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x29: 'home/svc/partner.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg' };
+  const curView = () => { const st = (J.S && J.S.stack) || []; return st[st.length - 1] || ''; };
+  const bar = n => {
+    const v = curView(), im = HIMG[v], reg = !open(n) && window.JJJNTF && window.JJJNTF.has(v);
+    const head = im ? `<div class="s2hd" style="background-image:url(${im})">${open(n) ? '' : `<span class="s2pill">${need(n)}｜功能擴展中，敬請期待</span>`}</div>` : '';
+    if (open(n)) return head + `<div class="card" style="background:var(--note);padding:8px 14px"><span class="tag ok">${need(n)}已開放</span> <span class="muted" style="font-size:.85em">目前營運階段：${PHASES[ph()]}</span></div>`;
+    return (head || `<div class="card" style="background:var(--note);padding:8px 14px"><span class="s2pill" style="position:static;display:inline-block">${need(n)}｜功能擴展中，敬請期待</span></div>`)
+      + `<div class="pad" style="padding-top:0"><button type="button" class="btn ghost" data-ntf="${v}" data-ntfp="${n}" aria-pressed="${!!reg}">${reg ? '已登記，開放時通知你' : '登記優先通知'}</button>`
+      + `<div class="muted" style="text-align:center;font-size:.85em;margin-top:6px">目前為${PHASES[ph()]}，可先看內容；可在「會員中心 › 我登記的通知」取消</div></div>`;
+  };
+  if (!document.getElementById('s2hdCss')) { const st = document.createElement('style'); st.id = 's2hdCss'; st.textContent = '.s2hd{position:relative;height:150px;margin:0 12px 10px;border-radius:16px;background:#EEE center/cover no-repeat;overflow:hidden}.s2hd:has(.s2pill)::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.55)}.s2pill{position:absolute;left:12px;top:12px;z-index:2;background:#5C5650;color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;line-height:1.5}'; document.head.appendChild(st); }
   const act = (n, label, attr) => open(n)
     ? `<button class="btn" ${attr}>${label}</button>`
     : `<button class="btn ghost" disabled style="opacity:.6">${need(n)}開放後即可${label.replace(/^./, c => c)}</button>`;
@@ -76,7 +85,7 @@
         ${row('x30', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
         ${row('x31', '揪夜安進階影像版', '長輩本人同意才裝，預設仍不裝鏡頭', 1)}
         ${row('x32', '揪食光：節氣食譜', '合作主廚食譜與節氣共煮', 1)}
-        ${row('u3', '校園大使短影音任務', '拍攝前確認長輩同意、不露臉、不拍地址', 1)}
+        ${row('u3', '校園大使短影音任務', '拍攝前確認長輩同意、不露臉、不拍地址', 0)}
       </div>
       <div class="ly"><h3>延伸期｜新家庭也能用</h3></div>
       <div class="card" style="padding:4px 14px">
@@ -180,15 +189,15 @@
       const items = [['a', '長輩本人同意拍攝（家人在場確認）'], ['b', '不拍長輩的臉，只拍設備與動線'], ['c', '不拍地址、門牌與窗外街景'], ['d', '不進臥室與浴室內部拍攝']];
       const all = items.every(([k]) => c[k]);
       const flow = [['拍攝', '60 秒以內，主題擇一'], ['送審', '門市店員與總部審核隱私與用語'], ['上架', '審核通過後由全國電子官方社群發布'], ['獎勵', '每月任務津貼＋團隊點數，不抽成、不做個人排名']];
-      return page('校園大使｜短影音任務', `${bar(1)}
+      return page('校園大使｜短影音任務', `<div class="s2hd" style="background-image:url(home/svc/amb.jpg)"></div><div class="card" style="background:var(--note);padding:8px 14px"><span class="tag ok">試點期開放</span> <span class="muted" style="font-size:.85em">試點只拍臥室到浴室的夜間動線</span></div>
       <div class="card"><b>文藻外語大學 × Digital City 高雄民族店（規劃洽談，畫面示意）</b><div class="rs" style="margin-top:4px">把居家觀察學到的事，拍成 60 秒短影音，讓更多家人知道長輩夜裡怎麼走才安全。</div></div>
       <div class="card"><b>本月主題（擇一）</b>
-        ${[['t1', '夜裡起床的那 5 步：臥室到浴室怎麼亮'], ['t2', '門檻 2 公分也會絆倒：三種不鑽孔的改法'], ['t3', '節氣共煮花絮：主廚示範、店員接待']].map(([k, t]) => `<button class="row" data-u3t="${k}" style="width:100%" aria-pressed="${L.s.u3t === k}"><span>${L.s.u3t === k ? '◉' : '○'} ${t}</span></button>`).join('')}</div>
+        ${[['t1', '夜裡起床的那 5 步：臥室到浴室怎麼亮'], ['t2', '門檻 2 公分也會絆倒：三種不鑽孔的改法'], ['t3', '節氣共煮花絮：主廚示範、店員接待']].filter(([k]) => k !== 't3' || open(1)).map(([k, t]) => `<button class="row" data-u3t="${k}" style="width:100%" aria-pressed="${L.s.u3t === k}"><span>${L.s.u3t === k ? '◉' : '○'} ${t}</span></button>`).join('')}</div>
       <div class="card"><b>拍攝前確認（四項都要勾）</b>
         ${items.map(([k, t]) => `<button class="row" data-u3="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${c[k] ? '☑' : '☐'} ${t}</span></button>`).join('')}</div>
       <div class="card"><b>任務流程</b>${flow.map(([n, d], i) => `<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="flex:none;width:44px;color:#D4003C">${i + 1} ${n}</b><span class="rs">${d}</span></div>`).join('')}</div>
       ${st ? `<div class="card" style="background:var(--ok-soft)"><b>已送審</b><div class="rs">門市店員與總部審核後通知你；審核不通過會說明要修改哪裡。</div></div>` : ''}
-      <div class="pad">${!open(1) ? '<button class="btn ghost" disabled style="opacity:.6">擴展期開放後即可上傳</button>' : st ? '<button class="btn ghost" disabled style="opacity:.6">已送審，等待審核</button>' : (all && L.s.u3t) ? '<button class="btn" data-u3send="1">上傳影片並送審</button>' : '<button class="btn ghost" disabled style="opacity:.6">選好主題、四項都確認後才能上傳</button>'}</div>`);
+      <div class="pad">${st ? '<button class="btn ghost" disabled style="opacity:.6">已送審，等待審核</button>' : (all && L.s.u3t) ? '<button class="btn" data-u3send="1">上傳影片並送審</button>' : '<button class="btn ghost" disabled style="opacity:.6">選好主題、四項都確認後才能上傳</button>'}</div>`);
     },
 
     // F33 新家與老宅翻修

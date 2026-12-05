@@ -48,13 +48,13 @@ test('營運階段：企業管理端切換後存進資料庫，另一個分頁�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await page.waitForTimeout(1500);
-  expect(await page.evaluate(async () => { await window.JJJPHASE_READY; return window.JJJPHASE(); })).toBe(2);
+  expect(await page.evaluate(async () => { await window.JJJPHASE_READY; return window.JJJPHASE(); })).toBe(0); // 12/05 預設改試點期
   const adm = await context.newPage(); adm.on('pageerror', e => errs.push(e.message));
   await adm.goto('/jiujujia/admin.html');
   await tapDemo(adm, '#gate [data-demo="manager@example.com"]'); await adm.waitForTimeout(2500);
   await adm.evaluate(() => window.JJJA.go('phase')); await adm.waitForTimeout(300);
-  await adm.click('[data-ph="試點期"]'); await adm.waitForTimeout(800);
-  await expect.poll(() => page.evaluate(() => window.JJJPHASE()), { timeout: 5000 }).toBe(0);
+  await adm.click('[data-ph="延伸期"]'); await adm.waitForTimeout(800);
+  await expect.poll(() => page.evaluate(() => window.JJJPHASE()), { timeout: 5000 }).toBe(2);
   expect(await bizKeys(page)).toEqual([]);
   expect(errs).toEqual([]);
 });
