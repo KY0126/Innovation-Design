@@ -58,7 +58,7 @@
       ${task('home/svc/amb.jpg', '拍一支揪夜安短影音', `照 5 段模板拍 15～60 秒；上架 +${c.pt_video} 點`, v && v.status === '審核中' ? chip('審核中') : prog ? chip(`進行中 ${prog}/5`, '#A3002E', '#FCE8EE') : chip('去拍'), 'u3')}
       ${task('pk/p_nightlight.jpg', g ? '我的團購：' + esc(g.title) : '開團：揪夜安商品', g ? `${g.min_n} 人成團，每人 ${g.disc / 10} 折；成團 +${c.pt_group} 點` : `${c.min} 人成團，每人 ${c.disc / 10} 折；結帳都在全國電子`, g ? chip(`${g.joined}/${g.min_n} 人`, '#fff', GR) : chip('開團'), g ? 'ugb' : 'ugbn')}
       ${task('home/tpl/A_3d.jpg', '陪同居家觀察', `陪家人量走道和門檻，確認後 +${c.pt_visit} 點`, visit ? chip(visit.status === '已確認' ? '已完成' : '待門市確認', visit.status === '已確認' ? GR : null, visit.status === '已確認' ? '#E8F3EC' : null) : chip('去做'), 'uvisit')}
-      <div class="a8card" style="background:#F4F2F0;box-shadow:none"><b style="font-size:.95em">大使守則</b><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:4px">影片和文案都標「合作」｜不寫保證效果｜不經手貨款，結帳都在全國電子｜點數固定，不抽成、不做個人排名</div></div>
+      <div class="a8card" style="background:#F4F2F0;box-shadow:none"><b style="font-size:.95em">校園大使守則</b><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:4px">影片和文案都標「合作」｜不寫保證效果｜不經手貨款，結帳都在全國電子｜點數固定，不抽成、不做個人排名</div></div>
       <div style="height:16px"></div></div>`;
   };
 
