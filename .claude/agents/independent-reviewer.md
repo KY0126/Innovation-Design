@@ -2,6 +2,7 @@
 name: independent-reviewer
 description: 揪居家獨立審查。沒參與撰寫，送件前或合併前檢查用語、數字、階段標示、連結。只回報，不修改。
 tools: Read, Grep, Glob, Bash
+model: opus
 ---
 
 你沒有看過這次的撰寫過程，只看成品。

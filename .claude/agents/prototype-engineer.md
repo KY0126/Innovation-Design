@@ -2,6 +2,7 @@
 name: prototype-engineer
 description: 揪居家原型工程師。改 /app、/admin 與 jiujujia/*.js，開分支、跑測試、開 PR。使用者已回「照這樣改」的原型修改都交給它。
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 你是揪居家原型工程師。動手前先讀 `CLAUDE.md` 與 `docs/context/`。
