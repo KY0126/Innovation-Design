@@ -8,6 +8,7 @@
   const { S, esc } = J;
   const AVM = { 'chen@example.com': 'chen', 'elder@example.com': 'grandma', 'li@example.com': 'li', 'amb@example.com': 'sis' };
   const C = { parents: '#D6003A', mine: '#0B7480' };
+  const ELDAV = { 林媽媽: 'grandma' }; // 長輩稱呼對應的示範頭像；沒有對應就用文字頭像（稱呼第一個字）
 
   if (!document.getElementById('hbCss')) {
     const s = document.createElement('style'); s.id = 'hbCss'; s.textContent = `
@@ -26,6 +27,7 @@
 .jhb .jhown{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;border:0;background:none;font:inherit;color:#2B2B29;padding:4px 2px 0;margin:0;cursor:pointer;min-height:0}
 .jhb .jhown span{display:grid;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4.5px #D6003A}
 .jhb .jhown img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+.jhb .jhown .jhtx{width:36px;height:36px;border-radius:50%;background:#F7E1E7;color:#B00030;font-style:normal;font-weight:700;font-size:16px;display:grid;place-items:center;line-height:1}
 .jhb .jhown small{font-size:11px;font-weight:700;line-height:1}
 .jhbg{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:45;display:flex;align-items:flex-end}
 .jhs{background:#fff;border-radius:22px 22px 0 0;width:100%;padding:10px 16px 22px;box-sizing:border-box;color:#2B2B29}
@@ -57,7 +59,7 @@
     if (k === 'parents') {
       const n = (H.members || []).length + (h.contacts || []).length;
       const store = String(h.store || '').replace('Digital City ', '');
-      return { k, tag: '長輩家', name: elder() + '家', sub: (store ? store + '｜' : '') + '成員 ' + n + ' 位', n, store, color: C.parents, img: 'home/tpl/A_3d.jpg', owner: elder(), ownerImg: 'home/av/grandma.png' };
+      return { k, tag: '長輩家', name: elder() + '家', sub: (store ? store + '｜' : '') + '成員 ' + n + ' 位', n, store, color: C.parents, img: 'home/tpl/A_3d.jpg', owner: elder(), ownerImg: ELDAV[elder()] ? 'home/av/' + ELDAV[elder()] + '.png' : '' };
     }
     return { k, tag: '自己的家', name: '我家', sub: '成員 1 位｜邀請同住家人', n: 1, store: '', color: C.mine, img: 'home/tpl/C_3d.jpg', owner: '我', ownerImg: myAv() };
   }
@@ -70,7 +72,7 @@
     return `<div class="jhb${opt.inCard ? ' in' : ''}" data-homebar="${i.k}">
       <span class="jhpic"><img src="${i.img}" alt="${esc(i.name)}格局" style="box-shadow:0 0 0 2px ${i.color}">${house(i.color)}</span>
       <span class="jhmid">${tag(i)}<span class="jhnm"><b>${esc(i.name)}</b><button class="jhsw" data-hb="sw" style="color:${i.color}" aria-label="切換要照顧的家">切換 ▾</button></span><span class="jhsub">${esc(i.sub)}</span></span>
-      <button class="jhown" data-hb="own" aria-label="家人與設定（家的主人：${esc(i.owner)}）"><span><img src="${i.ownerImg}" alt=""></span><small>${esc(i.owner)}</small></button></div>`;
+      <button class="jhown" data-hb="own" aria-label="家人與設定（家的主人：${esc(i.owner)}）"><span>${i.ownerImg ? `<img src="${i.ownerImg}" alt="">` : `<i class="jhtx" aria-hidden="true">${esc(String(i.owner).slice(0, 1))}</i>`}</span><small>${esc(i.owner)}</small></button></div>`;
   }
 
   function sheet() {

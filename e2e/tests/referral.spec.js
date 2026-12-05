@@ -29,6 +29,10 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
   await page.click('[data-ref=in]');
 
+  // 資料載入完成重畫時，已輸入的推薦碼與展開狀態要留著
+  await page.fill('#rfCode', 'JJ0000');
+  await page.evaluate(async () => { await window.JJJ.LOAD.ref(); window.JJJ.render(); });
+  await expect(page.locator('#rfCode')).toHaveValue('JJ0000');
   // 錯的碼、自己的碼都擋下
   await page.fill('#rfCode', 'JJ0000'); await page.click('[data-ref=enter]');
   await expect(page.locator('#toast, .toast').first()).toContainText('找不到這個推薦碼');

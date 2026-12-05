@@ -51,7 +51,7 @@
       ? `<div class="card"><b>已輸入${esc(D.entered.by)}的推薦碼 ${esc(D.entered.code)}</b><div class="muted" style="font-size:.86em;margin-top:4px">${D.entered.stage === '已發券' ? '折價券已放進「我的折價券」' : '完成第一次居家評估後，你會得到一張 ' + $(R.amount) + ' 折價券'}</div>${pgs(D.entered.stage)}</div>`
       : D.canEnter
         ? `<div class="card"><b>好友給你推薦碼？</b><div class="muted" style="font-size:.86em;margin-top:2px">家人或校園大使的推薦碼都可以，第一次居家評估前輸入</div>
-          <div class="rfin"><input class="fld" id="rfCode" maxlength="10" placeholder="例如 JJ1234" autocomplete="off" aria-label="推薦碼"><button class="btn" data-ref="enter">送出</button></div></div>`
+          <div class="rfin"><input class="fld" id="rfCode" maxlength="10" placeholder="例如 JJ1234" autocomplete="off" aria-label="推薦碼" value="${esc(S.refCodeVal || '')}"><button class="btn" data-ref="enter">送出</button></div></div>`
         : '';
     const TG = { 已發券: 'ok' };
     return `${J.hdr('我的推薦碼')}<div class="scroll">
@@ -131,6 +131,8 @@
   };
   J.LOAD.wsub = async () => { const [w, s] = await Promise.all([api('/home/warranty'), api('/home/subsidy')]); S.wsub = { w, sub: s.data || {} }; };
 
+  // 資料載入完成重畫時保留已輸入的推薦碼（展開狀態記在 S.refIn）
+  document.getElementById('view').addEventListener('input', e => { if (e.target && e.target.id === 'rfCode') S.refCodeVal = e.target.value; });
   document.getElementById('view').addEventListener('click', async e => {
     const t = e.target.closest('[data-ref],[data-sub],[data-cpnt]'); if (!t || t.disabled) return; e.stopPropagation();
     if (t.dataset.ref === 'copy') { const c = S.ref && S.ref.code; try { await navigator.clipboard.writeText(c); } catch (er) { } toast('已複製推薦碼 ' + c); return; }
@@ -140,7 +142,7 @@
     if (t.dataset.ref === 'enter') {
       const v = ((document.getElementById('rfCode') || {}).value || '').trim(); if (!v) { toast('請輸入推薦碼'); return; }
       t.disabled = true;
-      try { const d = await api('/ref/enter', { method: 'POST', body: { code: v } }); await J.LOAD.ref(); render(); toast('已輸入' + d.by + '的推薦碼，完成居家評估後送你 $' + d.amount + ' 折價券'); }
+      try { const d = await api('/ref/enter', { method: 'POST', body: { code: v } }); S.refCodeVal = ''; await J.LOAD.ref(); render(); toast('已輸入' + d.by + '的推薦碼，完成居家評估後送你 $' + d.amount + ' 折價券'); }
       catch (er) { t.disabled = false; toast(er.message); }
       return;
     }

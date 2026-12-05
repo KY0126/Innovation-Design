@@ -76,7 +76,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
 
   // ---------- 共用：家列＋步驟列、底部按鈕、面板 ----------
   const head = t => `${J.hdr(t, { aplus: true })}${J.homeBar ? J.homeBar() : ''}<div class="d5st">${J.stepper(FSTEP, 2)}</div>`;
-  const bar = (back) => `<div class="d5bar" data-d5bar="1"><p>送出才會交給門市店員；${back ? '回到結果' : '先存起來'}只有你和家人看得到</p><div class="b">${back ? '<button class="o" data-d5="back">回到結果</button>' : `<button class="o" data-a="${S.home === 'mine' ? 'saveMine' : 'save'}">先存起來</button>`}<button class="p" data-d5="send">送門市店員報價</button></div></div>`;
+  const bar = (back) => `<div class="d5bar" data-d5bar="1"><p>送出才會交給門市店員；${back ? '勾選的項目會跟揪夜安一起詢問' : '先存起來只有你和家人看得到'}</p><div class="b">${back ? '<button class="o" data-d5="back">回到結果</button>' : `<button class="o" data-a="${S.home === 'mine' ? 'saveMine' : 'save'}">先存起來</button>`}<button class="p" data-d5="send">送門市店員報價</button></div></div>`;
   function sheet(as) {
     if (S.b3Sheet === 'save') {
       const sent = S.b3Diag && S.b3Diag.status === '已送出';
@@ -135,7 +135,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
   // ---------- 完整方案（F_S05_5） ----------
   V.b3full = () => {
     const as = S.hh && S.hh.assessment; if (!as) return V.b1(); const r = as.rec;
-    return `${J.hdr('揪夜安完整方案')}<div class="scroll" style="padding-top:0"><img class="d5hero" src="pk/p_nightlight.jpg" alt="揪夜安感應小夜燈">
+    return `${J.hdr('揪夜安完整方案')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><img class="d5hero" src="pk/p_nightlight.jpg" alt="揪夜安感應小夜燈">
       <div class="d5rc" style="margin-top:12px"><small>揪夜安｜試點方案</small><span class="n">${esc(r.n)}</span><div class="d5why">長輩半夜從臥室走到浴室，一路有燈；沒回到床上，家人會收到通知。</div></div>
       <div class="d5h"><b>怎麼運作</b></div><div class="d5l" data-d5how="1">${[['起身就亮', '床邊感應燈先亮，走道夜燈接著亮'], ['沒回床就通知', '超過設定時間沒回到臥室，LINE 通知家人'], ['每週一份報告', '夜間起身次數變多時提醒你留意']].map(([a, b], i) => `<div class="d5how"><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></div>`).join('')}</div>
       <div class="d5h"><b>包含設備</b><small>依你家量到的尺寸</small></div>${devRows(r)}
@@ -145,8 +145,8 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
   // ---------- 之後還可以加（F_S05_6） ----------
   V.b3more = () => {
     const as = S.hh && S.hh.assessment; if (!as) return V.b1();
-    const dv = ((S.hh && S.hh.devices) || []).filter(d => d.home === 'parents' && d.warn && d.source === '購買紀錄');
-    return `${J.hdr('揪夜安之後還可以加')}<div class="scroll" style="padding-top:0"><p class="pad" style="font-size:.92em;color:#555;line-height:1.6">先把晚上顧好，之後想加再加。勾「加入詢問」的項目，送門市店員報價時會一起問；不會自動加錢。</p>
+    const dv = ((S.hh && S.hh.devices) || []).filter(d => d.home === (S.home === 'mine' ? 'mine' : 'parents') && d.warn && d.source === '購買紀錄');
+    return `${J.hdr('揪夜安之後還可以加')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><p class="pad" style="font-size:.92em;color:#555;line-height:1.6">先把晚上顧好，之後想加再加。勾「加入詢問」的項目，送門市店員報價時會一起問；不會自動加錢。</p>
       ${ASK.map(([k, t, n, d, sp, im]) => `<div class="d5ak" data-d5ak="${k}"><div class="k">${t}</div><div class="hd"><img src="${im || aimg('冰箱')}" alt=""><span style="flex:1"><b>${n}</b><p>${d}</p>${k === 'appl' ? '' : `<div class="sp">${sp}</div>`}</span></div>
         ${k === 'appl' ? `${dv.length ? dv.map(x => `<div class="dv"><img src="${aimg(x.name)}" alt=""><span>${esc(x.name)}：${esc(x.status)}${x.years ? '（使用 ' + x.years + ' 年）' : ''}</span></div>`).join('') : '<div class="sp">這次沒看到需要處理的家電</div>'}<div class="sp">${sp}</div>` : ''}
         <button class="ab" data-b3ask="${k}" aria-pressed="${!!asks()[k]}">${asks()[k] ? '已加入詢問' : '加入詢問'}</button></div>`).join('')}

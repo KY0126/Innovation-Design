@@ -22,6 +22,9 @@ const staffSees = async page => {
 test('結果頁：家列＋步驟列、四分頁各一屏；完整方案；之後還可以加的加入詢問計數', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await b3(page);
   await expect(page.locator('#view [data-homebar="parents"]')).toBeVisible();
+  // 家的主人：李先生家沒有對應的示範頭像，用文字頭像與資料裡的稱呼
+  await expect(page.locator('#view [data-hb="own"] .jhtx')).toHaveText('李');
+  await expect(page.locator('#view [data-hb="own"]')).toContainText('李先生');
   await expect(page.locator('#view .stpr li')).toHaveCount(5);
   await expect(page.locator('#view .stpr li.on')).toContainText('結果');
   await expect(page.locator('.d5tb [data-b3t]')).toHaveText(['結論', '風險', '設備', '尺寸']);
@@ -51,6 +54,7 @@ test('結果頁：家列＋步驟列、四分頁各一屏；完整方案；之�
   // 完整方案
   await page.click('.d5tb [data-b3t="sum"]'); await page.click('[data-go="b3full"]');
   await expect(page.locator('.top h1')).toHaveText('揪夜安完整方案');
+  await expect(page.locator('#view [data-homebar]')).toBeVisible();
   await expect(page.locator('[data-d5how] .d5how i')).toHaveText(['1', '2', '3']);
   await expect(page.locator('#view')).toContainText('門市店員報價後才會有金額');
   await expect(page.locator('#view')).toContainText('完工起 1 年');
@@ -59,7 +63,13 @@ test('結果頁：家列＋步驟列、四分頁各一屏；完整方案；之�
   await page.click('#view [data-go="b3more"]');
   await expect(page.locator('.top h1')).toHaveText('揪夜安之後還可以加');
   await expect(page.locator('[data-d5ak]')).toHaveCount(3);
+  await expect(page.locator('#view [data-homebar]')).toBeVisible();
   await expect(page.locator('[data-d5ak="appl"]')).toContainText('客廳冷氣');
+  await expect(page.locator('.d5bar p')).toHaveText('送出才會交給門市店員；勾選的項目會跟揪夜安一起詢問');
+  // 家電卡依目前的家：切到我家就不列長輩家的家電
+  await page.click('#view [data-hb="sw"]'); await page.click('.jhbg [data-hbk="mine"]');
+  await expect(page.locator('[data-d5ak="appl"]')).not.toContainText('客廳冷氣');
+  await page.click('#view [data-hb="sw"]'); await page.click('.jhbg [data-hbk="parents"]');
   await page.click('[data-b3ask="morning"]'); await page.click('[data-b3ask="appl"]');
   await expect(page.locator('[data-b3ask="morning"]')).toHaveText('已加入詢問');
   await page.click('[data-b3ask="appl"]'); await expect(page.locator('[data-b3ask="appl"]')).toHaveText('加入詢問');

@@ -43,6 +43,7 @@ test('兩個家資料不混：我家首頁、家電檔案、保固補貼、電�
   await expect(page.locator('#view')).toContainText('只列我家的家電；長輩家的在「林媽媽家」');
   await expect(page.locator('#view')).not.toContainText('客廳冷氣');
   await go(page, 'hf');
+  await expect(page.locator('#view [data-homebar="mine"]')).toBeVisible();
   await expect(page.locator('#view .apR')).toHaveCount(2);
   await expect(page.locator('#view')).not.toContainText('冰箱');
   await go(page, 'wsub');
