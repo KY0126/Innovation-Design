@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     { id: 'pet', n: '寵物模式｜出門模式', monthly: 99, one: 0, phase: 2, g: '新客群' },
   ];
   const PAY = ['信用卡每月扣款', '行動支付', '會員點數折抵＋信用卡'];
-  const phaseNow = () => { const r = one("SELECT value FROM config WHERE key='phase'"); return r ? +r.value : 2; };
+  const phaseNow = () => { const r = one("SELECT value FROM config WHERE key='phase'"); return r ? +r.value : 0; };
   const code = p => p + Date.now().toString(36).slice(-5).toUpperCase();
   S.add('orders', `
 CREATE TABLE IF NOT EXISTS orders (

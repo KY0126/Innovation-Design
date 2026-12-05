@@ -9,6 +9,7 @@ test('全家場域方案 → 加購與訂閱 4 步 → 全部訂單；門市店�
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.JJJPHASE_SET(2)); await page.waitForTimeout(300); // 12/05 預設改試點期：本測試走擴展期／延伸期功能
   await app(page, "A=>{A.S.stack=['home','m2'];A.go('x0')}");
   await expect(page.locator('#view')).toContainText('全部服務');
   await page.click('.svc[data-go="x24"]');
@@ -41,6 +42,7 @@ test('進階影像版：沒有長輩本人同意不能訂；同意紀錄存資�
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.JJJPHASE_SET(2)); await page.waitForTimeout(300); // 12/05 預設改試點期：本測試走擴展期／延伸期功能
   const r = await J(page, '/home/orders', { method: 'POST', body: { items: ['cam'], pay: '信用卡每月扣款' } });
   expect(r._s).toBe(400);
   await app(page, "A=>{A.S.stack=['home','m2'];A.go('x31')}");

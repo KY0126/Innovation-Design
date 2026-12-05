@@ -79,8 +79,8 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   await adm.goto('/jiujujia/admin.html');
   await tapDemo(adm, '#gate [data-demo="manager@example.com"]'); await adm.waitForTimeout(2500);
   await adm.evaluate(() => window.JJJA.go('phase')); await adm.waitForTimeout(300);
-  // 營運階段存在資料庫，預設全部開放（延伸期）
-  await expect(adm.locator('[data-plink="business.html"]')).toHaveAttribute('href', /phase=ext/);
+  // 營運階段存在資料庫，預設試點期（12/05）
+  await expect(adm.locator('[data-plink="business.html"]')).toHaveAttribute('href', /phase=pilot/);
   expect(await adm.evaluate(() => Object.keys(localStorage).filter(k => k === 'jjj_phase'))).toEqual([]);
   await adm.close();
   // 網址參數帶入擴展期
@@ -119,15 +119,14 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   expect([...errs, ...cerr, ...aerr]).toEqual([]);
 });
 
-test('U3 校園大使短影音：試點期不可上傳；擴展期勾滿四項才可送審；企業管理端有審核清單', async ({ page, context }, info) => {
+test('U3 校園大使短影音：12/05 改成試點開放（試點只有夜間動線兩個主題）；勾滿四項才可送審；企業管理端有審核清單', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html?phase=pilot');
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(3000);
   await page.evaluate(() => window.JJJ.go('u3')); await page.waitForTimeout(300);
-  await expect(page.locator('#view')).toContainText('擴展期開放後即可上傳');
-  await page.goto('/jiujujia/app.html?phase=exp'); await page.waitForTimeout(2500);
-  await page.evaluate(() => window.JJJ.go('u3')); await page.waitForTimeout(300);
+  await expect(page.locator('#view')).toContainText('試點期開放');
+  await expect(page.locator('[data-u3t]')).toHaveCount(2);
   await page.click('[data-u3t="t1"]');
   for (const k of ['a', 'b', 'c']) await page.click(`[data-u3="${k}"]`);
   await expect(page.locator('[data-u3send]')).toHaveCount(0);

@@ -3,8 +3,8 @@
 <head>
 <script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261125c"></script><script src="store2.js?v=20261130d"></script><script src="store3.js?v=20261130d"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
-<script src="phase.js?v=20261124a"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="store3.js?v=20261205p"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261205a"></script>
+<script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
@@ -525,7 +525,7 @@ async function boot(){
 async function enter(){S.guest=false;const r=S.me.role;
  if(r==='hq'){location.href='admin.html';return}
  if(r==='business'){location.href='business.html';return}
- if(r==='ambassador'){S.stack=['u0'];render();if(LOAD.u0)LOAD.u0().then(render).catch(()=>{});return}
+ if(r==='ambassador'){const v=LOAD.m0?'m0':'u0';S.stack=[v];render();if(LOAD[v])LOAD[v]().then(render).catch(()=>{});return}
  if(r==='family'&&window.JJJFS&&JJJFS.isElder()){S.eld=null;S.stack=['eldh'];render();return} // 長輩本人：大字待確認清單（fs-app.js）
  if(r==='family'){await loadHome();S.stack=['home']}
  else if(r==='advisor'){await Promise.all([loadCases(),loadAdvHome()]);S.stack=['a1']}
@@ -674,7 +674,7 @@ function avImg(u){const k=u&&(AV[u.email]||(u.role==='tech'||u.role==='technicia
 function meCard(){return `<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px">${avImg(S.me)}<div><b style="font-size:1.08em">${esc(S.me.name||'')}</b><div class="muted">${esc(S.me.role==='tech'?'師傅':S.me.role==='ambassador'?'校園大使':'門市店員')}｜${esc(S.me.store||'全國電子')}</div></div></div>`}
 const V={
 boot:()=>`<div class="ld">載入中…</div>`,
-login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代・林媽媽家','0912-000-001'],['elder@example.com','林媽媽','長輩本人・大字確認','0912-000-003'],['li@example.com','李小姐','關懷中家庭','0912-000-002']]],['門市店員與師傅（員工登入）',[['advisor@example.com','王小明','門市店員・高雄民族店','E0002'],['tech@example.com','吳師傅','師傅・高雄民族店','E0003']]],['延伸期新身分',[['amb@example.com','林同學','校園大使｜文藻外語大學','0912-000-005'],['biz@example.com','王主任','商用客戶｜樂齡日照中心','0912-000-006']]]];
+login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代・林媽媽家','0912-000-001'],['elder@example.com','林媽媽','長輩本人・大字確認','0912-000-003'],['amb@example.com','小安','家人成員＋校園大使・林媽媽家','0912-000-005'],['li@example.com','李小姐','關懷中家庭','0912-000-002']]],['門市店員與師傅（員工登入）',[['advisor@example.com','王小明','門市店員・高雄民族店','E0002'],['tech@example.com','吳師傅','師傅・高雄民族店','E0003']]],['門市主管、總部',[['__admin','林店長、張經理','請在電腦開啟','']]],['延伸期新身分',[['biz@example.com','王主任','商用客戶｜樂齡日照中心','0912-000-006']]]];
  return `<div class="top"><h1>會員登入</h1></div><div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">Hello！請登入以獲得更完整體驗</div>
  <form id="loginForm" class="lgf" novalidate>
   <label class="muted">行動電話<span class="lgph"><span class="cc">+886</span><input class="fld" id="lgEmail" name="email" type="tel" autocomplete="username" inputmode="tel" placeholder="09xx-xxx-xxx" required></span></label>
@@ -694,7 +694,7 @@ login:()=>{const G=[['家庭',[['chen@example.com','陳小姐','三明治世代�
  <div class="lgpad"></div></div>
  <button type="button" class="demo-strip" data-a="demoSheet" aria-expanded="${!!S.demoOpen}"><span><b>展示用</b>｜示範帳號一鍵登入</span><span class="go">${S.demoOpen?'收合':'展開'} ›</span></button>
  <div class="demo-sheet${S.demoOpen?' on':''}" aria-hidden="${!S.demoOpen}"><div class="grab"></div><b>展示用｜示範帳號</b><div class="muted" style="font-size:.85em">只在 Demo 版出現；資料都是示範，可重設。密碼皆為 demo1234</div>
- ${G.map(([g,L])=>`<div class="muted dg">${g}</div>${L.map(([e,n,r,id])=>`<button type="button" class="dacc" data-demo="${e}"><span style="display:flex;align-items:center;gap:8px">${AV[e]?`<img src="home/av/${AV[e]}.png" alt="" style="width:28px;height:28px;border-radius:50%;background:#C42D5A;object-fit:cover">`:''}${n}</span><span class="r">${r}｜${id}</span></button>`).join('')}`).join('')}
+ ${G.map(([g,L])=>`<div class="muted dg">${g}</div>${L.map(([e,n,r,id])=>e==='__admin'?`<a class="dacc" href="admin.html" style="text-decoration:none;color:inherit"><span style="flex:none;white-space:nowrap">${n}</span><span class="r">${r}｜開啟企業管理端 ›</span></a>`:`<button type="button" class="dacc" data-demo="${e}"><span style="display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap">${AV[e]?`<img src="home/av/${AV[e]}.png" alt="" style="width:28px;height:28px;border-radius:50%;background:#C42D5A;object-fit:cover">`:''}${n}</span><span class="r">${r}｜${id}</span></button>`).join('')}`).join('')}
  <button type="button" class="lglink" data-a="demoSheet" style="display:block;margin:12px auto 0">收合</button></div>`},
 staffLogin:()=>`${hdr('員工登入',{aplus:false})}<div class="scroll lgv"><div class="lgbrand">全國電子</div><div class="lghi">揪居家｜門市店員與師傅專用</div>
  <form id="staffForm" class="lgf" novalidate>
@@ -785,7 +785,7 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
   ${R('data-go="wsub"','保固補貼紀錄','揪夜安與家電保固、長照補助申請進度','')}${window.JJJ&&JJJ.homeBar?R('data-go="man"','使用說明書','查型號、問說明書；從目前這個家的家電帶入',''):''}</div>
  <div class="sec">更多功能</div><div class="card" style="padding:4px 14px">
   ${R(window.JJJ&&JJJ.homeBar?'data-go="lineo"':'data-orig="加入Line好友"','加入Line好友','揪居家｜五子登科：關懷通知與每月摘要也從這裡送出',T('已綁定門市','ok'))}
-  ${R('data-go="ref"','我的推薦碼','好友完成居家評估，你和好友各得加裝包折價券','')}
+  ${R('data-go="ref"','我的推薦碼','好友完成居家評估，你和好友各得加裝包折價券','')}${R('data-go="mynt"','我登記的通知','還沒開放的功能，開放時第一時間通知你','')}
   ${O('行動支付')}
   ${R('data-a="guide"','使用說明','開啟揪居家導覽','')}</div>
  <div class="sec">一般設定</div><div class="card" style="padding:4px 14px">
@@ -1953,6 +1953,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261204a"></script><script src="family.js?v=20261201b"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261204a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261205b"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261205d"></script><script src="book5.js?v=20261205d"></script><script src="plan3.js?v=20261204f"></script><script src="scen.js?v=20261204c"></script><script src="legal4.js?v=20261205a"></script><script src="xp.js?v=20261203d"></script><script src="tpl.js?v=20261203a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261205a"></script><script src="ref.js?v=20261205d"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261203b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261203a"></script><script src="b4.js?v=20261203d"></script><script src="shop.js?v=20261205a"></script><script src="shopar.js?v=20261202b"></script><script src="fs-app.js?v=20261204a"></script><script src="tech3.js?v=20261204a"></script><script src="svcpk.js?v=20261204b"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261205e"></script><script src="diag5.js?v=20261205e"></script>
+<script src="stage2.js?v=20261205q"></script><script src="family.js?v=20261205q"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261204a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261205b"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261205d"></script><script src="book5.js?v=20261205d"></script><script src="plan3.js?v=20261204f"></script><script src="scen.js?v=20261204c"></script><script src="legal4.js?v=20261205a"></script><script src="xp.js?v=20261205p"></script><script src="tpl.js?v=20261203a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261205a"></script><script src="ref.js?v=20261205d"></script><script src="pilot7.js?v=20261205a"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261203b"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261203a"></script><script src="b4.js?v=20261203d"></script><script src="shop.js?v=20261205a"></script><script src="shopar.js?v=20261202b"></script><script src="fs-app.js?v=20261204a"></script><script src="tech3.js?v=20261204a"></script><script src="svcpk.js?v=20261204b"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261205e"></script><script src="diag5.js?v=20261205e"></script>
 <script src="guide.js?v=20261205a"></script></body>
 </html>
