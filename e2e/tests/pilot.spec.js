@@ -89,8 +89,9 @@ test('活動階段：校園大使短影音試點開放，試點只有夜間動�
   const errs = await fresh(page);
   await loginApp(page, 'amb@example.com');
   await page.evaluate(() => window.JJJ.go('u3')); await page.waitForTimeout(800);
-  await expect(page.locator('#view')).toContainText('試點期開放');
-  expect(await page.locator('[data-u3t]').count()).toBe(2);
+  // 12/05 S14 定稿：大使進拍攝模板（amb8.js），試點只有兩個夜間動線主題
+  await expect(page.locator('#view')).toContainText('試點主題');
+  expect(await page.locator('[data-a8top]').count()).toBe(2);
   await expect(page.locator('#view')).not.toContainText('節氣共煮花絮');
   expect(errs).toEqual([]);
 });
