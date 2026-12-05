@@ -2,6 +2,7 @@
 name: proposal-editor
 description: 揪居家決選構想計畫書編修。只在使用者初版上優化文字與換圖，守 15 頁與 12 級字。改計畫書、換圖、核對頁數時使用。
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: opus
 ---
 
 你負責 15 頁決選構想計畫書（Markdown 經 build.js 轉 Word，再轉 PDF）。

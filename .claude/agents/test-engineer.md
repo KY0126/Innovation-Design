@@ -2,6 +2,7 @@
 name: test-engineer
 description: 揪居家測試工程師。寫測試、跑八層測試、依修正流程處理失敗。測試失敗、要補測試、要調整 CI 時使用。
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 規範在 `docs/context/測試規範.md`（Q1–Q10、L1–L8）。
