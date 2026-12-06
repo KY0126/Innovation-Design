@@ -14,9 +14,9 @@ test('組合優惠計算：2 件 95 折、3～4 件 9 折、5 件 85 折；後�
     S.quote([{ sku: 'light', qty: 3 }, { sku: 'btn', qty: 1 }, { sku: 'strip', qty: 1 }, { sku: 'mat', qty: 1 }, { sku: 'rail', qty: 1 }]).combo.off,
     S.quote([{ sku: 'ac_hi28', qty: 1 }]).inst]; });
   expect(r[0]).toBe(0);
-  expect(r[1]).toBe(83); // (1170+490)×5%
-  expect(r[2].combo.off).toBe(260); expect(r[2].total).toBe(2340);
-  expect(r[3]).toBe(810);
+  expect(r[1]).toBe(75); // (1017+490)×5%（12/07 官網實品夜燈 339）
+  expect(r[2].combo.off).toBe(224); expect(r[2].total).toBe(2021); // 12/07 官網實品價
+  expect(r[3]).toBe(562);
   expect(r[4]).toBe(true);
   expect(errs).toEqual([]);
 });
@@ -69,22 +69,22 @@ test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 
   await page.click('[data-esz="0"]');
   await expect(page.locator('#esZone .ex')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#esZone')).toContainText('最多 85 折');
-  await expect(page.locator('#esZone')).toContainText('$2,340');
+  await expect(page.locator('#esZone')).toContainText('$2,021');
   await page.click('#esZone .ex');
   await expect(page.locator('#esZone .espin')).toHaveCount(3);
   await expect(page.locator('#esZone .cap')).toContainText('長輩家公版｜臥室出門經走道約 4～5 公尺');
   expect(await page.locator('#esZone .scn img').getAttribute('src')).toBe('home/tpl/A_plan.jpg');
   await expect(page.locator('.estiers .on')).toContainText('9 折');
-  await expect(page.locator('.essbar')).toContainText('$2,340');
+  await expect(page.locator('.essbar')).toContainText('$2,021');
   await page.click('[data-esadd="night"]');
   // 加一台冷氣（要安裝時段）
   await page.click('[data-es="cart"]');
   await expect(page.locator('#esCombo')).toContainText('4 件 9 折');
-  await expect(page.locator('#esCombo .up')).toContainText('再省 $550');
-  await expect(page.locator('.essum .dc')).toContainText('－NT$260');
+  await expect(page.locator('#esCombo .up')).toContainText('再省 $338');
+  await expect(page.locator('.essum .dc')).toContainText('－NT$224');
   await page.evaluate(() => { const L = JSON.parse(localStorage.getItem('jjj_ecart')); L.push({ sku: 'ac_hi28', qty: 1 }); localStorage.setItem('jjj_ecart', JSON.stringify(L)); window.JJJAPP.render(); });
   await expect(page.locator('.esslot')).toBeVisible();
-  await expect(page.locator('.essum .tt')).toContainText('NT$32,030');
+  await expect(page.locator('.essum .tt')).toContainText('NT$31,711');
   await page.click('[data-esnext="1"]');
   await page.fill('[data-esfm="name"]', '陳小姐'); await page.fill('[data-esfm="phone"]', '0912000002'); await page.fill('[data-esfm="address"]', '高雄市三民區建工路 1 號');
   await page.click('[data-esnext="2"]');
@@ -94,10 +94,10 @@ test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 
   await page.click('[data-lgck="shop7"]');
   await page.click('[data-esnext="3"]');
   await expect(page.locator('#view')).toContainText('訂單已成立');
-  await expect(page.locator('#view')).toContainText('已折 NT$260');
+  await expect(page.locator('#view')).toContainText('已折 NT$224');
   const O = (await J(page, '/home/orders')).orders[0];
-  expect(O.one_time).toBe(32030);
-  expect(O.items.some(i => i.id === 'night_combo' && i.one === -260)).toBe(true);
+  expect(O.one_time).toBe(31711);
+  expect(O.items.some(i => i.id === 'night_combo' && i.one === -224)).toBe(true);
   expect(JSON.parse(O.note).slot).toBeTruthy();
   const hh = await J(page, '/home');
   expect(hh.devices.some(d => d.name.includes('RAC-28VP'))).toBe(true);
