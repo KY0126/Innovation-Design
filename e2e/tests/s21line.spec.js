@@ -34,3 +34,14 @@ test('S21 會員中心「揪居家｜五子登科」：6 碼綁定碼、綁好�
   expect(calls.every((c) => !('to' in c))).toBe(true); // 前端不能自己填收件人
   expect(errs).toEqual([]);
 });
+
+test('S21 AR 正式版：依手機選快速查看／實境檢視／鏡頭版；4 件模型檔都在', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  for (const [ua, want] of [['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', '實境檢視'], ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 Line/14.0.0', '鏡頭版']]) {
+    const ctx = await browser.newContext({ userAgent: ua, viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
+    await fresh(page); await page.goto('/jiujujia/app.html');
+    expect(await page.evaluate(() => window.JJJ.C9AR.arWay('light'))).toBe(want === '實境檢視' ? 'android' : 'cam');
+    for (const f of ['light', 'strip', 'mat', 'rail']) for (const x of ['glb', 'usdz']) expect((await page.request.get('/jiujujia/models/' + f + '.' + x)).status()).toBe(200);
+    await ctx.close();
+  }
+});
