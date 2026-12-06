@@ -1,5 +1,5 @@
 // 揪居家｜五子登科官方帳號的自動回覆（Messaging API webhook）
-// 圖文選單（拼圖）12 個按鈕、自己打字提問、加好友，都由這裡回答；回不出來的問題記下來，並幫已綁定的家庭轉給生活顧問。
+// 圖文選單（拼圖）12 個按鈕、自己打字提問、加好友，都由這裡回答；回不出來的問題記下來，並幫已綁定的家庭轉給門市店員。
 // 已用 LINE 登入實用版的家庭，會依自己長輩家的真實資料回覆（評估、預約、安裝、關懷、通知）。
 // 金鑰只從 Supabase secrets 讀：LINE_OA_CHANNEL_ID、LINE_OA_CHANNEL_SECRET（驗簽、換短效存取權杖）。
 // LINE 訊息一律寫「揪居家／五子登科」，不寫全國電子；不放地址、平面圖、作息細節（R15）。
@@ -38,6 +38,9 @@ async function reply(rt: string, messages: unknown[]) {
 const QR = (labels: string[]) => ({ items: labels.slice(0, 13).map((l) => ({ type: "action", action: { type: "message", label: l.slice(0, 20), text: l } })) });
 const MAIN_QR = ["居家診斷", "費用", "會不會裝鏡頭", "安裝進度", "長輩關懷", "找真人"];
 const text = (t: string, qr = MAIN_QR) => ({ type: "text", text: t, quickReply: QR(qr) });
+// 12/07 S21：AI 一律是揪揪——常見問題的回答以揪揪署名（Messaging API 單則訊息換名稱與頭像）；推播與選單仍是官方帳號頭貼
+const JJ = { name: "揪揪｜AI 顧問", iconUrl: "https://ky0126.github.io/Innovation-Design/jiujujia/home/jiujiu_ai.png" };
+const asJJ = (m: Record<string, unknown>) => ({ ...m, sender: JJ });
 type Btn = { label: string; uri?: string; text?: string; primary?: boolean };
 function card(alt: string, title: string, body: string | string[], btns: Btn[], qr = MAIN_QR) {
   const lines = Array.isArray(body) ? body : [body];
@@ -68,7 +71,7 @@ async function who(sb: ReturnType<typeof db>, lineId: string): Promise<Who> {
   let h = null; if (m && m.length) ({ data: h } = await sb.from("households").select("id, elder_name, store, phase").eq("id", m[0].household_id).maybeSingle());
   return { uid: p.id, name: p.display_name || "", hid: h ? h.id : null, h, role: p.role || "family" };
 }
-const PHASE = ["還沒開始評估", "已預約門市諮詢", "生活顧問在準備方案", "方案已確認，等待安裝", "已安裝，關懷中"];
+const PHASE = ["還沒開始評估", "已預約門市諮詢", "門市店員在準備方案", "方案已確認，等待安裝", "已安裝，關懷中"];
 const tw = (iso: string | null) => { if (!iso) return ""; const d = new Date(new Date(iso).getTime() + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
 const slotLabel = (s: string | null) => { if (!s) return "待排定"; const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(s); if (!m) return s; const wd = "日一二三四五六"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()]; return `${+m[2]}/${+m[3]}（${wd}）${m[4]}`; };
 const NEED_LOGIN = (what: string) => card(`${what}要先綁定`, `查${what}要先綁定揪居家`, ["用 LINE 登入揪居家實用版一次，之後在這裡問就會回覆您長輩家的狀態。", "登入免費，不用另外註冊。"], [{ label: "用 LINE 綁定揪居家", uri: app("jjj") }]);
@@ -118,12 +121,12 @@ async function tile(sb: ReturnType<typeof db>, k: string, u: Who): Promise<unkno
     case "預約門市": {
       if (u && u.hid) {
         const { data: c } = await sb.from("bookings").select("slot_start, store, status").eq("household_id", u.hid).eq("kind", "門市諮詢").in("status", ["待指派", "已指派"]).order("id", { ascending: false }).limit(1);
-        if (c && c.length) return [card("已預約門市諮詢", "您已預約門市諮詢", [`${slotLabel(c[0].slot_start)}｜${c[0].store}`, `狀態：${c[0].status}（生活顧問會在前一天用 LINE 跟您確認）`], [{ label: "改時間或取消", uri: app("jjj") }])];
+        if (c && c.length) return [card("已預約門市諮詢", "您已預約門市諮詢", [`${slotLabel(c[0].slot_start)}｜${c[0].store}`, `狀態：${c[0].status}（門市店員會在前一天用 LINE 跟您確認）`], [{ label: "改時間或取消", uri: app("jjj") }])];
       }
-      return [card("預約門市免費諮詢", "預約門市免費諮詢", ["做完居家診斷後就能預約，生活顧問會帶著結果跟您討論改善方式。", ...STORES.map((s) => `・${s[0].replace("Digital City ", "")}：${s[2]}`)], [{ label: "做診斷並預約", uri: app("jjj") }, { label: "門市資訊", text: "查詢門市", primary: false }])];
+      return [card("預約門市免費諮詢", "預約門市免費諮詢", ["做完居家診斷後就能預約，門市店員會帶著結果跟您討論改善方式。", ...STORES.map((s) => `・${s[0].replace("Digital City ", "")}：${s[2]}`)], [{ label: "做診斷並預約", uri: app("jjj") }, { label: "門市資訊", text: "查詢門市", primary: false }])];
     }
-    case "揪問 AI": return [text("嗨，我是揪居家小幫手。可以直接打字問我，例如：\n・揪夜安月費多少？\n・會不會裝鏡頭？\n・長輩不同意可以裝嗎？\n・安裝要多久？\n・家電壞了怎麼報修？\n回答不了的，我會幫您轉給生活顧問。", ["揪夜安月費多少？", "會不會裝鏡頭？", "長輩不同意可以安裝嗎？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])];
-    case "門市型錄": return [card("方案型錄", "揪居家方案型錄", ["揪夜安｜基本方案 每月 299 元：臥室到浴室的感應夜燈與夜間關懷", "揪夜安｜安心方案 每月 449 元：加第二聯絡人與夜間語音確認", "加購場域：揪食光 +200、揪團聚 +150、揪清爽 +100", "揪全家｜全屋套餐 每月 699 元，首年設定費減免", "月付不綁約；正式金額以生活顧問送出的正式報價為準。"], [{ label: "先做免費居家診斷", uri: app("jjj") }, { label: "設定費怎麼算？", text: "設定費怎麼算？", primary: false }])];
+    case "揪問 AI": return [asJJ(text("嗨，我是揪揪，揪居家的 AI 顧問。可以直接打字問我，例如：\n・揪夜安月費多少？\n・會不會裝鏡頭？\n・長輩不同意可以裝嗎？\n・安裝要多久？\n・家電壞了怎麼報修？\n回答不了的，我會幫您轉給門市店員。", ["揪夜安月費多少？", "會不會裝鏡頭？", "長輩不同意可以安裝嗎？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"]))];
+    case "門市型錄": return [card("方案型錄", "揪居家方案型錄", ["揪夜安｜基本方案 每月 299 元：臥室到浴室的感應夜燈與夜間關懷", "揪夜安｜安心方案 每月 449 元：加第二聯絡人與夜間語音確認", "加購場域：揪食光 +200、揪團聚 +150、揪清爽 +100", "揪全家｜全屋套餐 每月 699 元，首年設定費減免", "月付不綁約；正式金額以門市店員送出的正式報價為準。"], [{ label: "先做免費居家診斷", uri: app("jjj") }, { label: "設定費怎麼算？", text: "設定費怎麼算？", primary: false }])];
     case "查詢門市": return [card("試辦門市", "揪居家試辦門市（高雄）", STORES.map((s) => `・${s[0]}：${s[1]}；可預約 ${s[2]}`), [{ label: "預約門市免費諮詢", uri: app("jjj") }])];
     case "線上購物": return [card("線上購物", "線上購物", ["在揪居家的「線上購物」可以買夜燈、止滑墊、扶手等照顧小物，大型家電由師傅到府安裝。", "訂單和保固都在會員中心查得到。"], [{ label: "去逛逛", uri: app() }])];
     case "折價券": return [text("試辦期間沒有發折價券，改成這些優惠：\n・居家診斷與門市諮詢免費\n・選揪全家首年設定費減免\n・邀家人一起加入，長輩家多一位聯絡人\n有新的活動會在這裡通知您。", ["揪夜安月費多少？", "設定費怎麼算？", "居家診斷", "找真人"])];
@@ -152,32 +155,32 @@ function smalltalk(t: string): unknown[] | null {
   if (/^(嗨|hi|hello|哈囉|你好|您好|安安|早安|午安|晚安)[!！~～。]*$/i.test(t)) return [text("您好，我是揪居家小幫手。想了解什麼呢？可以點下面的按鈕，或直接打字問我。")];
   if (/^(謝謝|感謝|謝啦|thanks|thank you|3q|好的|好|ok|OK|了解|知道了)[!！~～。]*$/i.test(t)) return [text("不客氣，有問題隨時問我 😊")];
   if (/^(我很好|長輩很好|平安)$/.test(t)) return [text("收到，家人會很放心。昨晚的確認請按通知裡的「我很好」按鈕，才會記錄到揪居家。", ["長輩關懷", "找真人"])];
-  if (/(笨|爛|沒用|聽不懂|答非所問|白痴)/.test(t)) return [text("抱歉沒幫上忙 🙏 換個說法再問一次，或輸入「找真人」，我轉給生活顧問。", ["找真人", "揪問 AI", "居家診斷"])];
+  if (/(笨|爛|沒用|聽不懂|答非所問|白痴)/.test(t)) return [text("抱歉沒幫上忙 🙏 換個說法再問一次，或輸入「找真人」，我轉給門市店員。", ["找真人", "揪問 AI", "居家診斷"])];
   if (/(天氣|股票|新聞|彩券|樂透|笑話|唱歌)/.test(t)) return [text("這題我幫不上忙，我只會回答揪居家、長輩居家安全和家電服務的問題喔。", ["揪居家是什麼？", "揪夜安月費多少？", "會不會裝鏡頭？", "找真人"])];
   return null;
 }
 async function handoff(sb: ReturnType<typeof db>, u: Who, q: string) {
-  if (!u || !u.hid) return [card("找真人", "轉給生活顧問", ["這題我還答不好。用 LINE 綁定揪居家後，我可以直接幫您轉給綁定門市的生活顧問，1 個工作天內回覆。", "也可以到試辦門市找生活顧問。"], [{ label: "用 LINE 綁定揪居家", uri: app("jjj") }, { label: "查詢門市", text: "查詢門市", primary: false }])];
-  const { data: dup } = await sb.from("requests").select("id").eq("household_id", u.hid).eq("kind", "聯絡生活顧問").eq("status", "待處理").limit(1);
-  if (!dup || !dup.length) await sb.from("requests").insert({ household_id: u.hid, user_id: u.uid, kind: "聯絡生活顧問", note: ("LINE 提問：" + q).slice(0, 200) });
-  return [text(`已幫您轉給${String(u.h.store || "綁定門市").replace("Digital City ", "")}的生活顧問，1 個工作天內會用 LINE 或電話跟您聯絡。${dup && dup.length ? "（您之前的需求還在處理中，已一併轉達）" : ""}`, ["安裝進度", "長輩關懷", "居家診斷"])];
+  if (!u || !u.hid) return [card("找真人", "轉給門市店員", ["這題我還答不好。用 LINE 綁定揪居家後，我可以直接幫您轉給綁定門市的門市店員，1 個工作天內回覆。", "也可以到試辦門市找門市店員。"], [{ label: "用 LINE 綁定揪居家", uri: app("jjj") }, { label: "查詢門市", text: "查詢門市", primary: false }])];
+  const { data: dup } = await sb.from("requests").select("id").eq("household_id", u.hid).eq("kind", "聯絡門市店員").eq("status", "待處理").limit(1);
+  if (!dup || !dup.length) await sb.from("requests").insert({ household_id: u.hid, user_id: u.uid, kind: "聯絡門市店員", note: ("LINE 提問：" + q).slice(0, 200) });
+  return [text(`已幫您轉給${String(u.h.store || "綁定門市").replace("Digital City ", "")}的門市店員，1 個工作天內會用 LINE 或電話跟您聯絡。${dup && dup.length ? "（您之前的需求還在處理中，已一併轉達）" : ""}`, ["安裝進度", "長輩關懷", "居家診斷"])];
 }
 
 async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): Promise<{ msgs: unknown[]; intent: string; ok: boolean }> {
   const t = raw.trim().replace(/\s+/g, " ").slice(0, 300);
   const u = await who(sb, lineId).catch(() => null);
   let k = TILES.find((x) => x === t) || (ALIAS.find(([re]) => re.test(t)) || [])[1];
-  if (/^(找真人|真人|客服|轉真人|聯絡顧問|找生活顧問|生活顧問)$/.test(t)) return { msgs: await handoff(sb, u, "（請生活顧問聯絡我）"), intent: "handoff", ok: true };
+  if (/^(找真人|真人|客服|轉真人|聯絡顧問|找門市店員|門市店員)$/.test(t)) return { msgs: await handoff(sb, u, "（請門市店員聯絡我）"), intent: "handoff", ok: true };
   if (k) { const m = await tile(sb, k, u); if (m) return { msgs: m, intent: "tile:" + k, ok: true }; }
   const st = smalltalk(t); if (st) return { msgs: st, intent: "smalltalk", ok: true };
   const m = match(t === "費用" ? "月費多少" : t);
   if (m.f) {
     const f = m.f, btns: Btn[] = f.link ? [{ label: f.linkLabel || "去看看", uri: f.link.startsWith("#") ? app(f.link.slice(1)) : f.link }] : [];
     const more = FAQ.filter((x) => x.cat === f.cat && x !== f).slice(0, 3).map((x) => x.q);
-    return { msgs: [btns.length ? card(f.q, f.q, f.a, btns, [...more, "找真人"]) : text(`${f.q}\n${f.a}`, [...more, "找真人"])], intent: "faq:" + f.q, ok: true };
+    return { msgs: [asJJ(btns.length ? card(f.q, f.q, f.a, btns, [...more, "找真人"]) : text(`${f.q}\n${f.a}`, [...more, "找真人"]))], intent: "faq:" + f.q, ok: true };
   }
-  if (m.near.length) return { msgs: [text("這題我不太確定，您是不是想問：\n" + m.near.map((x) => "・" + x).join("\n") + "\n點下面的問題看答案；都不是的話，輸入「找真人」我幫您轉給生活顧問。", [...m.near, "找真人"])], intent: "near", ok: false };
-  return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給生活顧問。", ["揪夜安月費多少？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
+  if (m.near.length) return { msgs: [text("這題我不太確定，您是不是想問：\n" + m.near.map((x) => "・" + x).join("\n") + "\n點下面的問題看答案；都不是的話，輸入「找真人」我幫您轉給門市店員。", [...m.near, "找真人"])], intent: "near", ok: false };
+  return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安月費多少？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
 }
 
 Deno.serve(async (req) => {
