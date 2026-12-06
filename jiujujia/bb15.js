@@ -43,11 +43,13 @@
       close: true,
     },
     C: {
+      // 起身扶手的底板塞在床墊下：平面圖上只畫扶手框，從床墊高度立起來（12/06 使用者：底板露在外面很怪）
+      spr: { rail: { img: 'cut_rail_frame', w: 81, h: 192, L: .55, y: .45, m: 40 } },
       order: ['C0', 'C1', 'C2', 'C3'], ext: [11, 9], focus: [7.5, -0.2, 11.2, 4.8], // 打開就放大到主臥套房，按「全部」看整間
       rooms: { 臥室: [7.8, 2.4, 11, 4.6], 浴室: [9.2, 0, 11, 2.4] },
       lab: { 臥室: [8.4, 3.2], 浴室: [10.3, 1.0] },
       // 12/06 使用者同意移床：床往南推貼牆（z 3.1～4.6），浴室門前留 70 cm
-      spots: { light: [[9.15, 2.55], [10.6, 1.9], [10.75, 2.6]], strip: [[9.75, 2.42]], rail: [[10.2, 2.95]], mat: [[10.15, 1.95]] },
+      spots: { light: [[9.15, 2.55], [10.6, 1.9], [10.75, 2.6]], strip: [[9.75, 2.42]], rail: [[10.2, 3.15]], mat: [[10.15, 1.95]] },
       rec: [['light', 9.15, 2.55], ['light', 10.6, 1.9], ['strip', 9.75, 2.42], ['mat', 10.15, 1.95]],
       path: [[10.3, 2.85], [9.9, 2.8], [9.75, 2.6], [9.78, 2.2], [10.05, 1.6]], cut: [1, 3],
       segn: ['床邊起身', '走到浴室門口', '進浴室'], sill: [[9.75, 2.4]],
@@ -113,9 +115,9 @@
   }
   const ppmOf = v => Math.hypot(...[0, 1].map(i => P(v, 1, 0)[i] - P(v, 0, 0)[i]));
   function pinSVG(v, p) {
-    const s = ST(), sp = SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), big = Math.max(sp.L * ppmOf(v), sp.m / CURK), r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
+    const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), big = Math.max(sp.L * ppmOf(v), sp.m / CURK), r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
     const f = on ? 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #D4003C)' : 'drop-shadow(0 2px 3px rgba(0,0,0,.35))';
-    return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}cut_${p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}</g>`;
+    return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}</g>`;
   }
   function zonesSVG(v, stt) {
     const t = TP(); let g = '', lab = ''; const s = v.w / 1000 / Math.max(1, ST().zoom * .75); // 放大時標籤不跟著變大
