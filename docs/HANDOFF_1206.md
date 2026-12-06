@@ -45,7 +45,8 @@
 |---|---|---|---|
 | 1 | 確認做法（第 3 節） | — | ✅ 12/06 23:08「照建議」 |
 | 2 | CLAUDE.md **C13 修改稿**：Demo 版可接真的 LINE 推播（限綁定碼、限次數）；給「修改稿」格式（位置／原文／改成／原因） | 回「照這樣改」（CLAUDE.md 要使用者同意才改） | ⬜ 下一步 |
-| 3 | C14 盤點＋畫布示意（新板 S21）：Demo「綁定我的 LINE」畫面、四種推播訊息樣子（LINE Flex 示意）、AR 按鈕與判斷順序 | 回「照這樣改」 | ⬜ |
+| 2 | （補記）CLAUDE.md C13 已改並合併（PR #128） | — | ✅ 12/06 |
+| 3 | C14 盤點＋畫布示意 **S21（第 1 版 y=27700；第 2 版在右邊 x=1800）**：會員中心 LINE 頁加 6 碼綁定碼、四種推播（頭像用官方帳號現在的頭貼「五子登科｜揪感心」，素材在 `line-assets` 分支 avatar.jpg）、LINE 下方是現在的圖文選單（`line-assets` 的 tab_jjj.jpg）、**LINE 裡的 AI 回答由揪揪署名**（Messaging API 單則訊息 `sender` 換名稱「揪揪｜AI 顧問」與頭像）、App 浮動按鈕「揪問 AI」不改、AR 依手機打開原生檢視器 | — | ✅ 12/06 23:58「照這樣改」 |
 | 4 | **揪揪大腦合一**：把 `ai.js` 的回答規則與 `line-webhook/faq.ts` 的 72 題整理成一份共用資料（例如 `jiujujia/jiujiu-kb.json`，Edge Function 部署時一起帶）；小幫手用語「生活顧問」改「門市店員」（用語規範） | — | ⬜ |
 | 5 | **Demo 版 LINE 橋**：Edge Function `demo-push`（綁定碼換 LINE userId、四種推播、限次數）；Supabase 新表 `demo_line_bind`（綁定碼、line_user_id、建立時間、推播次數）；LINE 加好友後傳綁定碼 → webhook 記錄綁定；Demo 四個動作呼叫 `demo-push` | — | ⬜ |
 | 6 | **AR**：4 件模型（GLB＋USDZ）放 `jiujujia/models/`；3D 商品頁（card9.js `p3d`）方塊換 GLB；「在我家看看」（`par`）判斷順序：iPhone `rel="ar"` 快速查看 → Android Scene Viewer intent → 鏡頭版；確認 GitHub Pages 送 USDZ 的 Content-Type（不對就改放 Supabase Storage） | — | ▶ 已核准，未開工 |
@@ -68,3 +69,14 @@
 - LINE 後台：使用者的內建瀏覽器已登入 LINE Official Account Manager 與 LINE Developers。
 - 畫布發布流程：`upload_asset`（檔案放 /home/claude 底下）→ `read_file` 取 `project/canvas.json` → 產生 `project/*.dc.html` 與 canvas.json → `publish_files`（patch，base_version＝最新版）。
 - e2e：`cd e2e && npx playwright test -c pw.local.config.js`（全套約 14 分鐘）；`cd tests && npm run check`。
+
+## 7. 12/06 23:56～23:58 追加決定
+
+- **揪夜安 4 件商品選甲：改用全國電子官網實品**（依使用者提供的 `揪居家四大場域_全國電子商品對照.xlsx`，12/04 掃描）：
+  - 感應夜燈：米家感應夜燈2 藍牙版（2119601）$339
+  - 門檻提示燈條：PHILIPS WiZ 全彩延伸燈帶 PW002（2121308）$599（官網沒賣門檻燈條，燈帶替代）
+  - 止滑地墊：KEYTOSS P5600 專利環保止滑墊（2117310）$139
+  - 起身扶手：手易坊抗菌防滑超荷重扶手 52cm（2162587）$699＋安裝費
+- **還等使用者決定**：扶手安裝費（建議 $800／支，見對話研究）、品名顯示方式（建議通用名主標＋官網品名與編號副標）、計畫書是否用過 $390、$2,800 等舊價格（請使用者搜尋或傳檔）。
+- 影響範圍：價格寫在 `shop.js`、`store3.js`、`stage2.js`、`bb15.js` 四處（建議改成只讀 `shop.js` 一份）；服務包、預估合計、門市報價預設金額連動；3D／擺擺看／AR 尺寸改照官網（扶手 80 改 52 公分）；約 10 支 e2e 測試有寫死價格。
+- 流程卡新增步驟 **6b 揪夜安換官網實品**（等上面兩個數字），可和 S21 同一個 PR。
