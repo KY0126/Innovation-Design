@@ -165,20 +165,24 @@
   const nf = n => Number(n).toLocaleString('en-US');
   const SRC = { 擺擺看: '#2F6FB0', 檢核: '#6B6661' };
   // 12/06 第 2 版（甲＋甲）：購物車式。固定價寫「售價」，需丈量寫區間與計價依據；總額放最上面
-  const RNG = '$○○○～$○○○'; // 區間金額待使用者／企業提供（C12），示意
+  // 需到府丈量項目的價格區間 [下限, 上限]（元）。待使用者／企業提供（C12）；null 顯示「$○○○～$○○○｜區間待提供」
+  const RANGE = { 斜坡墊: null, '止滑卡扣地板': null, '木作斜坡＋地面止滑': null, '打除門檻、換止滑磚': null };
+  const RNG = '$○○○～$○○○';
+  const rngOf = n => RANGE[n] ? `$${nf(RANGE[n][0])}～$${nf(RANGE[n][1])}` : RNG;
+  const maxOf = L => L.est.every(x => RANGE[x.n]) ? '$' + nf(L.sum + L.est.reduce((a, x) => a + RANGE[x.n][1], 0)) : RNG;
   const pimgOf = sku => { const p = SHOPN(sku); return (p && p.img) || 'home/s15/cut_' + sku + '.png'; };
   const WHY = { 斜坡墊: '依門檻高度計價', '止滑卡扣地板': '依走道坪數計價', '木作斜坡＋地面止滑': '依門檻高度與坪數計價', '打除門檻、換止滑磚': '依浴室坪數計價' };
   function estCard(L, tail) {
     const nBB = bbPins().length;
-    const top = `<div class="card v5top"><div class="v5tl">預估總額</div><div class="v5tb">$${nf(L.sum)}${L.est.length ? '<small> 起</small>' : ''}</div>
-      ${L.est.length ? `<div class="v5tm">最多約 ${RNG}<span>（區間待提供）</span></div>` : ''}
+    const top = `<div class="card v5top"><div class="v5tl">預估合計</div><div class="v5tb">$${nf(L.sum)}${L.est.length ? '<small> 起</small>' : ''}</div>
+      ${L.est.length ? `<div class="v5tm">最多約 ${maxOf(L)}${maxOf(L) === RNG ? '<span>（區間待提供）</span>' : ''}</div>` : ''}
       <div class="v5tc">可以直接買 ${L.F.length} 項｜到府丈量後報價 ${L.est.length} 項</div>
       ${tail || ''}${nBB ? `<div class="v5tf">從擺擺看帶入 ${nBB} 件</div>` : ''}</div>`;
     const row = (img, n, sub, right, rsub) => `<div class="v5ri">${img}<div class="v5rt"><b>${n}</b><small>${sub}</small></div><div class="v5rp"><b>${right}</b>${rsub ? `<small>${rsub}</small>` : ''}</div></div>`;
     const list = `<div class="card v5est"><div class="v5eh">可以直接買</div>
       ${L.F.map(f => row(`<img src="${pimgOf(f.sku)}" alt="">`, e(f.n.replace(/（.*$/, '')), `裝在${e(f.room)}${f.q > 1 ? `｜${f.q} 個` : ''}`, '$' + nf(f.price * f.q), f.q > 1 ? `單價 $${nf(f.price)}` : '')).join('') || '<div class="muted" style="font-size:15px;padding:10px 0">還沒有可以直接買的商品</div>'}
-      <div class="v5ri v5rs"><span>售價小計</span><b>$${nf(L.sum)}</b></div>
-      ${L.est.length ? `<div class="v5eh" style="margin-top:18px">到府丈量後報價</div>${L.est.map(x => row(`<span class="v5ph">丈量</span>`, e(x.n), `裝在${e(x.room)}｜${WHY[x.n] || '依現場尺寸計價'}`, RNG, '區間待提供')).join('')}
+      <div class="v5ri v5rs"><span>售價合計</span><b>$${nf(L.sum)}</b></div>
+      ${L.est.length ? `<div class="v5eh" style="margin-top:18px">到府丈量後報價</div>${L.est.map(x => row(`<span class="v5ph">丈量</span>`, e(x.n), `裝在${e(x.room)}｜${WHY[x.n] || '依現場尺寸計價'}`, rngOf(x.n), RANGE[x.n] ? '' : '區間待提供')).join('')}
       <div class="v5nt">門市店員到府丈量後，給你正式報價單；長輩本人同意才成交。</div>` : ''}
       <button class="v5lk" data-v5bbedit>到擺擺看調整位置 ›</button></div>`;
     return top + list;
@@ -189,7 +193,7 @@
     return `${CSS}${J.hdr('給' + e(who) + '看的確認卡')}<div class="scroll v5ec" style="padding-top:12px">
       <div class="card"><div style="font-size:22px;font-weight:900;line-height:1.5">${e(who)}，家人幫你挑了這些<br>讓半夜去浴室比較安全</div>
       ${L.F.map(f => `<div class="v5ei"><b>${e(f.n.replace(/（.*$/, ''))}${f.q > 1 ? ` ${f.q} 個` : ''}</b><span>裝在${e(f.room)}</span><em>$${nf(f.price * f.q)}</em></div>`).join('')}
-      ${L.est.map(x => `<div class="v5ei"><b>${e(x.n)}</b><span>${e(x.room)}，師傅量過才知道，約 ${RNG}</span><em style="font-size:17px">量過再報價</em></div>`).join('')}
+      ${L.est.map(x => `<div class="v5ei"><b>${e(x.n)}</b><span>${e(x.room)}，師傅量過才知道，約 ${rngOf(x.n)}</span><em style="font-size:17px">量過再報價</em></div>`).join('')}
       <div class="v5ei v5et"><b>售價合計</b><span></span><em>$${nf(L.sum)}</em></div>
       <div style="font-size:18px;line-height:1.7;margin-top:12px;background:#FFF5F7;border-radius:12px;padding:12px 14px">同意的話，到全國電子門市跟門市店員說「我同意」就好。不同意也沒關係，可以只裝其中幾樣。</div></div>
       <div style="padding:0 12px 16px"><button class="btn" data-v5eline style="width:100%;min-height:52px;font-size:17px;background:#06C755">用 LINE 傳給${e(who)}</button></div></div>`;
@@ -211,7 +215,7 @@
         <button class="btn ghost" data-v5elder style="width:100%;min-height:48px;margin-top:10px;font-size:16px">給長輩看的確認卡</button>
         <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。師傅施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號只協助排序、不取代專業評估；對比為示意、不是施工圖。</div>
-      <div class="v5bar"><div class="r"><span>預估總額${L.est.length ? `<small style="display:block;font-size:12.5px;color:#77716D">最多約 ${RNG}</small>` : ''}</span><b style="font-size:20px">$${nf(L.sum)}${L.est.length ? '<small style="font-size:14px"> 起</small>' : ''}</b></div>
+      <div class="v5bar"><div class="r"><span>預估合計${L.est.length ? `<small style="display:block;font-size:12.5px;color:#77716D">最多約 ${RNG}</small>` : ''}</span><b style="font-size:20px">$${nf(L.sum)}${L.est.length ? '<small style="font-size:14px"> 起</small>' : ''}</b></div>
         <button class="btn" data-v5handoff>請門市店員確認並報價</button></div></div>`;
   };
   if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給門市店員整合成一張報價。'; }
@@ -242,7 +246,7 @@
     if (t.hasAttribute('data-v5ok')) { ST.sel[ST.sp] = cur(ST.sp).id; ST.ok[ST.sp] = true; save(); const next = Object.keys(SP).find(k => !ST.ok[k]); if (next) { ST.sp = next; ST.more = false; save(); go('opt'); J.toast('已選好，接著看' + SP[next].n); } else go('optA'); return; }
     if (t.hasAttribute('data-v5toC')) { if (!Object.keys(ST.ok).length) { J.toast('先點走道或浴室，選一種改善方式'); return; } go('optC'); return; }
     if (t.hasAttribute('data-v5handoff')) {
-      const L = estList(), items0 = L.F.map(f => ({ space: f.room, type: '固定價', name: f.n + (f.q > 1 ? ` × ${f.q}` : ''), price: '$' + nf(f.price * f.q), days: f.sku === 'rail' ? '師傅安裝' : '當天', by: f.src.join('＋'), est: false, from: 'r', to: 'g', style: null })).concat(L.est.map(x => ({ space: x.room, type: '需到府丈量', name: x.n, price: x.p, days: '—', by: x.by, est: true, from: 'y', to: 'g', style: null })));
+      const L = estList(), items0 = L.F.map(f => ({ space: f.room, type: '售價', name: f.n + (f.q > 1 ? ` × ${f.q}` : ''), price: '$' + nf(f.price * f.q), days: f.sku === 'rail' ? '師傅安裝' : '當天', by: f.src.join('＋'), est: false, from: 'r', to: 'g', style: null })).concat(L.est.map(x => ({ space: x.room, type: '到府丈量後報價', name: x.n, price: rngOf(x.n), days: '—', by: x.by, est: true, from: 'y', to: 'g', style: null })));
       const items = items0.length ? items0 : Object.keys(SP).map(k => { const o = cur(k); return { space: SP[k].n, type: o.t, name: o.n, price: o.p, days: o.d, by: o.by, est: !!o.est, from: SP[k].l, to: o.r, style: o.floor ? (ST.style[o.id] || FLOORS[o.floor].s[0][0]) : null }; });
       if (ST.door.on) { const o = optOf('bath', ST.door.id); items.push({ space: '浴室門', type: o.t, name: o.n, price: o.p, days: o.d, by: o.by, est: !!o.est, from: 'y', to: o.r, style: null }); }
       const d = new Date(), pad = n => String(n).padStart(2, '0');

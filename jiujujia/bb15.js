@@ -18,7 +18,9 @@
   const PDEF = { light: 390, strip: 590, rail: 2800, mat: 350 };
   const SH = () => window.JJJSHOP || { BY: {} };
   const price = k => { const p = SH().BY[k]; return p && p.price ? p.price : PDEF[k]; };
-  const SIZE = { light: '寬 12 公分', strip: '長 30 公分', rail: '高 75 公分', mat: '長 60 公分' }; // 示意，待換成商品規格（R10 改存 mm）
+  // 商品實際尺寸（mm，R10）。目前為示意值，待換成商品規格
+  const SIZEMM = { light: 120, strip: 300, rail: 750, mat: 600 }, SIZEW = { light: '寬', strip: '長', rail: '高', mat: '長' };
+  const SIZE = Object.fromEntries(Object.keys(SIZEMM).map(k => [k, `${SIZEW[k]} ${SIZEMM[k] / 10} 公分`]));
   const pimg = k => { const p = SH().BY[k]; return (p && p.img) || B + 'cut_' + k + '.png'; };
   const COL = { r: '#E5484D', y: '#E0A030', g: '#138F3B' };
   const near = (p, x, z, r) => Math.hypot(p.x - x, p.z - z) <= r;
@@ -70,7 +72,8 @@
 
   // ---------- 狀態（換家就重設） ----------
   const home = () => (J.homeIs ? J.homeIs() : 'parents');
-  const ST = () => { const h = home(); if (!S.bb || S.bb.home !== h) S.bb = { home: h, tpl: h === 'mine' ? 'C' : 'A', v: 0, night: false, pins: null, rw: true, sel: null, zoom: 1, tx: 0, ty: 0, cmp: false, cp: .5, walk: null, uid: 1 }; return S.bb; };
+  let FORCE = null; // 12/06 對比圖借用：暫時換成指定的家，不動目前擺擺看的狀態
+  const ST = () => { if (FORCE) return FORCE; const h = home(); if (!S.bb || S.bb.home !== h) S.bb = { home: h, tpl: h === 'mine' ? 'C' : 'A', v: 0, night: false, pins: null, rw: true, sel: null, zoom: 1, tx: 0, ty: 0, cmp: false, cp: .5, walk: null, uid: 1 }; return S.bb; };
   const TP = () => T[ST().tpl];
   const VV = () => VW[TP().order[ST().v]];
   function P(v, x, z, y = 0) { const h = v.H, w = h[6] * x + h[7] * z + 1; return [(h[0] * x + h[1] * z + h[2]) / w, (h[3] * x + h[4] * z + h[5]) / w + v.drop * (1 - y / 2.5)]; }
@@ -117,10 +120,9 @@
   }
   const ppmOf = v => Math.hypot(...[0, 1].map(i => P(v, 1, 0)[i] - P(v, 0, 0)[i]));
   function pinSVG(v, p) {
-    const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), real = sp.L * ppmOf(v), big = window.BB_REAL ? real : Math.max(real, sp.m / CURK) /* 12/06 B1 示意：BB_REAL 照實際尺寸畫；否則維持放大圖示，選中時加實際尺寸比例尺 */, r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
+    const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), real = sp.L * ppmOf(v), big = Math.max(real, sp.m / CURK) /* 圖示放大才好按；B1：選中時在下方畫實際長度的比例尺 */, r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
     const f = on ? 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #D4003C)' : 'drop-shadow(0 2px 3px rgba(0,0,0,.35))';
-    const small = window.BB_REAL && Math.max(w, h) * CURK < 24, num = s.pins.indexOf(p) + 1;
-    return `<g data-pin="${p.id}" style="cursor:grab"><circle cx="${x.toFixed(1)}" cy="${(y - h / 2).toFixed(1)}" r="${(24 / CURK).toFixed(1)}" fill="#000" fill-opacity="0"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}${on && !window.BB_REAL ? `<g transform="translate(${x.toFixed(1)},${(y + 10 / CURK).toFixed(1)})"><rect x="${(-real / 2).toFixed(2)}" y="${-2 / CURK}" width="${Math.max(real, 2 / CURK).toFixed(2)}" height="${4 / CURK}" fill="#D6003A"/><rect x="${-58 / CURK}" y="${6 / CURK}" width="${116 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#fff" stroke="#D6003A" stroke-width="${1.5 / CURK}"/><text y="${21.5 / CURK}" font-size="${12.5 / CURK}" font-weight="700" fill="#D6003A" text-anchor="middle">實際 ${SIZE[p.k].replace(/^[^ ]+ /, '')}</text></g>` : ''}${small && !on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 16 / CURK).toFixed(1)})"><circle r="${12 / CURK}" fill="#D6003A" stroke="#fff" stroke-width="${2 / CURK}"/><text y="${4.5 / CURK}" font-size="${13 / CURK}" font-weight="700" fill="#fff" text-anchor="middle">${num}</text></g>` : ''}</g>`;
+    return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}${on ? `<g transform="translate(${x.toFixed(1)},${(y + 10 / CURK).toFixed(1)})"><rect x="${(-real / 2).toFixed(2)}" y="${-2 / CURK}" width="${Math.max(real, 2 / CURK).toFixed(2)}" height="${4 / CURK}" fill="#D6003A"/><rect x="${-58 / CURK}" y="${6 / CURK}" width="${116 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#fff" stroke="#D6003A" stroke-width="${1.5 / CURK}"/><text y="${21.5 / CURK}" font-size="${12.5 / CURK}" font-weight="700" fill="#D6003A" text-anchor="middle">實際 ${SIZE[p.k].replace(/^[^ ]+ /, '')}</text></g>` : ''}</g>`;
   }
   function zonesSVG(v, stt) {
     const t = TP(); let g = '', lab = ''; const s = v.w / 1000 / Math.max(1, ST().zoom * .75); // 放大時標籤不跟著變大
@@ -245,7 +247,7 @@
       else if (d.bbx === 'walk') { if (TP().close) XO.open(true); else if (s.walk) { s.walk = null; draw(); } else { s.walk = { d: 0, pause: false, t: performance.now() }; s.sel = null; s.cmp = false; walkTick(); } }
       else if (d.bbadd) add(d.bbadd);
       else if (d.bbs === 'rm') { s.pins = s.pins.filter(p => p.id !== s.sel); s.sel = null; draw(); save(); }
-      else if (d.bbs === 'photo') { toast('示意：開啟自家照片，點走道兩側牆腳定比例'); }
+      else if (d.bbs === 'photo') { const sel = s.pins.find(p => p.id === s.sel); if (sel) { S.bbph = { sku: sel.k, step: 1, pts: [], night: true }; S.stack.push('bbph'); render(); } }
       else if (d.bbs === 'done') { s.sel = null; draw(); }
       else if (d.bbs === 'optA') { if (J.go) J.go('optA'); }
       else if (d.bbs === 'cart') cart();
@@ -397,7 +399,73 @@
     window.addEventListener('resize', () => { if (xo && xo.isConnected && xo.classList.contains('on')) { setUI(); draw2(); } });
     return { mount, open, state: X };
   })();
-  J.BB = { T, VW, XO, state: () => S.bb };
+
+  // 12/06 全屋改善前後改用這個家的公版效果圖（app.html cmpPlan：分析結果、門市店員方案、改善方案三處共用）
+  const PC = {}, PQ = {};
+  function pinsOf(h) {
+    if (S.bb && S.bb.home === h && Array.isArray(S.bb.pins)) return S.bb.pins;
+    if (PC[h]) return PC[h];
+    if (!PQ[h] && api) { PQ[h] = 1; api('/home/layout/' + h).then(r => { PC[h] = (r.pins || []).map((p, i) => ({ id: -100 - i, k: p.sku, x: +p.x, z: +p.z })); if (render) render(); }).catch(() => { PC[h] = []; }); }
+    return null;
+  }
+  function cmpParts(o = {}) {
+    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], v = VW[t.order[0]];
+    let pins = pinsOf(h); const rec = !pins || !pins.length; if (rec) pins = t.rec.map(([k, x, z], i) => ({ id: -1 - i, k, x, z }));
+    const kc = CURK; FORCE = { home: h, tpl, v: 0, night: !!o.night, pins, sel: null, zoom: 1, tx: 0, ty: 0, walk: null, cmp: false }; CURK = 340 / v.w;
+    try {
+      return { img: B + v.img, vb: `0 0 ${v.w} ${v.h}`, rec, tpl,
+        before: zonesSVG(v, t.state([])) + (o.night ? nightSVG(v, []) : ''),
+        after: zonesSVG(v, t.state(pins)) + (o.night ? nightSVG(v, pins) : '') + pins.map(p => pinSVG(v, p)).join('') };
+    } finally { FORCE = null; CURK = kc; }
+  }
+
+  // =====================================================================
+  // C1 放進自家照片看看（12/06 定稿）：選照片 → 點走道兩邊牆腳，用 AR 量過的走道寬定比例 → 商品照實際大小擺放
+  // 照片只在這支手機裡處理（object URL），不上傳、不存（同 shopar.js 規則）
+  // =====================================================================
+  if (J.NO_NAV && !J.NO_NAV.includes('bbph')) J.NO_NAV.push('bbph');
+  const PH = () => S.bbph || (S.bbph = { sku: 'light', step: 1, pts: [], night: true });
+  const corridorCm = () => { const m = S.hh && S.hh.assessment && S.hh.assessment.measures; return (m && +m.corridor_cm) || 0; };
+  const stepDots = c => `<div class="phst" role="list" aria-label="步驟 ${c + 1}／3">${[0, 1, 2].map(i => `<span role="listitem" class="${i < c ? 'dn' : i === c ? 'cu' : ''}"${i === c ? ' aria-current="step"' : ''}>${i + 1}</span>`).join('')}</div>`;
+  V.bbph = () => {
+    const o = PH(), nm = NAME[o.sku] || '商品', cw = o.cw || corridorCm() || 90;
+    const img = o.src ? `<img src="${o.src}" alt="自家走道照片" data-ph="img">` : '';
+    const pts = o.pts.map((p, i) => `<span class="phdot" style="left:${(p[0] * 100).toFixed(2)}%;top:${(p[1] * 100).toFixed(2)}%">${i + 1}</span>`).join('');
+    const line = o.pts.length === 2 ? `<svg class="phln" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${o.pts[0][0] * 100}" y1="${o.pts[0][1] * 100}" x2="${o.pts[1][0] * 100}" y2="${o.pts[1][1] * 100}" stroke="#D6003A" stroke-width=".6" stroke-dasharray="1.5 1.2" vector-effect="non-scaling-stroke"/></svg>` : '';
+    let stage = '', body = '';
+    if (o.step === 1) {
+      stage = `<div class="phempty"><b>拍一張走道照片</b><span>站在房門口，對著浴室方向拍，地板兩邊的牆腳都要拍進去</span></div>`;
+      body = `${stepDots(0)}<label class="bbbtn bbfull phpick">拍照或從相簿選<input type="file" accept="image/*" capture="environment" data-ph="file" hidden></label><button type="button" class="bbbtn g bbfull" data-ph="demo">用示範照片</button><p class="phnote">照片只留在這支手機，不會上傳</p>`;
+    } else if (o.step === 2) {
+      stage = `<div class="phimg" data-ph="tap">${img}${line}${pts}${o.pts.length === 2 ? `<span class="phpill" style="left:${((o.pts[0][0] + o.pts[1][0]) * 50).toFixed(1)}%;top:${((o.pts[0][1] + o.pts[1][1]) * 50 + 3).toFixed(1)}%">走道寬 ${cw} 公分${corridorCm() ? '（AR 量過）' : ''}</span>` : ''}</div>`;
+      body = `${stepDots(1)}<b class="pht">點走道兩邊的牆腳</b><p class="phd">${corridorCm() ? '用 AR 量過的走道寬定比例' : '還沒用 AR 量走道，先用 90 公分；量過之後會更準'}，${esc(nm)}就會照實際大小出現</p>
+        <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="redo">${o.pts.length ? '重點' : '重拍'}</button><button type="button" class="bbbtn" data-ph="next" ${o.pts.length === 2 ? '' : 'disabled style="opacity:.5"'}>下一步</button></div>`;
+    } else {
+      const k = o.k || 1, w = SIZEMM[o.sku] / 10 * k, pos = o.pos || [.7, .72];
+      const glow = (o.night && (o.sku === 'light' || o.sku === 'strip')) ? `<i class="phglow" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%"></i>` : '';
+      stage = `<div class="phimg ${o.night ? 'nt' : ''}" data-ph="stage">${img}${glow}<img class="phitem" data-ph="item" src="${pimg(o.sku)}" alt="${esc(nm)}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%;width:${w.toFixed(1)}px"><span class="phpill" style="left:${pos[0] * 100}%;top:calc(${pos[1] * 100}% + ${(w / 2 + 14).toFixed(0)}px)">實際 ${SIZE[o.sku].replace(/^[^ ]+ /, '')}</span>
+        <span class="bbseg phseg"><button type="button" data-ph="day" aria-pressed="${!o.night}">白天</button><button type="button" data-ph="night" aria-pressed="${o.night}">夜間</button></span></div>`;
+      body = `${stepDots(2)}<b class="pht">按住${esc(nm)}可以移動</b><p class="phd">照片只留在這支手機，不會上傳</p><div class="bbtwo"><button type="button" class="bbbtn g" data-ph="again">換一張照片</button><button type="button" class="bbbtn" data-ph="done">完成</button></div>`;
+    }
+    return `${J.hdr('放進自家照片｜' + esc(nm))}<div class="scroll bbph">${stage}<div class="phsh">${body}</div></div>`;
+  };
+  const phFree = () => { const o = S.bbph; if (o && o.src && o.src.startsWith('blob:')) URL.revokeObjectURL(o.src); };
+  document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-ph="file"]')) return; const f = e.target.files && e.target.files[0]; if (!f) return; phFree(); const o = PH(); o.src = URL.createObjectURL(f); o.step = 2; o.pts = []; render(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-ph]'); if (!t || !document.querySelector('.bbph')) return; const o = PH(), a = t.dataset.ph;
+    if (a === 'demo') { phFree(); o.src = 'ar/ar_plain.jpg'; o.step = 2; o.pts = []; render(); }
+    else if (a === 'tap' || (a === 'img' && o.step === 2)) { if (o.pts.length >= 2) return; const r = t.closest('.phimg').getBoundingClientRect(); o.pts.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); o.W = r.width; o.H = r.height; render(); }
+    else if (a === 'redo') { if (o.pts.length) o.pts = []; else { phFree(); o.src = null; o.step = 1; } render(); }
+    else if (a === 'next' && o.pts.length === 2) { const cw = o.cw || corridorCm() || 90, d = Math.hypot((o.pts[1][0] - o.pts[0][0]) * o.W, (o.pts[1][1] - o.pts[0][1]) * o.H); o.k = d / cw; o.pos = [(o.pts[0][0] + o.pts[1][0]) / 2, Math.max(.1, (o.pts[0][1] + o.pts[1][1]) / 2 - .06)]; o.step = 3; render(); }
+    else if (a === 'day' || a === 'night') { o.night = a === 'night'; render(); }
+    else if (a === 'again') { phFree(); o.src = null; o.pts = []; o.step = 1; render(); }
+    else if (a === 'done') { phFree(); S.bbph = null; S.stack.pop(); render(); }
+  });
+  let phDrag = null;
+  document.addEventListener('pointerdown', e => { const it = e.target.closest && e.target.closest('[data-ph="item"]'); if (!it) return; e.preventDefault(); phDrag = it.closest('.phimg').getBoundingClientRect(); });
+  document.addEventListener('pointermove', e => { if (!phDrag) return; const o = PH(); o.pos = [Math.min(.98, Math.max(.02, (e.clientX - phDrag.left) / phDrag.width)), Math.min(.98, Math.max(.02, (e.clientY - phDrag.top) / phDrag.height))]; const it = document.querySelector('[data-ph="item"]'); if (it) { it.style.left = o.pos[0] * 100 + '%'; it.style.top = o.pos[1] * 100 + '%'; } });
+  document.addEventListener('pointerup', () => { if (phDrag) { phDrag = null; render(); } });
+  J.BB = { T, VW, XO, state: () => S.bb, cmpParts, pinsOf };
 
   if (!document.getElementById('bb15Css')) {
     const st = document.createElement('style'); st.id = 'bb15Css'; st.textContent = `
@@ -405,7 +473,7 @@
 .bbbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}.bbsum{font-size:14px;color:#6B6870}.bbsum b{color:#2B2A2E}.bbsum i{font-style:normal}
 .bbseg{display:inline-flex;border:1px solid #E2DCD4;border-radius:10px;overflow:hidden;background:#fff}.bbseg button{font:inherit;font-size:15px;border:0;background:#fff;padding:0 14px;cursor:pointer;min-height:44px;white-space:nowrap;color:#2B2A2E}.bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
 .bbmap{position:relative;margin:0 12px;height:372px;border-radius:12px;overflow:hidden;background:#F1EEEA;touch-action:none;user-select:none}
-.bbstage{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .25s}.bblay{position:absolute;left:0;top:0}.bblay img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}.bblay svg{position:absolute;inset:0;width:100%;height:100%}
+.bbph{padding:0 0 16px}.phimg{position:relative;overflow:hidden;background:#111;touch-action:none}.phimg>img:first-child{display:block;width:100%}.phimg.nt::after{content:'';position:absolute;inset:0;background:rgba(11,20,48,.64);pointer-events:none}.phdot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#D6003A;border:2px solid #fff;box-sizing:border-box;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}.phln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.phpill{position:absolute;transform:translate(-50%,0);background:#fff;border:1.5px solid #D6003A;color:#D6003A;font-size:13px;font-weight:700;border-radius:12px;padding:2px 10px;white-space:nowrap;z-index:3;pointer-events:none}.phitem{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:grab;filter:drop-shadow(0 0 3px #fff);touch-action:none}.phglow{position:absolute;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.8),rgba(255,210,122,.25) 45%,rgba(255,210,122,0) 70%);z-index:2;pointer-events:none}.phseg{position:absolute;right:10px;top:10px;z-index:4}.phempty{margin:12px;height:300px;border-radius:14px;background:#EFEBE7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 24px}.phempty b{font-size:18px}.phempty span{font-size:15px;color:#55504B;line-height:1.6}.phsh{background:#fff;margin:12px;border-radius:16px;padding:14px}.phst{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.phst span{width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid #E6E1DD;color:#C9C3BE;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}.phst .dn{background:#D6003A;border-color:#D6003A;color:#fff}.phst .cu{border-color:#D6003A;color:#D6003A;box-shadow:0 0 0 4px #FDE7EC}.pht{display:block;text-align:center;font-size:17px}.phd,.phnote{text-align:center;font-size:15px;color:#55504B;line-height:1.6;margin:4px 0 10px}.phpick{display:flex;align-items:center;justify-content:center}.bbstage{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .25s}.bblay{position:absolute;left:0;top:0}.bblay img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}.bblay svg{position:absolute;inset:0;width:100%;height:100%}
 .bbbef{position:absolute;inset:0;overflow:hidden}
 .bbctl{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .bbpill{background:#fff;border:0;border-radius:999px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;min-height:44px;color:#2B2A2E}.bbpill.dk{background:#2B2A2E;color:#fff}

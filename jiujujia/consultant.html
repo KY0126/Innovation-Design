@@ -65,16 +65,17 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .ver.sent{background:var(--head)}
 .steps{display:flex;gap:6px;flex-wrap:wrap}.steps span{font-size:12px;border:1px solid var(--line);border-radius:14px;padding:2px 10px}
 .steps span.on{background:var(--brand);border-color:var(--brand);color:#fff}.steps span.done{background:#E3F2E8;border-color:#BFE3CB;color:#0E6B2D}
-.jt .it{display:grid;grid-template-columns:52px 28px 1fr;min-height:34px}.jt .d{font-size:12px;color:#AAA6A0;text-align:right;line-height:1.3;padding-top:1px}
-.jt .dt{position:relative}.jt .dt i{position:absolute;left:8px;top:3px;width:12px;height:12px;border-radius:50%;background:#C9C7C3}
-.jt .it:not(:last-child) .dt:after{content:"";position:absolute;left:13px;top:15px;bottom:-3px;width:2px;background:#DDDBD7}
-.jt .t{font-size:13.5px;color:#A8A5A0;padding-left:4px;line-height:1.35}.jt .t small{display:block;font-size:12px;color:#B8B5B0}
-.jt .dn .d{color:var(--muted)}.jt .dn .dt i,.jt .dn .dt:after{background:var(--brand)!important}.jt .dn .t{color:var(--brand);font-weight:700}.jt .dn .t small{color:var(--muted);font-weight:400}
-.jt .cu .d{color:var(--ink);font-weight:700}.jt .cu .dt i{background:var(--brand);width:16px;height:16px;left:6px;top:1px;box-shadow:0 0 0 5px #F2C94C}.jt .cu .t{color:var(--brand);font-weight:900}.jt .cu .t small{color:var(--ink);font-weight:400}
-.jh{display:flex;align-items:flex-start;margin:4px 0 8px}.jh .s{flex:1;position:relative;height:20px}
-.jh .s i{display:block;width:12px;height:12px;border-radius:50%;background:#C9C7C3;margin:4px auto;position:relative;z-index:1}
-.jh .s:not(:last-child):after{content:"";position:absolute;top:9px;left:50%;right:-50%;height:2px;background:#DDDBD7}
-.jh .dn i,.jh .dn:after{background:var(--brand)!important}.jh .cu i{background:var(--brand);width:16px;height:16px;margin:2px auto;box-shadow:0 0 0 5px #F2C94C}
+.jt .it{display:grid;grid-template-columns:28px 1fr auto;column-gap:10px;min-height:44px}
+.jt .dt{position:relative}.jt .dt i{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #E6E1DD;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;color:#C9C3BE;z-index:1}
+.jt .it:not(:last-child) .dt:after{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:#E6E1DD}
+.jt .t{font-size:13.5px;color:#A6A09B;line-height:1.4;padding-top:3px;padding-bottom:8px;font-weight:700}.jt .t small{display:block;font-size:12px;color:#B8B2AD;font-weight:400}
+.jt .d{font-size:12px;color:#A6A09B;text-align:right;line-height:1.3;padding-top:5px;white-space:nowrap}
+.jt .dn .dt i{background:var(--brand);border-color:var(--brand);color:#fff}.jt .dn .t{color:#555}.jt .dn .t small{color:var(--muted)}.jt .dn .d{color:var(--muted)}
+.jt .cu .dt i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}.jt .cu .t{color:var(--ink);font-weight:900}.jt .cu .t small{color:var(--ink)}.jt .cu .d{color:var(--ink);font-weight:700}
+.jh{display:flex;align-items:flex-start;margin:4px 0 8px}.jh .s{flex:1;position:relative;height:30px}
+.jh .s i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #E6E1DD;margin:2px auto;position:relative;z-index:1;font-style:normal;font-size:13px;font-weight:700;color:#C9C3BE}
+.jh .s:not(:last-child):after{content:"";position:absolute;top:14px;left:50%;right:-50%;height:2px;background:#E6E1DD}
+.jh .dn i{background:var(--brand);border-color:var(--brand);color:#fff}.jh .cu i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
 .wk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}.wk .pk{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .wk .pk.open{border:1.5px solid var(--brand)}.wk .tg{float:right;font-size:12.5px;font-weight:700;color:var(--brand);background:none;border:0;cursor:pointer;padding:0}
 .wk .acc{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12.5px;line-height:1.8}.wk .acc .ok{color:var(--brand)}.wk .acc .now{color:var(--brand);font-weight:700}.wk .acc .no{color:#A8A5A0}.wk .acc .df{color:#C25A00}
@@ -184,7 +185,7 @@ async function boot(){
 }
 const handoffs=()=>HO;
 function cases(){return IDS().map(id=>ST.plans[id]).filter(Boolean)}
-function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm])=>`<div class="it ${st||'td'}"><div class="d">${d||''}</div><div class="dt"><i></i></div><div class="t">${t}${sm?`<small>${sm}</small>`:''}</div></div>`).join('')}</div>`}
+function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm],k)=>`<div class="it ${st||'td'}"${st==='cu'?' aria-current="step"':''}><div class="dt"><i>${k+1}</i></div><div class="t">${t}${sm?`<small>${sm}</small>`:''}</div><div class="d">${d&&d!=='現在'?d:''}</div></div>`).join('')}</div>`}
 function mdx(v){const m=String(v||'').match(/(\d{4}-)?(\d{1,2})[\/-](\d{1,2})/);return m?(+m[2])+'/'+m[3].padStart(2,'0'):''}
 function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中｜售後','ok'];if(p.phase>=3){const pv=p.pv||{};return [pv.status==='差異已核准'?'施工中｜差異已核准':'待施工排程','am']}if(p.phase===2)return ['待長輩確認','am'];if(p.phase===1)return ['新進案件｜待查看 AI 分析',''];return ['尚未評估','gray']}
 function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().length};
@@ -327,7 +328,7 @@ function tWork(p){const PV=(p.pv||{}).pins||[],ch=chosen(p.household_id).filter(
   ['V','長輩逐區驗收','師傅陪同',acc?'已驗收':'等待',['臥室','走道','浴室','玄關'].map(r=>(acc?'<span class="ok">✓ ':'<span class="no">○ ')+r+'</span>').join('<br>')+'<br><span class="no">長輩說有問題就退回相關項目</span>']];
  return `<div class="panel"><div class="ph">工作包與施工順序 <small>需要動工的項目由施工師傅先完成，安裝師傅再安裝設備</small></div><div class="pb">
  <div class="item" style="border:1px dashed #D4003C;border-radius:6px;padding:6px 8px;margin-bottom:8px"><span class="t"><b>AI 推薦人力</b><div class="s">依時段與地區，推薦這週有空的「示範地坪 C」與師傅「吳師傅」，同一天先施工、後安裝，一次到府</div></span><span class="sm mu">示範資料</span></div>
- <div class="jh">${st.map(x=>`<div class="s ${x}"><i></i></div>`).join('')}</div>
+ <div class="jh">${st.map((x,i)=>`<div class="s ${x}"${x==='cu'?' aria-current="step"':''}><i>${i+1}</i></div>`).join('')}</div>
  <div class="wk">${C.map(([k,n,team,tg,body],i)=>`<div class="pk${O[k]?' open':''}"><b>${n}</b><button class="tg" data-pk="${k}" aria-expanded="${!!O[k]}">${O[k]?'收合 ▴':'明細 ▾'}</button><div class="sm">${team}</div><span class="${T[st[i]]}" style="margin-top:6px;display:inline-block">${tg}</span>${O[k]?`<div class="acc">${body}</div>`:''}</div>`).join('')}</div>
  <p class="mu sm" style="margin-top:10px">前置工作未完成時，後續工單顯示等待；支援待料、延期、客戶改期與異常。師傅現場差異回報後由店員核准，店員不能覆蓋師傅的原始核對紀錄。</p></div></div>`}
 // ---------- 方案圖面（P4，從手機移到電腦版） ----------

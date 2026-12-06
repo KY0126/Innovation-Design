@@ -4,11 +4,12 @@ const { fresh, expect, tapDemo } = require('./helpers');
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const show = (page, stack) => page.evaluate(st => { const A = window.JJJAPP; A.S.stack = st; A.render(); }, stack);
 
-test('安裝前後對比、方案圖面、全家場域方案都用長輩家公版 3D 圖，舊陳家圖不再出現', async ({ page }) => {
+test('安裝前後對比、方案圖面、全家場域方案都用長輩家公版圖（12/06 起對比圖改用擺擺看公版 A 效果圖），舊陳家圖不再出現', async ({ page }) => {
   const errs = await login(page, '0912000002');
   for (const st of [['home', 'b3'], ['home', 'optA'], ['home', 'optA', 'optC'], ['home', 'pl']]) {
     await show(page, st); await page.waitForTimeout(300);
-    await expect(page.locator('#view img[src="home/tpl/A_plan.jpg"]').first()).toBeAttached();
+    await expect(page.locator('#view img[src="home/tpl/A_plan.jpg"], #view img[src^="home/s15/A"]').first()).toBeAttached();
+    for (const s of await page.locator('#view .cmpw > img').evaluateAll(a => a.map(i => i.getAttribute('src')))) expect(s).toMatch(/^home\/s15\/A\d\.jpg$|^ar\//);
     await expect(page.locator('#view img[src="home/plan.jpg"]')).toHaveCount(0);
   }
   await page.evaluate(() => window.JJJ.go('x24')); await page.waitForTimeout(300);
