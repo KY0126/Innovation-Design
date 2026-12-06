@@ -1,9 +1,9 @@
 # 揪居家｜進度檔（STATUS）
 
 > 唯一的進度檔（CLAUDE.md W5）。每完成一件就更新；新視窗開工先讀這份（W6）。
-> 最後更新：2026/12/06 18:40（S15-2 第 2 版＋擺擺看 A、D、B1、C1＋S17，分支 stage2-s15ad，PR 等「合併」）；2026/12/05 14:50（新帳號接手；代理模型分派，分支 stage2-agent-model，PR 等「合併」）；2026/12/05 14:00（換帳號交接 `docs/HANDOFF_1205.md`；9 題 PR #113 已合併 main 15d56f1；交接 zip 已更新）；2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
+> 最後更新：2026/12/06 18:40（S15-2 第 2 版＋擺擺看 A、D、B1、C1＋S17，分支 stage2-s15ad，PR #122 等「合併」）；2026/12/05 14:50（新帳號接手；代理模型分派，分支 stage2-agent-model，PR 等「合併」）；2026/12/05 14:00（換帳號交接 `docs/HANDOFF_1205.md`；9 題 PR #113 已合併 main 15d56f1；交接 zip 已更新）；2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
 
-## 12/06 S15-2 預估清單第 2 版＋擺擺看 A、D、B1、C1＋S17 進度條（使用者 18:02「照這樣改」；分支 stage2-s15ad，PR 等「合併」）
+## 12/06 S15-2 預估清單第 2 版＋擺擺看 A、D、B1、C1＋S17 進度條（使用者 18:02「照這樣改」；分支 stage2-s15ad，PR #122 等「合併」）
 - 示意：畫布「揪居家｜示意總表 2」S15_AD、S15_est、S15_est2、S17_progress 四塊板。
 - 擺擺看（`bb15.js`）：A 按鈕 44 像素、字 15；D「看預估清單」進改善方案頁（我家仍是預約到府丈量）；B1 選中商品時畫實際長度比例尺「實際 12 公分」；C1「放進自家照片看看」三步（選照片、點走道兩邊牆腳用 AR 走道寬定比例、照實際大小擺放＋白天／夜間），照片只在手機（object URL），不上傳。
 - 改善方案頁（`v5.js`）：預估合計放最上面、「最多約」上限；「可以直接買」寫售價（商品圖）、「到府丈量後報價」寫區間與計價依據；計價說明收合；給長輩看的確認卡；送門市店員改用合併清單。
@@ -128,7 +128,7 @@
 ## 待更新進 zip（說「更新」時照這張清單做）
 
 - （12/05 14:00 已全部更新進交接 repo `KY0126/jiujujia-handoff` 與 Releases 的 zip；舊清單見 git 歷史）
-- S15-2 第 2 版（PR 待開）：新檔 `e2e/tests/s15est.spec.js`；更新 `jiujujia/bb15.js`、`v5.js`、`app.html`、`admin.html`、`consultant.html`、`guide.js`、`docs/context/用語規範.md`、`e2e/tests/tpl-unify.spec.js`
+- S15-2 第 2 版（PR #122）：新檔 `e2e/tests/s15est.spec.js`；更新 `jiujujia/bb15.js`、`v5.js`、`app.html`、`admin.html`、`consultant.html`、`guide.js`、`docs/context/用語規範.md`、`e2e/tests/tpl-unify.spec.js`
 - S15 公版 C（PR #121）：新檔 `jiujujia/home/s15/closeC_*.jpg`（4 張）、`jiujujia/home/s15/cut_rail_frame.png`；更新 `home/s15/C0～C3.jpg`、`docs/design/S15_擺擺看/公版C實作截圖.jpg`
 - S15 擺擺看（PR #120）：新檔 `jiujujia/bb15.js`、`jiujujia/store10.js`、`jiujujia/home/s15/`（16 張）、`e2e/tests/bb15.spec.js`、`docs/design/S15_擺擺看/定稿實作截圖.jpg`（放進 zip 前先列清單問使用者，C10）
 
