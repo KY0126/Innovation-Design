@@ -19,11 +19,11 @@
     { sku: 'tv_he43', n: '禾聯 43型 4K QLED Google TV HX-43QM370F', cat: 'tv', img: A + '05.jpg', price: 11490, was: 18900 },
     { sku: 'dh_nwt6', n: 'NWT 威技 一級能效 6L 除濕機', cat: 'dehum', img: A + '06.jpg', price: 3588, was: 4890 },
     // 揪居家原型商品（與 store3.js 線上購物商品同價）
-    { sku: 'light', n: '感應夜燈（背膠免鑽孔）', cat: 'care', img: A + '07.jpg', price: 390 },
-    { sku: 'strip', n: '門檻提示燈條', cat: 'care', img: A + '09.jpg', price: 590 },
+    { sku: 'light', n: '感應夜燈（背膠免鑽孔）', cat: 'care', img: A + '07.jpg', price: 339, on: '米家感應夜燈2 藍牙版', no: '2119601' }, // 12/07 改官網實品（全國電子官網 12/04 掃描）
+    { sku: 'strip', n: '門檻提示燈條', cat: 'care', img: A + '09.jpg', price: 599, on: 'PHILIPS WiZ 全彩延伸燈帶 PW002', no: '2121308' },
     { sku: 'btn', n: '床邊大按鍵開關', cat: 'care', img: A + '10.jpg', price: 490 },
-    { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 350 },
-    { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 2800, inst: 1 },
+    { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310' },
+    { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 1499, item: 699, fee: 800, inst: 1, on: '手易坊 抗菌防滑超荷重扶手 52cm', no: '2162587' }, // 扶手 699＋師傅安裝 800（12/07 使用者選甲）
     { sku: 'gas', n: '瓦斯偵測器', cat: 'care', img: A + '11.jpg', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', cat: 'care', img: A + '11.jpg', price: 690 },
     { sku: 'plug', n: '智慧插座', cat: 'care', img: A + '12.jpg', price: 590 },
@@ -285,7 +285,7 @@
     const head = top('商品', { ph: '搜尋' }) + demo(p.cat === 'care' ? '價格沿用原型揪居家商品清單' : '');
     let body = S.es3d && p.cat === 'ac' ? `<div class="es3d" data-es3d="${p.sku}"><span class="es3dh">手指拖曳旋轉・雙指縮放</span></div>` : `<div class="espi"><img src="${p.img}" alt=""><i>1／${p.fit ? 6 : 4}</i></div>`;
     if (p.cat === 'ac') body += `<div class="esarb"><button data-es="3d" class="${S.es3d ? 'on' : ''}" aria-pressed="${!!S.es3d}">${S.es3d ? '看照片' : '3D 看看'}</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家看看</button></div>`;
-    body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : p.on ? `<div class="br">官網：${esc(p.on)}｜商品貨號 ${p.no}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${p.cat !== 'care' ? '<small>12/02 官網價</small>' : ''}</div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
       ${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
     let foot = `<div class="esab"><button class="a" data-esadd="${p.sku}">加入購物車</button><button class="b" data-esbuy="${p.sku}">直接購買</button></div>`;

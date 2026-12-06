@@ -12,8 +12,8 @@
 
   // ===================== ① 線上購物購物車（實體商品） =====================
   const SHOP = [
-    { sku: 'light', n: '感應夜燈', price: 390 }, { sku: 'strip', n: '門檻提示燈條', price: 590 }, { sku: 'btn', n: '床邊大按鍵開關', price: 490 },
-    { sku: 'mat', n: '止滑地墊', price: 350 }, { sku: 'rail', n: '起身扶手（含師傅安裝）', price: 2800 }, { sku: 'gas', n: '瓦斯偵測器', price: 1290 },
+    { sku: 'light', n: '感應夜燈', price: 339 }, { sku: 'strip', n: '門檻提示燈條', price: 599 }, { sku: 'btn', n: '床邊大按鍵開關', price: 490 },
+    { sku: 'mat', n: '止滑地墊', price: 139 }, { sku: 'rail', n: '起身扶手（含師傅安裝）', price: 1499 }, { sku: 'gas', n: '瓦斯偵測器', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', price: 690 }, { sku: 'plug', n: '智慧插座', price: 590 }, { sku: 'ih', n: 'IH 單口爐', price: 2490 },
     { sku: 'speaker', n: '語音報平安音箱', price: 1490 }, { sku: 'hygro', n: '溫濕度計', price: 490 }, { sku: 'rack', n: '電動曬衣架（含師傅安裝）', price: 6990 },
     { sku: 'washer', n: '洗脫烘洗衣機（1 級能效，含舊機回收）', price: 26900 }, { sku: 'ac', n: '1 級變頻冷氣（含標準安裝、舊機回收）', price: 32900 }, { sku: 'fridge', n: '1 級能效冰箱（含舊機回收）', price: 28900 },
@@ -151,11 +151,11 @@ CREATE TABLE IF NOT EXISTS faq_logs (id INTEGER PRIMARY KEY, user_id INTEGER, ro
     '全屋': [['臥室', 1.8, 1.6], ['走道', 4.2, 4.0], ['廚房', 1.8, 6.2], ['客廳', 6.4, 6.4], ['玄關', 8.0, 8.4]],
   };
   const PARTS = [
-    { id: 'light', n: '感應夜燈', c: '燈', p: 390, tool: 0, min: 5, f: ['臥室到浴室', '洗衣陽台', '全屋'] },
-    { id: 'strip', n: '門檻提示燈條', c: '條', p: 590, tool: 0, min: 8, f: ['臥室到浴室', '全屋'] },
+    { id: 'light', n: '感應夜燈', c: '燈', p: 339, tool: 0, min: 5, f: ['臥室到浴室', '洗衣陽台', '全屋'] },
+    { id: 'strip', n: '門檻提示燈條', c: '條', p: 599, tool: 0, min: 8, f: ['臥室到浴室', '全屋'] },
     { id: 'btn', n: '床邊大按鍵開關', c: '鈕', p: 490, tool: 0, min: 5, f: ['臥室到浴室'] },
-    { id: 'mat', n: '止滑地墊', c: '墊', p: 350, tool: 0, min: 2, f: ['臥室到浴室', '廚房', '洗衣陽台'] },
-    { id: 'rail', n: '起身扶手', c: '扶', p: 2800, tool: 1, min: 40, f: ['臥室到浴室', '全屋'] },
+    { id: 'mat', n: '止滑地墊', c: '墊', p: 139, tool: 0, min: 2, f: ['臥室到浴室', '廚房', '洗衣陽台'] },
+    { id: 'rail', n: '起身扶手', c: '扶', p: 1499, tool: 1, min: 40, f: ['臥室到浴室', '全屋'] },
     { id: 'gas', n: '瓦斯偵測器', c: '瓦', p: 1290, tool: 0, min: 10, f: ['廚房'] },
     { id: 'smoke', n: '煙霧偵測器', c: '煙', p: 690, tool: 0, min: 10, f: ['廚房', '全屋'] },
     { id: 'ih', n: 'IH 單口爐', c: 'IH', p: 2490, tool: 0, min: 5, f: ['廚房'] },

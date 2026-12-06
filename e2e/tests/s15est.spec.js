@@ -56,8 +56,8 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await page.evaluate(p => window.JJJ.api('/home/layout/parents', { method: 'PUT', body: { pins: p } }), PINS);
   await page.evaluate(() => { const J = window.JJJ; J.S.stack = ['home']; J.S.home = 'parents'; J.openBB(); }); await page.waitForTimeout(2000);
   await page.evaluate(() => { const s = window.JJJ.BB.state(); s.sel = s.pins[1].id; document.querySelector('[data-bbn="0"]').click(); }); await page.waitForTimeout(500);
-  await expect(page.locator('[data-bb="sheet"]')).toContainText('寬 12 公分（示意）');
-  await expect(page.locator('#bb15 svg text', { hasText: '實際 12 公分' })).toHaveCount(1);
+  await expect(page.locator('[data-bb="sheet"]')).toContainText('寬 8 公分（示意）');
+  await expect(page.locator('#bb15 svg text', { hasText: '實際 8 公分' })).toHaveCount(1);
   const reqs = []; page.on('request', r => { if (r.method() !== 'GET') reqs.push(r.url()); });
   await page.click('[data-bbs="photo"]'); await page.waitForTimeout(500);
   await expect(page.locator('#view .top h1')).toContainText('放進自家照片｜感應夜燈');
@@ -72,7 +72,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   // 實際大小：寬 = 12 公分 ×（兩點距離 ÷ 走道寬）
   const w = await page.locator('[data-ph="item"]').evaluate(e => e.getBoundingClientRect().width);
   const k = bx.width * (595 - 170) / 780 / 90;
-  expect(Math.abs(w - 12 * k)).toBeLessThan(2);
+  expect(Math.abs(w - 8 * k)).toBeLessThan(2);
   await expect(page.locator('.phimg')).toHaveClass(/nt/);
   await expect(page.locator('.phglow')).toHaveCount(1);
   await page.click('[data-ph="day"]'); await expect(page.locator('.phimg')).not.toHaveClass(/nt/);

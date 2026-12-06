@@ -66,7 +66,7 @@ test('擺擺看兩步驟：擺放（復原、全部清除）→ 看效果（開�
   await page.evaluate(() => { window.JJJAPP.S.wn.pick = 0; window.JJJAPP.render(); });
   await page.click('[data-k4rot="0|15"]');
   expect(await page.evaluate(() => window.JJJAPP.S.wn.build[0].rot)).toBe(15);
-  await expect(page.locator('.k4cart')).toContainText('NT$ 980');
+  await expect(page.locator('.k4cart')).toContainText('NT$ 938');
   await page.click('[data-k4ph="view"]');
   await expect(page.locator('.k4stp .on')).toContainText('看效果');
   // 12/03 照片模式：長輩家用定稿照片，不開放 720° 旋轉；夜間圖由照片算出
