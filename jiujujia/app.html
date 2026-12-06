@@ -256,6 +256,7 @@ select.fld{appearance:auto;-webkit-appearance:auto}
 .arnote{font-size:.86em;color:var(--muted);margin-bottom:8px;line-height:1.5}
 .arlink{display:block;width:100%;text-align:center;color:var(--brand);font-size:.95em;padding:9px 0 2px}
 .armode{margin:10px 12px 0}.arlink2{display:block;margin:8px auto 0;border:0;background:none;color:#A3002E;font:inherit;font-size:.9em;text-decoration:underline;cursor:pointer}
+.msplan{border-radius:10px;overflow:hidden;background:#F6F3EE}.msplan svg{display:block;width:100%;height:auto}
 .cmp .hpw,.cmpw{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#F6F3EE;user-select:none;-webkit-user-select:none}
 .cmpw .cmpa{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmpw .cmpa img{display:block;width:100%}
 .cmph{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
@@ -579,7 +580,7 @@ function arSheetInner(){const t=S.arT||0,done=t>=AR_T,run=t>0&&!done,M=S.mat||(S
  ${done?`<div class="arres"><div class="row"><span>床邊到浴室走道寬</span><b>${AR_RES.corridor_cm} cm</b></div><div class="row"><span>浴室門檻高度</span><b>${AR_RES.threshold_cm} cm</b></div><div class="row"><span>床邊到浴室門口</span><b>約 ${AR_RES.bed_bath_m} 公尺</b></div><div class="row"><span>沿路插座</span><b>${AR_RES.outlets} 個</b></div></div>${matCard()}`:''}
  ${run||done?'':'<div class="arnote">不拍照、不存影像，只存量到的數字。</div>'}`}</div>
  <button class="btn" ${done?'data-a="arUse"':'data-go="arm"'} id="arBtn" ${run||(done&&left)?'disabled':''}>${done?(left?`帶入量測結果（還有 ${left} 項未確認）`:'帶入量測結果'):run?'量測中…':'用手機實際量'}</button>
- ${run?'':`<button class="arlink" data-a="arScan" id="arDemo">先看示範怎麼量</button><button class="arlink" data-armode="manual">${done?'重新量測或改用手動輸入':'改用手動輸入'}</button>`}`}
+ ${run?'':`<button class="arlink" data-a="arScan" id="arDemo">先看示範怎麼量</button>`}`}
 function arApply(t){const $=id=>document.getElementById(id);if(!$('arGrid'))return;
  const c=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  $('arGrid').style.opacity=c(0.9,1.5);
@@ -725,8 +726,8 @@ b1:()=>`${hdr('揪居家｜居家安全評估')}<div class="scroll" style="paddi
 ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&S.cfg.measure_range)||{};const SRC={xr:'AR 實測',photo:'照片比例尺｜僅供參考',manual:'手動'},f=(k,l,u,ph,step)=>`<label class="mf"><span>${l}${(S.measSrc||{})[k]?` <span class="tag ok">${SRC[S.measSrc[k]]}</span>`:''}</span><span class="unit"><input class="fld" id="m_${k}" data-meas="${k}" type="number" inputmode="decimal" min="${(R[k]||[])[0]??''}" max="${(R[k]||[])[1]??''}" step="${step}" value="${esc(m[k]??'')}" placeholder="${ph}"><i>${u}</i></span></label>`;
  return `${hdr('量測尺寸',{aplus:true})}<div class="scroll" style="padding-top:12px">
  <div class="pad">${stepper(FSTEP,0)}<div class="muted" style="margin-top:6px">先量${EN()}家的夜間動線</div></div>
- <div class="pad" style="margin-top:10px">${measSeg('manual')}<button class="arlink2" data-armode="ar">看 AR 示範（模擬）</button></div>
- <div class="card" style="margin-top:12px">${AR_SVG}<div class="muted" style="font-size:.85em;margin-top:6px">從床邊走到浴室門口，量 A 走道寬度、B 浴室門檻高度、C 距離，也數一下沿路有幾個插座。</div></div>
+ <div class="pad" style="margin-top:10px">${measSeg('manual')}</div>
+ <div class="card" style="margin-top:12px">${(()=>{const M=window.JJJ&&window.JJJ.BB&&window.JJJ.BB.measParts?window.JJJ.BB.measParts({home:'parents'}):null;return M?`<div class="msplan"><svg viewBox="${M.vb}" role="img" aria-label="${EN()}家公版效果圖：A 走道寬度、B 浴室門檻高度、C 床邊到浴室門口">${M.svg}</svg></div>`:AR_SVG})()}<div class="muted" style="font-size:.85em;margin-top:6px">從床邊走到浴室門口，量 A 走道寬度、B 浴室門檻高度、C 距離，也數一下沿路有幾個插座。</div></div>
  <div class="card"><div class="meas">${f('corridor_cm','A｜走道寬度','cm','例如 92','1')}${f('threshold_cm','B｜浴室門檻高度','cm','例如 2','0.5')}${f('bed_bath_m','C｜床邊到浴室門口','公尺','例如 5','0.5')}</div>
   <div class="mf" style="margin-top:12px"><span>沿路可用的插座</span><div style="margin-top:6px">${[['0','沒有'],['1','1 個'],['2','2 個以上']].map(([v,l])=>`<button class="chip" data-outlet="${v}" aria-pressed="${String(m.outlets??'')===v}">${l}</button>`).join('')}</div></div>
   <div class="okbox" style="background:var(--note);color:var(--muted)">「AR 量測」：Android 手機用 AR 點兩點量距離；iPhone 與其他手機拍一張旁邊放了尺的照片換算長度（約 ±3–5 cm，門市到府會再複量）。也可用捲尺量好後輸入。不拍人；原始影像只為分析暫存，分析完即清除，成果可存入「長輩家」、「我家」或這次先不儲存。</div></div>

@@ -465,7 +465,35 @@
   document.addEventListener('pointerdown', e => { const it = e.target.closest && e.target.closest('[data-ph="item"]'); if (!it) return; e.preventDefault(); phDrag = it.closest('.phimg').getBoundingClientRect(); });
   document.addEventListener('pointermove', e => { if (!phDrag) return; const o = PH(); o.pos = [Math.min(.98, Math.max(.02, (e.clientX - phDrag.left) / phDrag.width)), Math.min(.98, Math.max(.02, (e.clientY - phDrag.top) / phDrag.height))]; const it = document.querySelector('[data-ph="item"]'); if (it) { it.style.left = o.pos[0] * 100 + '%'; it.style.top = o.pos[1] * 100 + '%'; } });
   document.addEventListener('pointerup', () => { if (phDrag) { phDrag = null; render(); } });
-  J.BB = { T, VW, XO, state: () => S.bb, cmpParts, pinsOf };
+
+  // 12/06 量測尺寸（手動輸入）改用這個家的公版效果圖，標出 A 走道寬、B 浴室門檻、C 床邊到浴室門口
+  function measParts(o = {}) {
+    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], v = VW[t.order[0]];
+    const kc = CURK; FORCE = { home: h, tpl, v: 0, night: false, pins: [], sel: null, zoom: 1, tx: 0, ty: 0, walk: null, cmp: false };
+    try {
+      const sill = t.sill[t.sill.length - 1], di = t.path.findIndex(q => Math.hypot(q[0] - sill[0], q[1] - sill[1]) < .2), cp = t.path.slice(0, di < 0 ? t.path.length : di + 1);
+      const hall = t.rooms['走道'] || [0, sill[1], 9, sill[1] + 1.1], ax = (sill[0] + t.path[0][0]) / 2;
+      // 只取臥室到浴室這一段，放大看清楚
+      const box = [t.rooms['臥室'], t.rooms['浴室'], [t.path[0][0], hall[1], sill[0], hall[3]]].filter(Boolean);
+      const cs = box.flatMap(([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([x, z]) => [P(v, x, z, 0), P(v, x, z, 2.5)]));
+      let X0 = Math.min(...cs.map(q => q[0])), X1 = Math.max(...cs.map(q => q[0])), Y0 = Math.min(...cs.map(q => q[1])), Y1 = Math.max(...cs.map(q => q[1]));
+      const pd = (X1 - X0) * .06; X0 = Math.max(0, X0 - pd); Y0 = Math.max(0, Y0 - pd); X1 = Math.min(v.w, X1 + pd); Y1 = Math.min(v.h, Y1 + pd);
+      const k = (X1 - X0) / 1000, R = '#D6003A';
+      const pt = (x, z, y = .05) => P(v, x, z, y).map(a => a.toFixed(1));
+      const tag = (L, [x, y]) => `<g transform="translate(${x},${y})"><circle r="${30 * k}" fill="${R}" stroke="#fff" stroke-width="${5 * k}"/><text y="${11 * k}" font-size="${32 * k}" font-weight="700" fill="#fff" text-anchor="middle">${L}</text></g>`;
+      const a0 = pt(ax, hall[1]), a1 = pt(ax, hall[3]);
+      const tick = (x, z) => { const q = pt(x - .15, z), r = pt(x + .15, z); return `<line x1="${q[0]}" y1="${q[1]}" x2="${r[0]}" y2="${r[1]}" stroke="${R}" stroke-width="${7 * k}" stroke-linecap="round"/>`; };
+      const cpts = cp.map(([x, z]) => pt(x, z).join(',')).join(' '), mid = cp[Math.max(1, Math.floor(cp.length / 2) - 1)];
+      const b0 = pt(sill[0] - .35, sill[1]), b1 = pt(sill[0] + .35, sill[1]);
+      const svg = `<image href="${B}${v.img}" x="0" y="0" width="${v.w}" height="${v.h}"/>
+        <polyline points="${cpts}" fill="none" stroke="#fff" stroke-width="${14 * k}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${cpts}" fill="none" stroke="${R}" stroke-width="${7 * k}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${16 * k} ${11 * k}"/>
+        <line x1="${a0[0]}" y1="${a0[1]}" x2="${a1[0]}" y2="${a1[1]}" stroke="#fff" stroke-width="${14 * k}"/><line x1="${a0[0]}" y1="${a0[1]}" x2="${a1[0]}" y2="${a1[1]}" stroke="${R}" stroke-width="${7 * k}"/>${tick(ax, hall[1])}${tick(ax, hall[3])}
+        <line x1="${b0[0]}" y1="${b0[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="#fff" stroke-width="${20 * k}" stroke-linecap="round"/><line x1="${b0[0]}" y1="${b0[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${R}" stroke-width="${12 * k}" stroke-linecap="round"/>
+        ${tag('A', pt(ax + .1, hall[3] + .5, .05))}${tag('B', pt(sill[0] + .5, sill[1] - .55, .05))}${tag('C', pt((cp[0][0] + cp[1][0]) / 2 + .55, (cp[0][1] + cp[1][1]) / 2, .05))}`;
+      return { vb: `${X0.toFixed(0)} ${Y0.toFixed(0)} ${(X1 - X0).toFixed(0)} ${(Y1 - Y0).toFixed(0)}`, svg, tpl };
+    } finally { FORCE = null; CURK = kc; }
+  }
+  J.BB = { T, VW, XO, state: () => S.bb, cmpParts, pinsOf, measParts };
 
   if (!document.getElementById('bb15Css')) {
     const st = document.createElement('style'); st.id = 'bb15Css'; st.textContent = `
