@@ -18,6 +18,7 @@
   const PDEF = { light: 390, strip: 590, rail: 2800, mat: 350 };
   const SH = () => window.JJJSHOP || { BY: {} };
   const price = k => { const p = SH().BY[k]; return p && p.price ? p.price : PDEF[k]; };
+  const SIZE = { light: '寬 12 公分', strip: '長 30 公分', rail: '高 75 公分', mat: '長 60 公分' }; // 示意，待換成商品規格（R10 改存 mm）
   const pimg = k => { const p = SH().BY[k]; return (p && p.img) || B + 'cut_' + k + '.png'; };
   const COL = { r: '#E5484D', y: '#E0A030', g: '#138F3B' };
   const near = (p, x, z, r) => Math.hypot(p.x - x, p.z - z) <= r;
@@ -116,9 +117,10 @@
   }
   const ppmOf = v => Math.hypot(...[0, 1].map(i => P(v, 1, 0)[i] - P(v, 0, 0)[i]));
   function pinSVG(v, p) {
-    const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), big = Math.max(sp.L * ppmOf(v), sp.m / CURK), r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
+    const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), real = sp.L * ppmOf(v), big = window.BB_REAL ? real : Math.max(real, sp.m / CURK) /* 12/06 B1 示意：BB_REAL 照實際尺寸畫；否則維持放大圖示，選中時加實際尺寸比例尺 */, r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
     const f = on ? 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #D4003C)' : 'drop-shadow(0 2px 3px rgba(0,0,0,.35))';
-    return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}</g>`;
+    const small = window.BB_REAL && Math.max(w, h) * CURK < 24, num = s.pins.indexOf(p) + 1;
+    return `<g data-pin="${p.id}" style="cursor:grab"><circle cx="${x.toFixed(1)}" cy="${(y - h / 2).toFixed(1)}" r="${(24 / CURK).toFixed(1)}" fill="#000" fill-opacity="0"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}${on && !window.BB_REAL ? `<g transform="translate(${x.toFixed(1)},${(y + 10 / CURK).toFixed(1)})"><rect x="${(-real / 2).toFixed(2)}" y="${-2 / CURK}" width="${Math.max(real, 2 / CURK).toFixed(2)}" height="${4 / CURK}" fill="#D6003A"/><rect x="${-58 / CURK}" y="${6 / CURK}" width="${116 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#fff" stroke="#D6003A" stroke-width="${1.5 / CURK}"/><text y="${21.5 / CURK}" font-size="${12.5 / CURK}" font-weight="700" fill="#D6003A" text-anchor="middle">實際 ${SIZE[p.k].replace(/^[^ ]+ /, '')}</text></g>` : ''}${small && !on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 16 / CURK).toFixed(1)})"><circle r="${12 / CURK}" fill="#D6003A" stroke="#fff" stroke-width="${2 / CURK}"/><text y="${4.5 / CURK}" font-size="${13 / CURK}" font-weight="700" fill="#fff" text-anchor="middle">${num}</text></g>` : ''}</g>`;
   }
   function zonesSVG(v, stt) {
     const t = TP(); let g = '', lab = ''; const s = v.w / 1000 / Math.max(1, ST().zoom * .75); // 放大時標籤不跟著變大
@@ -176,7 +178,7 @@
       return;
     }
     const sel = s.pins.find(p => p.id === s.sel);
-    if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>按住商品可以拖到別的位置</div></div><div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
+    if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>${SIZE[sel.k]}（示意）｜按住可以拖</div></div><button type="button" class="bbbtn g bbfull" data-bbs="photo" style="margin:0 0 10px">放進自家照片看看</button><div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
     const on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; });
     sh.innerHTML = `<div class="bbcap"><span>${s.rw ? `點一下放進${esc(J.homeName ? J.homeName() : '長輩家')}；按住商品可以拖` : '家人成員只能看，請長輩家的建立者調整'}</span>${s.home === 'parents' ? '<button type="button" data-bbs="optA">看正式檢核結果 ›</button>' : ''}</div>
       <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
@@ -243,6 +245,7 @@
       else if (d.bbx === 'walk') { if (TP().close) XO.open(true); else if (s.walk) { s.walk = null; draw(); } else { s.walk = { d: 0, pause: false, t: performance.now() }; s.sel = null; s.cmp = false; walkTick(); } }
       else if (d.bbadd) add(d.bbadd);
       else if (d.bbs === 'rm') { s.pins = s.pins.filter(p => p.id !== s.sel); s.sel = null; draw(); save(); }
+      else if (d.bbs === 'photo') { toast('示意：開啟自家照片，點走道兩側牆腳定比例'); }
       else if (d.bbs === 'done') { s.sel = null; draw(); }
       else if (d.bbs === 'optA') { if (J.go) J.go('optA'); }
       else if (d.bbs === 'cart') cart();
