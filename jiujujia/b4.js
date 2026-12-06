@@ -47,8 +47,8 @@
     }
     if (sub === 'corp') {
       return `${subs}<div class="card"><b>企業、品牌、物業的合作專案</b><div class="muted" style="font-size:.88em">擴展期開放：員工家庭福利、出題共創、新品引進。試點期先收提案。</div></div>
-        <div class="card k4dim"><span class="tag">員工家庭福利</span><b style="display:block;margin-top:6px">員工爸媽家的揪夜安</b><div class="muted" style="font-size:.85em">福委會補助一部分｜擴展期開放</div></div>
-        <div class="card k4dim"><span class="tag">出題共創</span><b style="display:block;margin-top:6px">冬天熱水器怎麼更安全？</b><div class="muted" style="font-size:.85em">瓦斯公司出題｜擴展期開放</div></div>
+        ${J.xpCard({ ban: 'pk/p_welfare.jpg', title: '員工爸媽家的揪夜安', tag: '員工家庭福利', desc: '合作企業的福委會補助一部分', need: 1 })}
+        ${J.xpCard({ title: '冬天熱水器怎麼更安全？', tag: '出題共創', desc: '瓦斯公司出題', need: 1 })}
         <div class="pad"><button class="btn ghost k4entry" data-go="wcorp" style="border-color:#1D6FB8;color:#1D6FB8">企業合作提案 ›</button></div>`;
     }
     const f = S.wfst || 'all', W = (D && D.works) || [], cnt = k => W.filter(w => k === 'all' || w.status === k).length;

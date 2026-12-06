@@ -128,7 +128,7 @@
       <div class="sec">保固</div>${care}
       <div class="glist">${dev.length ? dev.map(row).join('') : '<div class="gi muted" style="cursor:default">家電檔案還沒有資料</div>'}<button class="gi" data-go="wty"><span><b>看全部保固與線上報修</b><span class="muted" style="display:block;font-size:.85em">只列${esc(hn)}的家電，共 ${all.length} 項</span></span><span class="chev">›</span></button></div>
       <div class="sec">補貼</div>${sub}
-      ${mn ? '' : '<div class="card sbdim"><b>員工家庭福利補助</b><div class="muted" style="font-size:.86em;margin-top:4px">公司福委會補助員工爸媽家的揪夜安｜擴展期開放</div></div>'}</div>`;
+      ${mn ? '' : J.xpCard({ ban: 'pk/p_welfare.jpg', title: '員工家庭福利補助', desc: '合作企業的福委會補助員工爸媽家的揪夜安', need: 1 })}</div>`;
   };
   J.LOAD.wsub = async () => { const [w, s] = await Promise.all([api('/home/warranty'), api('/home/subsidy')]); S.wsub = { w, sub: s.data || {} }; };
 

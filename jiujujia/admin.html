@@ -356,6 +356,31 @@ td.nw{white-space:nowrap}
 .ck2{display:inline-block;width:14px;height:14px;border-radius:3px;border:1.5px solid var(--line);margin-right:6px;vertical-align:-2px;text-align:center;font-size:10px;line-height:11px;color:#fff}.ck2.on{background:var(--ok);border-color:var(--ok)}
 .simh{display:flex;align-items:center;gap:8px;margin:18px 0 10px;padding-top:12px;border-top:2px dashed var(--line);color:var(--muted);font-size:13px}.mg{margin-bottom:12px}.mgi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}.mk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.mk .l{font-size:12.5px;color:var(--muted)}.mk b{font-size:20px}.mk .s{font-size:11.5px;color:var(--muted)}.mk.good b{color:#2E9E5B}.mk.bad b{color:#E5484D}.hb{display:grid;grid-template-columns:110px 1fr 36px;align-items:center;gap:6px;font-size:13px;margin-top:5px}.hb i{display:block;height:8px;border-radius:4px;background:#D4003C;opacity:.75}.hb b{text-align:right}
 #view .b[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* 12/06 S19：示範帳號標籤＋手機版（900 以下：選單收進左上「選單」、表格改卡片） */
+.g-demo .lst button .tg{flex:none;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;background:#EFEDEB;color:#2B2B29;white-space:nowrap}
+.g-demo .lst button .tg.ep{background:#FDE7EC;color:#D6003A}
+.g-demo .lst button .r{flex:1;text-align:right;min-width:0}.g-demo .lst button[data-goapp] .r{white-space:nowrap}
+.g-demo .lst button.soon{opacity:.55;cursor:default}.g-demo .lst button.soon img{filter:grayscale(1)}
+.g-demo .avs{display:flex}.g-demo .avs img{width:24px!important;height:24px!important;border:2px solid #fff;margin-left:-8px}.g-demo .avs img:first-child{margin-left:0}
+#navBtn,#navScrim,.side .navx{display:none}
+@media (max-width:899.98px){
+ .app{display:block!important}
+ .side{position:fixed!important;left:0;top:0;bottom:0;width:286px;max-width:84vw;height:100%!important;z-index:90;transform:translateX(-105%);transition:transform .2s;display:flex!important;box-shadow:4px 0 18px rgba(0,0,0,.25)}
+ body.navon .side{transform:none}
+ body.navon #navScrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:89}
+ .side .navx{display:block;align-self:flex-end;min-height:40px;border:1px solid rgba(255,255,255,.4);border-radius:20px;background:none;color:inherit;padding:6px 14px;font-weight:700;margin-bottom:6px}
+ #navBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font-weight:700;font-size:14px}
+ .top{position:sticky;top:0;z-index:30}
+ .mtabs{display:none!important}
+ .g-demo .lst button{flex-wrap:wrap}.g-demo .lst button .r{flex-basis:100%;order:3;text-align:left;padding-left:36px}
+ .body table.mcard thead{display:none}
+ .body table.mcard,.body table.mcard tbody,.body table.mcard tr,.body table.mcard td{display:block;width:100%}
+ .body table.mcard tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+ .body table.mcard td{border:0!important;padding:3px 0!important;white-space:normal!important;text-align:left!important}
+ .body table.mcard td[data-l]:not(:first-child)::before{content:attr(data-l)'　';color:var(--muted);font-size:12.5px}
+ .body table.mcard td:first-child{font-weight:700;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -387,15 +412,17 @@ H.addEventListener('mouseenter',()=>hold=true);H.addEventListener('mouseleave',(
 document.getElementById('gate').addEventListener('focusin',e=>{if(e.target.matches('input'))hold=true});document.getElementById('gate').addEventListener('focusout',()=>hold=false);})();
 </script>
 <div id="envBadge" hidden>示範環境</div>
+<div id="navScrim"></div>
 <div class="app">
- <aside class="side" aria-label="主選單">
+ <aside class="side" id="side" aria-label="主選單">
+  <button type="button" class="navx" id="navX">關閉</button>
   <div class="logo"><i></i>揪居家企業營運資訊平台</div>
   <div class="nav" id="nav"></div>
   <div class="nav"><div class="grp">連結</div><button onclick="window.open('../app','_blank')">揪居家 App（手機）↗</button><button onclick="window.open('../consultant','_blank')">門市店員端（電腦）↗</button></div>
   <div class="acct"><div class="me"><img src="home/av/boss.png" alt=""><span><b id="acName">—</b><small id="acRole">—</small></span></div><button id="pwBtn" type="button">變更密碼</button><button class="b out" id="logoutBtn" type="button">登出</button></div>
  </aside>
  <div>
-  <div class="top"><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span></div>
+  <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span></div>
   <div class="mtabs" id="mtabs"></div>
   <main class="body"><div id="alerts" class="alerts" role="status"></div><div id="view"></div><div id="mapView" hidden></div><div id="opsView" hidden><div class="tb"><div class="meta"><span>門市 <b>Digital City 高雄民族店</b>（示範）</span><span>資料區間 <b id="mLabel">第 1 個月</b></span><span>最後更新 <b id="upd">—</b></span><span class="sync">與試點指標、派工排程同步</span></div>
  <button class="b pri" id="play" aria-pressed="false">播放</button><button class="b" id="step">下一個月</button><button class="b" id="reset">重設</button>
@@ -1198,11 +1225,19 @@ acct:()=>{const U=LD.users;if(!U)return LOADING;const st=(CFG&&CFG.stores)||[];
  <div><div class="panel"><div class="ph">新增員工帳號</div><form class="pb" id="uForm" novalidate><div class="f"><label for="uName">姓名</label><input class="fld" id="uName" name="name" required></div><div class="f"><label for="uEmail">Email</label><input class="fld" id="uEmail" name="email" type="email" required></div><div class="f"><label for="uRole">角色</label><select class="fld" id="uRole" name="role"><option value="advisor">門市店員</option><option value="tech">師傅</option><option value="hq">總部</option></select></div><div class="f"><label for="uStore">門市（總部免填）</label><select class="fld" id="uStore" name="store">${st.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}</select></div><button class="b pri" type="submit">建立帳號</button><div class="c-mu" style="margin-top:6px;font-size:12.5px">建立後會產生一組臨時密碼，請當面交給同仁；同仁登入後可在 App 的「變更密碼」修改。</div></form></div>
  <div class="panel"><div class="ph">變更我的密碼</div><form class="pb" id="myPwForm" novalidate><div class="f"><label for="pOld">目前密碼</label><input class="fld" id="pOld" name="old" type="password" autocomplete="current-password"></div><div class="f"><label for="pNew">新密碼（至少 8 個字元）</label><input class="fld" id="pNew" name="password" type="password" autocomplete="new-password"></div><button class="b pri" type="submit">更新密碼</button></form></div></div></div>`}
 });
+// 12/06 S19：示範帳號與 App 同步（同一批人、分組、頭像、職稱、編號）；右邊標「會開哪裡」；王主任功能擴展中
+function DEMO_G(){const T=(t,c)=>`<span class="tg${c?' '+c:''}">${t}</span>`,R=(e,a,n,r,id,t)=>`<button type="button" data-demo="${e}"><span class="nm"><img src="home/av/${a}.png" alt="">${n}</span><span class="r">${r}｜${id}</span>${t}</button>`;
+ return `<div class="c-mu dg">門市主管、總部</div>${R('manager@example.com','boss','張經理','總部營運','E0001',T('企業平台','ep'))}${R('store.mgr@example.com','clerk_lin','林店長','門市主管・高雄民族店','E0004',T('企業平台','ep'))}
+ <div class="c-mu dg">門市店員與師傅</div>${R('advisor@example.com','advisor','王小明','門市店員・高雄民族店','E0002',T('門市店員端'))}${R('tech@example.com','tech','吳師傅','師傅・高雄民族店','E0003',T('揪居家 App'))}
+ <div class="c-mu dg">家庭</div><button type="button" data-goapp="1"><span class="nm"><span class="avs">${['chen','grandma','sis','li'].map(a=>`<img src="home/av/${a}.png" alt="">`).join('')}</span>家庭帳號（4 位）</span><span class="r">開 App 再選人</span>${T('揪居家 App')}</button>
+ <div class="c-mu dg">延伸期</div><button type="button" class="soon" data-soon="1" aria-disabled="true"><span class="nm"><img src="home/av/biz.png" alt="">王主任</span><span class="r">商用客戶｜樂齡日照中心</span>${T('功能擴展中，敬請期待')}</button>`}
 function showGate(msg){ME=null;document.getElementById('gate').hidden=false;const e=document.querySelector('#gate .gerr');if(e)e.textContent=msg||'';const d=document.getElementById('gDemo');
  const BT='display:block;width:100%;margin-top:8px;padding:8px;border-radius:10px;border:2px solid #D4003C;background:#FAE0E8;color:#A3002E;font-weight:900;cursor:pointer';
- d.innerHTML=CFG&&CFG.demo?`<div class="g-demo demo-accounts"><button type="button" id="gDemoT" tabindex="-1" style="cursor:default"><span style="font-size:15px"><b>展示用</b>｜示範帳號</span></button><div class="lst"><div class="c-mu" style="font-size:12px">只在 Demo 版出現；資料都是示範，可重設。密碼皆為 demo1234</div><div class="c-mu dg">總部與門市（員工登入）</div>${[['manager@example.com','boss','張經理','總部','E0001'],['store.mgr@example.com','clerk_lin','林店長','門市主管・高雄民族店','E0004'],['advisor@example.com','advisor','王小明','門市店員・高雄民族店','E0002']].map(([e,a,n,r,id])=>`<button type="button" data-demo="${e}"><span class="nm"><img src="home/av/${a}.png" alt="">${n}</span><span class="r">${r}｜${id}</span></button>`).join('')}</div></div>`:''}
-async function enterHQ(u){ME=u;
+ d.innerHTML=CFG&&CFG.demo?`<div class="g-demo demo-accounts"><button type="button" id="gDemoT" tabindex="-1" style="cursor:default"><span style="font-size:15px"><b>展示用</b>｜示範帳號</span></button><div class="lst"><div class="c-mu" style="font-size:12px">只在 Demo 版出現；資料都是示範，可重設。密碼皆為 demo1234</div>${DEMO_G()}</div></div>`:''}
+async function enterHQ(u,demo){ME=u;
+ if(demo&&(u.role==='family'||u.role==='tech'||u.role==='ambassador')){location.href='app.html';return} // S19：示範帳號點師傅、家庭直接開 App（已登入）；手動輸入照舊擋下
  if(u.role==='family'||u.role==='tech'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('這是'+(u.role==='tech'?'師傅':'家庭')+'帳號，請改用揪居家 App（手機）。');return}
+ if(u.role==='business'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('商用客戶功能擴展中，敬請期待。');return}
  if(u.role==='advisor'){location.href='consultant.html';return}
  document.getElementById('gate').hidden=true;
  document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
@@ -1220,7 +1255,7 @@ async function authStart(){
  enterHQ(u)}
 document.getElementById('gForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]'),er=f.querySelector('.gerr');er.textContent='';b.disabled=true;
  try{const id=f.email.value.trim(),SID={E0001:'manager@example.com',E0002:'advisor@example.com',E0003:'tech@example.com',E0004:'store.mgr@example.com'},email=id.includes('@')?id:SID[id.toUpperCase()];if(!email){er.textContent='找不到這個員工編號';return}const d=await api('/auth/login',{method:'POST',body:{email,password:f.password.value},noGate:true});f.password.value='';await enterHQ(d.user)}catch(x){er.textContent=x.message}finally{b.disabled=false}});
-document.getElementById('gate').addEventListener('click',async e=>{if(e.target.closest('#gDemoT')){e.target.closest('.g-demo').classList.toggle('on');return}if(e.target.closest('#gForgot')){const er=document.querySelector('#gate .gerr');if(er)er.textContent='忘記密碼請洽資訊處服務台重設。';return}const dm=e.target.closest('button[data-demo]');if(dm){dm.disabled=true;try{const d=await api('/auth/login',{method:'POST',body:{email:dm.dataset.demo,password:(CFG&&CFG.demo_password)||'demo1234'},noGate:true});await enterHQ(d.user)}catch(x){const er=document.querySelector('#gate .gerr');if(er)er.textContent=x.message}finally{dm.disabled=false}return}const b=e.target.closest('button[data-fill]');if(!b)return;const f=document.getElementById('gForm');f.email.value=b.dataset.fill;f.password.value=(CFG&&CFG.demo_password)||''});
+document.getElementById('gate').addEventListener('click',async e=>{if(e.target.closest('[data-goapp]')){location.href='app.html?demo=1';return}if(e.target.closest('[data-soon]')){const er=document.querySelector('#gate .gerr');if(er)er.textContent='商用客戶功能擴展中，敬請期待。';return}if(e.target.closest('#gDemoT')){e.target.closest('.g-demo').classList.toggle('on');return}if(e.target.closest('#gForgot')){const er=document.querySelector('#gate .gerr');if(er)er.textContent='忘記密碼請洽資訊處服務台重設。';return}const dm=e.target.closest('button[data-demo]');if(dm){dm.disabled=true;try{const d=await api('/auth/login',{method:'POST',body:{email:dm.dataset.demo,password:(CFG&&CFG.demo_password)||'demo1234'},noGate:true});await enterHQ(d.user,true)}catch(x){const er=document.querySelector('#gate .gerr');if(er)er.textContent=x.message}finally{dm.disabled=false}return}const b=e.target.closest('button[data-fill]');if(!b)return;const f=document.getElementById('gForm');f.email.value=b.dataset.fill;f.password.value=(CFG&&CFG.demo_password)||''});
 document.getElementById('pwBtn').addEventListener('click',e=>{const b=e.currentTarget;b.textContent='員工帳號請洽資訊處服務台變更';setTimeout(()=>b.textContent='變更密碼',3000)});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}for(const k of ['ov','bk','staff','wl','hh','users'])delete LD[k];document.getElementById('gForm').reset();location.hash='';cur='live';showGate()});
 document.addEventListener('submit',e=>{if(e.target.id!=='myPwForm')return;e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]');
@@ -1356,5 +1391,13 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.gb');if(g){const r=g.getBoundingClientRect();show(g,r.left,r.bottom)}});
 document.addEventListener('focusout',()=>{if(!pinned)hide()});
 addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261130d"></script></body>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261130d"></script><script>
+// 12/06 S19：手機版選單抽屜＋表格轉卡片（每格加上欄名）
+(function(){const B=document.body,btn=document.getElementById('navBtn');const set=o=>{B.classList.toggle('navon',o);btn&&btn.setAttribute('aria-expanded',o)};
+ btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));
+ document.getElementById('side').addEventListener('click',e=>{if(e.target.closest('#nav button,#nav a'))set(false)});
+ const lab=()=>document.querySelectorAll('.body table').forEach(t=>{const H=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!H.length)return;t.classList.add('mcard');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(H[i]&&!td.dataset.l)td.dataset.l=H[i]}))});
+ new MutationObserver(lab).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
+</script>
+</body>
 </html>
