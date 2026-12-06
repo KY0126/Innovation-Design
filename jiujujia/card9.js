@@ -70,7 +70,7 @@
     if (p) h += `<div class="c9bg" data-c9="close"></div><div class="c9sheet" role="dialog" aria-modal="true" aria-label="商品小卡"><div class="grab"></div>
       <div class="c9hd"><img src="${p.img}" alt=""><div><b>${esc(p.n)}</b>${priceLine(p)}<div class="c9chip"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div></div></div>
       ${c.d ? rows(p.sku) + (C().d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button></div>`) : '<div class="muted" style="padding:12px 0">載入中…</div>'}
-      <button type="button" class="c9lk" data-c9go="esprod">看完整商品頁</button>${share(p.sku)}</div>`;
+      <button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button><button type="button" class="c9lk" data-c9go="esprod">看完整商品頁</button>${share(p.sku)}</div>`;
     return h;
   };
   // ---------- S13-2 門市掃 QR code／LINE 連結打開的商品頁 ----------
@@ -81,7 +81,7 @@
       ${st ? `<div class="c9st"><span><b>你在${st}</b><small>｜展示區第 2 區有實品</small></span><button type="button" data-c9="clerk">找店員示範</button></div>` : ''}
       <div class="c9big"><div class="im" style="background-image:url(${p.img})"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div>
         <div class="bd"><b class="t">${esc(p.n)}</b>${priceLine(p)}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
-      ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 12px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
+      ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 12px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
   };
   // ---------- S13-3 3D 商品頁 ----------
   V.p3d = () => {
@@ -154,7 +154,7 @@
     else if (d.c9s) { c.space = d.c9s; c.pick = 0; render(); }
     else if (d.c9go) {
       const sku = c.open || c.sku; c.sku = sku;
-      if (d.c9go === 'esprod') { S.esp = sku; go('esprod'); } else go(d.c9go);
+      if (d.c9go === 'esprod') { S.esp = sku; go('esprod'); } else if (d.c9go === 'bb') { c.open = null; if (J.openBB) J.openBB({ sku }); } else go(d.c9go);
     } else if (d.c9line) {
       const [sku, st] = d.c9line.split('|'), p = P(sku);
       window.open('https://line.me/R/share?text=' + encodeURIComponent(`${p.n} ${$(p.price)}，一起看看 ${linkOf(sku, st)}`), '_blank', 'noopener');
@@ -205,16 +205,16 @@
   });
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { keep = null; }, true));
 
-  // ---------- 線上購物商品頁：揪夜安商品加 3D 看看／在我家看看／長輩家 3D ----------
+  // ---------- 線上購物商品頁：揪夜安商品加「在長輩家擺擺看」（12/06 S15 定稿：原本 3D 看看／在我家看看／放在長輩家 3D 收成一顆，見 bb15.js） ----------
   J.JJJHOOK_C9 = 1;
   window.JJJHOOKS.push((v, el) => {
     if (v !== 'esprod' || !S.esp || !INFO[S.esp] || el.querySelector('.c9ent')) return;
     const at = el.querySelector('.espd'); if (!at) return;
-    at.insertAdjacentHTML('beforebegin', `<div class="c9ent"><button type="button" data-c9e="p3d">3D 看看</button><button type="button" data-c9e="par">在我家看看（AR）</button><button type="button" data-c9e="s3d">放在長輩家 3D</button></div>`);
+    at.insertAdjacentHTML('beforebegin', `<div class="c9ent"><button type="button" data-c9e="bb">在長輩家擺擺看</button></div>`);
   });
   view.addEventListener('click', e => {
     const t = e.target.closest('[data-c9e]'); if (!t) return; e.stopPropagation();
-    const c = C(); c.sku = S.esp; if (t.dataset.c9e === 's3d') { c.open = S.esp; c.tab = (PINS.find(x => x[1] === S.esp) || [])[3] || '走道'; }
+    const c = C(); c.sku = S.esp; if (t.dataset.c9e === 'bb') { if (J.openBB) J.openBB({ sku: S.esp }); return; }
     go(t.dataset.c9e);
   }, true);
 
@@ -264,7 +264,7 @@
 .c9ar .obj span{display:block;margin-top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
 .c9ar .bot{position:absolute;left:12px;right:12px;bottom:16px;display:grid;grid-template-columns:1fr 1.2fr;gap:10px;z-index:3}.c9ar .bot>*{min-height:52px;border-radius:26px;font:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
 .c9ar .w{background:#fff;color:#1D2433}.c9ar .r{background:${R};color:#fff}.c9ar .r:disabled{opacity:.6}
-.c9ent{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px 0}.c9ent button{min-height:40px;border-radius:12px;border:1px solid ${R};background:#fff;color:${R};font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.c9bb{margin-top:12px}.c9ent{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 12px 0}.c9ent button{min-height:40px;border-radius:12px;border:1px solid ${R};background:#fff;color:${R};font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;padding:0 4px}
 `; document.head.appendChild(s);
   }
 })();

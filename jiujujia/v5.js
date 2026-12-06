@@ -127,6 +127,7 @@
       ${main.map(x => optRow(sp, x)).join('')}
       ${ST.more ? more.map(x => optRow(sp, x)).join('') : `<div class="pad" style="padding-top:0;text-align:center"><button class="muted" data-v5more style="text-decoration:underline">更多選擇：免費調整${sp === 'bath' ? '、浴室門' : ''}、不處理</button></div>`}
       ${sp === 'hall' && /全國|簡易/.test(o.t) ? mountCard() : ''}
+      ${J.openBB ? `<div class="pad" style="padding-top:0"><button class="btn ghost" data-v5bb style="width:100%">到擺擺看調整位置</button><div class="muted" style="font-size:.8em;margin-top:4px;text-align:center">把建議商品放進${e(S0.n)}，拖到想要的位置、看裝好的樣子</div></div>` : ''}
       <div class="muted" style="font-size:.8em;padding:0 16px">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
       <div class="v5bar"><div class="r"><span>${e(S0.n)} <span style="color:${LC[S0.l][1]}">${LC[S0.l][0]}</span> → <b style="color:${LC[o.r][1]}">${LC[o.r][0]}</b></span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
         <button class="btn" data-v5ok>確定這個方式</button></div></div>`;
@@ -164,12 +165,13 @@
   // ---------- 互動 ----------
   const keepScroll = fn => { const sc = document.querySelector('.scroll'), y = sc ? sc.scrollTop : 0; fn(); const s2 = document.querySelector('.scroll'); if (s2) s2.scrollTop = y; };
   document.addEventListener('click', ev => {
-    const t = ev.target.closest('[data-v5go],[data-v5opt],[data-v5style],[data-v5combo],[data-v5more],[data-v5view],[data-v5ok],[data-v5toC],[data-v5handoff],[data-v5mount]'); if (!t) return;
+    const t = ev.target.closest('[data-v5go],[data-v5opt],[data-v5style],[data-v5combo],[data-v5more],[data-v5view],[data-v5ok],[data-v5toC],[data-v5handoff],[data-v5mount],[data-v5bb]'); if (!t) return;
     if (t.dataset.v5mount) { ST.mount = t.dataset.v5mount; save(); keepScroll(J.render); return; }
     if (t.dataset.v5go) { ST.sp = t.dataset.v5go; ST.more = false; ST.pct = 50; save(); go('opt'); return; }
     if (t.dataset.v5style) { const [id, n] = t.dataset.v5style.split('|'); ST.style[id] = n; ev.stopPropagation(); save(); keepScroll(J.render); return; }
     if (t.dataset.v5opt) { const [sp, id] = t.dataset.v5opt.split('|'); const o = optOf(sp, id); if (o.door) { ST.door = ST.door.on && ST.door.id === id ? { on: false } : { on: true, id }; } else ST.sel[sp] = id; save(); keepScroll(J.render); return; }
     if (t.dataset.v5combo) { ST.combo = t.dataset.v5combo; ST.sel[ST.sp] = SP[ST.sp].combo[ST.combo]; save(); keepScroll(J.render); return; }
+    if (t.hasAttribute('data-v5bb')) { if (J.S) J.S.home = 'parents'; J.openBB({ room: SP[ST.sp].n }); return; }
     if (t.hasAttribute('data-v5more')) { ST.more = true; save(); keepScroll(J.render); return; }
     if (t.dataset.v5view) { ST.view = t.dataset.v5view; save(); keepScroll(J.render); return; }
     if (t.hasAttribute('data-v5ok')) { ST.sel[ST.sp] = cur(ST.sp).id; ST.ok[ST.sp] = true; save(); const next = Object.keys(SP).find(k => !ST.ok[k]); if (next) { ST.sp = next; ST.more = false; save(); go('opt'); J.toast('已選好，接著看' + SP[next].n); } else go('optA'); return; }
