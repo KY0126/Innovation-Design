@@ -1,5 +1,5 @@
 // 揪居家｜S13 3D 場景 → 商品小卡 → AR（12/05 使用者定稿 S13；試點只做臥室到浴室）
-// S13-1 長輩家 3D 導覽（s3d）：長輩家公版 3D 圖上的紅點，點了打開商品小卡（同一頁的抽屜）
+// S13-1 長輩家 3D 導覽（s3d）：12/06 刪除，改由擺擺看（bb15.js）；PINS 只留來決定小卡預設空間
 // S13-2 商品小卡：價格與線上購物同一份（JJJSHOP.BY）；加入我家（選長輩家與空間，可「更換」）、加入購物車、看完整商品頁、用 LINE 傳送
 // S13-2 門市掃 QR code（pc）：固定連結 app.html#p=sku（門市 QR 加 &s=mz），沒登入先登入，登入後回到同一張
 // S13-3 3D 商品頁（p3d）：three.js 依實際尺寸建模，可拖曳旋轉、兩指縮放、顯示尺寸
@@ -21,8 +21,8 @@
     btn: { size: [8.6, 8.6, 1.2], k3: [['8.6 公分', '大按鍵'], ['免鑽孔', '背膠黏貼'], ['躺著按得到', '床邊用']], spec: [['尺寸', '8.6 × 8.6 公分'], ['安裝', '背膠黏貼在床邊']], ar: '貼在床邊伸手處' },
   };
   // 長輩家公版 3D 圖（home/tpl/A_3d.jpg）上的紅點：[編號, sku, 名稱, 空間, 左%, 上%]
+  const TABS = ['臥室', '走道', '浴室']; // 小卡「更換」可選的空間
   const PINS = [[1, 'light', '感應夜燈', '走道', 48, 42], [1, 'light', '感應夜燈', '臥室', 46, 17], [2, 'rail', '扶手', '臥室', 55, 29], [3, 'strip', '門檻燈條', '浴室', 61, 39], [4, 'mat', '止滑墊', '浴室', 69, 47]];
-  const TABS = ['臥室', '走道', '浴室'];
   const P = sku => SH().BY[sku];
   const tierTxt = () => { const T = SH().TIERS; return T.length ? `${T[0][0]} 件 ${T[0][2]}｜${T[1][0]}～${T[2][0] - 1} 件 ${T[1][2]}` : ''; };
   const night = sku => SH().NIGHT.items.find(x => x.sku === sku);
@@ -59,20 +59,6 @@
   const share = (sku, store) => `<div class="c9sh"><span><b>傳給家人一起看</b><small>對方打開就是這張商品頁，價格一樣</small></span><button type="button" data-c9line="${sku}${store ? '|' + store : ''}">用 LINE 傳送</button></div>`;
   const priceLine = p => `<div class="c9pz"><b>${$(p.price)}</b>${p.was ? `<s>${$(p.was)}</s>` : ''}${night(p.sku) ? `<span>${tierTxt()}</span>` : ''}</div>`;
 
-  // ---------- S13-1 長輩家 3D 導覽＋S13-2 小卡抽屜 ----------
-  V.s3d = () => {
-    const c = C(), tab = c.tab || '走道', img = c.dark ? 'home/tpl/A_night.jpg' : 'home/tpl/A_3d.jpg', p = c.open && P(c.open);
-    let h = `${J.stf(esc(elder()) + '｜3D 看看')}<div class="scroll c9">
-      <div class="c9tab">${TABS.map(t => `<button type="button" class="${t === tab ? 'on' : ''}" data-c9t="${t}">${t}</button>`).join('')}</div>
-      <div class="c9scene"><div class="in"><img src="${img}" alt="${esc(elder())} 3D 示意（長輩家公版）">${PINS.filter(x => x[3] === tab || !c.walk).map(x => `<button type="button" class="c9pin${x[3] === tab ? '' : ' dim'}" style="left:${x[4]}%;top:${x[5]}%" data-c9open="${x[1]}" aria-label="${x[2]}"><i>${x[0]}</i>${x[3] === tab ? `<span>${x[2]}</span>` : ''}</button>`).join('')}</div><span class="c9hint">點紅點看商品</span>${c.walk ? `<div class="c9walk">第 ${TABS.indexOf(tab) + 1} 段：${tab}</div>` : ''}</div>
-      <div class="c9card"><b>點家裡的東西，看商品小卡</b><p>紅點是揪夜安會用到的 4 件；顏色和尺寸都是實際大小，可以從臥室一路看到浴室。</p></div>
-      <div class="c9two g"><button type="button" class="b" data-c9="walk">${c.walk ? '停止' : '走一遍（第一人稱）'}</button><button type="button" class="b" data-c9="dark">${c.dark ? '開燈' : '關燈看看'}</button></div></div>`;
-    if (p) h += `<div class="c9bg" data-c9="close"></div><div class="c9sheet" role="dialog" aria-modal="true" aria-label="商品小卡"><div class="grab"></div>
-      <div class="c9hd"><img src="${p.img}" alt=""><div><b>${esc(p.n)}</b>${priceLine(p)}<div class="c9chip"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div></div></div>
-      ${c.d ? rows(p.sku) + (C().d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button></div>`) : '<div class="muted" style="padding:12px 0">載入中…</div>'}
-      <button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button><button type="button" class="c9lk" data-c9go="esprod">看完整商品頁</button>${share(p.sku)}</div>`;
-    return h;
-  };
   // ---------- S13-2 門市掃 QR code／LINE 連結打開的商品頁 ----------
   V.pc = () => {
     const c = C(), p = P(c.sku); if (!p) return `${J.stf('商品')}<div class="scroll"><div class="card muted">找不到這個商品</div></div>`;
@@ -101,7 +87,8 @@
       <div class="bot"><label class="w">拍照<input type="file" accept="image/*" capture="environment" data-c9f="1" hidden></label><button type="button" class="r" data-c9="arsave" ${a.placed ? '' : 'disabled'}>放好了，存到我家</button></div></div>`;
   };
 
-  J.LOAD.s3d = async () => { await loadCard(C().open || 'light'); };
+  // 12/06 S13 收斂：舊的長輩家 3D 看看（s3d）刪除，紅點、關燈、走一遍改由擺擺看（bb15.js）；舊連結回首頁
+  if (S.stack && S.stack.includes('s3d')) S.stack = S.stack.filter(v => v !== 's3d');
   J.LOAD.pc = async () => { await loadCard(C().sku || 'light'); };
   J.LOAD.p3d = async () => { };
   J.LOAD.par = async () => { if (!C().d) await loadCard(C().sku || 'light'); };
@@ -144,13 +131,10 @@
 
   // ---------- 事件 ----------
   const view = document.getElementById('view');
-  let walkT = null;
   view.addEventListener('click', async e => {
-    const t = e.target.closest('[data-c9],[data-c9t],[data-c9open],[data-c9go],[data-c9h],[data-c9s],[data-c9line]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-c9],[data-c9go],[data-c9h],[data-c9s],[data-c9line]'); if (!t || t.disabled) return;
     e.stopPropagation(); const d = t.dataset, c = C();
-    if (d.c9t) { c.tab = d.c9t; render(); }
-    else if (d.c9open) { c.open = d.c9open; c.pick = 0; c.space = (PINS.find(x => x[1] === d.c9open && x[3] === (c.tab || '走道')) || PINS.find(x => x[1] === d.c9open))[3]; render(); await loadCard(d.c9open); render(); }
-    else if (d.c9h) { c.hid = +d.c9h; render(); }
+    if (d.c9h) { c.hid = +d.c9h; render(); }
     else if (d.c9s) { c.space = d.c9s; c.pick = 0; render(); }
     else if (d.c9go) {
       const sku = c.open || c.sku; c.sku = sku;
@@ -162,12 +146,7 @@
       const a = d.c9;
       if (a === 'close') { c.open = null; c.pick = 0; render(); }
       else if (a === 'pick') { c.pick = !c.pick; render(); }
-      else if (a === 'dark') { c.dark = !c.dark; render(); }
-      else if (a === 'walk') {
-        if (c.walk) { c.walk = 0; clearInterval(walkT); render(); return; }
-        c.walk = 1; c.dark = 1; c.tab = TABS[0]; render(); let i = 0;
-        walkT = setInterval(() => { if (!c.walk || (S.stack[S.stack.length - 1] !== 's3d')) return clearInterval(walkT); i++; if (i >= TABS.length) { c.walk = 0; clearInterval(walkT); toast('從臥室走到浴室，一路有光'); } else c.tab = TABS[i]; render(); }, 1600);
-      } else if (a === 'save' || a === 'arsave') {
+      else if (a === 'save' || a === 'arsave') {
         const sku = c.open || c.sku;
         if (!c.hid) { toast('先用家庭帳號登入，才能存到長輩家'); return; }
         try { const r = await api('/home/picks', { method: 'POST', body: { sku, household_id: c.hid, space: c.space || '走道', src: a === 'arsave' ? 'AR' : (c.store ? '門市 QR' : '小卡') } }); await loadCard(sku); toast(`已加入${r.home}・${r.space}`); if (a === 'arsave') { stopCam(); S.stack.pop(); } render(); } catch (er) { toast(er.message); }
@@ -221,13 +200,7 @@
   if (!document.getElementById('c9Css')) {
     const s = document.createElement('style'); s.id = 'c9Css'; s.textContent = `
 .c9{background:#F4F2F0}.c9 small,.c9sheet small{display:block;color:#7A736D;font-size:12px}
-.c9tab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px 0}.c9tab button{min-height:44px;border-radius:12px;border:1px solid #e6e1dc;background:#fff;font:inherit;font-weight:800;cursor:pointer;text-align:center;justify-content:center}.c9tab .on{background:${R};border-color:${R};color:#fff}
-.c9scene{position:relative;margin:12px;border-radius:16px;overflow:hidden;background:#F1EFEC;aspect-ratio:1/0.92}.c9scene .in{position:absolute;inset:0;transform:scale(1.55);transform-origin:56% 37%}.c9scene img{display:block;width:100%;height:100%;object-fit:cover}
 .c9hint{position:absolute;right:10px;bottom:10px;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px}
-.c9pin{position:absolute;transform:translate(-15px,-50%) scale(.65);transform-origin:15px 50%;display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;font:inherit}
-.c9pin i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#fff;color:${R};font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(212,0,60,.35),0 2px 6px rgba(0,0,0,.25)}
-.c9pin span{background:rgba(29,36,51,.86);color:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px;white-space:nowrap}.c9pin.dim{opacity:.45;z-index:1}.c9pin:not(.dim){z-index:2}.c9pin:not(.dim) i{background:${R};color:#fff}
-.c9walk{position:absolute;left:12px;top:12px;background:rgba(29,36,51,.86);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
 .c9card,.c9box{margin:0 12px 12px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.c9card p{margin:6px 0 0;color:#6B6560;font-size:13.5px;line-height:1.6}.c9box{padding:2px 16px}
 .c9two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.c9two.g{margin:0 12px 16px}.c9two button{min-height:48px;border-radius:24px;font:inherit;font-weight:800;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
 .c9two .a{border:0;background:${R};color:#fff}.c9two .b{border:1px solid ${R};background:#fff;color:${R}}.c9two.g .b{border-color:#e6e1dc;color:#1D2433;border-radius:14px}.c9two button:disabled{opacity:.6;cursor:default}

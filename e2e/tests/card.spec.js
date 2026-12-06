@@ -3,29 +3,26 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const logout = page => page.evaluate(async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }); });
 
-test('S13 長輩家 3D：點紅點開小卡，價格與線上購物同一份；更換空間後加入我家，存進資料庫', async ({ page }, info) => {
+test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格與線上購物同一份；更換空間後加入我家，存進資料庫；3D 商品頁與 AR', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
-  await page.evaluate(async () => { const J = window.JJJ; J.S.stack = ['home', 's3d']; await J.LOAD.s3d(); J.render(); }); await page.waitForTimeout(600);
-  await expect(page.locator('#view')).toContainText('3D 看看');
-  expect(await page.locator('.c9pin').count()).toBe(5);
-  await page.click('[data-c9t="浴室"]'); await page.click('.c9pin:not(.dim)[data-c9open="mat"]'); await page.waitForTimeout(800);
+  expect(await page.evaluate(() => typeof window.JJJ.V.s3d)).toBe('undefined');
+  const openCard = sku => page.evaluate(async sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); }, sku);
+  await openCard('mat'); await page.waitForTimeout(800);
   const price = await page.evaluate(() => window.JJJSHOP.BY.mat.price);
-  await expect(page.locator('.c9sheet')).toContainText('$' + price.toLocaleString());
-  await page.locator('.c9bg').dispatchEvent('click');
-  await page.click('[data-c9t="走道"]'); await page.click('.c9pin:not(.dim)[data-c9open="light"]'); await page.waitForTimeout(800);
-  await expect(page.locator('.c9sheet')).toContainText('$390');
-  await expect(page.locator('.c9sheet')).toContainText('建議 3 顆');
+  await expect(page.locator('#view')).toContainText('$' + price.toLocaleString());
+  await openCard('light'); await page.waitForTimeout(800);
+  await expect(page.locator('#view')).toContainText('$390');
   await page.click('[data-c9="pick"]'); await page.click('[data-c9s="臥室"]');
   await expect(page.locator('.c9to')).toContainText('臥室');
-  await page.click('.c9sheet [data-c9="save"]'); await page.waitForTimeout(800);
-  await expect(page.locator('.c9sheet [data-c9="save"]')).toHaveText('已加入我家');
+  await page.click('#view [data-c9="save"]'); await page.waitForTimeout(800);
+  await expect(page.locator('#view [data-c9="save"]')).toHaveText('已加入我家');
   const picks = await page.evaluate(async () => (await window.JJJ.api('/home/picks')).picks);
   expect(picks.some(p => p.sku === 'light' && p.space === '臥室')).toBe(true);
   // 3D 商品頁與 AR
-  await page.click('.c9sheet [data-c9go="p3d"]'); await page.waitForSelector('[data-c93d][data-ready="1"]', { timeout: 15000 });
+  await page.click('#view [data-c9go="p3d"] >> nth=0'); await page.waitForSelector('[data-c93d][data-ready="1"]', { timeout: 15000 });
   await page.click('[data-c9go="par"]'); await page.waitForTimeout(600);
   await expect(page.locator('[data-c9="arsave"]')).toBeDisabled();
   const box = await page.locator('#c9ar').boundingBox(); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.55); await page.waitForTimeout(300);
