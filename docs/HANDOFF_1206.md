@@ -68,3 +68,14 @@
 - LINE 後台：使用者的內建瀏覽器已登入 LINE Official Account Manager 與 LINE Developers。
 - 畫布發布流程：`upload_asset`（檔案放 /home/claude 底下）→ `read_file` 取 `project/canvas.json` → 產生 `project/*.dc.html` 與 canvas.json → `publish_files`（patch，base_version＝最新版）。
 - e2e：`cd e2e && npx playwright test -c pw.local.config.js`（全套約 14 分鐘）；`cd tests && npm run check`。
+
+## 8. 12/07 實作進度（這個視窗）
+
+| 項目 | 分支／PR | 狀態 |
+|---|---|---|
+| 6b 揪夜安改官網實品 | stage2-s21／PR #130 | ✅ 全套測試過，等「合併」 |
+| 4 揪揪大腦合一（jiujiu-kb.json 唯一題庫、tools/kb-sync.mjs、生活顧問改門市店員、LINE 回答揪揪署名） | stage2-s21-kb（疊在 #130 上） | ✅ |
+| 5 Demo LINE 橋（migration、demo-push、line-webhook 6 碼綁定、demoline.js、會員中心綁定卡） | stage2-s21-kb | ✅ 等部署 |
+| 6 AR（4 件 GLB＋USDZ、3D 商品頁真模型、依手機開原生 AR） | stage2-s21-kb | ✅ 等實機測 |
+| 部署 | `docs/deploy_S21.md` | 等使用者 |
+| 實機測試 | — | 等使用者 |

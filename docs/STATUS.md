@@ -1,7 +1,7 @@
 # 揪居家｜進度檔（STATUS）
 
 > 唯一的進度檔（CLAUDE.md W5）。每完成一件就更新；新視窗開工先讀這份（W6）。
-> 最後更新：2026/12/06 23:10（交接 `docs/HANDOFF_1206.md`：Demo 版接 LINE 推播、揪揪大腦合一、AR 正式版，使用者「照建議」，下一步 C13 修改稿）；2026/12/06 22:35（S13 PR #125 已合併；S19、S20 PR #126 合併 main）；2026/12/06 19:20（PR #122、#123 已合併，main d6c8e90，CI 全過）；2026/12/06 18:40（S15-2 第 2 版＋擺擺看 A、D、B1、C1＋S17，分支 stage2-s15ad，PR #122 等「合併」）；2026/12/05 14:50（新帳號接手；代理模型分派，分支 stage2-agent-model，PR 等「合併」）；2026/12/05 14:00（換帳號交接 `docs/HANDOFF_1205.md`；9 題 PR #113 已合併 main 15d56f1；交接 zip 已更新）；2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
+> 最後更新：2026/12/07 08:40（S21 實作完成：揪夜安官網實品 PR #130、揪揪大腦合一＋Demo LINE 橋＋AR 分支 stage2-s21-kb；部署步驟 docs/deploy_S21.md）；2026/12/06 23:10（交接 `docs/HANDOFF_1206.md`：Demo 版接 LINE 推播、揪揪大腦合一、AR 正式版，使用者「照建議」，下一步 C13 修改稿）；2026/12/06 22:35（S13 PR #125 已合併；S19、S20 PR #126 合併 main）；2026/12/06 19:20（PR #122、#123 已合併，main d6c8e90，CI 全過）；2026/12/06 18:40（S15-2 第 2 版＋擺擺看 A、D、B1、C1＋S17，分支 stage2-s15ad，PR #122 等「合併」）；2026/12/05 14:50（新帳號接手；代理模型分派，分支 stage2-agent-model，PR 等「合併」）；2026/12/05 14:00（換帳號交接 `docs/HANDOFF_1205.md`；9 題 PR #113 已合併 main 15d56f1；交接 zip 已更新）；2026/12/05（定稿完整版 PR #111 已合併，main 8dc9f98）；2026/12/05 01:05（定稿完整版實作開工，分支 stage2-member2；PR #110 已合併 main 17d9ae7）；2026/12/04 20:40（會員中心「我的推薦碼」「保固補貼紀錄」，分支 stage2-referral，PR #110 等「合併」）；2026/12/04 19:56（服務包價格 PR #109 已合併，main 6e00d69）；2026/12/04 14:05（情境方案 x35 PR #103 已合併，main edd4223；頭像 PR #101 已合併；svc4 測試日期修正 PR #102 已合併）；2026/12/04 07:50（用語統一為「師傅」，PR #100 已合併）；2026/12/02 22:55（目前版本 S20 改寫 PR #88／main 87e7392）
 
 ## 12/06 S19 示範帳號同步＋企業平台手機版（使用者 19:43「照這樣改」；PR #126 已合併）
 - 示意：畫布 S19_login。
@@ -151,6 +151,7 @@
 ## 待更新進 zip（說「更新」時照這張清單做）
 
 - （12/05 14:00 已全部更新進交接 repo `KY0126/jiujujia-handoff` 與 Releases 的 zip；舊清單見 git 歷史）
+- S21（PR #130、stage2-s21-kb）：新檔 `jiujujia/jiujiu-kb.json`、`jiujiu-kb.js`、`demoline.js`、`jiujujia/models/*.glb｜*.usdz`、`tools/kb-sync.mjs`、`tools/ar-models.py`、`supabase/functions/demo-push/`、`supabase/functions/line-webhook/kb.json`、migration `20261207090000_jjj_demo_line_bind.sql`、`docs/deploy_S21.md`；更新 shop/store3/stage2/bb15/card9/member.js、line-webhook
 - S19／S20（PR #126）：新檔 `jiujujia/home/av/biz.png`、`jiujujia/pk/p_welfare.jpg`、`e2e/tests/s19s20.spec.js`；更新 `jiujujia/app.html`、`admin.html`、`xp.js`、`ref.js`、`b4.js`、`e2e/tests/ext.spec.js`、`pilot.spec.js`、`referral.spec.js`
 - S13 刪除 s3d（PR #125）：更新 `jiujujia/card9.js`、`app.html`、`e2e/tests/card.spec.js`
 - S18 量測尺寸（PR #123）：新檔 `e2e/tests/s18meas.spec.js`；更新 `jiujujia/app.html`、`bb15.js`、`v5.js`
