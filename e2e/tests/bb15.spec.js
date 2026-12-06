@@ -48,7 +48,7 @@ test('S15 從線上購物商品頁進擺擺看：商品放到建議位置、拖�
   expect(errs).toEqual([]);
 });
 
-test('S15 我家用公版 C：四個角度、平面圖上比較與走一遍；兩個家分開存', async ({ page }, info) => {
+test('S15 我家用公版 C：四個角度、區域特寫與感應式走一遍（床已移到南牆）；兩個家分開存', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page);
   await page.evaluate(() => { const J = window.JJJ; J.S.home = 'mine'; J.openBB(); }); await page.waitForTimeout(1500);
@@ -59,10 +59,19 @@ test('S15 我家用公版 C：四個角度、平面圖上比較與走一遍；�
   await page.click('[data-bbadd="mat"]'); await page.waitForTimeout(900); await page.click('[data-bbs="done"]');
   await expect(page.locator('[data-bb="sum"]')).toContainText('綠 2');
   for (const n of ['C1', 'C2', 'C3', 'C0']) { await page.click('[data-bbx="rot"]'); await page.waitForTimeout(350); await expect(page.locator('.bblay img')).toHaveAttribute('src', new RegExp(n + '\\.jpg')); }
-  await page.click('[data-bbx="cmp"]'); await expect(page.locator('.bbcmpt').first()).toHaveText('裝好前');
-  await page.click('[data-bbx="cmp"]');
-  await page.click('[data-bbx="walk"]'); await expect(page.locator('[data-bb="sheet"]')).toContainText('沿路走一遍');
-  await page.click('[data-bbw="stop"]');
+  // 12/06 公版 C 移床後補上區域特寫：看裝好的樣子、感應式沿路走一遍
+  await page.click('[data-bbx="cmp"]'); await page.waitForTimeout(800);
+  await expect(page.locator('.bbxo')).toHaveClass(/on/);
+  await expect(page.locator('.bbxo .xt').first()).toHaveText('裝好前');
+  await expect(page.locator('[data-bb="xcv"]')).toBeVisible();
+  await page.click('[data-xo="walk"]'); await page.waitForTimeout(500);
+  await expect(page.locator('[data-bb="xcap"]')).toContainText('床邊起身');
+  await expect(page.locator('[data-bb="xcap"]')).toContainText('浴室門口', { timeout: 9000 });
+  await expect(page.locator('[data-bb="xcap"]')).toContainText('全程有光', { timeout: 9000 });
+  await page.click('[data-xo="close"]');
+  // 床往南推後，扶手建議位置在床北側、浴室門前的走道上（z 小於床的 3.1 m）
+  const cad = await page.evaluate(() => window.JJJTPLCAD.C.FURN.find(f => f[0] === 'bed' && f[1] === 8900));
+  expect(cad.slice(1, 5)).toEqual([8900, 3100, 2000, 1500]);
   const mine = await layout(page, 'mine'), par = await layout(page, 'parents');
   expect(mine.tpl).toBe('C'); expect(mine.pins.map(p => p.sku).sort()).toEqual(['light', 'mat', 'strip']);
   expect(par.tpl).toBe('A'); expect(par.pins).toEqual([]);

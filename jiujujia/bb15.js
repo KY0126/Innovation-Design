@@ -3,7 +3,7 @@
 // 跟著帳號的家走：長輩家（林媽媽家）用公版 A，我家用公版 C；切換家就換公版。
 // ① 擺位置：公版效果圖 4 個角度（各自對位），點商品放到建議位置、按住拖曳、兩指或滾輪縮放、換角度；燈號是試算，正式以檢核為準。
 // ② 看裝好的樣子：公版 A 用區域特寫（AI 生成示意圖，四格已對齊），左右拖軸比較裝好前後、白天／夜間；
-//    沿路走一遍：夜裡林媽媽從床邊走到浴室，經過哪顆感應燈哪顆才亮。公版 C 還沒有特寫，先在平面圖上比較與走一遍。
+//    沿路走一遍：夜裡從床邊走到浴室，經過哪顆感應燈哪顆才亮。公版 C（我家）12/06 移床後補上區域特寫，做法相同。
 // 位置存到資料庫（store10.js：/api/home/layout/parents｜mine），同一個長輩家的成員看到同一份。
 // 載入順序：card9.js、store10.js 之後；實用版不載入。
 (function () {
@@ -46,9 +46,10 @@
       order: ['C0', 'C1', 'C2', 'C3'], ext: [11, 9],
       rooms: { 臥室: [7.8, 2.4, 11, 4.6], 浴室: [9.2, 0, 11, 2.4] },
       lab: { 臥室: [8.4, 3.2], 浴室: [10.3, 1.0] },
-      spots: { light: [[8.3, 3.4], [8.25, 2.7], [10.6, 1.9]], strip: [[9.75, 2.42]], rail: [[8.75, 3.3]], mat: [[10.15, 1.95]] },
-      rec: [['light', 8.3, 3.4], ['light', 10.6, 1.9], ['strip', 9.75, 2.42], ['mat', 10.15, 1.95]],
-      path: [[8.7, 4.3], [8.4, 3.6], [8.4, 2.9], [9.75, 2.65], [9.8, 2.1], [10.1, 1.5]], cut: [2, 4],
+      // 12/06 使用者同意移床：床往南推貼牆（z 3.1～4.6），浴室門前留 70 cm
+      spots: { light: [[9.15, 2.55], [10.6, 1.9], [10.75, 2.6]], strip: [[9.75, 2.42]], rail: [[10.2, 2.95]], mat: [[10.15, 1.95]] },
+      rec: [['light', 9.15, 2.55], ['light', 10.6, 1.9], ['strip', 9.75, 2.42], ['mat', 10.15, 1.95]],
+      path: [[10.3, 2.85], [9.9, 2.8], [9.75, 2.6], [9.78, 2.2], [10.05, 1.6]], cut: [1, 3],
       segn: ['床邊起身', '走到浴室門口', '進浴室'], sill: [[9.75, 2.4]],
       walls: null,
       state(pins) {
@@ -57,7 +58,7 @@
         const hn = dark + sill, bn = sill + slip;
         return { 臥室: hn >= 2 ? 'r' : hn ? 'y' : 'g', 浴室: bn ? 'y' : 'g' };
       },
-      close: false,
+      close: true,
     },
   };
   const wallsOf = t => t.walls || ((window.JJJTPLCAD && window.JJJTPLCAD.C && window.JJJTPLCAD.C.WALLS) || []).map(w => w.slice(0, 4).map(n => n / 1000));
@@ -262,41 +263,59 @@
       <div class="xb"><div class="xcap" data-bb="xcap"></div><div class="xsub" data-bb="xsub"></div><div class="xdots" data-bb="xdots"></div><div class="bbtwo"><button type="button" class="bbbtn g" data-xo="walk">沿路走一遍</button><button type="button" class="bbbtn" data-xo="cart">加入購物車</button></div></div></div>`;
   }
   const XO = (function () {
-    const IW = 942, IH = 990;
-    const SRC = { day0: 'close_day0.jpg', day1: 'close_day1.jpg', night0: 'close_night0.jpg', night1: 'close_night1.jpg' };
-    const I = {}; let loaded = 0, inited = false;
+    // 每個公版一組特寫：圖（四格已對齊）、人物路線與身高（圖上像素）、每盞燈的位置與感應點、四站說明
+    const CFG = {
+      A: { iw: 942, ih: 990, src: 'close_', wh: 168, cut: [1, 3, 5], cutk: [.7, 1, 1], cutd: [0, -30, 0],
+        path: [[262, 515], [245, 650], [265, 840], [390, 930], [470, 870], [505, 815], [535, 745], [555, 705]],
+        lights: [{ p: [110, 430], R: 250, tr: [262, 515] }, { p: [115, 600], R: 240, tr: [245, 650] }, { p: [580, 880], R: 210, tr: [300, 890] }, { p: [468, 872], R: 190, tr: [300, 890] }, { p: [430, 610], R: 230, tr: [470, 870] }, { p: [640, 420], R: 270, tr: [525, 770] }, { p: [745, 420], R: 220, tr: [525, 770] }],
+        steps: [
+          { t: '床邊起身', cap: '扶著起身扶手下床', sub: '床邊夜燈感應亮起，腳一落地就看得到地面' },
+          { t: '走道', cap: '走道夜燈跟著亮', sub: '對應居家安全檢核：走道偏暗' },
+          { t: '浴室門口', cap: '門檻提示燈條標出 2 cm 門檻', sub: '對應居家安全檢核：有門檻' },
+          { t: '浴室', cap: '浴室夜燈＋止滑地墊', sub: '對應居家安全檢核：磁磚地滑' }] },
+      C: { iw: 950, ih: 963, src: 'closeC_', wh: 290, cut: [1, 2, 4], cutk: [.6, 1, 1], cutd: [0, -10, 0],
+        path: [[520, 640], [470, 600], [470, 540], [505, 495], [545, 455], [555, 415], [540, 385]],
+        lights: [{ p: [770, 420], R: 260, tr: [520, 640] }, { p: [385, 265], R: 260, tr: [470, 560] }, { p: [560, 515], R: 200, tr: [470, 540] }, { p: [715, 275], R: 260, tr: [545, 455] }],
+        steps: [
+          { t: '床邊起身', cap: '扶著起身扶手下床', sub: '床頭夜燈感應亮起，腳一落地就看得到地面' },
+          { t: '床邊走道', cap: '床和牆之間留 70 cm，夜燈照亮', sub: '床已往南牆推，門前不再被床擋住' },
+          { t: '浴室門口', cap: '門檻提示燈條標出 2 cm 門檻', sub: '木地板接磁磚的高低差看得到' },
+          { t: '浴室', cap: '浴室夜燈＋止滑地墊', sub: '磁磚地濕也站得穩' }] },
+    };
+    const I = {}, done = {};
     const ELDER = { front: { src: 'home/walk/elder_front.webp', w: 102, h: 196, n: 35, ax: 45.1, ay: 192, hv: 192 }, back: { src: 'home/walk/elder_back.webp', w: 96, h: 197, n: 19, ax: 57.8, ay: 192, hv: 192 } };
-    const WH = 168;
-    const PATH = [[262, 515], [245, 650], [265, 840], [390, 930], [470, 870], [505, 815], [535, 745], [555, 705]];
-    const SEG = []; let TOT = 0; for (let i = 0; i < PATH.length - 1; i++) { const d = Math.hypot(PATH[i + 1][0] - PATH[i][0], PATH[i + 1][1] - PATH[i][1]); SEG.push(d); TOT += d; }
-    const CUM = [0]; SEG.forEach(d => CUM.push(CUM[CUM.length - 1] + d));
-    const STEPS = [
-      { t: '床邊起身', cap: '扶著起身扶手下床', sub: '床邊夜燈感應亮起，腳一落地就看得到地面' },
-      { t: '走道', cap: '走道夜燈跟著亮', sub: '對應居家安全檢核：走道偏暗' },
-      { t: '浴室門口', cap: '門檻提示燈條標出 2 cm 門檻', sub: '對應居家安全檢核：有門檻' },
-      { t: '浴室', cap: '浴室夜燈＋止滑地墊', sub: '對應居家安全檢核：磁磚地滑' }];
-    const LIGHTS = [{ p: [110, 430], R: 250, tr: [262, 515] }, { p: [115, 600], R: 240, tr: [245, 650] }, { p: [580, 880], R: 210, tr: [300, 890] }, { p: [468, 872], R: 190, tr: [300, 890] }, { p: [430, 610], R: 230, tr: [470, 870] }, { p: [640, 420], R: 270, tr: [525, 770] }, { p: [745, 420], R: 220, tr: [525, 770] }];
+    let CF = CFG.A, IW = 942, IH = 990, WH = 168, PATH = [], SEG = [], TOT = 0, CUM = [0], STEPS = [], LIGHTS = [];
     const X = { night: true, cp: .5, walk: null, cx: null };
     let xo = null, cv = null, g = null, xs = null, ui = null;
-    const mk = document.createElement('canvas'); mk.width = IW; mk.height = IH; const mg = mk.getContext('2d');
-    const ov = document.createElement('canvas'); ov.width = IW; ov.height = IH; const og = ov.getContext('2d');
+    const mk = document.createElement('canvas'), mg = mk.getContext('2d');
+    const ov = document.createElement('canvas'), og = ov.getContext('2d');
     const sp = document.createElement('canvas'); const sg = sp.getContext('2d');
     const q = n => xo.querySelector(`[data-bb="${n}"]`);
-    function init() { if (inited) return; inited = true; for (const k in SRC) { I[k] = new Image(); I[k].onload = () => { loaded++; draw2(); }; I[k].src = B + SRC[k]; } ['front', 'back'].forEach(k => { I[k] = new Image(); I[k].src = ELDER[k].src; }); }
+    const key = (k) => CF.src + k;
+    function use(t) {
+      CF = CFG[t] || CFG.A; IW = CF.iw; IH = CF.ih; WH = CF.wh; PATH = CF.path; STEPS = CF.steps; LIGHTS = CF.lights;
+      SEG = []; TOT = 0; for (let i = 0; i < PATH.length - 1; i++) { const d = Math.hypot(PATH[i + 1][0] - PATH[i][0], PATH[i + 1][1] - PATH[i][1]); SEG.push(d); TOT += d; }
+      CUM = [0]; SEG.forEach(d => CUM.push(CUM[CUM.length - 1] + d)); mk.width = ov.width = IW; mk.height = ov.height = IH;
+    }
+    const loaded = () => ['day0', 'day1', 'night0', 'night1'].every(k => done[key(k)]);
+    function init() {
+      ['day0', 'day1', 'night0', 'night1'].forEach(k => { const n = key(k); if (I[n]) return; I[n] = new Image(); I[n].onload = () => { done[n] = 1; draw2(); }; I[n].src = B + n + '.jpg'; });
+      ['front', 'back'].forEach(k => { if (!I[k]) { I[k] = new Image(); I[k].src = ELDER[k].src; } });
+    }
     function pos(d) { d = Math.max(0, Math.min(d, TOT)); for (let i = 0; i < SEG.length; i++) { if (d <= SEG[i] || i === SEG.length - 1) { const f = Math.min(1, d / SEG[i]), a = PATH[i], b = PATH[i + 1]; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, dx: b[0] - a[0], dy: b[1] - a[1] }; } d -= SEG[i]; } }
-    const stepAt = d => d < CUM[1] * .7 ? 0 : d < CUM[3] - 30 ? 1 : d < CUM[5] ? 2 : 3;
+    const stepAt = d => { const c = CF.cut; for (let i = 0; i < 3; i++) if (d < CUM[c[i]] * CF.cutk[i] + CF.cutd[i]) return i; return 3; };
     function geo() {
       const r = xs.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
       const k = Math.min(r.width / IW * 1.3, r.height / IH), tx = X.walk && !X.walk.done ? pos(X.walk.d).x : IW / 2; X.cx = X.cx == null ? tx : X.cx + (tx - X.cx) * .08;
       let ox = r.width / 2 - X.cx * k; ox = Math.min(0, Math.max(r.width - IW * k, ox)); return { w: r.width, h: r.height, k, ox, oy: (r.height - IH * k) / 2, dpr };
     }
-    const im = (k, G) => g.drawImage(I[k], G.ox, G.oy, IW * G.k, IH * G.k);
+    const im = (k, G) => g.drawImage(I[key(k)], G.ox, G.oy, IW * G.k, IH * G.k);
     function draw2() {
-      if (!xo || !xo.isConnected || !xo.classList.contains('on') || loaded < 4) return; const G = geo(); g.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); g.fillStyle = '#14161C'; g.fillRect(0, 0, G.w, G.h);
+      if (!xo || !xo.isConnected || !xo.classList.contains('on') || !loaded()) return; const G = geo(); g.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); g.fillStyle = '#14161C'; g.fillRect(0, 0, G.w, G.h);
       if (X.walk) {
         im('night0', G); mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, IW, IH); mg.globalCompositeOperation = 'lighter';
         LIGHTS.forEach(L => { if (!L.lv) return; const gr = mg.createRadialGradient(L.p[0], L.p[1], 0, L.p[0], L.p[1], L.R); gr.addColorStop(0, `rgba(0,0,0,${L.lv})`); gr.addColorStop(.45, `rgba(0,0,0,${L.lv * .9})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = gr; mg.fillRect(0, 0, IW, IH); });
-        og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, IW, IH); og.drawImage(I.night1, 0, 0, IW, IH); og.globalCompositeOperation = 'destination-in'; og.drawImage(mk, 0, 0);
+        og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, IW, IH); og.drawImage(I[key('night1')], 0, 0, IW, IH); og.globalCompositeOperation = 'destination-in'; og.drawImage(mk, 0, 0);
         g.drawImage(ov, G.ox, G.oy, IW * G.k, IH * G.k);
         if (X.walk.fade > 0) { g.globalAlpha = X.walk.fade; im('night1', G); g.globalAlpha = 1; }
         if (!X.walk.done) elder(G);
@@ -307,7 +326,7 @@
       if (!I[k].complete || !I[k].naturalWidth) return;
       let lv = 0; LIGHTS.forEach(L => { if (L.lv) { const d = Math.hypot(p.x - L.p[0], p.y - L.p[1]); lv = Math.max(lv, L.lv * Math.max(0, 1 - d / (L.R * 1.3))); } }); lv = Math.max(lv, w.fade || 0);
       sp.width = E.w; sp.height = E.h; sg.clearRect(0, 0, E.w, E.h); sg.drawImage(I[k], fi * E.w, 0, E.w, E.h, 0, 0, E.w, E.h);
-      g.save(); g.translate(G.ox + p.x * G.k, G.oy + p.y * G.k); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 0, 26 * G.k, 9 * G.k, 0, 0, 7); g.fill();
+      g.save(); g.translate(G.ox + p.x * G.k, G.oy + p.y * G.k); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 0, 26 * G.k * WH / 168, 9 * G.k * WH / 168, 0, 0, 7); g.fill();
       if (flip) g.scale(-1, 1); g.filter = `brightness(${(.32 + .68 * lv).toFixed(2)})`; g.drawImage(sp, -E.ax * s, -E.ay * s, E.w * s, E.h * s); g.filter = 'none'; g.restore();
     }
     function setUI() {
@@ -331,7 +350,7 @@
       setUI(); draw2(); requestAnimationFrame(tick);
     }
     function mount(root) {
-      xo = root.querySelector('[data-bb="xo"]'); if (!xo) return; cv = q('xcv'); g = cv.getContext('2d'); xs = q('xs'); ui = q('xui'); init();
+      xo = root.querySelector('[data-bb="xo"]'); if (!xo) return; cv = q('xcv'); g = cv.getContext('2d'); xs = q('xs'); ui = q('xui'); use(ST().tpl); init();
       let dr = false; const cpAt = e => { const r = xs.getBoundingClientRect(); X.cp = Math.max(.02, Math.min(.98, (e.clientX - r.left) / r.width)); draw2(); const x = X.cp * r.width; ui.querySelectorAll('.xl,.xk').forEach(n => { n.style.left = x + 'px'; }); };
       xs.addEventListener('pointerdown', e => { if (X.walk) return; dr = true; try { xs.setPointerCapture(e.pointerId); } catch (x) { } cpAt(e); });
       xs.addEventListener('pointermove', e => { if (dr) cpAt(e); }); xs.addEventListener('pointerup', () => { dr = false; }); xs.addEventListener('pointercancel', () => { dr = false; });
