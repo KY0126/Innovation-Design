@@ -48,7 +48,7 @@
   const lights = () => { const a = J.S.hh && J.S.hh.assessment; return (a && a.lights) || [['臥室', 'g', '無明顯風險'], ['走道', 'r', '夜間偏暗、路上有門檻'], ['浴室', 'y', '門檻約 2 cm，建議斜角處理'], ['廚房', 'g', '無明顯風險'], ['客廳', 'g', '無明顯風險'], ['門口', 'g', '無明顯風險']]; };
   const go = v => { const st = J.S.stack; const i = st.indexOf('optA'); J.S.stack = (i >= 0 ? st.slice(0, i + 1) : st.concat('optA')).concat(v === 'optA' ? [] : [v]); J.render(); };
 
-  const CSS = `<style>.v5bar{position:sticky;bottom:-16px;margin-bottom:-16px;padding-bottom:28px!important;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:8px}
+  const CSS = `<style>.v5top .v5tl{font-size:15px;color:#55504B;font-weight:700}.v5tb{font-size:34px;font-weight:900;line-height:1.2;margin-top:2px}.v5tb small{font-size:18px}.v5tm{font-size:15px;color:#2B2B29;font-weight:700;margin-top:2px}.v5tm span{font-weight:400;color:#77716D;font-size:13px}.v5tc{font-size:15px;color:#55504B;margin-top:8px}.v5tg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding-top:10px;border-top:1px solid #EEEAE6;font-size:14.5px;font-weight:700;color:#55504B}.v5tf{font-size:13.5px;color:#77716D;margin-top:8px}.v5ri{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEEAE6}.v5ri img,.v5ph{width:52px;height:52px;border-radius:10px;background:#F4F2F0;object-fit:contain;flex:none}.v5ph{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#8A847F}.v5rt{flex:1;min-width:0}.v5rt b{font-size:16px;display:block}.v5rt small{font-size:14px;color:#77716D}.v5rp{text-align:right}.v5rp b{font-size:16px;display:block}.v5rp small{font-size:12.5px;color:#77716D}.v5rs{border-bottom:0;justify-content:space-between;font-weight:700;font-size:16px}.v5nt{font-size:14px;color:#55504B;background:#F7F5F3;border-radius:10px;padding:10px 12px;margin:10px 0 4px;line-height:1.6}.v5est .v5eh{font-size:17px;font-weight:800;margin:2px 0 2px;color:#2B2B29}.v5er{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEEAE6;font-size:15px}.v5er small{display:block;font-size:13.5px;color:#77716D;margin-top:2px}.v5er.v5sum{border-bottom:0;font-weight:700}.v5rng{color:#A06A00;font-size:14px}.v5src{display:inline-block;border:1px solid;border-radius:999px;font-size:12px;padding:0 7px;margin-left:4px;line-height:1.6}.v5lk{display:block;width:100%;min-height:44px;border:0;background:none;color:#2F6FB0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:0}.v5ei{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid #EEEAE6;font-size:20px}.v5ei span{grid-column:1;font-size:17px;color:#55504B}.v5ei em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:20px}.v5et{border-bottom:0}.v5bar{position:sticky;bottom:-16px;margin-bottom:-16px;padding-bottom:28px!important;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:8px}
   .v5bar .r{display:flex;justify-content:space-between;align-items:baseline;font-size:.92em;margin-bottom:8px}
   .v5o{display:block;width:calc(100% - 24px);margin:8px 12px;cursor:pointer}.v5o.on{border:2px solid var(--brand)}
   .v5o .rd{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);vertical-align:-3px;margin-right:8px}.v5o.on .rd{border:5px solid var(--brand)}
@@ -134,23 +134,88 @@
   };
 
   // ---------- 3 交給店員：一張報價、看得到進度 ----------
+  // ---------- 12/06 預估清單：檢核選的方案＋擺擺看放的商品合成一張（固定價／需到府丈量分開） ----------
+  let BBP = null, BBQ = false, MORE_FINE = false;
+  const bbPins = () => {
+    const b = J.BB && J.BB.state && J.BB.state();
+    if (b && b.home === 'parents' && Array.isArray(b.pins)) return b.pins.map(p => ({ sku: p.k, x: p.x, z: p.z }));
+    if (BBP) return BBP;
+    if (!BBQ && J.api) { BBQ = true; J.api('/home/layout/parents').then(r => { BBP = (r.pins || []).map(p => ({ sku: p.sku, x: +p.x, z: +p.z })); J.render(); }).catch(() => { BBP = []; }); }
+    return [];
+  };
+  const SHOPN = sku => (window.JJJSHOP && window.JJJSHOP.BY[sku]) || null;
+  const ROOMA = () => (J.BB && J.BB.T && J.BB.T.A.rooms) || { 臥室: [0, 0, 4, 3.5], 走道: [0, 3.5, 9, 4.6], 浴室: [4, 0, 6.2, 3.5] };
+  const roomOfPin = p => { const R = ROOMA(); return Object.keys(R).find(n => { const r = R[n]; return p.x >= r[0] && p.x <= r[2] && p.z >= r[1] && p.z <= r[3]; }) || '其他'; };
+  // 檢核方案對應到的固定價商品；對不到的（斜坡墊、施工、工程）列在需到府丈量
+  const OPTSKU = { h_inst: [['light', '走道']], h_part: [['light', '走道']], b_inst: [['mat', '浴室']] };
+  const OPTEST = { h_part: [['止滑卡扣地板', '走道']], b_inst: [['斜坡墊', '浴室']], b_part: [['木作斜坡＋地面止滑', '浴室']], b_eng: [['打除門檻、換止滑磚', '浴室']] };
+  function estList() {
+    const fixed = {}, est = [];
+    const addF = (sku, room, src, q = 1) => { const k = sku + '|' + room; const f = fixed[k] || (fixed[k] = { sku, room, q: 0, src: new Set() }); f.q += q; f.src.add(src); };
+    bbPins().forEach(p => addF(p.sku, roomOfPin(p), '擺擺看'));
+    Object.keys(SP).forEach(k => {
+      const o = cur(k);
+      (OPTSKU[o.id] || []).forEach(([sku, room]) => { const key = sku + '|' + room; if (fixed[key]) fixed[key].src.add('檢核'); else addF(sku, room, '檢核'); });
+      (OPTEST[o.id] || []).forEach(([n, room]) => est.push({ n, room, p: o.lv >= 2 ? PR[o.lv] : '門市確認', by: o.by }));
+    });
+    if (ST.door.on) { const o = optOf('bath', ST.door.id || 'b_door2'); est.push({ n: o.n, room: '浴室', p: PR[o.lv], by: o.by }); }
+    const F = Object.values(fixed).filter(f => SHOPN(f.sku)).map(f => ({ ...f, src: [...f.src], n: SHOPN(f.sku).n, price: SHOPN(f.sku).price }));
+    return { F, est, sum: F.reduce((a, f) => a + f.price * f.q, 0) };
+  }
+  const nf = n => Number(n).toLocaleString('en-US');
+  const SRC = { 擺擺看: '#2F6FB0', 檢核: '#6B6661' };
+  // 12/06 第 2 版（甲＋甲）：購物車式。固定價寫「售價」，需丈量寫區間與計價依據；總額放最上面
+  // 需到府丈量項目的價格區間 [下限, 上限]（元）。待使用者／企業提供（C12）；null 顯示「$○○○～$○○○｜區間待提供」
+  const RANGE = { 斜坡墊: null, '止滑卡扣地板': null, '木作斜坡＋地面止滑': null, '打除門檻、換止滑磚': null };
+  const RNG = '$○○○～$○○○';
+  const rngOf = n => RANGE[n] ? `$${nf(RANGE[n][0])}～$${nf(RANGE[n][1])}` : RNG;
+  const maxOf = L => L.est.every(x => RANGE[x.n]) ? '$' + nf(L.sum + L.est.reduce((a, x) => a + RANGE[x.n][1], 0)) : RNG;
+  const pimgOf = sku => { const p = SHOPN(sku); return (p && p.img) || 'home/s15/cut_' + sku + '.png'; };
+  const WHY = { 斜坡墊: '依門檻高度計價', '止滑卡扣地板': '依走道坪數計價', '木作斜坡＋地面止滑': '依門檻高度與坪數計價', '打除門檻、換止滑磚': '依浴室坪數計價' };
+  function estCard(L, tail) {
+    const nBB = bbPins().length;
+    const top = `<div class="card v5top"><div class="v5tl">預估合計</div><div class="v5tb">$${nf(L.sum)}${L.est.length ? '<small> 起</small>' : ''}</div>
+      ${L.est.length ? `<div class="v5tm">最多約 ${maxOf(L)}${maxOf(L) === RNG ? '<span>（區間待提供）</span>' : ''}</div>` : ''}
+      <div class="v5tc">可以直接買 ${L.F.length} 項｜到府丈量後報價 ${L.est.length} 項</div>
+      ${tail || ''}${nBB ? `<div class="v5tf">從擺擺看帶入 ${nBB} 件</div>` : ''}</div>`;
+    const row = (img, n, sub, right, rsub) => `<div class="v5ri">${img}<div class="v5rt"><b>${n}</b><small>${sub}</small></div><div class="v5rp"><b>${right}</b>${rsub ? `<small>${rsub}</small>` : ''}</div></div>`;
+    const list = `<div class="card v5est"><div class="v5eh">可以直接買</div>
+      ${L.F.map(f => row(`<img src="${pimgOf(f.sku)}" alt="">`, e(f.n.replace(/（.*$/, '')), `裝在${e(f.room)}${f.q > 1 ? `｜${f.q} 個` : ''}`, '$' + nf(f.price * f.q), f.q > 1 ? `單價 $${nf(f.price)}` : '')).join('') || '<div class="muted" style="font-size:15px;padding:10px 0">還沒有可以直接買的商品</div>'}
+      <div class="v5ri v5rs"><span>售價合計</span><b>$${nf(L.sum)}</b></div>
+      ${L.est.length ? `<div class="v5eh" style="margin-top:18px">到府丈量後報價</div>${L.est.map(x => row(`<span class="v5ph">丈量</span>`, e(x.n), `裝在${e(x.room)}｜${WHY[x.n] || '依現場尺寸計價'}`, rngOf(x.n), RANGE[x.n] ? '' : '區間待提供')).join('')}
+      <div class="v5nt">門市店員到府丈量後，給你正式報價單；長輩本人同意才成交。</div>` : ''}
+      <button class="v5lk" data-v5bbedit>到擺擺看調整位置 ›</button></div>`;
+    return top + list;
+  }
+  // 給長輩看的確認卡：大字、只列裝什麼、裝在哪、多少錢（R1 長輩本人同意才成交）
+  J.V.v5elder = function () {
+    const L = estList(), who = (J.homeInfo ? J.homeInfo('parents').owner : '林媽媽') || '林媽媽';
+    return `${CSS}${J.hdr('給' + e(who) + '看的確認卡')}<div class="scroll v5ec" style="padding-top:12px">
+      <div class="card"><div style="font-size:22px;font-weight:900;line-height:1.5">${e(who)}，家人幫你挑了這些<br>讓半夜去浴室比較安全</div>
+      ${L.F.map(f => `<div class="v5ei"><b>${e(f.n.replace(/（.*$/, ''))}${f.q > 1 ? ` ${f.q} 個` : ''}</b><span>裝在${e(f.room)}</span><em>$${nf(f.price * f.q)}</em></div>`).join('')}
+      ${L.est.map(x => `<div class="v5ei"><b>${e(x.n)}</b><span>${e(x.room)}，師傅量過才知道，約 ${rngOf(x.n)}</span><em style="font-size:17px">量過再報價</em></div>`).join('')}
+      <div class="v5ei v5et"><b>售價合計</b><span></span><em>$${nf(L.sum)}</em></div>
+      <div style="font-size:18px;line-height:1.7;margin-top:12px;background:#FFF5F7;border-radius:12px;padding:12px 14px">同意的話，到全國電子門市跟門市店員說「我同意」就好。不同意也沒關係，可以只裝其中幾樣。</div></div>
+      <div style="padding:0 12px 16px"><button class="btn" data-v5eline style="width:100%;min-height:52px;font-size:17px;background:#06C755">用 LINE 傳給${e(who)}</button></div></div>`;
+  };
+  if (J.NO_NAV && !J.NO_NAV.includes('v5elder')) J.NO_NAV.push('v5elder');
+
   J.V.optC = function () {
     const picks = Object.keys(SP).map(k => [k, cur(k)]);
     const extra = (ST.door.on ? [['bath', optOf('bath', ST.door.id || 'b_door2')]] : []);
     const all = picks.concat(extra), lv = Math.max(...all.map(([, o]) => o.lv)), est = all.some(([, o]) => o.est);
     const allGreen = picks.every(([, o]) => o.r === 'g');
-    const sel = J.S.hh && J.S.hh.plan ? J.S.hh.plan.sel : { night: 1 };
+    const sel = J.S.hh && J.S.hh.plan ? J.S.hh.plan.sel : { night: 1 }, L = estList();
     return `${CSS}${J.hdr('改善方案｜林媽媽家')}<div class="scroll" style="padding-top:10px">
       ${J.cmpPlan ? J.cmpPlan('v5c', { L: lights(), pins: J.DPINS(sel && sel.night ? sel : { night: 1 }, picks.find(([k]) => k === 'bath')[1].ramp ? 0 : 2), path: true, title: '全屋改善前後（示意）' }) : ''}
-      <div class="card"><b>已選的改善方式</b>${all.map(([k, o]) => `<div class="row"><span><span class="v5chip">${/簡易施工|改造工程/.test(o.t) ? '施工師傅' : /全國/.test(o.t) ? '全國電子' : o.t === '免費調整' ? '自行調整' : '—'}</span>${e(SP[k].n)}｜${e(o.n)}</span><span class="muted" style="font-size:.85em">${e(o.d)}</span></div>`).join('')}
-        <div class="row"><span><span class="v5chip">安裝方式</span>${e(MOUNT[ST.mount].n)}</span><span class="muted" style="font-size:.85em">家人選定</span></div>
-        <div class="row"><span>六個空間</span><b style="color:${allGreen ? LC.g[1] : LC.y[1]}">● ${allGreen ? '全部綠燈（預估）' : '仍有待處理'}</b></div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>
-        <div class="muted" style="font-size:.8em;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>
+      ${estCard(L, `<div class="v5tg"><span style="color:${allGreen ? LC.g[1] : LC.y[1]}">● 六個空間${allGreen ? '全部綠燈（預估）' : '仍有待處理'}</span><span>安裝方式：${e(MOUNT[ST.mount].n)}</span></div>`)}
+      <div class="card" style="padding:4px 14px"><button class="v5lk" data-v5fine style="text-align:left">計價與保固說明 ${MORE_FINE ? '︿' : '›'}</button>${MORE_FINE ? `<div style="padding-bottom:10px"><div class="muted" style="font-size:14px;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>
+        <div class="muted" style="font-size:14px;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>` : ''}</div>
       <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '施工師傅先、安裝師傅後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
+        <button class="btn ghost" data-v5elder style="width:100%;min-height:48px;margin-top:10px;font-size:16px">給長輩看的確認卡</button>
         <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。師傅施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號只協助排序、不取代專業評估；對比為示意、不是施工圖。</div>
-      <div class="v5bar"><div class="r"><span>一張報價（${est ? '含改造工程' : '全國電子＋施工師傅'}）</span><b>${PR[lv] || '免費'}${est ? '・需到府估價' : ''}</b></div>
+      <div class="v5bar"><div class="r"><span>預估合計${L.est.length ? `<small style="display:block;font-size:12.5px;color:#77716D">最多約 ${RNG}</small>` : ''}</span><b style="font-size:20px">$${nf(L.sum)}${L.est.length ? '<small style="font-size:14px"> 起</small>' : ''}</b></div>
         <button class="btn" data-v5handoff>請門市店員確認並報價</button></div></div>`;
   };
   if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給門市店員整合成一張報價。'; }
@@ -165,19 +230,24 @@
   // ---------- 互動 ----------
   const keepScroll = fn => { const sc = document.querySelector('.scroll'), y = sc ? sc.scrollTop : 0; fn(); const s2 = document.querySelector('.scroll'); if (s2) s2.scrollTop = y; };
   document.addEventListener('click', ev => {
-    const t = ev.target.closest('[data-v5go],[data-v5opt],[data-v5style],[data-v5combo],[data-v5more],[data-v5view],[data-v5ok],[data-v5toC],[data-v5handoff],[data-v5mount],[data-v5bb]'); if (!t) return;
+    const t = ev.target.closest('[data-v5go],[data-v5opt],[data-v5style],[data-v5combo],[data-v5more],[data-v5view],[data-v5ok],[data-v5toC],[data-v5handoff],[data-v5mount],[data-v5bb],[data-v5fine],[data-v5elder],[data-v5eline],[data-v5bbedit]'); if (!t) return;
     if (t.dataset.v5mount) { ST.mount = t.dataset.v5mount; save(); keepScroll(J.render); return; }
     if (t.dataset.v5go) { ST.sp = t.dataset.v5go; ST.more = false; ST.pct = 50; save(); go('opt'); return; }
     if (t.dataset.v5style) { const [id, n] = t.dataset.v5style.split('|'); ST.style[id] = n; ev.stopPropagation(); save(); keepScroll(J.render); return; }
     if (t.dataset.v5opt) { const [sp, id] = t.dataset.v5opt.split('|'); const o = optOf(sp, id); if (o.door) { ST.door = ST.door.on && ST.door.id === id ? { on: false } : { on: true, id }; } else ST.sel[sp] = id; save(); keepScroll(J.render); return; }
     if (t.dataset.v5combo) { ST.combo = t.dataset.v5combo; ST.sel[ST.sp] = SP[ST.sp].combo[ST.combo]; save(); keepScroll(J.render); return; }
+    if (t.hasAttribute('data-v5fine')) { MORE_FINE = !MORE_FINE; keepScroll(J.render); return; }
+    if (t.hasAttribute('data-v5elder')) { J.S.stack.push('v5elder'); J.render(); return; }
+    if (t.hasAttribute('data-v5eline')) { J.toast('示範：正式版用 LINE 把確認卡傳給長輩'); return; }
+    if (t.hasAttribute('data-v5bbedit')) { if (J.S) J.S.home = 'parents'; J.openBB(); return; }
     if (t.hasAttribute('data-v5bb')) { if (J.S) J.S.home = 'parents'; J.openBB({ room: SP[ST.sp].n }); return; }
     if (t.hasAttribute('data-v5more')) { ST.more = true; save(); keepScroll(J.render); return; }
     if (t.dataset.v5view) { ST.view = t.dataset.v5view; save(); keepScroll(J.render); return; }
     if (t.hasAttribute('data-v5ok')) { ST.sel[ST.sp] = cur(ST.sp).id; ST.ok[ST.sp] = true; save(); const next = Object.keys(SP).find(k => !ST.ok[k]); if (next) { ST.sp = next; ST.more = false; save(); go('opt'); J.toast('已選好，接著看' + SP[next].n); } else go('optA'); return; }
     if (t.hasAttribute('data-v5toC')) { if (!Object.keys(ST.ok).length) { J.toast('先點走道或浴室，選一種改善方式'); return; } go('optC'); return; }
     if (t.hasAttribute('data-v5handoff')) {
-      const items = Object.keys(SP).map(k => { const o = cur(k); return { space: SP[k].n, type: o.t, name: o.n, price: o.p, days: o.d, by: o.by, est: !!o.est, from: SP[k].l, to: o.r, style: o.floor ? (ST.style[o.id] || FLOORS[o.floor].s[0][0]) : null }; });
+      const L = estList(), items0 = L.F.map(f => ({ space: f.room, type: '售價', name: f.n + (f.q > 1 ? ` × ${f.q}` : ''), price: '$' + nf(f.price * f.q), days: f.sku === 'rail' ? '師傅安裝' : '當天', by: f.src.join('＋'), est: false, from: 'r', to: 'g', style: null })).concat(L.est.map(x => ({ space: x.room, type: '到府丈量後報價', name: x.n, price: rngOf(x.n), days: '—', by: x.by, est: true, from: 'y', to: 'g', style: null })));
+      const items = items0.length ? items0 : Object.keys(SP).map(k => { const o = cur(k); return { space: SP[k].n, type: o.t, name: o.n, price: o.p, days: o.d, by: o.by, est: !!o.est, from: SP[k].l, to: o.r, style: o.floor ? (ST.style[o.id] || FLOORS[o.floor].s[0][0]) : null }; });
       if (ST.door.on) { const o = optOf('bath', ST.door.id); items.push({ space: '浴室門', type: o.t, name: o.n, price: o.p, days: o.d, by: o.by, est: !!o.est, from: 'y', to: o.r, style: null }); }
       const d = new Date(), pad = n => String(n).padStart(2, '0');
       items.push({ space: '安裝方式', type: '全國電子安裝', name: MOUNT[ST.mount].n, price: '—', days: '—', by: '家人選定', est: false, from: 'g', to: 'g', style: null });
