@@ -10,7 +10,7 @@
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, esc, toast, render, api } = J;
   const B = 'home/s15/';
-  const VW = {"C0":{"img":"C0.jpg","w":1200,"h":900,"H":[45.267285,-37.422257,520.0,32.721044,39.335727,48.0,-0.005065,0.001975],"drop":45},"C1":{"img":"C1.jpg","w":1019,"h":1017,"H":[40.748629,39.903723,45.0,-26.352404,27.74212,430.0,0.010999,-0.009057],"drop":25},"C2":{"img":"C2.jpg","w":1017,"h":1019,"H":[-37.88348,45.808253,460.0,-26.792863,-35.427754,760.0,0.007458,0.00029],"drop":25},"C3":{"img":"C3.jpg","w":1024,"h":1024,"H":[-46.010805,-49.249205,980.0,30.318949,-36.985571,510.0,-0.004749,0.008168],"drop":20},"A0":{"img":"A0.jpg","w":960,"h":800,"H":[42.392377,-39.21377,425.0,29.22955,36.482761,35.0,-0.013704,-0.001405],"drop":60},"A1":{"img":"A1.jpg","w":1014,"h":1005,"H":[50.528404,48.387836,25.0,-44.724436,38.68911,470.0,-0.008402,0.000849],"drop":60},"A2":{"img":"A2.jpg","w":1014,"h":1024,"H":[-53.016569,48.039235,501.0,-41.443183,-46.801652,851.0,-0.00069,-0.008635],"drop":40},"A3":{"img":"A3.jpg","w":1024,"h":1024,"H":[-61.227522,-43.862251,977.0,30.226701,-32.590501,469.0,-0.018493,0.014021],"drop":40}};
+  const VW = {"C0":{"img":"C0.jpg","w":1200,"h":896,"H":[45.107477,-37.445111,520.0,32.48561,39.059656,48.0,-0.005213,0.001848],"drop":10},"C1":{"img":"C1.jpg","w":1024,"h":1024,"H":[-43.085763,-49.923766,965.0,38.233276,-36.024395,395.0,-0.012864,0.001239],"drop":10},"C2":{"img":"C2.jpg","w":1024,"h":1024,"H":[-44.825026,51.383365,560.0,-30.068763,-38.197206,855.0,0.010492,0.009746],"drop":10},"C3":{"img":"C3.jpg","w":1024,"h":1024,"H":[48.167155,45.453232,35.0,-36.246334,40.687941,470.0,0.008798,-0.006128],"drop":10},"A0":{"img":"A0.jpg","w":960,"h":800,"H":[42.392377,-39.21377,425.0,29.22955,36.482761,35.0,-0.013704,-0.001405],"drop":60},"A1":{"img":"A1.jpg","w":1014,"h":1005,"H":[50.528404,48.387836,25.0,-44.724436,38.68911,470.0,-0.008402,0.000849],"drop":60},"A2":{"img":"A2.jpg","w":1014,"h":1024,"H":[-53.016569,48.039235,501.0,-41.443183,-46.801652,851.0,-0.00069,-0.008635],"drop":40},"A3":{"img":"A3.jpg","w":1024,"h":1024,"H":[-61.227522,-43.862251,977.0,30.226701,-32.590501,469.0,-0.018493,0.014021],"drop":40}};
   const SKUS = ['light', 'strip', 'rail', 'mat'];
   const NAME = { light: '感應夜燈', strip: '門檻提示燈條', rail: '起身扶手', mat: '止滑地墊' };
   const FULL = { light: '感應夜燈（背膠免鑽孔）', strip: '門檻提示燈條', rail: '起身扶手（含師傅安裝）', mat: '止滑地墊' };
@@ -43,7 +43,7 @@
       close: true,
     },
     C: {
-      order: ['C0', 'C1', 'C2', 'C3'], ext: [11, 9],
+      order: ['C0', 'C1', 'C2', 'C3'], ext: [11, 9], focus: [7.5, -0.2, 11.2, 4.8], // 打開就放大到主臥套房，按「全部」看整間
       rooms: { 臥室: [7.8, 2.4, 11, 4.6], 浴室: [9.2, 0, 11, 2.4] },
       lab: { 臥室: [8.4, 3.2], 浴室: [10.3, 1.0] },
       // 12/06 使用者同意移床：床往南推貼牆（z 3.1～4.6），浴室門前留 70 cm
@@ -118,7 +118,7 @@
     return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}cut_${p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}</g>`;
   }
   function zonesSVG(v, stt) {
-    const t = TP(); let g = '', lab = ''; const s = v.w / 1000;
+    const t = TP(); let g = '', lab = ''; const s = v.w / 1000 / Math.max(1, ST().zoom * .75); // 放大時標籤不跟著變大
     for (const n in t.rooms) {
       const [x0, z0, x1, z1] = t.rooms[n], c = stt[n] || 'g';
       const pts = [[x0 + .08, z0 + .08], [x1 - .08, z0 + .08], [x1 - .08, z1 - .08], [x0 + .08, z1 - .08]].map(([x, z]) => P(v, x, z).map(a => a.toFixed(1)).join(',')).join(' ');
@@ -151,7 +151,7 @@
     const n = { r: 0, y: 0, g: 0 }; Object.keys(t.rooms).forEach(r => n[stt[r] || 'g']++);
     $('sum').innerHTML = `<b>試算</b>　<i style="color:${COL.r}">●</i> 紅 ${n.r}　<i style="color:${COL.y}">●</i> 黃 ${n.y}　<i style="color:${COL.g}">●</i> 綠 ${n.g}`;
     $('dots').innerHTML = t.order.map((_, i) => i === s.v ? '●' : '<span style="opacity:.35">●</span>').join('');
-    const zb = R.querySelector('[data-bbz]'); zb.hidden = s.zoom < 1.05; zb.textContent = s.zoom.toFixed(1) + ' 倍｜全部';
+    const zb = R.querySelector('[data-bbz]'); zb.hidden = s.zoom < 1.05; zb.textContent = s.zoom.toFixed(1) + ' 倍｜全部'; const co = $('coach'); if (co) co.style.top = s.zoom < 1.05 ? '10px' : '52px';
     R.querySelectorAll('[data-bbn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.bbn === '1') === s.night)));
     R.querySelector('[data-bbx="cmp"]').classList.toggle('dk', !!s.cmp); R.querySelector('[data-bbx="walk"]').classList.toggle('dk', !!s.walk);
     const mw = $('map'); mw.querySelectorAll('.bbcmpl,.bbcmph,.bbcmpt,.bbtip').forEach(e => e.remove());
@@ -198,6 +198,14 @@
     const s = ST(); z = Math.max(1, Math.min(3.5, z)); const r = $('map').getBoundingClientRect(), f = fit(), px = cx - r.left, py = cy - r.top, k0 = f.k * s.zoom, k1 = f.k * z;
     const bx = (px - f.ox - s.tx) / k0, by = (py - f.oy - s.ty) / k0; s.tx = px - f.ox - bx * k1; s.ty = py - f.oy - by * k1; s.zoom = z; if (z === 1) s.tx = s.ty = 0; draw();
   }
+  // 公版 C：整間房子太大，打開與換角度時先放大到主臥套房（12/06 使用者：商品疊在一起）
+  function frameFocus() {
+    const s = ST(), t = TP(); if (!t.focus) return; const mw = $('map'); if (!mw || !mw.clientWidth) return;
+    const v = VV(), f = fit(), [x0, z0, x1, z1] = t.focus, c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([x, z]) => [P(v, x, z, 2.5), P(v, x, z, 0)]);
+    const px = c.map(a => f.ox + a[0] * f.k), py = c.map(a => f.oy + a[1] * f.k), bw = Math.max(...px) - Math.min(...px), bh = Math.max(...py) - Math.min(...py);
+    const W = mw.clientWidth, H = mw.clientHeight - 44, z = Math.max(1, Math.min(3.5, Math.min(W / bw, H / bh) * .92)), cx = (Math.max(...px) + Math.min(...px)) / 2, cy = (Math.max(...py) + Math.min(...py)) / 2;
+    s.zoom = z; s.tx = W / 2 - f.ox - (cx - f.ox) * z; s.ty = (H / 2 + 4) - f.oy - (cy - f.oy) * z;
+  }
   function setCp(cx) { const s = ST(), mw = $('map'), r = mw.getBoundingClientRect(); s.cp = Math.min(.98, Math.max(.02, (cx - r.left) / r.width)); const b = $('stage').querySelector('.bbbef'); if (b) b.style.clipPath = `inset(0 ${(1 - s.cp) * 100}% 0 0)`; mw.querySelectorAll('.bbcmpl,.bbcmph').forEach(e => { e.style.left = s.cp * r.width + 'px'; }); }
   function walkTick() { const s = ST(); if (!s.walk || !R || !R.isConnected) return; const now = performance.now(), TOT = segLen().reduce((a, b) => a + b, 0); if (!s.walk.pause) s.walk.d += (now - s.walk.t) / 1000 * .9; s.walk.t = now; if (s.walk.d >= TOT) { s.walk.d = TOT; draw(); setTimeout(() => { if (s.walk && s.walk.d >= TOT) { toast('走完了'); s.walk = null; draw(); } }, 900); return; } draw(); requestAnimationFrame(walkTick); }
 
@@ -226,7 +234,7 @@
       const t = e.target.closest('[data-bbn],[data-bbx],[data-bbz],[data-bbadd],[data-bbs],[data-bbw],[data-bbst]'); if (!t) return; const d = t.dataset;
       if (d.bbn) { s.night = d.bbn === '1'; draw(); if (s.night && !s.pins.some(p => p.k === 'light' || p.k === 'strip')) toast('還沒放夜燈：整條路都是暗的'); }
       else if (d.bbz) { s.zoom = 1; s.tx = s.ty = 0; draw(); }
-      else if (d.bbx === 'rot') { s.v = (s.v + 1) % 4; s.zoom = 1; s.tx = s.ty = 0; const st = $('stage'); st.style.opacity = .2; setTimeout(() => { draw(); st.style.opacity = 1; }, 120); }
+      else if (d.bbx === 'rot') { s.v = (s.v + 1) % 4; s.zoom = 1; s.tx = s.ty = 0; frameFocus(); const st = $('stage'); st.style.opacity = .2; setTimeout(() => { draw(); st.style.opacity = 1; }, 120); }
       else if (d.bbx === 'cmp') { if (TP().close) XO.open(false); else { s.cmp = !s.cmp; s.cp = .5; s.sel = null; s.walk = null; draw(); if (s.cmp) toast(s.pins.length ? '左右拖曳比較：左邊是裝好前' : '還沒放商品，右邊先用揪揪建議的 4 件'); } }
       else if (d.bbx === 'walk') { if (TP().close) XO.open(true); else if (s.walk) { s.walk = null; draw(); } else { s.walk = { d: 0, pause: false, t: performance.now() }; s.sel = null; s.cmp = false; walkTick(); } }
       else if (d.bbadd) add(d.bbadd);
@@ -240,6 +248,7 @@
     });
     setTimeout(() => { const c = $('coach'); if (c) c.style.opacity = 0; }, 5000);
     if (TP().close) XO.mount(root);
+    if (!s.framed) { s.framed = 1; frameFocus(); }
     draw();
     const inn = S.bbIn; S.bbIn = null;
     if (inn && inn.sku && SKUS.includes(inn.sku) && s.rw) setTimeout(() => add(inn.sku), 150);
