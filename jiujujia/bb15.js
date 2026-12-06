@@ -13,6 +13,7 @@
   const VW = {"C0":{"img":"C0.jpg","w":1200,"h":896,"H":[45.107477,-37.445111,520.0,32.48561,39.059656,48.0,-0.005213,0.001848],"drop":10},"C1":{"img":"C1.jpg","w":1024,"h":1024,"H":[-43.085763,-49.923766,965.0,38.233276,-36.024395,395.0,-0.012864,0.001239],"drop":10},"C2":{"img":"C2.jpg","w":1024,"h":1024,"H":[-44.825026,51.383365,560.0,-30.068763,-38.197206,855.0,0.010492,0.009746],"drop":10},"C3":{"img":"C3.jpg","w":1024,"h":1024,"H":[48.167155,45.453232,35.0,-36.246334,40.687941,470.0,0.008798,-0.006128],"drop":10},"A0":{"img":"A0.jpg","w":960,"h":800,"H":[42.392377,-39.21377,425.0,29.22955,36.482761,35.0,-0.013704,-0.001405],"drop":60},"A1":{"img":"A1.jpg","w":1014,"h":1005,"H":[50.528404,48.387836,25.0,-44.724436,38.68911,470.0,-0.008402,0.000849],"drop":60},"A2":{"img":"A2.jpg","w":1014,"h":1024,"H":[-53.016569,48.039235,501.0,-41.443183,-46.801652,851.0,-0.00069,-0.008635],"drop":40},"A3":{"img":"A3.jpg","w":1024,"h":1024,"H":[-61.227522,-43.862251,977.0,30.226701,-32.590501,469.0,-0.018493,0.014021],"drop":40}};
   const SKUS = ['light', 'strip', 'rail', 'mat'];
   const NAME = { light: '感應夜燈', strip: '門檻提示燈條', rail: '起身扶手', mat: '止滑地墊' };
+  const SHORT = { light: '感應夜燈', strip: '門檻燈條', rail: '起身扶手', mat: '止滑地墊' }; // 商品列用四個字，避免大字時換行
   const FULL = { light: '感應夜燈（背膠免鑽孔）', strip: '門檻提示燈條', rail: '起身扶手（含師傅安裝）', mat: '止滑地墊' };
   const PDEF = { light: 390, strip: 590, rail: 2800, mat: 350 };
   const SH = () => window.JJJSHOP || { BY: {} };
@@ -91,9 +92,9 @@
     return `${J.hdr('擺擺看｜' + esc(nm))}${J.homeBar ? J.homeBar() : ''}<div class="scroll bbsc"><div class="bb15" id="bb15" data-tpl="${s.tpl}">
       <div class="bbbar"><span class="bbsum" data-bb="sum"></span><span class="bbseg"><button type="button" data-bbn="0">白天</button><button type="button" data-bbn="1">夜間</button></span></div>
       <div class="bbmap" data-bb="map"><div class="bbstage" data-bb="stage"></div><div class="bbchips" data-bb="chips"></div>
-        <div class="bbcoach" data-bb="coach">按住商品拖曳・兩指或滾輪縮放・空白處拖曳移動</div>
+        <div class="bbcoach" data-bb="coach">按住商品拖曳・兩指縮放</div>
         <button type="button" class="bbpill" data-bbz="1" hidden style="position:absolute;right:10px;top:10px"></button>
-        <div class="bbctl"><button type="button" class="bbpill" data-bbx="cmp">看裝好的樣子</button><button type="button" class="bbpill" data-bbx="walk">沿路走一遍</button><button type="button" class="bbpill dk" data-bbx="rot"><span data-bb="dots"></span> 換角度</button></div></div>
+        <div class="bbctl"><button type="button" class="bbpill" data-bbx="cmp">看裝好的樣子</button><button type="button" class="bbpill dk" data-bbx="rot"><span data-bb="dots"></span> 換角度</button></div></div>
       <div class="bbsheet" data-bb="sheet"></div>
       ${t.close ? closeHTML() : ''}
       <p class="bbnote">效果圖為 AI 生成的公版${s.tpl}示意，燈號是試算；正式結果以居家安全檢核為準。</p></div></div>`;
@@ -155,7 +156,7 @@
     $('dots').innerHTML = t.order.map((_, i) => i === s.v ? '●' : '<span style="opacity:.35">●</span>').join('');
     const zb = R.querySelector('[data-bbz]'); zb.hidden = s.zoom < 1.05; zb.textContent = s.zoom.toFixed(1) + ' 倍｜全部'; const co = $('coach'); if (co) co.style.top = s.zoom < 1.05 ? '10px' : '52px';
     R.querySelectorAll('[data-bbn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.bbn === '1') === s.night)));
-    R.querySelector('[data-bbx="cmp"]').classList.toggle('dk', !!s.cmp); R.querySelector('[data-bbx="walk"]').classList.toggle('dk', !!s.walk);
+    R.querySelector('[data-bbx="cmp"]').classList.toggle('dk', !!s.cmp);
     const mw = $('map'); mw.querySelectorAll('.bbcmpl,.bbcmph,.bbcmpt,.bbtip').forEach(e => e.remove());
     if (s.cmp) { const x = s.cp * mw.clientWidth; mw.insertAdjacentHTML('beforeend', `<div class="bbcmpl" style="left:${x}px"></div><div class="bbcmph" style="left:${x}px">‹ ›</div><span class="bbcmpt" style="left:10px;background:#2B2A2E">裝好前</span><span class="bbcmpt" style="right:10px;background:#D4003C">${s.pins.length ? '裝好後' : '裝好後（揪揪建議）'}</span>`); }
     let ch = '';
@@ -178,8 +179,9 @@
     if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>按住商品可以拖到別的位置</div></div><div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
     const on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; });
     sh.innerHTML = `<div class="bbcap"><span>${s.rw ? `點一下放進${esc(J.homeName ? J.homeName() : '長輩家')}；按住商品可以拖` : '家人成員只能看，請長輩家的建立者調整'}</span>${s.home === 'parents' ? '<button type="button" data-bbs="optA">看正式檢核結果 ›</button>' : ''}</div>
-      <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${NAME[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
-      <div class="bbft"><div>我想買的 ${cnt} 件<b>$${tot.toLocaleString()}</b></div><button type="button" class="bbbtn" data-bbs="cart">加入購物車</button></div>`;
+      <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
+      <div class="bbft"><div>我想買的 ${cnt} 件<b>$${tot.toLocaleString()}</b></div><button type="button" class="bbbtn" data-bbs="cart">加入購物車</button></div>
+      <button type="button" class="bbbtn g bbfull" data-bbs="store" ${cnt ? '' : 'disabled style="opacity:.5"'}>${s.home === 'parents' ? '請門市店員確認擺放並報價' : '預約到府丈量'}</button>`;
   }
   function add(k) {
     const s = ST(); if (!s.rw) return; const sp = TP().spots[k], used = s.pins.filter(p => p.k === k).length, xy = sp[used % sp.length];
@@ -244,6 +246,7 @@
       else if (d.bbs === 'done') { s.sel = null; draw(); }
       else if (d.bbs === 'optA') { if (J.go) J.go('optA'); }
       else if (d.bbs === 'cart') cart();
+      else if (d.bbs === 'store') toStore();
       else if (d.bbw === 'pause') { s.walk.pause = !s.walk.pause; s.walk.t = performance.now(); draw(); }
       else if (d.bbw === 'stop') { s.walk = null; draw(); }
       else if (d.bbst) { const L = segLen(), c = TP().cut, i = +d.bbst; s.walk.d = [0, L.slice(0, c[0]).reduce((a, b) => a + b, 0), L.slice(0, c[1]).reduce((a, b) => a + b, 0)][i]; draw(); }
@@ -255,6 +258,18 @@
     const inn = S.bbIn; S.bbIn = null;
     if (inn && inn.sku && SKUS.includes(inn.sku) && s.rw) setTimeout(() => add(inn.sku), 150);
     else if (inn && inn.room) toast(`${inn.room}：點下方商品放進去，按住可以拖`);
+  }
+  // D：擺好的配置直接交給門市店員（長輩家沿用檢核的「交給門市店員」；我家改預約到府丈量）
+  function toStore() {
+    const s = ST(); if (!s.pins.length) { toast('先放一件商品'); return; }
+    if (s.home !== 'parents') { if (J.go) J.go('rb'); return; }
+    const t = TP(), before = t.state([]), after = t.state(s.pins), roomOf = p => Object.keys(t.rooms).find(n => inBox(p, t.rooms[n])) || '其他';
+    const c = {}; s.pins.forEach(p => { const k = p.k + '|' + roomOf(p); c[k] = (c[k] || 0) + 1; });
+    const items = Object.entries(c).map(([k, q]) => { const [sku, room] = k.split('|'); return { space: room, type: '全國電子', name: FULL[sku] + (q > 1 ? ` × ${q}` : ''), price: '$' + (price(sku) * q).toLocaleString(), days: sku === 'rail' ? '師傅安裝' : '自行安裝', by: '擺擺看', est: false, from: before[room] || 'g', to: after[room] || 'g', style: null }; });
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    items.push({ space: '擺放位置', type: '擺擺看', name: `已存 ${s.pins.length} 件的位置，門市店員可在同一份平面圖上看`, price: '—', days: '—', by: '家人選定', est: false, from: 'g', to: 'g', style: null });
+    api('/home/handoff', { method: 'POST', body: { at: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, items } })
+      .then(() => { s.sent = 1; toast('已交給門市店員王小明，報價完成後通知你'); }).catch(e => toast(e.message || '沒送出，請再試一次'));
   }
   function cart() {
     const s = ST(); if (!s.pins.length) { toast('先放一件商品'); return; }
@@ -383,39 +398,39 @@
   if (!document.getElementById('bb15Css')) {
     const st = document.createElement('style'); st.id = 'bb15Css'; st.textContent = `
 .bbsc{background:#F4F2EF}.bb15{position:relative;min-height:640px;padding-bottom:8px;color:#2B2A2E}
-.bbbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}.bbsum{font-size:13px;color:#6B6870}.bbsum b{color:#2B2A2E}.bbsum i{font-style:normal}
-.bbseg{display:inline-flex;border:1px solid #E2DCD4;border-radius:10px;overflow:hidden;background:#fff}.bbseg button{font:inherit;font-size:13.5px;border:0;background:#fff;padding:6px 12px;cursor:pointer;min-height:0;white-space:nowrap;color:#2B2A2E}.bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
+.bbbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}.bbsum{font-size:14px;color:#6B6870}.bbsum b{color:#2B2A2E}.bbsum i{font-style:normal}
+.bbseg{display:inline-flex;border:1px solid #E2DCD4;border-radius:10px;overflow:hidden;background:#fff}.bbseg button{font:inherit;font-size:15px;border:0;background:#fff;padding:0 14px;cursor:pointer;min-height:44px;white-space:nowrap;color:#2B2A2E}.bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
 .bbmap{position:relative;margin:0 12px;height:372px;border-radius:12px;overflow:hidden;background:#F1EEEA;touch-action:none;user-select:none}
 .bbstage{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .25s}.bblay{position:absolute;left:0;top:0}.bblay img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}.bblay svg{position:absolute;inset:0;width:100%;height:100%}
 .bbbef{position:absolute;inset:0;overflow:hidden}
 .bbctl{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:6px;align-items:center;justify-content:flex-end}
-.bbpill{background:#fff;border:0;border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;min-height:0;color:#2B2A2E}.bbpill.dk{background:#2B2A2E;color:#fff}
-.bbchips{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:300px}.bbchip{background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;box-shadow:0 1px 6px rgba(0,0,0,.12)}.bbchip.dk{background:#2B2A2E;color:#fff}.bbchip.w{background:#FFF4D6;color:#6B4A00}
-.bbcoach{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(27,28,34,.86);color:#fff;border-radius:12px;padding:7px 12px;font-size:12.5px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
-.bbtip{position:absolute;background:#2B2A2E;color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;white-space:nowrap;pointer-events:none;transform:translate(-50%,10px)}
-.bbspt{position:absolute;background:#fff;border:1.5px solid #D4003C;border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;transition:opacity .4s}.bbspt b{color:#D4003C}
+.bbpill{background:#fff;border:0;border-radius:999px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;min-height:44px;color:#2B2A2E}.bbpill.dk{background:#2B2A2E;color:#fff}
+.bbchips{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:300px}.bbchip{background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;box-shadow:0 1px 6px rgba(0,0,0,.12)}.bbchip.dk{background:#2B2A2E;color:#fff}.bbchip.w{background:#FFF4D6;color:#6B4A00}
+.bbcoach{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(27,28,34,.86);color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+.bbtip{position:absolute;background:#2B2A2E;color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;white-space:nowrap;pointer-events:none;transform:translate(-50%,10px)}
+.bbspt{position:absolute;background:#fff;border:1.5px solid #D4003C;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;transition:opacity .4s}.bbspt b{color:#D4003C}
 .bbcmpl{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}.bbcmph{pointer-events:none;position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;color:#D4003C;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.bbcmpt{position:absolute;top:48px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}
+.bbcmpt{position:absolute;top:58px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}
 .bbsheet{margin:10px 12px 0;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:12px 14px 14px}
-.bbcap{font-size:12.5px;color:#6B6870;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}.bbcap button{border:0;background:none;color:#2F6FB0;font:inherit;font-weight:700;padding:0;cursor:pointer;min-height:0;white-space:nowrap}
+.bbcap{font-size:14px;color:#6B6870;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.bbcap button{border:0;background:none;color:#2F6FB0;font:inherit;font-weight:700;padding:0 4px;cursor:pointer;min-height:44px;white-space:nowrap}
 .bbtray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bbpc{text-align:center;position:relative;cursor:pointer;border:0;background:none;font:inherit;padding:0;min-height:0;color:#2B2A2E}.bbpc:disabled{opacity:.55;cursor:default}
-.bbpc img{width:100%;height:58px;object-fit:contain;border-radius:12px;background:#F6F4F1;border:1px solid #ECE7E1;display:block}.bbpc.on img{border:2px solid #2B2A2E}
-.bbpc b{display:block;font-size:12px;font-weight:500;margin-top:3px;line-height:1.25}.bbpc small{font-size:11.5px;color:#6B6870}
-.bbpc em{position:absolute;top:-7px;right:-4px;font-style:normal;background:#2B2A2E;color:#fff;font-size:10.5px;border-radius:999px;padding:1px 6px}
-.bbft{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #ECE7E1}.bbft div{flex:1;font-size:12.5px;color:#6B6870}.bbft div b{display:block;font-size:17px;color:#2B2A2E}
-.bbbtn{background:#D4003C;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;font-size:14.5px;border:0;font-family:inherit;cursor:pointer;min-height:0}.bbbtn.g{background:#fff;color:#2B2A2E;border:1.5px solid #D6D0C9}
-.bbselc{display:flex;gap:12px;align-items:center}.bbselc img{width:56px;height:56px;border-radius:12px;object-fit:contain;background:#F6F4F1}.bbselc b{font-size:15px}.bbselc div{flex:1;font-size:12.5px;color:#6B6870}
+.bbpc img{width:100%;height:64px;object-fit:contain;border-radius:12px;background:#F6F4F1;border:1px solid #ECE7E1;display:block}.bbpc.on img{border:2px solid #2B2A2E}
+.bbpc b{display:block;font-size:14px;font-weight:700;margin-top:4px;line-height:1.3}.bbpc small{font-size:13px;color:#6B6870}
+.bbpc em{position:absolute;top:-8px;right:-4px;font-style:normal;background:#2B2A2E;color:#fff;font-size:12px;border-radius:999px;padding:1px 7px}
+.bbft{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #ECE7E1}.bbft div{flex:1;font-size:14px;color:#6B6870}.bbft div b{display:block;font-size:20px;color:#2B2A2E}
+.bbbtn{background:#D4003C;color:#fff;font-weight:700;border-radius:12px;padding:0 18px;font-size:16px;border:0;font-family:inherit;cursor:pointer;min-height:48px}.bbfull{display:block;width:100%;margin-top:10px}.bbbtn.g{background:#fff;color:#2B2A2E;border:1.5px solid #D6D0C9}
+.bbselc{display:flex;gap:12px;align-items:center}.bbselc img{width:56px;height:56px;border-radius:12px;object-fit:contain;background:#F6F4F1}.bbselc b{font-size:16px}.bbselc div{flex:1;font-size:14px;color:#6B6870}
 .bbtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.bbsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bbsteps button{border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.35;border:1px solid #E2DCD4;background:#fff;cursor:pointer;text-align:left;font-family:inherit;min-height:0;color:#2B2A2E}.bbsteps .on{border-color:#2F6FB0;background:#E6EEF7;color:#1C3F66}
-.bbnote{font-size:12px;color:#7A7680;margin:10px 16px 0;line-height:1.6}
+.bbsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bbsteps button{border-radius:10px;padding:6px 8px;min-height:44px;font-size:13.5px;line-height:1.35;border:1px solid #E2DCD4;background:#fff;cursor:pointer;text-align:left;font-family:inherit;min-height:0;color:#2B2A2E}.bbsteps .on{border-color:#2F6FB0;background:#E6EEF7;color:#1C3F66}
+.bbnote{font-size:13px;color:#7A7680;margin:10px 16px 0;line-height:1.6}
 .bbxo{position:absolute;left:0;right:0;top:0;bottom:0;background:#14161C;display:none;flex-direction:column;z-index:20}.bbxo.on{display:flex}
-.bbxo .xh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:#fff;white-space:nowrap}.bbxo .xh>div:first-child{min-width:0}.bbxo .xh b{font-size:15px}.bbxo .xh small{display:block;font-size:11.5px;color:#B9B4C0;font-weight:400}
-.bbxo .xc{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:0}
-.bbxo .bbseg{border-color:#3A3D46}.bbxo .bbseg button{background:#22252D;color:#DDD;padding:5px 9px}.bbxo .bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
+.bbxo .xh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:#fff;white-space:nowrap}.bbxo .xh>div:first-child{min-width:0}.bbxo .xh b{font-size:16px}.bbxo .xh small{display:block;font-size:13px;color:#B9B4C0;font-weight:400}
+.bbxo .xc{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.bbxo .bbseg{border-color:#3A3D46}.bbxo .bbseg button{background:#22252D;color:#DDD;padding:0 12px;min-height:44px}.bbxo .bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
 .bbxo .xs{position:relative;flex:1;min-height:300px;overflow:hidden;touch-action:none}.bbxo canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.bbxo .xt{position:absolute;top:10px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}
+.bbxo .xt{position:absolute;top:10px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}
 .bbxo .xl{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}.bbxo .xk{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;color:#D4003C;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
-.bbxo .xb{background:#fff;border-radius:20px 20px 0 0;padding:12px 14px 16px}.bbxo .xcap{font-size:14.5px;font-weight:700;min-height:22px}.bbxo .xsub{font-size:12.5px;color:#6B6870;margin-top:2px;min-height:18px}
+.bbxo .xb{background:#fff;border-radius:20px 20px 0 0;padding:12px 14px 16px}.bbxo .xcap{font-size:16px;font-weight:700;min-height:24px}.bbxo .xsub{font-size:14px;color:#6B6870;margin-top:2px;min-height:18px}
 .bbxo .xdots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 0}.bbxo .xd{height:5px;border-radius:3px;background:#E6E1DA}.bbxo .xd.on{background:#E0A030}
 `; document.head.appendChild(st);
   }
