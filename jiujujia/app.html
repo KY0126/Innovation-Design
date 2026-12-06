@@ -256,7 +256,7 @@ select.fld{appearance:auto;-webkit-appearance:auto}
 .arnote{font-size:.86em;color:var(--muted);margin-bottom:8px;line-height:1.5}
 .arlink{display:block;width:100%;text-align:center;color:var(--brand);font-size:.95em;padding:9px 0 2px}
 .armode{margin:10px 12px 0}.arlink2{display:block;margin:8px auto 0;border:0;background:none;color:#A3002E;font:inherit;font-size:.9em;text-decoration:underline;cursor:pointer}
-.msplan{border-radius:10px;overflow:hidden;background:#F6F3EE}.msplan svg{display:block;width:100%;height:auto}.msside{margin-top:8px}.msside svg{display:block;width:100%;height:auto}
+.msplan{border-radius:10px;overflow:hidden;background:#F6F3EE}.msplan svg{display:block;width:100%;height:auto}.msside{margin-top:8px}.mshd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.mshd b{font-size:16px}.mseg button{min-height:44px;font-size:15px;padding:0 14px}.msside svg{display:block;width:100%;height:auto}
 .cmp .hpw,.cmpw{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#F6F3EE;user-select:none;-webkit-user-select:none}
 .cmpw .cmpa{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmpw .cmpa img{display:block;width:100%}
 .cmph{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
@@ -727,7 +727,8 @@ ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&
  return `${hdr('量測尺寸',{aplus:true})}<div class="scroll" style="padding-top:12px">
  <div class="pad">${stepper(FSTEP,0)}<div class="muted" style="margin-top:6px">先量${EN()}家的夜間動線</div></div>
  <div class="pad" style="margin-top:10px">${measSeg('manual')}</div>
- <div class="card" style="margin-top:12px">${(()=>{const M=window.JJJ&&window.JJJ.BB&&window.JJJ.BB.measParts?window.JJJ.BB.measParts({home:'parents'}):null;return M?`<div class="msplan"><svg viewBox="${M.vb}" role="img" aria-label="${EN()}家公版平面圖：A 走道寬度、B 浴室門檻、C 床邊到浴室門口">${M.svg}</svg></div><div class="msside">${M.side}</div>`:AR_SVG})()}<div class="muted" style="font-size:.85em;margin-top:6px">從床邊走到浴室門口，量 A 走道寬度、B 浴室門檻高度、C 距離，也數一下沿路有幾個插座。</div></div>
+ <div class="card" style="margin-top:12px">${(()=>{const BBj=window.JJJ&&window.JJJ.BB,M=BBj&&BBj.measParts?BBj.measParts({home:'parents'}):null;if(!M)return AR_SVG;const v3=S.msView==='3d'&&BBj.meas3D,D=v3?BBj.meas3D({home:'parents'}):M;
+  return `<div class="mshd"><b>${EN()}家｜量哪裡</b><span class="seg mseg" role="group" aria-label="平面圖或立體圖"><button data-msv="plan" aria-pressed="${!v3}">平面圖</button><button data-msv="3d" aria-pressed="${!!v3}">立體圖</button></span></div><div class="msplan"><svg viewBox="${D.vb}" role="img" aria-label="${EN()}家公版${v3?'效果圖':'平面圖'}：A 走道寬度、B 浴室門檻、C 床邊到浴室門口">${D.svg}</svg></div><div class="msside">${M.side}</div>`})()}<div class="muted" style="font-size:.85em;margin-top:6px">從床邊走到浴室門口，量 A 走道寬度、B 浴室門檻高度、C 距離，也數一下沿路有幾個插座。</div></div>
  <div class="card"><div class="meas">${f('corridor_cm','A｜走道寬度','cm','例如 92','1')}${f('threshold_cm','B｜浴室門檻高度','cm','例如 2','0.5')}${f('bed_bath_m','C｜床邊到浴室門口','公尺','例如 5','0.5')}</div>
   <div class="mf" style="margin-top:12px"><span>沿路可用的插座</span><div style="margin-top:6px">${[['0','沒有'],['1','1 個'],['2','2 個以上']].map(([v,l])=>`<button class="chip" data-outlet="${v}" aria-pressed="${String(m.outlets??'')===v}">${l}</button>`).join('')}</div></div>
   <div class="okbox" style="background:var(--note);color:var(--muted)">「AR 量測」：Android 手機用 AR 點兩點量距離；iPhone 與其他手機拍一張旁邊放了尺的照片換算長度（約 ±3–5 cm，門市到府會再複量）。也可用捲尺量好後輸入。不拍人；原始影像只為分析暫存，分析完即清除，成果可存入「長輩家」、「我家」或這次先不儲存。</div></div>
@@ -1763,6 +1764,7 @@ document.getElementById('view').addEventListener('click',e=>{
  if(pm&&S.pmSel&&!e.target.closest('button')){const sv=pm.querySelector('svg'),rc=sv.getBoundingClientRect(),sx=HPV[0]+(e.clientX-rc.left)/rc.width*HPV[2],sy=HPV[1]+(e.clientY-rc.top)/rc.height*HPV[3];let [x,z]=hpInv(sx,sy);x=Math.max(0,Math.min(9,x));z=Math.max(0,Math.min(9,z));
   if(!S.pmPins)S.pmPins=JSON.parse(JSON.stringify(S.board.pv?S.board.pv.pins:[]));const q=S.pmPins.find(p=>p.id===S.pmSel);if(q){q.x=Math.round(x*100)/100;q.y=Math.round(z*100)/100;S.pmDirty=true}rr();return}
  const t=e.target.closest('button');if(!t||t.disabled)return;
+ if(t.dataset.msv){S.msView=t.dataset.msv;rr();return}
  if(t.dataset.cmpn){const [id,v]=t.dataset.cmpn.split('|');CMP[id]=CMP[id]||{};CMP[id].night=v==='1';rr();return}
  if(t.dataset.jump){const el=document.querySelector(t.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(t.dataset.rbook){busy(t,async()=>{applyHome(await api('/reminders/'+t.dataset.rbook+'/book',{method:'POST'}));toast('已送出預約，門市確認時段後通知您');rr()});return}
