@@ -34,7 +34,7 @@ test('S13 長輩家 3D：點紅點開小卡，價格與線上購物同一份；�
   expect(errs).toEqual([]);
 });
 
-test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到同一張小卡；線上購物商品頁有 3D 與 AR 入口', async ({ page }, info) => {
+test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到同一張小卡；線上購物商品頁有「在長輩家擺擺看」入口', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html#p=light&s=mz'); await page.waitForTimeout(1200);
@@ -43,9 +43,10 @@ test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到�
   await expect(page.locator('#view')).toContainText('$390');
   await expect(page.locator('[data-c9line="light|mz"]')).toHaveText('用 LINE 傳送');
   await page.evaluate(() => { const J = window.JJJ; J.S.esp = 'light'; J.S.stack = ['home', 'esprod']; J.render(); }); await page.waitForTimeout(800);
-  await expect(page.locator('.c9ent button')).toHaveText(['3D 看看', '在我家看看（AR）', '放在長輩家 3D']);
-  await page.click('[data-c9e="s3d"]'); await page.waitForTimeout(1000);
-  await expect(page.locator('.c9sheet')).toContainText('感應夜燈');
+  // 12/06 S15：三顆入口收成「在長輩家擺擺看」
+  await expect(page.locator('.c9ent button')).toHaveText(['在長輩家擺擺看']);
+  await page.click('[data-c9e="bb"]'); await page.waitForTimeout(1200);
+  await expect(page.locator('#bb15')).toBeVisible();
   // 不是家庭帳號不能存到長輩家
   await logout(page);
   const r = await page.evaluate(async () => { const res = await fetch('/api/home/picks', { method: 'POST', headers: { 'X-JJJ': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ sku: 'light', household_id: 1, space: '走道' }) }); return res.status; });
