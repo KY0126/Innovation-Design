@@ -181,7 +181,7 @@
     sh.innerHTML = `<div class="bbcap"><span>${s.rw ? `點一下放進${esc(J.homeName ? J.homeName() : '長輩家')}；按住商品可以拖` : '家人成員只能看，請長輩家的建立者調整'}</span>${s.home === 'parents' ? '<button type="button" data-bbs="optA">看正式檢核結果 ›</button>' : ''}</div>
       <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
       <div class="bbft"><div>我想買的 ${cnt} 件<b>$${tot.toLocaleString()}</b></div><button type="button" class="bbbtn" data-bbs="cart">加入購物車</button></div>
-      <button type="button" class="bbbtn g bbfull" data-bbs="store" ${cnt ? '' : 'disabled style="opacity:.5"'}>${s.home === 'parents' ? '請門市店員確認擺放並報價' : '預約到府丈量'}</button>`;
+      <button type="button" class="bbbtn g bbfull" data-bbs="store" ${cnt ? '' : 'disabled style="opacity:.5"'}>${s.home === 'parents' ? '看預估清單' : '預約到府丈量'}</button>`;
   }
   function add(k) {
     const s = ST(); if (!s.rw) return; const sp = TP().spots[k], used = s.pins.filter(p => p.k === k).length, xy = sp[used % sp.length];
@@ -263,6 +263,7 @@
   function toStore() {
     const s = ST(); if (!s.pins.length) { toast('先放一件商品'); return; }
     if (s.home !== 'parents') { if (J.go) J.go('rb'); return; }
+    if (J.go) { J.go('optC'); return; } // 12/06：先看預估清單（檢核＋擺擺看合併），再由改善方案頁交給門市店員
     const t = TP(), before = t.state([]), after = t.state(s.pins), roomOf = p => Object.keys(t.rooms).find(n => inBox(p, t.rooms[n])) || '其他';
     const c = {}; s.pins.forEach(p => { const k = p.k + '|' + roomOf(p); c[k] = (c[k] || 0) + 1; });
     const items = Object.entries(c).map(([k, q]) => { const [sku, room] = k.split('|'); return { space: room, type: '全國電子', name: FULL[sku] + (q > 1 ? ` × ${q}` : ''), price: '$' + (price(sku) * q).toLocaleString(), days: sku === 'rail' ? '師傅安裝' : '自行安裝', by: '擺擺看', est: false, from: before[room] || 'g', to: after[room] || 'g', style: null }; });
@@ -418,7 +419,7 @@
 .bbpc b{display:block;font-size:14px;font-weight:700;margin-top:4px;line-height:1.3}.bbpc small{font-size:13px;color:#6B6870}
 .bbpc em{position:absolute;top:-8px;right:-4px;font-style:normal;background:#2B2A2E;color:#fff;font-size:12px;border-radius:999px;padding:1px 7px}
 .bbft{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #ECE7E1}.bbft div{flex:1;font-size:14px;color:#6B6870}.bbft div b{display:block;font-size:20px;color:#2B2A2E}
-.bbbtn{background:#D4003C;color:#fff;font-weight:700;border-radius:12px;padding:0 18px;font-size:16px;border:0;font-family:inherit;cursor:pointer;min-height:48px}.bbfull{display:block;width:100%;margin-top:10px}.bbbtn.g{background:#fff;color:#2B2A2E;border:1.5px solid #D6D0C9}
+.bbbtn{background:#D4003C;color:#fff;font-weight:700;border-radius:12px;padding:0 18px;font-size:16px;border:0;font-family:inherit;cursor:pointer;min-height:48px}.bbfull{display:block;width:100%;margin-top:10px;text-align:center}.bbbtn.g{background:#fff;color:#2B2A2E;border:1.5px solid #D6D0C9}
 .bbselc{display:flex;gap:12px;align-items:center}.bbselc img{width:56px;height:56px;border-radius:12px;object-fit:contain;background:#F6F4F1}.bbselc b{font-size:16px}.bbselc div{flex:1;font-size:14px;color:#6B6870}
 .bbtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .bbsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bbsteps button{border-radius:10px;padding:6px 8px;min-height:44px;font-size:13.5px;line-height:1.35;border:1px solid #E2DCD4;background:#fff;cursor:pointer;text-align:left;font-family:inherit;min-height:0;color:#2B2A2E}.bbsteps .on{border-color:#2F6FB0;background:#E6EEF7;color:#1C3F66}
