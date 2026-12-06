@@ -467,31 +467,34 @@
   document.addEventListener('pointerup', () => { if (phDrag) { phDrag = null; render(); } });
 
   // 12/06 量測尺寸（手動輸入）改用這個家的公版效果圖，標出 A 走道寬、B 浴室門檻、C 床邊到浴室門口
+  // 12/06 S18（使用者「用平面圖」）：量測尺寸用這個家的公版 2D 平面圖（home/tpl/A_2d.png、C_2d.png），只截臥室到浴室這一段
+  const PLAN2D = { A: { img: 'home/tpl/A_2d.png', o: [60, 60], s: 100.4 }, C: { img: 'home/tpl/C_2d.png', o: [62, 87], s: 82.2 } };
   function measParts(o = {}) {
-    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], v = VW[t.order[0]];
-    const kc = CURK; FORCE = { home: h, tpl, v: 0, night: false, pins: [], sel: null, zoom: 1, tx: 0, ty: 0, walk: null, cmp: false };
-    try {
-      const sill = t.sill[t.sill.length - 1], di = t.path.findIndex(q => Math.hypot(q[0] - sill[0], q[1] - sill[1]) < .2), cp = t.path.slice(0, di < 0 ? t.path.length : di + 1);
-      const hall = t.rooms['走道'] || [0, sill[1], 9, sill[1] + 1.1], ax = (sill[0] + t.path[0][0]) / 2;
-      // 只取臥室到浴室這一段，放大看清楚
-      const box = [t.rooms['臥室'], t.rooms['浴室'], [t.path[0][0], hall[1], sill[0], hall[3]]].filter(Boolean);
-      const cs = box.flatMap(([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([x, z]) => [P(v, x, z, 0), P(v, x, z, 2.5)]));
-      let X0 = Math.min(...cs.map(q => q[0])), X1 = Math.max(...cs.map(q => q[0])), Y0 = Math.min(...cs.map(q => q[1])), Y1 = Math.max(...cs.map(q => q[1]));
-      const pd = (X1 - X0) * .06; X0 = Math.max(0, X0 - pd); Y0 = Math.max(0, Y0 - pd); X1 = Math.min(v.w, X1 + pd); Y1 = Math.min(v.h, Y1 + pd);
-      const k = (X1 - X0) / 1000, R = '#D6003A';
-      const pt = (x, z, y = .05) => P(v, x, z, y).map(a => a.toFixed(1));
-      const tag = (L, [x, y]) => `<g transform="translate(${x},${y})"><circle r="${30 * k}" fill="${R}" stroke="#fff" stroke-width="${5 * k}"/><text y="${11 * k}" font-size="${32 * k}" font-weight="700" fill="#fff" text-anchor="middle">${L}</text></g>`;
-      const a0 = pt(ax, hall[1]), a1 = pt(ax, hall[3]);
-      const tick = (x, z) => { const q = pt(x - .15, z), r = pt(x + .15, z); return `<line x1="${q[0]}" y1="${q[1]}" x2="${r[0]}" y2="${r[1]}" stroke="${R}" stroke-width="${7 * k}" stroke-linecap="round"/>`; };
-      const cpts = cp.map(([x, z]) => pt(x, z).join(',')).join(' '), mid = cp[Math.max(1, Math.floor(cp.length / 2) - 1)];
-      const b0 = pt(sill[0] - .35, sill[1]), b1 = pt(sill[0] + .35, sill[1]);
-      const svg = `<image href="${B}${v.img}" x="0" y="0" width="${v.w}" height="${v.h}"/>
-        <polyline points="${cpts}" fill="none" stroke="#fff" stroke-width="${14 * k}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${cpts}" fill="none" stroke="${R}" stroke-width="${7 * k}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${16 * k} ${11 * k}"/>
-        <line x1="${a0[0]}" y1="${a0[1]}" x2="${a1[0]}" y2="${a1[1]}" stroke="#fff" stroke-width="${14 * k}"/><line x1="${a0[0]}" y1="${a0[1]}" x2="${a1[0]}" y2="${a1[1]}" stroke="${R}" stroke-width="${7 * k}"/>${tick(ax, hall[1])}${tick(ax, hall[3])}
-        <line x1="${b0[0]}" y1="${b0[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="#fff" stroke-width="${20 * k}" stroke-linecap="round"/><line x1="${b0[0]}" y1="${b0[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${R}" stroke-width="${12 * k}" stroke-linecap="round"/>
-        ${tag('A', pt(ax + .1, hall[3] + .5, .05))}${tag('B', pt(sill[0] + .5, sill[1] - .55, .05))}${tag('C', pt((cp[0][0] + cp[1][0]) / 2 + .55, (cp[0][1] + cp[1][1]) / 2, .05))}`;
-      return { vb: `${X0.toFixed(0)} ${Y0.toFixed(0)} ${(X1 - X0).toFixed(0)} ${(Y1 - Y0).toFixed(0)}`, svg, tpl };
-    } finally { FORCE = null; CURK = kc; }
+    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], G = PLAN2D[tpl];
+    const px = (x, z) => [G.o[0] + x * G.s, G.o[1] + z * G.s].map(a => +a.toFixed(1));
+    const sill = t.sill[t.sill.length - 1], di = t.path.findIndex(q => Math.hypot(q[0] - sill[0], q[1] - sill[1]) < .2), cp = t.path.slice(0, di < 0 ? t.path.length : di + 1);
+    const hall = t.rooms['走道'] || [0, sill[1], 9, sill[1] + 1.1], ax = (sill[0] + t.path[0][0]) / 2;
+    const box = [t.rooms['臥室'], t.rooms['浴室'], [t.path[0][0], hall[1], sill[0], hall[3]]].filter(Boolean);
+    const X0 = Math.min(...box.map(b => b[0])) - .25, Z0 = Math.min(...box.map(b => b[1])) - .25, X1 = Math.max(...box.map(b => b[2])) + .25, Z1 = Math.max(...box.map(b => b[3])) + .25;
+    const [vx0, vy0] = px(X0, Z0), [vx1, vy1] = px(X1, Z1), k = (vx1 - vx0) / 1000, R = '#D6003A';
+    const tag = (L, [x, y]) => `<g transform="translate(${x},${y})"><circle r="${34 * k}" fill="${R}" stroke="#fff" stroke-width="${5 * k}"/><text y="${12 * k}" font-size="${36 * k}" font-weight="700" fill="#fff" text-anchor="middle">${L}</text></g>`;
+    const ln = (a, b, w, c = R, extra = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+    const a0 = px(ax, hall[1] + .07), a1 = px(ax, hall[3] - .07);
+    const cpts = cp.map(([x, z]) => px(x, z).join(',')).join(' ');
+    const b0 = px(sill[0] - .38, sill[1]), b1 = px(sill[0] + .38, sill[1]);
+    const svg = `<image href="${G.img}" x="0" y="0" width="1024" height="1024"/>
+      <polyline points="${cpts}" fill="none" stroke="${R}" stroke-width="${8 * k}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${18 * k} ${12 * k}"/>
+      ${ln(a0, a1, 7 * k)}${ln(px(ax - .16, hall[1] + .07), px(ax + .16, hall[1] + .07), 7 * k)}${ln(px(ax - .16, hall[3] - .07), px(ax + .16, hall[3] - .07), 7 * k)}
+      ${ln(b0, b1, 22 * k, '#fff')}${ln(b0, b1, 14 * k)}
+      ${tag('A', px(ax - .45, (hall[1] + hall[3]) / 2))}${tag('B', px(sill[0] + .62, sill[1] - .42))}${tag('C', px((cp[0][0] + cp[1][0]) / 2 + .5, (cp[0][1] + cp[1][1]) / 2))}`;
+    // B 門檻高度：平面圖看不到高度，補一張小側面圖
+    const side = `<svg viewBox="0 0 320 96" role="img" aria-label="B 浴室門檻高度：從走道地面量到門檻最高處"><rect x="0" y="0" width="320" height="96" rx="10" fill="#F7F5F3"/>
+      <line x1="20" y1="70" x2="300" y2="70" stroke="#8A847F" stroke-width="3"/><rect x="150" y="52" width="30" height="18" fill="#C9C3BE"/>
+      <text x="62" y="88" font-size="13" fill="#6B6661" text-anchor="middle">走道</text><text x="250" y="88" font-size="13" fill="#6B6661" text-anchor="middle">浴室</text>
+      <line x1="140" y1="52" x2="140" y2="70" stroke="${R}" stroke-width="3"/><line x1="133" y1="52" x2="165" y2="52" stroke="${R}" stroke-width="2" stroke-dasharray="3 2"/><line x1="133" y1="70" x2="147" y2="70" stroke="${R}" stroke-width="3"/>
+      <g transform="translate(116,61)"><circle r="13" fill="${R}"/><text y="5" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">B</text></g>
+      <text x="20" y="26" font-size="14" font-weight="700" fill="#2B2B29">門檻高度：從走道地面量到門檻最高處</text></svg>`;
+    return { vb: `${vx0.toFixed(0)} ${vy0.toFixed(0)} ${(vx1 - vx0).toFixed(0)} ${(vy1 - vy0).toFixed(0)}`, svg, side, tpl };
   }
   J.BB = { T, VW, XO, state: () => S.bb, cmpParts, pinsOf, measParts };
 
