@@ -168,6 +168,15 @@ async function handoff(sb: ReturnType<typeof db>, u: Who, q: string) {
 
 async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): Promise<{ msgs: unknown[]; intent: string; ok: boolean }> {
   const t = raw.trim().replace(/\s+/g, " ").slice(0, 300);
+  // 12/07 S21：Demo 版綁定碼（6 碼，可有空白）。只記這個 LINE 的 userId，Demo 的家資料不上傳（C13）
+  const dc = t.replace(/\s/g, "");
+  if (/^\d{6}$/.test(dc)) {
+    const { data: b } = await sb.from("demo_line_bind").select("code, line_user_id, created_at").eq("code", dc).maybeSingle();
+    if (!b) return { msgs: [text("這組綁定碼找不到或已過期。請回到揪居家 Demo 的「揪居家｜五子登科」頁按「換一組」，再傳新的 6 碼。")], intent: "demo:bind-miss", ok: true };
+    if (!b.line_user_id && Date.now() - new Date(b.created_at).getTime() > 10 * 60000) return { msgs: [text("這組綁定碼已超過 10 分鐘，請在 Demo 按「換一組」再傳一次。")], intent: "demo:bind-expired", ok: true };
+    await sb.from("demo_line_bind").update({ line_user_id: lineId, bound_at: new Date().toISOString() }).eq("code", dc);
+    return { msgs: [text("綁定好了！之後在揪居家 Demo 裡：門市送出報價、夜間關懷、長輩沒回應、施工完成，都會傳到這裡。")], intent: "demo:bind", ok: true };
+  }
   const u = await who(sb, lineId).catch(() => null);
   let k = TILES.find((x) => x === t) || (ALIAS.find(([re]) => re.test(t)) || [])[1];
   if (/^(找真人|真人|客服|轉真人|聯絡顧問|找門市店員|門市店員)$/.test(t)) return { msgs: await handoff(sb, u, "（請門市店員聯絡我）"), intent: "handoff", ok: true };

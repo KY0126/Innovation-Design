@@ -114,23 +114,44 @@
   };
 
   // ---------- 揪居家｜五子登科 LINE（F_S04_3）：通知開關依目前的家 ----------
-  const LN = { parents: [['plan', '方案好了', 1, '門市送出正式報價就通知全家'], ['night', '昨晚還好嗎', 1, '先問長輩，長輩沒回覆才通知你'], ['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['month', '每月摘要', 0, '每月 1 號，全家一起看'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約'], ['cpn30', '折價券快到期（30 天前）', 0, '推薦折價券到期前 30 天提醒'], ['cpn7', '折價券快到期（7 天前）', 0, '到期前 7 天再提醒一次']],
+  const LN = { parents: [['plan', '方案好了', 1, '門市送出正式報價就通知全家'], ['night', '昨晚還好嗎', 1, '起夜平安就說一聲；長輩沒按「我很好」才通知你'], ['done', '施工完成', 1, '師傅完工、驗收拍照後通知'], ['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['month', '每月摘要', 0, '每月 1 號，全家一起看'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約'], ['cpn30', '折價券快到期（30 天前）', 0, '推薦折價券到期前 30 天提醒'], ['cpn7', '折價券快到期（7 天前）', 0, '到期前 7 天再提醒一次']],
     mine: [['book', '預約提醒', 0, '到府前一天提醒時間與門市'], ['go', '師傅出發', 0, '出發就通知，看得到到達時間'], ['mt', '保養提醒', 0, '家電該保養時，一鍵預約'], ['cpn30', '折價券快到期（30 天前）', 0, '推薦折價券到期前 30 天提醒'], ['cpn7', '折價券快到期（7 天前）', 0, '到期前 7 天再提醒一次']] };
   const lnKey = () => 'jjj_line_' + (mine() ? 'mine' : 'parents');
   const lnGet = () => { try { return Object.assign({ mt: false }, JSON.parse(localStorage.getItem(lnKey()) || '{}')); } catch (e) { return { mt: false }; } };
+  // 12/07 S21：Demo 綁定自己的 LINE（demoline.js → Edge Function demo-push）；四種通知會真的傳到 LINE
+  const REAL = { plan: 'quote', night: 'night', done: 'done' };
+  function dlCard() {
+    const D = window.JJJDL, v = D && D.state(), lnBtns = '<div class="mb2"><a class="g" href="https://line.me/R/ti/p/@071iyyoa" target="_blank" rel="noopener">打開 LINE 聊天</a>';
+    const head = (stTxt, c) => `<div class="mbln"><span class="ic">LINE</span><span style="flex:1"><b>揪居家｜五子登科</b><span class="muted" style="display:block;font-size:.87em">官方帳號 @071iyyoa</span><span style="font-size:.87em;color:${c};font-weight:700">${stTxt}</span></span></div>`;
+    if (v && v.bound) return `<div class="card dlc">${head('已綁定這個 Demo', '#1E7A44')}${lnBtns}<button class="o" data-dl="test">傳一則測試訊息</button></div><div style="text-align:right;margin-top:8px"><button data-dl="unbind" style="border:0;background:none;color:#6B6661;font:inherit;font-size:.87em;min-height:32px">解除綁定</button></div></div>`;
+    const code = v && v.code ? v.code.slice(0, 3) + ' ' + v.code.slice(3) : '';
+    return `<div class="card dlc">${head(S.dlErr ? '綁定服務暫時連不上' : '還沒綁定這個 Demo', '#D6003A')}
+      <div style="font-size:.92em;margin-top:12px"><b>1</b>　加官方帳號好友</div>${lnBtns}<button class="o" data-lnqr="1">加好友 QR code</button></div>
+      ${S.lnQr ? '<div class="muted" style="font-size:.85em;margin-top:8px">用手機相機掃官方帳號 @071iyyoa 的 QR code 加好友</div>' : ''}
+      <div style="font-size:.92em;margin-top:12px"><b>2</b>　在 LINE 聊天傳這 6 碼</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="dlcode" style="flex:1;text-align:center;font-size:30px;font-weight:900;letter-spacing:6px;background:#F4F2F0;border-radius:12px;padding:6px 0">${code || '—'}</span><button data-dl="new" style="border:0;background:none;color:#D6003A;font-weight:700;font:inherit;min-height:44px">換一組</button></div>
+      <div class="muted" style="font-size:.8em;margin-top:4px">${S.dlErr ? esc(S.dlErr) : '10 分鐘內有效；傳完這裡會自動變成「已綁定」'}</div></div>`;
+  }
+  J.LOAD.lineo = async () => {
+    const D = window.JJJDL; S.dlErr = null; if (!D) return;
+    try { let v = D.state(); if (!v || !v.code || (!v.bound && Date.now() - v.at > 9 * 60000)) v = await D.newCode(); else await D.check(); } catch (e) { S.dlErr = '綁定服務暫時連不上，請稍後再試'; }
+  };
+  setInterval(async () => { // 還沒綁定時每 4 秒問一次，綁好自動更新畫面
+    const D = window.JJJDL, v = D && D.state();
+    if (!D || !v || v.bound || !v.code || S.stack[S.stack.length - 1] !== 'lineo' || document.hidden) return;
+    try { const n = await D.check(); if (n && n.bound) { render(); toast('LINE 綁定好了'); } } catch (e) { /* 下次再問 */ }
+  }, 4000);
   V.lineo = () => {
     const st = lnGet(), h = (S.hh && S.hh.household) || {};
     const mem = mine() ? [[S.me.name, '你', 1]] : [[S.me.name, '你', 1]].concat((h.contacts || []).filter(c => !/就近/.test(c.r)).map(c => [c.n, String(c.r).replace(/（.*$/, ''), /第二聯絡人/.test(c.r) ? 1 : 0]));
     return `${J.hdr('揪居家｜五子登科')}${bar()}<div class="scroll">
-      <div class="card"><div class="mbln"><span class="ic">LINE</span><span style="flex:1"><b>揪居家｜五子登科</b><span class="muted" style="display:block;font-size:.87em">官方帳號 @071iyyoa</span><span style="font-size:.87em;color:#1E7A44;font-weight:700">已加好友・已用 LINE 登入綁定</span></span></div>
-        <div class="mb2"><a class="g" href="https://line.me/R/ti/p/@071iyyoa" target="_blank" rel="noopener">打開 LINE 聊天</a><button class="o" data-lnqr="1">加好友 QR code</button></div>
-        ${S.lnQr ? '<div class="muted" style="font-size:.85em;margin-top:8px">用手機相機掃官方帳號 @071iyyoa 的 QR code 加好友（示範）</div>' : ''}</div>
+      ${dlCard()}
       <div class="card" style="padding:2px 14px"><div class="mbr"><span><b>分頁圖文選單</b><small>「揪居家｜五子登科好康」兩個分頁、拼圖按鈕</small></span><span class="v">已上線</span></div>
         <div class="mbr"><span><b>歡迎訊息、12 則自動回覆</b><small>加好友就收到；按選單也會回覆</small></span></div>
         <div class="mbr"><span><b>揪居家小幫手</b><small>在 LINE 直接問常見問題</small></span></div></div>
-      <div class="sec">${esc(hn())}：LINE 會通知你</div><div class="card" style="padding:2px 14px" data-lnlist="${mine() ? 'mine' : 'parents'}">${LN[mine() ? 'mine' : 'parents'].map(([k, t, live, d]) => `<div class="mbr"><span style="min-width:0"><b>${t}</b><span class="mbt${live ? ' ok' : ''}">${live ? '已上線' : '新增'}</span><small>${d}</small></span>${sw(st[k] !== false, `data-lns="${k}" aria-label="${t}"`)}</div>`).join('')}</div>
+      <div class="sec">${esc(hn())}：LINE 會通知你</div><div class="card" style="padding:2px 14px" data-lnlist="${mine() ? 'mine' : 'parents'}">${LN[mine() ? 'mine' : 'parents'].map(([k, t, live, d]) => `<div class="mbr"><span style="min-width:0"><b>${t}</b><span class="mbt${REAL[k] ? ' ok' : ''}">${REAL[k] ? '會傳到 LINE' : '示意'}</span><small>${d}</small></span>${sw(st[k] !== false, `data-lns="${k}" aria-label="${t}"`)}</div>`).join('')}</div>
       <div class="sec">${esc(hn())}的成員綁了沒</div><div class="card" style="padding:2px 14px">${mem.map(([n, r, ok]) => `<div class="mbr"><span>${esc(n)}｜${esc(r)}</span>${ok ? '<span class="v" style="color:#1E7A44;font-weight:700">已綁定</span>' : `<button class="v" data-lninv="${esc(n)}" style="border:0;background:none;font:inherit;color:#D6003A;font-weight:700;margin:0;padding:0;min-height:0">傳邀請</button>`}</div>`).join('')}</div>
-      <p class="muted pad" style="font-size:.8em">標「新增」的通知是這次要加的；開關只影響${esc(hn())}，切換家各自設定。</p></div>`;
+      <p class="muted pad" style="font-size:.8em">Demo 只傳到你綁定的 LINE，每小時最多 10 則；家裡的資料不會上傳。開關只影響${esc(hn())}，切換家各自設定。</p></div>`;
   };
 
   // ---------- 個人資料（F_S04_4）：我自己＋我照顧的家（這頁可以同時列兩個家） ----------
@@ -185,7 +206,7 @@
   const view = document.getElementById('view');
   view.addEventListener('click', e => {
     const o = e.target.closest('[data-mnoff]'); if (o) { e.preventDefault(); toast('示範：正式版開啟品牌官網的說明書 PDF'); return; }
-    const t = e.target.closest('[data-mnd],[data-mnq],[data-mnscan],[data-mnc],[data-mnask],[data-mnbig],[data-mnsend],[data-lns],[data-lnqr],[data-lninv],[data-prfh],[data-invt],[data-invsh]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-mnd],[data-mnq],[data-mnscan],[data-mnc],[data-mnask],[data-mnbig],[data-mnsend],[data-lns],[data-lnqr],[data-dl],[data-lninv],[data-prfh],[data-invt],[data-invsh]'); if (!t || t.disabled) return;
     const d = t.dataset; e.stopPropagation();
     if (d.mnd) { const id = +d.mnd; S.manSel = S.manSel && S.manSel.id === id ? null : { home: S.home, id }; return render(); }
     if (d.mnq) { S.manCh = null; S.manQ = null; return J.go('mand'); }
@@ -194,7 +215,12 @@
     if (d.mnask) { const v = ((document.getElementById('mnAsk') || {}).value || '').trim(); if (!v) return toast('請輸入想問的事'); S.manQ = v; return render(); }
     if (d.mnbig) { S.manBig = !S.manBig; return render(); }
     if (d.mnsend) return toast(mine() ? '示範：用 LINE 傳大字圖卡給家人' : '示範：用 LINE 傳大字圖卡給' + elder());
-    if (d.lns) { const st = lnGet(); st[d.lns] = !(st[d.lns] !== false); try { localStorage.setItem(lnKey(), JSON.stringify(st)); } catch (er) { } render(); return toast((st[d.lns] ? '已開啟' : '已關閉') + '「' + t.getAttribute('aria-label') + '」通知｜' + hn()); }
+    if (d.dl) { const D = window.JJJDL; if (!D) return;
+      if (d.dl === 'new') { S.dlErr = null; return D.newCode().then(render).catch(() => { S.dlErr = '綁定服務暫時連不上，請稍後再試'; render(); }); }
+      if (d.dl === 'test') return D.push('test').then((r) => toast(r && r.sent ? '已傳一則測試訊息到 LINE' : (r && r.reason) || '這次沒有傳出去')).catch((er) => toast(er.message));
+      if (d.dl === 'unbind') return D.unbind().then(() => { render(); toast('已解除綁定'); });
+    }
+    if (d.lns) { const st = lnGet(); st[d.lns] = !(st[d.lns] !== false); if (window.JJJDL && REAL[d.lns]) { window.JJJDL.setOff(REAL[d.lns], !st[d.lns]); if (d.lns === 'night') window.JJJDL.setOff('noreply', !st[d.lns]); } try { localStorage.setItem(lnKey(), JSON.stringify(st)); } catch (er) { } render(); return toast((st[d.lns] ? '已開啟' : '已關閉') + '「' + t.getAttribute('aria-label') + '」通知｜' + hn()); }
     if (d.lnqr) { S.lnQr = !S.lnQr; return render(); }
     if (d.lninv) return toast('示範：用 LINE 傳邀請給' + d.lninv);
     if (d.prfh) { S.stack = ['home', 'm2']; if (J.homePick) J.homePick(d.prfh); else { S.home = d.prfh; render(); } return; }
