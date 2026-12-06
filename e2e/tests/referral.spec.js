@@ -96,7 +96,7 @@ test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門�
   await m1(page, '保固補貼紀錄');
   await expect(page.locator('#view h1')).toHaveText('保固補貼紀錄');
   await expect(page.locator('#view')).toContainText('設備保固 5 年、施工保固 1 年');
-  await expect(page.locator('#view .sbdim')).toContainText('擴展期開放');
+  await expect(page.locator('#view .xpb .xpl')).toHaveText('功能擴展中，敬請期待'); // 12/06 S20 模板
   // 12/05 定稿：跟著目前的家，保固列有商品圖，只列林媽媽家的家電
   await expect(page.locator('#view [data-homebar="parents"]')).toContainText('林媽媽家');
   await expect(page.locator('#view .sbdv img')).toHaveCount(4);

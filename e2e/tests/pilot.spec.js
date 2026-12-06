@@ -56,7 +56,9 @@ test('S10 示範帳號：小安（家人成員＋校園大使）取代林同學�
   const sheet = page.locator('.demo-sheet');
   await expect(sheet).toContainText('小安');
   await expect(sheet).not.toContainText('林同學');
-  await expect(sheet.locator('a.dacc[href="admin.html"]')).toContainText('林店長、張經理');
+  // 12/06 S19：林店長、張經理拆成兩列，點了開企業平台
+  await expect(sheet.locator('[data-demo="store.mgr@example.com"]')).toContainText('企業平台');
+  await expect(sheet.locator('[data-demo="manager@example.com"]')).toContainText('企業平台');
   await tapDemo(page, '[data-demo="amb@example.com"]');
   await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.stack && window.JJJ.S.stack[0] === 'm0');
   await page.waitForTimeout(800);
@@ -79,8 +81,8 @@ test('S10-3 企業管理端登入（第 5 版）：左邊三種情境輪播、�
   await page.locator('#gPause').click();
   await expect(page.locator('#gPause')).toHaveText('繼續輪播');
   const rows = page.locator('.g-demo .lst button[data-demo]');
-  expect(await rows.count()).toBe(3);
-  expect(await page.locator('.g-demo .lst button img').count()).toBe(3);
+  expect(await rows.count()).toBe(4); // 12/06 S19：與 App 同步，加吳師傅；家庭一列、王主任一列另計
+  expect(await page.locator('.g-demo .lst button[data-demo] img').count()).toBe(4);
   await expect(page.locator('.g-demo')).toContainText('林店長');
   expect(errs).toEqual([]);
 });

@@ -33,9 +33,13 @@ test('校園大使：登入看到自己的導覽列；陪同居家觀察送出 �
 test('商用客戶：一鍵報修存資料庫 → 總部派工 → 客戶端看到「已派工」', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
+  // 12/06 S19：App 示範帳號的王主任改成「功能擴展中」不能登入；商用版改從 business.html 自己的登入進
   await page.goto('/jiujujia/app.html');
-  await tapDemo(page, '[data-demo="biz@example.com"]');
-  await page.waitForURL(/business\.html/); await page.waitForTimeout(1500);
+  await page.click('[data-a="demoSheet"]');
+  await expect(page.locator('.demo-sheet .dacc.soon')).toContainText('功能擴展中，敬請期待');
+  await expect(page.locator('[data-demo="biz@example.com"]')).toHaveCount(0);
+  await page.goto('/jiujujia/business.html'); await page.waitForTimeout(1500);
+  await page.click('[data-bz="login"]'); await page.waitForTimeout(1500);
   await expect(page.locator('#ban')).toContainText('實際資料');
   await page.locator('#mob [data-bz="one"][data-k="報修"]').click(); await page.waitForTimeout(600);
   await expect(page.locator('#desk')).toContainText('待派工');
