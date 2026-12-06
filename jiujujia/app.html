@@ -40,20 +40,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .tl2 .st{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.tl2 .st:first-child{border-top:0}
 .tl2 .tm{width:44px;flex:none;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9em}
 .tl2 .mk{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:var(--line);margin-top:1px}
-.jt{margin-top:6px}.jt .ji{display:grid;grid-template-columns:44px 34px 1fr;min-height:44px}
-.jt .jd{font-size:12px;color:#AAA6A0;text-align:right;line-height:1.3;padding-top:1px;font-variant-numeric:tabular-nums}
-.jt .jdt{position:relative}.jt .jdt i{position:absolute;left:11px;top:3px;width:12px;height:12px;border-radius:50%;background:#C9C7C3}
-.jt .ji:not(:last-child) .jdt:after{content:"";position:absolute;left:16px;top:15px;bottom:-3px;width:2px;background:#DDDBD7}
-.jt .jtt{font-size:.92em;color:#A8A5A0;padding-left:4px;line-height:1.35;min-width:0}.jt .jtt small{display:block;font-size:.86em;color:#B8B5B0;font-weight:400}
-.jt .dn .jd{color:#555}.jt .dn .jdt i,.jt .dn .jdt:after{background:var(--brand)!important}.jt .dn .jtt{color:var(--brand);font-weight:700}.jt .dn .jtt small{color:var(--muted)}
-.jt .cu .jd{color:var(--ink);font-weight:700}.jt .cu .jdt i{background:var(--brand);width:16px;height:16px;left:9px;top:1px;box-shadow:0 0 0 5px #F2C94C}
-.jt .cu .jtt{color:var(--brand);font-weight:900}.jt .cu .jtt small{color:#555}
+.jt{margin-top:8px}.jt .ji{display:grid;grid-template-columns:30px 1fr auto;column-gap:10px;min-height:48px}
+.jt .jdt{position:relative}.jt .jdt i{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #E6E1DD;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;color:#C9C3BE;z-index:1}
+.jt .ji:not(:last-child) .jdt:after{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#E6E1DD}
+.jt .jtt{font-size:.95em;color:#A6A09B;line-height:1.4;padding-top:3px;padding-bottom:10px;min-width:0;font-weight:700}.jt .jtt small{display:block;font-size:.86em;color:#B8B2AD;font-weight:400;margin-top:1px}
+.jt .jd{font-size:12.5px;color:#A6A09B;text-align:right;line-height:1.35;padding-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jt .dn .jdt i{background:var(--brand);border-color:var(--brand);color:#fff}.jt .dn .jtt{color:#555}.jt .dn .jtt small{color:var(--muted)}.jt .dn .jd{color:var(--muted)}
+.jt .cu .jdt i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}.jt .cu .jtt{color:var(--ink);font-weight:900}.jt .cu .jtt small{color:#555}.jt .cu .jd{color:var(--ink);font-weight:700}
 .jt .sub{margin:4px 0 2px;padding:6px 8px;background:#FFF8DC;border-radius:8px;font-size:.8em;color:#555;line-height:1.7;font-weight:400}.jt .sub b{color:var(--brand)}
-.jh{display:flex;align-items:flex-start}.jh .js{flex:1;text-align:center;position:relative;font-size:.82em;color:#A8A5A0;min-width:0}
-.jh .js i{display:block;width:12px;height:12px;border-radius:50%;background:#C9C7C3;margin:4px auto 6px;position:relative;z-index:1}
-.jh .js:not(:last-child):after{content:"";position:absolute;top:9px;left:50%;right:-50%;height:2px;background:#DDDBD7}
-.jh .dn{color:var(--brand);font-weight:700}.jh .dn i,.jh .dn:after{background:var(--brand)!important}
-.jh .cu{color:var(--brand);font-weight:900}.jh .cu i{background:var(--brand);width:16px;height:16px;margin:2px auto 4px;box-shadow:0 0 0 5px #F2C94C}
+.jh{display:flex;align-items:flex-start}.jh .js{flex:1;text-align:center;position:relative;font-size:.82em;color:#A6A09B;font-weight:700;min-width:0}
+.jh .js i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #E6E1DD;margin:0 auto 4px;position:relative;z-index:1;font-style:normal;font-size:13px;color:#C9C3BE}
+.jh .js:not(:last-child):after{content:"";position:absolute;top:12px;left:50%;right:-50%;height:2px;background:#E6E1DD}
+.jh .dn{color:#555}.jh .dn i{background:var(--brand);border-color:var(--brand);color:#fff}
+.jh .cu{color:var(--ink);font-weight:900}.jh .cu i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
 .jh .js small{display:block;font-weight:400;color:var(--muted);font-size:.9em;margin-top:1px}.jh .td small{color:#B8B5B0}
 .jhero{display:block;width:calc(100% - 24px);margin:0 12px 12px;border-radius:14px;overflow:hidden;background:var(--card);text-align:left}
 .jhero .jtop{background:linear-gradient(135deg,#D4003C,#A3002E);color:#fff;padding:14px}
@@ -1285,8 +1284,8 @@ function ringSVG(a){const lit=[1,CAT.some(c=>c.ring===1&&a.sel[c.id]),CAT.some(c
  return `<svg viewBox="0 0 120 120" width="112" height="112" role="img" style="flex:none"><title>專屬同心圓</title>${[56,42,28,14].map((r,i)=>{const ri=3-i;const on=lit[ri];return `<circle cx="60" cy="60" r="${r}" fill="${on?RING[ri][1]:'none'}" fill-opacity="${on?(ri===3?.12:.25):0}" stroke="${RING[ri][1]}" stroke-width="1.2" ${ri===3&&on?'stroke-dasharray="3 3"':''}/>`}).join('')}</svg>`}
 function stepBar(){const c=J()?2:S.ph>=3?1:0;const L=[['① 先評估','AR 量測、全國電子 AI 顧問揪揪建議、交給門市店員報價'],['② 再改善','到府安裝、教學啟用'],['③ 後關心','關懷、語音電話']];
  return `<div class="s3" aria-label="居家安全三步驟">${L.map(([a,b],i)=>`<div class="${i<c?'dn':i===c?'cu':''}"><b>${i<c?'✓ ':''}${a}</b>${b}</div>`).join('')}</div>`}
-function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm,x])=>`<div class="ji ${st||'td'}"><div class="jd">${d||''}</div><div class="jdt"><i></i></div><div class="jtt">${t}${sm?`<small>${sm}</small>`:''}${x||''}</div></div>`).join('')}</div>`}
-function JH(rows,cls){return `<div class="jh ${cls||''}">${rows.map(([st,t,sm])=>`<div class="js ${st||'td'}"><i></i>${t}${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`}
+function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm,x],k)=>`<div class="ji ${st||'td'}"${st==='cu'?' aria-current="step"':''}><div class="jdt"><i>${k+1}</i></div><div class="jtt">${t}${sm?`<small>${sm}</small>`:''}${x||''}</div><div class="jd">${d&&d!=='現在'?d:''}</div></div>`).join('')}</div>`}
+function JH(rows,cls){return `<div class="jh ${cls||''}">${rows.map(([st,t,sm],k)=>`<div class="js ${st||'td'}"${st==='cu'?' aria-current="step"':''}><i>${k+1}</i>${t}${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`}
 function mdx(v){const m=String(v||'').match(/(\d{4}-)?(\d{1,2})[\/-](\d{1,2})/);return m?(+m[2])+'/'+m[3].padStart(2,'0'):''}
 function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.plan,c=J()?2:S.ph>=3?1:0;
  const d1=mdx(p&&p.created_at),d2=mdx(H&&H.acceptance&&H.acceptance.when)||mdx(ins&&ins.label);
