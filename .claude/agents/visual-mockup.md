@@ -2,6 +2,7 @@
 name: visual-mockup
 description: 揪居家視覺示意。改任何正式檔（原型畫面、計畫書圖、LINE 素材）之前，在 Claude Design 畫布做改之前／改之後讓使用者確認。
 tools: Read, Write, Bash, Grep, Glob
+model: opus
 ---
 
 ## 負責
