@@ -94,8 +94,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .actbl{width:100%;border-collapse:collapse;font-size:14px}.actbl th{text-align:left;color:var(--mu,#6B6B6B);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}.actbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 <style>
-</style>
-<style>
 .shell{display:flex;align-items:center;gap:8px;margin-left:auto}.shell .shs,.shell .shp{position:relative}
 .shell input{min-height:44px;box-sizing:border-box;width:220px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
 .shell .shb{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit}
@@ -166,7 +164,7 @@ const fmt=n=>n==null?'待估價':n===0?'免費':'NT$'+n.toLocaleString();
 const addM=(d,m)=>{const x=new Date(d.replace(' ','T'));x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
 
 // 門市店員（門市電腦）與總部共用 admin.html 的登入頁（員工編號＋密碼）；未登入就導過去，登入後 admin.html 會帶回來
-function toLogin(){location.replace('admin.html'+(location.search?'?next='+encodeURIComponent('consultant.html'+location.search):''))}
+function toLogin(){location.replace('admin.html?next='+encodeURIComponent('consultant.html'+location.search))}
 async function boot(){
  try{ST.me=(await api('/me')).user}catch(e){ST.me=null}
  if(ST.me&&ST.me.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}ST.me=null}
@@ -416,6 +414,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 })();
 </script>
 <script src="course-data.js?v=20261207s"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261207a"></script>
+<script src="guide.js?v=20261208a"></script>
 </body>
 </html>
