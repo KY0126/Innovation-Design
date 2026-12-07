@@ -3,7 +3,7 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const logout = page => page.evaluate(async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }); });
 
-test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格與線上購物同一份；更換空間後加入我家，存進資料庫；3D 商品頁與 AR', async ({ page }, info) => {
+test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格與線上購物同一份；更換空間後加入我家，存進資料庫；3D 看看開擺擺看與 AR', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
@@ -21,12 +21,16 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   await expect(page.locator('#view [data-c9="save"]')).toHaveText('已加入我家');
   const picks = await page.evaluate(async () => (await window.JJJ.api('/home/picks')).picks);
   expect(picks.some(p => p.sku === 'light' && p.space === '臥室')).toBe(true);
-  // 3D 商品頁與 AR
-  await page.click('#view [data-c9go="p3d"] >> nth=0'); await page.waitForSelector('[data-c93d][data-ready="1"]', { timeout: 15000 });
-  // 12/07 S21：3D 換成 GLB 模型；電腦上按 AR 走鏡頭版（iPhone 快速查看、Android 實境檢視要實機測）
-  await expect(page.locator('[data-c93d][data-glb="1"]')).toHaveCount(1, { timeout: 15000 });
-  await expect(page.locator('.c9nt').last()).toContainText('鏡頭版');
-  await page.click('[data-c9="arnative"]'); await page.waitForTimeout(600);
+  // 12/08 S40：獨立 3D 商品頁刪除；尺寸併到小卡規格，「3D 看看」改開擺擺看，商品先放在林媽媽家
+  await expect(page.locator('#view .c9box')).toContainText('80 × 62 mm');
+  expect(await page.evaluate(() => typeof window.JJJ.V.p3d)).toBe('undefined');
+  await page.click('#view [data-c9go="bb3d"] >> nth=0'); await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.JJJ.S.stack[window.JJJ.S.stack.length - 1])).toBe('bb');
+  await expect(page.locator('#view .top h1')).toContainText('林媽媽家');
+  expect(await page.evaluate(() => (window.JJJ.S.bb.pins || []).some(p => p.k === 'light'))).toBe(true);
+  await page.evaluate(() => { window.JJJ.S.stack.pop(); window.JJJ.render(); }); await page.waitForTimeout(500);
+  // 電腦上按 AR 走鏡頭版（iPhone 快速查看、Android 實境檢視要實機測）
+  await page.click('#view .c9big [data-c9="arnative"]'); await page.waitForTimeout(600);
   await expect(page.locator('.c9ar .pill')).toHaveText('照比例示意');
   await expect(page.locator('[data-c9="arsave"]')).toBeDisabled();
   const box = await page.locator('#c9ar').boundingBox(); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.55); await page.waitForTimeout(300);
