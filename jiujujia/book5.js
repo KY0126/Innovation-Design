@@ -240,7 +240,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const P = A(); if (!P || P.services.bk5) return; const s0 = P.services;
     P.services = function () {
       const O = ORD(); O.forEach(o => { if (o.kind === 'ask' && !o.title) o.title = o.q || '問門市'; }); const L = s0().filter(x => !/^Q/.test(x.id));
-      L.forEach(x => { const o = O.find(y => y.id === x.id); if (o && o.home) x.home = o.home; if (!o || !o.ty) return; x.ty = o.ty;
+      L.forEach(x => { const o = O.find(y => y.id === x.id); if (o && o.home) x.home = o.home; if (!o || !o.ty) return; x.ty = o.ty; if (o.demo) return; // 12/08 S40 售後示範單用自己的卡片內容（appl.js demoSvc）
         if (o.ty === 'care') { x.k = '保養清洗｜' + HNo(o); x.fk = '費用'; x.fv = esc(o.fee || '照價目表') + `<small style="display:block;color:#888;font-weight:400">${x.done ? '已完工' : '門市確認到府時段中'}</small>`; }
         if (o.ty === 'ins') { x.k = '修繕安裝｜' + HNo(o); x.fk = o.survey ? '場勘' : '費用'; x.fv = o.survey ? `<b>${esc(o.date || '')}</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}帶師傅到府，免費（示範）</small>` : esc(o.fee || '照價目表'); }
         if (o.ty === 'fix' && !x.fv && x.st[0] !== '等你確認') { x.fv = `<b>${o.ask ? '可以修' : '可以修'}</b>，${o.ask ? '門市店員已確認' : '全國電子購買'}<small style="display:block;color:#888;font-weight:400">${esc(x.nx)}</small>`; }

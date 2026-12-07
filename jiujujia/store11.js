@@ -121,6 +121,7 @@
       if (!d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
       d.cases.forEach(c => { if (c.hid === ids.L) c.demo_note = note; });
     });
+    if (/\/api\/svc\/care-due(\?|$)/.test(url)) return patch(r, d => { if (Array.isArray(d.items)) d.items = d.items.filter(x => x.hid !== ids.Z); });
     return r;
   };
   try { const r0 = window.JJJWEB && window.JJJWEB.reset; if (r0) window.JJJWEB.reset = function () { try { localStorage.removeItem(KEY); } catch (e) { } return r0.apply(this, arguments); }; } catch (e) { }
