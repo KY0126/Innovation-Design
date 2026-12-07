@@ -144,16 +144,17 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
         nx = next('下一步：怎麼了', !!(b.dev || b.oth));
       } else {
         const o = b.oth || (b.oth = { where: 'other', cat: '', brand: '', photo: '', ack: false });
-        const W = [['nk', '全國電子（從購買紀錄選）'], ['other', '其他地方'], ['unk', '不記得']];
-        const CAT = [['冷氣', '02'], ['冰箱', '04'], ['洗衣機', '01'], ['電視', '05'], ['其他', '']];
+        const W = [['nk', '全國電子（從購買紀錄選）'], ['other', '其他地方'], ['unk', '不記得在哪裡買']];
+        const CAT = [['冷氣', '02'], ['冰箱', '04'], ['洗衣機', '01'], ['電視', '05'], ['除濕機', ''], ['其他', '']];
         body = `<div class="fh">清單裡沒有這台<small>知道多少填多少，不知道的店員或師傅會幫你確認</small></div><div class="fm">
           <div class="lb">在哪裡買的<em>＊</em></div><div class="ch">${W.map(([k, n]) => `<button data-bkoth="where|${k}" aria-pressed="${o.where === k}">${n}</button>`).join('')}</div>
+          ${o.where === 'unk' ? `<div class="lb">機身序號<em>＊</em><small>拍序號貼紙或輸入序號，依序號查原廠保固</small></div><div class="phb">${['拍序號貼紙', '輸入序號'].map(n => `<button data-bkoth="sn|${n}" aria-pressed="${o.sn === n}">${n}</button>`).join('')}</div>${o.sn === '輸入序號' ? `<input class="fld" id="bkSn" placeholder="例：DH-2304-1188（在機身背面貼紙）" value="${esc(o.snv || '')}" style="margin-top:6px">` : ''}${o.sn ? `<div class="bkSnR" style="margin-top:8px"><span class="pass">依序號查到原廠保固：保固到 2027-08，保固內</span></div>` : ''}<div class="hint">示範流程｜實際以門市規定為準</div>` : ''}
           <div class="lb">類別<em>＊</em></div><div class="ch">${CAT.map(([n, im]) => `<button data-bkoth="cat|${n}" aria-pressed="${o.cat === n}">${im ? `<img src="home/appl/${im}.jpg" alt="">` : ''}${n}</button>`).join('')}</div>
           <div class="lb">品牌</div><div class="ch">${['甲品牌', '乙品牌', '丁品牌', '不知道'].map(n => `<button data-bkoth="brand|${n}" aria-pressed="${o.brand === n}">${n}</button>`).join('')}</div>
           <div class="lb">型號或照片<small>選填，一張就好</small></div><div class="phb">${['拍銘牌', '拍整台', 'LINE 請長輩拍'].map(n => `<button data-bkoth="photo|${n}" aria-pressed="${o.photo === n}">${n}</button>`).join('')}</div>
           <div class="hint">銘牌在機身背面或上蓋內側｜照片只給門市店員判斷這次維修，30 天後自動刪除</div></div>
           ${o.where === 'nk' ? '' : consent('不是在全國電子買的，請先了解', ['<b>不享全國電子保固</b>，費用以原廠或維修單位報價為準', '第 3 步會由門市店員確認能不能修'], [ck('ack', '我已了解', o.ack)], '合作品牌清單（示意）')}`;
-        nx = next('下一步：怎麼了', !!o.cat && (o.where === 'nk' || o.ack)) + `<button class="btn ghost" data-bk="othBack">回家電清單</button>`;
+        nx = next('下一步：怎麼了', !!o.cat && (o.where === 'nk' || o.ack) && (o.where !== 'unk' || !!o.sn)) + `<button class="btn ghost" data-bk="othBack">回家電清單</button>`;
       }
     } else if (s === 1) {
       const L = b.t === 'ins' ? SYM.ins : SYM[b.t];
@@ -163,7 +164,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     } else if (s === 2) {
       if (b.t === 'fix' && needAsk(b)) {
         body = selCard(b) + `<div class="fh">確認能不能修<small>不是在全國電子買的，請門市店員確認</small></div><div class="adv"><img src="home/staff.jpg" alt=""><span><b>${STAFF[0]}｜你的門市店員</b><small>${STAFF[1]}｜${STAFF[2]}回覆</small></span></div>
-          <div class="sm"><div class="h">會送給店員的資料<button data-bk="edit0">修改</button></div><div class="r"><span>家電</span><b>${esc(label(b))}｜型號${b.oth.photo ? '看照片' : '不知道'}</b></div><div class="r"><span>問題</span><b>${esc(b.sym.join('、'))}</b></div><div class="r"><span>照片</span><b>${b.oth.photo ? esc(b.oth.photo) + ' 1 張' : '沒有'}</b></div><div class="r"><span>方便聯絡</span><b>平日白天</b></div></div>`;
+          <div class="sm"><div class="h">會送給店員的資料<button data-bk="edit0">修改</button></div><div class="r"><span>家電</span><b>${esc(label(b))}｜型號${b.oth.photo ? '看照片' : '不知道'}</b></div><div class="r"><span>問題</span><b>${esc(b.sym.join('、'))}</b></div><div class="r"><span>照片</span><b>${b.oth.photo ? esc(b.oth.photo) + ' 1 張' : '沒有'}</b></div>${b.oth.sn ? '<div class="r"><span>保固</span><b>依序號查到原廠保固到 2027-08，保固內</b></div>' : ''}<div class="r"><span>方便聯絡</span><b>平日白天</b></div></div>`;
         nx = `<button class="btn" data-bk="ask">送給店員確認</button>`;
       } else if (b.t === 'fix') {
         const d = devOf(b);
@@ -239,7 +240,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const P = A(); if (!P || P.services.bk5) return; const s0 = P.services;
     P.services = function () {
       const O = ORD(); O.forEach(o => { if (o.kind === 'ask' && !o.title) o.title = o.q || '問門市'; }); const L = s0().filter(x => !/^Q/.test(x.id));
-      L.forEach(x => { const o = O.find(y => y.id === x.id); if (o && o.home) x.home = o.home; if (!o || !o.ty) return; x.ty = o.ty;
+      L.forEach(x => { const o = O.find(y => y.id === x.id); if (o && o.home) x.home = o.home; if (!o || !o.ty) return; x.ty = o.ty; if (o.demo) return; // 12/08 S40 售後示範單用自己的卡片內容（appl.js demoSvc）
         if (o.ty === 'care') { x.k = '保養清洗｜' + HNo(o); x.fk = '費用'; x.fv = esc(o.fee || '照價目表') + `<small style="display:block;color:#888;font-weight:400">${x.done ? '已完工' : '門市確認到府時段中'}</small>`; }
         if (o.ty === 'ins') { x.k = '修繕安裝｜' + HNo(o); x.fk = o.survey ? '場勘' : '費用'; x.fv = o.survey ? `<b>${esc(o.date || '')}</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}帶師傅到府，免費（示範）</small>` : esc(o.fee || '照價目表'); }
         if (o.ty === 'fix' && !x.fv && x.st[0] !== '等你確認') { x.fv = `<b>${o.ask ? '可以修' : '可以修'}</b>，${o.ask ? '門市店員已確認' : '全國電子購買'}<small style="display:block;color:#888;font-weight:400">${esc(x.nx)}</small>`; }
@@ -269,7 +270,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const b = B(), now = new Date(), seq = ORD().filter(o => o.created === ymd(now)).length + 1;
     const pre = { fix: 'F', care: 'C', ins: 'S' }[b.t];
     const o = { home: HM(), id: pre + now.getTime(), no: `${pre}-${ymd(now).replace(/\//g, '')}-${pad(seq)}`, kind: b.t === 'fix' ? 'fix' : b.t === 'care' ? 'ac' : 'svc', ty: b.t, title: label(b) + '｜' + b.sym.join('、'), st: b.t === 'fix' ? 1 : 0, p: b.t === 'fix' ? 1 : 0, created: ymd(now), date: b.slot, desc: b.desc, survey: !!survey(b), ask: b.ask || null, store: '建工二門市',
-      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any' };
+      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
     if (b.askId) delOrd(b.askId);
     saveOrd(o); S.bkDone = o.id; S.bk = null; S.msT2 = o.ty;
     S.stack = S.stack.filter(v => v !== 'bk').concat('bkdone'); render();
@@ -288,7 +289,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-bk],[data-bkdev],[data-bkitem],[data-bkoth],[data-bksym],[data-bkslot],[data-bktech],[data-bkck],[data-bkreply],[data-bkres],[data-askt],[data-askw]'); if (!t) return;
     const d = t.dataset, b = S.bk;
-    const ta = document.getElementById('bkDesc'); if (ta && b) b.desc = ta.value;
+    const ta = document.getElementById('bkDesc'); if (ta && b) b.desc = ta.value; const sn = document.getElementById('bkSn'); if (sn && b && b.oth) b.oth.snv = sn.value;
     if (d.bkdev) { b.dev = +d.bkdev; b.oth = null; return keep(); }
     if (d.bkitem) { b.item = d.bkitem; return keep(); }
     if (d.bkoth) { const [k, v] = d.bkoth.split('|'); b.oth[k] = b.oth[k] === v && k === 'photo' ? '' : v; if (k === 'photo' && /LINE/.test(v) && b.oth.photo) toast('已用 LINE 傳連結給' + EN() + '，拍完會自動帶進來'); return keep(); }

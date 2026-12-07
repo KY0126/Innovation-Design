@@ -1,0 +1,160 @@
+// 揪居家｜S40 示範時間＋林媽媽家補齊（12/07 使用者「照這樣改」，示意總表 4 S40）
+// 1 示範時間：第 1 天｜評估、第 7 天｜施工、第 30 天｜關懷、半年後｜報修。切換後林媽媽家（陳小姐的家）在家人 App、門市店員、師傅、總部一起換到那個階段。
+//   選擇存在 localStorage jjj_demo_day（預設第 1 天）；資料庫記住目前套用到哪一天與改了哪些列（config demo_day、demo_day_log），換天前先全部還原，不留殘列。
+// 2 家庭清單兩列林媽媽家併成一列：原本 zhang 帳號的林媽媽家（施工中）不再列在家庭清單，它的工單、方案、差異回報變成林媽媽家第 7 天的資料。
+// 4 關懷紀錄（第 30 天起）、6 後關心＝售後（半年後：除濕機報修、客廳冷氣年度清洗、揪夜安夜燈半年健檢）。
+// 載入順序：store4.js 之後（各頁最後一支 store）；實用版不載入、不顯示（C13）。
+(function () {
+  const S = window.JJJSTORE; if (!S || window.JJJ_LIVE) return;
+  const { all, one, run, persist, parse } = S;
+  const KEY = 'jjj_demo_day', DAYS = ['1', '7', '30', '180'];
+  const LABEL = { 1: '第 1 天', 7: '第 7 天', 30: '第 30 天', 180: '半年後' };
+  const STEP = { 1: '評估', 7: '施工', 30: '關懷', 180: '報修' };
+  const day = () => { try { const v = localStorage.getItem(KEY); return DAYS.includes(v) ? v : '1'; } catch (e) { return '1'; } };
+  const p2 = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const now = () => { const d = new Date(); return `${ymd(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:00`; };
+  const addD = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const hidOf = email => { const r = one('SELECT h.id FROM households h JOIN users u ON u.id=h.owner_id WHERE u.email=? ORDER BY h.id LIMIT 1', [email]); return r ? r.id : null; };
+  const cfg = k => { const r = one('SELECT value FROM config WHERE key=?', [k]); return r ? r.value : null; };
+  const setCfg = (k, v) => run("INSERT INTO config(key,value,updated_at) VALUES(?,?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [k, v]);
+  const has = t => !!one("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name=?", [t]);
+  const ids = { L: null, Z: null };
+
+  // ---------- 改資料：每一筆都記在 log，換天前照相反順序還原 ----------
+  let LOG = [];
+  const upd = (t, id, col, v) => { const r = one(`SELECT ${col} AS v FROM ${t} WHERE id=?`, [id]); if (!r) return; LOG.push({ u: [t, id, col, r.v] }); run(`UPDATE ${t} SET ${col}=? WHERE id=?`, [v, id]); };
+  const ins = (t, cols, vals) => { run(`INSERT INTO ${t}(${cols.join(',')}) VALUES(${cols.map(() => '?').join(',')})`, vals); const id = one('SELECT last_insert_rowid() AS id').id; LOG.push({ i: [t, id] }); return id; };
+  const doc = (hid, k, fn) => { if (!has('household_docs')) return; const r = one('SELECT data FROM household_docs WHERE household_id=? AND k=?', [hid, k]); LOG.push({ d: [hid, k, r ? r.data : null] }); const v = fn(r ? (parse(r.data) || {}) : {}); run("INSERT OR REPLACE INTO household_docs(household_id,k,data,updated_at) VALUES(?,?,?,datetime('now','localtime'))", [hid, k, JSON.stringify(v)]); };
+  function revert() {
+    const L = parse(cfg('demo_day_log') || '[]') || [];
+    for (const op of L.slice().reverse()) {
+      try {
+        if (op.u) run(`UPDATE ${op.u[0]} SET ${op.u[2]}=? WHERE id=?`, [op.u[3], op.u[1]]);
+        else if (op.i) run(`DELETE FROM ${op.i[0]} WHERE id=?`, [op.i[1]]);
+        else if (op.d) { if (op.d[2] == null) run('DELETE FROM household_docs WHERE household_id=? AND k=?', [op.d[0], op.d[1]]); else run('UPDATE household_docs SET data=? WHERE household_id=? AND k=?', [op.d[2], op.d[0], op.d[1]]); }
+      } catch (e) { }
+    }
+    setCfg('demo_day_log', '[]'); setCfg('demo_day', '1');
+  }
+  // 第 7 天：林媽媽家進到再改善（施工中）。原本 zhang 帳號那一家的評估、預約、方案、圖面版本、工作包、差異回報、需求都搬過來
+  const MOVE = ['assessments', 'bookings', 'plans', 'plan_versions', 'work_packages', 'site_diffs', 'requests', 'acceptances', 'quotes', 'family_handoffs'];
+  function d7() {
+    const { L, Z } = ids;
+    for (const t of MOVE) { if (!has(t)) continue; for (const r of all(`SELECT id FROM ${t} WHERE household_id=?`, [Z])) upd(t, r.id, 'household_id', L); }
+    const z = one('SELECT address, phone FROM households WHERE id=?', [Z]) || {}, l = one('SELECT address, phone FROM households WHERE id=?', [L]) || {};
+    if (!l.address && z.address) upd('households', L, 'address', z.address);
+    if (!l.phone && z.phone) upd('households', L, 'phone', z.phone);
+    upd('households', L, 'phase', 3); upd('households', L, 'updated_at', now());
+  }
+  // 第 30 天：施工完成、長輩驗收通過，進到後關心（關懷中）；關懷事件兩筆、揪夜安設備寫進家電檔案
+  function d30() {
+    const { L } = ids;
+    upd('households', L, 'phase', 9);
+    const b = one("SELECT id, slot_start FROM bookings WHERE household_id=? AND kind='到府安裝' ORDER BY id DESC LIMIT 1", [L]);
+    if (b) {
+      const done = String(b.slot_start || addD(-23)).slice(0, 10) + ' 11:40:00';
+      upd('bookings', b.id, 'status', '已完成'); upd('bookings', b.id, 'progress', 6);
+      upd('bookings', b.id, 'steps', JSON.stringify(Object.fromEntries(['m', 'ph0', 'g', 's', 'b', 'scan', 'fine', 'test', 'ph1', 'rc', 'teach'].map(k => [k, true]))));
+      upd('bookings', b.id, 'completed_at', done);
+      for (const w of all('SELECT id FROM work_packages WHERE booking_id=?', [b.id])) { upd('work_packages', w.id, 'status', '已完成'); upd('work_packages', w.id, 'done_at', done); upd('work_packages', w.id, 'steps', JSON.stringify({ 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true })); }
+      if (has('acceptances')) ins('acceptances', ['booking_id', 'household_id', 'result', 'by_role', 'by_name', 'items', 'note', 'created_at'], [b.id, L, '通過', '長輩', '林媽媽', JSON.stringify(['臥室', '走道', '浴室', '玄關', '收尾']), '床尾夜燈照得到腳邊，亮度剛好', done]);
+    }
+    const li = hidOf('li@example.com');
+    if (li) for (const d of all("SELECT home,name,years,grade,status,warn,kwh,warranty,old,source,qty FROM devices WHERE household_id=? AND source='到府安裝'", [li]))
+      ins('devices', ['household_id', 'home', 'name', 'years', 'grade', 'status', 'warn', 'kwh', 'warranty', 'old', 'source', 'qty'], [L, d.home, d.name, d.years, d.grade, d.status, d.warn, d.kwh, d.warranty, d.old, d.source, d.qty]);
+    const ev = (at, kind, title, outcome, tl, fu) => ins('care_events', ['household_id', 'occurred_at', 'kind', 'title', 'outcome', 'timeline', 'source', 'followed_up'], [L, at, kind, title, outcome, JSON.stringify(tl), 'integration', fu]);
+    ev('2026-12-07 02:14:00', 'act', '夜間浴室停留較久', '長輩確認', [['02:14', '進入浴室'], ['02:44', '停留超過 30 分鐘，燈光詢問'], ['02:45', '林媽媽按「我很好」，流程結束']], 0);
+    ev('2026-12-03 21:05:00', 'dev', '浴室門感測器離線', '設備處理', [['21:05', '感測器最後一次回傳'], ['21:35', '離線 30 分鐘，通知陳小姐與民族店'], ['隔天', '吳師傅到府更換電池']], 1);
+    upd('households', L, 'updated_at', now());
+  }
+  // 半年後：後關心＝售後。除濕機走「不記得在哪裡買」報修（依序號查原廠保固、民族店代送原廠）；冷氣年度清洗（系統主動提醒）；夜燈半年健檢（遠端檢查）
+  const SVC = [
+    { id: 'D180-fix', no: 'F-20270606-01', home: 'parents', kind: 'fix', ty: 'fix', title: '除濕機｜不除濕', st: 1, p: 4, created: '2027/06/06', date: '2027/06/08 上午', store: '高雄民族店', where: 'unk', serial: '序號查詢', warranty: '原廠保固到 2027-08，保固內',
+      track: ['已受理', '送原廠', '維修中', '已完成'], tk: 2, tech: '王小明（代送原廠）', pref: 'any', demo: 1,
+      desc: '陳小姐不記得在哪裡買；拍機身序號貼紙，依序號查到原廠保固到 2027-08，保固內', consent: { at: '2027-06-06T20:10:00', terms: '2026/11/30', elder: true } },
+    { id: 'D180-ac', no: 'C-20270610-01', home: 'parents', kind: 'ac', ty: 'care', title: '客廳冷氣｜年度清洗保養', st: 0, p: 1, created: '2027/06/02', date: '2027/06/20 09:00', store: '全國修繕工坊', tech: '全國修繕工坊', pref: 'any', demo: 1,
+      track: ['已預約', '到府清洗', '已完成'], tk: 0, desc: '系統依使用 11 年主動提醒，陳小姐一鍵預約', consent: { at: '2027-06-02T21:00:00', terms: '2026/11/30', elder: true } },
+    { id: 'D180-chk', no: 'S-20270601-01', home: 'parents', kind: 'svc', ty: 'ins', title: '揪夜安感應夜燈｜半年健檢', st: 6, p: 10, done: true, created: '2027/06/01', date: '2027/06/01 遠端', store: '高雄民族店', tech: '遠端檢查', pref: 'any', demo: 1,
+      track: ['排定健檢', '遠端檢查', '已完成'], tk: 2, desc: '遠端檢查電量與靈敏度正常；異常才派師傅', consent: { at: '2027-06-01T09:00:00', terms: '2026/11/30', elder: true } },
+  ];
+  function d180() {
+    const { L } = ids;
+    doc(L, 'jjj_rb', D => { D.orders = (D.orders || []).filter(o => !/^D180-/.test(o.id)).concat(SVC.map(o => Object.assign({}, o))); return D; });
+    if (has('reminders')) {
+      ins('reminders', ['household_id', 'device', 'kind', 'reason', 'due', 'status', 'created_at'], [L, '客廳冷氣', '年度清洗保養', '使用 11 年，系統主動提醒；已預約全國修繕工坊到府', '2027-06-20', '已預約', now()]);
+      ins('reminders', ['household_id', 'device', 'kind', 'reason', 'due', 'status', 'created_at'], [L, '揪夜安感應夜燈', '半年健檢', '遠端檢查電量與靈敏度正常；異常才派師傅', '2027-06-01', '已完成', now()]);
+    }
+    upd('households', L, 'updated_at', now());
+  }
+  function apply(d) {
+    ids.L = hidOf('chen@example.com'); ids.Z = hidOf('zhang@example.com');
+    revert(); if (!ids.L || !ids.Z || d === '1') { persist(); return; }
+    LOG = [];
+    try { d7(); if (+d >= 30) d30(); if (+d >= 180) d180(); } catch (e) { console.warn('示範時間', e); }
+    setCfg('demo_day_log', JSON.stringify(LOG)); setCfg('demo_day', d); LOG = []; persist();
+  }
+  // 舊瀏覽器資料：揪心願「床邊大按鍵開關」設計者改陳小姐（林媽媽家）（S40-5；新資料由 store3.js 種子直接建立）
+  function fixWish() {
+    if (!has('wish_works')) return;
+    const h = one("SELECT id FROM users WHERE email='huang@example.com'"), c = one("SELECT id FROM users WHERE email='chen@example.com'");
+    if (!h || !c) return;
+    const w = one("SELECT id FROM wish_works WHERE title='床邊大按鍵開關' AND user_id=?", [h.id]);
+    if (w) { run('UPDATE wish_works SET user_id=?, household_id=? WHERE id=?', [c.id, hidOf('chen@example.com'), w.id]); persist(); }
+  }
+  function sync() { ids.L = hidOf('chen@example.com'); ids.Z = hidOf('zhang@example.com'); fixWish(); if ((cfg('demo_day') || '1') !== day()) apply(day()); }
+  const ready = S.start().then(() => { try { sync(); } catch (e) { console.warn(e); } });
+
+  // ---------- 清單：林媽媽家只列一列（zhang 帳號那一家不列），名字下方註明示範時間 ----------
+  const f0 = window.fetch;
+  const patch = async (r, fn) => { try { const d = await r.clone().json(); fn(d); return new Response(JSON.stringify(d), { status: r.status, headers: { 'Content-Type': 'application/json' } }); } catch (e) { return r; } };
+  window.fetch = async (u, o = {}) => {
+    const url = typeof u === 'string' ? u : (u && u.url) || '';
+    if (/\/api\//.test(url)) await ready;
+    const r = await f0(u, o);
+    if ((o.method || 'GET').toUpperCase() !== 'GET' || !r.ok || !ids.Z) return r;
+    const note = '示範時間：' + LABEL[day()];
+    if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; d.households.unshift(h); } });
+    if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
+      if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
+      // 第 1 天：林媽媽家還沒建立預約，門市端照 S28 示範新案件（今天 10:30 門市諮詢）列出，不寫進家人資料
+      if (!d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
+      d.cases.forEach(c => { if (c.hid === ids.L) c.demo_note = note; });
+    });
+    if (/\/api\/svc\/care-due(\?|$)/.test(url)) return patch(r, d => { if (Array.isArray(d.items)) d.items = d.items.filter(x => x.hid !== ids.Z); });
+    return r;
+  };
+  try { const r0 = window.JJJWEB && window.JJJWEB.reset; if (r0) window.JJJWEB.reset = function () { try { localStorage.removeItem(KEY); } catch (e) { } return r0.apply(this, arguments); }; } catch (e) { }
+
+  // ---------- 切換鈕：電腦版放在上方列「重設示範資料」旁；手機寬度放在「導覽與展示」選單 ----------
+  async function set(d) {
+    if (!DAYS.includes(String(d))) return; d = String(d);
+    try { localStorage.setItem(KEY, d); } catch (e) { }
+    await ready; apply(d); location.reload();
+  }
+  const segHTML = cls => { const c = day(); return `<span class="${cls}" role="group" aria-label="示範時間"><small>示範時間</small>${DAYS.map(d => `<button type="button" data-dday="${d}" aria-pressed="${c === d}">${LABEL[d]}｜${STEP[d]}</button>`).join('')}</span>`; };
+  function mountUI() {
+    if (!document.getElementById('ddayCss')) {
+      const st = document.createElement('style'); st.id = 'ddayCss';
+      st.textContent = `#ends .dday{display:inline-flex;align-items:stretch;border:1px solid #DDD5D0;border-radius:8px;background:#fff;overflow:hidden}
+#ends .dday small{display:flex;align-items:center;padding:0 10px;color:#7A736D;font-size:13px;border-right:1px solid #E5DED9}
+#ends .dday button{border:0;border-right:1px solid #E5DED9;border-radius:0;padding:5px 12px;background:#fff;color:#3D3A40}
+#ends .dday button:last-child{border-right:0}
+#ends .dday button[aria-pressed="true"]{background:#D4003C;color:#fff;font-weight:700}
+#webDemo .ddayM{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#webDemo .ddayM small{grid-column:1/-1;color:#DDD;font-size:11px;text-align:center}
+#webDemo .ddayM button{background:#fff;color:#3D3A40;border:0;cursor:pointer}
+#webDemo .ddayM button[aria-pressed="true"]{background:#D4003C;color:#fff}`;
+      document.head.appendChild(st);
+    }
+    const ends = document.getElementById('ends'), rs = document.getElementById('endsReset');
+    if (ends && !ends.querySelector('.dday')) { if (rs) rs.insertAdjacentHTML('beforebegin', segHTML('dday')); else ends.insertAdjacentHTML('beforeend', segHTML('dday')); }
+    const wd = document.getElementById('webDemo');
+    if (wd && !wd.querySelector('.ddayM')) { const box = wd.querySelector('.wdx') || wd; box.insertAdjacentHTML('beforeend', segHTML('ddayM')); }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-dday]'); if (!b) return; e.preventDefault(); e.stopPropagation(); set(b.dataset.dday); }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountUI); else mountUI();
+  window.addEventListener('load', () => { mountUI(); setTimeout(mountUI, 1500); });
+
+  window.JJJDEMO = { day, set, ready, label: d => LABEL[d || day()], ids, apply };
+})();

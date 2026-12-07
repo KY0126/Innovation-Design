@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   function status(o) {
     if (o.cancel) return '已取消';
     if (o.pending) return '待主管核准';
+    if (o.track) return o.track[Math.min(o.tk | 0, o.track.length - 1)]; // 12/08 S40 售後示範單：自己的進度（例：已受理／送原廠／維修中／已完成）
     if (o.kind === 'ask') return o.reply ? '店員已回覆' : '待店員回覆';
     const p = pos(o), F = flat(o); if (p >= F.length) return '已完工';
     if (p === 0) return o.kind === 'fix' ? '待受理' : '待門市確認';
@@ -127,7 +128,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
         out.push({ hid: r.hid, household: (el && el.name ? el.name : r.elder_name) + '家', elder: el && el.name ? el.name : r.elder_name, owner: r.owner, store: r.store,
           address: (el && el.addr) || r.address || '', id: o.id, no: o.no || '', kind: o.kind, ty: o.ty || (o.kind === 'fix' ? 'fix' : o.kind === 'ac' ? 'care' : 'ins'), type: o.kind === 'ask' ? '問門市' : TYN[o.ty] || '服務',
           title: o.title || o.q || '', topic: o.topic || '', date: o.date || '', created: o.created || '', reply: o.reply || null, tech: o.tech || null, techId: o.techId || null, pref: o.pref || 'any',
-          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: !!o.cancel || (o.kind !== 'ask' && p >= F.length), pending: o.pending || null, discount: o.discount || null, canceled: !!o.cancel });
+          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: !!o.cancel || (o.kind !== 'ask' && p >= F.length), pending: o.pending || null, discount: o.discount || null, canceled: !!o.cancel, track: o.track || null, note: o.desc || '', warranty: o.warranty || '' });
       }
     }
     return out.sort((a, b) => String(b.id).localeCompare(String(a.id)));

@@ -2,7 +2,7 @@
 // S13-1 長輩家 3D 導覽（s3d）：12/06 刪除，改由擺擺看（bb15.js）；PINS 只留來決定小卡預設空間
 // S13-2 商品小卡：價格與線上購物同一份（JJJSHOP.BY）；加入我家（選長輩家與空間，可「更換」）、加入購物車、看完整商品頁、用 LINE 傳送
 // S13-2 門市掃 QR code（pc）：固定連結 app.html#p=sku（門市 QR 加 &s=mz），沒登入先登入，登入後回到同一張
-// S13-3 3D 商品頁（p3d）：three.js 依實際尺寸建模，可拖曳旋轉、兩指縮放、顯示尺寸
+// S13-3 3D 商品頁（p3d）：12/08 S40 刪除（程式畫的方塊）；小卡「3D 看看」改開擺擺看（bb15.js），商品先放在林媽媽家走道；尺寸併到小卡規格
 // S13-4 在我家看看（par）：開後鏡頭，商品照實際大小比例擺上去；放好了存到我家。手機不支援時改用拍照擺放
 // 正式版：iPhone 用 Apple「快速查看」（USDZ）、Android 用 Google「實境檢視」（GLB），模型做法見 3D→AR Phase 0 文件
 (function () {
@@ -59,23 +59,17 @@
   const share = (sku, store) => `<div class="c9sh"><span><b>傳給家人一起看</b><small>對方打開就是這張商品頁，價格一樣</small></span><button type="button" data-c9line="${sku}${store ? '|' + store : ''}">用 LINE 傳送</button></div>`;
   const priceLine = p => `<div class="c9pz"><b>${$(p.price)}</b>${p.was ? `<s>${$(p.was)}</s>` : ''}${night(p.sku) ? `<span>${tierTxt()}</span>` : ''}</div>`;
 
+  // 12/08 S40：原 3D 商品頁的尺寸、材質、安裝併到小卡規格（#112）
+  const specRows = sku => { const inf = INFO[sku]; return inf ? inf.spec.filter(([k]) => k !== '價格').map(([k, v]) => `<div class="c9row"><span>${k}</span><b>${v}</b></div>`).join('') : ''; };
   // ---------- S13-2 門市掃 QR code／LINE 連結打開的商品頁 ----------
   V.pc = () => {
     const c = C(), p = P(c.sku); if (!p) return `${J.stf('商品')}<div class="scroll"><div class="card muted">找不到這個商品</div></div>`;
     const st = STORES[c.store], inf = INFO[p.sku];
     return `${J.stf(st ? '民族店｜掃描結果' : '商品小卡')}<div class="scroll c9">
       ${st ? `<div class="c9st"><span><b>你在${st}</b><small>｜展示區第 2 區有實品</small></span><button type="button" data-c9="clerk">找店員示範</button></div>` : ''}
-      <div class="c9big"><div class="im" style="background-image:url(${p.img})"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div>
+      <div class="c9big"><div class="im" style="background-image:url(${p.img})"><button type="button" data-c9go="bb3d">3D 看看</button><button type="button" data-c9="arnative">在我家看看（AR）</button></div>
         <div class="bd"><b class="t">${esc(p.n)}</b>${p.on ? `<small class="c9on">官網：${esc(p.on)}｜${esc(p.no)}</small>` : ''}${priceLine(p)}${p.fee ? `<small class="c9on">扶手 ${$(p.item)}｜師傅安裝 ${$(p.fee)}</small>` : ''}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
-      ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 20px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
-  };
-  // ---------- S13-3 3D 商品頁 ----------
-  V.p3d = () => {
-    const c = C(), p = P(c.sku) || P('light'), inf = INFO[p.sku] || INFO.light;
-    return `${J.stf(esc(p.n.replace(/（.*$/, '')) + '｜3D')}<div class="scroll c9">
-      <div class="c93d" data-c93d="${p.sku}"><button type="button" class="sz${c.dim === false ? '' : ' on'}" data-c9="dim">顯示尺寸${c.dim === false ? '' : ' ✓'}</button><span class="hint">拖曳旋轉｜兩指縮放</span></div>
-      ${p.on ? `<p class="c9nt" style="margin:8px 14px 0;text-align:left">官網：${esc(p.on)}｜${esc(p.no)}</p>` : ''}<div class="c9box">${inf.spec.map(([k, v], i, a) => `<div class="c9row${i === a.length - 1 ? ' l' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-      <div style="margin:0 20px"><button type="button" class="c9main" data-c9="arnative">在我家看看（AR）</button><p class="c9nt">${AR_TXT[arWay(p.sku)]}</p></div></div>`;
+      ${c.d ? `<div class="c9box">${specRows(p.sku)}${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 20px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
   };
   // ---------- 12/07 S21 正式版 AR：iPhone 快速查看（USDZ）、Android 實境檢視（GLB），都不行才用鏡頭版 ----------
   const MODELS = ['light', 'strip', 'mat', 'rail'];
@@ -102,14 +96,13 @@
   };
 
   // 12/06 S13 收斂：舊的長輩家 3D 看看（s3d）刪除，紅點、關燈、走一遍改由擺擺看（bb15.js）；舊連結回首頁
-  if (S.stack && S.stack.includes('s3d')) S.stack = S.stack.filter(v => v !== 's3d');
+  if (S.stack && S.stack.some(v => v === 's3d' || v === 'p3d')) S.stack = S.stack.filter(v => v !== 's3d' && v !== 'p3d');
   J.LOAD.pc = async () => { await loadCard(C().sku || 'light'); };
-  J.LOAD.p3d = async () => { };
   J.LOAD.par = async () => { if (!C().d) await loadCard(C().sku || 'light'); };
   if (J.NO_NAV && !J.NO_NAV.includes('par')) J.NO_NAV.push('par');
   const go = v => { S.stack.push(v); (J.LOAD[v] ? J.LOAD[v]() : Promise.resolve()).then(render); };
 
-  // ---------- 3D 模型與 AR 鏡頭 ----------
+  // ---------- AR 鏡頭 ----------
   let cam = null;
   const stopCam = () => { if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; } };
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => {
@@ -121,29 +114,6 @@
         .then(s => { cam = s; if (vd.isConnected) { vd.srcObject = s; const f = el.querySelector('.ph.fb'); if (f) f.remove(); } else stopCam(); }).catch(() => { });
       return;
     }
-    const h = el.querySelector('[data-c93d]'); if (!h) return;
-    import('./vendor/three.module.min.js').then(THREE => {
-      if (!h.isConnected) return;
-      const inf = INFO[h.dataset.c93d] || INFO.light, [w, ht, d] = inf.size.map(x => x / 100), W = h.clientWidth || 360, H = h.clientHeight || 300;
-      const r = new THREE.WebGLRenderer({ alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(W, H); h.prepend(r.domElement);
-      const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff8ee, 0xb0a690, 1.8)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(1, 2, 2); sc.add(dl);
-      const g = new THREE.Group(); sc.add(g);
-      const sku = h.dataset.c93d, body = new THREE.Mesh(new THREE.BoxGeometry(w, ht, d), new THREE.MeshStandardMaterial({ color: 0xf3efe9, roughness: 0.7 })); g.add(body);
-      if (MODELS.includes(sku)) import('./vendor/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().load('models/' + sku + '.glb', (gl) => { // 12/07 S21：換成依官網尺寸做的模型（示意）
-        if (!h.isConnected) return; g.clear(); const m = gl.scene, bx = new THREE.Box3().setFromObject(m), ctr = bx.getCenter(new THREE.Vector3()); m.position.sub(ctr); g.add(m); h.dataset.glb = '1'; draw();
-      }, undefined, () => { /* 載不到就留方塊 */ }));
-      if (h.dataset.c93d === 'light' || h.dataset.c93d === 'strip') { const L = new THREE.Mesh(new THREE.BoxGeometry(w * 0.8, ht * 0.45, 0.002), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffc66b, emissiveIntensity: 0.9 })); L.position.set(0, ht * 0.18, d / 2 + 0.001); g.add(L); }
-      const max = Math.max(w, ht, d), cm = new THREE.PerspectiveCamera(30, W / H, max / 50, max * 40), st = { yaw: -0.6, pitch: 0.25, dist: max * 3.2 };
-      const draw = () => { cm.position.set(Math.sin(st.yaw) * st.dist * Math.cos(st.pitch), Math.sin(st.pitch) * st.dist, Math.cos(st.yaw) * st.dist * Math.cos(st.pitch)); cm.lookAt(0, 0, 0); r.render(sc, cm); };
-      draw(); const pts = new Map(); let pd = 0;
-      r.domElement.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); r.domElement.setPointerCapture(e.pointerId); });
-      r.domElement.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const o = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-        if (pts.size === 1) { st.yaw -= (e.clientX - o[0]) * 0.01; st.pitch = Math.max(-0.8, Math.min(1.2, st.pitch + (e.clientY - o[1]) * 0.006)); }
-        else { const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) st.dist = Math.max(max * 1.5, Math.min(max * 8, st.dist * pd / dd)); pd = dd; } draw(); });
-      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pd = 0; }; r.domElement.addEventListener('pointerup', up); r.domElement.addEventListener('pointercancel', up);
-      if (C().dim !== false) h.insertAdjacentHTML('beforeend', `<span class="dm">${inf.spec[0][1]}</span>`);
-      h.dataset.ready = '1';
-    }).catch(er => { h.insertAdjacentHTML('beforeend', `<div class="muted" style="padding:16px;text-align:center">這台裝置無法顯示 3D：${esc(er.message)}</div>`); });
   });
 
   // ---------- 事件 ----------
@@ -155,7 +125,7 @@
     else if (d.c9s) { c.space = d.c9s; c.pick = 0; render(); }
     else if (d.c9go) {
       const sku = c.open || c.sku; c.sku = sku;
-      if (d.c9go === 'esprod') { S.esp = sku; go('esprod'); } else if (d.c9go === 'bb') { c.open = null; if (J.openBB) J.openBB({ sku }); } else go(d.c9go);
+      if (d.c9go === 'esprod') { S.esp = sku; go('esprod'); } else if (d.c9go === 'bb') { c.open = null; if (J.openBB) J.openBB({ sku }); } else if (d.c9go === 'bb3d') { c.open = null; if (J.openBB) J.openBB({ sku, once: 1 }); } else go(d.c9go);
     } else if (d.c9line) {
       const [sku, st] = d.c9line.split('|'), p = P(sku);
       window.open('https://line.me/R/share?text=' + encodeURIComponent(`${p.n} ${$(p.price)}，一起看看 ${linkOf(sku, st)}`), '_blank', 'noopener');
@@ -169,7 +139,6 @@
         if (!c.hid) { toast('先用家庭帳號登入，才能存到長輩家'); return; }
         try { const r = await api('/home/picks', { method: 'POST', body: { sku, household_id: c.hid, space: c.space || '走道', src: a === 'arsave' ? 'AR' : (c.store ? '門市 QR' : '小卡') } }); await loadCard(sku); toast(`已加入${r.home}・${r.space}`); if (a === 'arsave') { stopCam(); S.stack.pop(); } render(); } catch (er) { toast(er.message); }
       } else if (a === 'clerk') toast('已通知民族店店員，請在展示區第 2 區稍候');
-      else if (a === 'dim') { c.dim = c.dim === false; render(); }
       else if (a === 'arx') { stopCam(); S.stack.pop(); render(); }
       else if (a === 'arhelp') toast('手機對著牆或地面慢慢移動，點一下放商品；可以拖曳調整位置');
     }
@@ -242,9 +211,6 @@
 .c9big .im button{position:absolute;bottom:10px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.c9big .im button:first-child{left:10px}.c9big .im button:last-child{right:10px}
 .c9big .bd{padding:12px 14px 14px}.c9big .t{font-size:18px}.c9big .k3{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid #EEEAE6;padding-top:10px}
 .c9big .k3>div+div{border-left:1px solid #EEEAE6}.c9big .k3 b{display:block;font-size:14px}
-.c93d{position:relative;margin:12px;height:340px;border-radius:16px;background:#F1EFEC;overflow:hidden;touch-action:none}.c93d canvas{display:block}
-.c93d .sz{position:absolute;left:12px;top:12px;border:0;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;z-index:2}
-.c93d .hint{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;z-index:2}.c93d .dm{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font-size:13px;color:#4A4540;border-top:2px solid #333;padding-top:2px;min-width:120px;text-align:center}
 .c9main{display:block;width:100%;min-height:52px;border-radius:26px;border:0;background:${R};color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;text-align:center}
 .c9nt{text-align:center;color:#7A736D;font-size:13px;line-height:1.6;margin:10px 0 16px}
 .c9ar{position:relative;height:100%;min-height:600px;background:#111;overflow:hidden;touch-action:none;user-select:none}.c9ar video,.c9ar .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
