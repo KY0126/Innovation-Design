@@ -113,7 +113,7 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   // 門市店員（電腦版）顯示目前階段與擴展期加購提示
   const con = await context.newPage(); const cerr = []; con.on('pageerror', e => cerr.push(e.message));
   await con.goto('/jiujujia/consultant.html');
-  await tapDemo(con, '#cLogin [data-demo]'); await con.waitForTimeout(2500);
+  await tapDemo(con, '#gate [data-demo="advisor@example.com"]'); await con.waitForTimeout(2500);
   await expect(con.locator('#phaseChip')).toContainText('擴展期');
   // 網址參數切回試點期
   await con.goto('/jiujujia/consultant.html?phase=pilot'); await con.waitForTimeout(2000);
