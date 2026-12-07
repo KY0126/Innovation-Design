@@ -34,9 +34,9 @@
       <div><i></i><span class="muted">抵達｜施工｜驗收</span></div></div></div>
     <div class="card"><div class="trkTech">${JJJP.img(n, 52)}
       <div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:1.08em">${esc(n)}</b><span class="muted" style="font-size:.88em">全國修繕工坊</span><span style="color:#C8851A;font-size:.85em">★ 4.9</span></div>
-      <div class="muted" style="font-size:.88em;margin-top:2px">墨灰色工程車｜ABC-1234（示範）</div></div>
-      <button class="tag" data-go="techas" style="flex:none">看師傅資料 ›</button></div>
-      <div class="rs" style="margin-top:8px">到門口時，長輩手機會出現 4 碼打卡碼；開門前對照照片。</div></div>
+      <div class="muted" style="font-size:.88em;margin-top:2px">墨灰色工程車｜ABC-1234（示範）</div></div></div>
+      <div class="rs" style="margin-top:8px">到門口時，長輩手機會出現 4 碼打卡碼；開門前對照照片。</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="tag" data-go="techas">看師傅資料 ›</button></div></div>
     <div class="card"><div class="rs">這次要做｜${esc(o.code || 'W-20261127-06')}</div><b>${esc(job())}</b><div class="muted" style="font-size:.88em">長輩已同意正式報價</div></div>
     <div class="pad"><div class="rwBt" style="display:flex;gap:8px"><button class="btn" style="flex:1;margin:0" data-a="trkCall">撥打（轉接）</button><button class="btn ghost" style="flex:1;margin:0" data-go="rwl">LINE 通知</button></div>
       <div class="rs" style="margin-top:8px">位置只在師傅出發到抵達這段分享，抵達後停止；不保存行車軌跡。為保護師傅隱私，電話由門市轉接。</div></div></div>`;
