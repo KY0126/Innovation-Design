@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261205a"></script><script src="store8.js?v=20261205b"></script>
 <script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
@@ -850,7 +850,7 @@ vendor:()=>`<div class="panel"><div class="ph">廠商作業系統後台｜揪居
  <div class="panel"><div class="ph">本季媒合紀錄</div><div style="overflow-x:auto"><table><thead><tr><th>需求單</th><th>主題</th><th>參與供應商</th><th>狀態</th></tr></thead><tbody>
   <tr><td>RFQ-2611-01</td><td>可調光感應夜燈組</td><td>2 家已報價</td><td><span class="badge c-am">預購驗證中</span></td></tr>
   <tr><td>RFQ-2609-02</td><td>電池型感應夜燈（床邊沒插座用）</td><td>1 家（既有供應商）</td><td><span class="badge c-ok">已上架</span></td></tr></tbody></table></div></div>`,
-content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','民族店｜小明店員',1860+m*40,96+m*3,31+m],['短影音｜半夜起床怎麼不摸黑','三民中華店｜阿哲店員',5200+m*120,142+m*4,38+m],['商家檔案貼文｜長輩體驗日','三家試點門市',3100+m*60,64+m*2,22+m]];
+content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','民族店｜王小明',1860+m*40,96+m*3,31+m],['短影音｜半夜起床怎麼不摸黑','三民中華店｜阿哲店員',5200+m*120,142+m*4,38+m],['商家檔案貼文｜長輩體驗日','三家試點門市',3100+m*60,64+m*2,22+m]];
  const mx=Math.max(...V1.map(x=>x[3]));const bars=`<svg viewBox="0 0 520 ${V1.length*46+10}" width="100%" role="img" aria-label="內容轉換長條圖">${V1.map((x,i)=>`<text x="0" y="${18+i*46}" font-size="11" fill="var(--ink)">${x[0]}</text><rect x="0" y="${24+i*46}" width="${x[3]/mx*360}" height="9" rx="2" fill="#A3002E"/><text x="${x[3]/mx*360+6}" y="${32+i*46}" font-size="11.5" fill="var(--muted)">診斷 ${x[3]}</text><rect x="0" y="${35+i*46}" width="${x[4]/mx*360}" height="9" rx="2" fill="#D4003C"/><text x="${x[4]/mx*360+6}" y="${43+i*46}" font-size="11.5" fill="var(--muted)">預約 ${x[4]}</text>`).join('')}</svg>`;
  return `${fbar()}<div class="grid4">
  <div class="panel pb kpi"><div class="l">認證門市店員</div><div class="n">5 人</div><div class="d">1 人進修中</div></div>
@@ -859,12 +859,12 @@ content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','�
  <div class="panel pb kpi"><div class="l">內容帶來的預約</div><div class="n">${V1.reduce((a,x)=>a+x[4],0)}</div><div class="d">${spark(Array.from({length:m},(_,k)=>60+k*3+(k%2)*4),'#D4003C')}</div></div></div>
  <div class="grid2"><div class="panel"><div class="ph">內容成效｜診斷與預約 ${info('內容以教學與答疑為主，導向診斷而非搶購；不展示任何家庭資料。')}</div><div class="pb">${bars}</div></div>
  <div class="panel"><div class="ph">門市店員人物圖鑑 ${info('延續企業既有門市人物經營，示意角色；只呈現專長與認證，不顯示個人業績或排名。')}</div><div style="overflow-x:auto"><table><thead><tr><th>門市</th><th>門市店員</th><th>主打技</th><th>認證</th><th>本月內容</th></tr></thead><tbody>
-  <tr><td>民族店</td><td>小明店員</td><td>3 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
+  <tr><td>民族店</td><td>王小明</td><td>3 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
   <tr><td>民族店</td><td>阿芳店員</td><td>2 項</td><td><span class="badge c-ok">已認證</span></td><td>0</td></tr>
   <tr><td>三民中華店</td><td>阿哲店員</td><td>2 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
   <tr><td>澄清店</td><td>小雯店員</td><td>1 項</td><td><span class="badge c-am">3／4 課</span></td><td>0</td></tr></tbody></table></div></div>
  <div class="panel"><div class="ph">校園大使搭檔卡 ${info('延續「這家電 人物圖鑑」：每位校園大使和一位門市店員組成搭檔，大使拍居家觀察短影音（經長輩同意、不露臉與地址），帶來的評估預約交給店員。示意角色。')}</div><div style="overflow-x:auto"><table><thead><tr><th>搭檔</th><th>校園大使</th><th>門市店員</th><th>主打技</th><th>本月短影音</th></tr></thead><tbody>
-  <tr><td>民族店</td><td>小安（大學生）</td><td>小明店員</td><td>陪外婆做居家觀察</td><td>2</td></tr>
+  <tr><td>民族店</td><td>小安（大學生）</td><td>王小明</td><td>陪外婆做居家觀察</td><td>2</td></tr>
   <tr><td>澄清店</td><td>示範大使 B</td><td>阿芳店員</td><td>夜間防跌健檢日</td><td>1</td></tr>
   <tr><td>三民中華店</td><td>示範大使 C</td><td>示範店員 C</td><td>協助完成 AR 量測</td><td>1</td></tr>
  </tbody></table></div></div></div>`},

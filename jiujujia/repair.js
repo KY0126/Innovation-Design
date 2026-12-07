@@ -92,8 +92,8 @@
   V.rwl = () => {
     const r = get(kOf(ins())), L = r.msgs || [];
     const go = b => /位置/.test(b) ? 'trk' : /完工/.test(b) ? 'rwr' : '';
-    return `<div class="rwLtop"><button class="back" data-a="back" aria-label="返回上一頁">‹</button><h1>揪居家<br><small>LINE 官方帳號（示意）</small></h1></div><div class="scroll"><div class="rwLine">
-    ${L.length ? L.map(m => `<div class="rwB"><span class="av">揪</span><div class="bb">${esc(m.text)}${m.btn ? `<button class="bt" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div><span class="tm">${hm(m.t)}</span></div>`).join('') : '<div class="card">師傅出發、到府確認本人、施工完成時，會用 LINE 通知長輩指定的家人。</div>'}
+    return `<div class="rwLtop"><button class="back" data-a="back" aria-label="返回上一頁">‹</button><h1 style="display:flex;align-items:center;gap:8px">${JJJP.role('lineoa',32)}<span>揪居家｜五子登科<br><small>LINE 官方帳號 @071iyyoa</small></span></h1></div><div class="scroll"><div class="rwLine">
+    ${L.length ? L.map(m => `<div class="rwB">${JJJP.role('lineoa',34)}<div class="bb">${esc(m.text)}${m.btn ? `<button class="bt" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div><span class="tm">${hm(m.t)}</span></div>`).join('') : '<div class="card">師傅出發、到府確認本人、施工完成時，會用 LINE 通知長輩指定的家人。</div>'}
     <div class="card" style="font-size:.85em">只通知長輩指定的家人；訊息不寫地址、不附長輩照片。</div></div></div>`;
   };
 

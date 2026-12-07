@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
@@ -204,7 +204,7 @@ function tbl(h,rows){return `<table class="actbl"><thead><tr>${h.map(x=>`<th>${x
 function fams(){return cases().map(p=>p.household).filter(Boolean)}
 function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家庭');
  if(k==='visit')return pg('預約與來客 <small>預約諮詢、現場購買分開排；掃家電名片 QR 直接帶出顧客</small>',`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="b pri" data-x="scan">掃家電名片 QR</button><button class="b" data-x="walk">登記現場來客</button></div>`+tbl(['時間','類型','顧客','狀態'],[['14:00','預約諮詢',f(0),'<span class="tag">待接待</span>'],['10:30（明天）','預約諮詢',f(1),'<span class="tag ok">已指派</span>'],['現場','現場購買','走進來的顧客','<span class="tag gray">可直接開擺擺看</span>']]));
- if(k==='msg')return pg('訊息 <small>揪問 AI 轉過來的問題、LINE 官方帳號對話，統一在這裡回覆</small>',tbl(['來源','顧客','內容','狀態'],[['揪問 AI 轉店員',f(0),'夜燈太亮，媽媽睡不著，可以調嗎？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(1),'師傅明天幾點到？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(2),'謝謝，安裝好了','<span class="tag ok">已回覆</span>']]));
+ if(k==='msg')return pg('訊息 <small>揪問 AI 轉過來的問題、LINE 官方帳號對話，統一在這裡回覆</small>',tbl(['來源','顧客','內容','狀態'],[[JJJP.role('jiujiu',24)+' 揪揪｜AI 顧問轉門市',f(0),'夜燈太亮，媽媽睡不著，可以調嗎？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(1),'師傅明天幾點到？','<span class="tag">待回覆</span>'],['LINE 官方帳號',f(2),'謝謝，安裝好了','<span class="tag ok">已回覆</span>']]));
  if(k==='member')return pg('會員查詢 <small>輸入手機號碼，帶出家庭、家電檔案與保固；也可現場協助辦會員、補綁 LINE</small>',`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="mq" placeholder="輸入手機號碼，例如 0912000001" style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit"><button class="b pri" data-x="mq">查詢</button><button class="b" data-x="mreg">協助辦會員</button></div>`+tbl(['會員','綁定家庭','家電檔案','LINE'],[['陳小姐｜0912-000-001',f(0),'5 台｜2 台待處理','已綁定'],['李小姐｜0912-000-002',f(1),'3 台','未綁定 <button class="b" data-x="bind">協助補綁</button>']]));
  if(k==='coupon')return pg('優惠核銷 <small>掃會員條碼核銷 LINE 綁定禮、聯盟點數與折價券</small>',`<button class="b pri" data-x="scanc" style="margin-bottom:10px">掃會員條碼</button>`+tbl(['時間','會員','項目','狀態'],[['今天 11:20','陳小姐','LINE 綁定禮（示意）','<span class="tag ok">已核銷</span>'],['今天 10:05','李小姐','聯盟點數 200 點（示意）','<span class="tag ok">已核銷</span>']]));
  if(k==='subs')return pg('訂閱與方案 <small>續約、暫停；加購打掃與陪伴分階段開放</small>',tbl(['家庭','方案','到期','操作'],cases().filter(p=>p.phase>=3).map(p=>[esc(p.household),'揪夜安｜月費','續約前 30 天提醒','<button class="b" data-x="renew">續約</button> <button class="b" data-x="pause">暫停</button>']).concat([['—','加購：到府打掃、陪伴','分階段開放','<span class="tag gray">擴展期</span>']])));

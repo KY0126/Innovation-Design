@@ -51,7 +51,7 @@
 
   const homeIs = () => (S.home === 'mine' ? 'mine' : 'parents');
   const elder = () => (S.hh && S.hh.household && S.hh.household.elder_name) || (S.ctx && S.ctx.elder) || '長輩';
-  const myAv = () => 'home/av/' + (AVM[S.me && S.me.email] || 'chen') + '.png';
+  const myAv = () => JJJP.av(S.me && S.me.email) || JJJP.av('陳小姐');
   // 家的成員：長輩家＝App 帳號＋聯絡人；我家＝自己
   function info(k) {
     k = k || homeIs();
@@ -59,7 +59,7 @@
     if (k === 'parents') {
       const n = (H.members || []).length + (h.contacts || []).length;
       const store = String(h.store || '').replace('Digital City ', '');
-      return { k, tag: '長輩家', name: elder() + '家', sub: (store ? store + '｜' : '') + '成員 ' + n + ' 位', n, store, color: C.parents, img: 'home/tpl/A_3d.jpg', owner: elder(), ownerImg: ELDAV[elder()] ? 'home/av/' + ELDAV[elder()] + '.png' : '' };
+      return { k, tag: '長輩家', name: elder() + '家', sub: (store ? store + '｜' : '') + '成員 ' + n + ' 位', n, store, color: C.parents, img: 'home/tpl/A_3d.jpg', owner: elder(), ownerImg: JJJP.av(elder()) };
     }
     return { k, tag: '自己的家', name: '我家', sub: '成員 1 位｜邀請同住家人', n: 1, store: '', color: C.mine, img: 'home/tpl/C_3d.jpg', owner: '我', ownerImg: myAv() };
   }
@@ -78,7 +78,7 @@
   function sheet() {
     const H = S.hh || {}, h = H.household || {}, cur = homeIs();
     const AVN = { 陳先生: 'boss', 王阿姨: 'wang', 小安: 'sis' };
-    const pa = [myAv()].concat((h.contacts || []).map(c => 'home/av/' + (AVN[c.n] || 'li') + '.png')).slice(0, 4);
+    const pa = [myAv()].concat((h.contacts || []).map(c => JJJP.av(c.n)).filter(Boolean)).slice(0, 4);
     const it = (k, avs) => {
       const i = info(k), on = cur === k;
       return `<button class="jhit${on ? ' jhon' : ''}" data-hb="pick" data-hbk="${k}" aria-pressed="${on}"><span class="jhpic"><img src="${i.img}" alt="" style="box-shadow:0 0 0 2px ${i.color}">${house(i.color)}</span>
