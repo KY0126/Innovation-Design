@@ -22,6 +22,17 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   await expect(page.locator('#view')).toContainText('打卡碼已傳給長輩');
   await page.locator('#view').screenshot({ path: 'test-results/repair-4-line.png' });
   await expect(page.locator('#view')).not.toContainText('全國電子揪居家');
+  // LINE 官方帳號對話：綁定訊息、四張卡片、可點選單、不出現「全國電子」
+  await expect(page.locator('#view')).toContainText('綁定好了！之後林媽媽家的重要通知會傳到這裡。');
+  await expect(page.locator('#view .rwFx')).toHaveCount(4);
+  await expect(page.locator('#view')).not.toContainText('全國電子');
+  await page.locator('#view [data-a="rwlCell"][aria-label="居家診斷"]').click();
+  await expect(page.locator('#view .rwB.me .bb')).toHaveText('居家診斷');
+  await expect(page.locator('#view')).toContainText('揪揪｜AI 顧問');
+  await page.locator('#view [data-a="rwlTab"][data-i="1"]').click();
+  await expect(page.locator('#view .rwMenu img')).toHaveAttribute('src', /tab_deals/);
+  await expect(page.locator('#view .rwB.me')).toHaveCount(1);
+  await page.locator('#view [data-a="rwlMenu"]').click(); await expect(page.locator('#view .rwMenu')).toHaveCount(0);
   await page.evaluate(() => window.JJJ.go('rwb')); await page.waitForTimeout(500);
   await expect(page.locator('#view')).toContainText('不必重新丈量');
   // 導覽一致：一般頁有上方列＋下方主選單；長輩打卡碼、LINE 示意是全螢幕任務頁，不放主選單與揪問 AI
