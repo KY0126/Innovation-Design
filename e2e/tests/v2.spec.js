@@ -45,7 +45,8 @@ test('② 客服入口收斂＋③ 常見問題：會員中心不放浮動按鈕
   await expect(page.locator('.aifab')).toHaveCount(0);
   await page.locator('[data-aigo]', { hasText: '聯絡客服（揪問 AI）' }).click();
   await expect(page.locator('.top h1')).toHaveText('揪問 AI');
-  await page.locator('[data-faqid]', { hasText: '1 點可以抵多少錢' }).click();
+  // 12/07 S30：揪問 AI 只在輸入框上方放少量建議，常見問題改用輸入詢問
+  await page.fill('#aiQ', '1 點可以抵多少錢'); await page.press('#aiQ', 'Enter');
   await expect(page.locator('.aim').last()).toContainText('1 點可折抵 1 元');
   await expect(page.locator('.aim').last().locator('.aisrc')).toContainText('全國電子官網');
   await page.locator('.aim').last().locator('[data-aihelp$="|1"]').click();
@@ -55,7 +56,8 @@ test('② 客服入口收斂＋③ 常見問題：會員中心不放浮動按鈕
   await expect(page.locator('.aim').last()).toContainText('已轉給');
   await logout(page);
   await page.goto('/jiujujia/admin.html'); await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForTimeout(2500);
-  await expect(page.locator('#nav [data-tab="cs"] .n')).toHaveText('1');
+  // 12/07 S22：側邊欄不再顯示數字，待辦數字改在上方通知鈴
+  await expect(page.locator('#nav [data-tab="cs"]')).toBeVisible();
   await page.click('#nav [data-tab="cs"]');
   await expect(page.locator('#view')).toContainText('可以幫我修水管嗎');
   await expect(page.locator('#view')).toContainText('全國電子客服');
