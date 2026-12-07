@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="people.js?v=20261207a"></script><script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
@@ -23,7 +23,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .app{display:grid;grid-template-columns:220px 1fr;min-height:100%}
 .side{background:var(--side);color:var(--sideink);padding:14px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
 .side .nav{flex:1}
-.acct{border-top:1px solid #5A5660;margin-top:12px;padding:12px 6px 4px}.acct .me{display:flex;gap:10px;align-items:center}.acct img{width:36px;height:36px;border-radius:50%;background:#C42D5A;object-fit:cover}.acct b{color:#fff;font-size:14px;display:block}.acct small{color:#A9A2A0;font-size:12px}.acct button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--sideink);font:inherit;font-size:13px;padding:6px 4px;cursor:pointer;border-radius:6px}.acct button:hover{background:rgba(255,255,255,.08)}.acct .out{color:#FF8FA6}
 .logo{color:#fff;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;padding:4px 8px 4px}
 .logo i{width:6px;height:18px;background:var(--brand);border-radius:2px}
 .role{font-size:12px;color:#fff;background:var(--brand);border-radius:9px;padding:1px 8px;margin:4px 8px 14px;display:inline-block}
@@ -116,6 +115,12 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .shell .shn{font-size:12px;background:var(--brand);color:#fff;border-radius:9px;padding:0 6px}
 .shell .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:260px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px}
 .shell .pop[hidden]{display:none}
+.shell .acb{gap:8px;padding:0 10px}.shell .acb .nm{font-weight:700}.shell .acb img,.shell .acb .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .ainf{display:flex;gap:10px;align-items:center;padding:8px 10px}.shell .ainf b{display:block;font-size:15px}.shell .ainf small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}.shell .ainf img,.shell .ainf .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .pop .hd{color:var(--muted);font-size:12px;padding:6px 10px 2px}.shell .pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.shell .pop .arow{display:flex;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.shell .pop .arow:hover{background:var(--bg)}.shell .pop .arow.out{color:var(--brand)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 .shell .pop a,.shell .pop .row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
 .shell .pop a:hover{background:var(--bg)}
 .shell .pop .row button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font:inherit;color:inherit}
@@ -132,13 +137,12 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
  <aside class="side" aria-label="門市店員端選單">
   <div class="logo"><i></i>揪居家｜門市店員端</div>
   <div class="nav" id="nav"></div>
-  <div class="acct" id="acct"></div>
  </aside>
  <div>
-  <div class="top"><h1 id="title">店員工作台</h1><div class="meta"><span>門市店員 <b id="who">—</b> <span class="certb" title="居安規劃認證：四門基礎課＋跌倒風險辨識進階課（取自既有教育訓練系統，示意）">居安規劃認證｜進階</span></span><span id="store">—</span></div><span class="proto" id="phaseChip" title="營運階段由總部在企業管理端切換（示範）"></span><span class="proto">原型：資料存在這台瀏覽器，非正式雲端</span><button class="b" id="guideBtn">導覽</button>
+  <div class="top"><h1 id="title">店員工作台</h1><span class="proto" id="phaseChip" title="營運階段由總部在企業管理端切換（示範）"></span><span class="proto">原型：資料存在這台瀏覽器，非正式雲端</span><button class="b" id="guideBtn">導覽</button>
    <div class="shell" id="shell"><div class="shs"><input type="search" id="gSearch" class="fld" placeholder="輸入手機號碼查會員" aria-label="輸入手機號碼查會員" inputmode="tel" autocomplete="off"></div>
    <div class="shp"><button type="button" class="shb" id="bellBtn" aria-label="通知，目前沒有待處理" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">通知</span><span class="shn" id="bellN" hidden>0</span></button><div class="pop" id="bellPop" hidden role="region" aria-label="待處理事項"></div></div>
-   <div class="shp"><button type="button" class="shb" id="swBtn" aria-label="開啟其他端" aria-haspopup="true" aria-expanded="false">開啟其他端</button><div class="pop" id="swPop" hidden role="region" aria-label="其他端連結"><a href="app.html" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="admin.html" target="_blank" rel="noopener">企業管理端（電腦版）</a></div></div></div></div>
+   <div class="shp"><button type="button" class="shb acb" id="swBtn" aria-label="帳號選單" aria-haspopup="true" aria-expanded="false"><span id="swAv" aria-hidden="true"></span><span class="nm" id="swName">—</span><span aria-hidden="true">▾</span></button><div class="pop" id="swPop" hidden role="region" aria-label="帳號選單"><div class="ainf" id="acct"></div><div class="hd">開啟其他端</div><a href="app.html" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="admin.html" target="_blank" rel="noopener">企業管理端（電腦版）</a><hr><div id="acAct"></div></div></div></div></div>
   <div class="mtabs" id="mtabs"></div>
   <main id="view" aria-live="polite">載入中…</main>
  </div>
@@ -188,7 +192,7 @@ async function boot(){
  try{ST.me=(await api('/me')).user}catch(e){ST.me=null}
  if(ST.me&&ST.me.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}ST.me=null}
  if(!ST.me){ST.me=await gateLogin()}
- document.getElementById('who').textContent=ST.me.name;document.getElementById('store').textContent=ST.me.store;acct();
+ acct();
  const [h,t]=await Promise.all([api('/advisor/home'),api('/advisor/todos')]);ST.home=h;ST.todos=t;
  if(window.JJJ_LIVE){try{ST.ids=((await api('/advisor/cases')).cases||[]).map(x=>x.hid)}catch(e){ST.ids=[]}if(!ST.ids.includes(ST.hid))ST.hid=ST.ids[0]||0}
  for(const id of IDS()){try{ST.plans[id]=await api('/advisor/plan/'+id)}catch(e){}}
@@ -209,10 +213,10 @@ function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().le
  document.getElementById('nav').innerHTML=h;if(window.shellBell)shellBell(cnt);document.getElementById('mtabs').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${n}</button>`).join('')}
 
 // 側邊欄底部帳號區：角色卡、變更密碼、登出（K7：電腦版登出統一在側邊欄底部）
-function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;a.innerHTML=`<div class="me"><img src="home/av/advisor.png" alt=""><span><b>${esc(ST.me.name)}</b><small>門市店員｜${esc(ST.me.store||'')}</small></span></div><button data-acc="card">我的角色卡</button><button data-acc="pw">變更密碼</button><button class="out" data-acc="out" id="logoutBtn">登出</button>`}
+function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;const n=ST.me.name;a.innerHTML=`${JJJP.img(n,44)}<span><b id="who">${esc(n)}</b><small>門市店員｜居安規劃認證</small><small id="store">${esc(ST.me.store||'')}</small></span>`;document.getElementById('swAv').innerHTML=JJJP.img(n,28);document.getElementById('swName').textContent=n;document.getElementById('acAct').innerHTML=`<button type="button" class="arow" data-acc="card">我的角色卡</button><button type="button" class="arow" data-acc="pw">變更密碼</button><button type="button" class="arow out" data-acc="out" id="logoutBtn">登出</button>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const k=b.dataset.acc;
  if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.reload();return}
- if(k==='card'){ST.view='card';render();return}
+ if(k==='card'){if(window.JJJCRS)JJJCRS.reset();ST.view='card';render();return}
  if(k==='pw'){ST.view='pw';render();return}});
 // 新增入口的基本版頁面（先有入口與示範內容，細節之後逐頁補）
 function pg(sub,body){return `<div class="panel"><div class="ph">${sub}</div><div class="pb">${body}</div></div>`}
@@ -230,7 +234,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
  if(k==='bbk')return pg('擺擺看（情境桌） <small>走進來的顧客直接擺給他看；已有案件的家庭帶入量好的格局</small>',`<button class="b pri" data-x="bbknew" style="margin-bottom:12px">開空白格局（現場顧客）</button><div class="mu" style="margin-bottom:6px">已有案件，帶入格局與目前方案：</div>`+cases().map(p=>`<button class="item" data-case="${p.household_id}" data-tabgo="2"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">開啟擺擺看（空間與成果）</span></span><span class="mu">›</span></button>`).join(''));
  if(k==='crew')return pg('師傅管理 <small>查看師傅可排的時段；帳號由總部管理</small>',tbl(['師傅','可排時段','本週工單'],[['陳師傅','週一～週五 上午','2 張'],['吳師傅','週二、週四 全天','1 張']]));
  if(k==='act')return `<div class="panel" style="background:#F4F2F0"><div class="pb mu">擴展期開放：社區健檢日、校園大使、飲料店聯名集章。以下為預覽，按鈕暫不能使用。</div></div>`+pg('活動',tbl(['活動','對象','狀態'],[['社區健檢日','社區長輩與家人','<span class="tag gray">擴展期</span>'],['校園大使任務','合作大學','<span class="tag gray">擴展期</span>'],['飲料店聯名集章','LINE 會員','<span class="tag gray">擴展期</span>']]));
- if(k==='card')return pg('我的角色卡 <small>主打技、認證與團隊服務品質</small>',certCard());
+ if(k==='card'){if(!window.JJJCRS)return certCard();JJJCRS.host=render;return JJJCRS.render()}
  if(k==='pw')return pg('變更密碼 <small>門市店員帳號由公司開立；忘記密碼請洽門市主管</small>',`<div class="mu">示範版：請在揪居家 App 的帳號頁變更密碼。</div>`);
  return ''}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const M={scan:'示範：掃到家電名片，帶出陳小姐家',walk:'示範：已登記現場來客',mq:'示範：查到陳小姐（林媽媽家）',mreg:'示範：用顧客手機收簡訊驗證碼開通會員',bind:'示範：請顧客掃描揪居家 LINE 官方帳號 QR 完成綁定',scanc:'示範：已核銷 LINE 綁定禮',renew:'示範：已送出續約提醒',pause:'示範：已暫停，下個月不扣款',call:'示範：已記錄回電',wnew:'示範：已代記心願',wrep:'示範：已回覆',bbknew:'示範：開啟擺擺看空白格局'};let t=document.getElementById('xtoast');if(!t){t=document.createElement('div');t.id='xtoast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3D3A40;color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;font-size:14px';document.body.appendChild(t)}t.textContent=M[x.dataset.x]||'示範';clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),2400)});
@@ -423,6 +427,7 @@ window.shellBell=function(cnt){const L=NAV.filter(([k])=>cnt[k]>0),n=L.reduce((a
  $('bellPop').innerHTML=L.length?'<div class="t">待處理事項</div>'+L.map(([k,t])=>`<div class="row"><span>${t} <b>${cnt[k]}</b></span><button type="button" data-v="${k}" aria-label="前往${t}">前往</button></div>`).join(''):'<div class="em">目前沒有待處理事項</div>'};
 $('bellBtn').addEventListener('click',e=>{e.stopPropagation();toggle('bellPop')});
 $('swBtn').addEventListener('click',e=>{e.stopPropagation();toggle('swPop')});
+$('swPop').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.acc!=='out')closeAll()});
 $('bellPop').addEventListener('click',e=>{if(e.target.closest('button'))closeAll()});
 $('gSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const q=$('gSearch').value.trim();if(!q)return;ST.view='member';render();const m=document.getElementById('mq');if(m){m.value=q;const g=document.querySelector('[data-x="mq"]');if(g)g.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#shell'))closeAll()});
@@ -431,7 +436,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261205a"></script>
+<script src="course-data.js?v=20261207s"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
+<script src="guide.js?v=20261207a"></script>
 </body>
 </html>

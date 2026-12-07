@@ -92,7 +92,9 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
   await page.click('.h2rec'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('全部服務');
-  await expect(page.locator('#view [data-go="x24"]').first()).toBeVisible();
+  // 12/07 S26：方案卡收進「全部服務」頁
+  await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(300);
+  await expect(page.locator('#view [data-svgo="x26|all"]').first()).toBeVisible();
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
   // 12/05 統一家列：點「切換」開切換面板，選我家
   await page.click('[data-hb="sw"]'); await page.click('[data-hbk="mine"]'); await page.waitForTimeout(300);

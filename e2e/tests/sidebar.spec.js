@@ -13,8 +13,9 @@ test('門市店員電腦版：4 組 15 項（會員查詢改由上方搜尋）�
   await expect(page.locator('#view')).toContainText('擴展期開放');
   await page.click('#nav [data-v="bbk"]'); await page.locator('#view [data-tabgo="2"]').first().click();
   await expect(page.locator('#title')).toHaveText('案件詳細');
-  await expect(page.locator('#acct')).toContainText('王小明');
-  await page.click('#acct [data-acc=out]'); await page.click('#acct [data-acc=out]');
+  await expect(page.locator('.side #acct, .side .acct')).toHaveCount(0);
+  await page.click('#swBtn'); await expect(page.locator('#acct')).toContainText('王小明');
+  await page.click('#swPop [data-acc=out]'); await expect(page.locator('#swPop [data-acc=out]')).toHaveText('再按一次確認登出'); await page.click('#swPop [data-acc=out]');
   await expect(page.locator('#cGate')).toBeVisible();
   expect(errs).toEqual([]);
 });
@@ -38,8 +39,10 @@ test('總部：側邊欄只列主頁面、無子項與數字，子頁面走頁�
   await page.click('#bellBtn'); await expect(page.locator('#bellPop')).toBeVisible();
   await page.click('#title'); await expect(page.locator('#bellPop')).toBeHidden();
   await page.press('#gSearch', 'Enter'); await expect(page.locator('#gSearchPop')).toBeHidden();
-  await expect(page.locator('.side #logoutBtn')).toBeVisible(); await expect(page.locator('.top #logoutBtn')).toHaveCount(0);
-  await expect(page.locator('#acName')).toHaveText('張經理');
+  await expect(page.locator('.side #logoutBtn')).toHaveCount(0); await expect(page.locator('#logoutBtn')).toBeHidden();
+  await expect(page.locator('#swBtn')).toContainText('張經理'); await page.click('#swBtn');
+  await expect(page.locator('#swPop #logoutBtn')).toBeVisible(); await expect(page.locator('#swPop #pwBtn')).toBeVisible();
+  await expect(page.locator('#acName')).toHaveText('張經理'); await expect(page.locator('#swPop a')).toHaveCount(2);
   expect(errs).toEqual([]);
 });
 test('門市店員電腦版：上方搜尋手機帶出會員查詢、通知與開啟其他端', async ({ page }) => {

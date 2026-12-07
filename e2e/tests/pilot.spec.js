@@ -15,17 +15,20 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(0);
   await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(800);
   const cards = page.locator('#view .svc.svp');
-  expect(await cards.count()).toBe(13); // 12/07 S22：情境方案移到全部服務（四層內）
-  expect(await page.locator('#view .svc.svp .im').count()).toBe(13);
-  // 揪夜安開放、不蓋；揪全家蓋遮罩但文字還在
-  await expect(page.locator('#view .svc.svp', { hasText: '揪夜安' }).first()).not.toHaveClass(/xp/);
-  const all = page.locator('#view .svc.svp', { hasText: '揪全家' });
-  await expect(all).toHaveClass(/xp/); await expect(all).toContainText('四個場域每月 699 元'); await expect(all.locator('.xpl')).toHaveText('功能擴展中，敬請期待');
-  // 延伸期也用同一套遮罩
-  await expect(page.locator('#view .svc.svp', { hasText: '育兒與寵物模式' })).toHaveClass(/xp/);
-  // 校園大使短影音改成試點開放
+  // 12/07 S26：五個場域方案（乾淨照片、不蓋遮罩）＋加值功能 2＋家電 3＋寵物 1＋新婚與新家 3
+  expect(await cards.count()).toBe(14);
+  expect(await page.locator('#view .svc.svp .im').count()).toBe(14);
+  expect(await page.locator('#view .svc.svp.plc').count()).toBe(5);
+  expect(await page.locator('#view .svc.svp.plc.xp').count()).toBe(0);
+  await expect(page.locator('#view .svc.svp.plc', { hasText: '揪夜安' })).toContainText('試點開放');
+  const all = page.locator('#view .svc.svp.plc', { hasText: '揪全家' });
+  await expect(all).not.toHaveClass(/xp/); await expect(all).toContainText('擴展期');
+  // 延伸期功能照舊蓋同一套遮罩
+  await expect(page.locator('#view .svc.svp', { hasText: '寵物模式' })).toHaveClass(/xp/);
+  await expect(page.locator('#view .svc.svp', { hasText: '育兒模式' })).toHaveClass(/xp/);
+  await expect(all.locator('.xpl')).toHaveCount(0);
   await expect(page.locator('#view .svc.svp', { hasText: '校園大使短影音' })).not.toHaveClass(/xp/);
-  const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.svc.xp'), '::after').backgroundColor);
+  const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.svc.svp:not(.plc).xp'), '::after').backgroundColor);
   expect(bg).toBe('rgba(236, 233, 230, 0.55)');
   await page.locator('[data-xprev]').click(); await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(2);

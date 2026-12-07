@@ -9,7 +9,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'script',
-      globals: { ...globals.browser, THREE: 'readonly', JJJP: 'readonly' },
+      globals: { ...globals.browser, THREE: 'readonly', JJJP: 'readonly', JJJPLAN: 'readonly', JJJCRS: 'readonly', JJJCOURSE: 'readonly' },
     },
     rules: {
       'no-undef': 'error',

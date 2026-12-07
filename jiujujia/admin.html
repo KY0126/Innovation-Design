@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="people.js?v=20261207a"></script><script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
 <script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
@@ -309,8 +309,6 @@ svg text[font-size="8.5"],svg text[font-size="9"],svg text[font-size="9.5"],svg 
 .nav .tog i.rt{transform:rotate(-45deg)}.nav .tog i.dn{transform:rotate(45deg);margin-top:-4px}
 .nvk{margin:0 0 4px 14px;padding-left:10px;border-left:1px solid #6E6A74}
 .nvk button{font-size:13.5px!important;padding:6px 10px!important}
-.acct{border-top:1px solid #5A5660;margin-top:12px;padding:12px 6px 4px}.acct .me{display:flex;gap:10px;align-items:center;margin-bottom:6px}.acct img{width:36px;height:36px;border-radius:50%;background:#C42D5A;object-fit:cover}.acct b{color:#fff;font-size:14px;display:block}.acct small{color:#A9A2A0;font-size:12px}
-.acct button{display:block;width:100%;text-align:left;border:0!important;background:none!important;color:var(--sideink);font:inherit;font-size:13px;padding:6px 4px;cursor:pointer;margin:0!important}.acct .out{color:#FF8FA6!important}
 
 td.nw{white-space:nowrap}
 /* 服務地圖：圖上只放號碼，細節在右側分組清單 */
@@ -387,6 +385,12 @@ td.nw{white-space:nowrap}
 .shell .shn{font-size:12px;background:var(--brand);color:#fff;border-radius:9px;padding:0 6px}
 .shell .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:260px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px}
 .shell .pop[hidden]{display:none}
+.shell .acb{gap:8px;padding:0 10px}.shell .acb .nm{font-weight:700}.shell .acb img,.shell .acb .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .ainf{display:flex;gap:10px;align-items:center;padding:8px 10px}.shell .ainf b{display:block;font-size:15px}.shell .ainf small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}.shell .ainf img,.shell .ainf .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .pop .hd{color:var(--muted);font-size:12px;padding:6px 10px 2px}.shell .pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.shell .pop .arow{display:flex;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.shell .pop .arow:hover{background:var(--head)}.shell .pop .arow.out{color:var(--brand)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 .shell .pop a,.shell .pop .row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
 .shell .pop a:hover,.shell .pop button:hover{background:var(--head)}
 .shell .pop .row button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px}
@@ -429,13 +433,12 @@ document.getElementById('gate').addEventListener('focusin',e=>{if(e.target.match
   <button type="button" class="navx" id="navX">關閉</button>
   <div class="logo"><i></i>揪居家企業營運資訊平台</div>
   <div class="nav" id="nav"></div>
-  <div class="acct"><div class="me"><img src="home/av/boss.png" alt=""><span><b id="acName">—</b><small id="acRole">—</small></span></div><button id="pwBtn" type="button">變更密碼</button><button class="b out" id="logoutBtn" type="button">登出</button></div>
  </aside>
  <div>
-  <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span>
+  <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><span class="pv live" id="pv">即時資料</span>
    <div class="shell" id="shell"><div class="shs"><input type="search" id="gSearch" class="fld" placeholder="搜尋家庭、手機、工單號" aria-label="全域搜尋：家庭、手機、工單號" autocomplete="off"><div class="pop" id="gSearchPop" hidden role="region" aria-label="搜尋結果"></div></div>
    <div class="shp"><button type="button" class="shb" id="bellBtn" aria-label="通知，目前沒有待處理" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">通知</span><span class="shn" id="bellN" hidden>0</span></button><div class="pop" id="bellPop" hidden role="region" aria-label="待處理事項"></div></div>
-   <div class="shp"><button type="button" class="shb" id="swBtn" aria-label="開啟其他端" aria-haspopup="true" aria-expanded="false">開啟其他端</button><div class="pop" id="swPop" hidden role="region" aria-label="其他端連結"><a href="../app" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="../consultant" target="_blank" rel="noopener">門市店員端（電腦）</a></div></div></div></div>
+   <div class="shp"><button type="button" class="shb acb" id="swBtn" aria-label="帳號選單" aria-haspopup="true" aria-expanded="false"><span id="swAv" aria-hidden="true"></span><span class="nm" id="swName">—</span><span aria-hidden="true">▾</span></button><div class="pop" id="swPop" hidden role="region" aria-label="帳號選單"><div class="ainf"><span id="acAv" aria-hidden="true"></span><span><b id="acName">—</b><small id="acRole">—</small><small id="scope">門市 <b>—</b></small><span class="vh" id="who">—</span></span></div><div class="hd">開啟其他端</div><a href="../app" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="../consultant" target="_blank" rel="noopener">門市店員端（電腦）</a><hr><button type="button" class="arow" id="pwBtn">變更密碼</button><button type="button" class="arow out" id="logoutBtn">登出</button></div></div></div></div>
   <div class="mtabs" id="mtabs"></div>
   <main class="body"><div id="alerts" class="alerts" role="status"></div><div id="view"></div><div id="mapView" hidden></div><div id="opsView" hidden><div class="tb"><div class="meta"><span>門市 <b>Digital City 高雄民族店</b>（示範）</span><span>資料區間 <b id="mLabel">第 1 個月</b></span><span>最後更新 <b id="upd">—</b></span><span class="sync">與試點指標、派工排程同步</span></div>
  <button class="b pri" id="play" aria-pressed="false">播放</button><button class="b" id="step">下一個月</button><button class="b" id="reset">重設</button>
@@ -1250,7 +1253,7 @@ async function enterHQ(u,demo){ME=u;
  if(u.role==='business'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('商用客戶功能擴展中，敬請期待。');return}
  if(u.role==='advisor'){location.href='consultant.html';return}
  document.getElementById('gate').hidden=true;
- document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
+ document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('swName').textContent=u.name;document.getElementById('swAv').innerHTML=JJJP.img(u.name,28);document.getElementById('acAv').innerHTML=JJJP.img(u.name,44);document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
  document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'&&!u.store?'全部試點門市':SHORT(u.store))+'</b>';if(u.role==='hq'&&u.store)LD.mst=u.store; // 門市主管只看自己的門市
  const ai=TABS.findIndex(t=>t[0]==='acct');if((u.role!=='hq'||u.store)&&ai>=0)TABS.splice(ai,1);
  if(!TABS.some(t=>t[0]===cur))cur='live';
@@ -1422,7 +1425,7 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.gb');if(g){const r=g.getBoundingClientRect();show(g,r.left,r.bottom)}});
 document.addEventListener('focusout',()=>{if(!pinned)hide()});
 addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261130d"></script><script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261207a"></script><script>
 // 12/06 S19：手機版選單抽屜＋表格轉卡片（每格加上欄名）
 (function(){const B=document.body,btn=document.getElementById('navBtn');const set=o=>{B.classList.toggle('navon',o);btn&&btn.setAttribute('aria-expanded',o)};
  btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));

@@ -89,13 +89,13 @@
 .eapick{padding:12px}.eapick button,.eapick label.pb{display:flex;gap:12px;align-items:center;width:100%;background:#fff;border:1.5px solid #eee;border-radius:14px;padding:14px;margin-bottom:10px;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .eapick .rec{border-color:#D4003C;background:#FFFBFC}.eapick button:disabled{opacity:.5;cursor:default}.eapick .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#F6F4F1;display:flex;align-items:center;justify-content:center;font-size:22px}
 .eapick b{display:block}.eapick small{display:block;color:#888;font-size:.8em;margin-top:2px}.eapick .tg{flex:none;font-size:.72em;background:#D4003C;color:#fff;border-radius:8px;padding:1px 7px;text-align:center}
-.eanote{margin:0 12px;font-size:.78em;color:#888;text-align:center}
+.eanote{margin:0 20px;font-size:.78em;color:#888;text-align:center}
 .eaph{position:relative;background:#222;flex:1;min-height:420px;overflow:hidden;touch-action:none}.eaph canvas{display:block;width:100%;height:auto}
 .eastp{display:flex;gap:6px;padding:8px 12px;background:#fff}.eastp span{flex:1;text-align:center;font-size:.74em;border-radius:10px;padding:5px 0;background:#F2F0EE;color:#888}.eastp .ok{background:#2E7D4F;color:#fff}.eastp .on{background:#D4003C;color:#fff;font-weight:700}
 .eahint{padding:8px 12px;background:#fff;font-size:.84em;line-height:1.5;text-align:center;border-bottom:1px solid #eee}.eahint input{width:64px;border:1.5px solid #ddd;border-radius:8px;padding:3px 6px;font:inherit;text-align:center}
 .eaab{display:flex;gap:8px;background:#fff;padding:10px 12px;border-top:1px solid #eee}.eaab button{flex:1;border-radius:20px;padding:10px;font:inherit;font-size:.92em;font-weight:700;cursor:pointer;text-align:center}.eaab .a{border:1.5px solid #D4003C;color:#D4003C;background:#fff}.eaab .b{background:#D4003C;color:#fff;border:0}.eaab .b:disabled{background:#ccc}
 .eares{margin:0;background:#fff;padding:10px 12px;font-size:.84em;line-height:1.6}.eares b.lv{color:#8A5A00}
-.eafm{background:#fff;margin:10px 12px 0;border-radius:12px;padding:12px}.eafm h4{font-size:1em}.eafm p{font-size:.78em;color:#888;margin:2px 0 0}
+.eafm{background:#fff;margin:10px 20px 0;border-radius:12px;padding:12px}.eafm h4{font-size:1em}.eafm p{font-size:.78em;color:#888;margin:2px 0 0}
 .eafl{margin-top:12px}.eafl label{font-size:.8em;color:#888;display:flex;justify-content:space-between}.eafl label i{font-style:normal;font-size:.9em;color:#2E7D4F;background:#EEF8F1;border-radius:6px;padding:0 6px}
 .eafl div{display:flex;align-items:center;gap:8px;margin-top:4px}.eafl input{flex:1;min-width:0;border:1.5px solid #ddd;border-radius:10px;padding:10px;font:inherit;font-size:1.05em}.eafl input:focus{border-color:#1D6FD1;box-shadow:0 0 0 3px rgba(29,111,209,.18);outline:0}
 .eafl span{font-size:.84em;color:#666;width:26px}.eafl button.how{flex:none;font:inherit;font-size:.78em;color:#D4003C;font-weight:700;border:1.5px solid #F3C2CF;background:#fff;border-radius:12px;padding:2px 9px;text-align:center;cursor:pointer}
