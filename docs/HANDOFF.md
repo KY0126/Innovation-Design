@@ -1,0 +1,125 @@
+# 揪居家｜最新交接（2026/12/07 10:10）
+
+> 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
+> 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
+
+---
+
+## 1. 一句話現況
+
+S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安改官網實品）**已合併 main、Supabase 已部署**，只剩使用者 **實機測試（iPhone＋Android）**。12/07 新增專案憲法 C15～C17、W8～W12（交接入口、圖片上傳與維護、模型分級、背景執行、每則標示模型）。
+
+## 2. 等使用者的事（照順序）
+
+| 順序 | 事項 | 細節 | 狀態 |
+|---|---|---|---|
+| 1 | 合併規則 PR | 分支 `rules-1207`：CLAUDE.md C2、C15～C17、W7、W8～W12；交接移到 `docs/handoff_old/`、新入口 `docs/HANDOFF.md`；agent 加模型（新增 chore-runner＝Haiku） | 等「合併」 |
+| 2 | 實機測試 | 見第 7 節清單；Android、iPhone 各一支，約 40 分鐘 | 等使用者 |
+| 3 | 收集各帳號定稿圖 | 照 W9：下載到「揪居家_素材收件匣」、檔名加 `A_`／`B_`／`C_`，再加進 Claude 桌面版對話 | 等使用者 |
+
+12/07 已完成：
+- Supabase 部署（09:20，從 dashboard）：SQL Editor 建 `jjj.demo_line_bind`；`line-webhook` 換成 S21 版（index.ts、faq.ts、新增 kb.json，JWT 驗證維持關）；新建 `demo-push`（JWT 驗證關）。從 Demo 網址實測 code→status→unbind 都 200。
+- 合併：#129、#130 已合併 main；#131 誤合進 `stage2-s21`（base 沒改到 main），另開 **#132**（`s21-to-main`，解 `HANDOFF_1206` 衝突、兩邊補記都保留）CI 綠後合併，main `683d552`。線上 Demo 已載 `demoline.js`、揪揪題庫 79 題。
+- GitHub Pages 送 `.usdz` 的 Content-Type 是 `model/vnd.usdz+zip`、`.glb` 是 `model/gltf-binary`：iPhone 快速查看不用改放 Supabase Storage。
+
+## 3. 12/06～12/07 使用者的決定（都已記進 Claude 記憶）
+
+1. **所有功能要在 Demo 版上就能用。** CLAUDE.md C13 已改（PR #128 合併）：Demo 唯一接雲端的是「LINE 綁定與推播」。
+2. **揪揪**＝全國電子 AI 顧問，App 內網頁機器人（右下浮動按鈕「揪問 AI」）；與 LINE 官方帳號 **前台分開、大腦共用**；**AI 一律是揪揪**（LINE 裡的 AI 回答也以揪揪署名）；先用規則比對（甲），接 AI 模型由企業之後升級（乙）。
+3. **LINE 官方帳號**「揪居家 | 五子登科」@071iyyoa：沿用現在的頭貼（五子登科｜揪感心）與圖文選單（素材在 `line-assets` 分支：avatar.jpg、tab_jjj.jpg）。
+4. **Demo 的 LINE 只做綁定與推播**：6 碼綁定碼＋四種推播（門市送報價、夜間關懷、長輩沒回應、施工完成）；只推給綁定的 LINE、每小時 10 則、不能自填收件人、不上傳家資料。
+5. **AR 照 Phase 0 建議**：第一批揪夜安 4 件模型自己做（示意）、先問全國電子有沒有原廠檔、門檻斜坡先用門檻燈條；iPhone 快速查看、Android 實境檢視。
+6. **揪夜安改全國電子官網實品**（依使用者的《揪居家四大場域_全國電子商品對照.xlsx》12/04 掃描）：
+
+   | 品名（主標） | 官網品名｜商品編號（副標） | 價格 |
+   |---|---|---|
+   | 感應夜燈 | 米家感應夜燈2 藍牙版｜2119601 | $339 |
+   | 門檻提示燈條 | PHILIPS WiZ 全彩延伸燈帶 PW002｜2121308 | $599 |
+   | 止滑地墊 | KEYTOSS P5600 專利環保止滑墊｜2117310 | $139 |
+   | 起身扶手 | 手易坊抗菌防滑超荷重扶手 52cm｜2162587 | $1,499＝扶手 $699＋師傅安裝 $800（分兩行列） |
+
+   LINE 只用通用名（C8）。月費不變（基本 299、安心 449）。
+7. **S19 王主任**＝延伸期「功能擴展中，敬請期待」；**S20**「功能擴展中」模板 `J.xpCard()`；員工家庭福利＝**異業合作企業的福委會**。
+8. 使用者每週額度常不夠：**先記住決定、寫交接，再實作**；每完成一段就更新記憶與本檔。
+9. **12/07 專案憲法新增**（使用者「照建議」）：C15 交接單一入口 `docs/HANDOFF.md`；C16 只有定稿圖進 GitHub、照命名規則並登記圖片清單；C17＋W11 依難易度選模型（Haiku／Sonnet／Opus 三級，**不用 Fable**；主視窗 Opus）；W12 能背景就背景（同時最多 2 個、完成推播手機）；C2 每則回覆第一行標模型；W9 帳號代號 A、B、C（email 與額度重設時間在交接 repo `00.07_帳號與額度.md`）；壓縮門檻 5MB。
+
+## 4. 12/06～12/07 完成的（main 上已合併）
+
+| PR | 內容 |
+|---|---|
+| #125 | S13 刪除舊的長輩家 3D 看看頁（s3d） |
+| #126 | S19 示範帳號 App 與企業平台同步、企業平台手機版（900 以下「選單」抽屜、表格轉卡片）、王主任功能擴展中；S20 功能擴展中模板、員工福利橫幅卡 |
+| #127 | 交接 1206 |
+| #128 | CLAUDE.md C13（Demo 可接 LINE 綁定與推播、揪揪前台分開大腦共用、實用版延到決選後） |
+| #129 | 交接補記＋CI 逾時修正 |
+| #130 | 揪夜安 4 件改官網實品 |
+| #131→#132 | 揪揪大腦合一＋Demo LINE 橋＋AR（#131 誤合進 stage2-s21，由 #132 帶進 main） |
+
+## 5. S21 內容（已合併 main；給接手的人看程式在哪）
+
+### 5-1 揪夜安改官網實品（PR #130）
+- 價格與官網品名：`jiujujia/shop.js`（`on`、`no`、`item`、`fee` 欄位）、`store3.js`、`stage2.js`、`bb15.js`（PDEF、SIZEMM）、`card9.js`（INFO 尺寸與規格；小卡與 3D 頁加「官網：…」一行）。
+- 價格仍分散在 4 個檔，之後若再改價要四處一起改（建議日後收斂成只讀 `shop.js`）。
+
+### 5-2 揪揪大腦合一（PR #131）
+- **唯一題庫** `jiujujia/jiujiu-kb.json`（79 題；`ch`：both＝App 與 LINE、app＝只在 App、line＝只在 LINE）。
+- 改題庫後執行 `node tools/kb-sync.mjs` → 產生 `jiujujia/jiujiu-kb.js`（App，`window.JJJKB`）與 `supabase/functions/line-webhook/kb.json`（LINE）。`tests/unit/kb.test.mjs` 會檢查三份一致、不用「生活顧問」、LINE 回答不出現「全國電子」。
+- `store3.js` 的 FAQ 改讀 `window.JJJKB`；四個頁面（app、admin、consultant、business）在 store3.js 前載入 `jiujiu-kb.js`。
+- `line-webhook/index.ts`：「生活顧問」全改「門市店員」；常見問題與「揪問 AI」回覆加 `sender`（揪揪｜AI 顧問，頭像 `jiujujia/home/jiujiu_ai.png` 的 GitHub Pages 網址）。
+
+### 5-3 Demo 綁定 LINE 與推播（PR #131）
+- 資料表：`supabase/migrations/20261207090000_jjj_demo_line_bind.sql`（`jjj.demo_line_bind`：code、line_user_id、次數計算欄位；只給 service_role）。
+- Edge Function：`supabase/functions/demo-push/index.ts`（act：code／status／push／unbind；push 只收種類 quote／night／noreply／done／test，訊息由伺服器組；每小時 10 則、同種 60 秒去重）。
+- `line-webhook`：收到 6 碼（可含空白）就寫入 line_user_id，回「綁定好了」。
+- 前端：`jiujujia/demoline.js`（`window.JJJDL`；包住 fetch，Demo 後端回成功後觸發：POST `/api/advisor/quotes/:hid`＝quote、PUT `/api/care/drill/:id` outcome「長輩確認」＝night、「通知家人」＝noreply、POST `/api/tech/orders/:id/complete`＝done）；`member.js` 會員中心「揪居家｜五子登科」頁改綁定卡（`dlCard()`、`J.LOAD.lineo`、每 4 秒查綁定）。
+- 已部署（12/07）；若後端連不上，綁定卡會顯示「綁定服務暫時連不上」，Demo 其他功能不受影響。
+
+### 5-4 AR 正式版（PR #131）
+- 模型：`tools/ar-models.py`（trimesh＋usd-core）產生 `jiujujia/models/{light,strip,mat,rail}.{glb,usdz}`，單位公尺、Y 朝上、外觀示意。
+- `card9.js`：3D 商品頁載 GLB（GLTFLoader）；「在我家看看（AR）」`data-c9="arnative"` → `arWay()`：iPhone Safari＝快速查看（`rel="ar"` 開 USDZ）、Android＝Scene Viewer intent（GLB）、其他或 LINE 內建瀏覽器＝鏡頭版；鏡頭版標籤改「照比例示意」。
+- GitHub Pages 送 `.usdz` 為 `model/vnd.usdz+zip`（12/07 已確認）。
+
+### 5-5 測試
+- 新增：`e2e/tests/s21line.spec.js`（綁定碼、測試訊息、夜間關懷觸發、AR 選擇與模型檔）、`tests/unit/kb.test.mjs`。
+- 修改：card、bb15、s15est、s18meas、b4、shop（新價格與尺寸）、`tests/unit/rules.test.mjs`（R7 改查 jiujiu-kb.json）、lint 設定排除產生檔 `jiujiu-kb.js`。
+- 全套：e2e 254 項（252 過、2 略過）；`tests` npm run check 14 項全過；CI（18 分鐘上限）三個 PR 都綠。
+
+## 6. 系統串接現況（12/06 檢查）
+
+| 項目 | 狀態 |
+|---|---|
+| LINE → 我們（Webhook） | Messaging API Channel 2012800219、Webhook 開啟、Verify 回 Success |
+| 我們 → LINE（推播） | 實用版 `line-push`、Demo 版 `demo-push` 都已部署（demo-push 12/07） |
+| LINE 登入 Channel 2012816604 | 仍「Developing」，只有管理員／測試人員能登入；改 Published 是公開動作，決選後再說（C9） |
+| 實用版 `/live/` | Supabase 登入、權限正常；第三階段延到決選後 |
+| 揪揪 | 規則比對、讀示範資料；沒有接 AI 模型 |
+| 注意 | LINE 官方帳號後台 Messaging API 頁會直接顯示 Channel secret，不截圖、不貼進對話（C7） |
+
+## 7. 實機測試清單
+
+1. Demo（https://ky0126.github.io/Innovation-Design/jiujujia/app.html）→ 示範帳號「陳小姐」→ 會員中心 →「揪居家｜五子登科」→ 看到 6 碼。
+2. LINE 傳 6 碼給 @071iyyoa → 收到「綁定好了」，Demo 頁自動變「已綁定」→ 按「傳一則測試訊息」→ LINE 收到。
+3. 四種推播：門市店員端送正式報價（方案好了）、首頁夜間關懷模擬長輩按「我很好」（昨晚還好嗎）、模擬長輩沒回應（請關心一下）、師傅 App 完工（施工完成）→ LINE 各收到一則（同種 60 秒內只一則）。
+4. LINE 點選單「揪問 AI」、打「揪夜安月費多少？」→ 回覆者顯示「揪揪｜AI 顧問」，答案與 App 揪揪一致。
+5. iPhone Safari：商品小卡 → 3D 看看 → 在我家看看（AR）→ 開 Apple 快速查看。
+6. Android Chrome：同上 → 開 Google 實境檢視。
+7. 在 LINE 裡打開 Demo 連結 → AR 走鏡頭版（標「照比例示意」）。
+
+## 8. 之後要做（不在這次範圍）
+
+- 詢問全國電子：揪夜安 4 件的原廠 3D 檔（有就換掉示意模型）。
+- 計畫書：確認是否用過舊價格 $390、$2,800 等（計畫書在交接 repo `jiujujia-handoff`，這個視窗打不開）。
+- 交接 zip：STATUS「待更新進 zip」累積 S13～S21，使用者說「更新」才重建（W5、C10）。
+- 合併完的分支可刪：stage2-s13rm、stage2-s19s20、claude-md-c13、handoff-1206、handoff-1206b、stage2-s21、stage2-s21-kb、s21-to-main。
+- LINE 登入 Channel 發布、實用版收尾（總部帳號、手機實測）、揪揪接 AI 模型：決選後。
+- 決選交件：2026/12/16 12:00。
+
+## 9. 工作環境提醒（給新視窗）
+
+- repo：`KY0126/Innovation-Design`（main＝GitHub Pages 線上版）；工作區 `/home/claude/innovation-design`。
+- 本機測試：`cd e2e && npx playwright test -c pw.local.config.js`（全套約 14 分鐘；`pw.local.config.js` 未進 git）；`cd tests && npm run check`。
+- 本機伺服器：`setsid nohup python3 -m http.server 8767`（repo 根目錄）。
+- 雲端工作區連不到 supabase.co；部署 Supabase、探測實用版或 LINE 後台，用使用者電腦的內建瀏覽器（已登入 Supabase dashboard、LINE Official Account Manager 與 LINE Developers）。Edge Function 可在 dashboard「Code」分頁改檔並 Deploy updates；新函式預設開 JWT 驗證，要到 Settings 關掉再 Save。
+- `gh api` 對 Innovation-Design 要先用 add_repo（access＝push）掛上 repo 才有權限。
+- 畫布「揪居家｜示意總表 2」：S19_login、S20_xptpl、S21_line_ar（第 1 版）、S21_line_ar_v2（第 2 版，x=1800）、S21_impl（實作截圖）。發布流程：`upload_asset`（檔案放 /home/claude 下）→ `read_file` 取 `project/canvas.json` → 產生 `project/*.dc.html` 與 canvas.json → `publish_files`（patch，base_version＝最新版）。
+- Claude 記憶：各帳號記憶不互通；12/07 前的決定記在前一個帳號的專案記憶 `areas/innoconnect-2026.md`，12/07 起本帳號記在 claude.ai Project「Innoconnect 2026+」的 `areas/jiujujia-proposal.md`。換帳號時以本檔與 STATUS 為準。

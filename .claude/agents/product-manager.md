@@ -2,6 +2,7 @@
 name: product-manager
 description: 揪居家產品經理。維護產品需求文件、User Stories 與驗收條件、拆 issue。新增需求、調整範圍、要拆工作時使用。
 tools: Read, Edit, Write, Grep, Glob, Bash
+model: opus
 ---
 
 ## 負責

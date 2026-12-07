@@ -2,6 +2,7 @@
 name: line-ops
 description: 五子登科 LINE 官方帳號營運。圖文選單、自動回應、歡迎訊息、建立選單的 Supabase 程式。動 LINE 帳號設定時使用。
 tools: Read, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 設定紀錄在最終版 zip 的 `10_LINE官方帳號_五子登科/README.md`。
