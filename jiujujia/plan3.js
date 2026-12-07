@@ -18,12 +18,12 @@
 
   if (!document.getElementById('p3Css')) {
     const s = document.createElement('style'); s.id = 'p3Css'; s.textContent = `
-.cmpT{display:grid;grid-template-columns:70px 1fr 1fr 1fr;background:var(--card);margin:10px 12px;border-radius:14px;overflow:hidden;font-size:.82em}
+.cmpT{display:grid;grid-template-columns:70px 1fr 1fr 1fr;background:var(--card);margin:10px 20px;border-radius:14px;overflow:hidden;font-size:.82em}
 .cmpT>div{padding:8px 5px;border-top:1px solid #F0ECE8;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cmpT .k{text-align:left;align-items:flex-start;color:#777;background:#FAF8F6}.cmpT .hd{border-top:0;font-weight:800}
 .cmpT img{width:52px;height:52px;object-fit:contain}.cmpT .lo{background:#FFF5F7;color:var(--brand);font-weight:800}
 .cmpT .btn{margin:0;padding:8px 4px;font-size:.95em}
-.zmap{position:relative;margin:10px 12px;background:var(--card);border-radius:16px;padding:10px}
+.zmap{position:relative;margin:10px 20px;background:var(--card);border-radius:16px;padding:10px}
 .zmap img{width:100%;display:block;transition:opacity .2s}
 .zn{position:absolute;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;font-size:.9em;color:#333;background:rgba(255,255,255,.55);border:2px solid rgba(29,36,51,.25);transition:.25s;padding:0;font-family:inherit}
 .zn small{display:block;font-weight:600;font-size:.75em;color:var(--brand)}
@@ -31,7 +31,7 @@
 .zn.up{background-image:url(home/tpl/A_2d.png);border:0;border-radius:4px;transform:translate(-4px,-12px) scale(1.06);box-shadow:0 18px 28px rgba(0,0,0,.30),0 0 0 2px var(--brand);z-index:3;justify-content:flex-start}
 .zn.up>span{margin-top:-28px;background:var(--brand);color:#fff;border-radius:999px;padding:3px 12px;font-size:.9em}.zn.up small{display:none}
 .zmap.dim img{opacity:.35}.zmap.dim .zn:not(.up){opacity:.35}
-.pad3{margin:10px 12px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pad3{margin:10px 20px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pad3 img{width:100%;display:block;max-height:150px;object-fit:cover}.pad3 .tx{padding:10px 14px 14px}.pad3 .tx b{font-size:1.08em}.pad3 .tx small{display:block;color:#777;font-size:.85em;margin-top:2px;line-height:1.5}
 .pad3 .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.pad3 .r2 span{font-weight:900}.pad3 .r2 .btn{margin:0;width:auto;padding:8px 14px}
 .pad3 .r2 .tot{color:var(--brand);font-weight:900}
@@ -39,7 +39,7 @@
 .planH{font-size:.85em;color:#777;font-weight:700;padding:6px 0 2px}
 .planOne{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #F0ECE8}.planOne>span{flex:1;min-width:0}.planOne b{display:block;font-weight:600}.planOne small{display:block;color:#777;font-size:.85em;line-height:1.5}
 .planOne button{flex:none;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85em}
-.qt{background:var(--card);margin:10px 12px;border-radius:14px;padding:6px 14px}.qt .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F0ECE8;font-size:.95em}.qt .r:first-child{border-top:0}.qt .r span:first-child{color:#777;flex:none}.qt .r b{text-align:right}
+.qt{background:var(--card);margin:10px 20px;border-radius:14px;padding:6px 14px}.qt .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F0ECE8;font-size:.95em}.qt .r:first-child{border-top:0}.qt .r span:first-child{color:#777;flex:none}.qt .r b{text-align:right}
 .qt .tot{font-size:1.15em;font-weight:900;color:var(--brand)}.oldn{text-decoration:line-through;color:#aaa;margin-right:6px}
 .eld{font-size:1.18em}.eld .big{font-size:1.6em;font-weight:900;line-height:1.35}.bkNx.eld .btn{font-size:1.15em;padding:16px}
 .stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}.stars button{border:1.5px solid #D8D2CC;background:#fff;border-radius:12px;padding:10px 0;white-space:nowrap;font:inherit;font-size:.85em;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-width:0}.stars button[aria-pressed=true]{border-color:var(--brand);background:#FFF5F7;color:var(--brand);font-weight:800}
@@ -84,7 +84,7 @@
     const upc = isBasic() ? `<div class="pad3"><img src="home/banners/j0.jpg" alt=""><div class="tx"><b>升級安心方案</b><small>每季浴室清潔或家電清洗、每年到府檢查、門市店員每月關心</small><div class="r2"><span><span class="oldn">$299</span><span class="tot">$449</span>／月</span><button class="btn" data-go="upq">看升級報價</button></div></div></div>` : '';
     const liv = `<div class="pad3"><img src="home/banners/j2.jpg" alt=""><div class="tx"><b>揪團聚｜客廳陪伴方案</b><span class="tg">擴展期</span><small>客廳視訊、用藥與作息提醒，家人遠端陪伴</small><div class="r2"><span>每月 +$150 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
     const cards = !up ? '' : own ? upc || `<div class="card muted">${up}已經在揪夜安方案裡。</div>` : up === '廚房' ? kit : up === '客廳' ? liv : `<div class="card muted">${up}的方案在擴展期開放，可以先登記優先通知。<button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
-    const ug = UP().agreed ? `<div class="okbox" style="margin:0 12px 10px">安心方案｜${EN()} ${esc(UP().at)} 已同意，下期起每月 $449</div>` : UP().sent ? `<div class="card" style="margin:0 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>升級安心方案<span class="muted" style="display:block;font-size:.85em">等待${EN()}確認</span></span><button class="tag" data-go="upel">查看</button></div>` : '';
+    const ug = UP().agreed ? `<div class="okbox" style="margin:0 20px 10px">安心方案｜${EN()} ${esc(UP().at)} 已同意，下期起每月 $449</div>` : UP().sent ? `<div class="card" style="margin:0 20px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>升級安心方案<span class="muted" style="display:block;font-size:.85em">等待${EN()}確認</span></span><button class="tag" data-go="upel">查看</button></div>` : '';
     return `<div data-zonemap="1"><div class="sec">空間與方案<span class="muted" style="font-weight:400;font-size:.85em">　點選區域，查看可加購的方案</span></div>${ug}<div class="zmap${up ? ' dim' : ''}"><div style="position:relative"><img src="home/tpl/A_2d.png" alt="公版區域圖">${z}</div></div>${cards}</div>`;
   }
   // 同心圓看不懂：換成「方案內容」清單（已包含／之後可加）

@@ -26,17 +26,17 @@
   const tagH = ([t, c]) => t === '正常' ? '<span class="apS">正常</span>' : `<span class="apT ${c}">${t}</span>`;
 
   if (!document.getElementById('apCss')) { const s = document.createElement('style'); s.id = 'apCss'; s.textContent = `
-.apChips{display:flex;gap:6px;margin:0 12px 8px;flex-wrap:wrap}.apChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}.apChips button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:#FDF0F3;font-weight:700}
+.apChips{display:flex;gap:6px;margin:0 20px 8px;flex-wrap:wrap}.apChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}.apChips button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:#FDF0F3;font-weight:700}
 .apG{display:flex;justify-content:space-between;color:var(--muted);font-size:.84em;margin:10px 16px 4px}
-.apL{background:var(--card);border-radius:14px;margin:0 12px 10px;padding:2px 12px}
+.apL{background:var(--card);border-radius:14px;margin:0 20px 10px;padding:2px 12px}
 .apR{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.apR:last-child{border:0}
 .apR img{width:46px;height:46px;border-radius:8px;object-fit:contain;background:#F7F6F4;flex:none}.apR .n{flex:1;min-width:0}.apR .n small{display:block;color:var(--muted);font-size:.8em}
 .apT{flex:none;font-size:.76em;border-radius:10px;padding:1px 8px;background:#FFF1D6;color:#8A5A00}.apT.r{background:#FDECEF;color:#B0002F}.apS{flex:none;font-size:.8em;color:var(--muted)}.apR .cv{color:#BBB}
-.apHd{background:var(--card);border-radius:14px;margin:12px 12px 10px;padding:14px}.apHd .t{display:flex;gap:12px;align-items:center}.apHd img{width:96px;height:96px;border-radius:12px;object-fit:contain;background:#F7F6F4;flex:none}
+.apHd{background:var(--card);border-radius:14px;margin:12px 20px 10px;padding:14px}.apHd .t{display:flex;gap:12px;align-items:center}.apHd img{width:96px;height:96px;border-radius:12px;object-fit:contain;background:#F7F6F4;flex:none}
 .apHd b.nm{font-size:1.15em;display:block}.apHd small{display:block;color:var(--muted);font-size:.82em;margin:2px 0 4px}
 .apSt{display:flex;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.apSt div{flex:1;text-align:center}.apSt span{display:block;color:var(--muted);font-size:.8em}.apSt b{font-weight:500}.apSt b.r{color:var(--brand)}
 .apBt{display:flex;gap:8px;margin-top:12px}.apBt .btn{margin:0;flex:1;padding:10px}
-.apSec{background:var(--card);border-radius:14px;margin:0 12px 10px;padding:0 14px}
+.apSec{background:var(--card);border-radius:14px;margin:0 20px 10px;padding:0 14px}
 .apSec>button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px 0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.apSec>button span:first-child{color:var(--muted)}.apSec>button em{font-style:normal;color:#AAA;margin-left:4px}
 .apSec .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92em}.apSec .kv>span:first-child{color:var(--muted);flex:none}.apSec .kv a,.apSec .kv button.lk{color:var(--brand);border:0;background:none;font:inherit;cursor:pointer;padding:0;text-decoration:none}
 .apAdd{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FAF7F5;border-radius:10px;padding:8px 10px;margin:4px 0 12px;font-size:.88em;width:100%;border:0;font-family:inherit;cursor:pointer;color:var(--ink);text-align:left}.apAdd small{display:block;color:var(--muted);font-size:.86em}.apAdd em{font-style:normal;color:var(--brand);flex:none}
@@ -46,14 +46,14 @@
 .apP .rk{position:absolute;left:6px;top:6px;background:var(--brand);color:#fff;font-size:.72em;border-radius:6px;padding:0 6px}
 .apTb{width:100%;border-collapse:collapse;font-size:.86em}.apTb th,.apTb td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}.apTb th:first-child,.apTb td:first-child{text-align:left;color:var(--muted);font-weight:400}.apTb td.r{color:var(--brand);font-weight:700}.apTb thead img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 2px}.apTb .me{background:#F7F5F3}
 .apTg{display:flex;justify-content:space-between;align-items:center;padding:6px 0 10px}.apTg button{width:44px;height:26px;border-radius:13px;border:0;background:#CCC;position:relative;cursor:pointer}.apTg button:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.apTg button[aria-pressed="true"]{background:var(--brand)}.apTg button[aria-pressed="true"]:after{left:21px}
-.apTabs{display:flex;background:#ECE9E6;border-radius:10px;padding:3px;margin:12px 12px 10px}.apTabs button{flex:1;border:0;background:none;border-radius:8px;padding:7px;font:inherit;color:var(--muted);cursor:pointer}.apTabs button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:700}
-.apSv{background:var(--card);border-radius:14px;margin:0 12px 10px;padding:12px 14px}.apSv .h{display:flex;justify-content:space-between;color:var(--muted);font-size:.82em}.apSv .h .st{color:var(--brand);background:#FDECEF;border-radius:10px;padding:0 8px}.apSv .h .st.am{color:#8A5A00;background:#FFF1D6}.apSv .h .st.g{color:var(--muted);background:none}
+.apTabs{display:flex;background:#ECE9E6;border-radius:10px;padding:3px;margin:12px 20px 10px}.apTabs button{flex:1;border:0;background:none;border-radius:8px;padding:7px;font:inherit;color:var(--muted);cursor:pointer}.apTabs button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:700}
+.apSv{background:var(--card);border-radius:14px;margin:0 20px 10px;padding:12px 14px}.apSv .h{display:flex;justify-content:space-between;color:var(--muted);font-size:.82em}.apSv .h .st{color:var(--brand);background:#FDECEF;border-radius:10px;padding:0 8px}.apSv .h .st.am{color:#8A5A00;background:#FFF1D6}.apSv .h .st.g{color:var(--muted);background:none}
 .apSv b.tt{display:block;font-size:1.05em;margin-top:4px}.apSv .in{color:var(--muted);font-size:.84em}.apSv .ft{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:.88em}.apSv .ft button{border:0;background:none;color:var(--brand);font:inherit;cursor:pointer;padding:0}
 .apTd{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.apTd:last-of-type{border:0}.apTd .n{flex:1;min-width:0}.apTd .n small{display:block;color:var(--muted);font-size:.78em}.apTd .n small.s{font-size:.82em}
 .apTd .tag,.apTd .btn{flex:none;margin:0;width:auto;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:14px;padding:3px 10px;font-size:.84em;font-weight:700}
 .apMore{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:.86em;padding:8px 0;cursor:pointer}
 .apRoom{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.apRoom .h{display:flex;justify-content:space-between;font-size:.84em;color:var(--muted)}.apRoom .h button{border:0;background:none;color:var(--brand);font:inherit;cursor:pointer}
-.eShop .shtop{display:flex;gap:14px;align-items:center;background:#F2F2F2;padding:10px 12px;font-size:.95em}.eShop .shtop b{flex:1;text-align:center}.eShop .shurl{background:#fff;border-radius:8px;margin:0 12px 8px;padding:5px 10px;font-size:.78em;color:#666}`; document.head.appendChild(s); }
+.eShop .shtop{display:flex;gap:14px;align-items:center;background:#F2F2F2;padding:10px 12px;font-size:.95em}.eShop .shtop b{flex:1;text-align:center}.eShop .shurl{background:#fff;border-radius:8px;margin:0 20px 8px;padding:5px 10px;font-size:.78em;color:#666}`; document.head.appendChild(s); }
 
   // ---------- 換新比較：同類新品（容量接近）；價格、耗電、省電為示範 ----------
   const REN = {
@@ -131,7 +131,7 @@
       <table class="apTb"><thead><tr><th></th><th class="me"><img src="${img(k === 'ac' ? '冷氣' : '洗衣')}" alt="">你現在這台</th>${R.P.map(p => `<th><img src="${img(k === 'ac' ? '冷氣' : '洗衣')}" alt="">${p[0]}款</th>`).join('')}</tr></thead>
       <tbody>${L.map(r => `<tr><td>${r[0]}</td><td class="me">${r[1]}</td>${r.slice(2).map((v, i) => `<td class="${r[0] === '每年省電費' && R.P[i][5] === best ? 'r' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <div class="s4m" style="margin-top:8px;font-size:.82em;color:var(--muted)">相同項目已隱藏：${R.same}。電費以每度約 3 元估算，示範資料。</div></div>
-      <div class="apBt" style="margin:0 12px">${R.P.map(p => `<button class="btn ghost" data-apcard="${k}|${p[0]}">看${p[0]}款</button>`).join('')}</div>${S.apCard ? cardSheet() : ''}</div>`;
+      <div class="apBt" style="margin:0 20px">${R.P.map(p => `<button class="btn ghost" data-apcard="${k}|${p[0]}">看${p[0]}款</button>`).join('')}</div>${S.apCard ? cardSheet() : ''}</div>`;
   };
   function cardSheet() {
     const [k, id] = S.apCard.split('|'), R = REN[k], p = R.P.find(x => x[0] === id); if (!p) return '';

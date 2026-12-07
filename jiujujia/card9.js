@@ -67,7 +67,7 @@
       ${st ? `<div class="c9st"><span><b>你在${st}</b><small>｜展示區第 2 區有實品</small></span><button type="button" data-c9="clerk">找店員示範</button></div>` : ''}
       <div class="c9big"><div class="im" style="background-image:url(${p.img})"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div>
         <div class="bd"><b class="t">${esc(p.n)}</b>${p.on ? `<small class="c9on">官網：${esc(p.on)}｜${esc(p.no)}</small>` : ''}${priceLine(p)}${p.fee ? `<small class="c9on">扶手 ${$(p.item)}｜師傅安裝 ${$(p.fee)}</small>` : ''}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
-      ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 12px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
+      ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 20px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
   };
   // ---------- S13-3 3D 商品頁 ----------
   V.p3d = () => {
@@ -75,7 +75,7 @@
     return `${J.stf(esc(p.n.replace(/（.*$/, '')) + '｜3D')}<div class="scroll c9">
       <div class="c93d" data-c93d="${p.sku}"><button type="button" class="sz${c.dim === false ? '' : ' on'}" data-c9="dim">顯示尺寸${c.dim === false ? '' : ' ✓'}</button><span class="hint">拖曳旋轉｜兩指縮放</span></div>
       ${p.on ? `<p class="c9nt" style="margin:8px 14px 0;text-align:left">官網：${esc(p.on)}｜${esc(p.no)}</p>` : ''}<div class="c9box">${inf.spec.map(([k, v], i, a) => `<div class="c9row${i === a.length - 1 ? ' l' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-      <div style="margin:0 12px"><button type="button" class="c9main" data-c9="arnative">在我家看看（AR）</button><p class="c9nt">${AR_TXT[arWay(p.sku)]}</p></div></div>`;
+      <div style="margin:0 20px"><button type="button" class="c9main" data-c9="arnative">在我家看看（AR）</button><p class="c9nt">${AR_TXT[arWay(p.sku)]}</p></div></div>`;
   };
   // ---------- 12/07 S21 正式版 AR：iPhone 快速查看（USDZ）、Android 實境檢視（GLB），都不行才用鏡頭版 ----------
   const MODELS = ['light', 'strip', 'mat', 'rail'];
@@ -219,8 +219,8 @@
     const s = document.createElement('style'); s.id = 'c9Css'; s.textContent = `
 .c9{background:#F4F2F0}.c9 small,.c9sheet small{display:block;color:#7A736D;font-size:12px}
 .c9hint{position:absolute;right:10px;bottom:10px;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px}
-.c9card,.c9box{margin:0 12px 12px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.c9card p{margin:6px 0 0;color:#6B6560;font-size:13.5px;line-height:1.6}.c9box{padding:2px 16px}
-.c9two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.c9two.g{margin:0 12px 16px}.c9two button{min-height:48px;border-radius:24px;font:inherit;font-weight:800;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
+.c9card,.c9box{margin:0 20px 12px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.c9card p{margin:6px 0 0;color:#6B6560;font-size:13.5px;line-height:1.6}.c9box{padding:2px 16px}
+.c9two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.c9two.g{margin:0 20px 16px}.c9two button{min-height:48px;border-radius:24px;font:inherit;font-weight:800;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
 .c9two .a{border:0;background:${R};color:#fff}.c9two .b{border:1px solid ${R};background:#fff;color:${R}}.c9two.g .b{border-color:#e6e1dc;color:#1D2433;border-radius:14px}.c9two button:disabled{opacity:.6;cursor:default}
 .c9bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:40}
 .c9sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:10px 16px 18px;z-index:41}
@@ -236,7 +236,7 @@
 .c9lk{display:block;width:100%;text-align:center;margin-top:10px;font:inherit;font-size:13.5px;font-weight:700;color:${R};background:none;border:0;cursor:pointer;min-height:36px}
 .c9sh{margin-top:12px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6e1dc;border-radius:12px;padding:10px 12px}.c9sh span{flex:1;font-size:13.5px;line-height:1.5}
 .c9sh button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:${LG};color:#fff;font:inherit;font-weight:800;cursor:pointer}
-.c9st{margin:12px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e6e1dc;border-radius:12px;padding:8px 12px;font-size:13.5px}.c9st span{display:flex;flex-wrap:wrap;align-items:baseline}.c9st small{display:inline}
+.c9st{margin:12px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e6e1dc;border-radius:12px;padding:8px 12px;font-size:13.5px}.c9st span{display:flex;flex-wrap:wrap;align-items:baseline}.c9st small{display:inline}
 .c9st button{border:0;background:none;color:${R};font:inherit;font-weight:700;cursor:pointer;flex:none}
 .c9big{margin:12px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}.c9big .im{position:relative;height:210px;background:#F4F2F0 center/cover}
 .c9big .im button{position:absolute;bottom:10px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.c9big .im button:first-child{left:10px}.c9big .im button:last-child{right:10px}

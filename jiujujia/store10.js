@@ -39,4 +39,14 @@
       persist(); return J({ ok: true, n: L.length, updated_at: t });
     }],
   ]);
+
+  // 12/07 S28 A21：門市店員手機示範的「新案件」改成林媽媽家的第二個場域（廚房用火用電）。
+  // 林媽媽家已是關懷中，所以另開一筆門市諮詢，note 寫案件主題；黃先生家的預約照舊保留在清單後面。
+  S.add('demo_case', `CREATE TABLE IF NOT EXISTS demo_case (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT)`, [], () => {
+    const h = S.one("SELECT id, store FROM households WHERE elder_name='林媽媽'"); if (!h) return;
+    const d = new Date(), ymd = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    run("INSERT INTO bookings (code,household_id,kind,store,slot_start,status,progress,steps,note,created_at) VALUES (?,?,?,?,?,?,0,'{}',?,?)",
+      ['B-' + ymd.replace(/-/g, '') + '-91', h.id, '門市諮詢', h.store, ymd + ' 10:30', '待指派', '廚房用火用電', ymd + ' 08:00']);
+    run("INSERT INTO demo_case(k) VALUES('food')");
+  });
 })();

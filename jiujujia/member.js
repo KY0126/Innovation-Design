@@ -22,7 +22,7 @@
 .mnTop .back{position:absolute;left:10px;top:10px;color:#fff;z-index:1}
 .mnTop h1{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:500;margin:0;z-index:1}
 .mnBd{height:4px;background:#D6003A;margin-top:-60px;position:relative}
-.mnCd{position:relative;background:#fff;border-radius:22px 22px 0 0;margin:-50px 12px 0;padding:22px 20px 20px}
+.mnCd{position:relative;background:#fff;border-radius:22px 22px 0 0;margin:-50px 20px 0;padding:22px 20px 20px}
 .mnCd h2{text-align:center;font-size:19px;font-weight:700;color:#444;margin:0}
 .mnDv{margin:22px 0 4px}.mnDv>b{font-size:13px}.mnDv .l{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding:4px 4px 2px}
 .mnDv button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:66px;font:inherit;font-size:12px;border:0;background:none;padding:0;margin:0;min-height:0;color:#2B2B29}
@@ -51,7 +51,7 @@
 .mbln{display:flex;gap:12px;align-items:center}.mbln .ic{width:52px;height:52px;border-radius:12px;background:#06C755;color:#fff;display:grid;place-items:center;line-height:1;font-weight:900;font-size:14px;flex:none}
 .mb2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.mb2 a,.mb2 button{display:block;text-align:center;border-radius:10px;padding:9px 0;font:inherit;font-size:14px;text-decoration:none;margin:0;min-height:0}
 .mb2 .g{background:#06C755;color:#fff;font-weight:700;border:0}.mb2 .o{border:1px solid #DDD8D4;color:#2B2B29;background:#fff}
-.mbseg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));margin:12px 12px 0;background:#E6E1DD;border-radius:12px;padding:3px}
+.mbseg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));margin:12px 20px 0;background:#E6E1DD;border-radius:12px;padding:3px}
 .mbseg button{text-align:center;border:0;background:none;font:inherit;padding:8px 0;border-radius:10px;color:#77716D;margin:0;min-height:0}.mbseg button[aria-selected=true]{background:#fff;color:#2B2B29;font-weight:700}
 .mbinv{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #F0ECE8}.mbinv:last-child{border-bottom:0}.mbinv img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#F4F2F0;flex:none}
 .mbbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:12px}
