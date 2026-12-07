@@ -735,13 +735,13 @@ ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&
   <div class="mf" style="margin-top:12px"><span>沿路可用的插座</span><div style="margin-top:6px">${[['0','沒有'],['1','1 個'],['2','2 個以上']].map(([v,l])=>`<button class="chip" data-outlet="${v}" aria-pressed="${String(m.outlets??'')===v}">${l}</button>`).join('')}</div></div>
   <div class="okbox" style="background:var(--note);color:var(--muted)">「AR 量測」：Android 手機用 AR 點兩點量距離；iPhone 與其他手機拍一張旁邊放了尺的照片換算長度（約 ±3–5 cm，門市到府會再複量）。也可用捲尺量好後輸入。不拍人；原始影像只為分析暫存，分析完即清除，成果可存入「長輩家」、「我家」或這次先不儲存。</div></div>
  <div class="pad"><button class="btn" data-a="arNext">下一步：全國電子 AI 顧問揪揪問答</button><button class="btn ghost" data-a="arSkip">先略過，到門市再請店員量</button></div></div>`},
-b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('全國電子 AI 顧問揪揪居家診斷',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
+b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('居家評估',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
  ${stepper(FSTEP,1)}<div class="muted" style="margin:6px 0">第 ${i+1} 題，共 ${Q.length} 題</div>
  <div class="agline"><img class="agav" src="home/jiujiu_ai.png" alt="揪揪"><span class="muted">全國電子 AI 顧問揪揪問</span></div>
  <div class="big" style="margin:6px 0 14px">${qt}</div>
  ${q.o.map(o=>`<button class="opt" data-ans="${o}" aria-pressed="${sel===o}">${o}</button>`).join('')}
  ${i===0?'<p class="muted">家中家電會由您的購買紀錄自動帶入，不用另外填寫。</p>':''}
- <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看全國電子 AI 顧問揪揪推薦':'下一題'}</button></div>
+ <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看診斷結果':'下一題'}</button></div>
  ${sel?'':'<p class="muted" style="text-align:center;margin-top:8px">請先選擇一個答案</p>'}
  </div></div>`},
 b3:()=>{const as=S.hh&&S.hh.assessment;if(!as)return V.b1();const r=as.rec,m=as.measures||{},dv=DEV(true).filter(d=>d.warn&&d.source==='購買紀錄');
