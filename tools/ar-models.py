@@ -12,7 +12,7 @@ def models():
     M = {}
     # 感應夜燈（米家感應夜燈2）：約 8×8 公分、厚 6.2 公分的圓角方塊＋暖光圓面
     body = trimesh.creation.box((0.08, 0.08, 0.062)); body.apply_translation((0, 0.04, 0))
-    glow = trimesh.creation.cylinder(radius=0.03, height=0.004, sections=48); glow.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); glow.apply_translation((0, 0.04, 0.032))
+    glow = trimesh.creation.cylinder(radius=0.03, height=0.004, sections=48); glow.apply_translation((0, 0.04, 0.032))  # 圓柱預設沿 Z 軸＝朝前
     M['light'] = [part(body, WHITE), part(glow, WARM, True)]
     # 門檻提示燈條（WiZ 延伸燈帶）：長 30 公分、寬 1 公分、高 0.3 公分，上面一條暖光
     base = trimesh.creation.box((0.30, 0.003, 0.012)); base.apply_translation((0, 0.0015, 0))
@@ -25,9 +25,9 @@ def models():
     bar = trimesh.creation.cylinder(radius=0.016, height=0.52, sections=32); bar.apply_translation((0, 0.30, 0.06))
     caps = []
     for y in (0.04, 0.56):
-        a = trimesh.creation.cylinder(radius=0.012, height=0.06, sections=24); a.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); a.apply_translation((0, y, 0.03)); caps.append(part(a, STEEL))
-        p = trimesh.creation.cylinder(radius=0.035, height=0.01, sections=32); p.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); p.apply_translation((0, y, 0.005)); caps.append(part(p, STEEL))
-    bar2 = trimesh.creation.cylinder(radius=0.016, height=0.52, sections=32); bar2.apply_translation((0, 0.30, 0.06))
+        a = trimesh.creation.cylinder(radius=0.012, height=0.06, sections=24); a.apply_translation((0, y, 0.03)); caps.append(part(a, STEEL))
+        p = trimesh.creation.cylinder(radius=0.035, height=0.01, sections=32); p.apply_translation((0, y, 0.005)); caps.append(part(p, STEEL))
+    bar2 = trimesh.creation.cylinder(radius=0.016, height=0.52, sections=32); bar2.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); bar2.apply_translation((0, 0.30, 0.06))  # 直立
     M['rail'] = [part(bar2, STEEL)] + caps
     return M
 
