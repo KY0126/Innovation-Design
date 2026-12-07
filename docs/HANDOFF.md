@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/07 10:10）
+# 揪居家｜最新交接（2026/12/07 11:30）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -7,17 +7,18 @@
 
 ## 1. 一句話現況
 
-S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安改官網實品）**已合併 main、Supabase 已部署**，只剩使用者 **實機測試（iPhone＋Android）**。12/07 新增專案憲法 C15～C17、W8～W12（交接入口、圖片上傳與維護、模型分級、背景執行、每則標示模型）。
+S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安改官網實品）**已合併 main、Supabase 已部署**，只剩使用者 **實機測試（iPhone＋Android）**。12/07 新增專案憲法 C15～C17、W8～W12（交接入口、圖片上傳與維護、模型分級、背景執行、每則標示模型），**PR #133 已合併**（main `eddaa27`；交接 repo PR #6 同步合併）。
 
 ## 2. 等使用者的事（照順序）
 
 | 順序 | 事項 | 細節 | 狀態 |
 |---|---|---|---|
-| 1 | 合併規則 PR | 分支 `rules-1207`：CLAUDE.md C2、C15～C17、W7、W8～W12；交接移到 `docs/handoff_old/`、新入口 `docs/HANDOFF.md`；agent 加模型（新增 chore-runner＝Haiku） | 等「合併」 |
-| 2 | 實機測試 | 見第 7 節清單；Android、iPhone 各一支，約 40 分鐘 | 等使用者 |
-| 3 | 收集各帳號定稿圖 | 照 W9：下載到「揪居家_素材收件匣」、檔名加 `A_`／`B_`／`C_`，再加進 Claude 桌面版對話 | 等使用者 |
+| 1 | 實機測試 | 見第 7 節清單；Android、iPhone 各一支，約 40 分鐘 | 等使用者 |
+| 2 | 收集各帳號定稿圖 | 照 W9：下載到「揪居家_素材收件匣」、檔名加 `A_`／`B_`／`C_`，再加進 Claude 桌面版對話 | 等使用者 |
 
 12/07 已完成：
+- 規則 PR #133（rules-1207）09:59 合併 main `eddaa27`；交接 repo PR #6 同步合併。交接 zip 由 Actions 自動打包（原型 main `eddaa27`、交接 repo `f11c532`，12/07 09:59 建置）。
+- 11:30 新視窗接手（agentic-dev-workflow skill 已加入；揪居家以本 repo `CLAUDE.md` 為準）：盤點兩個 repo 都是最新、沒有開著的 PR；STATUS 進行中移除 9 列已合併的任務、清空「待更新進 zip」。
 - Supabase 部署（09:20，從 dashboard）：SQL Editor 建 `jjj.demo_line_bind`；`line-webhook` 換成 S21 版（index.ts、faq.ts、新增 kb.json，JWT 驗證維持關）；新建 `demo-push`（JWT 驗證關）。從 Demo 網址實測 code→status→unbind 都 200。
 - 合併：#129、#130 已合併 main；#131 誤合進 `stage2-s21`（base 沒改到 main），另開 **#132**（`s21-to-main`，解 `HANDOFF_1206` 衝突、兩邊補記都保留）CI 綠後合併，main `683d552`。線上 Demo 已載 `demoline.js`、揪揪題庫 79 題。
 - GitHub Pages 送 `.usdz` 的 Content-Type 是 `model/vnd.usdz+zip`、`.glb` 是 `model/gltf-binary`：iPhone 快速查看不用改放 Supabase Storage。
@@ -54,6 +55,7 @@ S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安
 | #129 | 交接補記＋CI 逾時修正 |
 | #130 | 揪夜安 4 件改官網實品 |
 | #131→#132 | 揪揪大腦合一＋Demo LINE 橋＋AR（#131 誤合進 stage2-s21，由 #132 帶進 main） |
+| #133 | 專案憲法 C15～C17、W8～W12、交接單一入口、agent 模型 |
 
 ## 5. S21 內容（已合併 main；給接手的人看程式在哪）
 
@@ -109,8 +111,8 @@ S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安
 
 - 詢問全國電子：揪夜安 4 件的原廠 3D 檔（有就換掉示意模型）。
 - 計畫書：確認是否用過舊價格 $390、$2,800 等（計畫書在交接 repo `jiujujia-handoff`，這個視窗打不開）。
-- 交接 zip：STATUS「待更新進 zip」累積 S13～S21，使用者說「更新」才重建（W5、C10）。
-- 合併完的分支可刪：stage2-s13rm、stage2-s19s20、claude-md-c13、handoff-1206、handoff-1206b、stage2-s21、stage2-s21-kb、s21-to-main。
+- 交接 zip：交接 repo Actions 每小時自動打包原型 main（12/07 已含 S13～S21）；交接 repo 自己的檔案有變動才記進 STATUS「待更新進 zip」。
+- 合併完的分支可刪：stage2-s13rm、stage2-s19s20、claude-md-c13、handoff-1206、handoff-1206b、stage2-s21、stage2-s21-kb、s21-to-main、rules-1207、handoff-1207b（合併後）。
 - LINE 登入 Channel 發布、實用版收尾（總部帳號、手機實測）、揪揪接 AI 模型：決選後。
 - 決選交件：2026/12/16 12:00。
 
