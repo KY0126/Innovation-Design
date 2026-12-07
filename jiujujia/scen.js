@@ -78,6 +78,7 @@
         ['居家改善包', [['移除小門檻、增設插座', null]]]],
       rule: '不錄影；清掃時間避開長輩起身時段', n: 1357, cats: '掃拖機器人、吸塵器、清潔、延長線、收納、吹風機、牙刷' }
   ];
+  window.JJJSC = SC; // 12/07 S26：全部服務的「幫我挑」與各方案頁的相關情境讀這份
   const card = c => {
     const masked = !c.open;
     const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
