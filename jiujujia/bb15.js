@@ -15,11 +15,11 @@
   const NAME = { light: '感應夜燈', strip: '門檻提示燈條', rail: '起身扶手', mat: '止滑地墊' };
   const SHORT = { light: '感應夜燈', strip: '門檻燈條', rail: '起身扶手', mat: '止滑地墊' }; // 商品列用四個字，避免大字時換行
   const FULL = { light: '感應夜燈（背膠免鑽孔）', strip: '門檻提示燈條', rail: '起身扶手（含師傅安裝）', mat: '止滑地墊' };
-  const PDEF = { light: 390, strip: 590, rail: 2800, mat: 350 };
+  const PDEF = { light: 339, strip: 599, rail: 1499, mat: 139 }; // 12/07 官網實品價（扶手含安裝 800）
   const SH = () => window.JJJSHOP || { BY: {} };
   const price = k => { const p = SH().BY[k]; return p && p.price ? p.price : PDEF[k]; };
   // 商品實際尺寸（mm，R10）。12/06 使用者「數字照建議」：依市售同類商品規格（夜燈 120×43×17 mm、30 cm 感應燈條、起身扶手高約 80 cm、60×40 cm 止滑墊），正式上架時換成實際商品規格
-  const SIZEMM = { light: 120, strip: 300, rail: 800, mat: 600 }, SIZEW = { light: '寬', strip: '長', rail: '高', mat: '長' };
+  const SIZEMM = { light: 80, strip: 300, rail: 520, mat: 600 }, SIZEW = { light: '寬', strip: '長', rail: '高', mat: '長' };
   const SIZE = Object.fromEntries(Object.keys(SIZEMM).map(k => [k, `${SIZEW[k]} ${SIZEMM[k] / 10} 公分`]));
   const pimg = k => { const p = SH().BY[k]; return (p && p.img) || B + 'cut_' + k + '.png'; };
   const COL = { r: '#E5484D', y: '#E0A030', g: '#138F3B' };

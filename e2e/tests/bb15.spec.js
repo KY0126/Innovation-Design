@@ -27,7 +27,7 @@ test('S15 從線上購物商品頁進擺擺看：商品放到建議位置、拖�
   const mat = await page.evaluate(() => window.JJJSHOP.BY.mat.price);
   await page.click('[data-bbs="done"]');
   await expect(page.locator('.bbft')).toContainText('我想買的 2 件');
-  await expect(page.locator('.bbft')).toContainText('$' + (390 + mat).toLocaleString());
+  await expect(page.locator('.bbft')).toContainText('$' + (339 + mat).toLocaleString());
   // 換角度：4 個角度輪流
   await page.click('[data-bbx="rot"]'); await page.waitForTimeout(400);
   await expect(page.locator('.bblay img')).toHaveAttribute('src', /A1\.jpg/);

@@ -29,7 +29,7 @@ test('S18 AR 量測頁只留「先看示範怎麼量」；手動輸入用公版 
   expect(errs).toEqual([]);
 });
 
-test('S18 數字照建議：預估清單斜坡墊區間 $200～$600、最多約有數字；擺擺看扶手高 80 公分', async ({ page }, info) => {
+test('S18 數字照建議：預估清單斜坡墊區間 $200～$600、最多約有數字；擺擺看扶手高 52 公分（12/07 官網實品）', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page);
   await page.evaluate(() => window.JJJ.api('/home/layout/parents', { method: 'PUT', body: { pins: [{ sku: 'rail', x: 2.9, z: 0.6 }, { sku: 'mat', x: 5.0, z: 2.6 }] } }));
@@ -44,6 +44,6 @@ test('S18 數字照建議：預估清單斜坡墊區間 $200～$600、最多約�
   await expect(page.locator('.v5tm')).toContainText(/最多約 \$[\d,]+/);
   await page.evaluate(() => { const J = window.JJJ; J.S.stack = ['home']; J.S.home = 'parents'; J.openBB(); }); await page.waitForTimeout(2000);
   await page.evaluate(() => { const s = window.JJJ.BB.state(); s.sel = s.pins.find(p => p.k === 'rail').id; document.querySelector('[data-bbn="0"]').click(); }); await page.waitForTimeout(500);
-  await expect(page.locator('[data-bb="sheet"]')).toContainText('高 80 公分');
+  await expect(page.locator('[data-bb="sheet"]')).toContainText('高 52 公分');
   expect(errs).toEqual([]);
 });

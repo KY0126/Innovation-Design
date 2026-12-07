@@ -14,10 +14,10 @@
   const STORES = { mz: '高雄民族店' };
   // 尺寸（公分，寬×高×深）與小卡上的三格重點；揪夜安以外的商品只顯示價格與購買
   const INFO = {
-    light: { size: [7.5, 7.5, 3], k3: [['7.5 公分', '正方形、厚 3 公分'], ['免鑽孔', '背膠黏貼'], ['有人才亮', '暖黃光']], spec: [['尺寸', '7.5 × 7.5 × 3 公分'], ['材質', '霧面白色塑膠、暖黃光'], ['安裝', '免鑽孔黏貼，離地 30 公分']], ar: '離地 30 公分' },
+    light: { size: [8, 8, 6.2], k3: [['8 公分', '磁吸可轉 360°'], ['免鑽孔', '底座背膠'], ['有人才亮', '暖黃光']], spec: [['尺寸', '80 × 62 mm（官網規格）'], ['材質', 'ABS、霧面擴散罩'], ['安裝', '底座背膠黏貼，離地 30 公分']], ar: '離地 30 公分' },
     strip: { size: [60, 1.5, 1], k3: [['60 公分', '可依門寬剪'], ['免鑽孔', '背膠黏貼'], ['有人才亮', '照亮門檻']], spec: [['尺寸', '長 60 × 寬 1.5 公分'], ['安裝', '貼在門檻前緣，免鑽孔']], ar: '貼在門檻前緣' },
     mat: { size: [60, 1, 40], k3: [['60 × 40', '公分'], ['止滑底', '不用黏'], ['可水洗', '浴室門口用']], spec: [['尺寸', '60 × 40 公分'], ['安裝', '直接鋪在浴室門口']], ar: '鋪在浴室門口' },
-    rail: { size: [60, 8, 10], k3: [['60 公分', '長度'], ['師傅安裝', '鑽孔固定'], ['床邊起身', '握得住']], spec: [['尺寸', '長 60 公分'], ['安裝', '師傅到府鑽孔固定（含在價格內）']], ar: '握把高約 75 公分' },
+    rail: { size: [52, 8, 10], k3: [['52 公分', '長度'], ['師傅安裝', '鑽孔固定'], ['床邊起身', '握得住']], spec: [['尺寸', '長 52 公分'], ['價格', '扶手 $699｜師傅安裝 $800'], ['安裝', '師傅到府鑽孔固定']], ar: '握把高約 75 公分' },
     btn: { size: [8.6, 8.6, 1.2], k3: [['8.6 公分', '大按鍵'], ['免鑽孔', '背膠黏貼'], ['躺著按得到', '床邊用']], spec: [['尺寸', '8.6 × 8.6 公分'], ['安裝', '背膠黏貼在床邊']], ar: '貼在床邊伸手處' },
   };
   // 長輩家公版 3D 圖（home/tpl/A_3d.jpg）上的紅點：[編號, sku, 名稱, 空間, 左%, 上%]
@@ -66,7 +66,7 @@
     return `${J.stf(st ? '民族店｜掃描結果' : '商品小卡')}<div class="scroll c9">
       ${st ? `<div class="c9st"><span><b>你在${st}</b><small>｜展示區第 2 區有實品</small></span><button type="button" data-c9="clerk">找店員示範</button></div>` : ''}
       <div class="c9big"><div class="im" style="background-image:url(${p.img})"><button type="button" data-c9go="p3d">3D 看看</button><button type="button" data-c9go="par">在我家看看（AR）</button></div>
-        <div class="bd"><b class="t">${esc(p.n)}</b>${priceLine(p)}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
+        <div class="bd"><b class="t">${esc(p.n)}</b>${p.on ? `<small class="c9on">官網：${esc(p.on)}｜${esc(p.no)}</small>` : ''}${priceLine(p)}${p.fee ? `<small class="c9on">扶手 ${$(p.item)}｜師傅安裝 ${$(p.fee)}</small>` : ''}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
       ${c.d ? `<div class="c9box">${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 12px">${c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
   };
   // ---------- S13-3 3D 商品頁 ----------
@@ -74,7 +74,7 @@
     const c = C(), p = P(c.sku) || P('light'), inf = INFO[p.sku] || INFO.light;
     return `${J.stf(esc(p.n.replace(/（.*$/, '')) + '｜3D')}<div class="scroll c9">
       <div class="c93d" data-c93d="${p.sku}"><button type="button" class="sz${c.dim === false ? '' : ' on'}" data-c9="dim">顯示尺寸${c.dim === false ? '' : ' ✓'}</button><span class="hint">拖曳旋轉｜兩指縮放</span></div>
-      <div class="c9box">${inf.spec.map(([k, v], i, a) => `<div class="c9row${i === a.length - 1 ? ' l' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+      ${p.on ? `<p class="c9nt" style="margin:8px 14px 0;text-align:left">官網：${esc(p.on)}｜${esc(p.no)}</p>` : ''}<div class="c9box">${inf.spec.map(([k, v], i, a) => `<div class="c9row${i === a.length - 1 ? ' l' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
       <div style="margin:0 12px"><button type="button" class="c9main" data-c9go="par">在我家看看（AR）</button><p class="c9nt">iPhone 用 Apple「快速查看」、Android 用 Google「實境檢視」<br>手機不支援時，改用拍照擺放</p></div></div>`;
   };
   // ---------- S13-4 在我家看看（AR） ----------
@@ -208,7 +208,7 @@
 .c9sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:10px 16px 18px;z-index:41}
 .c9sheet .grab{width:40px;height:4px;border-radius:2px;background:#d9d4cf;margin:0 auto 12px}
 .c9hd{display:flex;gap:12px;align-items:center}.c9hd>img{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#F4F2F0;flex:none}.c9hd b{font-size:17px}
-.c9pz{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}.c9pz>b{font-size:22px}.c9pz s{color:#9A938D;font-size:13px}.c9pz span{font-size:12.5px;color:#7A736D}
+.c9on{display:block;color:#6B6661;font-size:12.5px;margin-top:2px}.c9pz{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}.c9pz>b{font-size:22px}.c9pz s{color:#9A938D;font-size:13px}.c9pz span{font-size:12.5px;color:#7A736D}
 .c9chip{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.c9chip button{border:1px solid #e6e1dc;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .c9row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEEAE6;font-size:14px}.c9row.l{border-bottom:0}.c9row>span{color:#7A736D;font-size:13.5px}.c9row b{text-align:right}
 .c9sheet .c9row{margin:0 4px}

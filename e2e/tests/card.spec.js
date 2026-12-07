@@ -14,7 +14,7 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   const price = await page.evaluate(() => window.JJJSHOP.BY.mat.price);
   await expect(page.locator('#view')).toContainText('$' + price.toLocaleString());
   await openCard('light'); await page.waitForTimeout(800);
-  await expect(page.locator('#view')).toContainText('$390');
+  await expect(page.locator('#view')).toContainText('$339');
   await page.click('[data-c9="pick"]'); await page.click('[data-c9s="臥室"]');
   await expect(page.locator('.c9to')).toContainText('臥室');
   await page.click('#view [data-c9="save"]'); await page.waitForTimeout(800);
@@ -37,7 +37,7 @@ test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到�
   await page.goto('/jiujujia/app.html#p=light&s=mz'); await page.waitForTimeout(1200);
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(3000);
   await expect(page.locator('#view')).toContainText('你在高雄民族店');
-  await expect(page.locator('#view')).toContainText('$390');
+  await expect(page.locator('#view')).toContainText('$339');
   await expect(page.locator('[data-c9line="light|mz"]')).toHaveText('用 LINE 傳送');
   await page.evaluate(() => { const J = window.JJJ; J.S.esp = 'light'; J.S.stack = ['home', 'esprod']; J.render(); }); await page.waitForTimeout(800);
   // 12/06 S15：三顆入口收成「在長輩家擺擺看」
