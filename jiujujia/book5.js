@@ -213,7 +213,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   // ---------- 師傅已指派（門市依距離、時段、資格派工；不讓使用者自己搜尋師傅） ----------
   V.techas = () => {
     const rated = ORD().some(o => o.rating && o.rating.next === '指定這位師傅');
-    return `${J.hdr('師傅資料')}<div class="scroll bk" style="padding-top:12px"><div class="adv" style="padding:14px"><img src="map/real/icons/av_go.png" alt="" style="width:56px;height:64px;border-radius:12px;object-fit:contain;background:#F6F4F1"><span><b style="font-size:1.1em">吳師傅</b><small>全國修繕工坊｜工號 W-0213</small></span></div>
+    return `${J.hdr('師傅資料')}<div class="scroll bk" style="padding-top:12px"><div class="adv" style="padding:14px">${JJJP.img('吳師傅', 56)}<span><b style="font-size:1.1em">吳師傅</b><small>全國修繕工坊｜工號 W-0213</small></span></div>
       <div class="sm"><div class="r"><span>證照</span><b>室內配線技術士（乙級）</b></div><div class="r"><span>年資</span><b>8 年</b></div><div class="r"><span>評價</span><b>4.9（128 則）</b></div><div class="r"><span>揪夜安安裝</span><b>36 次</b></div></div>
       <div class="sm"><div class="h">由門市安排的原因</div><div class="r"><span>距離</span><b>離${HN()}約 3 公里</b></div><div class="r"><span>時段</span><b>你選的時段有空</b></div><div class="r"><span>資格</span><b>可安裝揪夜安設備</b></div>${rated ? '<div class="r"><span>指定</span><b>你上次指定這位</b></div>' : ''}</div>
       <div class="hint o">師傅的手機號碼不公開，用轉接撥打；完整地址出發當天才給師傅。到門口時，${HM() === 'mine' ? '你' : EN()}的手機會收到 4 碼打卡碼。</div>

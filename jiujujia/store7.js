@@ -16,7 +16,13 @@
     if (!a) return;
     run("UPDATE users SET name='小安' WHERE id=? AND name='林同學'", [a.id]);
     const h = one("SELECT h.id FROM households h JOIN users u ON u.id=h.owner_id WHERE u.email='chen@example.com' ORDER BY h.id LIMIT 1");
-    if (h) run("INSERT OR IGNORE INTO members(household_id,user_id,relation) VALUES(?,?,'家人')", [h.id, a.id]);
+    if (h) {
+      run("INSERT OR IGNORE INTO members(household_id,user_id,relation) VALUES(?,?,'女兒（大學生）')", [h.id, a.id]);
+      // 12/07 S22：小安原本同時是成員（App 帳號）與聯絡人，合併成一列成員
+      run("UPDATE members SET relation='女兒（大學生）' WHERE household_id=? AND user_id=? AND relation='家人'", [h.id, a.id]);
+      const c = one('SELECT contacts FROM households WHERE id=?', [h.id]);
+      try { const L = JSON.parse((c && c.contacts) || '[]'); const L2 = L.filter(x => x.n !== '小安'); if (L2.length !== L.length) run('UPDATE households SET contacts=? WHERE id=?', [JSON.stringify(L2), h.id]); } catch (e) { }
+    }
   };
   S.add('notify_regs', SQL, [
     ['GET', /^\/api\/notify$/, 'any', (u) => J({ items: all('SELECT feature,title,phase,created_at FROM notify_regs WHERE user_id=? ORDER BY created_at DESC', [u.id]) })],
