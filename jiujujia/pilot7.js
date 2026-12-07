@@ -5,7 +5,7 @@
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, api, esc, toast, render } = J;
-  const NAME = { x24: '全家場域方案', x25: '揪食光｜廚房診斷', x26: '揪全家', x27: '換新建議', x28: '以租代買', x29: '異業加購', x30: '長輩關懷 2.0', x31: '進階影像版', x32: '節氣食譜與共煮', x33: '新家與老宅翻修', x34: '育兒與寵物模式' };
+  const NAME = { x24: '全家場域方案', x25: '廚房用火用電診斷', x26: '揪全家', x27: '換新建議', x28: '以租代買', x29: '異業加購', x30: '長輩關懷 2.0', x31: '進階影像版', x32: '節氣食譜與共煮', x33: '新家與老宅翻修', x34: '育兒與寵物模式' };
   const PH = ['試點期', '擴展期', '延伸期'];
   // 登記狀態放記憶體，進畫面前讀一次
   const NT = window.JJJNTF = { list: null, has: v => !!(NT.list || []).find(x => x.feature === v),

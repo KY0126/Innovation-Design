@@ -10,13 +10,8 @@
 // 入口：消費者 x35 情境方案揪夜安卡片下方「看服務包」、師傅帳號「可以接的場域」；門市店員電腦版「商品與方案模板」下方同一份資料（fs-adv.js）。
 (function () {
   const PK = {
-    scenes: [
-      { k: '揪夜安', s: '臥室、走道、浴室', open: 1, img: 'home/banners/j0.jpg' },
-      { k: '揪食光', s: '廚房、餐桌', open: 0, img: 'home/banners/j1.jpg' },
-      { k: '揪清爽', s: '洗衣、曬衣、除濕', open: 0, img: 'home/banners/j2.jpg' },
-      { k: '揪團聚', s: '客廳、視訊', open: 0, img: 'home/banners/j3.jpg' },
-      { k: '揪全家', s: '四個場域一起', open: 0, img: 'home/banners/j4.jpg' },
-    ],
+    // 12/07 S25：名稱、範圍、圖片、順序改讀 plans.js（JJJPLAN）
+    scenes: (window.JJJPLAN ? JJJPLAN.list : []).map(p => ({ k: p.n, s: p.s, open: p.need ? 0 : 1, img: p.img })),
     // 揪夜安的三種服務包
     packs: [
       { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',

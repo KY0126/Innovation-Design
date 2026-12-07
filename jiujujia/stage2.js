@@ -109,12 +109,12 @@
       <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
       ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">四個場域都要了，改用<b>揪全家 699 元</b>每月可省 ${sum - 699} 元。</div><button class="btn" data-go="x26" style="margin-top:8px">改看揪全家</button>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
-      <button class="btn ghost" data-go="x25" style="margin:0 12px 12px;width:calc(100% - 24px)">揪食光：先看廚房診斷結果</button>
+      <button class="btn ghost" data-go="x25" style="margin:0 12px 12px;width:calc(100% - 24px)">揪食光：先看廚房用火用電診斷</button>
       <button class="btn ghost" data-go="x35" style="margin:0 12px 12px;width:calc(100% - 24px)">看全部情境方案</button>`);
     },
 
     // F25 揪食光：廚房診斷
-    x25: () => page('揪食光｜廚房診斷結果', `${bar(1)}
+    x25: () => page('廚房用火用電診斷結果', `${bar(1)}
       <div class="card"><b>林媽媽家廚房（示意）</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">依 AR 量測與家電檔案判斷</div>
       ${[['r', '爐具', '傳統瓦斯爐、無熄火保護'], ['r', '偵測器', '沒有煙霧與瓦斯偵測器'], ['y', '插座', '電鍋與微波爐共用一個插座'], ['g', '照明', '流理台亮度足夠']].map(([c, n, d]) => `<div style="padding:6px 0;border-top:1px solid var(--line,#eee)">${light(c)}<b>${n}</b><div class="rs" style="margin-left:18px">${d}</div></div>`).join('')}</div>
       <div class="card"><b>建議組合</b><div class="rs" style="line-height:1.8">IH 爐或熄火保護瓦斯爐、煙霧與瓦斯偵測器、排油煙機（商品不指名品牌）</div>

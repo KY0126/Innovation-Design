@@ -15,12 +15,12 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(0);
   await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(800);
   const cards = page.locator('#view .svc.svp');
-  expect(await cards.count()).toBe(13); // 12/07 S22：情境方案移到全部服務（四層內）
-  expect(await page.locator('#view .svc.svp .im').count()).toBe(13);
+  expect(await cards.count()).toBe(14); // 12/07 S26：情境方案橫幅＋五個場域方案＋加值功能
+  expect(await page.locator('#view .svc.svp .im').count()).toBe(14);
   // 揪夜安開放、不蓋；揪全家蓋遮罩但文字還在
   await expect(page.locator('#view .svc.svp', { hasText: '揪夜安' }).first()).not.toHaveClass(/xp/);
   const all = page.locator('#view .svc.svp', { hasText: '揪全家' });
-  await expect(all).toHaveClass(/xp/); await expect(all).toContainText('四個場域每月 699 元'); await expect(all.locator('.xpl')).toHaveText('功能擴展中，敬請期待');
+  await expect(all).toHaveClass(/xp/); await expect(all).toContainText('四個場域一起｜每月 699 元'); await expect(all.locator('.xpl')).toHaveText('功能擴展中，敬請期待');
   // 延伸期也用同一套遮罩
   await expect(page.locator('#view .svc.svp', { hasText: '育兒與寵物模式' })).toHaveClass(/xp/);
   // 校園大使短影音改成試點開放
