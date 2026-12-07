@@ -124,7 +124,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 AI 分析</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
+<div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 揪揪評估</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
 <form id="cLogin" novalidate><h3>門市店員登入</h3><div class="sub">請用門市配發的帳號；需已取得居安規劃認證</div><label>Email<input name="email" type="email" autocomplete="username"></label><label>密碼<input name="password" type="password" autocomplete="current-password"></label><div class="er" role="alert"></div><button class="go" type="submit">登入門市店員端</button>
 <div class="dm"><b>示範帳號</b><button type="button" data-demo="advisor@example.com">▶ 一鍵登入｜王小明（高雄民族店）</button></div>
 <div class="oth">家庭與師傅 → <a href="app.html">揪居家 App（手機）</a>　總部 → <a href="admin.html">企業管理端（電腦版）</a></div></form></div></div>
@@ -152,7 +152,7 @@ const LC={r:['紅燈','var(--r)'],y:['黃燈','var(--y)'],g:['綠燈','var(--g)'
 // 側邊欄 5 組 16 項（11/30 使用者照表確認，MD 清單 K11、K12）：只看自己門市
 const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','師傅管理'],['act','活動']];
 const NAVG={wb:'今日工作',cases:'案件',after:'售後',prod:'工具'};
-const TABS=['案件摘要','AI 分析','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
+const TABS=['案件摘要','揪揪評估','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
 const ST={view:'wb',hid:3,tab:0,me:null,home:null,todos:null,plans:{},ids:[2,3,4]};
 const IDS=()=>ST.ids;
 // 四類改善方式（示範資料）：店員依個案逐項調整
@@ -203,7 +203,7 @@ const handoffs=()=>HO;
 function cases(){return IDS().map(id=>ST.plans[id]).filter(Boolean)}
 function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm],k)=>`<div class="it ${st||'td'}"${st==='cu'?' aria-current="step"':''}><div class="dt"><i>${k+1}</i></div><div class="t">${t}${sm?`<small>${sm}</small>`:''}</div><div class="d">${d&&d!=='現在'?d:''}</div></div>`).join('')}</div>`}
 function mdx(v){const m=String(v||'').match(/(\d{4}-)?(\d{1,2})[\/-](\d{1,2})/);return m?(+m[2])+'/'+m[3].padStart(2,'0'):''}
-function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中｜售後','ok'];if(p.phase>=3){const pv=p.pv||{};return [pv.status==='差異已核准'?'施工中｜差異已核准':'待施工排程','am']}if(p.phase===2)return ['待長輩確認','am'];if(p.phase===1)return ['新進案件｜待查看 AI 分析',''];return ['尚未評估','gray']}
+function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中｜售後','ok'];if(p.phase>=3){const pv=p.pv||{};return [pv.status==='差異已核准'?'施工中｜差異已核准':'待施工排程','am']}if(p.phase===2)return ['待長輩確認','am'];if(p.phase===1)return ['新進案件｜待查看 揪揪評估',''];return ['尚未評估','gray']}
 function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().length};
  const h=NAV.map(([k,n])=>`${NAVG[k]?`<div class="grp">${NAVG[k]}</div>`:''}<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}><span>${n}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('');
  document.getElementById('nav').innerHTML=h;if(window.shellBell)shellBell(cnt);document.getElementById('mtabs').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${n}</button>`).join('')}
@@ -248,13 +248,13 @@ function tips(p){const items=chosen(p.household_id);
  <li><b>鏡頭</b>揪夜安預設不裝鏡頭，要不要加裝由林媽媽本人決定。</li><li><b>費用</b>設備與設定費一次付清，月費基本 299 元、安心 449 元，兄弟姊妹可以分攤。</li>${(()=>{const p=window.JJJPHASE?JJJPHASE():0;return p>=1?'<li><b>擴展期加購</b>揪食光 +200、揪團聚 +150、揪清爽 +100 元／月；四個場域都要時改用揪全家 699 元，每月省 200 元。家電換新可提以租代買（36／60 期）。</li>'+(p>=2?'<li><b>延伸期</b>搬新家或老宅翻修可用 AR 配置全屋家電；育兒與寵物家庭可開對應模式。</li>':''):'<li><b>其他場域</b>揪食光、揪團聚、揪清爽與揪全家在擴展期開放，現在可先幫家人登記。</li>'})()}<li><b>成交</b>報價要林媽媽本人在 App 大字確認，才算成交。</li></ul></div></div>`}
 function vWb(){const h=ST.home,ho=handoffs(),P=cases(),stg=ST.stg||'all';
  const by=s=>P.filter(p=>stage(p)[0].startsWith(s));
- const STG=[['today','今日預約',(h.consults||[]).length],['ai','待查看 AI 分析',by('新進').length],['quote','待整合報價',ho.length],['elder','待長輩確認',by('待長輩').length],['build','待施工排程',by('待施工').length+by('施工中').length],['after','售後待處理',(ST.todos.requests||[]).length+(ST.todos.care||[]).length]];
+ const STG=[['today','今日預約',(h.consults||[]).length],['ai','待查看 揪揪評估',by('新進').length],['quote','待整合報價',ho.length],['elder','待長輩確認',by('待長輩').length],['build','待施工排程',by('待施工').length+by('施工中').length],['after','售後待處理',(ST.todos.requests||[]).length+(ST.todos.care||[]).length]];
  const L=stg==='ai'?by('新進'):stg==='elder'?by('待長輩'):stg==='build'?by('待施工').concat(by('施工中')):P;
  const cur=ST.plans[ST.wsel]&&L.includes(ST.plans[ST.wsel])?ST.plans[ST.wsel]:L[0];
- const act=p=>{const [sg]=stage(p);return sg.startsWith('新進')?['看 AI 分析',1]:sg.startsWith('待長輩')?['看長輩確認狀態',6]:sg.startsWith('待施工')||sg.startsWith('施工中')?['打開工作包與排程',7]:sg.startsWith('關懷')?['看驗收與售後',8]:['打開報價草稿',5]};
+ const act=p=>{const [sg]=stage(p);return sg.startsWith('新進')?['看 揪揪評估',1]:sg.startsWith('待長輩')?['看長輩確認狀態',6]:sg.startsWith('待施工')||sg.startsWith('施工中')?['打開工作包與排程',7]:sg.startsWith('關懷')?['看驗收與售後',8]:['打開報價草稿',5]};
  const diffs=(h.diffs||[]).filter(d=>d.status==='待審核');
  let left='';
- if(stg==='today')left=`<div class="panel"><div class="ph">今日預約 <small>${esc(h.today)}</small></div><div class="pb">${(h.consults||[]).map(c=>`<button class="item" data-case="${c.household_id}"><span class="t"><b>${esc(c.label)}</b>｜${esc(c.household)} <div class="s">${esc(c.kind)}｜${esc(c.status)}｜帶著 AR 量測與 AI 分析結果</div></span><span class="tag">待指派</span></button>`).join('')||'<span class="mu">今天沒有預約</span>'}</div></div>`;
+ if(stg==='today')left=`<div class="panel"><div class="ph">今日預約 <small>${esc(h.today)}</small></div><div class="pb">${(h.consults||[]).map(c=>`<button class="item" data-case="${c.household_id}"><span class="t"><b>${esc(c.label)}</b>｜${esc(c.household)} <div class="s">${esc(c.kind)}｜${esc(c.status)}｜帶著 AR 量測與 揪揪評估結果</div></span><span class="tag">待指派</span></button>`).join('')||'<span class="mu">今天沒有預約</span>'}</div></div>`;
  else if(stg==='quote')left=`<div class="panel"><div class="ph">待整合報價 <small>家庭從 App 交付的改善選擇</small></div><div class="pb">${ho.length?ho.map(x=>`<button class="item" data-case="3" data-tabgo="5"><span class="t"><b>${esc(x.household)}</b>｜${esc(x.from)}交付 <div class="s">${esc(x.at)}｜${x.items.map(it=>esc(it.space+'：'+it.name)).join('、')}</div></span><span class="tag">待報價</span></button>`).join(''):'<div class="mu">目前沒有新的交付。家人在 App「選改善方式」後按「交給門市店員整合報價」就會出現在這裡。</div><button class="item" data-case="3" data-tabgo="5"><span class="t"><b>林媽媽家</b>｜示範案件 <div class="s">走道感應夜燈＋止滑卡扣地板；浴室斜坡墊</div></span><span class="tag gray">示範資料</span></button>'}</div></div>`;
  else if(stg==='after')left=`<div class="panel"><div class="ph">售後與待補充現場資訊</div><div class="pb">${(ST.todos.requests||[]).map(r=>`<div class="item"><span class="t"><b>${esc(r.household)}</b>｜${esc(r.kind)}<div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')}${(ST.todos.care||[]).map(c=>`<div class="item"><span class="t"><b>${esc(c.household)}</b>｜${esc(c.title)}<div class="s">${esc(c.when)}｜${esc(c.outcome)}</div></span><span class="tag ok">事後關心</span></div>`).join('')}</div></div>`;
  else left=`${cur?`<div class="panel curcase" style="border:2px solid var(--brand,#D4003C)"><div class="ph">目前案件 <small>${esc(stage(cur)[0])}</small></div><div class="pb"><div style="font-size:16px"><b>${esc(cur.household)}</b>｜${esc(cur.elder_name)}　<span class="mu">${esc(cur.elder_note||'')}</span></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="b pri" data-case="${cur.household_id}" data-tabgo="${act(cur)[1]}">${act(cur)[0]}</button><button class="b" data-case="${cur.household_id}" data-tabgo="5">打開報價草稿</button><button class="b" data-case="${cur.household_id}">案件摘要</button></div></div></div>`:''}
@@ -282,9 +282,9 @@ function tSum(p){const pl=p.plan||{};return `<div class="grid"><div class="panel
  <tr><th>住宅</th><td>${esc(p.household)}（${esc(p.elder_note||'')}）</td></tr><tr><th>服務需求</th><td>揪夜安｜臥室到浴室夜間動線</td></tr>
  <tr><th>負責店員</th><td>${esc(pl.advisor||ST.me.name)}｜${esc(ST.me.store)}</td></tr><tr><th>案件狀態</th><td>${esc(stage(p)[0])}</td></tr>
  <tr><th>方案</th><td>${pl.monthly?`月付 ${pl.monthly} 元｜設定費 ${pl.one_time.toLocaleString()} 元（示範資料）`:'尚未建立'}</td></tr></table></div></div>
- <div class="panel"><div class="ph">接手方式</div><div class="pb">${(()=>{const k=p.phase>=9?10:p.phase>=3?8:p.phase>=2?7:p.phase>=1?2:0,pl=p.plan||{},D={6:mdx(pl.created_at),7:mdx(pl.confirmed_at)};return JT(['分享規劃成果','確認權限','討論需求','解讀 AI 分析','必要時現場核對','商品與改善方式','整合報價','長輩本人確認','協調施工','驗收與售後'].map((t,i)=>i<k?['dn',D[i]||'',(i+1)+' '+t]:i===k?['cu','現在',(i+1)+' '+t+'｜進行中',i===8?'施工師傅先做，安裝師傅再安裝':'']:['td','',(i+1)+' '+t]))})()}
+ <div class="panel"><div class="ph">接手方式</div><div class="pb">${(()=>{const k=p.phase>=9?10:p.phase>=3?8:p.phase>=2?7:p.phase>=1?2:0,pl=p.plan||{},D={6:mdx(pl.created_at),7:mdx(pl.confirmed_at)};return JT(['分享規劃成果','確認權限','討論需求','解讀 揪揪評估','必要時現場核對','商品與改善方式','整合報價','長輩本人確認','協調施工','驗收與售後'].map((t,i)=>i<k?['dn',D[i]||'',(i+1)+' '+t]:i===k?['cu','現在',(i+1)+' '+t+'｜進行中',i===8?'施工師傅先做，安裝師傅再安裝':'']:['td','',(i+1)+' '+t]))})()}
  <p class="mu sm" style="margin:10px 0 0">消費者未存入「長輩家」或「我家」的成果，店員不能自行加入家庭履歷；需保存時須明確告知並取得授權。</p></div></div></div>`}
-function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚未完成 AR 量測與 AI 分析。</div>';const m=a.measures||{},A=a.answers||{};
+function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚未完成 AR 量測與 揪揪評估。</div>';const m=a.measures||{},A=a.answers||{};
  return `<div class="grid"><div class="panel"><div class="ph">AI 智慧分析與改善建議 <small>依明確規則判斷燈號</small></div><div class="pb"><table><tr><th>空間</th><th>燈號</th><th>分析理由</th></tr>
  ${a.lights.map(([n,l,w])=>`<tr><td>${esc(n)}</td><td><span class="dot" style="background:${LC[l][1]}"></span>${LC[l][0]}</td><td>${esc(w)}</td></tr>`).join('')}</table>
  <p class="mu sm">規則：門檻高差 ≤ 0.5 cm 綠燈、0.5–3 cm 黃燈、＞ 3 cm 紅燈；走道昏暗合併門檻或寬度小於 80 cm 判為紅燈。燈號只協助排序，不取代專業評估。</p></div></div>
@@ -295,7 +295,7 @@ function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚�
 function tSpace(p){const created=(p.assessment||{}).created_at||'2026-10-17 21:10:00';
  return `<div class="grid"><div class="panel"><div class="ph">空間成果 <small>2D 平面圖｜示意，不是施工圖</small></div><div class="pb"><img src="home/tpl/A_2d.png" alt="${esc(p.household)}平面圖示意（長輩家公版）" style="width:100%;border-radius:8px"></div></div>
  <div class="panel"><div class="ph">資料保存狀態</div><div class="pb"><table><tr><th>資料類型</th><th>狀態</th></tr>
- <tr><td>AR 量測原始影像</td><td><span class="tag ok">分析完已清除</span><div class="sm mu">只為產生平面圖與 AI 分析暫存</div></td></tr>
+ <tr><td>AR 量測原始影像</td><td><span class="tag ok">分析完已清除</span><div class="sm mu">只為產生平面圖與 揪揪評估暫存</div></td></tr>
  <tr><td>成果與截圖</td><td><span class="tag">已存入「長輩家」</span><div class="sm mu">保存六個月，至 ${addM(created,6)}；期滿由新資料覆蓋</div></td></tr>
  <tr><td>影像確認版錄影與異常紀錄</td><td>${(p.plan&&p.plan.sel&&p.plan.sel.cam)?'<span class="tag">保存六個月</span>':'<span class="tag gray">未加裝（無鏡頭版）</span>'}</td></tr>
  <tr><td>2D／3D 模型、尺寸、風險紀錄</td><td><span class="tag gray">依住宅履歷規則管理</span></td></tr></table>
@@ -402,8 +402,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.sub){const s=SUB[ST.hid]||(SUB[ST.hid]={});s[t.dataset.sub]=t.type==='checkbox'?t.checked:t.value;save()}});
 
 // 店員端導覽
-const G=[['wb',null,'店員工作台','首頁直接列出今天要做的事：今日預約、家庭交付的改善選擇、新進 AI 分析與售後。'],
- ['case',1,'AI 分析','先解釋燈號與分析理由；AI 無法判定的項目列為待現場確認，不直接當成正式鑑定。'],
+const G=[['wb',null,'店員工作台','首頁直接列出今天要做的事：今日預約、家庭交付的改善選擇、新進 揪揪評估與售後。'],
+ ['case',1,'揪揪評估','先解釋燈號與分析理由；AI 無法判定的項目列為待現場確認，不直接當成正式鑑定。'],
  ['case',3,'改善方案','四類改善方式逐項勾選：免費調整、全國電子安裝、簡易施工、改造工程（需到府估價）。'],
  ['case',5,'整合報價','一張報價整合設備、安裝與施工師傅；待估價項目不套用示範價格，送出後保留版本。'],
  ['case',6,'長輩確認','長輩本人到門市確認才成交；影像確認版需書面同意。'],

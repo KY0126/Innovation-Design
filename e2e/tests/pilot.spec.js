@@ -15,8 +15,8 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(0);
   await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(800);
   const cards = page.locator('#view .svc.svp');
-  expect(await cards.count()).toBe(12);
-  expect(await page.locator('#view .svc.svp .im').count()).toBe(12);
+  expect(await cards.count()).toBe(13); // 12/07 S22：情境方案移到全部服務（四層內）
+  expect(await page.locator('#view .svc.svp .im').count()).toBe(13);
   // 揪夜安開放、不蓋；揪全家蓋遮罩但文字還在
   await expect(page.locator('#view .svc.svp', { hasText: '揪夜安' }).first()).not.toHaveClass(/xp/);
   const all = page.locator('#view .svc.svp', { hasText: '揪全家' });
