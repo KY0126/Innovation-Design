@@ -94,19 +94,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .actbl{width:100%;border-collapse:collapse;font-size:14px}.actbl th{text-align:left;color:var(--mu,#6B6B6B);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}.actbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 <style>
-#cGate{position:fixed;inset:0;z-index:9000;background:#ECE7E3;display:flex;align-items:center;justify-content:center;padding:24px}
-#cGate[hidden]{display:none}
-#cGate .box{width:min(920px,100%);min-height:460px;display:flex;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(61,58,64,.2);background:#fff}
-#cGate .sd{width:44%;background:linear-gradient(160deg,#B23A62,#A3002E 60%,#6E1634);color:#fff;padding:40px 32px}
-#cGate .sd .tg{display:inline-block;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700}
-#cGate .sd h2{margin:10px 0 6px;font-size:28px}#cGate .sd p{margin:0 0 14px;opacity:.9}#cGate .sd li{margin:8px 0}
-#cGate form{flex:1;padding:44px 40px;background:#FBFAF9;color:#3D3A40}#cGate h3{margin:0 0 4px;font-size:22px}#cGate .sub{font-size:14px;color:#6F6670;margin-bottom:14px}
-#cGate label{display:block;font-size:14px;color:#6F6670;margin-top:10px}#cGate input{display:block;width:100%;margin-top:4px;height:40px;border:1px solid #DDD5D0;border-radius:8px;padding:0 10px;font:inherit}
-#cGate .go{display:block;width:100%;height:42px;margin-top:14px;border:0;border-radius:10px;background:#D4003C;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#cGate .dm{margin-top:14px;border:2px dashed #E6B3C3;border-radius:12px;padding:10px}#cGate .dm b{font-size:13px;color:#A3002E}
-#cGate .dm button{display:block;width:100%;margin-top:8px;height:44px;border-radius:10px;border:2px solid #D4003C;background:#FAE0E8;color:#A3002E;font:inherit;font-weight:900;cursor:pointer}
-#cGate .er{color:#B33A1C;font-size:14px;margin-top:8px;min-height:1em}#cGate .oth{font-size:13px;color:#6F6670;margin-top:12px}#cGate .oth a{color:#D4003C;font-weight:700}
-@media (max-width:700px){#cGate .box{flex-direction:column}#cGate .sd{width:auto;padding:24px}}
 </style>
 <style>
 .shell{display:flex;align-items:center;gap:8px;margin-left:auto}.shell .shs,.shell .shp{position:relative}
@@ -129,10 +116,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 揪揪評估</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
-<form id="cLogin" novalidate><h3>門市店員登入</h3><div class="sub">請用門市配發的帳號；需已取得居安規劃認證</div><label>Email<input name="email" type="email" autocomplete="username"></label><label>密碼<input name="password" type="password" autocomplete="current-password"></label><div class="er" role="alert"></div><button class="go" type="submit">登入門市店員端</button>
-<div class="dm"><b>示範帳號</b><button type="button" data-demo="advisor@example.com">▶ 一鍵登入｜王小明（高雄民族店）</button></div>
-<div class="oth">家庭與師傅 → <a href="app.html">揪居家 App（手機）</a>　總部 → <a href="admin.html">企業管理端（電腦版）</a></div></form></div></div>
 <div class="app">
  <aside class="side" aria-label="門市店員端選單">
   <div class="logo"><i></i>揪居家｜門市店員端</div>
@@ -182,16 +165,12 @@ async function loadStore(){
 const fmt=n=>n==null?'待估價':n===0?'免費':'NT$'+n.toLocaleString();
 const addM=(d,m)=>{const x=new Date(d.replace(' ','T'));x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
 
-// 門市店員（門市電腦）登入頁：企業管理端（電腦版）的一部分；手機外出用揪居家 App
-function gateLogin(){return new Promise(res=>{const g=document.getElementById('cGate'),f=document.getElementById('cLogin'),er=f.querySelector('.er');g.hidden=false;
- const WR={family:'這是家庭帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',tech:'這是師傅帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',hq:'這是總部帳號，請改用 <a href="admin.html">企業管理端（電腦版）</a>。'};
- async function go(email,pw){er.textContent='';try{const d=await api('/auth/login',{method:'POST',body:{email,password:pw}});if(d.user.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}er.innerHTML=WR[d.user.role]||'這個帳號不能在這裡登入。';return}g.hidden=true;res(d.user)}catch(x){er.textContent=x.message}}
- f.onsubmit=e=>{e.preventDefault();go(f.email.value.trim(),f.password.value)};
- f.querySelector('[data-demo]').onclick=e=>go(e.currentTarget.dataset.demo,'demo1234')})}
+// 門市店員（門市電腦）與總部共用 admin.html 的登入頁（員工編號＋密碼）；未登入就導過去，登入後 admin.html 會帶回來
+function toLogin(){location.replace('admin.html'+(location.search?'?next='+encodeURIComponent('consultant.html'+location.search):''))}
 async function boot(){
  try{ST.me=(await api('/me')).user}catch(e){ST.me=null}
  if(ST.me&&ST.me.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}ST.me=null}
- if(!ST.me){ST.me=await gateLogin()}
+ if(!ST.me){toLogin();return}
  acct();
  const [h,t]=await Promise.all([api('/advisor/home'),api('/advisor/todos')]);ST.home=h;ST.todos=t;
  if(window.JJJ_LIVE){try{ST.ids=((await api('/advisor/cases')).cases||[]).map(x=>x.hid)}catch(e){ST.ids=[]}if(!ST.ids.includes(ST.hid))ST.hid=ST.ids[0]||0}
@@ -215,7 +194,7 @@ function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().le
 // 側邊欄底部帳號區：角色卡、變更密碼、登出（K7：電腦版登出統一在側邊欄底部）
 function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;const n=ST.me.name;a.innerHTML=`${JJJP.img(n,44)}<span><b id="who">${esc(n)}</b><small>門市店員｜居安規劃認證</small><small id="store">${esc(ST.me.store||'')}</small></span>`;document.getElementById('swAv').innerHTML=JJJP.img(n,28);document.getElementById('swName').textContent=n;document.getElementById('acAct').innerHTML=`<button type="button" class="arow" data-acc="card">我的角色卡</button><button type="button" class="arow" data-acc="pw">變更密碼</button><button type="button" class="arow out" data-acc="out" id="logoutBtn">登出</button>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const k=b.dataset.acc;
- if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.reload();return}
+ if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.replace('admin.html');return}
  if(k==='card'){if(window.JJJCRS)JJJCRS.reset();ST.view='card';render();return}
  if(k==='pw'){ST.view='pw';render();return}});
 // 新增入口的基本版頁面（先有入口與示範內容，細節之後逐頁補）

@@ -1251,7 +1251,7 @@ async function enterHQ(u,demo){ME=u;
  if(demo&&(u.role==='family'||u.role==='tech'||u.role==='ambassador')){location.href='app.html';return} // S19：示範帳號點師傅、家庭直接開 App（已登入）；手動輸入照舊擋下
  if(u.role==='family'||u.role==='tech'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('這是'+(u.role==='tech'?'師傅':'家庭')+'帳號，請改用揪居家 App（手機）。');return}
  if(u.role==='business'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('商用客戶功能擴展中，敬請期待。');return}
- if(u.role==='advisor'){location.href='consultant.html';return}
+ if(u.role==='advisor'){const n=new URLSearchParams(location.search).get('next');location.href=/^consultant\.html\?[\w=&%.\-]*$/.test(n||'')?n:'consultant.html';return}
  document.getElementById('gate').hidden=true;
  document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('swName').textContent=u.name;document.getElementById('swAv').innerHTML=JJJP.img(u.name,28);document.getElementById('acAv').innerHTML=JJJP.img(u.name,44);document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
  document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'&&!u.store?'全部試點門市':SHORT(u.store))+'</b>';if(u.role==='hq'&&u.store)LD.mst=u.store; // 門市主管只看自己的門市
