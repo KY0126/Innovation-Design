@@ -27,7 +27,7 @@ test('電腦版送出正式報價：存進資料庫，家庭端「專屬居家�
   const errs = await fresh(page);
   const con = await context.newPage(); con.on('pageerror', e => errs.push(e.message));
   await con.goto('/jiujujia/consultant.html?view=case&hid=3&tab=5');
-  await tapDemo(con, '#cLogin [data-demo]'); await con.waitForTimeout(2500);
+  await tapDemo(con, '#gate [data-demo="advisor@example.com"]'); await con.waitForTimeout(2500);
   await con.locator('[data-q="send"]').first().click(); await con.waitForTimeout(800);
   await expect(con.locator('#view')).toContainText('v1');
   // 案件 3 是 zhang@example.com 的林媽媽家（已到報價階段）；同一個瀏覽器共用登入狀態，改用這個家庭帳號登入

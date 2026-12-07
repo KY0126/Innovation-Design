@@ -68,7 +68,7 @@ test('門市店員電腦版「案件」：與手機同一份資料，可依進�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html');
-  await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(2500);
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForTimeout(2500);
   await page.click('#nav [data-v="cases"]');
   await expect(page.locator('.actbl tbody tr').first()).toBeVisible();
   const all = await page.locator('.actbl tbody tr').count();

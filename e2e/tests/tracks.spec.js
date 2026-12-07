@@ -18,7 +18,7 @@ for (const [role, url, demo, first] of [
     test.skip(info.project.name !== 'desktop');
     test.setTimeout(240_000);
     const errs = []; page.on('pageerror', e => errs.push(e.message));
-    await page.goto(url); await page.evaluate(() => localStorage.clear()); await page.goto(url);
+    await page.goto(url); if (/consultant/.test(url)) await page.waitForURL(/admin\.html\?next=consultant\.html/); await page.evaluate(() => localStorage.clear()); await page.goto(url); if (/consultant/.test(url)) await page.waitForURL(/admin\.html\?next=consultant\.html/);
     if (demo) { await tapDemo(page, `[data-demo="${demo}"]`); await page.waitForTimeout(2500); await page.evaluate(() => JJJGUIDE.start()); }
     else { await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 }); await page.click('#jg [data-t="login"]'); }
     await expect(page.locator('#jg h2')).toHaveText(first, { timeout: 20_000 });

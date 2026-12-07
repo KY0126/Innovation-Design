@@ -74,7 +74,9 @@ test('門市店員電腦版：林媽媽家案件詳情打得開，九個分頁�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html?view=case&hid=1&tab=0');
-  await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(3000);
+  await expect(page.locator('#gate')).toBeVisible();
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]');
+  await page.waitForURL(/consultant\.html/); await page.waitForTimeout(3000);
   const v = page.locator('#view');
   await expect(v.locator('h2')).toHaveText('林媽媽家');
   await expect(v).toContainText('新進案件｜待查看 揪揪評估');

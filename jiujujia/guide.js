@@ -194,7 +194,8 @@
   const num = i => FULL ? i + 1 : track(i).pos;
   const nextIdx = i => { if (FULL) return i + 1; const t = track(i); return t.pos < t.L.length ? t.L[t.pos] : -1; };
   const prevIdx = i => { if (FULL) return i - 1; const t = track(i); return t.pos > 1 ? t.L[t.pos - 2] : -1; };
-  const roleEnd = () => { if (PAGE !== 'app') return PAGE === 'con' ? 'advisor' : 'admin'; const e = window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.me.email; return e === 'tech@example.com' ? 'tech' : e === 'advisor@example.com' ? 'advisorApp' : 'family'; };
+  const NEXT_CON = PAGE === 'adm' && /[?&]next=consultant\.html/.test(location.search); // 從門市店員電腦版被導來登入頁
+  const roleEnd = () => { if (PAGE !== 'app') return PAGE === 'con' || NEXT_CON ? 'advisor' : 'admin'; const e = window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.me.email; return e === 'tech@example.com' ? 'tech' : e === 'advisor@example.com' ? 'advisorApp' : 'family'; };
   // ---------- 樣式 ----------
   const css = document.createElement('style');
   css.textContent = `
@@ -247,7 +248,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
 #webDemo .wdx button{font:700 13px "Noto Sans TC",system-ui,sans-serif!important;padding:7px 10px!important;border-radius:10px!important}
 #webDemo #jgOpen{position:static!important;box-shadow:none;right:auto;bottom:auto!important;top:auto!important}
 #jgOpen{position:fixed;right:16px;bottom:16px;z-index:9993;background:#D4003C;color:#fff;border:0;border-radius:22px;padding:10px 16px;font:700 14px "Noto Sans TC",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
-body.jgDock{margin-right:var(--jgm,420px)!important}body.jgDock #cGate,body.jgDock #gate{right:var(--jgm,420px)}
+body.jgDock{margin-right:var(--jgm,420px)!important}body.jgDock #gate{right:var(--jgm,420px)}
 #jg .jgn{border:2px solid #D4003C;background:#FAE0E8;border-radius:12px;padding:8px 12px;margin:2px 0 10px;color:#A3002E;font-weight:700;line-height:1.5}
 #jg .jgn small{display:block;font-weight:400;color:#6F6670;font-size:13px}
 #jg .jgn.big{font-size:16px}
@@ -350,7 +351,8 @@ body.jgSheet #webDemo{display:none!important}
     if (tok !== showTok) return;
     const head = ttl => `<div class="grab"></div><div class="hd"><span class="hl"><span class="hm"><b>${FULL ? `導覽 ${i + 1}／${STEPS.length}` : `導覽 ${track(i).pos}／${track(i).L.length}`}</b>　${GN[GRP(s)] === CH[s.ch] ? GN[GRP(s)] : GN[GRP(s)] + '・' + (CH[s.ch] || '')}</span><span class="tt">${ttl}</span></span><span><button data-t="min" aria-label="收合或展開導覽">${mini ? '展開' : '收合'}</button><button data-t="stop" aria-label="關閉導覽">關閉</button></span></div>`;
     let body = '', foot = '';
-    const onPage = ENDS[s.end].page === PAGE;
+    const advAtAdm = PAGE === 'adm' && s.end === 'advisor' && !me; // 門市店員電腦版與總部共用 admin.html 登入頁
+    const onPage = ENDS[s.end].page === PAGE || advAtAdm;
     mode = '';
     if (!onPage) {
       body = `${tlHtml(s.ch)}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>下一段在${ENDS[s.end].n}</h2><div class="why">導覽會先登出，帶你到<b>${PLACE[ENDS[s.end].page]}</b>的登入頁，再用示範帳號登入。</div>`;
@@ -363,11 +365,11 @@ body.jgSheet #webDemo{display:none!important}
         foot = `${i && (FULL || track(i).pos > 1) ? '<button data-t="prev">上一步</button>' : ''}<button class="p" data-t="login">幫我換帳號</button>`;
         s._items = []; setBoxes([]);
       } else {
-        const L1 = PAGE === 'app' ? '這是<b>揪居家 App</b>的登入頁：家庭、門市店員、師傅都從這裡登入' : PAGE === 'con' ? '這是<b>企業管理端（電腦版）</b>的門市店員登入頁，在門市電腦整合報價、排工作包' : '這是<b>企業管理端（電腦版）</b>的登入頁，總部與門市主管使用';
+        const L1 = PAGE === 'app' ? '這是<b>揪居家 App</b>的登入頁：家庭、門市店員、師傅都從這裡登入' : PAGE === 'con' ? '這是<b>企業管理端（電腦版）</b>的登入頁' : advAtAdm ? '這是<b>企業管理端（電腦版）</b>的共用登入頁：總部、門市主管、門市店員都從這裡登入，門市店員登入後進門市店員端' : '這是<b>企業管理端（電腦版）</b>的登入頁，總部與門市主管使用';
         const W1 = PAGE === 'app' ? '一個 App 依帳號身分分流；總部帳號會提示改用企業管理端（電腦版）。' : '手機用揪居家 App，電腦用企業管理端；帳號放錯入口會提示改用哪一邊，資料即時串接。';
         body = `${tlHtml(s.ch)}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>${PLACE[PAGE]}登入</h2><div class="sec">看畫面上的編號</div><div class="li"><i>1</i><span>${L1}</span></div><div class="li"><i>2</i><span>示範帳號<b>一鍵登入｜${WHO[s.as]}</b></span></div><div class="sec">為什麼這樣設計</div><div class="why">${W1}</div>`;
         foot = `${i && (FULL || track(i).pos > 1) ? '<button data-t="prev">上一步</button>' : ''}<button class="p" data-t="login">幫我登入 ②</button>`;
-        s._items = [[PAGE === 'app' ? '#loginForm' : PAGE === 'con' ? '#cLogin' : '#gForm'], [PAGE === 'app' ? '.demo-strip' : PAGE === 'con' ? demoSel : '#gDemoT']];
+        s._items = [[PAGE === 'app' ? '#loginForm' : '#gForm'], [PAGE === 'app' ? '.demo-strip' : PAGE === 'con' || advAtAdm ? demoSel : '#gDemoT']];
         setBoxes(s._items);
       }
     } else {
@@ -581,7 +583,7 @@ body.jgSheet #webDemo{display:none!important}
     mergeDemo();
     if (LS.get(OFF)) { openBtn(true); return; }
     if (stepI() == null) LS.set(K, String(Math.max(0, firstOf(roleEnd()))));
-    else { const s = STEPS[stepI()]; if (s && ENDS[s.end].page !== PAGE) { const f = firstOf(roleEnd()); const viaGuide = LS.get('jjj_g_nav') === '1'; if (!viaGuide && f >= 0) LS.set(K, String(f)); } }
+    else { const s = STEPS[stepI()]; if (s && ENDS[s.end].page !== PAGE && !(PAGE === 'adm' && s.end === 'advisor')) { const f = firstOf(roleEnd()); const viaGuide = LS.get('jjj_g_nav') === '1'; if (!viaGuide && f >= 0) LS.set(K, String(f)); } }
     LS.del('jjj_g_nav'); show();
   };
   setTimeout(begin, 1400);

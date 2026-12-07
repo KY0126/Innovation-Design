@@ -1,15 +1,15 @@
 // S265 我的角色卡：課程列表、闖關、影片考點、總複習、第 5 堂小遊戲（桌面版）
 const { test } = require('playwright/test');
-const { fresh, expect } = require('./helpers');
+const { fresh, expect, tapDemo } = require('./helpers');
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
 async function openCard(page) {
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html');
-  await page.fill('#cLogin [name=email]', 'advisor@example.com');
-  await page.fill('#cLogin [name=password]', 'demo1234');
-  await page.click('#cLogin button[type=submit]');
+  await expect(page.locator('#gate')).toBeVisible();
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]');
+  await page.waitForURL(/consultant\.html/);
   await page.click('#swBtn');
   await page.click('[data-acc="card"]');
   await expect(page.locator('.crs .ph')).toContainText('我的角色卡');
