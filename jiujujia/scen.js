@@ -78,6 +78,7 @@
         ['居家改善包', [['移除小門檻、增設插座', null]]]],
       rule: '不錄影；清掃時間避開長輩起身時段', n: 1357, cats: '掃拖機器人、吸塵器、清潔、延長線、收納、吹風機、牙刷' }
   ];
+  window.JJJSC = SC; // 12/07 S26：全部服務的「幫我挑」與各方案頁的相關情境讀這份
   const card = c => {
     const masked = !c.open;
     const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
@@ -93,7 +94,7 @@
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
-.zc{padding:0!important;overflow:hidden;margin:0 12px 14px!important}.zim{height:140px}
+.zc{padding:0!important;overflow:hidden;margin:0 20px 14px!important}.zim{height:140px}
 .zb{padding:12px 14px 14px}.zk{font-size:12px;color:#A3002E;font-weight:700;display:flex;align-items:center;gap:6px}.zop{background:#E9F5EE;color:#2E7D57;border-radius:999px;padding:1px 8px;font-size:11px}
 .zt{font-size:19px;font-weight:800;margin:2px 0 4px;color:#222}.zd{margin:0 0 8px;color:#555;font-size:13.5px;line-height:1.55}
 .zr{display:flex;align-items:center;gap:6px;font-size:13px;background:#F7F4F1;border-radius:8px;padding:6px 10px;margin-bottom:8px}.zr i{width:11px;height:11px;border-radius:50%;flex:none}
@@ -105,8 +106,8 @@
 .zact{display:flex;gap:8px;margin-top:10px}.zact .btn{flex:1;margin:0}
 .zt2{position:relative;overflow:hidden}.zti{display:block;width:100%;aspect-ratio:4/3;border-radius:8px}.tplg.zg1{grid-template-columns:1fr}.tplg.zg1 .zti{aspect-ratio:16/9}.zt2.on1{border-color:#E8E4E0}
 .zt2.xp>.xpl{font-size:11.5px;padding:3px 9px}
-.zsrch{position:relative;margin:0 12px 8px}.zsrch input{width:100%;box-sizing:border-box;border:1px solid #DDD;border-radius:20px;padding:10px 38px 10px 14px;font:inherit;font-size:.95em;background:#fff}.zsrch button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#EEE;border-radius:50%;width:24px;height:24px;color:#666;cursor:pointer}
-.zhot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 12px 6px;font-size:.82em;color:#888}.zhot button{border:1px solid #E2DDD8;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;color:#555;cursor:pointer}
+.zsrch{position:relative;margin:0 20px 8px}.zsrch input{width:100%;box-sizing:border-box;border:1px solid #DDD;border-radius:20px;padding:10px 38px 10px 14px;font:inherit;font-size:.95em;background:#fff}.zsrch button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#EEE;border-radius:50%;width:24px;height:24px;color:#666;cursor:pointer}
+.zhot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 20px 6px;font-size:.82em;color:#888}.zhot button{border:1px solid #E2DDD8;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;color:#555;cursor:pointer}
 .zbar3{grid-template-columns:1fr 1fr 1fr!important}.zlink{border:0;background:none;color:var(--brand,#D4003C);font:inherit;padding:0;cursor:pointer}`;
     document.head.appendChild(s);
   }

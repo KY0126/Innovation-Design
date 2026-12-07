@@ -10,13 +10,8 @@
 // 入口：消費者 x35 情境方案揪夜安卡片下方「看服務包」、師傅帳號「可以接的場域」；門市店員電腦版「商品與方案模板」下方同一份資料（fs-adv.js）。
 (function () {
   const PK = {
-    scenes: [
-      { k: '揪夜安', s: '臥室、走道、浴室', open: 1, img: 'home/banners/j0.jpg' },
-      { k: '揪食光', s: '廚房、餐桌', open: 0, img: 'home/banners/j1.jpg' },
-      { k: '揪清爽', s: '洗衣、曬衣、除濕', open: 0, img: 'home/banners/j2.jpg' },
-      { k: '揪團聚', s: '客廳、視訊', open: 0, img: 'home/banners/j3.jpg' },
-      { k: '揪全家', s: '四個場域一起', open: 0, img: 'home/banners/j4.jpg' },
-    ],
+    // 12/07 S25：名稱、範圍、圖片、順序改讀 plans.js（JJJPLAN）
+    scenes: (window.JJJPLAN ? JJJPLAN.list : []).map(p => ({ k: p.n, s: p.s, open: p.need ? 0 : 1, img: p.img })),
     // 揪夜安的三種服務包
     packs: [
       { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',
@@ -45,12 +40,12 @@
   const xp = html => `<div class="xp">${html}<span class="xpl">${LAB}</span></div>`;
   if (!document.getElementById('pkCss')) {
     const s = document.createElement('style'); s.id = 'pkCss'; s.textContent = `
-.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 12px;position:relative}
+.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
 .zpk .zpkh b{position:absolute;left:14px;bottom:10px;color:#fff;font-size:1.25em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .zpk .zchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px}
 .zpk .zchips button{flex:none;border:1.5px solid #DDD;background:#fff;border-radius:18px;padding:5px 14px;font:inherit;font-size:.92em}
 .zpk .zchips button[aria-pressed=true]{border-color:#D4003C;background:#FDECEF;color:#B0002F;font-weight:700}
-.zpk .zpc{background:#fff;border-radius:12px;margin:10px 12px;padding:14px 16px}
+.zpk .zpc{background:#fff;border-radius:12px;margin:10px 20px;padding:14px 16px}
 .zpk .zpc h3{margin:0;font-size:1.08em}.zpk .zpc .zsub{color:#767676;font-size:.9em;margin-top:2px}
 .zpk .zmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.zpk .zmeta span{background:#F4F2F0;border-radius:8px;padding:2px 8px;font-size:.84em;color:#555}
 .zpk .zsec{margin-top:10px;font-weight:700;font-size:.92em;color:#555}.zpk ul{margin:4px 0 0;padding-left:1.2em}.zpk li{margin:2px 0}

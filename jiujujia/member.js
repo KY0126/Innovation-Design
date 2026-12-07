@@ -22,7 +22,7 @@
 .mnTop .back{position:absolute;left:10px;top:10px;color:#fff;z-index:1}
 .mnTop h1{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:500;margin:0;z-index:1}
 .mnBd{height:4px;background:#D6003A;margin-top:-60px;position:relative}
-.mnCd{position:relative;background:#fff;border-radius:22px 22px 0 0;margin:-50px 12px 0;padding:22px 20px 20px}
+.mnCd{position:relative;background:#fff;border-radius:22px 22px 0 0;margin:-50px 20px 0;padding:22px 20px 20px}
 .mnCd h2{text-align:center;font-size:19px;font-weight:700;color:#444;margin:0}
 .mnDv{margin:22px 0 4px}.mnDv>b{font-size:13px}.mnDv .l{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding:4px 4px 2px}
 .mnDv button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:66px;font:inherit;font-size:12px;border:0;background:none;padding:0;margin:0;min-height:0;color:#2B2B29}
@@ -51,7 +51,7 @@
 .mbln{display:flex;gap:12px;align-items:center}.mbln .ic{width:52px;height:52px;border-radius:12px;background:#06C755;color:#fff;display:grid;place-items:center;line-height:1;font-weight:900;font-size:14px;flex:none}
 .mb2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.mb2 a,.mb2 button{display:block;text-align:center;border-radius:10px;padding:9px 0;font:inherit;font-size:14px;text-decoration:none;margin:0;min-height:0}
 .mb2 .g{background:#06C755;color:#fff;font-weight:700;border:0}.mb2 .o{border:1px solid #DDD8D4;color:#2B2B29;background:#fff}
-.mbseg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));margin:12px 12px 0;background:#E6E1DD;border-radius:12px;padding:3px}
+.mbseg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));margin:12px 20px 0;background:#E6E1DD;border-radius:12px;padding:3px}
 .mbseg button{text-align:center;border:0;background:none;font:inherit;padding:8px 0;border-radius:10px;color:#77716D;margin:0;min-height:0}.mbseg button[aria-selected=true]{background:#fff;color:#2B2B29;font-weight:700}
 .mbinv{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #F0ECE8}.mbinv:last-child{border-bottom:0}.mbinv img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#F4F2F0;flex:none}
 .mbbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:12px}
@@ -122,7 +122,7 @@
   const REAL = { plan: 'quote', night: 'night', done: 'done' };
   function dlCard() {
     const D = window.JJJDL, v = D && D.state(), lnBtns = '<div class="mb2"><a class="g" href="https://line.me/R/ti/p/@071iyyoa" target="_blank" rel="noopener">打開 LINE 聊天</a>';
-    const head = (stTxt, c) => `<div class="mbln"><span class="ic">LINE</span><span style="flex:1"><b>揪居家｜五子登科</b><span class="muted" style="display:block;font-size:.87em">官方帳號 @071iyyoa</span><span style="font-size:.87em;color:${c};font-weight:700">${stTxt}</span></span></div>`;
+    const head = (stTxt, c) => `<div class="mbln">${JJJP.role('lineoa',48)}<span style="flex:1"><b>揪居家｜五子登科</b><span class="muted" style="display:block;font-size:.87em">官方帳號 @071iyyoa</span><span style="font-size:.87em;color:${c};font-weight:700">${stTxt}</span></span></div>`;
     if (v && v.bound) return `<div class="card dlc">${head('已綁定這個 Demo', '#1E7A44')}${lnBtns}<button class="o" data-dl="test">傳一則測試訊息</button></div><div style="text-align:right;margin-top:8px"><button data-dl="unbind" style="border:0;background:none;color:#6B6661;font:inherit;font-size:.87em;min-height:32px">解除綁定</button></div></div>`;
     const code = v && v.code ? v.code.slice(0, 3) + ' ' + v.code.slice(3) : '';
     return `<div class="card dlc">${head(S.dlErr ? '綁定服務暫時連不上' : '還沒綁定這個 Demo', '#D6003A')}
@@ -160,7 +160,7 @@
     const h = (S.hh && S.hh.household) || {}, P = J.homeInfo ? J.homeInfo('parents') : { name: '長輩家', img: 'home/tpl/A_3d.jpg' }, M = J.homeInfo ? J.homeInfo('mine') : { name: '我家', img: 'home/tpl/C_3d.jpg' };
     const kv = (a, b) => `<div class="mbr"><span>${a}</span><span class="v">${b}</span></div>`;
     return `${J.hdr('個人資料')}<div class="scroll">
-      <div class="sec">我自己</div><div class="card" style="padding:10px 14px"><div style="display:flex;gap:12px;align-items:center;padding-bottom:8px;border-bottom:1px solid #F0ECE8"><img src="home/av/${AVM[S.me.email] || 'chen'}.png" alt="" style="width:52px;height:52px;border-radius:50%"><span><b style="font-size:1.12em">${esc(S.me.name)}</b><span class="muted" style="display:block;font-size:.87em">會員｜綁定門市：${esc(String(h.store || '').replace('Digital City ', ''))}</span></span></div>
+      <div class="sec">我自己</div><div class="card" style="padding:10px 14px"><div style="display:flex;gap:12px;align-items:center;padding-bottom:8px;border-bottom:1px solid #F0ECE8"><img src="${JJJP.av(S.me.email) || JJJP.av('陳小姐')}" alt="" style="width:52px;height:52px;border-radius:50%"><span><b style="font-size:1.12em">${esc(S.me.name)}</b><span class="muted" style="display:block;font-size:.87em">會員｜綁定門市：${esc(String(h.store || '').replace('Digital City ', ''))}</span></span></div>
         ${kv('手機', '09xx-xxx-xxx')}${kv('Email', esc(S.me.email))}${kv('生日', '[未填]')}${kv('居住地區', '高雄市三民區（示範）')}</div>
       <div class="sec">我照顧的家</div><div class="card" style="padding:2px 14px">
         <button class="mbhm" data-prfh="parents"><img src="${P.img}" alt="" style="box-shadow:0 0 0 2px #D6003A"><span style="flex:1"><span class="jhtag" style="background:#D6003A">長輩家</span> <b>${esc(P.name)}</b><span class="muted" style="display:block;font-size:.87em">長輩：${esc(elder())}｜到府地址、電話、格局</span></span><span class="chev">›</span></button>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261205a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261206a"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
 <script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .jh .dn{color:#555}.jh .dn i{background:var(--brand);border-color:var(--brand);color:#fff}
 .jh .cu{color:var(--ink);font-weight:900}.jh .cu i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
 .jh .js small{display:block;font-weight:400;color:var(--muted);font-size:.9em;margin-top:1px}.jh .td small{color:#B8B5B0}
-.jhero{display:block;width:calc(100% - 24px);margin:0 12px 12px;border-radius:14px;overflow:hidden;background:var(--card);text-align:left}
+.jhero{display:block;width:calc(100% - 40px);margin:0 20px 12px;border-radius:14px;overflow:hidden;background:var(--card);text-align:left}
 .jhero .jtop{background:linear-gradient(135deg,#D4003C,#A3002E);color:#fff;padding:14px}
 .jhero .jk{font-size:.82em;opacity:.92}.jhero .jh1{display:block;font-size:1.35em;font-weight:900;margin-top:2px}.jhero .jl{font-size:.86em;margin-top:4px;line-height:1.45}
 .jhero .jbd{padding:8px 14px 14px}.jhero .jbts{display:flex;gap:8px;margin-top:2px}.jhero .jbts .btn{margin:0;flex:1}
@@ -68,18 +68,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .back{color:var(--ink);font-size:15px;line-height:1;width:auto;min-width:64px;height:32px;text-align:left;white-space:nowrap}.top .back{flex:none}.tsp{flex:none;width:64px}.top .aplus{flex:none;min-width:64px}
 .aplus{font-size:13px;border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--muted)}
 .aplus[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
-.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
-.card{background:var(--card);border-radius:14px;margin:0 12px 12px;padding:14px}
-.sec{font-size:14px;font-weight:700;color:var(--muted);padding:14px 16px 8px}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:16px;padding-bottom:24px}
+.card{background:var(--card);border-radius:14px;margin:0 20px 12px;padding:16px}
+.sec{font-size:14px;font-weight:600;color:var(--muted);padding:12px 20px 8px;margin-top:12px}.scroll>.sec:first-child{margin-top:0;padding-top:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .chev{color:var(--brand);font-size:18px}
 .tag{font-size:12px;padding:2px 9px;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);white-space:nowrap}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
-.btn{display:block;width:100%;text-align:center;background:var(--brand);color:#fff;border-radius:10px;padding:13px;font-weight:500;font-size:1.02em}
+.btn{display:block;width:100%;width:-webkit-fill-available;width:stretch;box-sizing:border-box;text-align:center;background:var(--brand);color:#fff;border-radius:10px;padding:13px;font-weight:500;font-size:1.02em}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:8px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-.pad{padding:0 12px}
+.pad{padding:0 20px}.pad .card,.pad .btn,.pad .opt{margin-left:0;margin-right:0}
 .muted{color:var(--muted);font-size:.9em}
 .nav{background:#F1F1F1;border-top:1px solid #DCDCDC;display:flex;justify-content:space-around;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .nav button{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#606060;gap:2px;min-width:56px}
@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .gi .ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px}
 .gi.hot{color:var(--brand);font-weight:500}
 .gi.hot .ic{background:var(--brand-soft)}
-.opt{display:block;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px;font-size:1.08em}
+.opt{display:block;width:100%;width:-webkit-fill-available;width:stretch;box-sizing:border-box;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px;font-size:1.08em}
 .opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--brand);transition:width .25s}
@@ -98,11 +98,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .slot[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
 .slot[data-fam],.slot[data-wcat]{display:inline-block}
 .slot:disabled{opacity:.45;text-decoration:line-through}
-.tabs{display:flex;background:var(--card);border-radius:22px;padding:3px;margin:12px}
+.tabs{display:flex;background:var(--card);border-radius:22px;padding:3px;margin:12px 20px}
 .tabs button{flex:1;text-align:center;padding:8px;border-radius:19px;font-size:.95em;color:var(--muted)}
 .tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
 .hero-path{background:var(--note);border-radius:12px;padding:6px}
-.role{display:block;width:100%;background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;border:1.5px solid var(--line)}
+.role{display:block;width:100%;width:-webkit-fill-available;width:stretch;box-sizing:border-box;background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;border:1.5px solid var(--line)}
 .role.on{border-color:var(--brand)}
 .s3{display:flex;gap:4px;margin-top:8px}.s3>div{flex:1;min-width:0;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.35;background:var(--bg);color:var(--muted)}.s3>div b{display:block;font-size:13px}.s3 .dn{background:var(--ok-soft);color:var(--ok)}.s3 .cu{background:var(--brand);color:#fff}
 .stp{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--brand-soft);color:var(--brand-ink);margin-left:6px;vertical-align:1px}
@@ -114,26 +114,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .stf .back{color:var(--brand)}
 .csrc{background:#fff;border-bottom:1px solid var(--line);padding:6px 14px;font-size:.84em;color:var(--muted);text-align:center}
 .ibx{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);min-height:56px}.ibx:last-child{border-bottom:0}.ibd{width:8px;height:8px;border-radius:50%;background:transparent;flex:none}.ibx.new .ibd{background:#D4003C}.ibx.new b{color:var(--ink)}
-.svcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 6px}.svc{background:var(--card);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px}.svc b{font-size:.98em}.svc .muted{font-size:.84em}
+.svcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 20px 6px}.svc{background:var(--card);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px}.svc b{font-size:.98em}.svc .muted{font-size:.84em}
 .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:50}.sheet{background:var(--card);width:100%;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .aifab{position:absolute;right:12px;width:62px;height:62px;z-index:30}.aib{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#FAE0E8;padding:0;box-shadow:0 4px 14px rgba(61,58,64,.28);display:block}.aib img{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover}.ail{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3D3A40;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;border-radius:12px;padding:2px 10px;white-space:nowrap}.aix{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#fff;color:#3D3A40;border:1px solid #D9D4DA;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0}
-.aichat{padding:12px 12px 16px}.aim{display:flex;gap:8px;margin:0 0 12px;align-items:flex-start}.aim img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}.aim>div{background:var(--card);border-radius:4px 14px 14px 14px;padding:10px 12px;max-width:80%;line-height:1.6}.aim.me{justify-content:flex-end}.aim.me>div{background:#FAE0E8;border-radius:14px 4px 14px 14px}.aia{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ais{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.aif{display:flex;gap:8px;padding:8px 12px 56px;background:var(--card);border-top:1px solid var(--line)}.aif .fld{flex:1;margin:0}
+.aichat{padding:12px 12px 16px}.aim{display:flex;gap:8px;margin:0 0 12px;align-items:flex-start}.aim img{width:40px;height:40px;border-radius:50%;flex:none;object-fit:contain;background:var(--brand-soft);box-shadow:0 0 0 1px #EDE7E2}.ain{font-size:.8em;color:var(--muted);margin-bottom:2px}.aim>div{background:var(--card);border-radius:4px 14px 14px 14px;padding:10px 12px;max-width:80%;line-height:1.6}.aim.me{justify-content:flex-end}.aim.me>div{background:#FAE0E8;border-radius:14px 4px 14px 14px}.aia{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ais{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.aif{display:flex;gap:8px;padding:8px 12px 56px;background:var(--card);border-top:1px solid var(--line)}.aif .fld{flex:1;margin:0}
 .armw{position:relative;background:#111;flex:1;min-height:0;overflow:auto}.armw video{display:block;width:100%;height:100%;object-fit:cover}.armw canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}.armh{position:sticky;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;font-size:.95em;text-align:center}
 .xrov{position:fixed;inset:0;pointer-events:none;z-index:99;font-family:"Noto Sans TC",system-ui,sans-serif;color:#fff}.xrc{position:absolute;inset:0;width:100%;height:100%}.xrtop{position:absolute;left:12px;right:12px;top:16px;display:flex;justify-content:space-between;align-items:center}.xrtop span{background:rgba(20,18,22,.72);border-radius:8px;padding:8px 12px;font-size:14px}.xrb{pointer-events:auto;height:40px;padding:0 14px;border:0;border-radius:8px;background:rgba(20,18,22,.72);color:#fff;font:inherit;font-size:14px}.xrh{position:absolute;left:12px;right:12px;top:72px;background:rgba(20,18,22,.72);border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.5}.xrbot{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(20,18,22,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#E9E7EA}.xrgo{pointer-events:auto;width:72px;height:72px;border-radius:36px;border:4px solid #fff;background:#D4003C}
 .esgm{background:var(--ok-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.92em}.m2plan .card{margin:6px 0 4px;padding:0;background:transparent}
 .hbell{position:absolute;left:78.5%;top:12%;width:7%;height:76%;background:transparent;border:0;padding:0;min-height:0}.hbell .hgdot{position:absolute;right:14%;top:16%;width:9px;height:9px;box-shadow:0 0 0 2px #fff}
-.shtop{display:flex;align-items:center;gap:14px;padding:10px 14px 2px;background:#fff;font-size:18px;color:#D4003C}.shtop b{flex:1;text-align:center;color:var(--ink);font-weight:500}.shurl{background:#fff;text-align:center;font-size:.8em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}.shst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 12px 12px;text-align:center;font-size:.8em;color:var(--muted)}.shst span{display:flex;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line)}.shst .on{color:var(--ink)}.shst .on span{background:#D4003C;color:#fff;border-color:#D4003C}.shst .ok span{background:#FAE0E8;color:#A3002E;border-color:#FAE0E8}
-.aisrc{font-size:.78em;color:var(--muted);margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}.aisrc a{color:var(--muted)}.aihelp{font-size:.82em;color:var(--muted);margin-top:6px;display:flex;gap:6px;align-items:center}.aitalk{display:flex;gap:10px;align-items:center;margin:4px 0 8px}
-.wmap{display:block;width:100%;height:auto}.wbar{position:relative;height:8px;border-radius:4px;background:var(--bg);margin:8px 0 4px}.wbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#D4003C}.wbar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.3;margin-left:-1px}.wcard{display:block;width:calc(100% - 24px);text-align:left}.lnk{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:inherit;min-height:0}.lnk.on{color:var(--ink);font-weight:600;text-decoration:none}.wcform{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:6px}
-.glist{background:var(--card);border-radius:14px;margin:0 12px 4px;overflow:hidden}.glist .gi{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px;border-bottom:1px solid var(--line);min-height:52px}.glist .gi:last-child{border-bottom:0}
+.shtop{display:flex;align-items:center;gap:14px;padding:10px 14px 2px;background:#fff;font-size:18px;color:#D4003C}.shtop b{flex:1;text-align:center;color:var(--ink);font-weight:500}.shurl{background:#fff;text-align:center;font-size:.8em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}.shst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 20px 12px;text-align:center;font-size:.8em;color:var(--muted)}.shst span{display:flex;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line)}.shst .on{color:var(--ink)}.shst .on span{background:#D4003C;color:#fff;border-color:#D4003C}.shst .ok span{background:#FAE0E8;color:#A3002E;border-color:#FAE0E8}
+.aisrc{font-size:.78em;color:var(--muted);margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}.aisrc a{color:var(--muted)}.aihelp{font-size:.82em;color:var(--muted);margin-top:6px;display:flex;gap:6px;align-items:center}.aireal{flex:none;min-width:64px;min-height:44px;border:1.5px solid #D4003C;border-radius:22px;background:#fff;color:#D4003C;font-size:14px;font-weight:600;padding:0 14px}.ainote{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;align-items:center;text-align:left;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:0 14px;font-size:13px;color:var(--muted)}.ainote span{flex:none;color:var(--muted);text-decoration:underline}.ainote2{background:var(--bg);padding:8px 14px 10px;font-size:13px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line)}.aibar{background:var(--card);border-top:1px solid var(--line)}.aichips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}.aichip{flex:none;min-height:44px;border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-size:14px;background:var(--card);white-space:nowrap}.aidis{font-size:12px;color:var(--muted);padding:2px 14px 0}.aibar .aif{border-top:0;padding-bottom:12px}.aitalk{display:flex;gap:10px;align-items:center;margin:4px 0 8px}
+.wmap{display:block;width:100%;height:auto}.wbar{position:relative;height:8px;border-radius:4px;background:var(--bg);margin:8px 0 4px}.wbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#D4003C}.wbar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.3;margin-left:-1px}.wcard{display:block;width:calc(100% - 40px);text-align:left}.lnk{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:inherit;min-height:0}.lnk.on{color:var(--ink);font-weight:600;text-decoration:none}.wcform{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.glist{background:var(--card);border-radius:14px;margin:0 20px 4px;overflow:hidden}.glist .gi{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px;border-bottom:1px solid var(--line);min-height:52px}.glist .gi:last-child{border-bottom:0}
 .btn.logout{background:#fff;color:#D4003C;border:1.5px solid #D4003C}
 .av{width:48px;height:48px;border-radius:50%;background:#FAE0E8;color:#A3002E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2em;flex:none}
 .snav button[aria-current="page"] svg{fill:#FAE0E8}
 .stf .clk{font-size:12px;background:rgba(255,255,255,.18);border-radius:10px;padding:2px 8px;font-variant-numeric:tabular-nums}
-.step{font-size:13px;color:var(--muted);padding:10px 16px 4px}
+.step{font-size:13px;color:var(--muted);padding:10px 20px 4px}
 .chip{display:inline-block;border:1.5px solid var(--line);border-radius:18px;padding:7px 13px;margin:0 6px 8px 0;font-size:.95em;background:var(--card)}
 .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
-.ly{background:var(--card);border-radius:12px;margin:0 12px 10px;padding:10px 12px}
+.ly{background:var(--card);border-radius:12px;margin:0 20px 10px;padding:10px 12px}
 .ly h3{margin:0 0 4px;font-size:.98em;display:flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .it{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 0;border-top:1px solid var(--line)}
@@ -145,7 +145,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .rtag{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:1px 6px;margin-left:4px}
 .warn{background:var(--brand-soft);color:var(--brand-ink);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.9em}
 .okbox{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.9em}
-.sum{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px}
+.sum{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px}
 .sum .btn{width:auto;flex:1}
 .fld{display:block;resize:vertical;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:var(--card);color:var(--ink);margin-top:4px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
@@ -164,7 +164,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .bub .hd{padding:12px}
 .ts{font-size:11px;color:#7A3C50;text-align:right;margin:4px 0 12px}
 .sysnote{font-size:12px;color:#7A3C50;text-align:center;margin:6px 0 10px}
-.sim{margin:14px 12px 0;border:1.5px dashed var(--muted);border-radius:12px;padding:10px 12px;background:var(--card)}
+.sim{margin:14px 20px 0;border:1.5px dashed var(--muted);border-radius:12px;padding:10px 12px;background:var(--card)}
 .sim b{font-size:.9em}
 .tl{position:relative;padding-left:18px}
 .tl div{position:relative;padding:4px 0 8px;font-size:.92em}
@@ -174,7 +174,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .stf .amy{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:3px 12px;font-size:.88em;min-height:0}
 .hgrid{position:relative;container-type:inline-size;margin-top:12px}.hg1{position:absolute;left:3.6%;top:19.5%;width:23.2%;height:31%;background:radial-gradient(closest-side,rgba(228,72,112,.30),rgba(228,72,112,.14) 60%,rgba(228,72,112,0)),#F9F9F9;border:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.6cqw;padding:1.4cqw 0 0;color:#555;font-size:3.5cqw;font-weight:600;min-height:0}.hg1 svg{width:10.4cqw;height:10.4cqw}.hgdot{position:absolute;top:1.2cqw;right:5.6cqw;width:2cqw;height:2cqw;border-radius:50%;background:#E0263C;box-shadow:0 0 0 .5cqw #fff}.hg2{position:absolute;left:72.5%;top:56%;width:23.2%;height:31%;border:0;border-radius:8px;padding:0;min-height:0;background:radial-gradient(closest-side,rgba(228,72,112,.30),rgba(228,72,112,.14) 60%,rgba(228,72,112,0));mix-blend-mode:multiply}.hg2 .hgdot{right:5.6cqw}
 .hban{position:relative}.hban .hbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hban .hbs::-webkit-scrollbar{display:none}.hban .hbs>*{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;background:none;min-height:0;display:block}.hban img{display:block;width:100%;aspect-ratio:1080/550}.hmem{position:relative;container-type:inline-size}.hmem .hbd{position:absolute;left:0;right:0;top:2.6cqw;height:2.8cqw;background:#F1F1F1;display:flex;gap:1.1cqw;justify-content:center;align-items:center}.hmem .hbd i{width:4.2cqw;height:.75cqw;border-radius:1cqw;background:#D9D9D9}.hmem .hbd i.on{background:#C8102E}
-.entry{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:10px 12px 12px;background:var(--card);border-radius:14px;padding:10px 14px;border:2px solid var(--brand);min-height:56px;text-align:left}
+.entry{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:10px 20px 12px;background:var(--card);border-radius:14px;padding:10px 14px;border:2px solid var(--brand);min-height:56px;text-align:left}
 .entry .eh{width:40px;height:40px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .entry .es{display:block;font-size:.86em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hintbar{background:var(--note);color:var(--muted);font-size:13px;padding:7px 14px;text-align:center;border-top:1px solid var(--line)}
@@ -255,7 +255,7 @@ select.fld{appearance:auto;-webkit-appearance:auto}
 .arres .row{padding:6px 0}
 .arnote{font-size:.86em;color:var(--muted);margin-bottom:8px;line-height:1.5}
 .arlink{display:block;width:100%;text-align:center;color:var(--brand);font-size:.95em;padding:9px 0 2px}
-.armode{margin:10px 12px 0}.arlink2{display:block;margin:8px auto 0;border:0;background:none;color:#A3002E;font:inherit;font-size:.9em;text-decoration:underline;cursor:pointer}
+.armode{margin:10px 20px 0}.arlink2{display:block;margin:8px auto 0;border:0;background:none;color:#A3002E;font:inherit;font-size:.9em;text-decoration:underline;cursor:pointer}
 .msplan{border-radius:10px;overflow:hidden;background:#F6F3EE}.msplan svg{display:block;width:100%;height:auto}.msside{margin-top:8px}.mshd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.mshd b{font-size:16px}.mseg button{min-height:44px;font-size:15px;padding:0 14px}.msside svg{display:block;width:100%;height:auto}
 .cmp .hpw,.cmpw{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#F6F3EE;user-select:none;-webkit-user-select:none}
 .cmpw .cmpa{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmpw .cmpa img{display:block;width:100%}
@@ -270,13 +270,13 @@ select.fld{appearance:auto;-webkit-appearance:auto}
 .hall .nl,.hall .thr{position:absolute;transform:translate(-50%,-50%);font-size:11px;border-radius:10px;padding:1px 7px;white-space:nowrap;font-weight:700}.hall .nl{background:rgba(255,255,255,.92);color:#A3002E}.hall .thr{background:#E0A030;color:#fff}
 .pm{position:relative;border-radius:10px;overflow:hidden;background:#F6F3EE;margin-top:6px}.pm img{display:block;width:100%}.pm svg{position:absolute;inset:0;width:100%;height:100%}.pm.edit{cursor:crosshair}
 details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-top:6px}
-.kp4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 12px 10px}.kp4 button{background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;border:1.5px solid transparent}.kp4 b{display:block;font-size:1.5em;line-height:1.2}.kp4 .hot{border-color:var(--brand)}.kp4 .hot b{color:var(--brand)}
-.insight{margin:0 12px 10px;background:var(--note);border-radius:10px;padding:9px 12px;font-size:.93em}
+.kp4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 20px 10px}.kp4 button{background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;border:1.5px solid transparent}.kp4 b{display:block;font-size:1.5em;line-height:1.2}.kp4 .hot{border-color:var(--brand)}.kp4 .hot b{color:var(--brand)}
+.insight{margin:0 20px 10px;background:var(--note);border-radius:10px;padding:9px 12px;font-size:.93em}
 .dimmed{opacity:.5}
 .tmapc{position:sticky;top:0;z-index:3;box-shadow:0 6px 14px rgba(0,0,0,.08)}.tmapc .pm{width:72%;margin:4px auto 0}.tmapc .tlg{justify-content:center;margin-top:4px}
-.pkrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 12px 10px}.pkc{font-size:12.5px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;color:var(--muted)}.pkc b{display:block;color:var(--ink);font-size:13px}.pkc.me{border-color:var(--brand)}
+.pkrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 20px 10px}.pkc{font-size:12.5px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;color:var(--muted)}.pkc b{display:block;color:var(--ink);font-size:13px}.pkc.me{border-color:var(--brand)}
 .tlg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12.5px;color:var(--muted)}.tlg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.tgrp{background:var(--card);border-radius:14px;margin:0 12px 8px;overflow:hidden}.tgh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;text-align:left}.tgn{font-weight:700;min-width:44px}.tgd{flex:1;display:flex;gap:4px;flex-wrap:wrap}.tgd{align-items:center}.tgn2{font-style:normal;min-width:22px;height:22px;border-radius:11px;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}.tgok{color:var(--ok);font-size:.88em;font-weight:700}.tgdf{font-size:12px;background:#FFE3DA;color:#B33A1C;border-radius:9px;padding:1px 7px}
+.tgrp{background:var(--card);border-radius:14px;margin:0 20px 8px;overflow:hidden}.tgh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;text-align:left}.tgn{font-weight:700;min-width:44px}.tgd{flex:1;display:flex;gap:4px;flex-wrap:wrap}.tgd{align-items:center}.tgn2{font-style:normal;min-width:22px;height:22px;border-radius:11px;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}.tgok{color:var(--ok);font-size:.88em;font-weight:700}.tgdf{font-size:12px;background:#FFE3DA;color:#B33A1C;border-radius:9px;padding:1px 7px}
 .tgrp.open .tgh{border-bottom:1px solid var(--line);background:var(--brand-soft)}.trow{border-bottom:1px solid var(--line)}.trow:last-child{border-bottom:0}.trow.sel{background:#FFF7F9}
 .trh{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px}.tno{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.tdet{padding:0 14px 12px 52px}
 .pkl{margin-top:8px;border-top:1px solid var(--line)}.pkr{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92em}.pkr:last-child{border-bottom:0;padding-bottom:0}.pkn{flex:1;color:var(--ink)}.pka{color:var(--muted);min-width:3.5em}.pks{color:var(--muted);min-width:4.5em;text-align:right}.pks.ok{color:#2E9E5B}.pks.on{color:#A3002E;font-weight:600}
@@ -383,7 +383,7 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .hst .n{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid #E6E1DD;font-size:14px;color:#C9C3BE}
 .hst li.on{color:var(--ink)}.hst li.on .n{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
 .hst li.dn{color:#555}.hst li.dn .n{background:var(--brand);border-color:var(--brand);color:#fff}
-.hcard{background:var(--card);border-radius:16px;padding:16px;margin:0 12px 12px}
+.hcard{background:var(--card);border-radius:16px;padding:16px;margin:0 20px 12px}
 .hcard .lab{font-size:.8em;color:#888;font-weight:700}.hcard h2{font-size:1.2em;margin:2px 0 4px}.hcard .d1{font-size:.88em;color:#666;line-height:1.55}
 .hcard .btn{margin:12px 0 0}.hcard .btn+.btn{margin-top:8px}
 .hmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hmh b{font-size:1.02em}.hmh span{font-size:.8em;color:#888}
@@ -398,7 +398,7 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .hbtn2{display:block;width:100%;text-align:center;margin-top:10px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:22px;height:40px;font:inherit;font-weight:700;cursor:pointer}
 .hwalk{display:block;width:100%;text-align:center;margin-top:8px;border:1px solid #DDD8D4;background:#fff;border-radius:20px;padding:7px;font:inherit;font-size:.9em;font-weight:700;color:#444;cursor:pointer}
 .hwarn{margin-top:10px;background:#FFF6E6;color:#8A5A00;border-radius:10px;padding:8px 10px;font-size:.85em}
-.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 12px}
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 20px 12px}
 .htile{background:var(--card);border-radius:16px;padding:14px;border:0;text-align:left;font:inherit;cursor:pointer}
 .htile .ti{width:38px;height:38px;border-radius:12px;background:#FDF0F3;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--brand)}
 .htile b{display:block;font-size:1.02em}.htile small{display:block;font-size:.8em;color:#888;margin-top:3px}.htile small.w{color:var(--brand)}
@@ -427,6 +427,7 @@ details.basis summary{cursor:pointer;color:var(--brand);font-size:.9em;margin-to
 .stf+.stpr{background:var(--card);margin:0;padding:8px 4px}
 .tlhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 4px}.tlbtn{flex:none;height:30px;min-height:0;width:auto;padding:0 10px;border-radius:8px;border:1px solid #DAD6D3;background:#fff;color:var(--ink);font-size:13px}.tlbtn[aria-expanded=true]{background:#2B2B2E;border-color:#2B2B2E;color:#fff}.tlpan{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:#FBFAF9}.tlpan button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;min-height:0;width:auto;font-size:13.5px;color:var(--ink)}.tlck{width:16px;height:16px;border:1.5px solid #8C8389;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}.tlpan button[aria-pressed=true] .tlck{background:#D4003C;border-color:#D4003C}.tcad svg{border-radius:6px}.tlsub{width:100%;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}.tlfix{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}.tlck.on{background:#8C8389;border-color:#8C8389}.tlseg{display:flex;gap:0}.tlseg button{border:1px solid #DAD6D3;padding:4px 12px!important;font-size:13px}.tlseg button:first-child{border-radius:8px 0 0 8px}.tlseg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tlseg button[aria-pressed=true]{background:#2B2B2E;color:#fff;border-color:#2B2B2E}
 .demo-sheet .dacc .dtg{flex:none;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;background:#EFEDEB;color:#2B2B29;white-space:nowrap}.demo-sheet .dacc .dtg.ep{background:#FDE7EC;color:#D6003A}.demo-sheet .dacc.soon{opacity:.55;cursor:default}.demo-sheet .dacc:has(.dtg){flex-wrap:wrap}.demo-sheet .dacc .dtg{margin-left:auto}.demo-sheet .dacc:has(.dtg) .r{order:3;flex-basis:100%;text-align:left;padding-left:36px}
+body.noDemo #webDemo{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#D4003C">
@@ -493,7 +494,10 @@ function applyHome(d){S.hh=d;const h=d.household;S.ph=h.phase;const b=d.booking;
 async function loadUnread(){try{const d=await api('/home/notifications');S.unread=d.unread;S.inbox=d}catch(e){}}
 async function loadHome(){applyHome(await api('/home'));await loadUnread()}
 async function loadSlots(){const st=S.store||(S.hh&&S.hh.household.store);S.slots=(await api('/slots?store='+encodeURIComponent(st))).slots}
-async function loadCases(){const d=await api('/advisor/bookings');S.today=d.today;S.cases=d.bookings}
+// 12/07 S28 A21：門市店員手機示範的「新案件」是只在店員端顯示的示範案件（不寫進預約，家人 App 不受影響）。
+// 林媽媽家（陳小姐的家）還沒安裝，這次是揪夜安夜間動線（臥室到浴室）的門市諮詢。
+function demoCase(){const d=new Date(),p=n=>String(n).padStart(2,'0');return{id:'demo-lin',demo:1,label:'今天 10:30',kind:'門市諮詢',status:'待指派',assignee:null,household:'林媽媽家',household_id:1,elder_name:'林媽媽',owner:'陳小姐',note:'揪夜安 夜間動線',elder_note:'74 歲，剛開始一個人住',assessment:null,contacts:[],slot:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T10:30'}}
+async function loadCases(){const d=await api('/advisor/bookings');S.today=d.today;S.cases=d.bookings;if(S.me&&S.me.role==='advisor'&&!window.JJJ_LIVE)S.cases=[demoCase(),...S.cases]}
 async function loadACases(){S.acases=(await api('/advisor/cases')).cases}
 async function loadInbox(){S.inbox=await api('/home/notifications')}
 async function loadSum(){S.sum=await api('/home/summary')}
@@ -657,7 +661,7 @@ function nav(cur){const it=[['home','首頁',icon.home],['news','最新',icon.ne
 function isToday(o){return (o.slot||'').slice(0,10)===S.today&&o.status!=='已完成'}
 // 工作包：一列一包（名稱／負責人／狀態），不用色塊長條
 function pkList(L,me){L=L||[];return L.length?`<div class="pkl">${L.map(k=>{const st=k.status||'',c=st==='已完成'?'ok':/進行|施工/.test(st)?'on':'';return `<div class="pkr"><span class="pkn">${esc(k.name.split('（')[0])}</span><span class="pka">${me?(k.mine?'我':esc(k.assignee||'')):esc(k.assignee||'')}</span><span class="pks ${c}">${c==='ok'?'✓ ':''}${esc(st)}</span></div>`}).join('')}</div>`:''}
-function ocard(o){return `<button class="card ${isToday(o)?'focus':''}" data-a="tOpen" data-id="${o.id}" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.label)}　${esc(o.household)}</b><span class="tag ${o.status==='已完成'?'ok':''}">${esc(o.status==='已指派'?'待出發':o.status)}</span></div><div class="muted">${esc(o.kind)}｜${esc((o.plan?CAT.filter(c=>o.plan.sel[c.id]&&c.g&&c.p).map(c=>c.n).join('、'):'')||'依工單')}｜${esc(o.address)}</div>${o.note?`<div class="onote">${esc(o.note)}</div>`:''}${pkList(o.packages,true)}</button>`}
+function ocard(o){return `<button class="card ${isToday(o)?'focus':''}" data-a="tOpen" data-id="${o.id}" style="display:block;width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.label)}　${esc(o.household)}</b><span class="tag ${o.status==='已完成'?'ok':''}">${esc(o.status==='已指派'?'待出發':o.status)}</span></div><div class="muted">${esc(o.kind)}｜${esc((o.plan?CAT.filter(c=>o.plan.sel[c.id]&&c.g&&c.p).map(c=>c.n).join('、'):'')||'依工單')}｜${esc(o.address)}</div>${o.note?`<div class="onote">${esc(o.note)}</div>`:''}${pkList(o.packages,true)}</button>`}
 const SIC={
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
  cases:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',
@@ -670,7 +674,7 @@ const SNAV={ambassador:[['u0','任務',SIC.task],['ugb','團購',SIC.cases],['u1
 function snav(cur){const L=SNAV[S.me&&S.me.role]||[];return `<nav class="nav snav" aria-label="主選單">${L.map(([k,l,i])=>`<button data-snav="${k}" ${cur===k?'aria-current="page"':''}>${i}<span>${l}</span></button>`).join('')}</nav>`}
 // 帳號頁：分組清單＋紅色外框登出（借鏡會員中心）
 function acctList(groups){return groups.map(([g,rows])=>`<div class="sec">${g}</div><div class="glist">${rows.map(([lab,sub,attr])=>`<button class="gi" ${attr}><span><b>${lab}</b>${sub?`<span class="muted" style="display:block;font-size:.88em">${sub}</span>`:''}</span><span class="chev">›</span></button>`).join('')}</div>`).join('')+`<div class="pad" style="margin-top:20px"><button class="btn logout" data-a="logout">登出</button></div>`}
-const AV={'chen@example.com':'chen','elder@example.com':'grandma','li@example.com':'li','amb@example.com':'sis','advisor@example.com':'advisor','tech@example.com':'tech','biz@example.com':'biz','store.mgr@example.com':'clerk_lin','manager@example.com':'boss'};
+const AV=Object.fromEntries(JJJP.list.filter(p=>p.e).map(p=>[p.e,p.av])); // 12/07 B：唯一來源 people.js
 function avImg(u){const k=u&&(AV[u.email]||(u.role==='tech'||u.role==='technician'?'tech':u.role==='advisor'?'advisor':''));return k?`<span class="av" style="background:#C42D5A;overflow:hidden"><img src="home/av/${k}.png" alt="" style="width:100%;height:100%;object-fit:cover"></span>`:`<span class="av">${esc(((u&&u.name)||'?').slice(0,1))}</span>`}
 function meCard(){return `<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px">${avImg(S.me)}<div><b style="font-size:1.08em">${esc(S.me.name||'')}</b><div class="muted">${esc(S.me.role==='tech'?'師傅':S.me.role==='ambassador'?'校園大使':'門市店員')}｜${esc(S.me.store||'全國電子')}</div></div></div>`}
 const V={
@@ -714,10 +718,10 @@ pw:()=>`${hdr('變更密碼',{aplus:false})}<div class="scroll" style="padding-t
  <label class="muted" style="display:block;margin-top:10px">新密碼（至少 8 個字元）<input class="fld" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
  <div class="err" role="alert"></div><button class="btn" type="submit" style="margin-top:12px">更新密碼</button></form>
  <p class="muted">員工收到總部給的臨時密碼後，請在這裡改成自己的密碼。</p></div></div>`,
-b1:()=>`${hdr('揪居家｜居家安全評估')}<div class="scroll" style="padding-top:12px">
- <div class="card"><div class="big">約 5 分鐘，了解${EN()}家的需要</div>
+b1:()=>`${hdr('居家評估')}<div class="scroll" style="padding-top:12px">
+ <div class="card"><div class="big">先量 3 個尺寸，再答 5 題</div>
  <div class="row"><span>免費，不需要購買任何設備</span></div><div class="row"><span>先用手機 AR 量測走道寬、門檻高、床到浴室距離，再回答全國電子 AI 顧問揪揪 5 題</span></div><div class="row"><b>長輩不需要操作任何東西</b></div></div>
- <div class="card c3"><b>同一位門市店員陪你的家，從居家安全開始</b>
+ <div class="card c3"><b>${(ADVS[S.advStore||(S.hh&&S.hh.household&&S.hh.household.store)]||ADVS['Digital City 高雄民族店']).nick}會陪你從評估、施工到售後</b>
  <div class="row"><span class="n3">①</span><span><b style="font-weight:500">先評估</b><div class="muted" style="font-size:.88em">AR 量測三個尺寸（走道寬、門檻高、床到浴室）；全國電子 AI 顧問揪揪依診斷推薦方案；門市店員把夜間動線照明與關懷設備整合成一張報價</div></span></div>
  <div class="row"><span class="n3">②</span><span><b style="font-weight:500">再改善</b><div class="muted" style="font-size:.88em">統一排程、合併到府安裝，完工驗收並教長輩按「我很好」</div></span></div>
  <div class="row"><span class="n3">③</span><span><b style="font-weight:500">後關心</b><div class="muted" style="font-size:.88em">長輩關懷預設不裝鏡頭，異常先問長輩，每週語音電話</div></span></div></div>
@@ -734,17 +738,17 @@ ar:()=>{if((S.armode||'ar')==='ar')return arViewHTML();const m=S.meas,R=(S.cfg&&
   <div class="mf" style="margin-top:12px"><span>沿路可用的插座</span><div style="margin-top:6px">${[['0','沒有'],['1','1 個'],['2','2 個以上']].map(([v,l])=>`<button class="chip" data-outlet="${v}" aria-pressed="${String(m.outlets??'')===v}">${l}</button>`).join('')}</div></div>
   <div class="okbox" style="background:var(--note);color:var(--muted)">「AR 量測」：Android 手機用 AR 點兩點量距離；iPhone 與其他手機拍一張旁邊放了尺的照片換算長度（約 ±3–5 cm，門市到府會再複量）。也可用捲尺量好後輸入。不拍人；原始影像只為分析暫存，分析完即清除，成果可存入「長輩家」、「我家」或這次先不儲存。</div></div>
  <div class="pad"><button class="btn" data-a="arNext">下一步：全國電子 AI 顧問揪揪問答</button><button class="btn ghost" data-a="arSkip">先略過，到門市再請店員量</button></div></div>`},
-b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('全國電子 AI 顧問揪揪居家診斷',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
+b2:()=>{const i=S.qi||0,q=Q[i],sel=S.ans[q.k],qt=S.self?QS[q.k]:q.q;return `${hdr('居家評估',{aplus:true})}<div class="scroll" style="padding-top:14px"><div class="pad">
  ${stepper(FSTEP,1)}<div class="muted" style="margin:6px 0">第 ${i+1} 題，共 ${Q.length} 題</div>
  <div class="agline"><img class="agav" src="home/jiujiu_ai.png" alt="揪揪"><span class="muted">全國電子 AI 顧問揪揪問</span></div>
  <div class="big" style="margin:6px 0 14px">${qt}</div>
  ${q.o.map(o=>`<button class="opt" data-ans="${o}" aria-pressed="${sel===o}">${o}</button>`).join('')}
  ${i===0?'<p class="muted">家中家電會由您的購買紀錄自動帶入，不用另外填寫。</p>':''}
- <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看全國電子 AI 顧問揪揪推薦':'下一題'}</button></div>
+ <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="prev" ${i===0?'disabled':''}>上一題</button><button class="btn" data-a="next" ${sel?'':'disabled'}>${i===Q.length-1?'看診斷結果':'下一題'}</button></div>
  ${sel?'':'<p class="muted" style="text-align:center;margin-top:8px">請先選擇一個答案</p>'}
  </div></div>`},
 b3:()=>{const as=S.hh&&S.hh.assessment;if(!as)return V.b1();const r=as.rec,m=as.measures||{},dv=DEV(true).filter(d=>d.warn&&d.source==='購買紀錄');
- return `${hdr('全國電子 AI 顧問揪揪推薦',{aplus:true})}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,2)}</div>
+ return `${hdr('診斷結果',{aplus:true})}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,2)}</div>
  <div class="pad"><div class="muted">${as.filled_by==='self'?'為您推薦':'為'+EN()+'推薦'}｜${esc(r.scene)}場域</div><div class="big">${esc(r.n)}</div></div>
  <div class="card" style="background:var(--brand-soft);color:var(--brand-ink)">${esc(r.why)}${(r.notes||[]).map(n=>`<div style="margin-top:6px;font-size:.92em">${esc(n)}</div>`).join('')}</div>
  ${lightsCard(as.lights)}
@@ -757,17 +761,17 @@ b3:()=>{const as=S.hh&&S.hh.assessment;if(!as)return V.b1();const r=as.rec,m=as.
  <div class="card" style="background:var(--note)"><b>下一步：交給門市，由門市店員完成報價</b><div class="muted" style="margin-top:4px">診斷與 AR 量測結果會自動帶給門市店員；門市店員把夜間動線照明與關懷設備整合成一張報價，到店不用再講一次。</div></div>
  ${dv.length?`<div class="card"><b>順便看看家裡的家電</b>${dv.map(d=>`<div class="muted" style="margin-top:4px">${esc(d.name)}：${esc(d.status)}${d.years?'（使用 '+d.years+' 年）':''}</div>`).join('')}</div>`:''}
  <div class="pad">${S.ph>=2?'<button class="btn" data-go="m2">到「揪居家」看方案</button>':`<button class="btn" data-go="b4">${S.booked?'更改門市預約':'預約門市免費諮詢'}</button>`}<button class="btn ghost" data-go="optA">選改善方式（四類做法）</button><div class="card" style="margin:4px 0 8px;padding:12px"><b>分析成果要存在哪裡？</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">原始影像已在分析完清除；存入的成果與截圖保存六個月，期滿由新資料覆蓋。</div><button class="btn ghost" data-a="save">存入「長輩家」</button><button class="btn ghost" data-a="saveMine">存入「我家」</button><button class="btn ghost" data-a="saveNone">這次先不儲存，只查看結果</button></div><button class="btn ghost" data-go="share">分享摘要給家人（LINE）</button>${S.ph<2?'<button class="btn ghost" data-a="redo">重新做一次評估</button>':''}</div></div>`},
-b4:()=>{const stores=(S.cfg&&S.cfg.stores)||[],st=S.store||(S.hh&&S.hh.household.store)||(stores[0]&&stores[0].name),sl=S.slot,L=S.slots;return `${hdr('預約門市諮詢')}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,3)}</div>
+b4:()=>{const stores=(S.cfg&&S.cfg.stores)||[],st=S.store||(S.hh&&S.hh.household.store)||(stores[0]&&stores[0].name),sl=S.slot,L=S.slots;return `${hdr('預約門市')}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,3)}</div>
  <div class="sec">選擇門市</div>
- ${stores.map(s=>`<button class="card opt" style="width:calc(100% - 24px);margin:0 12px 10px" data-store="${esc(s.name)}" aria-pressed="${st===s.name}"><b>${esc(s.name)}</b><div class="muted">${esc(s.note)}${S.hh&&S.hh.household.store===s.name?'｜綁定門市':''}</div></button>`).join('')}
- <div class="sec">你的門市店員</div>${advCard(st)}
+ ${stores.map(s=>`<button class="card opt" style="width:calc(100% - 40px);margin:0 20px 10px" data-store="${esc(s.name)}" aria-pressed="${st===s.name}"><b>${esc(s.name)}</b><div class="muted">${esc(s.note)}${S.hh&&S.hh.household.store===s.name?'｜綁定門市':''}</div></button>`).join('')}
+ <div class="sec">你的門市店員</div>${advMini(st)}
  ${L&&L.length&&window.JJJ&&JJJ.s28reg?JJJ.s28reg({key:'b4',title:'希望到店的時間',recLab:'最快可到店',recSub:st||'',list:b4List(L),warn:'長輩要本人到店確認方案，請選'+EN()+'方便出門的時間'}):`<div class="sec">選擇時段</div><div class="pad">${L?'<div class="muted">近期沒有可預約的時段，請改選其他門市。</div>':'<div class="muted">讀取可預約時段…</div>'}</div>`}
  <div class="card" style="margin-top:14px;background:var(--note)">您的 AR 量測與診斷結果會自動帶給門市店員，到店不用再講一次。歡迎邀請長輩一同到店，親自確認設備不含鏡頭。</div>
  <div class="pad"><button class="btn" data-a="book" ${sl?'':'disabled'}>確認預約</button></div></div>`},
 b5:()=>`${hdr('預約完成',{back:false})}<div class="scroll" style="padding-top:12px"><div class="pad">${stepper(FSTEP,4)}</div>
  <div class="pad" style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:30px">✓</div><div class="big">預約完成</div></div>
  <div class="card"><b>${S.booked?esc(S.booked.store)+'｜'+esc(S.booked.slot):'門市諮詢'}</b><div class="muted" style="margin-top:4px">預約已送到門市，門市店員會依您的診斷結果先做準備；可以在「揪居家」查看或更改。</div></div>
- <div class="sec">你的門市店員</div>${advCard(S.booked?S.booked.store:'',true)}<div class="pad"><button class="btn ghost" data-a="lineAdv">請門市店員聯絡我</button></div>
+ <div class="sec">你的門市店員</div>${advMini(S.booked?S.booked.store:'')}<div class="pad"><button class="btn ghost" data-a="lineAdv">請門市店員聯絡我</button></div>
  <div class="pad"><button class="btn" data-a="toHome2">到「揪居家」看看</button><button class="btn ghost" data-nav="home">回首頁</button></div></div>`,
 m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方案待確認','']:S.booked?['待門市諮詢','']:['尚未啟用','mu'];const h=S.hh.household,wr=DEV(S.home!=='mine').filter(d=>d.warn&&String(d.status).includes('保固')),rq=(S.hh.requests||[]).filter(r=>r.status==='待處理').length;
  // 版型照全國電子 App「會員中心」現況：四個常用圖示＋分組清單；揪居家的功能放進原本同類的位置，原 App 已有、揪居家沒有改的項目維持原功能
@@ -777,8 +781,8 @@ m1:()=>{const g=J()?['關懷中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方�
  const QI=[['購買紀錄','data-go="ords"','<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M9.5 8h5M9.5 12h5"/>'],['活動紀錄','data-go="ords"','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['點數紀錄','data-go="pts"','<circle cx="12" cy="12" r="8"/><path d="M10 16V8h3a2.5 2.5 0 010 5h-3"/>'],['折價券',window.JJJ&&JJJ.cpnCount?'data-go="cpn"':'data-orig="折價券"','<path d="M4 8h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/><path d="M14 8v10"/>']];
  return `${hdr('會員中心',{back:false})}<div class="scroll">
  <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:12px">${AV[S.me.email]?`<div class="avt" style="background:#C42D5A;overflow:hidden;padding:0"><img src="home/av/${AV[S.me.email]}.png" alt="" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="avt" style="background:var(--brand)">${esc(S.me.name.slice(0,1))}</div>`}<div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(S.me.name)}</b><div class="muted" style="font-size:.88em;overflow-wrap:anywhere">${esc(S.me.email)}｜綁定門市 ${esc(h.store)}</div></div></div>
- <div style="display:flex;gap:10px;padding:0 12px 12px">${window.JJJ&&JJJ.homeBar?'<button class="card" data-go="mpts" style="flex:1;margin:0;text-align:left;border:0;font:inherit;color:inherit"><div class="muted">會員點數</div><b style="font-size:.92em">沿用全國電子點數</b></button>':'<div class="card" style="flex:1;margin:0"><div class="muted">會員點數</div><b>0 點</b></div>'}${window.JJJ&&JJJ.cpnCount?`<button class="card" data-go="cpn" style="flex:1;margin:0;text-align:left;border:0;font:inherit;color:inherit"><div class="muted">會員折價券</div><b>${JJJ.cpnCount()||0} 張</b></button>`:'<div class="card" style="flex:1;margin:0"><div class="muted">會員折價券</div><b>0 張</b></div>'}</div>
- <div class="qis" style="margin:0 12px 12px">${QI.map(([l,at,ic])=>`<button class="qi" ${at}><span class="qc" aria-hidden="true" style="position:relative">${l==='折價券'&&window.JJJ&&JJJ.cpnCount&&JJJ.cpnCount()?`<i class="rfn" style="position:absolute;right:-6px;top:-6px;margin:0;font-style:normal">${JJJ.cpnCount()}</i>`:''}<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${l}</button>`).join('')}</div>
+ <div style="display:flex;gap:10px;padding:0 20px 12px">${window.JJJ&&JJJ.homeBar?'<button class="card" data-go="mpts" style="flex:1;margin:0;text-align:left;border:0;font:inherit;color:inherit"><div class="muted">會員點數</div><b style="font-size:.92em">沿用全國電子點數</b></button>':'<div class="card" style="flex:1;margin:0"><div class="muted">會員點數</div><b>0 點</b></div>'}${window.JJJ&&JJJ.cpnCount?`<button class="card" data-go="cpn" style="flex:1;margin:0;text-align:left;border:0;font:inherit;color:inherit"><div class="muted">會員折價券</div><b>${JJJ.cpnCount()||0} 張</b></button>`:'<div class="card" style="flex:1;margin:0"><div class="muted">會員折價券</div><b>0 張</b></div>'}</div>
+ <div class="qis" style="margin:0 20px 12px">${QI.map(([l,at,ic])=>`<button class="qi" ${at}><span class="qc" aria-hidden="true" style="position:relative">${l==='折價券'&&window.JJJ&&JJJ.cpnCount&&JJJ.cpnCount()?`<i class="rfn" style="position:absolute;right:-6px;top:-6px;margin:0;font-style:normal">${JJJ.cpnCount()}</i>`:''}<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${l}</button>`).join('')}</div>
  <div class="sec">我的服務</div><div class="card" style="padding:4px 14px">${R('data-go="m2"','揪居家｜'+EN()+'家',(J()?'後關心中':S.ph>=3?'再改善中':S.ph===2?'方案待確認':'先評估中')+'・點了進揪居家主頁',T(g[0],g[1]))}</div>
  <div class="sec">保固補貼＆線上報修</div><div class="card" style="padding:4px 14px">
   ${R('data-go="hf"','家電檔案',(S.home==='mine'?'我家':EN()+'家')+'的家電與揪夜安設備；切換家在揪居家主頁',wr.length?T(wr.length+' 項即將到期'):'')}
@@ -807,7 +811,7 @@ home:()=>{const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="no
  <div class="hgrid"><img src="home/grid.png" alt="功能選單" style="display:block;width:100%"><button class="hg1" data-go="m2" aria-label="揪居家：${st[1]}"><i class="hgdot" aria-hidden="true"></i><svg viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15L16 5l12 10" stroke="#9A9A9A"/><path d="M7.5 13v13.5h17V13" stroke="#9A9A9A"/><path d="M16 23.5s-5-3-5-6.3a2.7 2.7 0 015-1.5 2.7 2.7 0 015 1.5c0 3.3-5 6.3-5 6.3z" stroke="#C8102E" fill="#C8102E" fill-opacity=".12"/></svg><span>揪居家</span></button><button class="hg2" data-go="rb" aria-label="線上報修：家電維修、修繕與安裝、空調移機與清洗"><i class="hgdot" aria-hidden="true"></i></button></div>
  <img src="home/act.png" alt="活動專區" style="display:block;width:100%">
  <div class="sec">分享好生活</div>
- <button class="card" data-go="m2" style="display:block;width:calc(100% - 24px);text-align:left"><div style="background:var(--note);height:84px;border-radius:10px;margin-bottom:10px"></div><div style="color:var(--brand);font-size:12px">居家知識</div><b>長輩開始一個人住，家裡這 3 個地方要先注意</b><div class="muted" style="margin-top:6px">看揪居家 ›</div></button>
+ <button class="card" data-go="m2" style="display:block;width:calc(100% - 40px);text-align:left"><div style="background:var(--note);height:84px;border-radius:10px;margin-bottom:10px"></div><div style="color:var(--brand);font-size:12px">居家知識</div><b>長輩開始一個人住，家裡這 3 個地方要先注意</b><div class="muted" style="margin-top:6px">看揪居家 ›</div></button>
  </div>${homeNav()}`},
 m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(p),warn=dv.filter(d=>d.warn);
  const RA=p?(H.reminders||[]):[],R=RA.filter(r=>r.status==='待處理'),n=warn.length+R.length,my=(H.wishes||[]).length,eco=ecoEst(H.devices);
@@ -828,13 +832,13 @@ m2:()=>{const p=S.home==='parents',H=S.hh,h=H.household,fm=S.famMine||{},dv=DEV(
  ${p?topCard()+homeMap()+homeTiles(dv,warn,care):''}
  ${p?'':window.JJJ&&JJJ.mineTop?JJJ.mineTop():`<div class="qis">${qi('data-go="hf"','家電檔案',QI.dev)+qi('data-go="mw"','揪心願',QI.wish)}</div>`}
  ${!p&&window.JJJ&&JJJ.mineTop?'':`<div class="sec">要處理的事${n?` <span class="tag">${n}</span>`:''}</div><div class="card" style="padding:4px 14px">${warn.map(d=>{const q=devReq(d);return `<div class="row"><span>${esc(d.name)}<span class="muted" style="display:block;font-size:.85em">${esc(d.status)}${d.years?'｜使用 '+d.years+' 年':''}</span></span><button class="tag" data-req="${q[0]}">${q[1]}</button></div>`}).join('')}${RA.map(remRow).join('')}${window.JJJRB?JJJRB.todo(p):''}${warn.length||RA.length||(window.JJJRB&&JJJRB.todo(p))?'':'<div class="row"><span class="muted">目前沒有要處理的事</span></div>'}</div>`}
- ${S.unread?`<button class="ban" data-go="inbox" style="margin:0 12px 12px;width:calc(100% - 24px)"><span><span class="muted" style="display:block;font-size:.85em">LINE 也會同步收到</span><b>新通知 ${S.unread} 則</b></span><span class="chev">›</span></button>`:''}
+ ${S.unread?`<button class="ban" data-go="inbox" style="margin:0 20px 12px;width:calc(100% - 40px)"><span><span class="muted" style="display:block;font-size:.85em">LINE 也會同步收到</span><b>新通知 ${S.unread} 則</b></span><span class="chev">›</span></button>`:''}
  ${p?'':` ${sec('dev','我家的家電檔案','data-go="hf"','<div class="sxs">只列我家的家電；長輩家的在「'+EN()+'家」</div>'+tb('dev',['全部','需保養','正常'])+(DV.length?`<div class="hsc">${DV.map(d=>`<button class="dc" data-hc="${d.id}"><b>${esc(d.name)}</b><span class="muted">${d.years!=null?'使用 '+d.years+' 年':esc(d.source||'')}</span><span class="tag ${d.warn?'':'ok'}">${esc(d.status||'正常')}</span></button>`).join('')}</div>`:'<div class="muted" style="padding:8px 0">這個分類目前沒有家電</div>')+(p&&eco?`<div class="esgm"><b style="color:var(--ok)">兩個家的永續貢獻</b>：1 級能效家電每年約減碳 <b>${eco} kg</b>（估算）<span class="muted" style="display:block;font-size:.85em">延伸會員 ESG 儀表板；完成保養與舊機回收後也會累計</span></div>`:''))}
  ${p?sec('plan','方案與訂單','data-go="pl"',`<button class="row" data-go="pl" style="width:100%"><span>${H.plan?esc(planName(H.plan.plan)):'專屬居家方案'}</span><span class="muted">${H.plan?esc(H.plan.status||''):'尚未建立'} <span class="chev">›</span></span></button>${H.install?`<button class="row" data-go="ip" style="width:100%"><span>安裝進度</span><span class="muted">${esc(H.install.label||'')} <span class="chev">›</span></span></button>`:''}<button class="row" data-go="plan" style="width:100%"><span>關懷方案</span><span class="muted">${J()&&H.plan?esc(planName(H.plan.plan).split('｜')[0])+'｜月付':'尚未啟用'} <span class="chev">›</span></span></button><button class="row" data-go="ords" style="width:100%"><span>全部訂單</span><span class="muted">加購、訂閱、以租代買 <span class="chev">›</span></span></button><button class="row" data-go="x0" style="width:100%"><span>全部服務</span><span class="muted">擴展期、延伸期服務 <span class="chev">›</span></span></button>`):`<section class="sx"><div class="sxh"><b>家庭組成（選填）</b><span class="muted">${Object.keys(fm).filter(k=>fm[k]).join('、')||'未填'}</span></div><div>${['學齡前孩子','國小以上孩子','寵物','以上皆無'].map(f=>`<button class="slot" style="margin:0 6px 6px 0" data-fam="${f}" aria-pressed="${!!fm[f]}">${f}</button>`).join('')}</div></section>`}
  ${sec('wish','揪心願','data-go="wl2"',`<div class="sxs">家裡還需要什麼？說給我們聽，總部會整理成新的方案或服務。</div>${(H.wishes||[]).map(w=>`<div class="row" style="align-items:flex-start"><span>${esc(w.text)}${w.reply?`<span class="muted" style="display:block;font-size:.85em">門市回覆：${esc(w.reply)}</span>`:''}</span><span class="tag ${w.status==='已回覆'?'ok':''}">${w.status==='已回覆'?'門市已回覆':'已送出'}</span></div>`).join('')}<button class="btn ghost" data-wcreate="1" style="margin:8px 0 0">許一個揪心願</button><button class="btn ghost" data-go="wl2">看看大家的作品</button>`)}
  ${p?sec('fam','家庭成員（一家三代）','data-go="fam"',`<button class="row" data-a="consent" style="width:100%"><span><b>${EN()}</b>｜長輩</span><span><span class="tag ${S.ph>=3?'ok':''}">${S.ph>=3?'已同意':'待門市確認'}</span> <span class="chev">${S.consent?'⌃':'›'}</span></span></button>
   ${S.consent?`<div class="muted" style="font-size:.88em;padding:6px 0 8px;border-bottom:1px solid var(--line)">${S.ph>=3&&H.plan&&H.plan.confirmed_at?esc(H.plan.confirmed_at.slice(5,10).replace('-','/'))+' 確認方案時，由'+EN()+'本人同意。':'將於門市諮詢時，由'+EN()+'本人確認設備不含鏡頭並同意。'}誰能看到作息由${EN()}決定，可隨時到門市或請家人協助調整。</div>`:''}
-  ${H.members.map(x=>`<div class="row"><span><b>${esc(x.name)}</b>｜${esc(x.relation)}</span><span class="muted">${x.relation==='管理者'?'接收異常通知':'App 帳號'}</span></div>`).join('')}
+  ${H.members.map(x=>`<div class="row"><span><b>${esc(x.name)}</b>｜${esc(x.relation)}</span><span class="muted">${x.relation==='管理者'?'接收異常通知':/大學生|孫/.test(x.relation)?'App 帳號｜每月摘要（簡化版）':'App 帳號'}</span></div>`).join('')}
   ${(h.contacts||[]).map(c=>`<div class="row"><span><b>${esc(c.n)}</b>｜${esc(c.r)}</span><span class="muted">${esc(c.d||'')}</span></div>`).join('')}
   <div class="muted" style="padding:8px 0 4px">誰能看到作息，由${EN()}決定；未成年成員不接收異常通知。</div>
   <button class="btn ghost" data-a="invite" style="margin:4px 0 4px">邀請家人加入</button>${S.invite?`<div class="okbox" style="margin:4px 0">邀請碼 <b style="letter-spacing:2px">${esc(S.invite)}</b>：家人註冊時輸入就能加入，7 天內有效。</div>`:''}`):''}
@@ -849,7 +853,9 @@ hf:()=>{const p=S.home==='parents',H=S.hh,dv=DEV(p),eco=ecoEst(H.devices);
  ${p&&eco?`<div class="card esg" style="background:var(--ok-soft)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="color:var(--ok)">兩個家的永續貢獻</b><span class="muted" style="font-size:.8em">延伸會員 ESG 儀表板</span></div><div style="margin-top:6px">1 級能效家電每年約減碳 <b>${eco} kg</b>（估算）</div><div class="muted" style="font-size:.85em;margin-top:4px">以 1 級能效約省一半用電、每度電約 0.47 公斤碳排估算；完成保養與舊機回收後也會累計在這裡。</div></div>`:''}
  </div>`},
 ch:()=>{const H=S.hh,R=(a,t,st)=>`<button class="row" ${a} style="width:100%"><span>${t}</span><span class="muted">${st} <span class="chev">›</span></span></button>`;
- return `${hdr('長輩關懷')}<div class="scroll" style="padding-top:12px">${J()?'':`<div class="card okbox" style="margin-top:0">安裝完成、${EN()}驗收後開啟夜間關懷；現在可以先設定通知對象。</div>`}<div class="card" style="padding:4px 14px">
+ let nl='';try{nl=localStorage.getItem('jjj_ntlast')||''}catch(e){}
+ const NT=nl?`<div class="card" style="margin-top:0;padding:4px 14px"><button class="row" data-a="ntStart" style="width:100%"><span>異常時會怎麼通知？</span><span class="muted">上次演練：${esc(nl)} <span class="chev">›</span></span></button></div>`:`<div class="card" style="margin-top:0"><b style="font-size:1.08em">異常時會怎麼通知？</b><div class="muted" style="font-size:.9em;margin:4px 0 10px">先問${EN()}，沒回應再叫醒家人，必要時請人就近到場</div><button class="btn" data-a="ntStart" style="margin:0;width:100%">看 30 秒演練</button></div>`;
+ return `${hdr('長輩關懷')}<div class="scroll" style="padding-top:12px">${NT}${J()?'':`<div class="card okbox" style="margin-top:0">安裝完成、${EN()}驗收後開啟夜間關懷；現在可以先設定通知對象。</div>`}<div class="card" style="padding:4px 14px">
   ${R('data-go="inbox"','通知',S.unread?S.unread+' 則未讀':'全部已讀')}
   ${J()?R('data-go="msum"','每月摘要','關懷狀況與兩個家的家電提醒'):''}
   ${J()?R('data-go="gl"','關懷紀錄',H.care.length?esc(H.care[0].when.split(' ')[0])+' '+H.care.length+' 筆':'目前平安'):''}
@@ -899,12 +905,12 @@ Object.assign(V,{
 a1:()=>{const L=S.cases,H=S.ahome;const K=H?H.kpi:null;const nx=L&&L[0],na=nx&&nx.assessment,nm=na?na.measures:{},nl=na?na.lights.filter(x=>x[1]==='r'||x[1]==='y'):[];
  return `${stf('今日行程',false)}<div class="scroll">
  <div class="step">${esc(S.me.store||'全部門市')}｜門市店員 ${esc(S.me.name)}${H?'｜'+esc(H.today):''}</div>
- ${nx?`<div class="card nexttrip" style="border:2px solid var(--brand)"><div class="muted" style="font-size:.85em">下一個行程</div><b style="font-size:1.08em">${esc(nx.label)}　${esc(nx.household)}</b><div class="muted" style="font-size:.88em">${esc(nx.elder_note||'')}</div>
+ ${nx?`<div class="card nexttrip" style="border:2px solid var(--brand)"><div class="muted" style="font-size:.85em">下一個行程</div><b style="font-size:1.08em">${esc(nx.label)}　${esc(nx.household)}${nx.note?'｜'+esc(nx.note):''}</b><div class="muted" style="font-size:.88em">${esc(nx.elder_note||'')}</div>
   ${na?`<div style="margin:6px 0 2px;font-size:.92em">AR 量測：${nm.corridor_cm?'走道 '+nm.corridor_cm+' cm':''}${nm.threshold_cm!=null?'、門檻 '+nm.threshold_cm+' cm':''}</div><div style="font-size:.92em">${nl.length?nl.map(x=>`<span class="dot" style="background:${x[1]==='r'?'#E5484D':'#E6A23C'}"></span> ${esc(x[0])}${x[1]==='r'?'紅燈':'黃燈'}`).join('　'):'居家安全檢核：全部綠燈'}</div>`:'<div class="rs">家人尚未完成線上診斷，現場陪同填寫與量測</div>'}
   <button class="btn" data-a="advCase" data-id="${nx.id}" style="margin-top:10px">開始問診</button><button class="btn ghost" data-a="aHandElder">把手機轉給長輩確認（大字）</button></div>`:''}
  ${(()=>{const P=H?H.diffs.filter(d=>d.status==='待審核'):[];return P.length?`<div class="card" id="advD" ><b style="color:var(--brand-ink)">待審差異 ${P.length} 則</b><div style="margin:4px 0">${P.slice(0,2).map(d=>`<div class="rs" style="color:var(--ink)">${esc(d.by||'師傅')}｜${esc(d.household||'')}：${esc(d.text)}</div>`).join('')}</div><div class="rs">請到<b style="color:var(--brand)">電腦版</b>（企業管理端）核准，核准後更新圖面版本</div></div>`:''})()}
  ${(()=>{const D=S.drafts||[];return D.length?`<div class="card"><b>方案草稿 ${D.length} 份</b>${D.map(d=>`<div class="rs" style="color:var(--ink)">${esc(d.elder_name)}家・${esc(mdx(d.created_at))} 到店陪同</div>`).join('')}<div class="rs">待電腦版整合成正式報價（有版本號），長輩同意的是正式版本</div></div>`:''})()}
- ${H&&H.installs.length?`<div class="sec">今日到府</div>${H.installs.map(w=>`<button class="card" data-board="${w.household_id}" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.label)}　${esc(w.household)}</b><span class="tag">${esc(w.status)}</span></div>${pkList(w.packages)}</button>`).join('')}`:''}
+ ${H&&H.installs.length?`<div class="sec">今日到府</div>${H.installs.map(w=>`<button class="card" data-board="${w.household_id}" style="display:block;width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.label)}　${esc(w.household)}</b><span class="tag">${esc(w.status)}</span></div>${pkList(w.packages)}</button>`).join('')}`:''}
  <span id="advC"></span>
  <div class="sec" style="display:flex;justify-content:space-between;align-items:center"><span>今天與近期行程</span><button class="tag" data-a="reload">重新整理</button></div>
  ${L?(L.length?L.map(caseCard).join(''):'<div class="card muted">目前沒有待諮詢的預約。家人在 App 預約後會出現在這裡。</div>'):'<div class="card muted">載入中…</div>'}
@@ -912,10 +918,10 @@ a1:()=>{const L=S.cases,H=S.ahome;const K=H?H.kpi:null;const nx=L&&L[0],na=nx&&n
  <div class="card okbox" style="margin-top:4px">報價、派工、差異核准請到門市電腦（門市店員電腦版）${K?`｜目前待派工 ${K.dispatch}、方案待確認 ${K.waiting}`:''}</div></div>`},
 amy:()=>`${stf('帳號',false)}<div class="scroll">${meCard()}${acctList([['我的工作',[['我的角色卡','主打技、認證與團隊服務品質','data-go="acard"'],['門市待辦','事後關心、設備問題與家庭需求','data-go="d3"']]],['說明與演練',[['關懷通知流程演練','向家人說明通知怎麼送達','data-a="ntStart"']]],['帳號安全',[['變更密碼','','data-go="pw"']]]])}</div>`,
 acases:()=>{const L=S.acases,ST=['待問診','待報價','待長輩確認','施工中','售後'],D=S.todos;const n=D?D.care.length+D.requests.length:0;
- const card=c=>`<button class="card" data-acase="${c.hid}" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.household)}</b>${c.care||c.req?`<span class="tag">待辦 ${c.care+c.req}</span>`:''}</div><div class="muted">家人${esc(c.owner)}｜${esc(c.elder_note||'')}</div><div class="rs" style="margin-top:4px">${esc(c.next)}</div></button>`;
+ const card=c=>`<button class="card" data-acase="${c.hid}" style="display:block;width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.household)}</b>${c.care||c.req?`<span class="tag">待辦 ${c.care+c.req}</span>`:''}</div><div class="muted">家人${esc(c.owner)}｜${esc(c.elder_note||'')}</div><div class="rs" style="margin-top:4px">${esc(c.next)}</div></button>`;
  return `${stf('案件',false)}<div class="scroll">
  <div class="step">${esc(S.me.store||'全部門市')}｜共 ${L?L.length:'—'} 件｜依進度分區</div>
- <button class="card" data-go="d3" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px)"><span><b>門市待辦</b><span class="muted" style="display:block;font-size:.88em">事後關心、設備問題與家庭需求</span></span><span>${n?`<span class="tag">${n}</span> `:''}<span class="chev">›</span></span></button>
+ <button class="card" data-go="d3" style="display:flex;justify-content:space-between;align-items:center;width:calc(100% - 40px)"><span><b>門市待辦</b><span class="muted" style="display:block;font-size:.88em">事後關心、設備問題與家庭需求</span></span><span>${n?`<span class="tag">${n}</span> `:''}<span class="chev">›</span></span></button>
  ${!L?'<div class="card muted">載入中…</div>':ST.map(st=>{const F=L.filter(c=>c.stage===st);return `<div class="sec">${st}｜${F.length}</div>${F.length?F.map(card).join(''):'<div class="card muted" style="padding:10px 14px">目前沒有</div>'}`}).join('')}</div>`},
 a2:()=>{const a=A(),c=S.case||{},as=c.assessment,an=as?as.answers:{},m=as?as.measures:{},Lr=as?as.lights.filter(x=>x[1]==='r'||x[1]==='y'):[];return `${stf('了解需求')}<div class="scroll">
  ${stepper(ASTEP,0)}<div class="step">${esc(c.household||'')}｜${esc(c.label||'')} ${a.escort?'<span class="tag" style="background:#FAE0E8;color:#A3002E">陪同模式</span>':''}</div>
@@ -964,20 +970,21 @@ a4:()=>{const a=A(),t=totals();return `${stf('報價與方案')}<div class="scro
   <button class="plan" data-plan="adv" ${(window.JJJPHASE&&JJJPHASE()>=1)?`aria-pressed="${a.plan==='adv'}"`:'disabled style="opacity:.55"'}><b>揪全家｜全屋套餐　每月 NT$ 699</b> <span class="rtag">${(window.JJJPHASE&&JJJPHASE()>=1)?'擴展期已開放':'擴展期'}</span><div class="rs">全部場域一起顧，含安心等級服務、年度健檢、首年設定費減免；其他場域擴展期加價：揪食光 +200、揪團聚 +150、揪清爽 +100</div></button>
   <div class="seg" role="group" aria-label="付款方式"><button data-pay="m" aria-pressed="${a.pay==='m'}">月付不綁約</button><button data-pay="y" aria-pressed="${a.pay==='y'}">年繳 ${fmt(t.y)}（10 付 12）</button></div>
   <p class="rs" style="margin:6px 0 0">付款人可以是家人或長輩本人，也可由兄弟姊妹分攤月費；不論誰付款，都須長輩本人同意才成交。家電換新與以租代買於擴展期開放</p></div>
- <div class="ly"><h3>第二聯絡人（必填）</h3><label class="rs">姓名<input class="fld" id="c2n" value="${a.c2n}" placeholder="例如：${CN('第二聯絡人','第二聯絡人')}"></label><label class="rs" style="display:block;margin-top:8px">電話<input class="fld" id="c2p" inputmode="tel" value="${a.c2p}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">依序通知：長輩本人 → 主要聯絡人 → 第二聯絡人 → 就近聯絡人。</div></div>`:'<div class="ly"><h3>長輩關懷</h3><div class="rs">本次未選長輩關懷項目，無月費。</div></div>'}
+ <div class="ly"><h3>第二聯絡人（必填）</h3><label class="rs">姓名<input class="fld" id="c2n" value="${a.c2n}" placeholder="例如：${CN('第二聯絡人','第二聯絡人')}"></label><label class="rs" style="display:block;margin-top:8px">電話<input class="fld" id="c2p" inputmode="tel" value="${a.c2p}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">依序通知：長輩本人，再主要聯絡人、第二聯絡人，最後就近聯絡人。</div></div>`:'<div class="ly"><h3>長輩關懷</h3><div class="rs">本次未選長輩關懷項目，無月費。</div></div>'}
  </div>${sumbar('下一步：確認','advConfirm',hasGuard()&&!a.c2n.trim(),'請填寫第二聯絡人姓名')}`},
 a5:()=>{const a=A(),L=[a.sel.cam?'已向長輩說明攝影機平常只在本機錄影，影像與異常紀錄保存 6 個月、期滿由新資料覆蓋；異常且沒回應時經 LINE 官方帳號通知家人，片段只在 App 內觀看；長輩可隨時暫停或要求刪除，並取得本人書面同意':'已向長輩說明設備會記錄活動、不拍攝影像，並取得本人同意','已說明本服務為生活關懷，非醫療照護；緊急請撥 119','付款人（家人或長輩本人）同意服務條款與資料使用說明'];return `${stf('確認方案')}<div class="scroll">
  ${stepper(ASTEP,3)}<div class="step">同意事項皆須勾選</div>
  <div class="ly">${L.map((l,i)=>`<button class="it" data-cons="${i}"><span class="ck ${a.cons[i]?'on':''}">${a.cons[i]?'✓':''}</span><span style="flex:1">${l}</span></button>`).join('')}</div>
  <div class="ly"><h3>方案內容</h3>${CAT.filter(c=>a.sel[c.id]).map(c=>`<div class="rs">・${c.n}</div>`).join('')}${CAT.filter(c=>a.later[c.id]).map(c=>`<div class="rs">・${c.n}（之後再評估）</div>`).join('')}</div>
  </div>${sumbar('確認並傳送方案','advDone',a.cons.some(x=>!x),'請勾選全部同意事項')}`},
-a6:()=>{const a=A(),t=totals();const lit=[1,CAT.some(c=>c.ring===1&&a.sel[c.id]),hasGuard(),CAT.some(c=>c.ring===3&&a.later[c.id])];
- const ring=`<svg viewBox="0 0 120 120" width="120" height="120" role="img"><title>專屬同心圓</title>${[56,42,28,14].map((r,i)=>{const ri=3-i;const on=lit[ri];return `<circle cx="60" cy="60" r="${r}" fill="${on?RING[ri][1]:'none'}" fill-opacity="${on?(ri===3?.12:.25):0}" stroke="${RING[ri][1]}" stroke-width="1.2" ${ri===3&&on?'stroke-dasharray="3 3"':''}/>`}).join('')}</svg>`;
+a6:()=>{const a=A(),t=totals();const items=CAT.filter(c=>a.sel[c.id]).map(c=>c.n),laterL=CAT.filter(c=>a.later[c.id]&&!a.sel[c.id]).map(c=>c.n);
  return `${stf('方案已傳送',false)}<div class="scroll">
- <div style="height:12px"></div>
- <div class="card"><b>${EN()}家｜專屬居家方案</b><div style="display:flex;gap:12px;align-items:center;margin-top:8px">${ring}<div class="rs" style="line-height:1.8">${CAT.filter(c=>a.sel[c.id]).map(c=>`<div><span class="dot" style="background:${RING[c.ring][1]}"></span> ${c.n}</div>`).join('')}${CAT.filter(c=>a.later[c.id]).map(c=>`<div>○ ${c.n}（之後）</div>`).join('')}</div></div>
+
+ <div class="card"><b>${EN()}家｜專屬居家方案</b>
  <div class="row" style="margin-top:8px"><span>一次性費用</span><b>${fmt(t.one)}</b></div>${t.m?`<div class="row"><span>${planName(a.plan)}</span><b>${a.pay==='y'?fmt(t.y)+'／年':fmt(t.m)+'／月，不綁約'}</b></div>`:''}</div>
- <div class="pad"><button class="btn" data-board="${S.case?S.case.household_id:''}" style="margin-bottom:10px">開啟方案圖面，請長輩確認</button><div class="okbox" style="margin-top:0">方案已傳送到${ON()}的 App；家人確認後會建立到府安裝工單，由門市統一排程，能合併則合併到府。</div>${a.ewish?`<div class="okbox">長輩心願「${esc(a.ewish)}」已送總部彙整。</div>`:''}<button class="btn" data-a="advAgain" style="margin-top:12px">回到近期預約</button><button class="btn ghost" data-a="advPrint" style="margin-top:8px">列印方案摘要</button></div></div>`}
+ <div class="card"><b>已包含</b><div style="margin-top:8px">${items.map((n,x)=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:#D4003C;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">${x+1}</span><span>${esc(n)}</span></div>`).join('')}</div></div>
+ ${laterL.length?`<div class="card"><b>之後可加</b><div class="rs" style="margin-top:4px">這次先不裝，之後有需要再評估</div>${laterL.map(n=>`<div class="row" style="padding:6px 0"><span>${esc(n)}</span><span class="muted" style="font-size:.85em">之後再評估</span></div>`).join('')}</div>`:''}
+ <div class="pad"><button class="btn" data-board="${S.case?S.case.household_id:''}" style="margin-bottom:10px">開啟方案圖面，請長輩確認</button><div class="okbox" style="margin-top:0">方案已傳送到${ON()}的 App；長輩本人在門市確認後會建立到府安裝工單，由門市統一排程，能合併則合併到府。</div>${a.ewish?`<div class="okbox">長輩心願「${esc(a.ewish)}」已送總部彙整。</div>`:''}<button class="btn" data-a="advAgain" style="margin-top:12px">回到近期預約</button><button class="lnk" data-a="advPrint" style="display:block;margin:14px auto 0;padding:8px;color:var(--brand);font-size:.95em;min-height:44px">列印方案摘要</button></div></div>`}
 });
 setInterval(()=>{const e=document.getElementById('clk');if(e&&A()&&A().t0&&!A().t1)e.textContent=clock()},1000);
 
@@ -1013,7 +1020,7 @@ e1:()=>{const n=N(),c=n.c;return `${hdr('長輩家中：先問長輩本人',{apl
 c1:()=>{const n=N(),c=n.c,act=c.type==='act';return `${chd(act?'請確認'+EN()+'狀況':'設備提醒','來自 LINE 通知｜'+ON()+(act?'｜同時收到語音來電':''))}<div class="chat">
  ${act?'<div class="bub" style="margin-bottom:10px"><div class="hd" style="padding:10px 12px"><b>📞 揪居家來電中</b><div class="rs">「'+EN()+'可能需要協助，請查看 LINE 訊息」</div></div></div>':''}
  <div class="bub"><div class="hd" style="${act?'background:var(--brand-soft)':''}"><div class="rs" style="color:${act?'var(--brand-ink)':'var(--muted)'}">${act?'活動提醒':'設備提醒'}｜${EN()}家</div><b style="font-size:1.05em">${c.title}</b><div style="margin-top:4px;font-size:.93em">${c.body}</div>${act?'<div class="rs" style="margin-top:6px">'+EN()+'未回應燈光詢問，家中電話無人接聽。</div>':''}</div>
- <div style="padding:0 12px 12px">
+ <div style="padding:0 20px 12px">
  ${act?`<button class="btn" data-a="ntCall">撥打給${EN()}</button><button class="btn ghost" data-a="ntNear">請就近聯絡人${CN('就近','就近聯絡人')}前往</button><button class="btn ghost" data-a="ntOk" data-by="${ON()}">我已確認，一切平安</button><div class="rs" style="margin-top:8px;color:var(--brand-ink)">確認可能有危險時，請撥打 119。</div>`
  :`<div class="rs" style="margin-bottom:8px">綁定門市將聯繫您，安排更換電池或檢查網路。</div><button class="btn ghost" data-a="ntView">查看關懷總覽</button>`}
  </div></div><div class="ts">${act?addMin(c.time,8):c.time}</div>
@@ -1021,10 +1028,10 @@ c1:()=>{const n=N(),c=n.c,act=c.type==='act';return `${chd(act?'請確認'+EN()+
  </div>`},
 c2:()=>{const n=N(),c=n.c;return `${chd('請協助查看'+EN(),'來自 LINE 通知｜就近聯絡人'+CN('就近','就近聯絡人')+'（不需要 App）')}<div class="chat">
  <div class="bub"><div class="hd" style="background:var(--brand-soft)"><div class="rs" style="color:var(--brand-ink)">請協助查看｜您是${EN()}的就近聯絡人</div><b style="font-size:1.05em">${EN()}可能需要協助</b><div style="margin-top:4px;font-size:.93em">${c.body} ${EN()}與家人目前都未回應。</div><div class="rs" style="margin-top:6px">您持有備用鑰匙｜${CN('第二聯絡人','第二聯絡人')}也已收到通知</div></div>
- <div style="padding:0 12px 12px"><button class="btn" data-a="ntGo">我現在過去看看</button><button class="btn ghost" data-a="ntOk" data-near="1" data-by="${CN('就近','就近聯絡人')}（就近聯絡人）">已到場，一切平安</button>
+ <div style="padding:0 20px 12px"><button class="btn" data-a="ntGo">我現在過去看看</button><button class="btn ghost" data-a="ntOk" data-near="1" data-by="${CN('就近','就近聯絡人')}（就近聯絡人）">已到場，一切平安</button>
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="margin:0" data-a="ntCenter">撥打 119</button><button class="btn ghost" style="margin:0;color:var(--brand)" data-a="ntCall119">需要協助：撥打 119</button></div></div></div>
  <div class="ts">${addMin(c.time,13)}</div></div>`},
-c3:()=>{const n=N(),c=n.c,dev=c.type==='dev',em=n.done&&n.done.includes('119');return `${chd(''+EN()+'的家','這次事件已寫入關懷紀錄｜家人、門市看到同一份')}<div class="scroll" style="padding-top:12px">
+c3:()=>{try{const d=new Date();localStorage.setItem('jjj_ntlast',(d.getMonth()+1)+'/'+d.getDate())}catch(e){}const n=N(),c=n.c,dev=c.type==='dev',em=n.done&&n.done.includes('119');return `${chd(''+EN()+'的家','這次事件已寫入關懷紀錄｜家人、門市看到同一份')}<div class="scroll" style="padding-top:12px">
  <div class="card" style="border:2px solid ${n.done&&!em||dev?'var(--ok)':'var(--brand)'}"><div class="rs">今日狀態</div><b style="font-size:1.2em">${dev?'平安｜1 台設備待處理':(em?'已通報 119':(n.done?'已確認平安':'需要確認'))}</b><div class="rs">${n.done?'處理者：'+n.done:(dev?'門市將協助更換電池或檢查網路':'尚未有人確認')}</div></div>
  <div class="sec">這次發生的事</div><div class="card">${evTL(n.log,!n.done)}</div>
  <div class="sec">設備狀態</div><div class="card" style="padding:4px 14px">
@@ -1038,9 +1045,9 @@ Object.assign(V,{
 fam:()=>{const H=S.hh,h=H.household,f=S.fam||(S.fam={grand:true});return `${hdr('家人')}<div class="scroll" style="padding-top:12px">
  <div class="card" style="padding:4px 14px">
   <div class="row"><div><b>${EN()}</b><div class="muted">長輩｜決定誰能看到作息</div></div><span class="tag ok">長輩</span></div>
-  ${H.members.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="muted">${x.relation==='管理者'?'管理者｜異常通知、方案管理':'家人｜可查看關懷狀態與摘要'}</div></div><span class="tag">${esc(x.relation)}</span></div>`).join('')}
+  ${H.members.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="muted">${x.relation==='管理者'?'管理者｜異常通知、方案管理':/大學生|孫/.test(x.relation)?'家人｜App 帳號、每月摘要（簡化版）':'家人｜可查看關懷狀態與摘要'}</div></div><span class="tag">${esc(x.relation)}</span></div>`).join('')}
   ${(h.contacts||[]).map(c=>`<div class="row"><div><b>${esc(c.n)}</b><div class="muted">${esc(c.r)}｜${esc(c.d||'')}</div></div><span class="tag">${esc(String(c.r).split('（')[0])}</span></div>`).join('')}</div>
- <div class="sec">孫輩的校園大使任務</div><button class="card" data-go="obs" style="display:block;width:calc(100% - 24px);text-align:left"><b>居家觀察｜15 分鐘</b><div class="muted" style="font-size:.9em">${S.obsDone?"已完成，查看居家安全檢核結果":"大學生孫輩和家人一起看看長輩家，產生居家安全檢核結果"}</div></button>
+ <div class="sec">孫輩的校園大使任務</div><button class="card" data-go="obs" style="display:block;width:calc(100% - 40px);text-align:left"><b>居家觀察｜15 分鐘</b><div class="muted" style="font-size:.9em">${S.obsDone?"已完成，查看居家安全檢核結果":"大學生孫輩和家人一起看看長輩家，產生居家安全檢核結果"}</div></button>
  <div class="sec">${EN()}的同意設定</div>
  <div class="card" style="padding:4px 14px">
   <div class="row"><span>家人可查看關懷狀態與摘要</span><span class="tag ${S.ph>=3?'ok':''}">${S.ph>=3?'已同意':'待門市確認'}</span></div>
@@ -1150,11 +1157,13 @@ pre:()=>{const PO=(S.topics&&S.topics.preorder)||{count:0,me:false},done=!!PO.me
  <div class="pad">${done?'<div class="okbox">已登記預購意向。達到成團戶數、正式開放付款時會通知您，再由綁定門市安排安裝。</div>':'<button class="btn" data-a="preBuy">登記預購意向（暫不收款）</button>'}</div></div>`}
 });
 
-const ADVS={'Digital City 高雄民族店':{nick:'小明店員',ini:'明',color:'#D4003C',skills:['夜間動線照明規劃','長輩陪同說明','關懷設備相容性'],stats:[['貼心 CARE',92],['安心 SAFE',88],['規劃 PLAN',85]]},
+const ADVS={'Digital City 高雄民族店':{nick:'王小明',ini:'明',color:'#D4003C',skills:['夜間動線照明規劃','長輩陪同說明','關懷設備相容性'],stats:[['貼心 CARE',92],['安心 SAFE',88],['規劃 PLAN',85]]},
  'Digital City 高雄澄清店':{nick:'阿芳店員',ini:'芳',color:'#A3002E',skills:['夜間動線照明規劃','門檻與動線量測'],stats:[['貼心 CARE',90],['安心 SAFE',80],['規劃 PLAN',87]]},
  'Digital City 高雄三民中華店':{nick:'阿哲店員',ini:'哲',color:'#E0577A',skills:['夜間動線照明規劃','校園大使觀察回饋'],stats:[['貼心 CARE',88],['安心 SAFE',84],['規劃 PLAN',86]]}};
+function advMini(store){const st=ADVS[store]?store:'Digital City 高雄民族店',a=ADVS[st];return `<div class="card acard" style="display:flex;gap:12px;align-items:center">${JJJP.av(a.nick)?JJJP.img(a.nick,44):`<div class="avt" style="background:${a.color};width:44px;height:44px">${a.ini}</div>`}<div style="flex:1;min-width:0"><b style="font-size:1.05em">${esc(a.nick)}</b><div class="rs">門市店員｜${esc(st.replace('Digital City ',''))}</div><span class="tag ok" style="margin-top:4px;display:inline-block">居安規劃認證</span></div><button class="tag" data-a="advp" data-store="${esc(st)}" style="border:0;cursor:pointer;min-height:44px;background:none;color:var(--muted)">看介紹 ›</button></div>`}
+V.advp=()=>`${hdr('門市店員介紹')}<div class="scroll" style="padding-top:12px">${advCard(S.advStore||'Digital City 高雄民族店')}</div>`;
 function advCard(store,compact){const a=ADVS[store]||ADVS['Digital City 高雄民族店'];const sk=(S.mySkills&&store==='Digital City 高雄民族店')?S.mySkills:a.skills;return `<div class="card acard" >
- <div style="display:flex;gap:12px;align-items:center"><div class="avt" style="background:${a.color}">${a.ini}</div><div style="flex:1"><div class="rs">人物圖鑑｜${store}</div><b style="font-size:1.08em">${a.nick}</b> <span class="tag ok">居安規劃認證</span> <span class="tag" style="background:#FAE0E8;color:#A3002E">含進階課</span></div></div>
+ <div style="display:flex;gap:12px;align-items:center">${JJJP.av(a.nick)?JJJP.img(a.nick,46):`<div class="avt" style="background:${a.color}">${a.ini}</div>`}<div style="flex:1"><div class="rs">人物圖鑑｜${store}</div><b style="font-size:1.08em">${a.nick}</b> <span class="tag ok">居安規劃認證</span> <span class="tag" style="background:#FAE0E8;color:#A3002E">含進階課</span></div></div>
  <div style="margin-top:8px">${sk.map(x=>`<span class="tag" style="margin:0 6px 6px 0;display:inline-block">主打技｜${x}</span>`).join('')}</div>
  ${compact?'':a.stats.map(([n,v])=>`<div style="display:flex;align-items:center;gap:8px;font-size:.85em;margin-top:4px"><span style="width:76px" class="muted">${n}</span><span class="pbar" style="flex:1"><i style="width:${v}%;background:${a.color}"></i></span></div>`).join('')}
  <div class="rs" style="margin-top:6px">示意角色，延續全國電子門市人物圖鑑形式</div></div>`}
@@ -1203,7 +1212,7 @@ obsR:()=>{const o=S.obs,r=obsRisks(o).slice(0,3);return `${hdr('居家安全檢�
   ${r.map(([a,b],i)=>`<div class="row"><span><b>${i+1}. ${a}</b><span class="muted" style="display:block;font-size:.88em">建議：${b}</span></span></div>`).join('')}</div>
  <div class="card"><b>各空間燈號</b><div class="rs" style="margin-bottom:4px">依勾選結果自動標示；紅燈優先處理</div>${obsLights(o).map(([n,c,t])=>`<div class="row"><span><span class="dot" style="width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px;background:${c==='r'?'#D4003C':c==='y'?'#E0A030':'#138F3B'}"></span>${n}</span><span class="muted" style="font-size:.88em">${t}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:6px">這是 ① 先評估的結果。預約後，門市店員依檢核結果與 AR 量測尺寸，把家電與無障礙改善整合成一張報價；尺寸不足時才安排師傅到府複量。</div></div>
  ${(()=>{const m=(S.hh&&S.hh.assessment&&S.hh.assessment.measures)||{};return `<div class="card" ><div style="display:flex;justify-content:space-between;align-items:center"><b>AR 量測</b><span class="tag" style="background:#FAE0E8;color:#A3002E">手機量測</span></div>${Object.keys(m).length?measRows(m):'<div class="muted" style="margin-top:4px">尚未量測。做全國電子 AI 顧問揪揪居家診斷時，第一步就是 AR 量測。</div>'}<div class="muted" style="font-size:.85em;margin-top:4px">量測數字附在檢核結果，店員不必先到府丈量；原始影像分析完即清除，存入的成果保存六個月。</div></div>`})()}
- <div class="sec">推薦的門市店員</div>${advCard('Digital City 高雄民族店',true)}
+ <div class="sec">推薦的門市店員</div>${advMini('Digital City 高雄民族店')}
  <div class="pad"><button class="btn" data-go="b4">帶著檢核結果預約門市</button><button class="btn ghost" data-a="obsWish">把觀察到的需求送出為揪心願</button><button class="btn ghost" data-a="obsShare">分享檢核結果給家人（示意）</button>
  ${window.JJJS2?JJJS2.entry('obsR'):''}
  <p class="muted" style="font-size:.85em">觀察結果以去識別化方式彙整，用於改善情境模板與服務；不包含任何個人資料。</p></div></div>`},
@@ -1298,7 +1307,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  else if(S.ph>=3){const w=ins&&ins.status==='待驗收';h=w?'師傅已完工，請驗收':ins&&ins.slot?'到府安裝：'+esc(mdx(ins.label)):'已確認方案';l=ins&&ins.slot?esc(ins.label)+(ins.assignee?'｜'+esc(ins.assignee):''):'門市排定到府時間後會通知您';bt=B('ip',w?'去驗收':'看安裝進度')}
  else if(S.ph===2){h='門市店員方案已送達';l='請確認方案內容與費用；長輩本人同意才成交';bt=B('pl','看方案')}
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
- else if(S.saved){h='AI 分析完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
+ else if(S.saved){h='揪揪評估完成';l='全國電子 AI 顧問揪揪推薦：'+esc(H.assessment.rec.n);bt=B('b4','預約門市免費諮詢')+B('b3','看分析結果',1)}
  else{h='先幫長輩家做評估';l='用手機 AR 量測走道和浴室，約 10 分鐘';bt=B('b1','開始 AR 量測')}
  const st=['先評估','再改善','後關心'].map((t,i)=>`<li class="${i<c?'dn':i===c?'on':''}" ${i===c?'aria-current="step"':''}><span class="n">${i+1}</span>${t}</li>`).join('');
  return `<div class="hcard jhero${J()?' today-sum':''}" aria-label="居家安全三步驟"><div class="lab">現在這一步</div><ol class="hst">${st}</ol><h2 class="jh1">${h}</h2><div class="d1 jl">${l}</div><div class="jbts">${bt}</div></div>`}
@@ -1319,7 +1328,7 @@ pl:()=>{const H=S.hh,p=H&&H.plan;const qc=S.quote?`<div class="card" style="back
  <div class="card"><div class="rs">${esc(p.created_at.slice(5,10).replace('-','/'))}｜${esc(h.store)}｜由門市店員${esc(p.advisor||'')}規劃</div><b style="font-size:1.12em">${EN()}家｜${esc(planName(p.plan).split('｜')[0])}</b><div class="rs">${a.sel.morning?'臥室與晨起作息':'臥室到浴室'}｜由場域組合的專屬方案</div>
   <div style="display:flex;gap:12px;align-items:center;margin-top:8px">${ringSVG(a)}<div class="rs" style="line-height:1.75">${CAT.filter(c=>a.sel[c.id]).map(c=>`<div><span class="dot" style="background:${RING[c.ring][1]}"></span> ${c.n}</div>`).join('')}${CAT.filter(c=>a.later[c.id]).map(c=>`<div>○ ${c.n}（之後評估）</div>`).join('')}</div></div></div>
  <div class="card" style="padding:4px 14px"><div class="row"><span>一次性費用</span><b>${fmt(p.one_time)}</b></div>${p.monthly?`<div class="row"><span>關懷月費</span><span style="text-align:right"><b>${fmt(p.monthly)}／月</b><span class="muted" style="display:block;font-size:.85em">不綁約；年繳 ${fmt(p.yearly)}（10 付 12）</span></span></div><div class="row"><span>兄弟姊妹分攤</span><span class="muted">2 人各約 ${fmt(Math.round(p.monthly/2))}／月</span></div>`:''}<div class="rs" style="padding:4px 0 8px">試點定價，實際依門市盤點；費用於門市或 App 行動支付付款</div></div>
- ${a.sel.cam?'<div class="card okbox" style="margin:0 12px 12px">'+EN()+'本人同意加裝影像確認：平常只在本機錄影，影像與異常紀錄保存 6 個月、期滿由新資料覆蓋；異常且沒回應時，LINE 通知'+ON()+'，片段在 App 觀看；臥室與浴室不裝鏡頭。</div>':'<div class="card okbox" style="margin:0 12px 12px">設備不含鏡頭，只記錄門窗與活動；'+EN()+'本人可在門市親自確認。</div>'}
+ ${a.sel.cam?'<div class="card okbox" style="margin:0 20px 12px">'+EN()+'本人同意加裝影像確認：平常只在本機錄影，影像與異常紀錄保存 6 個月、期滿由新資料覆蓋；異常且沒回應時，LINE 通知'+ON()+'，片段在 App 觀看；臥室與浴室不裝鏡頭。</div>':'<div class="card okbox" style="margin:0 20px 12px">設備不含鏡頭，只記錄門窗與活動；'+EN()+'本人可在門市親自確認。</div>'}
  ${H.pv?`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>方案圖面</b>${verTag(H.pv)}</div><div class="muted" style="font-size:.88em;margin-top:2px">${H.pv.status==='長輩已確認'||H.pv.status==='差異已核准'?EN()+'已在門市看過安裝前後對比並同意（'+esc((H.pv.locked_at||'').slice(5,16).replace('-','/'))+'）；施工依這個版本':H.pv.status==='草稿'?'店員規劃中，長輩確認後鎖定版本':esc(H.pv.reason||'')}</div>${(H.versions||[]).length>1?`<div class="rs" style="margin-top:4px">版本歷程：${H.versions.map(v=>'v'+v.ver+' '+esc(v.status)).join(' → ')}</div>`:''}</div>
  ${cmpPlan('pl',{L:H.assessment?H.assessment.lights:[],pins:H.pv.pins,path:!!a.sel.night})}`:''}
  <div class="card" style="display:flex;gap:10px;align-items:center"><div class="avt" style="background:var(--brand);width:40px;height:40px;font-size:1em">顧</div><div style="flex:1"><b>${esc(p.advisor||'門市店員')}</b><div class="muted" style="font-size:.88em">${esc(h.store)}｜居安規劃認證</div></div><button class="tag" data-a="lineAdv">請店員聯絡我</button></div>
@@ -1339,7 +1348,7 @@ ip:()=>{const H=S.hh,o=H&&H.install,p=H&&H.plan,sel=p?p.sel:{},m=(H&&H.assessmen
 gl:()=>{const E0=(S.hh&&S.hh.care)||[],gt=(S.sxTab||{}).gl||0,E=E0.filter(e=>gt===0||(gt===1&&e.outcome!=='長輩確認'&&e.kind==='act')||(gt===2&&e.kind==='act')||(gt===3&&e.kind==='dev'));const asked=E.filter(e=>e.kind==='act').length,self=E.filter(e=>e.outcome==='長輩確認').length,fam=E.filter(e=>e.outcome==='通知家人').length;
  return `${hdr('長輩關懷紀錄')}<div class="scroll" style="padding-top:12px">
  <div class="glist" style="margin-bottom:12px"><button class="gi" data-go="nset"><span><b>通知設定</b><span class="muted" style="display:block;font-size:.88em">判斷時間、通知順序</span></span><span class="chev">›</span></button></div>
- <div class="sxt" role="tablist" style="padding:0 12px 8px">${['全部','需要注意','作息','設備'].map((x,i)=>`<button role="tab" data-sxt="gl|${i}" aria-selected="${gt===i}">${x}</button>`).join('')}</div>
+ <div class="sxt" role="tablist" style="padding:0 20px 8px">${['全部','需要注意','作息','設備'].map((x,i)=>`<button role="tab" data-sxt="gl|${i}" aria-selected="${gt===i}">${x}</button>`).join('')}</div>
  <div class="card"><div class="rs">近期｜長輩家</div><div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:6px">${[['詢問長輩',asked],['長輩自行確認',self],['通知家人',fam]].map(([n,v])=>`<div><b style="font-size:1.3em">${v}</b><div class="muted" style="font-size:.85em">${n}</div></div>`).join('')}</div></div>
  ${E.length?E.map(e=>`<div class="card" ><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(e.when)} ${esc(e.title)}</b><span class="tag ${e.outcome==='長輩確認'?'ok':''}">${esc(e.outcome)}</span></div>${evTL((e.timeline||[]).map(([a,b])=>[esc(a),esc(b)]),false)}</div>`).join(''):'<div class="card"><b>目前平安</b><div class="muted" style="margin-top:2px">關懷設備正常運作，沒有需要詢問長輩的情況。</div></div>'}
  <div class="sec">異常時的通知順序</div><div class="card"><div class="chain">${chainHTML()}</div>
@@ -1348,7 +1357,7 @@ gl:()=>{const E0=(S.hh&&S.hh.care)||[],gt=(S.sxTab||{}).gl||0,E=E0.filter(e=>gt=
  <div class="sec">每週語音電話</div><div class="card"><div class="muted">每週固定時間撥打給${EN()}，接聽後按 1「一切都好」即可，結果回報給家人。語音服務開通後，通話紀錄會顯示在這裡。</div></div></div>`}
 });
 function caseCard(c){const a=c.assessment,r=a&&a.rec,L=a?a.lights.filter(x=>x[1]==='r'||x[1]==='y').map(x=>x[0]+(x[1]==='r'?'紅燈':'黃燈')):[],m=a?a.measures:{};
- return `<button class="card" data-a="advCase" data-id="${c.id}" style="display:block;width:calc(100% - 24px);text-align:left">
+ return `<button class="card" data-a="advCase" data-id="${c.id}" style="display:block;width:calc(100% - 40px);text-align:left">
  <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.label)}　${esc(c.household)}</b><span class="tag ${a?'ok':''}">${a?'診斷已完成':'診斷未完成'}</span></div>
  <div class="muted">家人${esc(c.owner)}｜${esc(c.elder_note||'')}${r?'｜推薦：'+esc(r.n):''}</div>
  ${L.length?`<div class="rs" style="margin-top:4px">居家安全檢核：${esc(L.join('、'))}</div>`:''}
@@ -1438,7 +1447,7 @@ share:()=>`${lhead('家人群組（示意）')}<div class="chat"><div class="sys
 apm:()=>{const B=S.board;if(!B)return `${stf('方案圖面')}<div class="ld">載入中…</div>`;const pv=B.pv,pins=(S.pmPins||(pv?pv.pins:[])),sel=S.pmSel,sp=pins.find(p=>p.id===sel),locked=pv&&pv.status!=='草稿',ins=B.install;
  return `${stf('方案圖面｜'+esc(B.household))}<div class="scroll">
  <div class="step">${pv?'目前版本 '+verTag(pv):'尚未建立圖面'}${B.versions&&B.versions.length>1?'｜歷程 '+B.versions.map(v=>'v'+v.ver).join(' → '):''}</div>
- <div class="card" style="margin:10px 12px 0;background:var(--brand-soft)"><b style="color:var(--brand-ink)">圖面編輯與差異核准請到門市電腦</b><div class="rs">手機只看圖面；移動標記、存新版本、核准師傅差異，都在門市店員電腦版的「改善方案」與「驗收與售後」。</div></div>
+ <div class="card" style="margin:10px 20px 0;background:var(--brand-soft)"><b style="color:var(--brand-ink)">圖面編輯與差異核准請到門市電腦</b><div class="rs">手機只看圖面；移動標記、存新版本、核准師傅差異，都在門市店員電腦版的「改善方案」與「驗收與售後」。</div></div>
  <div class="ly"><h3>標記與工作包 <span class="rs" style="font-weight:400">點標記看說明</span></h3>${planMap(pins,{sel,letters:true,path:true})}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${['B','A'].map(k=>`<span class="rs"><span class="dot" style="background:${PKC[k]}"></span> ${k} ${PKN[k]}</span>`).join('')}</div>
   ${sp?`<div class="card" style="margin:10px 0 0;padding:10px;border:1.5px solid var(--brand)"><b>${esc(sp.label)}</b><div class="rs">${esc(sp.room||'')}｜座標 ${sp.x.toFixed(1)}, ${sp.y.toFixed(1)} 公尺${sp.note?'｜'+esc(sp.note):''}</div><div style="margin-top:6px"><span class="tag">${sp.pkg} ${PKN[sp.pkg]||''}</span></div></div>`:''}
@@ -1453,7 +1462,7 @@ aec:()=>{const B=S.board;if(!B)return V.apm();const pv=B.pv,pins=pv?pv.pins:[],a
  ${(()=>{const L=S.quotes||[],v=L.reduce((a,b)=>!a||b.v>a.v?b:a,null);return `<div class="card" style="border:2px solid var(--brand);margin-bottom:8px"><b style="color:var(--brand-ink)">${v?'報價版本 v'+v.v+'（正式）':'報價：電腦版尚未送出正式版本'}</b><div class="rs">${v?'電腦版整合好的正式報價，長輩同意的是這一版':'門市店員在門市電腦整合報價後，這裡會顯示正式版本'}</div></div>`})()}
  ${cmpPlan('aec',{L:as?as.lights:[],pins,big:true,title:EN()+'家｜安裝前後',note:'左右拖曳中間把手：左邊是現在，右邊是裝好以後。臥室與浴室不含鏡頭。'})}
  <div class="card"><b>會裝這些</b>${pins.filter(p=>p.k!=='note').map(p=>`<div class="row"><span><span class="dot" style="background:${PKC[p.pkg]}"></span> ${esc(p.label)}</span><span class="rs">${esc(p.room||'')}</span></div>`).join('')}</div>
- <div class="card okbox" style="margin:0 12px 12px">${(pins.some(p=>/攝影機/.test(p.label||''))||!!(B.plan&&B.plan.sel&&B.plan.sel.cam))?'臥室浴室不裝鏡頭；走廊攝影機平常只在本機錄影、沒人看。':'不裝鏡頭、不錄音。'}晚上起床燈會自己亮；沒事時按一下「我很好」就好。</div>
+ <div class="card okbox" style="margin:0 20px 12px">${(pins.some(p=>/攝影機/.test(p.label||''))||!!(B.plan&&B.plan.sel&&B.plan.sel.cam))?'臥室浴室不裝鏡頭；走廊攝影機平常只在本機錄影、沒人看。':'不裝鏡頭、不錄音。'}晚上起床燈會自己亮；沒事時按一下「我很好」就好。</div>
  <div class="pad"><button class="btn" data-a="elderOk">${EN()}同意這一版</button><button class="btn ghost" data-a="back">還要再調整</button></div></div>`},
 // 師傅：施工（上圖只標號碼、下方依區域展開清單）／案場資訊
 tc:()=>{const o=S.order;if(!o)return V.t1();const tab=S.ttab==='info'?'info':'work';
@@ -1487,7 +1496,7 @@ tacc:()=>{const o=S.order;if(!o)return V.t1();const T=taskList(o),areas=[...new 
  ${areas.map((g,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${i+1}. ${g}</b>${A[g]===1?'<span class="tag ok">沒問題</span>':A[g]===0?'<span class="tag">有問題</span>':''}</div><div style="margin:4px 0 8px">${ACHK[g]||'確認這一區都裝好了'}</div>
   <div style="display:flex;gap:8px"><button class="btn ${A[g]===1?'':'ghost'}" style="margin:0" data-acc="${g}|1">沒問題</button><button class="btn ghost" style="margin:0;${A[g]===0?'border-color:var(--brand);color:var(--brand)':''}" data-acc="${g}|0">有問題</button></div></div>`).join('')}
  ${bad.length?`<div class="card"><b>哪裡有問題？</b><textarea class="fld" id="accNote" rows="2" placeholder="例如：浴室門口夜燈太亮">${esc(S.accNote||'')}</textarea></div>`:''}
- <div class="card okbox" style="margin:0 12px 12px">驗收結果會同步到${ON()}的 App；${ON()}也可以在 App 上確認。</div></div>
+ <div class="card okbox" style="margin:0 20px 12px">驗收結果會同步到${ON()}的 App；${ON()}也可以在 App 上確認。</div></div>
  <div class="sum"><div style="font-size:.9em"><b>${areas.filter(g=>A[g]===1).length}／${areas.length} 區沒問題</b></div>${bad.length?`<button class="btn" data-a="accNo" style="width:auto;padding:12px 16px;margin:0">退回修正</button>`:`<button class="btn" data-a="accOk" ${all?'':'disabled'} style="width:auto;padding:12px 16px;margin:0">${EN()}確認，驗收完成</button>`}</div>`},
 // 師傅：B／C／S 工作包步驟（一次只亮一步）
 tp:()=>{const o=S.order,k=o&&(o.packages||[]).find(x=>x.code===S.tpkg);if(!k)return V.tc();const names=k.step_names||[],st=S.pst||{},cur=names.findIndex((_,i)=>!st[i]),all=cur<0;
@@ -1593,6 +1602,7 @@ function render(){
  const v=S.stack[S.stack.length-1];setCtx(v);
  document.documentElement.style.setProperty('--fs',S.big?'18px':'15px');
  if(window.JJJPRE)JJJPRE.forEach(f=>{try{f(v)}catch(e){console.error(e)}});const view=document.getElementById('view');view.innerHTML=(V[v]||V.boot)();
+ document.body.classList.toggle('noDemo',v==='ai');
  if(S.me&&!view.querySelector('nav.nav')){if(STAFF_TOP.includes(v))view.insertAdjacentHTML('beforeend',snav(v));else if(S.me.role==='family'&&!NO_NAV.includes(v)&&view.querySelector('.top'))view.insertAdjacentHTML('beforeend',nav(S.stack[0]==='m1'?'m1':S.stack[0]==='shop'?'cart':'home'))}if(v==='ar'&&(S.armode||'ar')==='ar')arApply(S.arT||0);
  if(S.guide&&TIP[v])view.insertAdjacentHTML('afterbegin',`<div class="tip" role="note">導覽：${TIP[v]}</div>`);
  if(S.fromLog)document.querySelectorAll('#view .sim').forEach(x=>x.remove());
@@ -1606,7 +1616,7 @@ const DEMO_ID={'0912000001':'chen@example.com','0912000003':'elder@example.com',
 // 門市諮詢時段「12/3（四）10:30」轉成時間選擇用的日期與時間（S28）
 function b4List(L){const y=new Date().getFullYear(),m0=new Date().getMonth()+1;return L.map(x=>{const m=String(x.label).match(/(\d+)\/(\d+).*?(\d\d:\d\d)/);if(!m)return null;const yy=+m[1]<m0-6?y+1:y;return {id:x.slot,d:yy+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0'),t:m[3],full:!!x.full}}).filter(Boolean)}
 function loginId(v){v=String(v||'').trim();if(v.includes('@'))return v;const k=/^e/i.test(v)?v.toUpperCase():v.replace(/\D/g,'');return DEMO_ID[k]||pmap()[k]||''}
-const NO_NAV=['login','staffLogin','register','fgpw','boot','c2','e1','share','ar','b2','b3','b4','b5','wish','pw','n0'],STAFF_TOP=['a1','acases','amy','t1','thist','tacct','u0','u1','uacct'];
+const NO_NAV=['ai','login','staffLogin','register','fgpw','boot','c2','e1','share','ar','b2','b3','b4','b5','wish','pw','n0'],STAFF_TOP=['a1','acases','amy','t1','thist','tacct','u0','u1','uacct'];
 
 // ===== 註冊 4 步、忘記密碼 3 步、先逛逛（K10，11/30 確認）=====
 const RG_STEPS=['身份驗證','設定密碼','基本資料','綁定 LINE'],DEMO_OTP='123456';
@@ -1897,6 +1907,7 @@ document.getElementById('view').addEventListener('click',e=>{
  else if(a==='tBack'){S.stack=['t1'];render();loadOrders().then(render).catch(x=>toast(x.message))}
  else if(a==='wishSend'){const v=(document.getElementById('wishtxt').value||'').trim();if(!v){toast('請寫下您的心願');return}busy(t,async()=>{applyHome(await api('/wishes',{method:'POST',body:{category:S.wcat||'其他',text:v,home:S.home==='mine'?'mine':'parents'}}));S.wcat='';toast('已送出，門市將於 3 天內回覆');back()})}
  else if(a==='aHandElder')busy(t,async()=>{const H=S.ahome,hid=(H&&H.waiting&&H.waiting[0]&&H.waiting[0].household_id)||3;await openBoard(hid);S.stack=['a1','apm','aec'];render()});
+ else if(a==='advp'){S.advStore=t.dataset.store||'';go('advp')}
  else if(a==='advCase'){const c=(S.cases||[]).find(x=>String(x.id)===t.dataset.id);if(!c)return;S.case=c;advInit();A().t0=Date.now();go('a2')}
  else if(a==='escortT'){A().escort=!A().escort;render()}
  else if(a==='advRec'){recommend();go('a3')}
@@ -1904,7 +1915,7 @@ document.getElementById('view').addEventListener('click',e=>{
  else if(a==='advReport')toast('已回報給總部知識管理');
  else if(a==='advQuote')go('a4');
  else if(a==='advConfirm'){go('a5')}
- else if(a==='advDone'){const x=A(),c=S.case;busy(t,async()=>{const dur=Math.round((Date.now()-x.t0)/1000);await api('/advisor/plans',{method:'POST',body:{household_id:c.household_id,booking_id:c.id,sel:x.sel,later:x.later,plan:x.plan,pay:x.pay,c2n:x.c2n,c2p:x.c2p,ewish:x.ewish||'',escort:!!x.escort,duration_s:dur}});x.t1=Date.now();S.cases=null;S.drafts=null;S.stack=['a1','a6'];render()})}
+ else if(a==='advDone'){const x=A(),c=S.case;busy(t,async()=>{const dur=Math.round((Date.now()-x.t0)/1000);if(!c.demo)await api('/advisor/plans',{method:'POST',body:{household_id:c.household_id,booking_id:c.id,sel:x.sel,later:x.later,plan:x.plan,pay:x.pay,c2n:x.c2n,c2p:x.c2p,ewish:x.ewish||'',escort:!!x.escort,duration_s:dur}});x.t1=Date.now();S.cases=null;S.drafts=null;S.stack=['a1','a6'];render()})}
  else if(a==='advPrint')window.print();
  else if(a==='advAgain'){S.stack=['a1'];S.cases=null;render();Promise.all([loadCases(),loadAdvHome()]).then(render).catch(x=>toast(x.message))}
  else if(a==='famGrand'){S.fam=S.fam||{grand:true};S.fam.grand=!S.fam.grand;toast(S.fam.grand?'已開放孫輩查看簡化摘要':'已取消孫輩查看權限');render();savePrefs({grand:S.fam.grand})}
@@ -1944,7 +1955,7 @@ async function tourAccept(){await tourOrder();S.acc={};taskList(S.order).forEach
 window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fmt,NO_NAV,LOAD,shareText,openBoard,S,V,TIP,hdr,JT,JH,mdx,toast,cmpPlan,lightsCard,DPINS,arApply,arSheetInner,render,go,HPV,HPJ,hpp,hpPath,hpNight,tourDiag,tourDiff,tourFinish,tourAccept,tourGo:(st,home)=>{if(home)S.home=home;S.stack=st;render()}};
 })();
 </script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="v5.js?v=20261206t"></script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="v5.js?v=20261207z"></script>
 <script>
 // 手機框：電腦上固定 393×852，視窗較矮時等比例縮小；右側留給導覽面板
 (function(){const sh=document.getElementById('app');const F=window.JJJFRAME={};
@@ -1958,6 +1969,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="stage2.js?v=20261207a"></script><script src="family.js?v=20261205q"></script><script src="track.js?v=20261130a"></script><script src="repair.js?v=20261204a"></script><script src="booking.js?v=20261201b"></script><script src="svc4.js?v=20261201b"></script><script src="appl.js?v=20261205b"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261205d"></script><script src="book5.js?v=20261205d"></script><script src="plan3.js?v=20261204f"></script><script src="scen.js?v=20261204c"></script><script src="legal4.js?v=20261205a"></script><script src="xp.js?v=20261206s"></script><script src="tpl.js?v=20261203a"></script><script src="ai.js?v=20261130d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261205a"></script><script src="ref.js?v=20261206s"></script><script src="pilot7.js?v=20261205a"></script><script src="amb8.js?v=20261206b"></script><script src="card9.js?v=20261207b"></script><script src="bb15.js?v=20261207a"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261206a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261203a"></script><script src="b4.js?v=20261206s"></script><script src="shop.js?v=20261207a"></script><script src="shopar.js?v=20261202b"></script><script src="fs-app.js?v=20261204a"></script><script src="tech3.js?v=20261204a"></script><script src="svcpk.js?v=20261204b"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261207a"></script><script src="diag5.js?v=20261205e"></script>
-<script src="guide.js?v=20261206s"></script></body>
+<script src="stage2.js?v=20261207z"></script><script src="family.js?v=20261207z"></script><script src="svmap.js?v=20261207z"></script><script src="track.js?v=20261207a"></script><script src="repair.js?v=20261207z"></script><script src="booking.js?v=20261207z"></script><script src="svc4.js?v=20261207z"></script><script src="appl.js?v=20261207z"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261207z"></script><script src="book5.js?v=20261207z"></script><script src="plan3.js?v=20261207z"></script><script src="scen.js?v=20261207z"></script><script src="legal4.js?v=20261207z"></script><script src="xp.js?v=20261206s"></script><script src="tpl.js?v=20261207z"></script><script src="ai.js?v=20261207d"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261207z"></script><script src="ref.js?v=20261207z"></script><script src="pilot7.js?v=20261207a"></script><script src="amb8.js?v=20261207z"></script><script src="card9.js?v=20261207z"></script><script src="bb15.js?v=20261207z"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261206a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261207z"></script><script src="b4.js?v=20261207z"></script><script src="shop.js?v=20261207z"></script><script src="shopar.js?v=20261207z"></script><script src="fs-app.js?v=20261207z"></script><script src="tech3.js?v=20261207z"></script><script src="svcpk.js?v=20261207z"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261207z"></script><script src="diag5.js?v=20261207z"></script>
+<script src="guide.js?v=20261207a"></script></body>
 </html>

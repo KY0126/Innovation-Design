@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="live.js?v=20261130d"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261205a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
 <script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -309,8 +309,6 @@ svg text[font-size="8.5"],svg text[font-size="9"],svg text[font-size="9.5"],svg 
 .nav .tog i.rt{transform:rotate(-45deg)}.nav .tog i.dn{transform:rotate(45deg);margin-top:-4px}
 .nvk{margin:0 0 4px 14px;padding-left:10px;border-left:1px solid #6E6A74}
 .nvk button{font-size:13.5px!important;padding:6px 10px!important}
-.acct{border-top:1px solid #5A5660;margin-top:12px;padding:12px 6px 4px}.acct .me{display:flex;gap:10px;align-items:center;margin-bottom:6px}.acct img{width:36px;height:36px;border-radius:50%;background:#C42D5A;object-fit:cover}.acct b{color:#fff;font-size:14px;display:block}.acct small{color:#A9A2A0;font-size:12px}
-.acct button{display:block;width:100%;text-align:left;border:0!important;background:none!important;color:var(--sideink);font:inherit;font-size:13px;padding:6px 4px;cursor:pointer;margin:0!important}.acct .out{color:#FF8FA6!important}
 
 td.nw{white-space:nowrap}
 /* 服務地圖：圖上只放號碼，細節在右側分組清單 */
@@ -381,6 +379,23 @@ td.nw{white-space:nowrap}
  .body table.mcard td[data-l]:not(:first-child)::before{content:attr(data-l)'　';color:var(--muted);font-size:12.5px}
  .body table.mcard td:first-child{font-weight:700;font-size:15px}
 }
+.shell{display:flex;align-items:center;gap:8px;margin-left:auto}.shell .shs,.shell .shp{position:relative}
+.shell input{min-height:44px;box-sizing:border-box;width:240px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
+.shell .shb{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.shell .shn{font-size:12px;background:var(--brand);color:#fff;border-radius:9px;padding:0 6px}
+.shell .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:260px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px}
+.shell .pop[hidden]{display:none}
+.shell .acb{gap:8px;padding:0 10px}.shell .acb .nm{font-weight:700}.shell .acb img,.shell .acb .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .ainf{display:flex;gap:10px;align-items:center;padding:8px 10px}.shell .ainf b{display:block;font-size:15px}.shell .ainf small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}.shell .ainf img,.shell .ainf .jpav{border-radius:50%;object-fit:cover;flex:none}
+.shell .pop .hd{color:var(--muted);font-size:12px;padding:6px 10px 2px}.shell .pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.shell .pop .arow{display:flex;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.shell .pop .arow:hover{background:var(--head)}.shell .pop .arow.out{color:var(--brand)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.shell .pop a,.shell .pop .row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+.shell .pop a:hover,.shell .pop button:hover{background:var(--head)}
+.shell .pop .row button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px}
+.shell .pop .row b{color:var(--brand)}.shell .pop .em{color:var(--muted);padding:10px}.shell .pop .t{color:var(--muted);font-size:12.5px;padding:4px 10px}
+@media (max-width:980px){.shell input{width:150px}}
 </style>
 </head>
 <body>
@@ -418,11 +433,12 @@ document.getElementById('gate').addEventListener('focusin',e=>{if(e.target.match
   <button type="button" class="navx" id="navX">關閉</button>
   <div class="logo"><i></i>揪居家企業營運資訊平台</div>
   <div class="nav" id="nav"></div>
-  <div class="nav"><div class="grp">連結</div><button onclick="window.open('../app','_blank')">揪居家 App（手機）↗</button><button onclick="window.open('../consultant','_blank')">門市店員端（電腦）↗</button></div>
-  <div class="acct"><div class="me"><img src="home/av/boss.png" alt=""><span><b id="acName">—</b><small id="acRole">—</small></span></div><button id="pwBtn" type="button">變更密碼</button><button class="b out" id="logoutBtn" type="button">登出</button></div>
  </aside>
  <div>
-  <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><div class="meta"><span>使用者 <b id="who">—</b></span><span id="scope">門市 <b>—</b></span></div><span class="pv live" id="pv">即時資料</span></div>
+  <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><span class="pv live" id="pv">即時資料</span>
+   <div class="shell" id="shell"><div class="shs"><input type="search" id="gSearch" class="fld" placeholder="搜尋家庭、手機、工單號" aria-label="全域搜尋：家庭、手機、工單號" autocomplete="off"><div class="pop" id="gSearchPop" hidden role="region" aria-label="搜尋結果"></div></div>
+   <div class="shp"><button type="button" class="shb" id="bellBtn" aria-label="通知，目前沒有待處理" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">通知</span><span class="shn" id="bellN" hidden>0</span></button><div class="pop" id="bellPop" hidden role="region" aria-label="待處理事項"></div></div>
+   <div class="shp"><button type="button" class="shb acb" id="swBtn" aria-label="帳號選單" aria-haspopup="true" aria-expanded="false"><span id="swAv" aria-hidden="true"></span><span class="nm" id="swName">—</span><span aria-hidden="true">▾</span></button><div class="pop" id="swPop" hidden role="region" aria-label="帳號選單"><div class="ainf"><span id="acAv" aria-hidden="true"></span><span><b id="acName">—</b><small id="acRole">—</small><small id="scope">門市 <b>—</b></small><span class="vh" id="who">—</span></span></div><div class="hd">開啟其他端</div><a href="../app" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="../consultant" target="_blank" rel="noopener">門市店員端（電腦）</a><hr><button type="button" class="arow" id="pwBtn">變更密碼</button><button type="button" class="arow out" id="logoutBtn">登出</button></div></div></div></div>
   <div class="mtabs" id="mtabs"></div>
   <main class="body"><div id="alerts" class="alerts" role="status"></div><div id="view"></div><div id="mapView" hidden></div><div id="opsView" hidden><div class="tb"><div class="meta"><span>門市 <b>Digital City 高雄民族店</b>（示範）</span><span>資料區間 <b id="mLabel">第 1 個月</b></span><span>最後更新 <b id="upd">—</b></span><span class="sync">與試點指標、派工排程同步</span></div>
  <button class="b pri" id="play" aria-pressed="false">播放</button><button class="b" id="step">下一個月</button><button class="b" id="reset">重設</button>
@@ -850,7 +866,7 @@ vendor:()=>`<div class="panel"><div class="ph">廠商作業系統後台｜揪居
  <div class="panel"><div class="ph">本季媒合紀錄</div><div style="overflow-x:auto"><table><thead><tr><th>需求單</th><th>主題</th><th>參與供應商</th><th>狀態</th></tr></thead><tbody>
   <tr><td>RFQ-2611-01</td><td>可調光感應夜燈組</td><td>2 家已報價</td><td><span class="badge c-am">預購驗證中</span></td></tr>
   <tr><td>RFQ-2609-02</td><td>電池型感應夜燈（床邊沒插座用）</td><td>1 家（既有供應商）</td><td><span class="badge c-ok">已上架</span></td></tr></tbody></table></div></div>`,
-content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','民族店｜小明店員',1860+m*40,96+m*3,31+m],['短影音｜半夜起床怎麼不摸黑','三民中華店｜阿哲店員',5200+m*120,142+m*4,38+m],['商家檔案貼文｜長輩體驗日','三家試點門市',3100+m*60,64+m*2,22+m]];
+content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','民族店｜王小明',1860+m*40,96+m*3,31+m],['短影音｜半夜起床怎麼不摸黑','三民中華店｜阿哲店員',5200+m*120,142+m*4,38+m],['商家檔案貼文｜長輩體驗日','三家試點門市',3100+m*60,64+m*2,22+m]];
  const mx=Math.max(...V1.map(x=>x[3]));const bars=`<svg viewBox="0 0 520 ${V1.length*46+10}" width="100%" role="img" aria-label="內容轉換長條圖">${V1.map((x,i)=>`<text x="0" y="${18+i*46}" font-size="11" fill="var(--ink)">${x[0]}</text><rect x="0" y="${24+i*46}" width="${x[3]/mx*360}" height="9" rx="2" fill="#A3002E"/><text x="${x[3]/mx*360+6}" y="${32+i*46}" font-size="11.5" fill="var(--muted)">診斷 ${x[3]}</text><rect x="0" y="${35+i*46}" width="${x[4]/mx*360}" height="9" rx="2" fill="#D4003C"/><text x="${x[4]/mx*360+6}" y="${43+i*46}" font-size="11.5" fill="var(--muted)">預約 ${x[4]}</text>`).join('')}</svg>`;
  return `${fbar()}<div class="grid4">
  <div class="panel pb kpi"><div class="l">認證門市店員</div><div class="n">5 人</div><div class="d">1 人進修中</div></div>
@@ -859,12 +875,12 @@ content:()=>{const m=month;const V1=[['節氣共煮｜夜間走廊這樣亮','�
  <div class="panel pb kpi"><div class="l">內容帶來的預約</div><div class="n">${V1.reduce((a,x)=>a+x[4],0)}</div><div class="d">${spark(Array.from({length:m},(_,k)=>60+k*3+(k%2)*4),'#D4003C')}</div></div></div>
  <div class="grid2"><div class="panel"><div class="ph">內容成效｜診斷與預約 ${info('內容以教學與答疑為主，導向診斷而非搶購；不展示任何家庭資料。')}</div><div class="pb">${bars}</div></div>
  <div class="panel"><div class="ph">門市店員人物圖鑑 ${info('延續企業既有門市人物經營，示意角色；只呈現專長與認證，不顯示個人業績或排名。')}</div><div style="overflow-x:auto"><table><thead><tr><th>門市</th><th>門市店員</th><th>主打技</th><th>認證</th><th>本月內容</th></tr></thead><tbody>
-  <tr><td>民族店</td><td>小明店員</td><td>3 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
+  <tr><td>民族店</td><td>王小明</td><td>3 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
   <tr><td>民族店</td><td>阿芳店員</td><td>2 項</td><td><span class="badge c-ok">已認證</span></td><td>0</td></tr>
   <tr><td>三民中華店</td><td>阿哲店員</td><td>2 項</td><td><span class="badge c-ok">已認證</span></td><td>1</td></tr>
   <tr><td>澄清店</td><td>小雯店員</td><td>1 項</td><td><span class="badge c-am">3／4 課</span></td><td>0</td></tr></tbody></table></div></div>
  <div class="panel"><div class="ph">校園大使搭檔卡 ${info('延續「這家電 人物圖鑑」：每位校園大使和一位門市店員組成搭檔，大使拍居家觀察短影音（經長輩同意、不露臉與地址），帶來的評估預約交給店員。示意角色。')}</div><div style="overflow-x:auto"><table><thead><tr><th>搭檔</th><th>校園大使</th><th>門市店員</th><th>主打技</th><th>本月短影音</th></tr></thead><tbody>
-  <tr><td>民族店</td><td>小安（大學生）</td><td>小明店員</td><td>陪外婆做居家觀察</td><td>2</td></tr>
+  <tr><td>民族店</td><td>小安（大學生）</td><td>王小明</td><td>陪外婆做居家觀察</td><td>2</td></tr>
   <tr><td>澄清店</td><td>示範大使 B</td><td>阿芳店員</td><td>夜間防跌健檢日</td><td>1</td></tr>
   <tr><td>三民中華店</td><td>示範大使 C</td><td>示範店員 C</td><td>協助完成 AR 量測</td><td>1</td></tr>
  </tbody></table></div></div></div>`},
@@ -1037,13 +1053,10 @@ kpi:()=>{const rows=storeRowsF();const m=month;const ser=f=>Array.from({length:m
   <tr><td>推播與折價券</td><td>App、CRM／CDP</td><td>保養到期、換機評估、心願達標通知</td><td>只用家電檔案與會員自選的通知，不用關懷資料</td></tr>
   <tr><td>關懷異常紀錄</td><td>揪居家新增</td><td>依序通知、事後關心、誤報率</td><td>經長輩同意、不用於行銷或第三方</td></tr></tbody></table></div></div>`},
 };
-function nav(){const on=k=>cur===k||PARENT[cur]===k;const T=k=>TABS.find(x=>x[0]===k);const kids=k=>SUB[k]?[k,...SUB[k]].filter(T):null;
- const cnt=t=>(t[2]||0)+(SUB[t[0]]||[]).reduce((a,k)=>{const c=T(k);return a+(c&&c[2]||0)},0);
- const PC=PARENT[cur]||cur;if(SUB[PC])OPEN.add(PC);
- const item=t=>{if(!t)return '';const k=t[0],L=kids(k),op=L&&OPEN.has(k),n=cnt(t);
-  const head=`<div class="nvi${on(k)&&!L?' cur':''}"><button data-tab="${k}" ${on(k)&&!L?'aria-current="page"':''} class="nvl"><span>${NAVN[k]||t[1]}</span>${n?`<span class="n">${n}</span>`:''}</button>${L?`<button class="tog" data-tog="${k}" aria-expanded="${!!op}" aria-label="${op?'收合':'展開'}${NAVN[k]||t[1]}">${op?'':`<small>${L.length}</small>`}<i class="${op?'dn':'rt'}"></i></button>`:''}</div>`;
-  return head+(op?`<div class="nvk">${L.map(c=>{const ct=T(c);return `<button data-tab="${c}" ${cur===c?'aria-current="page"':''}><span>${ct[1]}</span>${ct[2]?`<span class="n">${ct[2]}</span>`:''}</button>`}).join('')}</div>`:'')};
+function nav(){const on=k=>cur===k||PARENT[cur]===k;const T=k=>TABS.find(x=>x[0]===k);
+ const item=t=>{if(!t)return '';const k=t[0];return `<div class="nvi${on(k)?' cur':''}"><button data-tab="${k}" ${on(k)?'aria-current="page"':''} class="nvl"><span>${NAVN[k]||t[1]}</span></button></div>`};
  document.getElementById('nav').innerHTML=GROUPS.map(([g,L])=>{const its=L.map(T).filter(Boolean);return its.length?'<div class="grp">'+g+'</div>'+its.map(item).join(''):''}).join('');
+ if(window.shellBell)shellBell();
  document.getElementById('mtabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${n}</button>`).join('')}
 function subTabs(){const p=PARENT[cur]||cur,L=SUB[p];if(!L)return '';return `<div class="subt">${[p,...L].map(k=>{const t=TABS.find(x=>x[0]===k);return t?`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${t[1]}${t[2]?`<span class="n">${t[2]}</span>`:''}</button>`:''}).join('')}</div>`}
 // ===== 工作包 6：總部真資料。上方「即時」由資料庫計算，下方原本的試算標示「模擬」 =====
@@ -1240,7 +1253,7 @@ async function enterHQ(u,demo){ME=u;
  if(u.role==='business'){try{await api('/auth/logout',{method:'POST',noGate:true})}catch(e){}showGate('商用客戶功能擴展中，敬請期待。');return}
  if(u.role==='advisor'){location.href='consultant.html';return}
  document.getElementById('gate').hidden=true;
- document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
+ document.getElementById('who').textContent=(u.role==='hq'&&u.store?'門市主管':(ROLE[u.role]||''))+'｜'+u.name;document.getElementById('acName').textContent=u.name;document.getElementById('swName').textContent=u.name;document.getElementById('swAv').innerHTML=JJJP.img(u.name,28);document.getElementById('acAv').innerHTML=JJJP.img(u.name,44);document.getElementById('acRole').textContent=(u.role==='hq'?(u.store?'門市主管':'總部'):(ROLE[u.role]||''))+(u.email&&DEMO_E[u.email]?'｜'+DEMO_E[u.email]:'');
  document.getElementById('scope').innerHTML='門市 <b>'+esc(u.role==='hq'&&!u.store?'全部試點門市':SHORT(u.store))+'</b>';if(u.role==='hq'&&u.store)LD.mst=u.store; // 門市主管只看自己的門市
  const ai=TABS.findIndex(t=>t[0]==='acct');if((u.role!=='hq'||u.store)&&ai>=0)TABS.splice(ai,1);
  if(!TABS.some(t=>t[0]===cur))cur='live';
@@ -1376,6 +1389,27 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-pkpsave]
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
  if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});
+(function(){const $=id=>document.getElementById(id),pops=['gSearchPop','bellPop','swPop'],btns={bellPop:'bellBtn',swPop:'swBtn'};
+const closeAll=except=>{pops.forEach(p=>{if(p===except)return;$(p).hidden=true;if(btns[p])$(btns[p]).setAttribute('aria-expanded','false')})};
+const toggle=p=>{const o=$(p).hidden;closeAll(p);$(p).hidden=!o;if(btns[p])$(btns[p]).setAttribute('aria-expanded',String(o))};
+window.shellBell=function(){const L=TABS.filter(t=>t[2]>0),n=L.reduce((a,t)=>a+t[2],0),b=$('bellN');if(!b)return;b.hidden=!n;b.textContent=n;$('bellBtn').setAttribute('aria-label',n?'通知，'+n+' 件待處理':'通知，目前沒有待處理');
+ $('bellPop').innerHTML=L.length?'<div class="t">待處理事項</div>'+L.map(t=>`<div class="row"><span>${t[1]} <b>${t[2]}</b></span><button type="button" data-tab="${t[0]}" aria-label="前往${t[1]}">前往</button></div>`).join(''):'<div class="em">目前沒有待處理事項</div>'};
+$('bellBtn').addEventListener('click',e=>{e.stopPropagation();toggle('bellPop')});
+$('swBtn').addEventListener('click',e=>{e.stopPropagation();toggle('swPop')});
+async function search(){const q=$('gSearch').value.trim().toLowerCase();if(!q)return;const P=$('gSearchPop');
+ try{if(!LD.hh){const a=await api('/admin/households');LD.hh=a.households}}catch(e){}
+ try{if(!LD.wo){LD.wo=(await api('/admin/workorders')).orders}}catch(e){}
+ const has=(o,ks)=>ks.some(k=>String(o[k]==null?'':o[k]).toLowerCase().includes(q));
+ const H=(LD.hh||[]).filter(h=>has(h,['name','phone','owner','code'])).slice(0,5),W=(LD.wo||[]).filter(o=>has(o,['code','household','phone'])).slice(0,5);
+ let h='';if(H.length)h+='<div class="t">家庭</div>'+H.map(x=>`<div class="row"><span>${esc(x.name)}</span><button type="button" data-tab="hh" aria-label="前往家庭頁看${esc(x.name)}">家庭頁</button></div>`).join('');
+ if(W.length)h+='<div class="t">工單</div>'+W.map(x=>`<div class="row"><span>${esc(x.code||'')} ${esc(x.household||'')}</span><button type="button" data-tab="wo" aria-label="前往工單頁看${esc(x.code||x.household||'')}">工單頁</button></div>`).join('');
+ P.innerHTML=h||'<div class="em">找不到符合的家庭或工單</div>';closeAll('gSearchPop');P.hidden=false}
+$('gSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+$('gSearchPop').addEventListener('click',e=>{if(e.target.closest('button'))$('gSearchPop').hidden=true});
+$('bellPop').addEventListener('click',e=>{if(e.target.closest('button'))toggle('bellPop')});
+document.addEventListener('click',e=>{if(!e.target.closest('#shell'))closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+shellBell()})();
 authStart();
 })();
 </script>
@@ -1391,7 +1425,7 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.gb');if(g){const r=g.getBoundingClientRect();show(g,r.left,r.bottom)}});
 document.addEventListener('focusout',()=>{if(!pinned)hide()});
 addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261130d"></script><script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261207a"></script><script>
 // 12/06 S19：手機版選單抽屜＋表格轉卡片（每格加上欄名）
 (function(){const B=document.body,btn=document.getElementById('navBtn');const set=o=>{B.classList.toggle('navon',o);btn&&btn.setAttribute('aria-expanded',o)};
  btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));

@@ -8,10 +8,10 @@
   if (!document.getElementById('a8css')) {
     const st = document.createElement('style'); st.id = 'a8css'; st.textContent = `
 .a8chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.a8card{margin:10px 12px 0;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:14px}
-.a8task{display:flex;gap:12px;align-items:center;width:calc(100% - 24px);text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
+.a8card{margin:10px 20px 0;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:14px}
+.a8task{display:flex;gap:12px;align-items:center;width:calc(100% - 40px);text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
 .a8task img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:#F4F2F0}
-.a8stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 12px 0;text-align:center}
+.a8stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 20px 0;text-align:center}
 .a8stat div{background:#fff;border-radius:14px;padding:10px 4px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.a8stat b{font-size:1.35em;display:block}
 .a8seg{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .a8seg .n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E6E1DD;font-weight:700;font-size:13px}
@@ -23,7 +23,7 @@
 .a8bar{height:10px;border-radius:5px;background:#E6E1DD;overflow:hidden;margin-top:6px}.a8bar i{display:block;height:100%;background:var(--brand)}
 .a8row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.93em}.a8row:last-child{border-bottom:0}
 .a8line{width:100%;min-height:46px;text-align:center;justify-content:center;display:flex;align-items:center;border-radius:23px;border:0;background:#06C755;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-.a8tabs{display:flex;gap:6px;margin:12px 12px 0}.a8tabs button{flex:1;padding:8px 0;border-radius:10px;font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;cursor:pointer}.a8tabs button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.a8tabs{display:flex;gap:6px;margin:12px 20px 0}.a8tabs button{flex:1;padding:8px 0;border-radius:10px;font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;cursor:pointer}.a8tabs button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .a8hero{margin:12px;height:150px;border-radius:16px;background:#EEE center/cover no-repeat;position:relative}.a8hero .a8chip{position:absolute;left:10px;top:10px}`;
     document.head.appendChild(st);
   }

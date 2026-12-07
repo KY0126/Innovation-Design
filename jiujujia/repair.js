@@ -41,12 +41,28 @@
 .rwCode{display:flex;justify-content:center;gap:10px;margin:14px 0}
 .rwCode span{width:60px;height:78px;border:3px solid #C42D5A;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.4em;font-weight:500;color:#C42D5A;background:#fff}
 .rwIn{display:block;margin:14px auto;width:220px;text-align:center;font-size:2.2em;letter-spacing:.45em;padding:8px 0 8px .45em;border:3px solid #C42D5A;border-radius:12px}
-.rwLine{background:#8CABD9;min-height:100%;padding:12px}
-.rwB{display:flex;gap:8px;margin-bottom:12px}.rwB .av{width:34px;height:34px;border-radius:50%;background:#C42D5A;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.rwB .bb{background:#fff;border-radius:14px;padding:10px 12px;flex:1}.rwB .tm{font-size:.75em;color:#2C3A55;align-self:flex-end}
-.rwB .bt{display:block;width:100%;border:0;background:none;font:inherit;border-top:1px solid #E5E5E5;margin-top:8px;padding-top:6px;text-align:center;color:#1D6EC8;cursor:pointer}
-.rwLtop{display:flex;align-items:center;gap:8px;background:#242A36;color:#fff;padding:12px 14px}.rwLtop h1{flex:1;font-size:1.05em;margin:0;color:#fff;text-align:left}
-.rwLtop .back{background:none;border:0;color:#fff;font:inherit;cursor:pointer}.rwLtop small{color:#C8CDD8;font-size:.78em}
+.rwL{display:flex;flex-direction:column;height:100%;min-height:0}
+.rwLtop{display:flex;align-items:center;gap:8px;background:#242A36;color:#fff;padding:10px 12px;flex:none}.rwLtop .tt{flex:1;display:flex;flex-direction:column;line-height:1.25;font-size:1.02em;font-weight:500;text-align:left}.rwLtop small{color:#C8CDD8;font-size:.76em;font-weight:400}
+.rwLtop .back{background:none;border:0;color:#fff;font:inherit;font-size:1.5em;cursor:pointer;padding:0 6px;line-height:1}
+.rwL button:focus-visible,.rwMenu button:focus-visible{outline:3px solid #E8A33D;outline-offset:-3px}
+.rwLine{background:#8CABD9;flex:1;min-height:0;overflow-y:auto;padding:12px 10px;-webkit-overflow-scrolling:touch}
+.rwB{display:flex;gap:7px;margin-bottom:12px;align-items:flex-start}.rwB.me{justify-content:flex-end;align-items:flex-end}.rwB img{flex:none;border-radius:50%}
+.rwB .col{display:flex;flex-direction:column;gap:3px;max-width:78%;min-width:0}.rwB .nm{font-size:.76em;color:#2C3A55}
+.rwB .wrap{display:flex;gap:5px;align-items:flex-end}.rwB.me .wrap{flex-direction:row-reverse}
+.rwB .bb{background:#fff;border-radius:4px 16px 16px 16px;padding:9px 12px;line-height:1.5;color:#222;overflow-wrap:anywhere}
+.rwB.me .bb{background:#8DE055;border-radius:16px 4px 16px 16px}
+.rwB .tm{font-size:.7em;color:#2C3A55;flex:none;white-space:nowrap}
+.rwFx{background:#fff;border-radius:14px;overflow:hidden;width:250px;max-width:100%;color:#222}
+.rwFx .hd{padding:6px 12px;font-size:.82em;font-weight:500;color:#fff;background:#06A04B}.rwFx .hd.am{background:#E07B00}.rwFx .hd.rd{background:#C42D5A}.rwFx .hd.bl{background:#1D6EC8}
+.rwFx .bd{padding:10px 12px}.rwFx .ti{font-weight:500;margin-bottom:6px}
+.rwFx .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:.9em}.rwFx .kv span:first-child{color:#777;flex:none}.rwFx .kv span:last-child{text-align:right}
+.rwFx .ft{padding:0 20px 10px;display:flex;flex-direction:column;gap:6px}
+.rwFx .fb{border:0;border-radius:8px;padding:9px 6px;font:inherit;font-size:.92em;cursor:pointer;background:#06A04B;color:#fff}
+.rwFx .fb.sec{background:#fff;color:#222;border:1px solid #D0D0D0}
+.rwMenuBar{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;border-top:1px solid #D7D2CD;background:#F4F4F4;color:#555;font:inherit;font-size:.82em;padding:6px;cursor:pointer}
+.rwMenu{flex:none;position:relative;background:#fff;line-height:0}.rwMenu img{width:100%;height:auto;display:block}
+.rwMenu button{position:absolute;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.rwNote{flex:none;font-size:.75em;color:#777;text-align:center;padding:6px 10px;background:#fff;border-top:1px solid #EEE}
 .rwBt{display:flex;gap:8px;margin-top:10px}.rwBt .btn{flex:1;margin:0}
 .rwSlot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rwSlot button{border:1px solid #D7D2CD;background:#fff;border-radius:18px;padding:6px 12px;font:inherit;cursor:pointer}
 .rwSlot button[aria-pressed="true"]{background:#C42D5A;border-color:#C42D5A;color:#fff}
@@ -89,13 +105,65 @@
   };
 
   // ---------- ⑥ LINE 通知家人（示意） ----------
-  V.rwl = () => {
-    const r = get(kOf(ins())), L = r.msgs || [];
-    const go = b => /位置/.test(b) ? 'trk' : /完工/.test(b) ? 'rwr' : '';
-    return `<div class="rwLtop"><button class="back" data-a="back" aria-label="返回上一頁">‹</button><h1>揪居家<br><small>LINE 官方帳號（示意）</small></h1></div><div class="scroll"><div class="rwLine">
-    ${L.length ? L.map(m => `<div class="rwB"><span class="av">揪</span><div class="bb">${esc(m.text)}${m.btn ? `<button class="bt" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div><span class="tm">${hm(m.t)}</span></div>`).join('') : '<div class="card">師傅出發、到府確認本人、施工完成時，會用 LINE 通知長輩指定的家人。</div>'}
-    <div class="card" style="font-size:.85em">只通知長輩指定的家人；訊息不寫地址、不附長輩照片。</div></div></div>`;
+  const RWL_TABS = [
+    { img: 'home/line/tab_jjj.jpg', alt: '揪居家選單：居家診斷、長輩關懷、安裝進度、揪心願、預約門市、揪問 AI', cells: ['居家診斷', '長輩關懷', '安裝進度', '揪心願', '預約門市', '揪問 AI'] },
+    { img: 'home/line/tab_deals.jpg', alt: '五子登科好康選單：門市型錄、查詢門市、線上購物、折價券、App 下載、會員綁定', cells: ['門市型錄', '查詢門市', '線上購物', '折價券', 'App 下載', '會員綁定'] }];
+  // 每個格子：優先找題庫哪一題（q 含此字）、找不到時的回答
+  const RWL_ANS = {
+    '居家診斷': ['居家診斷要怎麼做', '先做免費居家診斷：回答幾題，再用手機掃一遍臥室到浴室，就能看到哪裡要先改善。'],
+    '長輩關懷': ['', '長輩關懷會在夜間感應到異常時通知你；進浴室超過 30 分鐘沒回應，會先問長輩，再通知你與就近聯絡人。'],
+    '安裝進度': ['誰會來家裡安裝', '到 App 的「安裝進度」可以看師傅是否出發、到府與施工完成。'],
+    '揪心願': ['揪心願怎麼玩', '揪心願可以讓全家一起許願、投票，決定下一步想為爸媽的家改善什麼。'],
+    '預約門市': ['怎麼預約門市諮詢', '到 App 的「預約門市」選門市與時段，店員會先確認需求再回覆你。'],
+    '揪問 AI': ['', '我是揪揪，可以回答方案、費用、安裝與關懷的問題。直接輸入你想問的事就可以。'],
+    '門市型錄': ['', '門市型錄可以在 App 的商品頁查看；實際品項與價格以門市店員報價為準。'],
+    '查詢門市': ['哪裡有試辦門市', '試辦門市會依你的所在地推薦，可到 App 的「預約門市」查看。'],
+    '線上購物': ['', '線上購物的連結會在正式版開通；目前請先預約門市，由店員為你評估。'],
+    '折價券': ['', '折價券會在正式版放進會員中心，到時可以在這裡查看與使用。'],
+    'App 下載': ['要下載', '用手機瀏覽器開啟揪居家網頁，就能加入主畫面當 App 使用。'],
+    '會員綁定': ['', '綁定方法：到 App 的會員中心，產生 6 碼綁定碼，再把這 6 碼傳到這個官方帳號，就完成 LINE 綁定。']
   };
+  const rwlAnswer = w => {
+    const [qk, fb] = RWL_ANS[w] || ['', ''], KB = (window.JJJKB || []).filter(x => x.ch !== 'app');
+    if (w === '會員綁定') return fb;
+    const hit = (qk && KB.find(x => x.q.includes(qk))) || KB.find(x => x.q.includes(w) || String(x.k || '').split('、').some(t => t.trim() === w));
+    return hit ? hit.a : (fb || '這題我先幫你記下來，也可以到 App 的「預約門市」問店員。');
+  };
+  const rwlS = () => S.rwl || (S.rwl = { open: true, tab: 0, chat: [] });
+  const RWL_CARDS = [
+    { c: '', h: '方案好了｜林媽媽家', kv: [['一次費用', 'NT$5,900'], ['每月', 'NT$299']], b: [['看報價', ''], ['問門市', '']] },
+    { c: 'bl', h: '昨晚還好嗎', kv: [['林媽媽', '02:14 進浴室'], ['已確認', '我很好']], b: [['看關懷紀錄', '']] },
+    { c: 'rd', h: '請關心一下', kv: [['林媽媽', '02:14 進浴室'], ['狀況', '超過 30 分鐘未回應']], b: [['打給林媽媽', ''], ['請王阿姨去看看', '']] },
+    { c: 'am', h: '施工完成', kv: [['項目', '揪夜安標準安裝包'], ['施工保固', '到 2027/12/09']], b: [['看完工報告', 'rwr'], ['評價這次服務', '']] }];
+  V.rwl = () => {
+    const r = get(kOf(ins())), L = r.msgs || [], st = rwlS(), T = RWL_TABS[st.tab] || RWL_TABS[0], t0 = new Date(); t0.setHours(9, 30, 0, 0);
+    const av = window.JJJP.role('lineoa', 30), tm = t => `<span class="tm">${hm(t)}</span>`;
+    const go = b => /位置/.test(b) ? 'trk' : /完工/.test(b) ? 'rwr' : '';
+    const oa = (inner, t) => `<div class="rwB">${av}<div class="col"><div class="wrap">${inner}${tm(t)}</div></div></div>`;
+    const cards = RWL_CARDS.map((c, i) => oa(`<div class="rwFx"><div class="hd ${c.c}">${esc(c.h)}</div><div class="bd">${c.kv.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div><div class="ft">${c.b.map(([n, g], j) => `<button class="fb${j ? ' sec' : ''}" data-a="rwlBtn" ${g ? `data-go="${g}"` : ''}>${esc(n)}</button>`).join('')}</div></div>`, t0.getTime() + (i + 1) * 60000)).join('');
+    const chat = st.chat.map(m => m.me ? `<div class="rwB me"><div class="col"><div class="wrap"><div class="bb">${esc(m.text)}</div>${tm(m.t)}</div></div></div>`
+      : `<div class="rwB">${window.JJJP.role('jiujiu', 30)}<div class="col"><div class="nm">${esc(window.JJJP.roles.jiujiu.n)}</div><div class="wrap"><div class="bb">${esc(m.text)}</div>${tm(m.t)}</div></div></div>`).join('');
+    const real = L.map(m => oa(`<div class="bb">${esc(m.text)}${m.btn ? `<button class="fb" style="display:block;width:100%;margin-top:8px" data-a="rwlBtn" ${go(m.btn) ? `data-go="${go(m.btn)}"` : ''}>${esc(m.btn)}</button>` : ''}</div>`, m.t)).join('');
+    const cell = (n, i) => `<button type="button" data-a="rwlCell" data-w="${esc(n)}" aria-label="${esc(n)}" style="left:${(i % 3) * 33.333}%;top:${13.69 + Math.floor(i / 3) * 43.155}%;width:33.333%;height:43.155%"></button>`;
+    return `<div class="rwL"><div class="rwLtop"><button class="back" data-a="back" aria-label="返回上一頁">‹</button>${window.JJJP.role('lineoa', 32)}<span class="tt"><span>揪居家｜五子登科</span><small>${esc(window.JJJP.roles.lineoa.id)}</small></span></div>
+    <div class="rwLine" id="rwLine" role="log" aria-label="LINE 對話">
+    ${oa(`<div class="bb">綁定好了！之後林媽媽家的重要通知會傳到這裡。</div>`, t0.getTime())}${cards}${real}${chat}</div>
+    <button type="button" class="rwMenuBar" data-a="rwlMenu" aria-expanded="${st.open}" aria-controls="rwMenu">選單 ${st.open ? '▾' : '▴'}</button>
+    ${st.open ? `<div class="rwMenu" id="rwMenu"><img src="${T.img}" alt="${esc(T.alt)}" width="1250" height="862"><button type="button" data-a="rwlTab" data-i="0" aria-label="切換到揪居家選單" style="left:0;top:0;width:50%;height:13.69%"></button><button type="button" data-a="rwlTab" data-i="1" aria-label="切換到五子登科好康選單" style="left:50%;top:0;width:50%;height:13.69%"></button>${T.cells.map(cell).join('')}</div>` : ''}
+    <div class="rwNote">Demo 示範訊息，不會真的傳送；要收到 LINE 通知請到會員中心用 6 碼綁定。</div></div>`;
+  };
+  const rwlBottom = () => requestAnimationFrame(() => { const el = document.getElementById('rwLine'); if (el) el.scrollTop = el.scrollHeight; });
+  const _rwl = V.rwl; V.rwl = () => { const h = _rwl(); rwlBottom(); return h; };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a="rwlTab"],[data-a="rwlCell"],[data-a="rwlMenu"],[data-a="rwlBtn"]'); if (!b) return;
+    const a = b.dataset.a, st = rwlS();
+    if (a === 'rwlBtn') { if (!b.dataset.go) toast('Demo 示範按鈕'); return; }
+    if (a === 'rwlTab') { st.tab = +b.dataset.i; return J.render(); }
+    if (a === 'rwlMenu') { st.open = !st.open; return J.render(); }
+    const w = b.dataset.w, now = Date.now();
+    st.chat.push({ me: true, text: w, t: now }, { text: rwlAnswer(w), t: now + 1000 });
+    J.render();
+  });
 
   // ---------- ⑦ 完工報告 ----------
   V.rwr = () => {
@@ -140,7 +208,7 @@
     const o = ins(); if (!o || !o.code) return; const k = kOf(o), r = get(k);
     const add = (html, after) => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; (after || sc.firstElementChild) ? (after || sc.firstElementChild).after(el) : sc.prepend(el); return el; };
     if (v === 'ip' || v === 'm2') {
-      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 24px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
+      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 40px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
     }
     if (v === 'ip') {
       add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>全國修繕工坊</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給修繕工坊｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);

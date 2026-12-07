@@ -25,13 +25,13 @@
     const s = document.createElement('style'); s.id = 'lg4Css'; s.textContent = `
 .rwx{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #F0ECE8;padding:13px 0;font:inherit;text-align:left}
 .rwx:first-child{border-top:0}.rwx small{display:block;color:#888;font-size:.8em}
-.box2{background:var(--card);margin:10px 12px;border-radius:14px;padding:0 14px}
+.box2{background:var(--card);margin:10px 20px;border-radius:14px;padding:0 14px}
 .sw{width:44px;height:26px;border-radius:13px;background:#D8D2CC;position:relative;flex:none}.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s}
 .sw.on{background:var(--brand)}.sw.on::after{left:21px}.sw.lock{background:#B9B3AE}
 .rwx .act{color:var(--brand);font-weight:700;font-size:.85em;flex:none}
 .lgOv{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:60;display:flex;align-items:flex-end}
 .lgOv .sh{background:#fff;border-radius:20px 20px 0 0;width:100%;padding:16px 4px 14px}
-.lgOv .wait{margin:0 12px;padding:6px 6px 0}.lgOv .big{font-size:1.25em;font-weight:900;margin:0 12px 6px}
+.lgOv .wait{margin:0 20px;padding:6px 6px 0}.lgOv .big{font-size:1.25em;font-weight:900;margin:0 20px 6px}
 .lgOv .ln{display:flex;gap:10px;padding:9px 0;border-top:1px solid #F0ECE8;font-size:.92em}.lgOv .ln span:first-child{color:#888;flex:none;width:64px}
 .lgOv .bt{padding:8px 12px 0}.lgOv .bt .btn{margin:0}.lgOv .bt .btn+.btn{margin-top:8px}
 .lgInvRow{display:flex!important;align-items:center;gap:12px;border:0;background:none;font:inherit;text-align:left;padding:12px 0;border-top:1px solid var(--line,#EEE)}
@@ -39,8 +39,8 @@
 .lgMem{display:flex!important;align-items:center;gap:12px}.lgMem>img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}.lgMem>span:first-of-type{flex:1}
 .lgInvRow .n{flex:1;min-width:0}.lgInvRow .n b{display:block;font-weight:600}.lgInvRow .n .muted{display:block;font-size:.85em}
 .lgInvRow .mg{color:#555;font-size:.9em;flex:none;border:1px solid #D8D2CC;border-radius:999px;padding:4px 12px}
-.lgCode{margin:6px 12px 0;background:#F6F4F1;border-radius:14px;padding:14px;text-align:center}.lgCode b{display:block;font-size:1.8em;letter-spacing:6px;margin:4px 0}.lgCode small{color:#777;font-size:.82em}
-.lgAi{background:var(--card);margin:10px 12px;border-radius:14px;padding:12px 14px;font-size:.9em;line-height:1.6;border:1px solid #EAE5E0}
+.lgCode{margin:6px 20px 0;background:#F6F4F1;border-radius:14px;padding:14px;text-align:center}.lgCode b{display:block;font-size:1.8em;letter-spacing:6px;margin:4px 0}.lgCode small{color:#777;font-size:.82em}
+.lgAi{background:var(--card);margin:10px 20px;border-radius:14px;padding:12px 14px;font-size:.9em;line-height:1.6;border:1px solid #EAE5E0}
 .lgAi b{display:block;font-size:1.05em;margin-bottom:4px}.lgAi .btn{margin-top:8px}
 .pks{display:inline-block;width:72px;text-align:center;justify-self:end;flex:none;padding:2px 0;border-radius:999px;font-size:.82em;border:1px solid #D8D2CC;background:#fff;color:#555;min-width:0}
 .pks.ok{color:#1E7B45;border-color:#BFE3CB}.pks.on{color:#A3002E;border-color:#F2B8C6}
@@ -102,7 +102,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       if (box && !box.querySelector('[data-go="c2edit"]')) box.insertAdjacentHTML('beforeend', `<button class="row" data-go="c2edit" style="width:100%"><span>第二聯絡人（物業、保全）</span><span class="muted">${ld().c2 ? esc(ld().c2.w) : '未設定'} <span class="chev">›</span></span></button><button class="row" data-go="consents" style="width:100%"><span>個資與同意紀錄</span><span class="chev">›</span></button>`);
       // 成員加示範頭像
       const AVN = { 李小姐: 'li', 陳小姐: 'chen', 林小姐: 'sis', 李大哥: 'boss', 鄭阿姨: 'chen', 王阿姨: 'wang' };
-      const mc = view.querySelector('.scroll > .card'); if (mc) [...mc.querySelectorAll(':scope > .row')].forEach((r, i) => { if (r.classList.contains('lgMem') || r.classList.contains('lgInvRow')) return; const nm = ((r.querySelector('b') || {}).textContent || '').trim(); const k = AVN[nm] || ['li', 'boss', 'chen', 'sis'][i % 4]; r.classList.add('lgMem'); r.insertAdjacentHTML('afterbegin', `<img src="home/av/${k}.png" alt="">`); });
+      const mc = view.querySelector('.scroll > .card'); if (mc) [...mc.querySelectorAll(':scope > .row')].forEach((r, i) => { if (r.classList.contains('lgMem') || r.classList.contains('lgInvRow')) return; const nm = ((r.querySelector('b') || {}).textContent || '').trim(); r.classList.add('lgMem'); r.insertAdjacentHTML('afterbegin', JJJP.av(nm) ? `<img src="${JJJP.av(nm)}" alt="">` : `<span class="jpav jptx" aria-hidden="true" style="width:40px;height:40px;font-size:17px">${esc(nm.slice(0, 1))}</span>`); });
       const ok = [...view.querySelectorAll('.okbox')].find(x => /邀請碼/.test(x.textContent));
       if (ok && S.invite) { // 參考 Apple 家人共享、Google 家庭群組：邀請中的人列在成員清單，點進去管理（重新傳送、取消）
         const inv = ld().inv, exp = (() => { const d = new Date(Date.now() + 7 * 864e5); return `${d.getMonth() + 1}/${d.getDate()}`; })();
@@ -110,7 +110,7 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       }
       if (F().invSheet && S.invite && !view.querySelector('.lgOv')) view.insertAdjacentHTML('beforeend', `<div class="lgOv" data-lginvx="bg" role="dialog" aria-modal="true" aria-label="管理邀請"><div class="sh"><div class="big">管理邀請</div>
         <div class="lgCode"><small>邀請碼</small><b>${esc(S.invite)}</b><small>家人註冊後輸入，7 天內有效，只能用一次</small></div>
-        <div class="box2" style="margin:10px 12px 0"><button class="rwx" data-lginva="line"><span>用 LINE 傳送邀請碼</span></button><button class="rwx" data-lginva="copy"><span>複製邀請碼</span></button><button class="rwx" data-lginva="elder"><span>${EN()}的確認畫面<small>家人加入前，由${EN()}選可查看的內容</small></span></button><button class="rwx" data-lginva="cancel"><span style="color:var(--brand)">取消邀請</span></button></div>
+        <div class="box2" style="margin:10px 20px 0"><button class="rwx" data-lginva="line"><span>用 LINE 傳送邀請碼</span></button><button class="rwx" data-lginva="copy"><span>複製邀請碼</span></button><button class="rwx" data-lginva="elder"><span>${EN()}的確認畫面<small>家人加入前，由${EN()}選可查看的內容</small></span></button><button class="rwx" data-lginva="cancel"><span style="color:var(--brand)">取消邀請</span></button></div>
         <div class="bt"><button class="btn ghost" data-lginvx="x">關閉</button></div></div></div>`);
     }
     if (v === 'nset' && !view.querySelector('[data-lgmkt]')) { // 必要通知鎖住；行銷訊息另外同意
@@ -126,16 +126,13 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       const sum = view.querySelector('.essum'); const rent = /租/.test(S.esc.pay || '');
       if (sum) sum.insertAdjacentHTML('afterend', `<div class="bk" data-lgshop="1">${CS('結帳前請閱讀', ['<b>7 天猶豫期</b>：收到商品 7 天內可退貨，商品需完整', '<b>安裝</b>：師傅到府安裝並回收舊機；安裝後的施工費不退', rent ? '<b>以租代買</b>：期滿前設備屬全國電子，期滿歸你；提前解約依租約計算' : '<b>發票</b>：開立電子發票，存到你的會員載具'], [ck('shop7', '我已閱讀退貨與 7 天猶豫期說明', F().shop7)].concat(rent ? [ck('rent', '我已閱讀並同意以租代買租約', F().rent)] : []), '看完整條款')}</div>`);
     }
-    if (v === 'ai' && !ld().ai && !view.querySelector('.lgAi')) { // 揪問 AI 第一次使用
-      const sc = view.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div class="lgAi"><b>揪問 AI 使用說明</b>・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」<button class="btn ghost" data-lg="aiOk">我知道了</button></div>`);
-    }
   });
 
   // AR 第一次開相機前先說明
   function arSheet() {
     const v = document.getElementById('view'); if (!v || v.querySelector('.lgOv')) return;
     v.insertAdjacentHTML('beforeend', `<div class="lgOv" role="dialog" aria-modal="true" aria-label="開相機前說明"><div class="sh bk"><div class="big">相機使用說明</div><div class="wait"><div class="ln"><span>拍什麼</span><span>只量地面、門框、門檻，不拍人</span></div><div class="ln"><span>存多久</span><span>只存量到的尺寸；照片量完就刪除</span></div><div class="ln"><span>給誰看</span><span>你的門市店員和到府師傅</span></div></div>
-      <div style="padding:0 12px">${ck('ar', `我已了解，並已取得${EN()}同意在家中量測`, F().arCk)}</div><div class="bt"><button class="btn ${F().arCk ? '' : 'off'}" data-lg="arOk">開啟相機</button><button class="btn ghost" data-lg="arNo">先不要</button></div></div></div>`);
+      <div style="padding:0 20px">${ck('ar', `我已了解，並已取得${EN()}同意在家中量測`, F().arCk)}</div><div class="bt"><button class="btn ${F().arCk ? '' : 'off'}" data-lg="arOk">開啟相機</button><button class="btn ghost" data-lg="arNo">先不要</button></div></div></div>`);
   }
   document.addEventListener('click', e => {
     const ar = e.target.closest('#arBtn[data-go="arm"]'); if (ar && !ld().ar && !F().arPass) { e.stopImmediatePropagation(); e.preventDefault(); return arSheet(); }

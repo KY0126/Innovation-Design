@@ -17,7 +17,7 @@
 .trkEta b{display:block;font-size:1.6em;line-height:1.1}.trkEta span{font-size:.85em}
 .trkUpd{position:absolute;right:12px;top:12px;z-index:2;background:rgba(255,255,255,.95);border-radius:10px;padding:5px 9px;font-size:.8em;color:#6F6670}
 .trkDemo{position:absolute;left:12px;bottom:10px;z-index:2;background:rgba(255,255,255,.92);border-radius:8px;padding:3px 8px;font-size:.75em;color:#6F6670}
-.trkTech{display:flex;gap:12px;align-items:center}.trkTech img{width:52px;height:62px;flex:none}
+.trkTech{display:flex;gap:12px;align-items:center}.trkTech img:not(.jpav){width:52px;height:62px;flex:none}
 .trkTL{display:flex;flex-direction:column;gap:6px;font-size:.92em}.trkTL div{display:flex;align-items:center;gap:8px}.trkTL i{width:10px;height:10px;border-radius:5px;flex:none;background:#D4CFD3}.trkTL .on i{background:#C42D5A}
 .trdMap{height:150px;position:relative;background:#EEE}.trdMap .map{position:absolute;inset:0}
 .trdBt{display:flex;gap:8px;margin-top:10px}.trdBt button{flex:1;margin:0}`; document.head.appendChild(s); }
@@ -32,13 +32,11 @@
     <div class="card" style="margin-top:12px"><div class="trkTL">
       <div class="on"><i></i><b>師傅已出發</b><span class="muted" id="trkGo"></span></div>
       <div><i></i><span class="muted">抵達｜施工｜驗收</span></div></div></div>
-    <div class="card"><div class="trkTech"><img src="map/real/icons/av_go.png" alt="">
-      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.08em">${esc(n)}</b><span style="color:#C8851A;font-size:.88em">★ 4.9（326 次）</span></div>
-      <div style="margin-top:2px"><span class="tag" style="display:inline-block">全國修繕工坊</span> <span class="tag ok" style="display:inline-block">✓ 居安規劃認證</span></div>
-      <div class="muted" style="font-size:.88em;margin-top:2px">編號 T-0318｜所屬：南區水電</div></div></div>
-      <div class="row" style="margin-top:6px"><span>車輛</span><span>墨灰工程車｜ABC-1234（示範）</span></div>
-      <div class="row"><span>今天帶的料</span><span style="text-align:right">${esc(job().split('：')[1] || job())}</span></div>
-      <div class="rs" style="margin-top:8px">開門前對照照片；到門口時，長輩手機會出現打卡碼。</div></div>
+    <div class="card"><div class="trkTech">${JJJP.img(n, 52)}
+      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:1.08em">${esc(n)}</b><span class="muted" style="font-size:.88em">全國修繕工坊</span><span style="color:#C8851A;font-size:.85em">★ 4.9</span></div>
+      <div class="muted" style="font-size:.88em;margin-top:2px">墨灰色工程車｜ABC-1234（示範）</div></div></div>
+      <div class="rs" style="margin-top:8px">到門口時，長輩手機會出現 4 碼打卡碼；開門前對照照片。</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="tag" data-go="techas">看師傅資料 ›</button></div></div>
     <div class="card"><div class="rs">這次要做｜${esc(o.code || 'W-20261127-06')}</div><b>${esc(job())}</b><div class="muted" style="font-size:.88em">長輩已同意正式報價</div></div>
     <div class="pad"><div class="rwBt" style="display:flex;gap:8px"><button class="btn" style="flex:1;margin:0" data-a="trkCall">撥打（轉接）</button><button class="btn ghost" style="flex:1;margin:0" data-go="rwl">LINE 通知</button></div>
       <div class="rs" style="margin-top:8px">位置只在師傅出發到抵達這段分享，抵達後停止；不保存行車軌跡。為保護師傅隱私，電話由門市轉接。</div></div></div>`;
@@ -54,7 +52,8 @@
     <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
       <div><div class="muted" style="font-size:.88em">${done.getMonth() + 1}月${done.getDate()}日（${ww}）</div><b style="font-size:1.12em">${esc(job().split('：')[0].replace(/安裝$/, ''))}安裝</b></div>
       <div style="text-align:right"><div class="muted" style="font-size:.8em">本次費用</div><b style="font-size:1.3em">${fee}</b></div></div>
-    <div class="card"><div class="trkTech"><img src="map/real/icons/av_free.png" alt=""><div style="flex:1"><b>${esc(n)}</b>｜T-0318<div class="muted" style="font-size:.88em">所屬：南區水電｜示範資料</div></div></div>
+    <div class="card"><div class="trkTech">${JJJP.img(n, 52)}<div style="flex:1"><b>${esc(n)}</b>｜<span class="muted">全國修繕工坊</span><div class="muted" style="font-size:.88em">示範資料</div></div><button class="tag" data-go="techas" style="flex:none">看師傅資料 ›</button></div></div>
+    <div class="sec">下次安排</div><div class="card">
       <div class="trdBt"><button class="btn ${pick === 'keep' ? '' : 'ghost'}" data-a="trdPick" data-k="keep" aria-pressed="${pick === 'keep'}">♡ 下次指定這位</button><button class="btn ${pick === 'swap' ? '' : 'ghost'}" data-a="trdPick" data-k="swap" aria-pressed="${pick === 'swap'}">下次換一位</button></div>
       <div class="rs" style="margin-top:8px">長輩、家人都可以評分；選擇只給門市排班參考，師傅看不到是誰選的。</div></div>
     <div class="sec">到府資訊</div><div class="card" style="padding:4px 14px">

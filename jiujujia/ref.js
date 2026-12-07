@@ -5,7 +5,7 @@
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, api, esc, toast, render } = J;
   const css = document.createElement('style');
-  css.textContent = `.rfw{margin:12px 12px 0}.rfw .tkw{margin-top:0}.rfw .tn{letter-spacing:3px}
+  css.textContent = `.rfw{margin:12px 20px 0}.rfw .tkw{margin-top:0}.rfw .tn{letter-spacing:3px}
 .rfcd{display:flex;gap:6px}.rfcd span{width:34px;height:42px;box-sizing:border-box;border:2px solid #D6003A;border-radius:6px;display:grid;place-items:center;font-size:22px;font-weight:900;color:#2B2B29;line-height:1}
 .rfn{width:22px;height:22px;border-radius:50%;background:#D6003A;color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center;line-height:1;vertical-align:middle;margin-left:6px}
 .rftb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-bottom:1px solid #E5E5E5}

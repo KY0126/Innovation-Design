@@ -105,7 +105,7 @@ test('6 居家評估紀錄：家的首頁一張卡，未送出可直接開送出
   await card.locator('[data-d5r="send"]').click();
   await expect(page.locator('[data-d5sheet="send"]')).toBeVisible();
   await page.click('[data-d5="sendGo"]');
-  await expect(page.locator('.top h1')).toHaveText('預約門市諮詢');
+  await expect(page.locator('.top h1')).toHaveText('預約門市');
   await page.evaluate(() => { window.JJJAPP.S.stack = ['home']; window.JJJ.go('m2'); });
   await expect(page.locator('[data-d5reccard="parents"] [data-d5recst]')).toHaveText('已送出');
   await expect(page.locator('[data-d5reccard="parents"] [data-d5r="send"]')).toHaveCount(0);

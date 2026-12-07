@@ -71,8 +71,8 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   await page.click('[data-lgck=mkt]'); await page.click('[data-lg=mktOk]');
   await expect(page.locator('[data-lgmkt]')).toHaveAttribute('aria-checked', 'true');
   await go(page, ['home', 'ai']);
-  await expect(page.locator('.lgAi')).toContainText('90 天');
-  await page.click('[data-lg=aiOk]'); await expect(page.locator('.lgAi')).toHaveCount(0);
+  await expect(page.locator('.ainote')).toContainText('90 天');
+  await page.click('.ainote'); await expect(page.locator('.ainote2')).toContainText('不要輸入');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.armode = 'ar'; A.S.stack = ['home', 'm2', 'b1', 'ar']; A.render(); });
   await page.click('#arBtn');
   await expect(page.locator('.lgOv')).toContainText('不拍人');
