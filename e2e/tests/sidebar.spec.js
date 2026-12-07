@@ -3,7 +3,7 @@ const { fresh, expect, tapDemo } = require('./helpers');
 // K11、K12（11/30 確認）：門市店員電腦版 5 組 16 項＋帳號區；總部側邊欄下拉收合、三組合成「管理」
 test('門市店員電腦版：4 組 15 項（會員查詢改由上方搜尋）、分組標題、底部帳號區可登出', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/consultant.html');
-  await page.click('#cLogin [data-demo]'); await page.waitForSelector('#nav button');
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForSelector('#nav button');
   await expect(page.locator('#nav .grp')).toHaveText(['今日工作', '案件', '售後', '工具']);
   await expect(page.locator('#nav button[data-v]')).toHaveCount(15)
   await expect(page.locator('#nav [data-v="member"]')).toHaveCount(0);
@@ -16,7 +16,7 @@ test('門市店員電腦版：4 組 15 項（會員查詢改由上方搜尋）�
   await expect(page.locator('.side #acct, .side .acct')).toHaveCount(0);
   await page.click('#swBtn'); await expect(page.locator('#acct')).toContainText('王小明');
   await page.click('#swPop [data-acc=out]'); await expect(page.locator('#swPop [data-acc=out]')).toHaveText('再按一次確認登出'); await page.click('#swPop [data-acc=out]');
-  await expect(page.locator('#cGate')).toBeVisible();
+  await expect(page.locator('#gate')).toBeVisible();
   expect(errs).toEqual([]);
 });
 test('總部：側邊欄只列主頁面、無子項與數字，子頁面走頁內分頁，連結搬到上方「開啟其他端」', async ({ page }) => {
@@ -47,7 +47,7 @@ test('總部：側邊欄只列主頁面、無子項與數字，子頁面走頁�
 });
 test('門市店員電腦版：上方搜尋手機帶出會員查詢、通知與開啟其他端', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/consultant.html');
-  await page.click('#cLogin [data-demo]'); await page.waitForSelector('#nav button');
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForSelector('#nav button');
   await expect(page.locator('#gSearch')).toHaveAttribute('placeholder', '輸入手機號碼查會員');
   await page.press('#gSearch', 'Enter'); await expect(page.locator('#mq')).toHaveCount(0);
   await page.fill('#gSearch', '0912000001'); await page.press('#gSearch', 'Enter');

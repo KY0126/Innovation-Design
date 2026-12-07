@@ -6,7 +6,7 @@ const ENTRIES = [
   ['consumer.html', /jiujujia\/app\.html/, '#loginForm', '會員登入'],
   ['technician.html', /jiujujia\/app\.html/, '#loginForm', '會員登入'],
   ['admin.html', /admin\.html/, '#gForm', '員工登入'],
-  ['consultant.html', /consultant\.html/, '#cLogin', '門市店員登入'],
+  ['consultant.html', /admin\.html\?next=consultant\.html/, '#gForm', '員工登入'],
 ];
 for (const [entry, url, form, title] of ENTRIES) {
   test(`入口 ${entry} → ${title}`, async ({ page }) => {
