@@ -109,6 +109,19 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 #cGate .er{color:#B33A1C;font-size:14px;margin-top:8px;min-height:1em}#cGate .oth{font-size:13px;color:#6F6670;margin-top:12px}#cGate .oth a{color:#D4003C;font-weight:700}
 @media (max-width:700px){#cGate .box{flex-direction:column}#cGate .sd{width:auto;padding:24px}}
 </style>
+<style>
+.shell{display:flex;align-items:center;gap:8px;margin-left:auto}.shell .shs,.shell .shp{position:relative}
+.shell input{min-height:44px;box-sizing:border-box;width:220px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
+.shell .shb{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit}
+.shell .shn{font-size:12px;background:var(--brand);color:#fff;border-radius:9px;padding:0 6px}
+.shell .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:260px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px}
+.shell .pop[hidden]{display:none}
+.shell .pop a,.shell .pop .row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+.shell .pop a:hover{background:var(--bg)}
+.shell .pop .row button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font:inherit;color:inherit}
+.shell .pop .row b{color:var(--brand)}.shell .pop .em{color:var(--muted);padding:10px}.shell .pop .t{color:var(--muted);font-size:12.5px;padding:4px 10px}
+@media (max-width:860px){.shell input{width:140px}}
+</style>
 </head>
 <body>
 <div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 AI 分析</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
@@ -122,7 +135,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
   <div class="acct" id="acct"></div>
  </aside>
  <div>
-  <div class="top"><h1 id="title">店員工作台</h1><div class="meta"><span>門市店員 <b id="who">—</b> <span class="certb" title="居安規劃認證：四門基礎課＋跌倒風險辨識進階課（取自既有教育訓練系統，示意）">居安規劃認證｜進階</span></span><span id="store">—</span></div><span class="proto" id="phaseChip" title="營運階段由總部在企業管理端切換（示範）"></span><span class="proto">原型：資料存在這台瀏覽器，非正式雲端</span><button class="b" id="guideBtn">導覽</button></div>
+  <div class="top"><h1 id="title">店員工作台</h1><div class="meta"><span>門市店員 <b id="who">—</b> <span class="certb" title="居安規劃認證：四門基礎課＋跌倒風險辨識進階課（取自既有教育訓練系統，示意）">居安規劃認證｜進階</span></span><span id="store">—</span></div><span class="proto" id="phaseChip" title="營運階段由總部在企業管理端切換（示範）"></span><span class="proto">原型：資料存在這台瀏覽器，非正式雲端</span><button class="b" id="guideBtn">導覽</button>
+   <div class="shell" id="shell"><div class="shs"><input type="search" id="gSearch" class="fld" placeholder="輸入手機號碼查會員" aria-label="輸入手機號碼查會員" inputmode="tel" autocomplete="off"></div>
+   <div class="shp"><button type="button" class="shb" id="bellBtn" aria-label="通知，目前沒有待處理" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">通知</span><span class="shn" id="bellN" hidden>0</span></button><div class="pop" id="bellPop" hidden role="region" aria-label="待處理事項"></div></div>
+   <div class="shp"><button type="button" class="shb" id="swBtn" aria-label="開啟其他端" aria-haspopup="true" aria-expanded="false">開啟其他端</button><div class="pop" id="swPop" hidden role="region" aria-label="其他端連結"><a href="app.html" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="admin.html" target="_blank" rel="noopener">企業管理端（電腦版）</a></div></div></div></div>
   <div class="mtabs" id="mtabs"></div>
   <main id="view" aria-live="polite">載入中…</main>
  </div>
@@ -134,8 +150,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const api=async(p,o={})=>{const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json','X-JJJ':'1'},body:o.body?JSON.stringify(o.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'操作失敗');return d};
 const LC={r:['紅燈','var(--r)'],y:['黃燈','var(--y)'],g:['綠燈','var(--g)']};
 // 側邊欄 5 組 16 項（11/30 使用者照表確認，MD 清單 K11、K12）：只看自己門市
-const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['member','會員查詢'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','師傅管理'],['act','活動']];
-const NAVG={wb:'今日工作',cases:'案件',member:'顧客',after:'售後',prod:'工具'};
+const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','師傅管理'],['act','活動']];
+const NAVG={wb:'今日工作',cases:'案件',after:'售後',prod:'工具'};
 const TABS=['案件摘要','AI 分析','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
 const ST={view:'wb',hid:3,tab:0,me:null,home:null,todos:null,plans:{},ids:[2,3,4]};
 const IDS=()=>ST.ids;
@@ -190,7 +206,7 @@ function mdx(v){const m=String(v||'').match(/(\d{4}-)?(\d{1,2})[\/-](\d{1,2})/);
 function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中｜售後','ok'];if(p.phase>=3){const pv=p.pv||{};return [pv.status==='差異已核准'?'施工中｜差異已核准':'待施工排程','am']}if(p.phase===2)return ['待長輩確認','am'];if(p.phase===1)return ['新進案件｜待查看 AI 分析',''];return ['尚未評估','gray']}
 function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().length};
  const h=NAV.map(([k,n])=>`${NAVG[k]?`<div class="grp">${NAVG[k]}</div>`:''}<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}><span>${n}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('');
- document.getElementById('nav').innerHTML=h;document.getElementById('mtabs').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${n}</button>`).join('')}
+ document.getElementById('nav').innerHTML=h;if(window.shellBell)shellBell(cnt);document.getElementById('mtabs').innerHTML=NAV.map(([k,n])=>`<button data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${n}</button>`).join('')}
 
 // 側邊欄底部帳號區：角色卡、變更密碼、登出（K7：電腦版登出統一在側邊欄底部）
 function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;a.innerHTML=`<div class="me"><img src="home/av/advisor.png" alt=""><span><b>${esc(ST.me.name)}</b><small>門市店員｜${esc(ST.me.store||'')}</small></span></div><button data-acc="card">我的角色卡</button><button data-acc="pw">變更密碼</button><button class="out" data-acc="out" id="logoutBtn">登出</button>`}
@@ -218,7 +234,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
  if(k==='pw')return pg('變更密碼 <small>門市店員帳號由公司開立；忘記密碼請洽門市主管</small>',`<div class="mu">示範版：請在揪居家 App 的帳號頁變更密碼。</div>`);
  return ''}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const M={scan:'示範：掃到家電名片，帶出陳小姐家',walk:'示範：已登記現場來客',mq:'示範：查到陳小姐（林媽媽家）',mreg:'示範：用顧客手機收簡訊驗證碼開通會員',bind:'示範：請顧客掃描揪居家 LINE 官方帳號 QR 完成綁定',scanc:'示範：已核銷 LINE 綁定禮',renew:'示範：已送出續約提醒',pause:'示範：已暫停，下個月不扣款',call:'示範：已記錄回電',wnew:'示範：已代記心願',wrep:'示範：已回覆',bbknew:'示範：開啟擺擺看空白格局'};let t=document.getElementById('xtoast');if(!t){t=document.createElement('div');t.id='xtoast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3D3A40;color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;font-size:14px';document.body.appendChild(t)}t.textContent=M[x.dataset.x]||'示範';clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),2400)});
-function render(){nav();{const c=document.getElementById('phaseChip');if(c){const p=window.JJJPHASE?JJJPHASE():0;c.textContent='營運階段：'+['試點期｜只賣揪夜安','擴展期｜全家場域可訂','延伸期｜新客群開放'][p]}}const T={wb:'今日案件',cases:'案件',prod:'商品與方案模板',quote:'整合報價',sched:'排程與派工',after:'售後與待辦',case:'案件詳細'};NAV.forEach(([k,n])=>{if(!T[k])T[k]=n});T.card='我的角色卡';T.pw='變更密碼';
+function render(){nav();{const c=document.getElementById('phaseChip');if(c){const p=window.JJJPHASE?JJJPHASE():0;c.textContent='營運階段：'+['試點期｜只賣揪夜安','擴展期｜全家場域可訂','延伸期｜新客群開放'][p]}}const T={wb:'今日案件',cases:'案件',prod:'商品與方案模板',quote:'整合報價',sched:'排程與派工',after:'售後與待辦',case:'案件詳細'};NAV.forEach(([k,n])=>{if(!T[k])T[k]=n});T.member='會員查詢';T.card='我的角色卡';T.pw='變更密碼';
  document.getElementById('title').textContent=T[ST.view]||'';const v=document.getElementById('view');
  const nv=(window.JCONV||vNew)(ST.view);/* JCONV：全端串接 fs-adv.js 接手部分頁面 */v.innerHTML=nv?nv:ST.view==='case'?vCase():ST.view==='wb'?vWb():ST.view==='cases'?vCases():ST.view==='prod'?vProd():ST.view==='quote'?vQuoteList():ST.view==='sched'?vSched():vAfter()}
 function row(p,sub,tag){return `<button class="item" data-case="${p.household_id}"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">${esc(sub||'')}</span></span>${tag||''}<span class="mu">›</span></button>`}
@@ -400,6 +416,18 @@ function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.
  g.querySelector('#gN').onclick=()=>guide(i+1);g.querySelector('#gX').onclick=()=>g.remove()}
 document.getElementById('guideBtn').onclick=()=>window.JJJGUIDE&&JJJGUIDE.start();
 window.JCON={ST,render,api,esc,pg,tbl,vNew,vProd};
+{const $=id=>document.getElementById(id),pops=['bellPop','swPop'],btn={bellPop:'bellBtn',swPop:'swBtn'};
+const closeAll=ex=>pops.forEach(p=>{if(p!==ex){$(p).hidden=true;$(btn[p]).setAttribute('aria-expanded','false')}});
+const toggle=p=>{const o=$(p).hidden;closeAll(p);$(p).hidden=!o;$(btn[p]).setAttribute('aria-expanded',String(o))};
+window.shellBell=function(cnt){const L=NAV.filter(([k])=>cnt[k]>0),n=L.reduce((a,[k])=>a+cnt[k],0),b=$('bellN');b.hidden=!n;b.textContent=n;$('bellBtn').setAttribute('aria-label',n?'通知，'+n+' 件待處理':'通知，目前沒有待處理');
+ $('bellPop').innerHTML=L.length?'<div class="t">待處理事項</div>'+L.map(([k,t])=>`<div class="row"><span>${t} <b>${cnt[k]}</b></span><button type="button" data-v="${k}" aria-label="前往${t}">前往</button></div>`).join(''):'<div class="em">目前沒有待處理事項</div>'};
+$('bellBtn').addEventListener('click',e=>{e.stopPropagation();toggle('bellPop')});
+$('swBtn').addEventListener('click',e=>{e.stopPropagation();toggle('swPop')});
+$('bellPop').addEventListener('click',e=>{if(e.target.closest('button'))closeAll()});
+$('gSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const q=$('gSearch').value.trim();if(!q)return;ST.view='member';render();const m=document.getElementById('mq');if(m){m.value=q;const g=document.querySelector('[data-x="mq"]');if(g)g.click()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#shell'))closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+}
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
