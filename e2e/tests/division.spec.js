@@ -40,7 +40,7 @@ test('電腦版「改善方案」可以移動標記並存成新版本', async ({
 test('師傅回報差異後，電腦版「驗收與售後」可以核准', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
-  await page.goto('/jiujujia/consultant.html');
+  await page.goto('/jiujujia/admin.html');
   await page.evaluate(async H => {
     await fetch('/api/auth/login', { method: 'POST', headers: H, body: JSON.stringify({ email: 'tech@example.com', password: 'demo1234' }) });
     const o = (await (await fetch('/api/tech/orders', { headers: H })).json()).orders.find(x => x.household === '林媽媽家');

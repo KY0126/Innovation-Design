@@ -194,7 +194,8 @@
   const num = i => FULL ? i + 1 : track(i).pos;
   const nextIdx = i => { if (FULL) return i + 1; const t = track(i); return t.pos < t.L.length ? t.L[t.pos] : -1; };
   const prevIdx = i => { if (FULL) return i - 1; const t = track(i); return t.pos > 1 ? t.L[t.pos - 2] : -1; };
-  const roleEnd = () => { if (PAGE !== 'app') return PAGE === 'con' ? 'advisor' : 'admin'; const e = window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.me.email; return e === 'tech@example.com' ? 'tech' : e === 'advisor@example.com' ? 'advisorApp' : 'family'; };
+  const NEXT_CON = PAGE === 'adm' && /[?&]next=consultant\.html/.test(location.search); // 從門市店員電腦版被導來登入頁
+  const roleEnd = () => { if (PAGE !== 'app') return PAGE === 'con' || NEXT_CON ? 'advisor' : 'admin'; const e = window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.me.email; return e === 'tech@example.com' ? 'tech' : e === 'advisor@example.com' ? 'advisorApp' : 'family'; };
   // ---------- 樣式 ----------
   const css = document.createElement('style');
   css.textContent = `
