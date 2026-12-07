@@ -75,13 +75,27 @@
     return `${J.stf(esc(p.n.replace(/（.*$/, '')) + '｜3D')}<div class="scroll c9">
       <div class="c93d" data-c93d="${p.sku}"><button type="button" class="sz${c.dim === false ? '' : ' on'}" data-c9="dim">顯示尺寸${c.dim === false ? '' : ' ✓'}</button><span class="hint">拖曳旋轉｜兩指縮放</span></div>
       ${p.on ? `<p class="c9nt" style="margin:8px 14px 0;text-align:left">官網：${esc(p.on)}｜${esc(p.no)}</p>` : ''}<div class="c9box">${inf.spec.map(([k, v], i, a) => `<div class="c9row${i === a.length - 1 ? ' l' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-      <div style="margin:0 12px"><button type="button" class="c9main" data-c9go="par">在我家看看（AR）</button><p class="c9nt">iPhone 用 Apple「快速查看」、Android 用 Google「實境檢視」<br>手機不支援時，改用拍照擺放</p></div></div>`;
+      <div style="margin:0 12px"><button type="button" class="c9main" data-c9="arnative">在我家看看（AR）</button><p class="c9nt">${AR_TXT[arWay(p.sku)]}</p></div></div>`;
   };
+  // ---------- 12/07 S21 正式版 AR：iPhone 快速查看（USDZ）、Android 實境檢視（GLB），都不行才用鏡頭版 ----------
+  const MODELS = ['light', 'strip', 'mat', 'rail'];
+  const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const qlOK = () => { const a = document.createElement('a'); return !!(a.relList && a.relList.supports && a.relList.supports('ar')); };
+  const inLine = () => /Line\//i.test(navigator.userAgent);
+  const arWay = (sku) => !MODELS.includes(sku) || inLine() ? 'cam' : isIOS() && qlOK() ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'cam';
+  const AR_TXT = { ios: '這支 iPhone 會用「快速查看」打開，照實際大小放到牆上或地上', android: '這支手機會用 Google「實境檢視」打開，照實際大小放到牆上或地上', cam: '這台裝置會用鏡頭版：開鏡頭疊上商品圖，照比例示意' };
+  function openAR(p) {
+    const way = arWay(p.sku), abs = (f) => new URL('models/' + f, location.href).href;
+    if (way === 'ios') { const a = document.createElement('a'); a.rel = 'ar'; a.href = abs(p.sku + '.usdz') + '#allowsContentScaling=0'; a.appendChild(document.createElement('img')); document.body.appendChild(a); a.click(); a.remove(); return true; }
+    if (way === 'android') { location.href = 'intent://arvr.google.com/scene-viewer/1.2?file=' + encodeURIComponent(abs(p.sku + '.glb')) + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent(p.n.replace(/（.*$/, '')) + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;'; return true; }
+    return false;
+  }
+  J.C9AR = { arWay, MODELS };
   // ---------- S13-4 在我家看看（AR） ----------
   V.par = () => {
     const c = C(), p = P(c.sku) || P('light'), inf = INFO[p.sku] || INFO.light, a = c.ar || (c.ar = { x: 62, y: 58 });
     return `<div class="c9ar" id="c9ar"><video id="c9v" playsinline muted autoplay></video>${a.photo ? `<img class="ph" src="${a.photo}" alt="">` : '<img class="ph fb" src="home/svc/j0.jpg" alt="走道照片（鏡頭打不開時的示意）">'}
-      <div class="top"><button type="button" data-c9="arx" aria-label="關閉">✕</button><span class="pill">實際大小 100%</span><button type="button" class="hp" data-c9="arhelp">說明</button></div>
+      <div class="top"><button type="button" data-c9="arx" aria-label="關閉">✕</button><span class="pill">照比例示意</span><button type="button" class="hp" data-c9="arhelp">說明</button></div>
       <div class="tip">${a.placed ? '可以再拖曳調整位置' : '移動手機找到牆面，點一下放上去'}</div>
       ${a.placed ? `<div class="obj" id="c9obj" style="left:${a.x}%;top:${a.y}%"><img src="${p.img}" alt="${esc(p.n)}"><span>${esc(inf.ar)}</span></div>` : ''}
       <div class="bot"><label class="w">拍照<input type="file" accept="image/*" capture="environment" data-c9f="1" hidden></label><button type="button" class="r" data-c9="arsave" ${a.placed ? '' : 'disabled'}>放好了，存到我家</button></div></div>`;
@@ -114,7 +128,10 @@
       const r = new THREE.WebGLRenderer({ alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(W, H); h.prepend(r.domElement);
       const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff8ee, 0xb0a690, 1.8)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(1, 2, 2); sc.add(dl);
       const g = new THREE.Group(); sc.add(g);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, ht, d), new THREE.MeshStandardMaterial({ color: 0xf3efe9, roughness: 0.7 })); g.add(body);
+      const sku = h.dataset.c93d, body = new THREE.Mesh(new THREE.BoxGeometry(w, ht, d), new THREE.MeshStandardMaterial({ color: 0xf3efe9, roughness: 0.7 })); g.add(body);
+      if (MODELS.includes(sku)) import('./vendor/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().load('models/' + sku + '.glb', (gl) => { // 12/07 S21：換成依官網尺寸做的模型（示意）
+        if (!h.isConnected) return; g.clear(); const m = gl.scene, bx = new THREE.Box3().setFromObject(m), ctr = bx.getCenter(new THREE.Vector3()); m.position.sub(ctr); g.add(m); h.dataset.glb = '1'; draw();
+      }, undefined, () => { /* 載不到就留方塊 */ }));
       if (h.dataset.c93d === 'light' || h.dataset.c93d === 'strip') { const L = new THREE.Mesh(new THREE.BoxGeometry(w * 0.8, ht * 0.45, 0.002), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffc66b, emissiveIntensity: 0.9 })); L.position.set(0, ht * 0.18, d / 2 + 0.001); g.add(L); }
       const max = Math.max(w, ht, d), cm = new THREE.PerspectiveCamera(30, W / H, max / 50, max * 40), st = { yaw: -0.6, pitch: 0.25, dist: max * 3.2 };
       const draw = () => { cm.position.set(Math.sin(st.yaw) * st.dist * Math.cos(st.pitch), Math.sin(st.pitch) * st.dist, Math.cos(st.yaw) * st.dist * Math.cos(st.pitch)); cm.lookAt(0, 0, 0); r.render(sc, cm); };
@@ -144,7 +161,8 @@
       window.open('https://line.me/R/share?text=' + encodeURIComponent(`${p.n} ${$(p.price)}，一起看看 ${linkOf(sku, st)}`), '_blank', 'noopener');
     } else {
       const a = d.c9;
-      if (a === 'close') { c.open = null; c.pick = 0; render(); }
+      if (a === 'arnative') { const p = P(c.sku) || P('light'); if (!openAR(p)) go('par'); }
+      else if (a === 'close') { c.open = null; c.pick = 0; render(); }
       else if (a === 'pick') { c.pick = !c.pick; render(); }
       else if (a === 'save' || a === 'arsave') {
         const sku = c.open || c.sku;

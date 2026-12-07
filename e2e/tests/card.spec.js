@@ -23,7 +23,11 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   expect(picks.some(p => p.sku === 'light' && p.space === '臥室')).toBe(true);
   // 3D 商品頁與 AR
   await page.click('#view [data-c9go="p3d"] >> nth=0'); await page.waitForSelector('[data-c93d][data-ready="1"]', { timeout: 15000 });
-  await page.click('[data-c9go="par"]'); await page.waitForTimeout(600);
+  // 12/07 S21：3D 換成 GLB 模型；電腦上按 AR 走鏡頭版（iPhone 快速查看、Android 實境檢視要實機測）
+  await expect(page.locator('[data-c93d][data-glb="1"]')).toHaveCount(1, { timeout: 15000 });
+  await expect(page.locator('.c9nt').last()).toContainText('鏡頭版');
+  await page.click('[data-c9="arnative"]'); await page.waitForTimeout(600);
+  await expect(page.locator('.c9ar .pill')).toHaveText('照比例示意');
   await expect(page.locator('[data-c9="arsave"]')).toBeDisabled();
   const box = await page.locator('#c9ar').boundingBox(); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.55); await page.waitForTimeout(300);
   await expect(page.locator('#c9obj')).toBeVisible();
