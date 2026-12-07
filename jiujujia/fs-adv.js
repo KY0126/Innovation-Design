@@ -30,15 +30,16 @@
     const L = F.d.orders.filter(o => o.kind !== 'ask');
     const act = o => {
       if (o.done) return '<span class="mu">—</span>';
+      if (o.track) return `<span class="mu">${esc(o.ty === 'fix' ? '王小明在民族店受理，代送原廠（或約原廠技師到府）' : o.tech || '')}</span>`; // 12/08 S40 售後示範單
       if (o.ty === 'fix') return o.step === 0 ? `<button class="b pri" data-fsa="confirm|${o.hid}|${esc(o.id)}">受理報修</button>` : `<button class="b" data-fsa="fixprog|${o.hid}|${esc(o.id)}">更新原廠進度</button>`;
       if (!o.tech) return `${sel(o)} <button class="b pri" data-fsa="assign|${o.hid}|${esc(o.id)}">確認時段並派工</button>`;
       return `<span class="mu">${esc(o.tech)}處理中</span>`;
     };
     const more = o => o.done || o.pending ? '' : `<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input data-fsamt="${o.hid}|${esc(o.id)}" inputmode="numeric" placeholder="折讓金額" aria-label="折讓金額" style="width:96px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit"><button class="b" data-fsa="discount|${o.hid}|${esc(o.id)}">折讓</button><button class="b" data-fsa="cancel|${o.hid}|${esc(o.id)}">取消預約</button></div>`;
-    const act2 = o => o.pending ? '<span class="mu">等門市主管核准</span>' : act(o) + more(o);
+    const act2 = o => o.track ? act(o) : o.pending ? '<span class="mu">等門市主管核准</span>' : act(o) + more(o);
     const open = L.filter(o => !o.done).length;
     return pg(`報修與保固 <small>家人在揪居家 App 送出的維修、保養、修繕預約；確認時段、安排師傅｜未完成 ${open} 張</small>`,
-      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type), esc(o.title) + (o.discount ? `<div class="mu" style="font-size:12px">折讓 $${o.discount.amount.toLocaleString()}｜${esc(o.discount.by)}</div>` : ''), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act2(o)]))
+      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type), esc(o.title) + (o.note && o.track ? `<div class="mu" style="font-size:12px">${esc(o.note)}</div>` : '') + (o.discount ? `<div class="mu" style="font-size:12px">折讓 $${o.discount.amount.toLocaleString()}｜${esc(o.discount.by)}</div>` : ''), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act2(o)]))
         : '<div class="mu">目前沒有預約或報修。</div>');
   }
   function vElder() {

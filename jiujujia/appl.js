@@ -154,11 +154,21 @@
   function services() {
     const L = [], ins = (S.hh && S.hh.install) || null;
     if (ins && ins.code && S4()) { const p = S4().pos('jy'), n = S4().N('jy'); const fin = p >= n || ins.status === '已完成'; L.push({ id: 'jy', done: fin, k: '到府安裝｜' + EN() + '家', t: '揪夜安安裝', in: (S4().rec('jy').slotText || ins.label || '') + '｜全國修繕工坊', bar: S4().mini('jy'), st: fin ? ['已完成', 'g'] : ['進行中', ''], nx: fin ? '完工報告與保固已寫進家電檔案' : '安裝進行中', lk: ['看服務進度', 'jy'] }); }
-    ORD().slice().reverse().forEach(o => { if (!S4()) return; const p = S4().pos(o.id), n = S4().N(o.id), fix = o.kind === 'fix', wait = fix && p === 1 && !o.quote;
+    ORD().slice().reverse().forEach(o => { if (o.demo && o.track) { L.push(demoSvc(o)); return; } if (!S4()) return; const p = S4().pos(o.id), n = S4().N(o.id), fix = o.kind === 'fix', wait = fix && p === 1 && !o.quote;
       L.push({ id: o.id, done: p >= n || o.done, k: (fix ? '家電維修' : o.kind === 'ac' ? '空調移機與清洗' : '修繕與安裝') + '｜' + EN() + '家', t: o.title.replace('｜', '：'), in: (o.date || o.created || '') + (fix ? '｜原廠服務站' : '｜' + (o.store || '建工二門市')), bar: S4().mini(o.id), st: p >= n ? ['已完成', 'g'] : wait ? ['等你確認', 'am'] : ['進行中', ''], nx: wait ? '原廠報價 $2,800，同意後才維修' : p >= n ? '已完工' : '專人會依你選的時段聯繫', lk: [wait ? '確認報價' : '看服務進度', o.id] }); });
     ((S.hh && S.hh.requests) || []).forEach(r => L.push({ id: 'q' + r.id, done: r.status === '已完成', k: (/保養/.test(r.kind) ? '保養詢問' : '設備問題') + '｜' + EN() + '家', t: r.kind === '設備問題' ? String(r.note || r.kind).split('，')[0] : r.kind, in: String(r.created_at || '').slice(5, 10).replace('-', '/') + ' 送出｜' + esc((S.hh.household && S.hh.household.store) || '門市'), bar: miniStatic(0), st: ['門市處理中', 'g'], nx: '門市會電話聯絡你', lk: null }));
     const bk = S.hh && S.hh.booking; if (bk) L.push({ id: 'b', done: S.ph >= 2, k: '門市諮詢｜' + EN() + '家', t: '揪居家門市諮詢', in: esc(bk.label || '') + '｜' + esc(bk.store || ''), bar: miniStatic(S.ph >= 2 ? 4 : 0), st: S.ph >= 2 ? ['已完成', 'g'] : ['已預約', ''], nx: S.ph >= 2 ? '門市店員已整合報價' : '帶長輩一起到店確認方案', lk: null });
     return L;
+  }
+  // 12/08 S40 售後示範單（示範時間「半年後」，store11.js 寫進林媽媽家）：除濕機報修、客廳冷氣清洗、揪夜安夜燈半年健檢；進度用單子自己的段落
+  const TKN = { fix: '家電維修', care: '保養清洗', ins: '修繕與安裝' };
+  const NX = { fix: '王小明在民族店受理，代送原廠（或約原廠技師到府）；修好後補建進家電檔案', care: '系統依使用 11 年主動提醒｜全國修繕工坊 6/20 09:00 到府', ins: '遠端檢查電量與靈敏度正常；異常才派師傅' };
+  function demoSvc(o) {
+    const T = o.track, c = Math.min(o.tk | 0, T.length - 1), done = c >= T.length - 1, k = TKN[o.ty] || '服務';
+    const bar = `<ol class="s4bar sm" aria-label="服務進度 ${T.length} 段"><span class="fill" style="width:calc((100% - 40px) * ${c / (T.length - 1)})"></span>${T.map((n, i) => `<li class="${i < c || done ? 'dn' : i === c ? 'cu' : ''}"><i>${i + 1}</i>${n}</li>`).join('')}</ol>`;
+    const inf = o.ty === 'fix' ? EN() + '家｜' + esc(o.warranty || '') + '、使用 3 年<br>' + esc(o.created || '') + ' 陳小姐線上報修（不記得在哪裡買，依序號查保固）<br><span style="color:var(--muted);font-size:.85em">示範流程｜實際以門市規定為準</span>'
+      : EN() + '家｜' + esc(o.desc || '');
+    return { id: o.id, ty: o.ty, home: o.home || 'parents', done, k: k + '｜' + EN() + '家', t: o.title, in: inf, bar, st: done ? ['已完成', 'g'] : c > 0 ? ['進行中', ''] : ['已受理', ''], nx: NX[o.ty] || '', fk: o.ty === 'fix' ? '目前進度' : '下一步', fv: o.ty === 'fix' ? `<b>${esc(T[c])}</b>｜${esc(NX.fix)}` : null, lk: null, btn: '' };
   }
   const miniStatic = c => `<ol class="s4bar sm" aria-label="服務進度 4 段"><span class="fill" style="width:calc((100% - 40px) * ${Math.min(c, 3) / 3})"></span>${['預約', '到府', '施工', '完工'].map((n, i) => `<li class="${i < c ? 'dn' : i === c ? 'cu' : ''}"><i>${i + 1}</i>${n}</li>`).join('')}</ol>`;
   V.mysvc = () => {
