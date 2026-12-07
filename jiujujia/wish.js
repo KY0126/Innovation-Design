@@ -65,7 +65,7 @@
     const fields = ['', '臥室到浴室', '廚房', '客廳', '洗衣陽台', '全屋'];
     const item = w => `<button class="card wcard" data-wk="${w.id}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.title)}</b>${stTag(w.status)}</div><div class="muted" style="font-size:.85em">${esc(w.designer)}｜${esc(w.field)}${w.parent_id ? '｜衍生版' : ''}${w.derivs ? `｜衍生 ${w.derivs} 版` : ''}</div>${w.status === '草稿' ? '<div class="rs">草稿：試點期只開放臥室到浴室，這件當作擴展期的需求證據</div>' : bar(w.count) + `<div class="muted" style="font-size:.85em">${w.count} 戶也需要｜${esc(w.stage.label)}</div>`}</button>`;
     return `${hdr('揪心願')}<div class="scroll" style="padding-top:8px">
-      <div class="sxt" role="tablist" style="padding:0 12px 6px">${tabs.map(([k, l]) => `<button role="tab" data-wtab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+      <div class="sxt" role="tablist" style="padding:0 20px 6px">${tabs.map(([k, l]) => `<button role="tab" data-wtab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
       ${tab !== 'theme' ? `<div class="pad">${fields.map(x => `<button class="slot" style="margin:0 6px 6px 0" data-wfld="${x}" aria-pressed="${f === x}">${x || '全部'}</button>`).join('')}</div><div class="pad muted" style="font-size:.85em;margin-bottom:6px">排序：${[['near', '快達門檻'], ['new', '最新']].map(([k, l]) => `<button class="lnk ${sort === k ? 'on' : ''}" data-wsort="${k}">${l}</button>`).join('｜')}</div>` : ''}
       ${!D ? '<div class="card muted">載入中…</div>' : tab === 'theme' ? D.themes.map(t => `<div class="card"><div class="muted" style="font-size:.85em">全國出題｜${esc(t.by_name)}｜截止 ${esc(t.deadline || '')}</div><b>${esc(t.title)}</b><div class="rs">獎勵：${esc(t.reward)}</div><button class="btn ghost" data-wnewt="${t.id}" style="margin-top:8px">用這個題目投稿</button>${D.works.filter(w => w.theme_id === t.id).map(item).join('')}</div>`).join('') || '<div class="card muted">目前沒有題目</div>'
         : (D.works.length ? D.works.map(item).join('') : `<div class="card"><b>${tab === 'mine' ? '你還沒有作品' : '這個分類還沒有作品'}</b><div class="muted">家裡還需要什麼？拼出來給大家看，100 戶共鳴就進總部審查。</div></div>`)}
@@ -146,8 +146,8 @@
       foot = `<button class="btn" data-wnext="3">下一步：確認送出</button>`;
     } else {
       body = `<div class="card"><b>投稿規範</b><div class="rs" style="line-height:1.8">・不使用他人的商標、品牌或設計<br>・不自行接電、改裝電器；鑽孔與配線請師傅施工<br>・只拍空間，不拍人、地址與門牌<br>・不寫醫療效果</div></div>
-        <button class="row" data-wterm="rules" style="width:calc(100% - 24px);margin:0 12px 10px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${n.terms.rules ? '☑' : '☐'} 我同意以上規範</span></button>
-        <button class="row" data-wterm="license" style="width:calc(100% - 24px);margin:0 12px 10px;background:var(--card);border-radius:12px;padding:12px 14px;text-align:left"><span>${n.terms.license ? '☑' : '☐'} 同意全國電子評估、改良與量產這個作品；量產後包裝具名，並依銷售回饋點數（有上限）、贈送首批商品</span></button>
+        <button class="row" data-wterm="rules" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${n.terms.rules ? '☑' : '☐'} 我同意以上規範</span></button>
+        <button class="row" data-wterm="license" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px;text-align:left"><span>${n.terms.license ? '☑' : '☐'} 同意全國電子評估、改良與量產這個作品；量產後包裝具名，並依銷售回饋點數（有上限）、贈送首批商品</span></button>
         <div class="pad muted" style="font-size:.88em">送出後累積共鳴：30 天內 20 戶、90 天內 50 戶、100 戶進入每季審查；結果會通知你。</div>`;
       foot = `<button class="btn" data-wsend="1" ${n.terms.rules && n.terms.license ? '' : 'disabled'}>送出作品</button>`;
     }
