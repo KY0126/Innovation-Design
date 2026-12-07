@@ -216,7 +216,7 @@ function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().le
 function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;const n=ST.me.name;a.innerHTML=`${JJJP.img(n,44)}<span><b id="who">${esc(n)}</b><small>門市店員｜居安規劃認證</small><small id="store">${esc(ST.me.store||'')}</small></span>`;document.getElementById('swAv').innerHTML=JJJP.img(n,28);document.getElementById('swName').textContent=n;document.getElementById('acAct').innerHTML=`<button type="button" class="arow" data-acc="card">我的角色卡</button><button type="button" class="arow" data-acc="pw">變更密碼</button><button type="button" class="arow out" data-acc="out" id="logoutBtn">登出</button>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const k=b.dataset.acc;
  if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.reload();return}
- if(k==='card'){ST.view='card';render();return}
+ if(k==='card'){JJJCRS.reset();ST.view='card';render();return}
  if(k==='pw'){ST.view='pw';render();return}});
 // 新增入口的基本版頁面（先有入口與示範內容，細節之後逐頁補）
 function pg(sub,body){return `<div class="panel"><div class="ph">${sub}</div><div class="pb">${body}</div></div>`}
@@ -234,7 +234,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
  if(k==='bbk')return pg('擺擺看（情境桌） <small>走進來的顧客直接擺給他看；已有案件的家庭帶入量好的格局</small>',`<button class="b pri" data-x="bbknew" style="margin-bottom:12px">開空白格局（現場顧客）</button><div class="mu" style="margin-bottom:6px">已有案件，帶入格局與目前方案：</div>`+cases().map(p=>`<button class="item" data-case="${p.household_id}" data-tabgo="2"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">開啟擺擺看（空間與成果）</span></span><span class="mu">›</span></button>`).join(''));
  if(k==='crew')return pg('師傅管理 <small>查看師傅可排的時段；帳號由總部管理</small>',tbl(['師傅','可排時段','本週工單'],[['陳師傅','週一～週五 上午','2 張'],['吳師傅','週二、週四 全天','1 張']]));
  if(k==='act')return `<div class="panel" style="background:#F4F2F0"><div class="pb mu">擴展期開放：社區健檢日、校園大使、飲料店聯名集章。以下為預覽，按鈕暫不能使用。</div></div>`+pg('活動',tbl(['活動','對象','狀態'],[['社區健檢日','社區長輩與家人','<span class="tag gray">擴展期</span>'],['校園大使任務','合作大學','<span class="tag gray">擴展期</span>'],['飲料店聯名集章','LINE 會員','<span class="tag gray">擴展期</span>']]));
- if(k==='card')return pg('我的角色卡 <small>主打技、認證與團隊服務品質</small>',certCard());
+ if(k==='card'){JJJCRS.host=render;return JJJCRS.render()}
  if(k==='pw')return pg('變更密碼 <small>門市店員帳號由公司開立；忘記密碼請洽門市主管</small>',`<div class="mu">示範版：請在揪居家 App 的帳號頁變更密碼。</div>`);
  return ''}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const M={scan:'示範：掃到家電名片，帶出陳小姐家',walk:'示範：已登記現場來客',mq:'示範：查到陳小姐（林媽媽家）',mreg:'示範：用顧客手機收簡訊驗證碼開通會員',bind:'示範：請顧客掃描揪居家 LINE 官方帳號 QR 完成綁定',scanc:'示範：已核銷 LINE 綁定禮',renew:'示範：已送出續約提醒',pause:'示範：已暫停，下個月不扣款',call:'示範：已記錄回電',wnew:'示範：已代記心願',wrep:'示範：已回覆',bbknew:'示範：開啟擺擺看空白格局'};let t=document.getElementById('xtoast');if(!t){t=document.createElement('div');t.id='xtoast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3D3A40;color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;font-size:14px';document.body.appendChild(t)}t.textContent=M[x.dataset.x]||'示範';clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),2400)});
@@ -436,7 +436,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
+<script src="course-data.js?v=20261207r"></script><script src="course.js?v=20261207r"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
 <script src="guide.js?v=20261207a"></script>
 </body>
 </html>
