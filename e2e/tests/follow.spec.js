@@ -1,10 +1,10 @@
 const { test } = require('playwright/test');
 const { expect } = require('./helpers');
-// 導覽跟著畫面走：A 自己點也算完成／B 畫面對得上就跟上／C 沒涵蓋的畫面給提示／D 返回不自動倒退
+// 完整版導覽（jjj_g_tour=full）跟著畫面走：A 自己點也算完成／B 畫面對得上就跟上／C 沒涵蓋的畫面給提示／D 返回不自動倒退
 const h2 = page => page.locator('#jg h2').first();
 const note = page => page.locator('#jg .jgn').first();
 async function startFamily(page) {
-  await page.goto('/consumer.html'); await page.evaluate(() => localStorage.clear()); await page.goto('/consumer.html');
+  await page.goto('/consumer.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); }); await page.goto('/consumer.html');
   await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 });
   await page.click('#jg [data-t="login"]');
   await expect(h2(page)).toHaveText('首頁就有揪居家入口', { timeout: 15_000 });
@@ -58,7 +58,7 @@ test('D 按返回回到前一步的畫面 → 卡片不倒退，提示按「上�
   await expect(page.locator('#jg')).toHaveClass(/nd/);
 });
 test('企業管理端：點側欄跳到後面的分頁 → 卡片跟上；點導覽沒介紹的分頁 → 提示', async ({ page }) => {
-  await page.goto('/jiujujia/admin.html'); await page.evaluate(() => localStorage.clear()); await page.goto('/jiujujia/admin.html');
+  await page.goto('/jiujujia/admin.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); }); await page.goto('/jiujujia/admin.html');
   await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 });
   await page.click('#jg [data-t="login"]');
   await expect(h2(page)).toHaveText('企業管理端｜即時總覽', { timeout: 15_000 });
