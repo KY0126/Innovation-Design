@@ -16,6 +16,7 @@ test('R8：沒有訂閱該場域方案的家庭不能按「我也需要」', () 
   assert.match(store3, /403\)/);
 });
 test('R7：月費基本 299、安心 449；加價 +200／+150／+100', () => {
-  assert.match(store3, /基本方案每月 299 元、安心方案每月 449 元/);
-  assert.match(store3, /揪食光每月 \+200、揪團聚 \+150、揪清爽 \+100/);
+  const kb = src('jiujujia/jiujiu-kb.json'); // 12/07 常見問題移到揪揪大腦（jiujiu-kb.json）
+  assert.match(kb, /基本方案每月 299 元、安心方案每月 449 元/);
+  assert.match(kb, /揪食光每月 \+200、揪團聚 \+150、揪清爽 \+100/);
 });
