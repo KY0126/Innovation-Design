@@ -56,7 +56,7 @@
 .rwFx .hd{padding:6px 12px;font-size:.82em;font-weight:500;color:#fff;background:#06A04B}.rwFx .hd.am{background:#E07B00}.rwFx .hd.rd{background:#C42D5A}.rwFx .hd.bl{background:#1D6EC8}
 .rwFx .bd{padding:10px 12px}.rwFx .ti{font-weight:500;margin-bottom:6px}
 .rwFx .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:.9em}.rwFx .kv span:first-child{color:#777;flex:none}.rwFx .kv span:last-child{text-align:right}
-.rwFx .ft{padding:0 12px 10px;display:flex;flex-direction:column;gap:6px}
+.rwFx .ft{padding:0 20px 10px;display:flex;flex-direction:column;gap:6px}
 .rwFx .fb{border:0;border-radius:8px;padding:9px 6px;font:inherit;font-size:.92em;cursor:pointer;background:#06A04B;color:#fff}
 .rwFx .fb.sec{background:#fff;color:#222;border:1px solid #D0D0D0}
 .rwMenuBar{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;border-top:1px solid #D7D2CD;background:#F4F4F4;color:#555;font:inherit;font-size:.82em;padding:6px;cursor:pointer}
@@ -208,7 +208,7 @@
     const o = ins(); if (!o || !o.code) return; const k = kOf(o), r = get(k);
     const add = (html, after) => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; (after || sc.firstElementChild) ? (after || sc.firstElementChild).after(el) : sc.prepend(el); return el; };
     if (v === 'ip' || v === 'm2') {
-      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 24px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
+      if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 40px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
     }
     if (v === 'ip') {
       add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>全國修繕工坊</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給修繕工坊｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);

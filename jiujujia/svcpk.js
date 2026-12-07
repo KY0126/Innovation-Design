@@ -40,12 +40,12 @@
   const xp = html => `<div class="xp">${html}<span class="xpl">${LAB}</span></div>`;
   if (!document.getElementById('pkCss')) {
     const s = document.createElement('style'); s.id = 'pkCss'; s.textContent = `
-.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 12px;position:relative}
+.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
 .zpk .zpkh b{position:absolute;left:14px;bottom:10px;color:#fff;font-size:1.25em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .zpk .zchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px}
 .zpk .zchips button{flex:none;border:1.5px solid #DDD;background:#fff;border-radius:18px;padding:5px 14px;font:inherit;font-size:.92em}
 .zpk .zchips button[aria-pressed=true]{border-color:#D4003C;background:#FDECEF;color:#B0002F;font-weight:700}
-.zpk .zpc{background:#fff;border-radius:12px;margin:10px 12px;padding:14px 16px}
+.zpk .zpc{background:#fff;border-radius:12px;margin:10px 20px;padding:14px 16px}
 .zpk .zpc h3{margin:0;font-size:1.08em}.zpk .zpc .zsub{color:#767676;font-size:.9em;margin-top:2px}
 .zpk .zmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.zpk .zmeta span{background:#F4F2F0;border-radius:8px;padding:2px 8px;font-size:.84em;color:#555}
 .zpk .zsec{margin-top:10px;font-weight:700;font-size:.92em;color:#555}.zpk ul{margin:4px 0 0;padding-left:1.2em}.zpk li{margin:2px 0}

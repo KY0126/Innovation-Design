@@ -86,7 +86,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 6px"><span class="muted">可以選多個</span><b aria-label="第 ${n + 1} 題，共 3 題">${n + 1}／3</b></div>
       <div class="bar" style="margin:0 16px 14px"><i style="width:${Math.round((n + 1) / 3 * 100)}%"></i></div>
       <div class="pad"><b style="font-size:1.15em;display:block;margin:0 4px 10px">${T}</b></div>
-      ${opts.map(([v, t, on]) => `<button class="card opt" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 24px);text-align:left;min-height:44px">${on ? '☑' : '☐'} ${esc(t)}</button>`).join('')}</div>
+      ${opts.map(([v, t, on]) => `<button class="card opt" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 40px);text-align:left;min-height:44px">${on ? '☑' : '☐'} ${esc(t)}</button>`).join('')}</div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg);display:flex;gap:8px"><button class="btn ghost" data-svqn="back" style="margin:0;min-height:44px">上一題</button><button class="btn" data-svqn="next" style="margin:0;min-height:44px">${n === 2 ? '看建議' : '下一題'}</button></div>`;
   };
   function svrBody(r, from, assess) {
@@ -99,7 +99,7 @@
     const extra = !assess && (q.who.includes('有寵物') || q.who.includes('新婚或剛搬家')) ? '<div class="rs" style="margin:0 16px 10px">寵物、新婚與新家的服務在「全部服務」下方。</div>' : '';
     return `${hdr('推薦方案')}<div class="scroll" style="padding-top:12px">
       <div class="pad"><b style="font-size:1.2em;display:block;margin:0 4px 4px">建議先做這 ${N} 個</b><div class="muted" style="margin:0 4px 12px">${sub}</div></div>
-      ${top.map((p, i) => `<button class="card svrk" data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}" style="width:calc(100% - 24px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px"><span class="svn" style="background:${i === 0 ? '#D4003C' : '#8A847F'}">${i + 1}</span><span class="th" style="width:56px;height:56px;flex:none;border-radius:10px;background:#EEE center/cover no-repeat;background-image:url(${PI[p.k]})"></span><span style="flex:1;min-width:0"><b>${p.n}</b> ${p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>'}<span class="muted" style="display:block;font-size:.85em;margin-top:2px">${esc(reason(p))}</span></span></button>`).join('')}
+      ${top.map((p, i) => `<button class="card svrk" data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}" style="width:calc(100% - 40px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px"><span class="svn" style="background:${i === 0 ? '#D4003C' : '#8A847F'}">${i + 1}</span><span class="th" style="width:56px;height:56px;flex:none;border-radius:10px;background:#EEE center/cover no-repeat;background-image:url(${PI[p.k]})"></span><span style="flex:1;min-width:0"><b>${p.n}</b> ${p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>'}<span class="muted" style="display:block;font-size:.85em;margin-top:2px">${esc(reason(p))}</span></span></button>`).join('')}
       ${foodTvWash >= 2 ? '<div class="card" style="background:var(--note)"><b>也可以改選揪全家｜每月 699 元</b><div class="rs">四個場域一起顧，比分開加購省錢</div><button type="button" class="btn ghost" data-svgo="x26|all" style="min-height:44px">看揪全家</button></div>' : ''}
       ${extra}
       ${assess ? '<div class="pad"><button type="button" class="zlink" data-svqn="manual" style="min-height:44px;color:var(--brand)">改用 3 題重新挑</button></div>' : ''}</div>
@@ -128,7 +128,7 @@
 .svseg{width:190px;flex:none}.svseg button{min-height:44px;padding:0 4px}
 .tag.svgy{background:var(--line);color:var(--muted)}
 .svc.svp.plc{min-height:44px}.svc.svp.plc .tx{align-items:center}
-.svlist{margin:0 12px 6px;display:flex;flex-direction:column;gap:8px}
+.svlist{margin:0 20px 6px;display:flex;flex-direction:column;gap:8px}
 .svrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;text-align:left;min-height:64px;width:100%}
 .svrow .th{flex:none;width:56px;height:56px;border-radius:10px;background:#EEE center/cover no-repeat}
 .svrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.svrow .muted{font-size:.84em}.svrow .pr{font-size:.9em;color:var(--ink)}
@@ -164,11 +164,11 @@
         <div class="pad">${ph() >= 1 ? `<button class="btn" data-co="rent">選這個方案</button>` : '<button class="btn ghost" disabled>擴展期開放</button>'}</div>`;
     } else {
       const P = S.partner || (S.partner = {});
-      body = ['ins', 'clean'].map(id => { const c = C(id); return c ? `<button class="card opt" data-ptn="${id}" aria-pressed="${!!P[id]}" style="width:calc(100% - 24px);text-align:left"><b>${P[id] ? '☑' : '☐'} ${esc(c.n)}</b><div class="rs">${money(c.monthly, c.one)}｜${esc(c.note || '')}</div></button>` : ''; }).join('')
+      body = ['ins', 'clean'].map(id => { const c = C(id); return c ? `<button class="card opt" data-ptn="${id}" aria-pressed="${!!P[id]}" style="width:calc(100% - 40px);text-align:left"><b>${P[id] ? '☑' : '☐'} ${esc(c.n)}</b><div class="rs">${money(c.monthly, c.one)}｜${esc(c.note || '')}</div></button>` : ''; }).join('')
         + `<div class="pad">${Object.values(P).some(Boolean) ? '<button class="btn" data-co="partner">加購</button>' : '<button class="btn ghost" disabled>先選要加購的項目</button>'}</div>`;
     }
     return `${hdr('家電詳情')}<div class="scroll" style="padding-top:12px">
-      <div class="sxt" role="tablist" style="padding:0 12px 10px;overflow-x:auto;white-space:nowrap">${segs.map((x, i) => `<button role="tab" data-hcs="${i}" aria-selected="${k === i}">${x}</button>`).join('')}</div>${S.cat || k < 3 ? body : '<div class="card muted">載入中…</div>'}</div>`;
+      <div class="sxt" role="tablist" style="padding:0 20px 10px;overflow-x:auto;white-space:nowrap">${segs.map((x, i) => `<button role="tab" data-hcs="${i}" aria-selected="${k === i}">${x}</button>`).join('')}</div>${S.cat || k < 3 ? body : '<div class="card muted">載入中…</div>'}</div>`;
   };
 
   // ---------- F37 加購與訂閱（4 步，名稱對齊現有購物車：確認方案、到府資訊、選擇支付方式、訂單結果） ----------
@@ -184,7 +184,7 @@
     let body = '', foot = '';
     const v = c.visit, vOK = v.address.trim() && v.phone.trim() && v.slot;
     if (c.step === 0) {
-      body = `<div class="pad muted" style="margin-bottom:8px">從「${esc(c.src)}」加入</div>` + c.ids.map(C).filter(Boolean).map(x => `<button class="card opt" data-coi="${x.id}" aria-pressed="${!!c.on[x.id]}" style="width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.on[x.id] ? '☑' : '☐'} ${esc(x.n)}</b><b>${money(x.monthly, x.one)}</b></div>${x.note ? `<div class="rs">${esc(x.note)}</div>` : ''}${x.phase > ph() ? `<div class="rs" style="color:var(--brand-ink)">${PH[x.phase]}才開放</div>` : ''}</button>`).join('')
+      body = `<div class="pad muted" style="margin-bottom:8px">從「${esc(c.src)}」加入</div>` + c.ids.map(C).filter(Boolean).map(x => `<button class="card opt" data-coi="${x.id}" aria-pressed="${!!c.on[x.id]}" style="width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.on[x.id] ? '☑' : '☐'} ${esc(x.n)}</b><b>${money(x.monthly, x.one)}</b></div>${x.note ? `<div class="rs">${esc(x.note)}</div>` : ''}${x.phase > ph() ? `<div class="rs" style="color:var(--brand-ink)">${PH[x.phase]}才開放</div>` : ''}</button>`).join('')
         + `<div class="card"><div class="row"><b>合計</b><b>${money(mo, on)}</b></div><div class="rs">${mo ? '月付不綁約，可隨時變更或取消' : '費用於到府完成後付款'}</div></div>`;
       foot = `<button class="btn" data-co-next="1" ${sel.length && sel.every(x => x.phase <= ph()) ? '' : 'disabled'}>下一步：到府資訊</button>`;
     } else if (c.step === 1) {
@@ -192,7 +192,7 @@
         <label class="muted" style="display:block;margin-top:10px">聯絡電話<input class="fld" data-cov="phone" inputmode="tel" value="${esc(v.phone)}" placeholder="0912-345-678"></label>
         <div class="muted" style="margin-top:10px">方便的時段</div><div>${SLOTP.map(x => `<button class="slot" style="margin:6px 6px 0 0" data-coslot="${x}" aria-pressed="${v.slot === x}">${x}</button>`).join('')}</div></div>
         <div class="card" style="background:var(--note)"><div class="rs" style="line-height:1.8">・門市店員 1 個工作天內打電話確認，再排到府時間<br>・沿用已完成的 AR 量測與家電檔案，只補掃新空間${cam ? '<br>・進階影像版：長輩本人同意後才生效' : ''}</div></div>
-        <button class="row" data-co-agree="1" style="width:calc(100% - 24px);margin:0 12px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${c.agree ? '☑' : '☐'} 我已了解以上內容</span></button>`;
+        <button class="row" data-co-agree="1" style="width:calc(100% - 40px);margin:0 20px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${c.agree ? '☑' : '☐'} 我已了解以上內容</span></button>`;
       foot = `<button class="btn" data-co-next="${free ? 3 : 2}" ${c.agree && vOK ? '' : 'disabled'}>${free ? '送出' : '下一步：選擇支付方式'}</button>`;
     } else if (c.step === 2) {
       body = `<div class="card">${S.cat.pay.map(p => `<button class="row" data-copay="${esc(p)}" style="width:100%"><span>${c.pay === p ? '◉' : '○'} ${esc(p)}</span></button>`).join('')}</div><div class="card"><div class="row"><span>${esc(sel.map(x => x.n.split('｜')[0]).join('、'))}</span><b>${money(mo, on)}</b></div></div><div class="pad muted" style="font-size:.88em">門市店員確認後才開始扣款；確認前都可以取消。</div>`;

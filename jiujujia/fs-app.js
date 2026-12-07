@@ -24,7 +24,7 @@
     return `<div class="top"><span class="tsp"></span><h1>揪居家</h1><span class="tsp"></span></div><div class="scroll eld" style="padding-top:12px">
       <div class="pad"><div class="big" style="font-size:1.5em;font-weight:900">${esc(S.me.name)}您好</div><div class="muted" style="margin-top:4px">家人送來要您確認的事，都在這裡</div></div>
       <div class="sec">待確認</div>
-      ${P.length ? P.map(x => `<button class="card" data-eldgo="${x.go}" style="display:block;width:calc(100% - 24px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:1.1em">${esc(x.t)}</b><span class="tag">待確認</span></div><div class="muted">${esc(x.s)}｜申請人：${esc(S.ctx.owner)}</div></button>`).join('')
+      ${P.length ? P.map(x => `<button class="card" data-eldgo="${x.go}" style="display:block;width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:1.1em">${esc(x.t)}</b><span class="tag">待確認</span></div><div class="muted">${esc(x.s)}｜申請人：${esc(S.ctx.owner)}</div></button>`).join('')
         : '<div class="card muted">目前沒有要確認的事</div>'}
       <div class="sec">進行中的服務</div>
       ${L.length ? L.map(o => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.type)}</b><span class="tag">${esc(o.status)}</span></div><div class="muted">${esc(o.title)}${o.date ? '｜' + esc(o.date) : ''}${o.tech ? '｜' + esc(o.tech) : ''}</div></div>`).join('')

@@ -56,7 +56,7 @@
     const tg = p ? (p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>') : '';
     const sheet = p ? `<div class="svsheet" role="dialog" aria-label="${esc(p.n)}｜${Z[sel][0]}"><span class="grab"></span><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${p.n}｜${Z[sel][0]}</b>${tg}</div><div class="muted" style="margin:2px 0 8px">${p.s}｜${p.price}</div><button type="button" class="btn" data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}" style="min-height:44px;margin:0">看${p.n}方案</button></div>` : '';
     return `<div data-svmapbox="1">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 12px 8px"><span class="muted">點一個房間看方案</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 20px 8px"><span class="muted">點一個房間看方案</span>
         <span class="seg" role="group" aria-label="2D 或 3D" style="width:110px;flex:none">${[['2d', '2D'], ['3d', '3D']].map(([k, n]) => `<button type="button" data-svmap="${k}" aria-pressed="${m === k}" style="min-height:44px">${n}</button>`).join('')}</span></div>
       <div class="svmbox${sel ? ' sel' : ''}"><div class="svmz" data-svz="1" data-svscale="${z.s}"><div class="svmi" style="transform:translate(${z.tx}px,${z.ty}px) scale(${z.s})">${m === '3d' ? svg3d() : svg2d()}</div>
         <span class="svchip">雙指縮放、拖曳移動</span>
@@ -93,7 +93,7 @@
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 
   if (!document.getElementById('svmCss')) { const st = document.createElement('style'); st.id = 'svmCss'; st.textContent = `
-.svmbox{position:relative;margin:0 12px 6px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);padding-bottom:0;transition:padding .2s}
+.svmbox{position:relative;margin:0 20px 6px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);padding-bottom:0;transition:padding .2s}
 .svmbox.sel{padding-bottom:132px}
 .svmz{position:relative;overflow:hidden;touch-action:none;user-select:none}
 .svmi{transform-origin:0 0}

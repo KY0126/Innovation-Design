@@ -21,7 +21,7 @@
       + `<div class="pad" style="padding-top:0"><button type="button" class="btn ghost" data-ntf="${v}" data-ntfp="${n}" aria-pressed="${!!reg}">${reg ? '已登記，開放時通知你' : '登記優先通知'}</button>`
       + `<div class="muted" style="text-align:center;font-size:.85em;margin-top:6px">目前為${PHASES[ph()]}，可先看內容；可在「會員中心 › 我登記的通知」取消</div></div>`;
   };
-  if (!document.getElementById('s2hdCss')) { const st = document.createElement('style'); st.id = 's2hdCss'; st.textContent = '.s2hd{position:relative;height:150px;margin:0 12px 10px;border-radius:16px;background:#EEE center/cover no-repeat;overflow:hidden}.s2hd:has(.s2pill)::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.55)}.s2pill{position:absolute;left:12px;top:12px;z-index:2;background:#5C5650;color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;line-height:1.5}'; document.head.appendChild(st); }
+  if (!document.getElementById('s2hdCss')) { const st = document.createElement('style'); st.id = 's2hdCss'; st.textContent = '.s2hd{position:relative;height:150px;margin:0 20px 10px;border-radius:16px;background:#EEE center/cover no-repeat;overflow:hidden}.s2hd:has(.s2pill)::after{content:"";position:absolute;inset:0;background:rgba(236,233,230,.55)}.s2pill{position:absolute;left:12px;top:12px;z-index:2;background:#5C5650;color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;line-height:1.5}'; document.head.appendChild(st); }
   const act = (n, label, attr) => open(n)
     ? `<button class="btn" ${attr}>${label}</button>`
     : `<button class="btn ghost" disabled style="opacity:.6">${need(n)}開放後即可${label.replace(/^./, c => c)}</button>`;
@@ -105,12 +105,12 @@
       <div class="card"><div class="muted" style="font-size:.85em">加購沿用已完成的 AR 量測與家電檔案，只補量新空間。月費依風險分級。</div></div>
       ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
         ? `<div class="card" ><b>${n}｜${w}</b> <span class="tag ok">已訂閱</span><div class="rs">${d}｜安心方案 449 元／月</div></div>`
-        : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
+        : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 40px);margin:0 20px 10px;text-align:left"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
       <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
       ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">四個場域都要了，改用<b>揪全家 699 元</b>每月可省 ${sum - 699} 元。</div><button class="btn" data-go="x26" style="margin-top:8px">改看揪全家</button>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
-      <button class="btn ghost" data-go="x25" style="margin:0 12px 12px;width:calc(100% - 24px)">揪食光：先看廚房用火用電診斷</button>
-      <button class="btn ghost" data-go="x35" style="margin:0 12px 12px;width:calc(100% - 24px)">看全部情境方案</button>`);
+      <button class="btn ghost" data-go="x25" style="margin:0 20px 12px;width:calc(100% - 40px)">揪食光：先看廚房用火用電診斷</button>
+      <button class="btn ghost" data-go="x35" style="margin:0 20px 12px;width:calc(100% - 40px)">看全部情境方案</button>`);
     },
 
     // F25 揪食光：廚房診斷
@@ -141,7 +141,7 @@
       <div class="sec">也可以只加一個場域</div>
       ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
         ? `<div class="card"><b>${n}｜${w}</b> <span class="tag ok">基本方案</span><div class="rs">${d}｜安心方案 449 元／月</div></div>`
-        : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left;min-height:44px"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
+        : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 40px);margin:0 20px 10px;text-align:left;min-height:44px"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
       <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
       ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">改選揪全家，每月省 ${sum - 699} 元。</div>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
@@ -169,7 +169,7 @@
     x29: () => {
       const s = L.s.f29 || (L.s.f29 = {});
       return page('異業加購', `${bar(1)}
-      ${[['ins', '延保搭居家意外險', '合作產險', '保費不使用長輩關懷資料'], ['clean', '冷氣清洗搭居家打掃', '合作清潔業者', '由門市店員統一排程，同一天到府']].map(([k, n, w, d]) => `<button class="card opt" data-x29="${k}" aria-pressed="${!!s[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left"><b>${n}</b> <span class="muted" style="font-size:.85em">${w}</span><div class="rs">${d}</div></button>`).join('')}
+      ${[['ins', '延保搭居家意外險', '合作產險', '保費不使用長輩關懷資料'], ['clean', '冷氣清洗搭居家打掃', '合作清潔業者', '由門市店員統一排程，同一天到府']].map(([k, n, w, d]) => `<button class="card opt" data-x29="${k}" aria-pressed="${!!s[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 40px);margin:0 20px 10px;text-align:left"><b>${n}</b> <span class="muted" style="font-size:.85em">${w}</span><div class="rs">${d}</div></button>`).join('')}
       <div class="card" style="background:var(--note)"><div class="muted" style="font-size:.88em">回饋以全國電子點數計算；合作夥伴看不到長輩關懷資料。</div></div>
       <div class="pad">${act(1, '加購', 'data-co="partner"')}</div>`);
     },
@@ -221,7 +221,7 @@
     x33: () => {
       const t = L.s.f33 || 'old';
       return page('新家與老宅翻修', `${bar(2)}
-      <div class="seg" role="group" aria-label="類型" style="margin:0 12px 10px"><button data-f33="old" aria-pressed="${t === 'old'}">老宅翻修</button><button data-f33="new" aria-pressed="${t === 'new'}">搬新家</button></div>
+      <div class="seg" role="group" aria-label="類型" style="margin:0 20px 10px"><button data-f33="old" aria-pressed="${t === 'old'}">老宅翻修</button><button data-f33="new" aria-pressed="${t === 'new'}">搬新家</button></div>
       ${t === 'old'
         ? `<div class="card"><b>老宅翻修</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量測現況並對照家電檔案，翻修時一次換掉老舊家電，並一併做揪夜安的夜間動線改善；家電配合裝潢時程進場。</div></div>`
         : `<div class="card"><b>搬新家</b><div class="rs" style="line-height:1.8;margin-top:4px">AR 量好每個空間，直接配好全屋家電與揪全家；大型家電可用以租代買。新成屋可由合作建商在交屋時配好。</div></div>`}
@@ -233,7 +233,7 @@
     x34: () => {
       const t = L.s.f34 || 'baby';
       return page('育兒與寵物模式', `${bar(2)}
-      <div class="seg" role="group" aria-label="模式" style="margin:0 12px 10px"><button data-f34="baby" aria-pressed="${t === 'baby'}">育兒</button><button data-f34="pet" aria-pressed="${t === 'pet'}">寵物</button></div>
+      <div class="seg" role="group" aria-label="模式" style="margin:0 20px 10px"><button data-f34="baby" aria-pressed="${t === 'baby'}">育兒</button><button data-f34="pet" aria-pressed="${t === 'pet'}">寵物</button></div>
       ${t === 'baby'
         ? `<div class="card"><b>嬰兒房</b><div style="display:flex;justify-content:space-between;margin-top:6px"><span>溫度／濕度</span><b>24°C／72%</b></div><div class="rs" style="color:#D4003C">濕度偏高（建議 50–60%）</div><button class="btn" data-x34="dry" style="margin-top:8px">一鍵開除濕機</button></div>
            <div class="card"><div class="rs">夜間餵奶沿用揪夜安的感應夜燈，起身就亮、不吵醒寶寶。</div></div>`
