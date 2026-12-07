@@ -18,7 +18,7 @@
   // ---------- F35 全部服務 ----------
   V.x0 = () => {
     // 12/05 S11 第 4 版：每項服務都是照片卡（同「預約師傅到府」）；未開放的保留照片和文字，只蓋半透明遮罩＋標籤（xp.js）
-    const IMG = { pl: 'home/svc/j0.jpg', x24: 'pk/pack_add.jpg', x26: 'home/svc/j4.jpg', x25: 'home/svc/j1.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', hf: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg', u3: 'home/svc/amb.jpg' };
+    const IMG = { pl: 'home/svc/j0.jpg', x35: 'home/banners/j0_hall.jpg', x24: 'pk/pack_add.jpg', x26: 'home/svc/j4.jpg', x25: 'home/svc/j1.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', hf: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg', u3: 'home/svc/amb.jpg' };
     const card = (g, t, d, n) => { const k = (g.match(/data-go="(\w+)"/) || [])[1] || (/data-hc/.test(g) ? 'hf' : ''), im = IMG[k];
       return `<button class="svc svp" ${g}>${im ? `<span class="im" style="background-image:url(${im})"></span>` : '<span class="im" style="background:#F4F2F0"></span>'}<span class="tx"><b>${t}${badge(n)}</b><span class="muted">${d}</span></span></button>`; };
     const old = oldest();
@@ -28,6 +28,7 @@
       <div class="muted" style="margin:-4px 16px 8px;font-size:.82em;text-align:right">評審預覽${ph() === 2 ? '已開啟：全部功能可操作' : '：打開後全部功能可操作'}</div>
       <div class="sec">長輩家的安全</div><div class="svcg">
         ${card('data-go="pl"', '揪夜安', '臥室到浴室的夜間照明與關懷', 0)}
+        ${card('data-go="x35"', '情境方案', '商品配成家裡的 10 個情境', 1)}
         ${card('data-go="x24"', '全家場域方案', '廚房、客廳、洗衣陽台加購', 1)}
         ${card('data-go="x26"', '揪全家', '四個場域每月 699 元', 1)}
         ${card('data-go="x25"', '揪食光｜廚房診斷', '依 AR 量測看用火用電風險', 1)}
