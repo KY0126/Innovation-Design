@@ -36,7 +36,7 @@ test('S265 闖關：答錯看詳解、提示刪去 2 個選項、過關', async 
   const errs = await openCard(page);
   await page.locator('.crs .cc', { hasText: '第 6 堂' }).locator('[data-crs="open"]').click();
   await expect(page.locator('.crs .card.hd')).toContainText('已過 1／5 關');
-  await expect(page.locator('.crs')).toContainText('團隊完成 85%（不排個人名次）');
+  await expect(page.locator('.crs')).toContainText('團隊完成 85%示範資料（不排個人名次）');
   await page.click('.crs .lv.cur [data-crs="lvl"]');
   await expect(page.locator('.crs .ptop')).toContainText('考點 2 題');
   await page.evaluate(() => window.JJJCRS.seek(130));
@@ -107,7 +107,11 @@ test('S265 第 5 堂小遊戲：找到 3 個地方過關，不扣分', async ({ 
   await page.locator('.crs .cc[data-crs="open"]', { hasText: '第 5 堂' }).click();
   await page.locator('.crs .lv').nth(3).locator('[data-crs="lvl"]').click();
   await expect(page.locator('.crs')).toContainText('找出林媽媽家夜裡最危險的 3 個地方');
-  await expect(page.locator('#crsTimer')).toContainText('00:');
+  await expect(page.locator('#crsTimer')).toHaveText(/^(01:00|00:\d\d)$/);
+  await expect(page.locator('.crs')).toContainText('已找到 0／3');
+  // 沒有答案的區域：只提示、不扣分、不算找到
+  await page.click('[data-crs="spot"][data-k="sofa"]');
+  await expect(page.locator('.crs .gm .toast')).toContainText('這裡夜裡比較少走到，再找找臥室到浴室的路');
   await expect(page.locator('.crs')).toContainText('已找到 0／3');
   for (const k of ['cor', 'bath']) await page.click(`[data-crs="spot"][data-k="${k}"]`);
   await expect(page.locator('.crs')).toContainText('已找到 2／3');

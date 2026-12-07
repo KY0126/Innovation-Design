@@ -3,7 +3,7 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207z"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
 <script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -494,7 +494,10 @@ function applyHome(d){S.hh=d;const h=d.household;S.ph=h.phase;const b=d.booking;
 async function loadUnread(){try{const d=await api('/home/notifications');S.unread=d.unread;S.inbox=d}catch(e){}}
 async function loadHome(){applyHome(await api('/home'));await loadUnread()}
 async function loadSlots(){const st=S.store||(S.hh&&S.hh.household.store);S.slots=(await api('/slots?store='+encodeURIComponent(st))).slots}
-async function loadCases(){const d=await api('/advisor/bookings');S.today=d.today;S.cases=d.bookings}
+// 12/07 S28 A21：門市店員手機示範的「新案件」是只在店員端顯示的示範案件（不寫進預約，家人 App 不受影響）。
+// 林媽媽家（陳小姐的家）還沒安裝，這次是揪夜安夜間動線（臥室到浴室）的門市諮詢。
+function demoCase(){const d=new Date(),p=n=>String(n).padStart(2,'0');return{id:'demo-lin',demo:1,label:'今天 10:30',kind:'門市諮詢',status:'待指派',assignee:null,household:'林媽媽家',household_id:1,elder_name:'林媽媽',owner:'陳小姐',note:'揪夜安 夜間動線',elder_note:'74 歲，剛開始一個人住',assessment:null,contacts:[],slot:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T10:30'}}
+async function loadCases(){const d=await api('/advisor/bookings');S.today=d.today;S.cases=d.bookings;if(S.me&&S.me.role==='advisor'&&!window.JJJ_LIVE)S.cases=[demoCase(),...S.cases]}
 async function loadACases(){S.acases=(await api('/advisor/cases')).cases}
 async function loadInbox(){S.inbox=await api('/home/notifications')}
 async function loadSum(){S.sum=await api('/home/summary')}
@@ -967,20 +970,21 @@ a4:()=>{const a=A(),t=totals();return `${stf('報價與方案')}<div class="scro
   <button class="plan" data-plan="adv" ${(window.JJJPHASE&&JJJPHASE()>=1)?`aria-pressed="${a.plan==='adv'}"`:'disabled style="opacity:.55"'}><b>揪全家｜全屋套餐　每月 NT$ 699</b> <span class="rtag">${(window.JJJPHASE&&JJJPHASE()>=1)?'擴展期已開放':'擴展期'}</span><div class="rs">全部場域一起顧，含安心等級服務、年度健檢、首年設定費減免；其他場域擴展期加價：揪食光 +200、揪團聚 +150、揪清爽 +100</div></button>
   <div class="seg" role="group" aria-label="付款方式"><button data-pay="m" aria-pressed="${a.pay==='m'}">月付不綁約</button><button data-pay="y" aria-pressed="${a.pay==='y'}">年繳 ${fmt(t.y)}（10 付 12）</button></div>
   <p class="rs" style="margin:6px 0 0">付款人可以是家人或長輩本人，也可由兄弟姊妹分攤月費；不論誰付款，都須長輩本人同意才成交。家電換新與以租代買於擴展期開放</p></div>
- <div class="ly"><h3>第二聯絡人（必填）</h3><label class="rs">姓名<input class="fld" id="c2n" value="${a.c2n}" placeholder="例如：${CN('第二聯絡人','第二聯絡人')}"></label><label class="rs" style="display:block;margin-top:8px">電話<input class="fld" id="c2p" inputmode="tel" value="${a.c2p}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">依序通知：長輩本人 → 主要聯絡人 → 第二聯絡人 → 就近聯絡人。</div></div>`:'<div class="ly"><h3>長輩關懷</h3><div class="rs">本次未選長輩關懷項目，無月費。</div></div>'}
+ <div class="ly"><h3>第二聯絡人（必填）</h3><label class="rs">姓名<input class="fld" id="c2n" value="${a.c2n}" placeholder="例如：${CN('第二聯絡人','第二聯絡人')}"></label><label class="rs" style="display:block;margin-top:8px">電話<input class="fld" id="c2p" inputmode="tel" value="${a.c2p}" placeholder="0912-345-678"></label><div class="rs" style="margin-top:6px">依序通知：長輩本人，再主要聯絡人、第二聯絡人，最後就近聯絡人。</div></div>`:'<div class="ly"><h3>長輩關懷</h3><div class="rs">本次未選長輩關懷項目，無月費。</div></div>'}
  </div>${sumbar('下一步：確認','advConfirm',hasGuard()&&!a.c2n.trim(),'請填寫第二聯絡人姓名')}`},
 a5:()=>{const a=A(),L=[a.sel.cam?'已向長輩說明攝影機平常只在本機錄影，影像與異常紀錄保存 6 個月、期滿由新資料覆蓋；異常且沒回應時經 LINE 官方帳號通知家人，片段只在 App 內觀看；長輩可隨時暫停或要求刪除，並取得本人書面同意':'已向長輩說明設備會記錄活動、不拍攝影像，並取得本人同意','已說明本服務為生活關懷，非醫療照護；緊急請撥 119','付款人（家人或長輩本人）同意服務條款與資料使用說明'];return `${stf('確認方案')}<div class="scroll">
  ${stepper(ASTEP,3)}<div class="step">同意事項皆須勾選</div>
  <div class="ly">${L.map((l,i)=>`<button class="it" data-cons="${i}"><span class="ck ${a.cons[i]?'on':''}">${a.cons[i]?'✓':''}</span><span style="flex:1">${l}</span></button>`).join('')}</div>
  <div class="ly"><h3>方案內容</h3>${CAT.filter(c=>a.sel[c.id]).map(c=>`<div class="rs">・${c.n}</div>`).join('')}${CAT.filter(c=>a.later[c.id]).map(c=>`<div class="rs">・${c.n}（之後再評估）</div>`).join('')}</div>
  </div>${sumbar('確認並傳送方案','advDone',a.cons.some(x=>!x),'請勾選全部同意事項')}`},
-a6:()=>{const a=A(),t=totals();const items=[...CAT.filter(c=>a.sel[c.id]).map(c=>c.n),...CAT.filter(c=>a.later[c.id]).map(c=>c.n+'（之後再評估）')];
+a6:()=>{const a=A(),t=totals();const items=CAT.filter(c=>a.sel[c.id]).map(c=>c.n),laterL=CAT.filter(c=>a.later[c.id]&&!a.sel[c.id]).map(c=>c.n);
  return `${stf('方案已傳送',false)}<div class="scroll">
 
  <div class="card"><b>${EN()}家｜專屬居家方案</b>
  <div class="row" style="margin-top:8px"><span>一次性費用</span><b>${fmt(t.one)}</b></div>${t.m?`<div class="row"><span>${planName(a.plan)}</span><b>${a.pay==='y'?fmt(t.y)+'／年':fmt(t.m)+'／月，不綁約'}</b></div>`:''}</div>
- <div class="card"><b>已包含</b><div style="margin-top:8px">${items.map((n,x)=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:#D4003C;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">${x+1}</span><span>${n}</span></div>`).join('')}</div></div>
- <div class="pad"><button class="btn" data-board="${S.case?S.case.household_id:''}" style="margin-bottom:10px">開啟方案圖面，請長輩確認</button><div class="okbox" style="margin-top:0">方案已傳送到${ON()}的 App；家人確認後會建立到府安裝工單，由門市統一排程，能合併則合併到府。</div>${a.ewish?`<div class="okbox">長輩心願「${esc(a.ewish)}」已送總部彙整。</div>`:''}<button class="btn" data-a="advAgain" style="margin-top:12px">回到近期預約</button><button class="lnk" data-a="advPrint" style="display:block;margin:14px auto 0;padding:8px;color:var(--brand);font-size:.95em">列印方案摘要</button></div></div>`}
+ <div class="card"><b>已包含</b><div style="margin-top:8px">${items.map((n,x)=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:#D4003C;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">${x+1}</span><span>${esc(n)}</span></div>`).join('')}</div></div>
+ ${laterL.length?`<div class="card"><b>之後可加</b><div class="rs" style="margin-top:4px">這次先不裝，之後有需要再評估</div>${laterL.map(n=>`<div class="row" style="padding:6px 0"><span>${esc(n)}</span><span class="muted" style="font-size:.85em">之後再評估</span></div>`).join('')}</div>`:''}
+ <div class="pad"><button class="btn" data-board="${S.case?S.case.household_id:''}" style="margin-bottom:10px">開啟方案圖面，請長輩確認</button><div class="okbox" style="margin-top:0">方案已傳送到${ON()}的 App；長輩本人在門市確認後會建立到府安裝工單，由門市統一排程，能合併則合併到府。</div>${a.ewish?`<div class="okbox">長輩心願「${esc(a.ewish)}」已送總部彙整。</div>`:''}<button class="btn" data-a="advAgain" style="margin-top:12px">回到近期預約</button><button class="lnk" data-a="advPrint" style="display:block;margin:14px auto 0;padding:8px;color:var(--brand);font-size:.95em;min-height:44px">列印方案摘要</button></div></div>`}
 });
 setInterval(()=>{const e=document.getElementById('clk');if(e&&A()&&A().t0&&!A().t1)e.textContent=clock()},1000);
 
@@ -1911,7 +1915,7 @@ document.getElementById('view').addEventListener('click',e=>{
  else if(a==='advReport')toast('已回報給總部知識管理');
  else if(a==='advQuote')go('a4');
  else if(a==='advConfirm'){go('a5')}
- else if(a==='advDone'){const x=A(),c=S.case;busy(t,async()=>{const dur=Math.round((Date.now()-x.t0)/1000);await api('/advisor/plans',{method:'POST',body:{household_id:c.household_id,booking_id:c.id,sel:x.sel,later:x.later,plan:x.plan,pay:x.pay,c2n:x.c2n,c2p:x.c2p,ewish:x.ewish||'',escort:!!x.escort,duration_s:dur}});x.t1=Date.now();S.cases=null;S.drafts=null;S.stack=['a1','a6'];render()})}
+ else if(a==='advDone'){const x=A(),c=S.case;busy(t,async()=>{const dur=Math.round((Date.now()-x.t0)/1000);if(!c.demo)await api('/advisor/plans',{method:'POST',body:{household_id:c.household_id,booking_id:c.id,sel:x.sel,later:x.later,plan:x.plan,pay:x.pay,c2n:x.c2n,c2p:x.c2p,ewish:x.ewish||'',escort:!!x.escort,duration_s:dur}});x.t1=Date.now();S.cases=null;S.drafts=null;S.stack=['a1','a6'];render()})}
  else if(a==='advPrint')window.print();
  else if(a==='advAgain'){S.stack=['a1'];S.cases=null;render();Promise.all([loadCases(),loadAdvHome()]).then(render).catch(x=>toast(x.message))}
  else if(a==='famGrand'){S.fam=S.fam||{grand:true};S.fam.grand=!S.fam.grand;toast(S.fam.grand?'已開放孫輩查看簡化摘要':'已取消孫輩查看權限');render();savePrefs({grand:S.fam.grand})}

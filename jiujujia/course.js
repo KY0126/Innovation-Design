@@ -75,10 +75,12 @@
 .crs .cc .rt{width:170px;flex:none;text-align:right;font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .crs .bar{width:100%;height:8px;border-radius:4px;background:var(--head);border:1px solid var(--line);overflow:hidden;box-sizing:border-box}.crs .bar i{display:block;height:100%;background:var(--brand)}
 .crs .lk{color:var(--brand);font-weight:700;font-size:14px}.crs .lk.g{color:var(--muted);font-weight:500}
-.crs .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:700;background:var(--brand);color:#fff!important}
+.crs .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-size:15px;font-weight:700;background:var(--brand);color:#fff!important}
 .crs .btn.o{background:#fff;color:#1F1F23!important;border:2px solid #1F1F23}
-.crs .cc.dim>*{opacity:.55}.crs .cc.dim{background:#F1F0F2}.crs .cc.soon{cursor:default}
-.crs .cc .pill{opacity:1!important;background:#3D3A40;color:#fff;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.crs .cc.dim{background:var(--head)}.crs .cc.dim .tt,.crs .cc.dim .mt,.crs .cc.dim .no{color:var(--muted)}.crs .cc.dim img.th{filter:grayscale(.6) brightness(1.04)}.crs .cc.soon{cursor:default}
+.crs .cc .pill{background:transparent;color:var(--muted);border:1px solid var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.crs .dm{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.crs .phs{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px}
 .crs .cc.cl{cursor:pointer}
 .crs .bc{font-size:14px;color:var(--muted);margin:0 0 10px}.crs .bc a,.crs .bc button{color:var(--muted);text-decoration:underline}
 .crs .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
@@ -88,12 +90,12 @@
 .crs .hd{display:flex;gap:16px;align-items:center}.crs .hd img{width:120px;height:78px;border-radius:8px;object-fit:cover;flex:none}
 .crs .hd .tt{font-size:19px;font-weight:700;margin:2px 0}.crs .hd .mt{font-size:13px;color:var(--muted)}.crs .hd .pg{width:190px;flex:none;font-size:13px;text-align:right}
 .crs .lv{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:var(--card)}
-.crs .lv.cur{background:#FDF3F6;border-color:#F0B9C8}
-.crs .dot{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none;color:#fff;background:#C9C6CC}
-.crs .dot.pass{background:#F2A6BC;color:#fff}.crs .dot.cur{background:var(--brand)}
+.crs .lv.cur{background:var(--brand-soft);border-color:var(--brand)}
+.crs .dot{width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none;background:var(--card);border:2px solid #D5D2D6;color:#B5B1B8}
+.crs .dot.pass{background:var(--brand);border-color:var(--brand);color:#fff}.crs .dot.cur{background:var(--card);border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
 .crs .lv .bd{flex:1;min-width:0}.crs .lv .no{font-size:12px;font-weight:700;color:var(--muted)}.crs .lv .tt{font-size:16px;font-weight:700}.crs .lv .mt{font-size:13px;color:var(--muted)}
-.crs .lv.lock .tt{color:var(--muted)}.crs .lv .rt{font-size:13px;color:var(--muted);text-align:right}
-.crs .gbar{height:10px;border-radius:5px;background:#E9E6E8;overflow:hidden}.crs .gbar i{display:block;height:100%;background:#1C6B3A}
+.crs .lv.pass .tt{color:var(--ink);font-weight:500}.crs .lv.cur .tt{color:#000;font-weight:800}:root[data-theme="dark"] .crs .lv.cur .tt{color:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .crs .lv.cur .tt{color:#fff}}.crs .lv.lock .tt{color:#B5B1B8}.crs .lv .rt{font-size:13px;color:var(--muted);text-align:right}
+.crs .gbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.crs .gbar i{display:block;height:100%;background:#1C6B3A}
 /* 播放區 */
 .crs .ptop{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin:0 0 8px}
 .crs .pl{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#333 center/cover no-repeat;min-height:300px}
@@ -109,7 +111,7 @@
 .crs .pnote{position:absolute;right:14px;top:12px;background:rgba(30,30,35,.72);color:#fff;font-size:14px;border-radius:12px;padding:4px 12px}
 .crs .ov{position:absolute;inset:0;background:rgba(242,241,244,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:14px 26px;color:#1F1F23}
 .crs .ov>.in{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
-.crs .chip{background:var(--brand);color:#fff;border-radius:22px;padding:6px 20px;font-size:17px;font-weight:700;margin-bottom:12px}
+.crs .chip{background:var(--brand);color:#fff;border-radius:8px;padding:6px 20px;font-size:17px;font-weight:700;margin-bottom:12px}
 .crs .qq{font-size:24px;font-weight:700;line-height:1.45;text-align:center;margin:0 0 14px;color:#1F1F23}
 .crs .og{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .crs .op{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #CFCED3;border-radius:14px;padding:12px 16px;font-size:19px;line-height:1.4;text-align:left;min-height:64px;position:relative;color:#1F1F23}
@@ -124,13 +126,14 @@
 .crs .ex b{font-weight:700}.crs .ex .h{font-size:17px;display:block;margin-bottom:2px}
 .crs .ft{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:12px;font-size:16px;flex-wrap:wrap}
 .crs .ft .bs{display:flex;gap:10px}
-.crs .hint{border:2px solid #1F1F23;border-radius:24px;background:#fff!important;min-height:44px;padding:0 18px;font-size:16px;font-weight:700;color:#1F1F23}.crs .hint:disabled{opacity:.5;cursor:not-allowed}
+.crs .hint{border:2px solid #1F1F23;border-radius:8px;background:#fff!important;min-height:44px;padding:0 18px;font-size:16px;font-weight:700;color:#1F1F23}.crs .hint:disabled{opacity:.5;cursor:not-allowed}
 .crs .pnt{margin-top:10px;font-size:14px;color:var(--muted)}
 .crs .pt{margin-top:12px}
 .crs .done{background:#fff;border-radius:16px;padding:22px 34px;text-align:center;max-width:520px}.crs .done h2{margin:0 0 8px;font-size:26px}.crs .done p{margin:0 0 14px;font-size:18px}
 /* 總複習 */
 .crs .rv{max-width:860px;margin:0 auto}.crs .rv .og{margin:14px 0}
 .crs .rv .qq{text-align:left;font-size:22px}
+.crs .rv .ptop{font-size:16px}
 .crs .rv .res{font-size:30px;font-weight:800;margin:6px 0}
 /* 遊戲 */
 .crs .gm{position:relative;width:min(100%,560px);margin:8px auto 0;aspect-ratio:1/1}
@@ -138,9 +141,10 @@
 .crs .gm .hs{position:absolute;border-radius:12px;background:transparent}
 .crs .gm .hl{position:absolute;border:3px solid var(--brand);background:rgba(250,224,232,.7);border-radius:12px;pointer-events:none}
 .crs .gm .lb{position:absolute;background:var(--brand);color:#fff;border-radius:14px;padding:2px 10px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%)}
+.crs .gm .toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#1F1F23;color:#fff;border-radius:8px;padding:8px 14px;font-size:15px;max-width:90%;text-align:center}
 .crs .tm{font-size:34px;font-weight:800;color:var(--brand);letter-spacing:1px}
 .crs .gl{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}
-.crs .gl .dot{width:26px;height:26px;font-size:13px}.crs .gl.off{color:var(--muted)}
+.crs .gl .dot{width:28px;height:28px;font-size:14px}.crs .gl.off{color:var(--muted)}
 .crs .fast{display:inline-block;background:#FFF1D6;color:#7A4B00;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:8px}
 @media (prefers-reduced-motion:no-preference){.crs .gm .hl{animation:crsin .25s ease-out}@keyframes crsin{from{opacity:0}to{opacity:1}}}
 `;
@@ -155,7 +159,7 @@
     const img = `<img class="th" src="home/svc/${esc(k.img)}.jpg" alt="">`;
     const hot = st === 'active' || st === 'new';
     const left = `${img}<div class="bd"><div class="no${hot ? ' r' : ''}">第 ${k.n} 堂</div><div class="tt">${esc(k.t)}</div><div class="mt">${esc(meta)}</div></div>`;
-    if (st === 'soon') return `<div class="cc dim soon" data-crs-card="soon">${left}<div class="rt"><span class="pill">課程擴展中，敬請期待</span></div></div>`;
+    if (st === 'soon') return `<div class="cc dim soon" data-crs-card="soon">${left}<div class="rt">${k.ph ? `<span class="phs">${esc(k.ph)}</span>` : ''}<span class="pill">課程擴展中，敬請期待</span></div></div>`;
     if (st === 'cert') return `<button class="cc dim cl" data-crs="open" data-n="${k.n}" aria-label="重看第 ${k.n} 堂">${left}<div class="rt"><span class="lk g">重看 ›</span></div></button>`;
     if (st === 'test') return `<div class="cc">${left}<div class="rt"><span>影片都看完了</span><button class="btn" data-crs="rv" data-n="${k.n}">開始總複習</button></div></div>`;
     const pct = Math.round(passedCount(k.n) / (L + 1) * 100);
@@ -180,7 +184,7 @@
       const arr = S.tab === 'todo' ? by('active').concat(by('new')) : S.tab === 'test' ? by('test') : by('cert');
       body = arr.length ? arr.map(card).join('') : `<p class="emp">${S.tab === 'test' ? '影片都看完的課會出現在這裡。' : '這裡目前沒有課。'}</p>`;
     }
-    const intro = `<p class="intro"><b>${esc(D.cert)}</b>：${esc(D.intro)}已完成 ${done}／${all.length} 堂。主打技：夜間動線照明、長輩聽得懂的說明、AR 量測走道與門檻。</p>`;
+    const intro = `<p class="intro"><b>${esc(D.cert)}</b>：${esc(D.intro)}已完成 ${done}／${all.length} 堂<span class="dm">示範資料</span>。主打技：夜間動線照明、長輩聽得懂的說明、AR 量測走道與門檻。</p>`;
     return `<div class="panel crs"><div class="ph">我的角色卡 <small>主打技、認證與課程</small></div><div class="pb">${intro}${tabs}${body}</div></div>`;
   }
 
@@ -193,12 +197,12 @@
       const pass = p.l[i], cur = i === nl, mins = l.game ? '小遊戲' : (l.qs.length + ' 題');
       const cls = pass ? 'pass' : cur ? 'cur' : 'lock';
       const rt = pass ? `${esc(pass)} 過關｜<button class="lk g" data-crs="lvl" data-l="${i}" style="font-size:13px">重看 ›</button>` : cur ? `<button class="btn" data-crs="lvl" data-l="${i}">開始這一關</button>` : '過了前一關才能開始';
-      return `<div class="lv ${cur ? 'cur' : pass ? '' : 'lock'}"><span class="dot ${cls}">${i + 1}</span><div class="bd"><div class="no">第 ${i + 1} 關</div><div class="tt">${esc(l.t)}</div><div class="mt">${l.min} 分鐘｜${mins}</div></div><div class="rt">${rt}</div></div>`;
+      return `<div class="lv ${cur ? 'cur' : pass ? 'pass' : 'lock'}"><span class="dot ${cls}">${i + 1}</span><div class="bd"><div class="no">第 ${i + 1} 關</div><div class="tt">${esc(l.t)}</div><div class="mt">${l.min} 分鐘｜${mins}</div></div><div class="rt">${rt}</div></div>`;
     }).join('');
     const allDone = p.l.every(Boolean);
-    const rev = `<div class="lv ${allDone && !p.r ? 'cur' : p.r ? '' : 'lock'}"><span class="dot ${p.r ? 'pass' : allDone ? 'cur' : ''}">${y}</span><div class="bd"><div class="no">第 ${y} 關</div><div class="tt">總複習</div><div class="mt">5 題｜答對 ${PASS_AT} 題以上才算認證</div></div><div class="rt">${p.r ? esc(p.r) + ' 認證｜<button class="lk g" data-crs="rv" data-n="' + k.n + '" style="font-size:13px">再測一次 ›</button>' : allDone ? `<button class="btn" data-crs="rv" data-n="${k.n}">開始總複習</button>` : '過了前一關才能開始'}</div></div>`;
+    const rev = `<div class="lv ${allDone && !p.r ? 'cur' : p.r ? 'pass' : 'lock'}"><span class="dot ${p.r ? 'pass' : allDone ? 'cur' : ''}">${y}</span><div class="bd"><div class="no">第 ${y} 關</div><div class="tt">總複習</div><div class="mt">5 題｜答對 ${PASS_AT} 題以上才算認證</div></div><div class="rt">${p.r ? esc(p.r) + ' 認證｜<button class="lk g" data-crs="rv" data-n="' + k.n + '" style="font-size:13px">再測一次 ›</button>' : allDone ? `<button class="btn" data-crs="rv" data-n="${k.n}">開始總複習</button>` : '過了前一關才能開始'}</div></div>`;
     const head = `<div class="card hd"><img src="home/svc/${esc(k.img)}.jpg" alt=""><div style="flex:1;min-width:0"><div class="no" style="font-size:12px;font-weight:700;color:var(--brand)">第 ${k.n} 堂</div><div class="tt">${esc(k.t)}</div><div class="mt">一天一關、每關 3～5 分鐘；${y} 關都過就算認證</div></div><div class="pg">已過 ${pc}／${y} 關<div class="bar" style="margin-top:6px"><i style="width:${Math.round(pc / y * 100)}%"></i></div></div></div>`;
-    const side = `<div><div class="card"><h3>今天的一關</h3><p>上班打卡後做一關就好，約 5 分鐘。</p></div><div class="card"><h3>闖關規則</h3><p>影片中的題目是練習，答錯可以重看，不扣機會。總複習最多 ${MAX_ATT} 次，答對 ${PASS_AT} 題以上通過；${MAX_ATT} 次都沒過，請門市主管陪同再考。</p></div><div class="card"><h3>民族店本月進度</h3><div class="gbar" role="img" aria-label="團隊完成 ${TEAM_PCT}%"><i style="width:${TEAM_PCT}%"></i></div><p style="margin-top:8px">團隊完成 ${TEAM_PCT}%（不排個人名次）</p></div></div>`;
+    const side = `<div><div class="card"><h3>今天的一關</h3><p>上班打卡後做一關就好，約 5 分鐘。</p></div><div class="card"><h3>闖關規則</h3><p>影片中的題目是練習，答錯可以重看，不扣機會。總複習最多 ${MAX_ATT} 次，答對 ${PASS_AT} 題以上通過；${MAX_ATT} 次都沒過，請門市主管陪同再考。</p></div><div class="card"><h3>民族店本月進度</h3><div class="gbar" role="img" aria-label="團隊完成 ${TEAM_PCT}%"><i style="width:${TEAM_PCT}%"></i></div><p style="margin-top:8px">團隊完成 ${TEAM_PCT}%<span class="dm">示範資料</span>（不排個人名次）</p></div></div>`;
     return `<div class="crs"><div class="bc"><button data-crs="home">我的角色卡</button>／第 ${k.n} 堂</div><div class="lay"><div>${head}${rows}${rev}</div>${side}</div></div>`;
   }
 
@@ -331,6 +335,8 @@ ${frameHtml(l)}<span class="pnote">示範：快轉播放</span><div class="pc"><
     { k: 'bath', r: [50, 31, 9.5, 9.5], lb: [66, 36] },
     { k: 'bed', r: [32, 8, 14.5, 27], lb: [39, 21.5] }
   ];
+  // 夜裡比較少走到的地方：點了只提示，不扣分
+  const DECOYS = [{ k: 'sofa', r: [54, 62, 22, 22], n: '客廳沙發' }, { k: 'kit', r: [7, 52, 35, 31], n: '廚房' }];
   function startGame() {
     S.g = { found: [], start: Date.now(), el: 0, over: false, fast: false, done: false };
     clearInterval(gTimer);
@@ -342,7 +348,7 @@ ${frameHtml(l)}<span class="pnote">示範：快轉播放</span><div class="pc"><
     G.el = Math.floor((Date.now() - G.start) / 1000);
     const el = document.getElementById('crsTimer'), ov = document.getElementById('crsOver');
     const rem = Math.max(0, GAME_SEC - G.el);
-    if (el) el.textContent = '00:' + String(rem).padStart(2, '0');
+    if (el) el.textContent = mmss(rem);
     if (rem === 0 && !G.over) { G.over = true; if (ov) ov.hidden = false; }
   }
   function gameView() {
@@ -350,15 +356,23 @@ ${frameHtml(l)}<span class="pnote">示範：快轉播放</span><div class="pc"><
     const rem = Math.max(0, GAME_SEC - G.el);
     const short = t => t.split('，')[0];
     const hl = G.found.map(i => { const s = SPOTS.find(x => x.k === T[i].k), [x, y, w, h] = s.r; return `<div class="hl" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></div><span class="lb" style="left:${s.lb[0]}%;top:${s.lb[1]}%">${CIRC[i]} ${esc(short(T[i].t))}</span>`; }).join('');
-    const hs = SPOTS.map(s => `<button class="hs" data-crs="spot" data-k="${s.k}" aria-label="平面圖的一個區域" style="left:${s.r[0]}%;top:${s.r[1]}%;width:${s.r[2]}%;height:${s.r[3]}%"></button>`).join('');
-    const list = T.map((s, i) => { const f = G.found.includes(i); return `<div class="gl${f ? '' : ' off'}"><span class="dot ${f ? 'cur' : ''}">${i + 1}</span>${f ? esc(s.t) : '還沒找到'}</div>`; }).join('');
+    const hs = DECOYS.map(s => `<button class="hs" data-crs="spot" data-k="${s.k}" aria-label="平面圖的${s.n}" style="left:${s.r[0]}%;top:${s.r[1]}%;width:${s.r[2]}%;height:${s.r[3]}%"></button>`).join('') + SPOTS.map(s => `<button class="hs" data-crs="spot" data-k="${s.k}" aria-label="平面圖的一個區域" style="left:${s.r[0]}%;top:${s.r[1]}%;width:${s.r[2]}%;height:${s.r[3]}%"></button>`).join('');
+    const list = T.map((s, i) => { const f = G.found.includes(i); return `<div class="gl${f ? '' : ' off'}"><span class="dot ${f ? 'pass' : ''}">${i + 1}</span>${f ? esc(s.t) : '還沒找到'}</div>`; }).join('');
     const after = G.done ? `<p>過關了${G.fast ? '<span class="fast">快手</span>' : ''}。這三點就是家人端「診斷結果」上的紅、黃燈，帶家人看結果時照這個順序說明。</p><div style="margin-top:10px;display:flex;gap:8px"><button class="btn o" data-crs="back">回到課程</button><button class="btn" data-crs="gonext">前往總複習 ›</button></div>` : '<p>這三點就是家人端「診斷結果」上的紅、黃燈，帶家人看結果時照這個順序說明。</p>';
-    return `<div class="crs"><div class="bc"><button data-crs="home">我的角色卡</button>／<button data-crs="open" data-n="${k.n}">第 ${k.n} 堂</button>／第 ${S.l + 1} 關</div><div class="lay"><div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:13px;font-weight:700;color:var(--brand)">第 ${k.n} 堂｜小遊戲</div><div style="font-size:19px;font-weight:700">找出林媽媽家夜裡最危險的 3 個地方</div></div><div style="text-align:right"><div class="tm" id="crsTimer" role="timer">00:${String(rem).padStart(2, '0')}</div><div id="crsOver" ${G.over && !G.done ? '' : 'hidden'} style="font-size:14px;color:var(--ink)">時間到了，慢慢找也可以</div></div></div><div class="gm"><img src="home/tpl/A_2d.png" alt="林媽媽家平面圖">${hs}${hl}</div></div>
+    return `<div class="crs"><div class="bc"><button data-crs="home">我的角色卡</button>／<button data-crs="open" data-n="${k.n}">第 ${k.n} 堂</button>／第 ${S.l + 1} 關</div><div class="lay"><div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:13px;font-weight:700;color:var(--brand)">第 ${k.n} 堂｜小遊戲</div><div style="font-size:19px;font-weight:700">找出林媽媽家夜裡最危險的 3 個地方</div></div><div style="text-align:right"><div class="tm" id="crsTimer" role="timer">${mmss(rem)}</div><div id="crsOver" ${G.over && !G.done ? '' : 'hidden'} style="font-size:14px;color:var(--ink)">時間到了，慢慢找也可以</div></div></div><div class="gm"><img src="home/tpl/A_2d.png" alt="林媽媽家平面圖">${hs}${hl}</div></div>
 <div><div class="card"><h3>已找到 ${G.found.length}／3</h3>${list}</div><div class="card"><h3>提示</h3><p>想想長輩半夜起床的第一步。點錯不扣分，${GAME_SEC} 秒內找到 3 個就過關。</p></div><div class="card"><h3>過關後</h3>${after}</div></div></div></div>`;
   }
   function spot(key) {
     const G = S.g, T = course(S.n).levels[S.l].spots;
     const i = T.findIndex(s => s.k === key);
+    if (i < 0 && DECOYS.some(d => d.k === key) && !G.done) {
+      const gm = document.querySelector('.crs .gm'); if (!gm) return;
+      let t = gm.querySelector('.toast');
+      if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); gm.appendChild(t); }
+      t.textContent = '這裡夜裡比較少走到，再找找臥室到浴室的路';
+      clearTimeout(t._h); t._h = setTimeout(() => t.remove(), 2500);
+      return;
+    }
     if (i < 0 || G.found.includes(i) || G.done) return;
     G.found.push(i);
     if (G.found.length === 3) {
