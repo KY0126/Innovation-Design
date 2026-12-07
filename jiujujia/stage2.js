@@ -122,14 +122,31 @@
       <div class="pad">${act(1, '加購揪食光', 'data-co="food"')}</div>`),
 
     // F26 揪全家
-    x26: () => page('揪全家｜全屋方案', `${bar(1)}
+    x26: () => {
+      // 12/07 S26：揪全家頁合併「只加一個場域」的加購選單（沿用 x24 的 data-x24 開關）
+      const sel = L.s.f24 || (L.s.f24 = {});
+      if (J.S.x26add) { sel[J.S.x26add] = true; J.S.x26add = null; }
+      const add = FIELDS.slice(1).filter(f => sel[f[0]]);
+      const sum = 449 + add.reduce((a, f) => a + f[3], 0);
+      const all = add.length === 3;
+      const rel = (window.JJJSC || []).map((c, i) => [c, i]).filter(([c]) => !/^揪夜安/.test(c.k));
+      return page('揪全家｜全屋方案', `${bar(1)}
       <div class="card" ><b style="font-size:1.1em">揪全家　每月 NT$ 699</b>
       <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・安心等級服務：門市店員每月關心、年度健檢<br>・首年設定費減免</div></div>
       <div class="card"><b>和分開訂購比較</b>
       ${[['揪夜安｜安心方案', 449], ['揪食光', 200], ['揪團聚', 150], ['揪清爽', 100]].map(([n, p]) => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">${n}</span><span>${p} 元</span></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#eee)"><span>分開訂合計</span><s>899 元</s></div>
       <div style="display:flex;justify-content:space-between"><b>改用揪全家</b><b style="color:#D4003C">699 元｜每月省 200 元（約兩成）</b></div></div>
-      <div class="pad">${act(1, '改用揪全家', 'data-co="all"')}</div>`),
+      <div class="pad">${act(1, '改用揪全家', 'data-co="all"')}</div>
+      <div class="sec">也可以只加一個場域</div>
+      ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
+        ? `<div class="card"><b>${n}｜${w}</b> <span class="tag ok">基本方案</span><div class="rs">${d}｜安心方案 449 元／月</div></div>`
+        : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 24px);margin:0 12px 10px;text-align:left;min-height:44px"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
+      <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
+      ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">改選揪全家，每月省 ${sum - 699} 元。</div>`
+        : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
+      ${rel.length ? `<div class="sec">相關情境</div><div class="glist">${rel.map(([c, i]) => `<button class="gi" data-scen="${i}" style="min-height:44px"><span><b>${esc(c.t)}</b><span class="muted" style="display:block;font-size:.85em">${esc(c.k)}</span></span><span class="chev">›</span></button>`).join('')}</div>` : ''}`);
+    },
 
     // F27 家電換新建議
     x27: () => page('家電換新建議', `${bar(1)}
@@ -228,7 +245,7 @@
 
   // 既有畫面的入口（介面藍圖：F01 揪居家 → F33、F02 家庭模式 → F34、F15 家電健康卡 → F27）
   window.JJJS2 = {
-    L,
+    L, HPR,
     entry(where, ctx) {
       if (where === 'm2') {
         const mine = !ctx; // ctx = 是否在「長輩家」分頁

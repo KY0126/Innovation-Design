@@ -17,18 +17,26 @@
 
   // ---------- F35 全部服務 ----------
   V.x0 = () => {
-    // 12/05 S11 第 4 版：每項服務都是照片卡（同「預約師傅到府」）；未開放的保留照片和文字，只蓋半透明遮罩＋標籤（xp.js）
-    const IMG = { pl: 'home/svc/j0.jpg', x35: 'home/banners/j0_hall.jpg', x24: 'pk/pack_add.jpg', x26: 'home/svc/j4.jpg', x25: 'home/svc/j1.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', hf: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg', u3: 'home/svc/amb.jpg' };
+    // 12/07 S26：方案三種看法（卡片、清單、平面圖）；五個場域方案用乾淨照片、不蓋遮罩；其餘服務照舊依階段蓋遮罩（xp.js）
+    const IMG = { x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', hf: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg', u3: 'home/svc/amb.jpg' };
     const card = (g, t, d, n, img) => { const k = (g.match(/data-go="(\w+)"/) || [])[1] || (/data-hc/.test(g) ? 'hf' : ''), im = img || IMG[k];
       return `<button class="svc svp" ${g}>${im ? `<span class="im" style="background-image:url(${im})"></span>` : '<span class="im" style="background:#F4F2F0"></span>'}<span class="tx"><b>${t}${badge(n)}</b><span class="muted">${d}</span></span></button>`; };
-    const old = oldest();
+    const old = oldest(), P = window.JJJPLAN ? JJJPLAN.list : [], vw = svView();
+    const PI = { night: 'home/svc/j0.jpg', food: 'home/svc/j1.jpg', tv: 'home/svc/j2.jpg', wash: 'home/svc/j3.jpg', all: 'home/svc/j4.jpg' };
+    const go2 = p => `data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}"`;
+    const stag = p => p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>';
+    const seg = `<span class="seg svseg" role="group" aria-label="檢視方式">${[['card', '卡片'], ['list', '清單'], ['map', '平面圖']].map(([k, n]) => `<button type="button" data-svview="${k}" aria-pressed="${vw === k}">${n}</button>`).join('')}</span>`;
+    let plans;
+    if (vw === 'list') plans = `<div class="svlist">${P.map(p => `<button class="svrow" ${go2(p)}><span class="th" style="background-image:url(${PI[p.k]})"></span><span class="tx"><b>${p.n}</b><span class="muted">${p.s}</span><span class="pr">${p.price}</span></span>${stag(p)}</button>`).join('')}</div>`;
+    else if (vw === 'map') plans = window.JJJSVMAP ? window.JJJSVMAP.html() : '';
+    else plans = `<div class="svcg">${P.map(p => `<button class="svc svp plc" ${go2(p)}><span class="im" style="background-image:url(${PI[p.k]})"></span><span class="tx"><b>${p.n}</b><span class="muted">${p.k === 'all' ? '四個場域一起' : p.s}</span>${stag(p)}</span></button>`).join('')}</div>`;
     return page('全部服務', `
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span><b>不知道從哪裡改？</b><span class="muted" style="display:block;font-size:.85em;margin-top:2px">回答 3 題，推薦 2～3 個方案</span></span>
+        <button type="button" class="btn" data-go="svq" style="width:auto;flex:none;margin:0;min-height:44px;padding:0 20px">幫我挑</button></div>
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span><b>目前營運階段：${PH[ph()]}</b><span class="muted" style="display:block;font-size:.85em;margin-top:2px">還沒開放的服務也能先看內容，可登記開放時優先通知</span></span>
         <button type="button" class="jsw" role="switch" aria-checked="${ph() === 2}" aria-label="評審預覽：全部開放" data-xprev="1"><span></span></button></div>
       <div class="muted" style="margin:-4px 16px 8px;font-size:.82em;text-align:right">評審預覽${ph() === 2 ? '已開啟：全部功能可操作' : '：打開後全部功能可操作'}</div>
-      <div class="sec">長輩家的安全</div><div class="svcg">
-        <button class="svc svp" data-go="x35" style="grid-column:1/-1"><span class="im" style="background-image:url(home/banners/j0_hall.jpg)"></span><span class="tx"><b>情境方案</b><span class="muted">10 個生活情境，看哪個方案適合</span></span></button>
-        ${(window.JJJPLAN ? JJJPLAN.list : []).map(p => card(`data-go="${{ night: 'pl', all: 'x26' }[p.k] || 'x24'}"`, p.n, p.s, p.need, p.img)).join('')}</div>
+      <div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>長輩家的安全</span>${seg}</div>${plans}
       <div class="sec">加值功能</div><div class="svcg">
         ${card('data-go="x30"', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
         ${card('data-go="x31"', '進階影像版', '長輩本人同意才裝', 1)}</div>
@@ -36,13 +44,99 @@
         ${card(old ? `data-hc="${old.id}"` : 'data-go="hf"', '換新建議', old ? `${esc(old.name)}已用 ${old.years} 年` : '先保養延壽，效能不足才換新', 1)}
         ${card('data-go="x28"', '以租代買', '免押金，含安裝、清洗與保固', 1)}
         ${card('data-go="x32"', '節氣食譜與共煮', '合作主廚、門市活動', 1)}</div>
-      <div class="sec">新家庭</div><div class="svcg">
+      <div class="sec">寵物</div><div class="svcg">
+        ${card('data-go="x34"', '寵物模式', '出門模式、室溫提醒', 2)}</div>
+      <div class="sec">新婚與新家</div><div class="svcg">
         ${card('data-go="x33"', '新家與老宅翻修', 'AR 配置全屋家電', 2)}
-        ${card('data-go="x34"', '育兒與寵物模式', '嬰兒房溫濕度、寵物出門模式', 2)}
+        ${card('data-go="x34"', '育兒模式', '嬰兒房溫濕度', 2)}
         ${card('data-go="u3"', '校園大使短影音', '孫輩把居家觀察拍成 60 秒', 0)}</div>
       <div class="glist" style="margin-top:14px"><button class="gi" data-go="ords"><span><b>全部訂單</b><span class="muted" style="display:block;font-size:.88em">加購、訂閱、以租代買、活動報名</span></span><span class="chev">›</span></button></div>
       <p class="pad muted" style="font-size:.85em">揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）另有專用版本。</p>`);
   };
+  function svView() { if (!S.svView) { let v = ''; try { v = localStorage.getItem('jjj_svview') || ''; } catch (e) { } S.svView = ['card', 'list', 'map'].includes(v) ? v : 'card'; } return S.svView; }
+  const EN = () => esc((S.ctx && S.ctx.elder) || (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩');
+
+  // ---------- S26 幫我挑（svq 三題）與推薦方案（svr） ----------
+  const SC = () => window.JJJSC || [];
+  const ROOMQ = [['臥室到浴室', 'night'], ['廚房', 'food'], ['客廳', 'tv'], ['洗衣陽台', 'wash'], ['不確定', '']];
+  const PFX = { 揪夜安: 'night', 揪食光: 'food', 揪團聚: 'tv', 揪清爽: 'wash', 揪全家: 'all' };
+  const WHO = ['長輩獨居', '兩老同住', '有寵物', '新婚或剛搬家'];
+  const pk = c => PFX[c.k.split('｜')[0]];
+  function worries() { const seen = {}, out = []; SC().forEach((c, i) => { if (!seen[c.t]) { seen[c.t] = 1; out.push([i, c.t]); } }); return out; }
+  const Q0 = () => S.svq || (S.svq = { step: 0, who: [], worry: [], room: [], manual: false });
+  const hasAssess = () => !!(S.hh && S.hh.assessment);
+  function rank(q, fromAssess) {
+    const sc = { night: 1, food: 0, tv: 0, wash: 0, all: 0 }, why = {};
+    if (fromAssess) SC().forEach(c => { if (c.lt === 'r' && pk(c) && pk(c) !== 'night') { sc[pk(c)] += 2; (why[pk(c)] = why[pk(c)] || []).push(c.risk); } });
+    else {
+      q.worry.forEach(i => { const c = SC()[i]; if (c && pk(c)) { sc[pk(c)] += 2; (why[pk(c)] = why[pk(c)] || []).push('你擔心「' + c.t + '」'); } });
+      q.room.forEach(n => { const r = ROOMQ.find(x => x[0] === n); if (r && r[1]) { sc[r[1]] += 1; (why[r[1]] = why[r[1]] || []).push('你想先改' + n); } });
+    }
+    const L = (window.JJJPLAN ? JJJPLAN.list : []);
+    const ord = L.map((p, i) => [p, i]).sort((a, b) => sc[b[0].k] - sc[a[0].k] || a[1] - b[1]).map(x => x[0]);
+    const hit = ord.filter(p => sc[p.k] > 0), top = (hit.length >= 2 ? hit : ord.filter(p => p.k !== 'all')).slice(0, 3);
+    return { top, why, sc };
+  }
+  V.svq = () => {
+    const q = Q0();
+    if (hasAssess() && !q.manual) return svrBody(rank(q, true), `依${EN()}家的評估`, true);
+    const n = q.step || 0, T = ['家裡住著誰？', '最擔心家裡哪件事？', '想先改哪個空間？'][n];
+    const opts = n === 0 ? WHO.map(x => [x, x, q.who.includes(x)]) : n === 1 ? worries().map(([i, t]) => [String(i), t, q.worry.includes(i)]) : ROOMQ.map(([x]) => [x, x, q.room.includes(x)]);
+    return `${hdr('幫我挑')}<div class="scroll" style="padding-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 6px"><span class="muted">可以選多個</span><b aria-label="第 ${n + 1} 題，共 3 題">${n + 1}／3</b></div>
+      <div class="bar" style="margin:0 16px 14px"><i style="width:${Math.round((n + 1) / 3 * 100)}%"></i></div>
+      <div class="pad"><b style="font-size:1.15em;display:block;margin:0 4px 10px">${T}</b></div>
+      ${opts.map(([v, t, on]) => `<button class="card opt" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 24px);text-align:left;min-height:44px">${on ? '☑' : '☐'} ${esc(t)}</button>`).join('')}</div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg);display:flex;gap:8px"><button class="btn ghost" data-svqn="back" style="margin:0;min-height:44px">上一題</button><button class="btn" data-svqn="next" style="margin:0;min-height:44px">${n === 2 ? '看建議' : '下一題'}</button></div>`;
+  };
+  function svrBody(r, from, assess) {
+    const { top, why, sc } = r, N = top.length, q = Q0();
+    const foodTvWash = top.filter(p => ['food', 'tv', 'wash'].includes(p.k)).length;
+    const wq = q.worry.map(i => SC()[i] && SC()[i].t).filter(Boolean);
+    const sub = assess ? from : (wq.length ? `你最擔心：${wq.slice(0, 2).map(t => '「' + esc(t) + '」').join('、')}${wq.length > 2 ? '等 ' + wq.length + ' 件事' : ''}` : '依你選的空間排序');
+    const PI = { night: 'home/svc/j0.jpg', food: 'home/svc/j1.jpg', tv: 'home/svc/j2.jpg', wash: 'home/svc/j3.jpg', all: 'home/svc/j4.jpg' };
+    const reason = p => (why[p.k] && why[p.k][0]) || (p.k === 'night' ? '試點先從臥室到浴室開始' : p.s);
+    const extra = !assess && (q.who.includes('有寵物') || q.who.includes('新婚或剛搬家')) ? '<div class="rs" style="margin:0 16px 10px">寵物、新婚與新家的服務在「全部服務」下方。</div>' : '';
+    return `${hdr('推薦方案')}<div class="scroll" style="padding-top:12px">
+      <div class="pad"><b style="font-size:1.2em;display:block;margin:0 4px 4px">建議先做這 ${N} 個</b><div class="muted" style="margin:0 4px 12px">${sub}</div></div>
+      ${top.map((p, i) => `<button class="card svrk" data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}" style="width:calc(100% - 24px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px"><span class="svn" style="background:${i === 0 ? '#D4003C' : '#8A847F'}">${i + 1}</span><span class="th" style="width:56px;height:56px;flex:none;border-radius:10px;background:#EEE center/cover no-repeat;background-image:url(${PI[p.k]})"></span><span style="flex:1;min-width:0"><b>${p.n}</b> ${p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>'}<span class="muted" style="display:block;font-size:.85em;margin-top:2px">${esc(reason(p))}</span></span></button>`).join('')}
+      ${foodTvWash >= 2 ? '<div class="card" style="background:var(--note)"><b>也可以改選揪全家｜每月 699 元</b><div class="rs">四個場域一起顧，比分開加購省錢</div><button type="button" class="btn ghost" data-svgo="x26|all" style="min-height:44px">看揪全家</button></div>' : ''}
+      ${extra}
+      ${assess ? '<div class="pad"><button type="button" class="zlink" data-svqn="manual" style="min-height:44px;color:var(--brand)">改用 3 題重新挑</button></div>' : ''}</div>
+      <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-go="b4" style="min-height:44px">預約門市評估</button><button type="button" class="zlink" data-svto="x0" style="display:block;width:100%;text-align:center;min-height:44px;color:var(--muted)">看全部方案</button></div>`;
+  }
+  V.svr = () => { const q = Q0(); return svrBody(rank(q, hasAssess() && !q.manual), `依${EN()}家的評估`, hasAssess() && !q.manual); };
+  ['svq', 'svr'].forEach(v => { if (!J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
+
+  document.getElementById('view').addEventListener('click', e => {
+    const t = e.target.closest('[data-svgo],[data-svview],[data-svqo],[data-svqn],[data-svto]'); if (!t) return;
+    const d = t.dataset;
+    if (d.svgo) { e.stopPropagation(); const [v, k] = d.svgo.split('|'); if (v === 'x26' && ['food', 'tv', 'wash'].includes(k)) S.x26add = k; go(v); return; }
+    if (d.svview) { e.stopPropagation(); S.svView = d.svview; S.svSel = null; if (window.JJJSVMAP) window.JJJSVMAP.reset(); try { localStorage.setItem('jjj_svview', S.svView); } catch (er) { } render(); return; }
+    if (d.svto) { e.stopPropagation(); const i = S.stack.lastIndexOf('x0'); if (i >= 0) { S.stack = S.stack.slice(0, i + 1); render(); } else go('x0'); return; }
+    const q = Q0();
+    if (d.svqo) { e.stopPropagation(); const [n, v] = d.svqo.split('|'), a = n === '0' ? q.who : n === '1' ? q.worry : q.room, x = n === '1' ? +v : v, i = a.indexOf(x);
+      if (i >= 0) a.splice(i, 1); else { if (n === '2') { if (x === '不確定') a.length = 0; else if (a.includes('不確定')) a.splice(a.indexOf('不確定'), 1); } a.push(x); }
+      render(); return; }
+    if (d.svqn) { e.stopPropagation();
+      if (d.svqn === 'manual') { q.manual = true; q.step = 0; render(); return; }
+      if (d.svqn === 'back') { if (q.step > 0) { q.step--; render(); } else { S.stack.pop(); render(); } return; }
+      if (q.step < 2) { q.step++; render(); } else { go('svr'); } }
+  }, true);
+  document.getElementById('view').addEventListener('click', e => { if (e.target.closest('[data-go="svq"]')) S.svq = null; }, true);
+  if (!document.getElementById('svCss')) { const st = document.createElement('style'); st.id = 'svCss'; st.textContent = `
+.svseg{width:190px;flex:none}.svseg button{min-height:44px;padding:0 4px}
+.tag.svgy{background:var(--line);color:var(--muted)}
+.svc.svp.plc{min-height:44px}.svc.svp.plc .tx{align-items:center}
+.svlist{margin:0 12px 6px;display:flex;flex-direction:column;gap:8px}
+.svrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;text-align:left;min-height:64px;width:100%}
+.svrow .th{flex:none;width:56px;height:56px;border-radius:10px;background:#EEE center/cover no-repeat}
+.svrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.svrow .muted{font-size:.84em}.svrow .pr{font-size:.9em;color:var(--ink)}
+.svn{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}`; document.head.appendChild(st); }
+
+  // 各方案頁底部：相關情境
+  const relRows = (pred) => { const R = SC().map((c, i) => [c, i]).filter(([c]) => pred(c)); return R.length ? `<div class="sec">相關情境</div><div class="glist">${R.map(([c, i]) => `<button class="gi" data-scen="${i}" style="min-height:44px"><span><b>${esc(c.t)}</b><span class="muted" style="display:block;font-size:.85em">${esc(c.k)}</span></span><span class="chev">›</span></button>`).join('')}</div>` : ''; };
+  { const o = V.pl; V.pl = () => o().replace(/<\/div>\s*$/, relRows(c => /^揪夜安/.test(c.k)) + '</div>'); }
   function oldest() { const D = ((S.hh && S.hh.devices) || []).filter(d => d.years != null && d.source !== '到府安裝'); return D.sort((a, b) => b.years - a.years)[0] || null; }
 
   // ---------- F15D 家電詳情（分段：健康卡、保養、換新建議、以租代買、異業加購） ----------
