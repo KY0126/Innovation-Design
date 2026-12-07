@@ -33,13 +33,13 @@ const snap = async page => ({
   ov: await peek(page, 'manager@example.com', '/api/admin/overview'),
 });
 
-test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找得到、沒有錯誤或對話框，資料即時串接', async ({ page }, info) => {
+test('完整版導覽：全部步驟跨 App 與企業管理端走完：每步編號框都找得到、沒有錯誤或對話框，資料即時串接', async ({ page }, info) => {
   test.setTimeout(420_000);
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/consumer.html');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_full', '1'); });
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); localStorage.setItem('jjj_g_full', '1'); });
   await page.goto('/consumer.html');
   await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 });
   const seen = new Set(), log = [], S = {}, ui = {};
@@ -76,7 +76,9 @@ test('導覽全部步驟跨 App 與企業管理端走完：每步編號框都找
   await info.attach('walk.txt', { body: log.join('\n'), contentType: 'text/plain' });
   console.log(log.join('\n'));
   // 完整故事模式：不含 mode: 'short' 的步驟
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../../jiujujia/guide.js'), 'utf8');
+  // 只數完整版導覽（ALL）的步驟；「林媽媽家的一週」由 tour-story.spec.js 測
+  const src0 = require('fs').readFileSync(require('path').join(__dirname, '../../jiujujia/guide.js'), 'utf8');
+  const src = src0.slice(src0.indexOf('const ALL = ['), src0.indexOf('const STORY = ['));
   expect(seen.size, '導覽每一步都有走到').toBe(src.match(/^\s+[A-Z]\(\{ ch:/gm).length - src.match(/^\s+[A-Z]\(\{ ch: \d+, mode: 'short'/gm).length);
   // ---- 資料串接 ----
   // 工單編號含日期（W-年月日-序號），改用家庭＋類型找，避免跨日或時區不同對不到

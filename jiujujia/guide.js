@@ -4,7 +4,7 @@
   if (window.JJJ_LIVE) return; // 實用版不顯示導覽
   const PAGE = /admin\.html/.test(location.pathname) ? 'adm' : /consultant\.html/.test(location.pathname) ? 'con' : 'app';
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-  const K = 'jjj_g_step', OFF = 'jjj_g_off';
+  const K = 'jjj_g_step', OFF = 'jjj_g_off', DS = 'jjj_g_dset'; // DS：已替哪一步切過示範時間
   const END_NOW = PAGE === 'app' ? 'family' : PAGE === 'con' ? 'advisor' : 'admin';
   const ENDS = {
     family: { n: '揪居家 App', page: 'app', url: 'app.html' },
@@ -15,7 +15,11 @@
   };
   const PLACE = { app: '揪居家 App', con: '企業管理端（電腦版）', adm: '企業管理端（電腦版）' };
   const WHO = { 'chen@example.com': '陳小姐（三明治世代）', 'li@example.com': '李小姐（關懷中家庭）', 'advisor@example.com': '王小明（門市店員）', 'tech@example.com': '吳師傅（師傅）', 'manager@example.com': '張經理（總部）' };
-  const CH = ['先評估', '再改善', '後關心', '總部', '接下來'];
+  // 兩套導覽：預設「林媽媽家的一週」（一個故事、跨身分、每章先切示範時間）；目錄可改看「完整版導覽」（原本的分身分導覽）
+  const TOUR = LS.get('jjj_g_tour') === 'full' ? 'full' : 'story';
+  const CH = TOUR === 'story' ? ['開場', '先評估', '決定', '門市', '到府', '後關心', '揪心願', '總部'] : ['先評估', '再改善', '後關心', '總部', '接下來'];
+  const CHN = ['開場', '先評估', '一起決定', '再改善｜門市', '再改善｜到府', '後關心｜售後', '揪心願', '總部'];
+  const DAYN = { 1: '第 1 天', 7: '第 7 天', 30: '第 30 天', 180: '半年後' };
   const F = (o) => Object.assign({ end: 'family', as: 'chen@example.com' }, o);
   const A = (o) => Object.assign({ end: 'advisor', as: 'advisor@example.com' }, o);
   const T = (o) => Object.assign({ end: 'tech', as: 'tech@example.com' }, o);
@@ -185,9 +189,78 @@
       why: '四個場域都選時，畫面會建議改用揪全家 699 元，每月省 200 元。導覽到這裡結束，可以自由操作。',
       flow: ['App｜家庭'] }),
   ];
-  // 預設「分身分導覽」：登入哪個身分就跑哪一套（每套 6～8 步）；「完整故事」跨身分一路走完
-  const FULL = LS.get('jjj_g_full') === '1';
-  const STEPS = ALL.filter(s => FULL ? s.mode !== 'short' : s.mode !== 'full');
+  // 「林媽媽家的一週」：一個故事走完先評估、一起決定、再改善、後關心、揪心願、總部；每章開頭由導覽切換示範時間（store11.js 的 JJJDEMO）
+  // day：這一步要的示範時間；say：這一步的情境（兩行內）；last：交棒給下一位（接下來輪到…）
+  const H = { home: 'parents' };
+  const waitFor = async (fn, ms = 6000) => { for (let t = 0; t < ms; t += 200) { const r = fn(); if (r) return r; await wait(200); } return null; };
+  const openOrder = async () => { if (window.JJJ.S.stack.includes('tc')) return; const c = await waitFor(() => document.querySelector('#view .card.focus')); if (c) { c.click(); await wait(1200); } };
+  const STORY = [
+    F({ ch: 0, day: '1', ...H, t: '林媽媽家的一週', nav: ['home'],
+      say: '林媽媽（74 歲，一個人住高雄）半夜起床差點跌倒，鄰居王阿姨打電話告訴在台北的陳小姐。',
+      items: [['.hg1', '陳小姐打開全國電子 App 的<b>揪居家</b>']], last: '接下來陳小姐先做居家評估。' }),
+    F({ ch: 1, day: '1', ...H, t: '揪揪問答', nav: ['home', 'b2'],
+      say: '陳小姐在台北，先回答全國電子 AI 顧問揪揪的 5 個作息問題。',
+      items: [['.agline', '<b>揪揪</b>一題一題問，例如晚上起床幾次'], ['.opt', '陳小姐照林媽媽的作息<b>點選答案</b>']] }),
+    F({ ch: 1, day: '1', ...H, t: '小安用 AR 量 3 個尺寸', nav: ['home', 'ar'],
+      say: '週末小安回高雄，用手機 AR 量測，不必請假帶捲尺。',
+      items: [['#arBtn', '小安用手機<b>AR 量測</b>'], ['#arSheet .arjh', '量<b>走道寬、門檻高、床到浴室</b> 3 個尺寸']] }),
+    F({ ch: 1, day: '1', ...H, t: '診斷結果與居家地圖',
+      pre: async J => { if (!(J.S.hh && J.S.hh.assessment)) await J.tourDiag(); J.tourGo(['home', 'b3', 'optA'], 'parents'); },
+      say: '量好、答完，揪揪先講結論，再用居家地圖標出風險。',
+      items: [['~個地方建議處理', '先講結論：<b>幾個地方</b>建議處理'], ['~居家安全地圖@.card', '居家地圖用<b>紅黃綠燈</b>標出走道與浴室']], last: '接下來陳小姐找哥哥一起決定。' }),
+    F({ ch: 2, day: '1', ...H, t: '分享給哥哥，談好分攤', nav: ['home', 'b3', 'share'],
+      say: '陳小姐把摘要傳到家人群組，和哥哥陳先生談好月費兩人分攤。',
+      items: [['~居家安全摘要@.card', '只分享<b>摘要</b>，不含地址與作息'], ['~好，週末一起帶林媽媽去門市看看', '哥哥<b>陳先生</b>回覆，週末一起帶林媽媽去門市']] }),
+    F({ ch: 2, day: '1', ...H, t: '預約高雄民族店', nav: ['home', 'b4'],
+      say: '陳小姐幫林媽媽預約住家附近的民族店，量測與診斷結果自動帶給店員。',
+      items: [['[data-store="Digital City 高雄民族店"]', '選林媽媽家附近的<b>民族店</b>'], ['.acard', '門市店員<b>王小明</b>接手']],
+      last: '接下來輪到門市王小明（企業管理端電腦版）。' }),
+    A({ ch: 3, day: '1', t: '王小明打開林媽媽家', nav: { view: 'wb' },
+      say: '王小明在門市電腦打開今天的新案件，先讀懂揪揪評估。',
+      items: [['.curcase', '今天的新案件：<b>林媽媽家</b>'], ['.prog', '案件進度一條看完']] }),
+    A({ ch: 3, day: '1', t: '整合成一張報價', nav: { view: 'case', hid: 1, tab: 5 },
+      say: '設備、安裝與工程合成一張報價，送出後留下版本。',
+      items: [['~整合報價（編輯中）@.panel', '設備、安裝與工程合成<b>一張報價</b>'], ['~報價版本@.panel', '最新一版就是<b>正式版本</b>']],
+      act: { click: '[data-q="send"]', label: '送出報價' }, last: '接下來回到揪居家 App：林媽媽本人到店確認。' }),
+    P({ ch: 3, day: '1', t: '林媽媽到店，大字確認', pre: async J => { await J.openBoard(1); J.tourGo(['a1', 'apm', 'aec']); },
+      say: '林媽媽本人到民族店，王小明把手機轉給她，用大字看電腦版送出的正式報價。',
+      items: [['[data-a="elderOk"]', '林媽媽本人按<b>同意這一版</b>才成交'], ['~不裝鏡頭、不錄音', '大字寫明<b>不裝鏡頭、不錄音</b>']],
+      last: '接下來是第 7 天：輪到吳師傅到府。' }),
+    T({ ch: 4, day: '7', t: '吳師傅到府施工', nav: ['t1'], pre: openOrder,
+      say: '吳師傅出發後，陳小姐在 App 看得到他的即時位置；到了照施工圖一步步裝。',
+      items: [['.tnow', '最上方是<b>現在這一步</b>，做完就往下'], ['.tmapc', '施工圖只標<b>順序號碼</b>']] }),
+    T({ ch: 4, day: '7', t: '林媽媽逐區驗收', pre: async J => { await openOrder(); J.S.acc = {}; J.S.accNote = ''; J.go('tacc'); },
+      say: '裝好後，林媽媽用大字畫面逐區確認，全部沒問題才算完成。',
+      items: [['.tacc', '逐區確認：<b>夜燈亮不亮、按鈕按不按得到</b>']], last: '接下來是第 30 天：輪到陳小姐看後關心。' }),
+    F({ ch: 5, day: '30', ...H, t: '夜裡先問林媽媽', nav: ['home', 'm2', 'gl'],
+      say: '夜裡在浴室停留太久，系統先問林媽媽本人，她按「我很好」就結束。',
+      items: [['~第二聯絡人陳先生@.card', '沒回應才依序通知<b>陳小姐、陳先生、王阿姨</b>'], ['[data-a="ntStart"]', '可以先看一次<b>演練</b>']] }),
+    F({ ch: 5, day: '180', ...H, t: '除濕機報修：不記得在哪裡買', nav: ['home', 'mysvc'], pre: J => { J.S.msT2 = 'fix'; J.S.msS = 'all'; J.render(); },
+      say: '半年後除濕機不除濕，陳小姐不記得在哪裡買，拍序號就能報修。',
+      items: [['~不記得在哪裡買，依序號查保固', '拍<b>序號</b>查到原廠保固，保固內'], ['~王小明在民族店受理', '王小明在民族店受理，<b>代送原廠</b>']] }),
+    F({ ch: 5, day: '180', ...H, t: '冷氣清洗與夜燈健檢', nav: ['home', 'mysvc'], pre: J => { J.S.msT2 = 'care'; J.S.msS = 'all'; J.render(); },
+      say: '冷氣用了 11 年，系統主動提醒清洗；揪夜安夜燈每半年遠端健檢。',
+      items: [['~系統依使用 11 年主動提醒，陳小姐一鍵預約', '系統主動提醒，陳小姐<b>一鍵預約清洗</b>'], ['[data-h2t="ins"]', '夜燈<b>半年健檢</b>：遠端檢查正常，異常才派師傅']],
+      last: '接下來：林媽媽的一句話變成揪心願。' }),
+    F({ ch: 6, day: '180', ...H, t: '林媽媽的一句話變成揪心願', nav: ['home', 'm2', 'wl2'],
+      pre: async () => { const c = await waitFor(() => [...document.querySelectorAll('#view .wcard')].find(e => e.innerText.includes('床邊大按鍵開關'))); if (c) { c.click(); await wait(1200); } },
+      say: '林媽媽說：「床邊想要伸手就按得到的大按鍵。」陳小姐許下心願「床邊大按鍵開關」。',
+      items: [['~床邊伸手就按得到的大按鍵', '陳小姐把林媽媽的話寫成<b>揪心願</b>'], ['~戶也需要｜第', '其他家庭按<b>我也需要</b>，累積到 100 戶進入審查']],
+      last: '接下來輪到總部張經理（企業管理端電腦版）。' }),
+    M({ ch: 6, day: '180', t: '總部選品、上市追蹤', nav: { tab: 'wl' },
+      say: '張經理看到心願累積的戶數，通過審查才選品、開放預購。',
+      items: [['~床邊大按鍵開關@tr', '<b>床邊大按鍵開關</b>累積的戶數'], ['~上市追蹤', '上市後在<b>上市追蹤</b>看預購與到貨']] }),
+    M({ ch: 7, day: '180', t: '即時總覽', nav: { tab: 'live' },
+      say: '林媽媽家這一路的每一步，總部都即時看得到。',
+      items: [['.today3', '總部與門市看<b>同一份即時資料</b>'], ['~服務漏斗@.panel', '從評估、預約到關懷啟用，<b>每一戶走到哪</b>']] }),
+    M({ ch: 7, day: '180', t: '試點分析', nav: { tab: 'kpi' },
+      say: '試點是為了驗證假設：達標才擴展，沒達標就回頭調整。',
+      items: [['~試點漏斗@.mg', '轉換率、驗收一次通過率，<b>達標才擴展</b>']], last: '林媽媽家的一週到這裡結束，可以自由操作。' }),
+  ];
+  // 完整版導覽：原本的分身分導覽（登入哪個身分就跑哪一套，每套 6～8 步）；「完整故事」跨身分一路走完
+  const FULL = TOUR === 'story' || LS.get('jjj_g_full') === '1';
+  const STEPS = TOUR === 'story' ? STORY : ALL.filter(s => FULL ? s.mode !== 'short' : s.mode !== 'full');
+  const dayOf = s => s.day || '1'; // 完整版導覽照第 1 天的示範資料走
   const GRP = s => s.end === 'family' ? 'family' : s.end === 'tech' ? 'tech' : s.end === 'admin' ? 'admin' : 'advisor';
   const GN = { family: '家庭', advisor: '門市店員', tech: '師傅', admin: '總部' };
   const track = i => { const g = GRP(STEPS[i]); const L = STEPS.map((x, k) => [x, k]).filter(([x]) => GRP(x) === g).map(([, k]) => k); return { g, L, pos: L.indexOf(i) + 1 }; };
@@ -272,6 +345,8 @@ body.jgDock{margin-right:var(--jgm,420px)!important}body.jgDock #gate{right:var(
 #jg .sec{font-weight:400;color:#6F6670;margin:12px 0 4px}
 #jg .li i{background:#fff;border:1.5px solid #D4003C;color:#D4003C;font-weight:700;font-size:12px;width:22px;height:22px;box-sizing:border-box}#jg .li b{color:#2B2B2E}
 #jg .why{background:none;border-radius:0;padding:0;font-size:14px;line-height:1.7}
+#jg .hl{outline:0!important;position:static!important;background:none!important;border:0!important;animation:none!important}
+#jg .say{font-size:14.5px;line-height:1.65;margin:0 0 4px;color:#3D3A40}
 #jg .flow{display:block;font-size:14px}
 #jg .msg{background:none;padding:0;margin-top:10px;color:#A3002E}
 #jg .jgn{border:0;background:none;border-radius:0;padding:0;margin:8px 0 0;color:#6F6670;font-weight:400;font-size:13px}#jg .jgn small{display:inline;margin-left:4px;font-size:13px}#jg .jgn.big{font-size:13px}
@@ -326,7 +401,7 @@ body.jgSheet #webDemo{display:none!important}
     for (let k = 0; k < 3; k++) { const b = document.createElement('div'); b.className = 'jgb'; b.innerHTML = `<i>${k + 1}</i>`; document.body.appendChild(b); boxes.push(b); }
     panel.addEventListener('click', onClick);
   }
-  function stop() { LS.del(K); LS.set(OFF, '1'); if (panel) panel.hidden = true; boxes.forEach(b => b.style.display = 'none'); maskDraw([]); document.body.classList.remove('jgDock', 'jgSheet'); openBtn(true); relayout(); }
+  function stop() { LS.del(K); LS.del(DS); LS.set(OFF, '1'); if (panel) panel.hidden = true; boxes.forEach(b => b.style.display = 'none'); maskDraw([]); document.body.classList.remove('jgDock', 'jgSheet'); openBtn(true); relayout(); }
   // 「開啟導覽」與「重設資料」合成一顆「導覽與展示」按鈕，點開再選（不蓋住頁面按鈕與底部選單）
   function mergeDemo() { const d = document.getElementById('webDemo'); if (!d || getComputedStyle(d).display === 'none') return null; if (d._m) return d; d._m = 1;
     const box = document.createElement('div'); box.className = 'wdx'; const cap = document.createElement('small'); cap.textContent = '瀏覽器展示版'; box.appendChild(cap);
@@ -336,20 +411,20 @@ body.jgSheet #webDemo{display:none!important}
     d.appendChild(box); d.appendChild(m); return d; }
   function openBtn(show) { let b = document.getElementById('jgOpen'); if (!show) { if (b) b.remove(); return; } const d = mergeDemo(); if (!b) { b = document.createElement('button'); b.id = 'jgOpen'; b.textContent = '開啟導覽'; b.onclick = () => { if (d) { d.classList.remove('open'); const m = d.querySelector('.wdm'); if (m) m.setAttribute('aria-expanded', 'false'); } if (stepI() != null && !LS.get(OFF)) { folded = false; openBtn(false); show(); } else start(); }; if (d) { const x = d.querySelector('.wdx'); x.insertBefore(b, x.children[1] || null); } else document.body.appendChild(b); } b.textContent = stepI() != null && !LS.get(OFF) ? '繼續導覽' : '開啟導覽'; if (!d) b.style.bottom = demoLift(16) + 'px'; }
   function relayout() { if (window.JJJFRAME && window.JJJFRAME.lay) window.JJJFRAME.lay(); place(); }
-  function start(i) { LS.del(OFF); LS.set(K, String(i == null ? Math.max(0, firstOf(roleEnd())) : i)); openBtn(false); show(); }
-  function tlHtml(ch) { return `<div class="tl">${CH.map((c, k) => `<div class="${k < ch ? 'dn' : k === ch ? 'cu' : ''}"><i></i>${c}</div>`).join('')}</div>`; }
+  function start(i) { LS.del(OFF); LS.del(DS); LS.set(K, String(i == null ? Math.max(0, firstOf(roleEnd())) : i)); openBtn(false); show(); }
+  function tlHtml(ch) { return `<div class="tl" style="grid-template-columns:repeat(${CH.length},minmax(0,1fr))">${CH.map((c, k) => `<div class="${k < ch ? 'dn' : k === ch ? 'cu' : ''}"><i></i>${c}</div>`).join('')}</div>`; }
   function tocHtml(i) {
     let h = '', lastEnd = '';
     STEPS.forEach((s, k) => { if (!FULL && GRP(s) !== GRP(STEPS[i])) return; if (s.end + s.as !== lastEnd) { h += `<div class="e">${ENDS[s.end].n}｜${WHO[s.as]}</div>`; lastEnd = s.end + s.as; }
       h += `<button data-go="${k}" class="${k < i ? 'd' : k === i ? 'c' : ''}">${k < i ? '✓' : k === i ? '●' : '○'} ${num(k)}　${s.t}</button>`; });
-    return `<details class="toc"><summary>目錄（${FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button></details>`;
+    return `<details class="toc"><summary>目錄（${TOUR === 'story' ? '林媽媽家的一週，' + STEPS.length + ' 步' : FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}${TOUR === 'story' ? '' : `<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button>`}<button data-t="tour" class="jbt">${TOUR === 'story' ? '改看完整版導覽（各身分的詳細功能）' : '回到「林媽媽家的一週」'}</button></details>`;
   }
   async function show() {
     const i = stepI(); if (i == null || LS.get(OFF)) return; const s = STEPS[i]; if (!s) { stop(); return; }
     const tok = ++showTok; ensure(); panel.hidden = false; cur = i; lock(true);
     try { await who(); } catch (e) {}
     if (tok !== showTok) return;
-    const head = ttl => `<div class="grab"></div><div class="hd"><span class="hl"><span class="hm"><b>${FULL ? `導覽 ${i + 1}／${STEPS.length}` : `導覽 ${track(i).pos}／${track(i).L.length}`}</b>　${GN[GRP(s)] === CH[s.ch] ? GN[GRP(s)] : GN[GRP(s)] + '・' + (CH[s.ch] || '')}</span><span class="tt">${ttl}</span></span><span><button data-t="min" aria-label="收合或展開導覽">${mini ? '展開' : '收合'}</button><button data-t="stop" aria-label="關閉導覽">關閉</button></span></div>`;
+    const head = ttl => `<div class="grab"></div><div class="hd"><span class="hl"><span class="hm"><b>${FULL ? `導覽 ${i + 1}／${STEPS.length}` : `導覽 ${track(i).pos}／${track(i).L.length}`}</b>　${TOUR === 'story' ? CHN[s.ch] + '｜' + DAYN[dayOf(s)] : GN[GRP(s)] === CH[s.ch] ? GN[GRP(s)] : GN[GRP(s)] + '・' + (CH[s.ch] || '')}</span><span class="tt">${ttl}</span></span><span><button data-t="min" aria-label="收合或展開導覽">${mini ? '展開' : '收合'}</button><button data-t="stop" aria-label="關閉導覽">關閉</button></span></div>`;
     let body = '', foot = '';
     const advAtAdm = PAGE === 'adm' && s.end === 'advisor' && !me; // 門市店員電腦版與總部共用 admin.html 登入頁
     const onPage = ENDS[s.end].page === PAGE || advAtAdm;
@@ -373,11 +448,20 @@ body.jgSheet #webDemo{display:none!important}
         setBoxes(s._items);
       }
     } else {
+      // 每一章開頭先切示範時間：進到這一步時切一次（之後使用者自己改示範時間，導覽不再蓋掉）
+      const want = dayOf(s), D = window.JJJDEMO;
+      if (D && LS.get(DS) !== String(i)) {
+        LS.set(DS, String(i));
+        if (D.day() !== want) {
+          panel.innerHTML = head('') + `<div class="bd">${tlHtml(s.ch)}<h2>示範時間切到${DAYN[want]}</h2><div class="why">林媽媽家的資料換到這個階段，畫面會重新整理。</div></div><div class="ft"></div>`;
+          relayout(); await D.set(want); return;
+        }
+      }
       const items = s.items.map((it, k) => `<div class="li" data-k="${k}"><i>${k + 1}</i><span>${it[1]}</span></div>`).join('');
       const mine = { family: 'App｜家庭', tech: 'App｜師傅', advisor: '門市店員（電腦版）', advisorApp: 'App｜門市店員', admin: '企業管理端' }[s.end];
-      const flow = s.flow.length === 1 ? `資料存在${s.flow[0]}。` : `從${s.flow[0]}送出，${s.flow.slice(1).join('、')}即時看到。`;
+      const flow = !s.flow ? '' : s.flow.length === 1 ? `資料存在${s.flow[0]}。` : `從${s.flow[0]}送出，${s.flow.slice(1).join('、')}即時看到。`;
       const fl = flash; flash = null;
-      body = `${tlHtml(s.ch)}${fl ? `<div class="jgn">${fl.t}${fl.sub ? `<small>${fl.sub}</small>` : ''}</div>` : ''}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>${s.t}</h2><div class="sec s1">看畫面上的編號</div>${items}<div class="rest"><div class="sec">為什麼這樣設計</div><div class="why">${s.why}</div><div class="sec">資料去哪裡</div><div class="flow">${flow}</div>${s.last ? `<div class="msg">${s.last}</div>` : ''}${tocHtml(i)}</div>`;
+      body = `${tlHtml(s.ch)}${fl ? `<div class="jgn">${fl.t}${fl.sub ? `<small>${fl.sub}</small>` : ''}</div>` : ''}<span class="who">${ENDS[s.end].n}｜${WHO[s.as]}</span><h2>${s.t}</h2>${s.say ? `<div class="say">${s.say}</div>` : ''}<div class="sec s1">看畫面上的編號</div>${items}<div class="rest">${s.why ? `<div class="sec">為什麼這樣設計</div><div class="why">${s.why}</div>` : ''}${flow ? `<div class="sec">資料去哪裡</div><div class="flow">${flow}</div>` : ''}${s.last ? `<div class="msg">${s.last}</div>` : ''}${tocHtml(i)}</div>`;
       const nxt = STEPS[nextIdx(i)];
       const nextLabel = !nxt || (!FULL && GRP(nxt) !== GRP(s)) ? `完成${FULL ? '' : GN[GRP(s)]}導覽` : (nxt.end !== s.end || nxt.as !== s.as) ? (ENDS[nxt.end].page === ENDS[s.end].page ? `下一步：換成${WHO[nxt.as].split('（')[0]}` : `下一步：到${ENDS[nxt.end].n}`) : '下一步';
       foot = `${i && (FULL || track(i).pos > 1) ? '<button data-t="prev">上一步</button>' : ''}${s.act && !s._done ? `<button class="p" data-t="act">${s.act.label}</button>` : ''}<button ${s.act && !s._done ? '' : 'class="p"'} data-t="next">${nextLabel}</button>`;
@@ -465,6 +549,7 @@ body.jgSheet #webDemo{display:none!important}
     if (t === 'fold') { folded = true; panel.hidden = true; boxes.forEach(x => x.style.display = 'none'); maskDraw([]); openBtn(true); return; }
     if (moving && t !== 'min') return;
     if (t === 'min') { mini = !mini; panel.classList.toggle('min', mini); b.textContent = mini ? '展開' : '收合'; if (!mini) maskOff = false; place(); return; }
+    if (t === 'tour') { if (TOUR === 'story') LS.set('jjj_g_tour', 'full'); else LS.del('jjj_g_tour'); LS.del(K); LS.del(OFF); LS.del(DS); location.reload(); return; }
     if (t === 'mode') { if (FULL) LS.del('jjj_g_full'); else LS.set('jjj_g_full', '1'); LS.del(K); LS.del(OFF); location.reload(); return; }
     if (t === 'prev') { const pi = prevIdx(i), p = STEPS[pi]; if (!p) return; p._navved = false; p._done = false; p._pre = false; LS.set(K, String(pi)); return show(); }
     if (t === 'next') { const ni = nextIdx(i), n = STEPS[ni]; if (!n) return stop(); n._navved = false; n._done = false; n._pre = false; LS.set(K, String(ni)); return show(); }
