@@ -44,8 +44,7 @@ test('② 客服入口收斂＋③ 常見問題：會員中心不放浮動按鈕
   await app(page, "A=>{A.S.stack=['m1'];A.render()}");
   await expect(page.locator('.aifab')).toHaveCount(0);
   await page.locator('[data-aigo]', { hasText: '聯絡客服（揪問 AI）' }).click();
-  await expect(page.locator('.top h1')).toHaveText('揪問 AI｜客服');
-  await page.click('[data-faqcat="會員與點數"]');
+  await expect(page.locator('.top h1')).toHaveText('揪問 AI');
   await page.locator('[data-faqid]', { hasText: '1 點可以抵多少錢' }).click();
   await expect(page.locator('.aim').last()).toContainText('1 點可折抵 1 元');
   await expect(page.locator('.aim').last().locator('.aisrc')).toContainText('全國電子官網');

@@ -126,9 +126,6 @@ button.card[data-a=tOpen]>div:first-child>.tag.ok{color:#1E7B45;border-color:#BF
       const sum = view.querySelector('.essum'); const rent = /租/.test(S.esc.pay || '');
       if (sum) sum.insertAdjacentHTML('afterend', `<div class="bk" data-lgshop="1">${CS('結帳前請閱讀', ['<b>7 天猶豫期</b>：收到商品 7 天內可退貨，商品需完整', '<b>安裝</b>：師傅到府安裝並回收舊機；安裝後的施工費不退', rent ? '<b>以租代買</b>：期滿前設備屬全國電子，期滿歸你；提前解約依租約計算' : '<b>發票</b>：開立電子發票，存到你的會員載具'], [ck('shop7', '我已閱讀退貨與 7 天猶豫期說明', F().shop7)].concat(rent ? [ck('rent', '我已閱讀並同意以租代買租約', F().rent)] : []), '看完整條款')}</div>`);
     }
-    if (v === 'ai' && !ld().ai && !view.querySelector('.lgAi')) { // 揪問 AI 第一次使用
-      const sc = view.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div class="lgAi"><b>揪問 AI 使用說明</b>・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」<button class="btn ghost" data-lg="aiOk">我知道了</button></div>`);
-    }
   });
 
   // AR 第一次開相機前先說明

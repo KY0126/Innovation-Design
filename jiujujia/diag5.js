@@ -120,7 +120,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
       body = `<div class="d5h"><b>哪裡危險</b><small>${L.length} 個空間</small></div>${J.lightsCard(L)}`;
     } else if (tab === 'dev') {
       body = `<div class="d5h"><b>建議裝這些設備</b><small>門市報價時可再調整</small></div>${devRows(r)}
-        <div class="d5h"><b>揪夜安之後還可以加</b></div>${moreCard()}
+        <div class="d5h"><b>之後可以加</b></div>${moreCard()}
         <div class="d5l"><div class="d5r"><span><b>想比較其他做法？</b><small>選改善方式（四類做法）</small></span><button class="a" data-go="optA" style="border:0;background:none;font:inherit;font-weight:700;color:#D6003A;padding:0;margin:0;min-height:0">去比較</button></div></div>`;
     } else {
       const R = [['corridor_cm', '床邊到浴室走道寬', 'cm'], ['threshold_cm', '浴室門檻高度', 'cm'], ['bed_bath_m', '床邊到浴室門口', '公尺'], ['outlets', '沿路可用插座', '個']].filter(([k]) => m[k] != null);
@@ -129,13 +129,13 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
         <p class="muted pad" style="font-size:.85em">送門市店員報價時一起帶給門市店員；到府時師傅會再覆核。</p>
         <div class="pad"><button class="btn ghost" data-d5="ar">重新量測</button><button class="btn ghost" data-a="redo">重做一次評估</button></div>`;
     }
-    return `${head('全國電子 AI 顧問揪揪推薦')}${tabs}<div class="scroll" style="padding-top:0">${body}<div style="height:12px"></div></div>${bar()}${sheet(as)}`;
+    return `${head('診斷結果')}${tabs}<div class="scroll" style="padding-top:0">${body}<div style="height:12px"></div></div>${bar()}${sheet(as)}`;
   };
 
   // ---------- 完整方案（F_S05_5） ----------
   V.b3full = () => {
     const as = S.hh && S.hh.assessment; if (!as) return V.b1(); const r = as.rec;
-    return `${J.hdr('揪夜安完整方案')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><img class="d5hero" src="pk/p_nightlight.jpg" alt="揪夜安感應小夜燈">
+    return `${J.hdr('揪夜安方案')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><img class="d5hero" src="pk/p_nightlight.jpg" alt="揪夜安感應小夜燈">
       <div class="d5rc" style="margin-top:12px"><small>揪夜安｜試點方案</small><span class="n">${esc(r.n)}</span><div class="d5why">長輩半夜從臥室走到浴室，一路有燈；沒回到床上，家人會收到通知。</div></div>
       <div class="d5h"><b>怎麼運作</b></div><div class="d5l" data-d5how="1">${[['起身就亮', '床邊感應燈先亮，走道夜燈接著亮'], ['沒回床就通知', '超過設定時間沒回到臥室，LINE 通知家人'], ['每週一份報告', '夜間起身次數變多時提醒你留意']].map(([a, b], i) => `<div class="d5how"><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></div>`).join('')}</div>
       <div class="d5h"><b>包含設備</b><small>依你家量到的尺寸</small></div>${devRows(r)}
@@ -146,7 +146,7 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
   V.b3more = () => {
     const as = S.hh && S.hh.assessment; if (!as) return V.b1();
     const dv = ((S.hh && S.hh.devices) || []).filter(d => d.home === (S.home === 'mine' ? 'mine' : 'parents') && d.warn && d.source === '購買紀錄');
-    return `${J.hdr('揪夜安之後還可以加')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><p class="pad" style="font-size:.92em;color:#555;line-height:1.6">先把晚上顧好，之後想加再加。勾「加入詢問」的項目，送門市店員報價時會一起問；不會自動加錢。</p>
+    return `${J.hdr('之後可以加')}${J.homeBar ? J.homeBar() : ''}<div class="scroll" style="padding-top:0"><p class="pad" style="font-size:.92em;color:#555;line-height:1.6">先把晚上顧好，之後想加再加。勾「加入詢問」的項目，送門市店員報價時會一起問；不會自動加錢。</p>
       ${ASK.map(([k, t, n, d, sp, im]) => `<div class="d5ak" data-d5ak="${k}"><div class="k">${t}</div><div class="hd"><img src="${im || aimg('冰箱')}" alt=""><span style="flex:1"><b>${n}</b><p>${d}</p>${k === 'appl' ? '' : `<div class="sp">${sp}</div>`}</span></div>
         ${k === 'appl' ? `${dv.length ? dv.map(x => `<div class="dv"><img src="${aimg(x.name)}" alt=""><span>${esc(x.name)}：${esc(x.status)}${x.years ? '（使用 ' + x.years + ' 年）' : ''}</span></div>`).join('') : '<div class="sp">這次沒看到需要處理的家電</div>'}<div class="sp">${sp}</div>` : ''}
         <button class="ab" data-b3ask="${k}" aria-pressed="${!!asks()[k]}">${asks()[k] ? '已加入詢問' : '加入詢問'}</button></div>`).join('')}

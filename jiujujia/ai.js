@@ -63,17 +63,16 @@
   async function loadFaq() { if (!S.faq) S.faq = (await api('/faq')).faq; return S.faq; }
   const src = f => `<div class="aisrc">依據：常見問題｜${esc(f.cat)}｜${esc(f.source || '')}${f.url ? `｜<a href="${esc(f.url)}" target="_blank" rel="noopener">來源</a>` : ''}｜${esc(String(f.updated_at || '').slice(0, 10))} 更新</div>`;
   V.ai = () => {
-    const role = S.me.role, L = S.aiLog || (S.aiLog = [{ me: 0, t: role === 'advisor' ? `${esc(S.me.name)}您好，我是全國電子 AI 顧問揪揪。可以問我今天的案件、某一家的進度或說明話術。` : `您好，我是全國電子 AI 顧問揪揪，也是全國電子客服。可以問我${esc(EN())}最近的狀況、家電保固、訂單、點數，或下面的常見問題；答不了會幫您找真人。` }]);
-    const F = S.faq, cats = F ? [...new Set(F.map(f => f.cat))] : [], oc = S.faqCat;
-    return `${J.hdr('揪問 AI｜客服', { aplus: false })}<div class="scroll aichat" id="aiS">
-      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
-      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}</div><div class="muted">查詢資料中…</div></div></div>` : ''}
-      <div class="ais">${(SUG[role] || []).map(x => `<button class="slot" data-aiq="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <div class="sec" style="padding-left:0">常見問題</div>
-      ${!F ? '<div class="muted">載入中…</div>' : `<div class="ais">${cats.map(c => `<button class="slot" data-faqcat="${esc(c)}" aria-pressed="${oc === c}">${esc(c)}</button>`).join('')}</div>${oc ? `<div class="glist" style="margin:0 0 10px">${F.filter(f => f.cat === oc).map(f => `<button class="gi" data-faqid="${f.id}"><span>${esc(f.q)}</span><span class="chev">›</span></button>`).join('')}</div>` : ''}`}
-      <div class="aitalk"><button class="tag" data-aihand="${role === 'advisor' ? 'cs' : 'store'}|-1">找真人</button><span class="muted" style="font-size:.85em">客服專線 0800-021-921</span></div>
-      <p class="muted pad" style="font-size:.82em">回答依常見問題與你在揪居家、全國電子的資料整理，並標示出處；不構成醫療判斷，找不到依據會轉給真人。</p></div>
-      <form class="aif" id="aiForm"><input id="aiQ" class="fld" placeholder="輸入問題" autocomplete="off" aria-label="輸入問題"><button class="btn" type="submit" style="margin:0;width:auto;padding:0 18px">送出</button></form>`;
+    const role = S.me.role, L = S.aiLog || (S.aiLog = [{ me: 0, t: role === 'advisor' ? `${esc(S.me.name)}您好，我是揪揪，可以查今天的案件、某一家的進度或說明話術。` : `我是揪揪，可以查${esc(EN())}家的狀況、保固和訂單。` }]);
+    const F = S.faq, chips = (SUG[role] || []).map(x => `<button class="aichip" data-aiq="${esc(x)}">${esc(x)}</button>`).concat((F || []).slice(0, 12).map(f => `<button class="aichip" data-faqid="${f.id}">${esc(f.q)}</button>`)).join('');
+    return `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>揪問 AI</h1><button class="aireal" data-aihand="${role === 'advisor' ? 'cs' : 'store'}|-1" aria-label="找真人，客服專線 0800-021-921">找真人</button></div>
+      <button class="ainote" data-ainote="1" aria-expanded="${!!S.aiNote}">ⓘ 對話保存 90 天；不要輸入密碼和卡號<span>${S.aiNote ? '收起' : '詳細'}</span></button>
+      ${S.aiNote ? '<div class="ainote2">・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」</div>' : ''}
+      <div class="scroll aichat" id="aiS">
+      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
+      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
+      <div class="aibar"><div class="aichips" aria-label="建議問題">${chips}</div><div class="aidis">回答依你的資料整理並標出處；不構成醫療判斷</div>
+      <form class="aif" id="aiForm"><input id="aiQ" class="fld" placeholder="輸入問題" autocomplete="off" aria-label="輸入問題"><button class="btn" type="submit" style="margin:0;width:auto;padding:0 18px">送出</button></form></div>`;
   };
   async function ask(q, faqId) {
     q = String(q || '').trim(); if (!q || S.aiBusy) return;
@@ -98,11 +97,12 @@
   function scroll() { const L = document.querySelectorAll('#aiS .aim'); if (L.length > 1) L[L.length - 1].scrollIntoView({ block: 'start' }); }
   const view = document.getElementById('view');
   view.addEventListener('click', e => {
-    const t = e.target.closest('[data-aigo],[data-aihide],[data-aiq],[data-aireq],[data-faqcat],[data-faqid],[data-aihand],[data-aihelp]'); if (!t) return; e.stopPropagation();
+    const t = e.target.closest('[data-aigo],[data-aihide],[data-aiq],[data-aireq],[data-faqcat],[data-faqid],[data-aihand],[data-aihelp],[data-ainote]'); if (!t) return; e.stopPropagation();
+    if (t.dataset.ainote) { S.aiNote = !S.aiNote; render(); return; }
     if (t.dataset.faqcat) { S.faqCat = S.faqCat === t.dataset.faqcat ? null : t.dataset.faqcat; render(); return; }
     if (t.dataset.faqid) { const f = (S.faq || []).find(x => x.id === +t.dataset.faqid); if (f) ask(f.q, f.id); return; }
     if (t.dataset.aihelp) { const [k, v] = t.dataset.aihelp.split('|'); const m = S.aiLog[+k]; if (m) { m.help = v === '1'; api('/faq/helpful', { method: 'POST', body: { id: m.log, helpful: m.help } }).catch(() => {}); render(); } return; }
-    if (t.dataset.aihand) { const [tg, k] = t.dataset.aihand.split('|'); const m = S.aiLog[+k], topic = (m && m.q) || (S.aiLog.filter(x => x.me).slice(-1)[0] || {}).t || '一般詢問'; api('/support/handoff', { method: 'POST', body: { target: tg === 'cs' ? 'cs' : 'store', topic, transcript: S.aiLog.map(x => (x.me ? '使用者：' : '揪揪：') + String(x.t).replace(/<[^>]+>/g, '')) } }).then(d => { if (m && m.log) api('/faq/log', { method: 'POST', body: { q: topic, faq_id: null, handed: 1 } }).catch(() => {}); S.aiLog.push({ me: 0, t: `已轉給<b>${esc(d.target)}</b>，對話內容一併交接，不用再講一次。${esc(d.eta)}` }); render(); scroll(); }).catch(er => toast(er.message)); return; }
+    if (t.dataset.aihand) { const [tg, k] = t.dataset.aihand.split('|'); const m = S.aiLog[+k], topic = (m && m.q) || (S.aiLog.filter(x => x.me).slice(-1)[0] || {}).t || '一般詢問'; api('/support/handoff', { method: 'POST', body: { target: tg === 'cs' ? 'cs' : 'store', topic, transcript: S.aiLog.map(x => (x.me ? '使用者：' : '揪揪：') + String(x.t).replace(/<[^>]+>/g, '')) } }).then(d => { if (m && m.log) api('/faq/log', { method: 'POST', body: { q: topic, faq_id: null, handed: 1 } }).catch(() => {}); S.aiLog.push({ me: 0, t: `已轉給<b>${esc(d.target)}</b>，對話內容一併交接，不用再講一次。${esc(d.eta)}客服專線 0800-021-921。` }); toast('客服專線 0800-021-921'); render(); scroll(); }).catch(er => toast(er.message)); return; }
     if (t.dataset.aigo) { go('ai'); loadFaq().then(() => { if (J.S.stack[J.S.stack.length - 1] === 'ai') render(); }).catch(() => {}); setTimeout(scroll, 0); }
     else if (t.dataset.aihide) { hidden = true; t.closest('.aifab').remove(); toast('已收起；回到揪居家主頁會再出現'); }
     else if (t.dataset.aiq) ask(t.dataset.aiq);
