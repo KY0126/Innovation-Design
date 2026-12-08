@@ -20,7 +20,7 @@ async function panel(page) {
     };
   });
 }
-test('林媽媽家的一週：導覽一個故事走完，每步編號框都看得見、不被面板蓋住，每章先切示範時間', async ({ page }, info) => {
+for (const [VER, LO, HI] of [['快版', 14, 14], ['完整故事', 18, 18]]) test(`林媽媽家的一週（${VER}）：導覽一個故事走完，每步編號框都看得見、不被面板蓋住，每章先切示範時間`, async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   test.setTimeout(480_000);
   fs.mkdirSync(SHOTS, { recursive: true });
@@ -28,12 +28,12 @@ test('林媽媽家的一週：導覽一個故事走完，每步編號框都看�
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/consumer.html');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(v => { localStorage.clear(); if (v === '完整故事') localStorage.setItem('jjj_g_story', 'long'); }, VER);
   await page.goto('/consumer.html');
   await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 });
   const total = await page.evaluate(() => JJJGUIDE.steps.length);
-  expect(total, '約 15 步（每章 2～3 步）').toBeGreaterThanOrEqual(14);
-  expect(total).toBeLessThanOrEqual(20);
+  expect(total, `${VER} ${LO} 步`).toBeGreaterThanOrEqual(LO);
+  expect(total).toBeLessThanOrEqual(HI);
   const seen = new Set(), log = [], shot = new Set();
   for (let guard = 0; guard < 120; guard++) {
     let st;
@@ -50,7 +50,7 @@ test('林媽媽家的一週：導覽一個故事走完，每步編號框都看�
     expect.soft(st.boxes, `${st.n} ${st.h} 每個編號框都看得見`).toBe(st.items);
     expect.soft(st.cover, `${st.n} ${st.h} 導覽面板不蓋住編號框`).toBe(0);
     expect.soft(st.demoDay, `${st.n} ${st.h} 示範時間`).toBe(st.day);
-    if (!shot.has(st.ch)) { shot.add(st.ch); await page.waitForTimeout(600); await page.screenshot({ path: `${SHOTS}/ch${st.ch}_${String(st.i + 1).padStart(2, '0')}.png` }); }
+    if (!shot.has(st.ch)) { shot.add(st.ch); await page.waitForTimeout(600); await page.screenshot({ path: `${SHOTS}/${VER}_ch${st.ch}_${String(st.i + 1).padStart(2, '0')}.png` }); }
     if (process.env.TOUR_ALL) await page.screenshot({ path: `${SHOTS}/all_${String(st.i + 1).padStart(2, '0')}.png` });
     seen.add(st.i);
     if (st.btns.includes('act')) {
@@ -79,7 +79,8 @@ test('目錄可以改看完整版導覽，再切回「林媽媽家的一週」',
   await page.click('#jg [data-t="login"]');
   await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
   await page.click('#jg .toc summary');
-  await expect(page.locator('#jg .toc summary')).toContainText('林媽媽家的一週，18 步');
+  await expect(page.locator('#jg .toc summary')).toContainText('林媽媽家的一週（快版），14 步');
+  await expect(page.locator('#jg [data-t="slen"]')).toHaveText('改看完整故事（18 步）');
   await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="tour"]')]);
   await expect(page.locator('#jg h2')).toHaveText('首頁就有揪居家入口', { timeout: 15_000 });
   expect(await page.evaluate(() => localStorage.getItem('jjj_g_tour'))).toBe('full');
@@ -88,4 +89,22 @@ test('目錄可以改看完整版導覽，再切回「林媽媽家的一週」',
   await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="tour"]')]);
   await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
   expect(await page.evaluate(() => localStorage.getItem('jjj_g_tour'))).toBeNull();
+});
+test('目錄可以在快版與完整故事之間切換，預設是快版', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/consumer.html');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/consumer.html');
+  await page.click('#jg [data-t="login"]');
+  await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
+  expect(await page.evaluate(() => JJJGUIDE.steps.length)).toBe(14);
+  await page.click('#jg .toc summary');
+  await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="slen"]')]);
+  await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
+  expect(await page.evaluate(() => JJJGUIDE.steps.length)).toBe(18);
+  await page.click('#jg .toc summary');
+  await expect(page.locator('#jg .toc summary')).toContainText('（完整故事），18 步');
+  await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="slen"]')]);
+  await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
+  expect(await page.evaluate(() => localStorage.getItem('jjj_g_story'))).toBeNull();
 });
