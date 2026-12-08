@@ -3,8 +3,8 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="store4.js?v=20261208a"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261208q"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="store4.js?v=20261208s"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store11.js?v=20261208s"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -396,6 +396,8 @@ td.nw{white-space:nowrap}
 .shell .pop .row button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px}
 .shell .pop .row b{color:var(--brand)}.shell .pop .em{color:var(--muted);padding:10px}.shell .pop .t{color:var(--muted);font-size:12.5px;padding:4px 10px}
 @media (max-width:980px){.shell input{width:150px}}
+.finr summary{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;cursor:pointer;list-style:none;font-size:14px}.finr summary::-webkit-details-marker{display:none}.finr+.finr{border-top:1px solid #F3F0ED}
+.k5h{margin:4px 0 8px;font-size:14px}.k5h .c-mu{font-size:12.5px;font-weight:400}.k5g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}.k5{border:1px solid var(--line,#E6E1DD);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.k5 .l{font-size:12.5px;color:var(--muted)}.k5 b{font-size:22px;font-variant-numeric:tabular-nums}.k5 .s{font-size:12px;color:var(--muted)}.k5x{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}@media(max-width:900px){.k5g{grid-template-columns:repeat(2,1fr)}.k5x{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -859,9 +861,9 @@ vendor:()=>`<div class="panel"><div class="ph">廠商作業系統後台｜揪居
   <div class="kv"><span>規格要求</span><span style="text-align:right">感應夜燈 ×3、三段亮度、可與現有閘道器連線</span></div>
   <div class="kv"><span>希望交期</span><b>預購達標後 30 天內</b></div>
   <div class="kv"><span>資料範圍</span><span class="c-mu">僅提供彙總需求，不含任何家庭或長輩資料</span></div></div>
- <div><div class="f"><label>單組報價（未稅）</label><input class="fld" value="NT$ 1,180"></div>
-  <div class="f"><label>交期</label><input class="fld" value="達標後 21 天"></div>
-  <div class="f"><label>保固</label><input class="fld" value="2 年，含電池更換說明"></div>
+ <div><div class="f"><label>單組報價（未稅）</label><input class="fld" style="text-align:right" value="NT$ 1,180"></div>
+  <div class="f"><label>交期</label><input class="fld" style="text-align:right" value="達標後 21 天"></div>
+  <div class="f"><label>保固</label><input class="fld" style="text-align:right" value="2 年，含電池更換說明"></div>
   <button class="b pri" data-a="quote">送出報價</button></div></div></div></div>
  <div class="panel"><div class="ph">本季媒合紀錄</div><div style="overflow-x:auto"><table><thead><tr><th>需求單</th><th>主題</th><th>參與供應商</th><th>狀態</th></tr></thead><tbody>
   <tr><td>RFQ-2611-01</td><td>可調光感應夜燈組</td><td>2 家已報價</td><td><span class="badge c-am">預購驗證中</span></td></tr>
@@ -1065,7 +1067,21 @@ const LIVEH=(t,sub)=>`<div class="ph">${t} <span style="display:flex;gap:6px;ali
 const _V0=Object.assign({},V);
 V.kpi=()=>{const M=LD.met;const st=(CFG&&CFG.stores)||[];return `<div class="panel">${LIVEH('試點實績','每個指標都標明讀哪張資料表；新身分加入時登記新來源即可')}<div class="pb">
  ${ME&&ME.role==='hq'&&!ME.store?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="b" data-mst="" aria-pressed="${!LD.mst}">全部門市</button>${st.map(o=>{const x=o.name||o;return `<button class="b" data-mst="${esc(x)}" aria-pressed="${LD.mst===x}">${esc(o.short||SHORT(x))}</button>`}).join('')}</div>`:''}
- ${!M?'<span class="c-mu">載入中…</span>':M.groups.map(g=>`<div class="mg"><b>${esc(g.g)}</b><div class="mgi">${g.items.map(x=>`<div class="mk ${x.ok===false?'bad':x.ok?'good':''}"><span class="l">${esc(x.l)}</span><b>${x.v==null?'—':(x.u==='元'?'NT$ '+Number(x.v).toLocaleString('en-US'):x.v+(x.u==='%'?'%':' '+x.u))}</b><span class="s">${x.t!=null?`目標 ${x.hi===0?'≤':'≥'}${x.t}${x.u==='%'?'%':' '+x.u}｜`:''}來源：${esc(x.src)}</span></div>`).join('')}</div></div>`).join('')}
+ ${!M?'<span class="c-mu">載入中…</span>':(()=>{const P5=LD.p5,F=(M.groups||[]).flatMap(g=>g.items),get=l=>F.find(x=>x.l===l),cv=get('問診後確認方案');
+ const card=(l,v,t,n,bad)=>`<div class="k5"><span class="l">${l}</span><b class="${bad?'c-rd':''}">${v}</b><span class="s">${t}｜${n}</span></div>`;
+ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+ const top=`<div class="k5h"><b>回應評審的 5 個指標</b> <span class="c-mu">試點驗證流程與成本結構，不是驗證成效；比例請一併看樣本數 n</span></div><div class="k5g">
+ ${P5&&P5.contrib.v!=null?card('每案服務貢獻','NT$ '+P5.contrib.v.toLocaleString('en-US'),'目標 ≥ '+P5.params.stop.toLocaleString('en-US'),'n＝'+P5.contrib.n+' 案',P5.contrib.v<P5.params.stop):card('每案服務貢獻','—','目標 ≥ 1,000','n＝0 案')}
+ ${P5&&P5.ar.n?card('AR 與複量誤差 ≤ 3 cm',pct(P5.ar.ok,P5.ar.n),'目標 ≥ 80%','n＝'+P5.ar.n+' 戶',P5.ar.ok/P5.ar.n<.8):card('AR 與複量誤差 ≤ 3 cm','—','目標 ≥ 80%','n＝0｜等師傅複量')}
+ ${card('問診後確認方案',cv&&cv.v!=null?cv.v+'%':'—','目標 ≥ 20%','沿用現有指標',cv&&cv.ok===false)}
+ ${card('月費第 3 個月留存','—','目標 ≥ 70%','試點滿 3 個月後計算')}
+ ${card('售後先修好比例','—','只觀察，不設目標','試點滿半年後計算')}</div>`;
+ const KIND={'完成居家評估的家庭':'活動','到府安裝完成':'活動','關懷事件':'活動','送出的通知':'活動','加購與訂閱訂單':'活動','揪心願':'活動','校園大使短影音送審':'活動','校園大使陪同居家觀察':'活動','商用客戶報修與保養':'活動','商用待派工':'活動','師傅現場差異（待核准）':'活動','單次規劃時間（平均）':'品質','驗收一次通過率':'品質','長輩自己按「我很好」':'品質','事後關心完成率':'品質','門市需求處理率':'品質','心願已回覆':'品質','評估後預約門市':'結果','問診後確認方案':'結果','加購月費合計':'結果'};
+ const G=['結果','品質','活動'].map(g=>({g:g+'指標',items:F.filter(x=>(KIND[x.l]||'活動')===g)})).filter(g=>g.items.length);
+ const th=t=>`<th>${t}</th>`;
+ const crew=P5?`<div class="k5x"><div class="panel pb"><b>師傅別成本</b> <span class="c-mu" style="font-size:12.5px">到府安裝以半天計；工時單價 ${P5.params.labor} 元</span><table><tr>${['師傅','負責','案件','平均工時','平均成本','驗收一次通過'].map(th).join('')}</tr>${P5.crews.length?P5.crews.map(c=>`<tr><td>${esc(c.tech)}</td><td>${esc(c.job)}</td><td>${c.n}</td><td>${c.hours} 小時</td><td>$${c.cost.toLocaleString('en-US')}</td><td>${pct(c.pass,c.done)}</td></tr>`).join(''):'<tr><td colspan="6" class="c-mu">目前沒有到府安裝案。</td></tr>'}</table></div>
+ <div class="panel pb"><b>AI 陪練</b> <span class="c-mu" style="font-size:12.5px">店員闖關與成交對照</span><table><tr>${['門市店員','闖關完成','評估後成交'].map(th).join('')}</tr>${(P5.coach||[]).map(c=>{let n=5;try{const v=JSON.parse(localStorage.getItem('jjj_crs')||'null');if(v&&v.c)n=Object.values(v.c).filter(x=>x&&x.r).length}catch(e){}return `<tr><td>${esc(c.name)}</td><td>${c.name==='王小明'?n+' 堂':'<span class="c-mu">—</span>'}</td><td>${c.ok||0}／${c.n}</td></tr>`}).join('')||'<tr><td colspan="3" class="c-mu">目前沒有方案紀錄。</td></tr>'}</table></div></div>`:'';
+ return top+`<div class="k5h"><b>明細</b> <span class="c-mu">（原有 ${F.length} 個指標，依結果／品質／活動分組）</span></div>`+G.map(g=>`<div class="mg"><b>${esc(g.g)}</b><div class="mgi">${g.items.map(x=>`<div class="mk ${x.ok===false?'bad':x.ok?'good':''}"><span class="l">${esc(x.l)}</span><b>${x.v==null?'—':(x.u==='元'?'NT$ '+Number(x.v).toLocaleString('en-US'):x.v+(x.u==='%'?'%':' '+x.u))}</b><span class="s">${x.t!=null?`目標 ${x.hi===0?'≤':'≥'}${x.t}${x.u==='%'?'%':' '+x.u}｜`:''}來源：${esc(x.src)}</span></div>`).join('')}</div></div>`).join('')+crew})()}
  ${M?`<div class="c-mu" style="font-size:12.5px;margin-top:6px">更新時間 ${esc(M.at)}｜資料筆數少時比例僅供參考</div>`:''}</div></div>`+SIMH('以下為試點規劃的營運模擬（第 '+month+' 個月），不是實際營運數字')+_V0.kpi()};
 V.wish=()=>{const W2=LD.ws;const bar=(L)=>{const mx=Math.max(1,...L.map(x=>x.n));return L.map(x=>`<div class="hb"><span>${esc(x.k)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join('')};
  return `<div class="panel">${LIVEH('揪心願彙整','由 wishes、wish_topics、wish_votes 計算')}<div class="pb">${!W2?'<span class="c-mu">載入中…</span>':`
@@ -1179,7 +1195,7 @@ async function loadLive(tab){
  else if(tab==='care')LD.care=(await api('/admin/care')).events;
  else if(tab==='acct')LD.users=(await api('/admin/users')).users;
  else if(tab==='optstat')LD.handoffs=(await api('/advisor/handoffs')).handoffs;
- else if(tab==='kpi')LD.met=await api('/admin/metrics'+(LD.mst?'?store='+encodeURIComponent(LD.mst):''));
+ else if(tab==='kpi'){LD.met=await api('/admin/metrics'+(LD.mst?'?store='+encodeURIComponent(LD.mst):''));LD.p5=await api('/admin/pilot5').catch(()=>null)}
  else if(tab==='wish')LD.ws=await api('/admin/wish-summary');
  else if(tab==='partner'){const [a,b,c]=await Promise.all([api('/admin/staff-stats'),api('/admin/biz-repairs'),api('/admin/partner-orders')]);LD.sst=a.staff;LD.bzr=b.repairs;LD.po=c.orders}
  else if(tab==='faq')LD.faq=await api('/admin/faq');
@@ -1355,9 +1371,21 @@ V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu
  <div class="panel">${LIVEH('問門市','家人在 App 問、門市店員回覆')}<div class="pb">${T(['送出','門市','家庭','要問的事','狀態','回覆人'],Q.map(o=>[esc(o.created),esc(SHORT(o.store)),esc(o.household),esc(o.title),bd(o.status),'—']),'目前沒有問題。')}</div></div>
  <div class="panel">${LIVEH('長輩本人確認','家人送出、長輩本人在自己的手機同意才生效')}<div class="pb">${T(['家庭','項目','狀態'],EL.map(r=>[esc(r[0]),esc(r[1]),bd(r[2])]),'目前沒有申請。')}</div></div>
  ${D.me&&D.me.role==='manager'?'':`<div class="panel">${LIVEH('機構與企業提案','揪心願「機構發起公益專案」「企業合作提案」，由總部審核')}<div class="pb">${T(['類型','內容','送出時間','狀態'],(F.forms||[]).map(f=>[esc(f.kind),FS(f),esc(f.at),bd('等總部審核')]),'目前沒有提案。')}</div></div>`}
- ${LD.fin?(()=>{const P=LD.fin.params||{},has=k=>P[k]!=null,W='<span class="c-mu">待填</span>';return `<div class="panel">${LIVEH('每案服務貢獻與停損門檻','財務參數由總部填；沒填的欄位顯示「待填」')}<div class="pb">
+ ${LD.fin?(()=>{const F=LD.fin,P=F.params||{},has=k=>P[k]!=null,W='<span class="c-mu">待填</span>',$=n=>'$'+Math.round(n).toLocaleString('en-US'),k=LD.finScn||'c';
+ const SC={c:{lab:1,dev:.8,store:600,care:50},o:{lab:2/3,dev:.6,store:450,care:30}},calc=(r,x)=>{const c=SC[x],rev=r.once+r.monthly*12,dev=Math.round(r.once*c.dev*(1-P.margin/100)),lab=Math.round(r.techs*4*P.labor*c.lab),care=c.care*12,cost=dev+lab+c.store+care;return {rev,dev,lab,store:c.store,care,cost,contrib:rev-cost}};
+ const I=(F.installs||[]).filter(r=>r.once>0),r0=I[I.length-1],ok=has('labor')&&has('margin');
+ const red=v=>has('stop')&&v<P.stop?`<b class="c-rd">${$(v)}</b>`:`<b>${$(v)}</b>`;
+ const card=r0&&ok?(()=>{const a=calc(r0,k),c=calc(r0,'c'),o=calc(r0,'o');const row=(l,t,v,d)=>`<details class="finr"><summary><span class="c-mu">${l}</span><span>${t}</span>${v}</summary><div class="c-mu" style="font-size:12.5px;padding:4px 0 6px 120px">${d}</div></details>`;
+  return `<div style="border:1px solid var(--line,#E6E1DD);border-radius:12px;padding:12px 16px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><div><b>每案服務貢獻｜${esc(r0.household)}（第一年）</b><div class="c-mu" style="font-size:12.5px">點每一行可看算式與假設</div></div><span class="seg" role="group" aria-label="保守或樂觀"><button class="b" data-finscn="c" aria-pressed="${k==='c'}">保守</button><button class="b" data-finscn="o" aria-pressed="${k==='o'}">樂觀</button></span></div>
+  ${row('收入',`一次施工 ${r0.once.toLocaleString('en-US')}＋月費 ${r0.monthly} × 12`,`<b>${$(a.rev)}</b>`,'一次施工＝最新一版正式報價；月費＝方案月費，以第一年 12 個月計')}
+  ${row('成本',`設備進貨 ${a.dev.toLocaleString('en-US')}、師傅工時與出勤 ${a.lab.toLocaleString('en-US')}、門市店員 ${a.store}、關懷服務 ${a.care}`,`<b>−${$(a.cost)}</b>`,`設備＝報價 × ${k==='c'?'80':'60'}%（設備占比）×（1－毛利率 ${P.margin}%）；師傅＝${r0.techs} 位 × 4 小時（半天，含出勤）× ${Math.round(P.labor*SC[k].lab)} 元；門市店員＝評估與報價 ${k==='c'?'2':'1.5'} 小時 × 300 元（待全國電子確認）；關懷服務＝每月 ${SC[k].care} 元 × 12（假設）`)}
+  ${row('服務貢獻',`保守～樂觀區間 ${$(c.contrib)}～${$(o.contrib)}（貢獻率 ${Math.round(c.contrib/c.rev*100)}%～${Math.round(o.contrib/o.rev*100)}%）；停損門檻 ${has('stop')?$(P.stop):'待填'}`,red(a.contrib),'服務貢獻＝收入－成本；低於停損門檻的案件用紅字，要調整報價或不承接')}</div>`})():'';
+ const inst=I.map(r=>{const a=calc(r,k);return [esc(r.no),esc(r.household),'揪夜安到府安裝',`每位 4 小時（${r.techs} 位師傅，以半天計）`,ok?$(a.lab):W,$(a.rev),ok?$(a.dev):W,ok?red(a.contrib):W]});
+ return `<div class="panel">${LIVEH('每案服務貢獻與停損門檻','財務參數由總部填；沒填的欄位顯示「待填」')}<div class="pb">
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">${[['labor','師傅工時單價（元／小時）'],['margin','設備毛利率（%）'],['stop','停損門檻：單案服務貢獻低於（元）']].map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}<input data-fin="${k}" inputmode="decimal" value="${has(k)?P[k]:''}" placeholder="待填" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:200px"></label>`).join('')}<button class="b" data-finsave="1">儲存參數</button></div>
- ${T(['單號','家庭','服務','實際工時','施工成本','收入','設備成本','服務貢獻'],LD.fin.orders.map(o=>{const c=o.hours!=null&&has('labor')?Math.round(o.hours*P.labor):null;return [esc(o.no),esc(o.household),esc(o.type),o.hours!=null?o.hours+' 小時':(o.done?W:'<span class="c-mu">施工中</span>'),c!=null?'$'+c.toLocaleString():W,W,W,W]}),'目前沒有服務單。')}</div></div>`})():''}
+ <div class="c-mu" style="font-size:12.5px;margin:-4px 0 12px">示範估算｜試點後以實測取代（師傅工時單價含出勤；設備毛利率參考全國電子 2025 年毛利率約 20%）</div>
+ ${card}
+ ${T(['單號','家庭','服務','實際工時','施工成本','收入','設備成本','服務貢獻'],inst.concat(F.orders.map(o=>{const c=o.hours!=null&&has('labor')?Math.round(o.hours*P.labor):null;return [esc(o.no),esc(o.household),esc(o.type),o.hours!=null?o.hours+' 小時':(o.done?W:'<span class="c-mu">施工中</span>'),c!=null?'$'+c.toLocaleString():W,W,W,W]})),'目前沒有服務單。')}</div></div>`})():''}
  <div class="panel">${LIVEH('最近動態','店員回覆、派工、師傅回報')}<div class="pb">${T(['時間','角色','內容'],(F.events||[]).slice(0,12).map(e=>[esc(e.at),esc({advisor:'門市店員',tech:'師傅',manager:'門市主管',hq:'總部'}[e.role]||e.role||''),esc((e.name?e.name+'：':'')+(e.note||e.action))]),'目前沒有動態。')}</div></div>`};
 V.appr=()=>{const D=LD.appr;if(!D)return '<div class="panel pb c-mu">載入中…</div>';if(!D.rules)return '<div class="panel pb c-mu">主管核准由門市主管與總部處理。</div>';
  const R=D.rules,P=D.items.filter(x=>x.status==='待主管核准'),H=D.items.filter(x=>x.status!=='待主管核准'),bd=s=>`<span class="badge ${/已核准/.test(s)?'c-ok':/待/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`,K=x=>x.kind==='cancel'?'取消預約':'折讓 $'+Number(x.amount||0).toLocaleString();
@@ -1388,6 +1416,7 @@ addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-pkpsave]'))return;const body={};document.querySelectorAll('[data-pkp]').forEach(i=>{body[i.dataset.pkp]=i.value.trim()});try{await api('/admin/pk-prices',{method:'PUT',body});toast('服務包價格已儲存，各端同步顯示');liveRender()}catch(er){toast(er.message)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
  if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-finscn]');if(!b)return;LD.finScn=b.dataset.finscn;hqRender()});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-finsave]'))return;const body={};document.querySelectorAll('[data-fin]').forEach(i=>{body[i.dataset.fin]=i.value.trim()});try{await api('/admin/fin',{method:'PUT',body});toast('財務參數已儲存');liveRender()}catch(er){toast(er.message)}});
 (function(){const $=id=>document.getElementById(id),pops=['gSearchPop','bellPop','swPop'],btns={bellPop:'bellBtn',swPop:'swBtn'};
 const closeAll=except=>{pops.forEach(p=>{if(p===except)return;$(p).hidden=true;if(btns[p])$(btns[p]).setAttribute('aria-expanded','false')})};

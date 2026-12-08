@@ -48,6 +48,8 @@
     // 施工前報價已送出、長輩確認（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
     if (has('quotes') && !one('SELECT id FROM quotes WHERE household_id=?', [L]))
       ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9400, 0, JSON.stringify(['揪夜安安裝包＋設定費 NT$5,900', '走道｜感應夜燈 NT$900', '浴室｜斜坡墊＋止滑地墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800', '長輩關懷月費 NT$299／月']), '長輩已確認', '2026-12-01 19:30']);
+    // 12/08 S44：師傅到府複量（手機 AR 量 92 cm，師傅捲尺複量 93 cm），給試點指標「AR 與複量誤差」用
+    doc(L, 'recheck', () => ({ corridor_cm: 93, threshold_cm: 2, bed_bath_m: 5, os: 'iPhone', by: '陳師傅', at: addD(-1).slice(0, 10) }));
     upd('households', L, 'phase', 3); upd('households', L, 'updated_at', now());
   }
   // 第 30 天：施工完成、長輩驗收通過，進到後關心（關懷中）；關懷事件兩筆、揪夜安設備寫進家電檔案
