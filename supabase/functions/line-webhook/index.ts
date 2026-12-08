@@ -178,7 +178,8 @@ async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): P
     await sb.from("demo_line_bind").update({ line_user_id: lineId, bound_at: new Date().toISOString() }).eq("code", dc);
     return { msgs: [text("綁定好了！之後在揪居家 Demo 裡：門市送出報價、夜間關懷、長輩沒回應、施工完成，都會傳到這裡。")], intent: "demo:bind", ok: true };
   }
-  const u = await who(sb, lineId).catch(() => null);
+  // 12/08：只有「已綁實用版且有長輩家」才回真實資料；登入過實用版但沒有長輩家的帳號（例如測試帳號）一律當成 Demo 使用者
+  const u0 = await who(sb, lineId).catch(() => null), u = u0 && u0.hid ? u0 : null;
   let k = TILES.find((x) => x === t) || (ALIAS.find(([re]) => re.test(t)) || [])[1];
   if (/^(找真人|真人|客服|轉真人|聯絡顧問|找門市店員|門市店員)$/.test(t)) return { msgs: await handoff(sb, u, "（請門市店員聯絡我）"), intent: "handoff", ok: true };
   if (k) { const m = await tile(sb, k, u); if (m) return { msgs: m, intent: "tile:" + k, ok: true }; }
