@@ -28,7 +28,7 @@ for (const [VER, LO, HI] of [['快版', 14, 14], ['完整故事', 18, 18]]) test
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/consumer.html');
-  await page.evaluate(v => { localStorage.clear(); if (v === '完整故事') localStorage.setItem('jjj_g_story', 'long'); }, VER);
+  await page.evaluate(v => { localStorage.clear(); localStorage.setItem('jjj_g_wk', '1'); if (v === '完整故事') localStorage.setItem('jjj_g_story', 'long'); }, VER);
   await page.goto('/consumer.html');
   await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 });
   const total = await page.evaluate(() => JJJGUIDE.steps.length);
@@ -72,7 +72,7 @@ for (const [VER, LO, HI] of [['快版', 14, 14], ['完整故事', 18, 18]]) test
 test('目錄可以改看完整版導覽，再切回「林媽媽家的一週」', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/consumer.html');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_wk', '1'); });
   await page.goto('/consumer.html');
   await expect(page.locator('#jg h2')).toHaveText('揪居家 App登入', { timeout: 10_000 });
   await expect(page.locator('#jg .hd')).toContainText('開場｜第 1 天');
@@ -93,7 +93,7 @@ test('目錄可以改看完整版導覽，再切回「林媽媽家的一週」',
 test('目錄可以在快版與完整故事之間切換，預設是快版', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/consumer.html');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_wk', '1'); });
   await page.goto('/consumer.html');
   await page.click('#jg [data-t="login"]');
   await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
@@ -107,4 +107,15 @@ test('目錄可以在快版與完整故事之間切換，預設是快版', async
   await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="slen"]')]);
   await expect(page.locator('#jg h2')).toHaveText('林媽媽家的一週', { timeout: 15_000 });
   expect(await page.evaluate(() => localStorage.getItem('jjj_g_story'))).toBeNull();
+});
+test('合併版預設是完整版導覽，「林媽媽家的一週」藏起來', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/consumer.html');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/consumer.html');
+  await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 });
+  await page.click('#jg [data-t="login"]').catch(() => {});
+  await expect(page.locator('#jg h2')).toHaveText('首頁就有揪居家入口', { timeout: 15_000 });
+  await page.click('#jg .toc summary');
+  await expect(page.locator('#jg [data-t="tour"]')).toHaveCount(0);
 });

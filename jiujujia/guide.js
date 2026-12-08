@@ -16,7 +16,10 @@
   const PLACE = { app: '揪居家 App', con: '企業管理端（電腦版）', adm: '企業管理端（電腦版）' };
   const WHO = { 'chen@example.com': '陳小姐（三明治世代）', 'li@example.com': '李小姐（關懷中家庭）', 'advisor@example.com': '王小明（門市店員）', 'tech@example.com': '吳師傅（師傅）', 'manager@example.com': '張經理（總部）' };
   // 兩套導覽：預設「林媽媽家的一週」（一個故事、跨身分、每章先切示範時間）；目錄可改看「完整版導覽」（原本的分身分導覽）
-  const TOUR = LS.get('jjj_g_tour') === 'full' ? 'full' : 'story';
+  // 12/08 使用者：導覽以外先合併 main；「林媽媽家的一週」先藏起來（網址加 ?tour=week 才開），預設維持完整版導覽
+  if (/[?&]tour=week\b/.test(location.search)) LS.set('jjj_g_wk', '1');
+  const WEEK = LS.get('jjj_g_wk') === '1';
+  const TOUR = WEEK && LS.get('jjj_g_tour') !== 'full' ? 'story' : 'full';
   const CH = TOUR === 'story' ? ['開場', '先評估', '決定', '門市', '到府', '後關心', '揪心願', '總部'] : ['先評估', '再改善', '後關心', '總部', '接下來'];
   const CHN = ['開場', '先評估', '一起決定', '再改善｜門市', '再改善｜到府', '後關心｜售後', '揪心願', '總部'];
   const DAYN = { 1: '第 1 天', 7: '第 7 天', 30: '第 30 天', 180: '半年後' };
@@ -451,7 +454,7 @@ body.jgSheet #webDemo{display:none!important}
     let h = '', lastEnd = '';
     STEPS.forEach((s, k) => { if (!FULL && GRP(s) !== GRP(STEPS[i])) return; if (s.end + s.as !== lastEnd) { h += `<div class="e">${ENDS[s.end].n}｜${WHO[s.as]}</div>`; lastEnd = s.end + s.as; }
       h += `<button data-go="${k}" class="${k < i ? 'd' : k === i ? 'c' : ''}">${k < i ? '✓' : k === i ? '●' : '○'} ${num(k)}　${s.t}</button>`; });
-    return `<details class="toc"><summary>目錄（${TOUR === 'story' ? '林媽媽家的一週' + (SLONG ? '（完整故事）' : '（快版）') + '，' + STEPS.length + ' 步' : FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}${TOUR === 'story' ? `<button data-t="slen" class="jbt">${SLONG ? '改看快版（' + QUICK.length + ' 步）' : '改看完整故事（' + STORY.length + ' 步）'}</button>` : `<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button>`}<button data-t="tour" class="jbt">${TOUR === 'story' ? '改看完整版導覽（各身分的詳細功能）' : '回到「林媽媽家的一週」'}</button></details>`;
+    return `<details class="toc"><summary>目錄（${TOUR === 'story' ? '林媽媽家的一週' + (SLONG ? '（完整故事）' : '（快版）') + '，' + STEPS.length + ' 步' : FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}${TOUR === 'story' ? `<button data-t="slen" class="jbt">${SLONG ? '改看快版（' + QUICK.length + ' 步）' : '改看完整故事（' + STORY.length + ' 步）'}</button>` : `<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button>`}${TOUR === 'story' || WEEK ? `<button data-t="tour" class="jbt">${TOUR === 'story' ? '改看完整版導覽（各身分的詳細功能）' : '回到「林媽媽家的一週」'}</button>` : ''}</details>`;
   }
   async function show() {
     const i = stepI(); if (i == null || LS.get(OFF)) return; const s = STEPS[i]; if (!s) { stop(); return; }
