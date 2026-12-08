@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   const FIN_DEMO = { labor: 450, margin: 20, stop: 1000 }, FIN_HALF = 4;
   const FIN_SCN = { c: { lab: 1, dev: 0.8, store: 600, care: 50 }, o: { lab: 2 / 3, dev: 0.6, store: 450, care: 30 } };
   function finInstalls(u) {
-    return all("SELECT b.id, b.code, b.household_id AS hid, b.slot_start, b.completed_at, h.name AS household FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='到府安裝' AND b.status='已完成' ORDER BY b.id").filter(b => canSee(u, b.hid)).map(b => {
+    return all("SELECT b.id, b.code, b.household_id AS hid, b.slot_start, b.completed_at, h.elder_name || '家' AS household FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='到府安裝' AND b.status='已完成' ORDER BY b.id").filter(b => canSee(u, b.hid)).map(b => {
       const q = one('SELECT total FROM quotes WHERE household_id=? ORDER BY ver DESC LIMIT 1', [b.hid]) || {}, p = one("SELECT monthly FROM plans WHERE household_id=? ORDER BY id DESC LIMIT 1", [b.hid]) || {};
       const techs = (one('SELECT COUNT(DISTINCT COALESCE(assignee_id, team)) AS n FROM work_packages WHERE booking_id=?', [b.id]) || {}).n || 1;
       return { no: b.code, household: b.household, techs, once: q.total || 0, monthly: p.monthly || 0 };
@@ -303,10 +303,10 @@ CREATE TABLE IF NOT EXISTS svc_events (
       const demo = !Object.keys(P).length; if (demo) Object.assign(P, FIN_DEMO);
       return J({ params: P, demo, orders: L, installs: finInstalls(u) });
     }],
-    // 12/08 S44：試點指標「回應評審的 5 個指標」、工班別成本、AI 陪練（店員成交）
+    // 12/08 S44：試點指標「回應評審的 5 個指標」、師傅別成本、AI 陪練（店員成交）
     ['GET', /^\/api\/admin\/pilot5$/, ['hq'], (u) => {
       const P = Object.assign({}, FIN_DEMO, parse((one("SELECT value FROM config WHERE key='fin_params'") || {}).value || '{}') || {});
-      const ins = finInstalls(u), con = ins.map(r => finCalc(r, P, 'c'));
+      const ins = finInstalls(u).filter(r => r.once > 0), con = ins.map(r => finCalc(r, P, 'c'));
       const ar = [];
       for (const h of all("SELECT a.household_id AS hid, a.measures FROM assessments a WHERE a.id IN (SELECT MAX(id) FROM assessments GROUP BY household_id)")) {
         if (!canSee(u, h.hid)) continue;
