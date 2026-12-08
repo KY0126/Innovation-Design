@@ -535,7 +535,10 @@ async function enter(){S.guest=false;const r=S.me.role;
  if(r==='family'){await loadHome();S.stack=['home']}
  else if(r==='advisor'){await Promise.all([loadCases(),loadAdvHome()]);S.stack=['a1']}
  else if(r==='tech'){await loadOrders();S.stack=['t1']}
- render()}
+ render();deepLink()}
+// LINE 圖文選單深層連結：?demo=1&to=<頁面>，登入家人帳號後直接開那一頁（只接受白名單、只用一次）
+let DL=(()=>{try{const m=/[?&]to=([a-z0-9]+)/.exec(location.search);const k=m&&['b1','ch','svp','wall','b4','pl','shop','lineo','m2'].includes(m[1])?m[1]:null;if(k)localStorage.setItem('jjj_g_off','1');return k}catch(e){return null}})();
+function deepLink(){if(!DL||!S.me||S.me.role!=='family'||S.stack[0]!=='home')return;const k=DL;DL=null;try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])to=[a-z0-9]+&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(e){}go(k)}
 async function logout(){try{await api('/auth/logout',{method:'POST',noAuthRedirect:true})}catch(e){}
  Object.assign(S,{me:null,hh:null,ph:0,booked:null,saved:false,ans:{},meas:{},slots:null,cases:null,orders:null,todos:null,topics:null,case:null,order:null,adv:null,tech:null,obs:null,obsDone:false,big:false,invite:null,stack:['login']});render()}
 function demoBox(){const c=S.cfg;if(!c||!c.demo||!c.demo_accounts.length)return '';
