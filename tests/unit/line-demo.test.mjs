@@ -50,3 +50,16 @@ test('LINE 看得到的回覆不出現「全國電子」（C8）', async () => {
   for (const k of TILES) assert.ok(!/全國電子/.test(flat(await tile(sb, k, null))), k);
   assert.ok(!/全國電子/.test(flat(await handoff(sb, null, 'x'))));
 });
+
+test('登入過實用版但沒有長輩家的 LINE 帳號，也回 Demo 的卡片（不出現「還沒有長輩家」）', async () => {
+  const { answer } = await load();
+  // 假資料庫：profiles 查得到人，members 沒有長輩家
+  const sb2 = { from: (t) => { const q = { select: () => q, eq: () => q, neq: () => q, in: () => q, order: () => q, update: () => q, insert: async () => ({}),
+    limit: async () => ({ data: [] }), maybeSingle: async () => ({ data: t === 'profiles' ? { id: 'u1', display_name: 'K', role: 'family' } : null }) }; return q; } };
+  for (const k of ['安裝進度', '會員綁定', '長輩關懷']) {
+    const r = await answer(sb2, 'Uxxx', k);
+    assert.ok(!/還沒有長輩家/.test(JSON.stringify(r.msgs)), k);
+  }
+  assert.match(JSON.stringify((await answer(sb2, 'Uxxx', '安裝進度')).msgs), /示範｜林媽媽家/);
+  assert.match(JSON.stringify((await answer(sb2, 'Uxxx', '會員綁定')).msgs), /6 碼綁定碼/);
+});
