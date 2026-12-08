@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
-<script src="backend.js?v=20261130d"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261207a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261204c"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
+<script src="backend.js?v=20261208m"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261208s"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
-<script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store11.js?v=20261208s"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜門市店員端</title>
@@ -94,21 +94,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .actbl{width:100%;border-collapse:collapse;font-size:14px}.actbl th{text-align:left;color:var(--mu,#6B6B6B);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}.actbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 <style>
-#cGate{position:fixed;inset:0;z-index:9000;background:#ECE7E3;display:flex;align-items:center;justify-content:center;padding:24px}
-#cGate[hidden]{display:none}
-#cGate .box{width:min(920px,100%);min-height:460px;display:flex;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(61,58,64,.2);background:#fff}
-#cGate .sd{width:44%;background:linear-gradient(160deg,#B23A62,#A3002E 60%,#6E1634);color:#fff;padding:40px 32px}
-#cGate .sd .tg{display:inline-block;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700}
-#cGate .sd h2{margin:10px 0 6px;font-size:28px}#cGate .sd p{margin:0 0 14px;opacity:.9}#cGate .sd li{margin:8px 0}
-#cGate form{flex:1;padding:44px 40px;background:#FBFAF9;color:#3D3A40}#cGate h3{margin:0 0 4px;font-size:22px}#cGate .sub{font-size:14px;color:#6F6670;margin-bottom:14px}
-#cGate label{display:block;font-size:14px;color:#6F6670;margin-top:10px}#cGate input{display:block;width:100%;margin-top:4px;height:40px;border:1px solid #DDD5D0;border-radius:8px;padding:0 10px;font:inherit}
-#cGate .go{display:block;width:100%;height:42px;margin-top:14px;border:0;border-radius:10px;background:#D4003C;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#cGate .dm{margin-top:14px;border:2px dashed #E6B3C3;border-radius:12px;padding:10px}#cGate .dm b{font-size:13px;color:#A3002E}
-#cGate .dm button{display:block;width:100%;margin-top:8px;height:44px;border-radius:10px;border:2px solid #D4003C;background:#FAE0E8;color:#A3002E;font:inherit;font-weight:900;cursor:pointer}
-#cGate .er{color:#B33A1C;font-size:14px;margin-top:8px;min-height:1em}#cGate .oth{font-size:13px;color:#6F6670;margin-top:12px}#cGate .oth a{color:#D4003C;font-weight:700}
-@media (max-width:700px){#cGate .box{flex-direction:column}#cGate .sd{width:auto;padding:24px}}
-</style>
-<style>
 .shell{display:flex;align-items:center;gap:8px;margin-left:auto}.shell .shs,.shell .shp{position:relative}
 .shell input{min-height:44px;box-sizing:border-box;width:220px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
 .shell .shb{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit}
@@ -129,10 +114,6 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<div id="cGate" hidden><div class="box"><div class="sd"><span class="tg">企業管理端（電腦版）｜門市店員</span><h2>今天的家庭，一次看完</h2><p>在門市電腦整合報價、排工作包；外出與到府請用揪居家 App</p><ul><li>新進案件與 揪揪評估</li><li>整合報價、版本紀錄</li><li>工作包與施工順序、差異核准</li></ul></div>
-<form id="cLogin" novalidate><h3>門市店員登入</h3><div class="sub">請用門市配發的帳號；需已取得居安規劃認證</div><label>Email<input name="email" type="email" autocomplete="username"></label><label>密碼<input name="password" type="password" autocomplete="current-password"></label><div class="er" role="alert"></div><button class="go" type="submit">登入門市店員端</button>
-<div class="dm"><b>示範帳號</b><button type="button" data-demo="advisor@example.com">▶ 一鍵登入｜王小明（高雄民族店）</button></div>
-<div class="oth">家庭與師傅 → <a href="app.html">揪居家 App（手機）</a>　總部 → <a href="admin.html">企業管理端（電腦版）</a></div></form></div></div>
 <div class="app">
  <aside class="side" aria-label="門市店員端選單">
   <div class="logo"><i></i>揪居家｜門市店員端</div>
@@ -157,7 +138,11 @@ const LC={r:['紅燈','var(--r)'],y:['黃燈','var(--y)'],g:['綠燈','var(--g)'
 const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['cases','案件'],['sched','排程與派工'],['coupon','優惠核銷'],['subs','訂閱與方案'],['after','售後與待辦'],['care','長輩關懷'],['repair','報修與保固'],['wish','揪心願'],['prod','商品與方案模板'],['bbk','擺擺看（情境桌）'],['crew','師傅管理'],['act','活動']];
 const NAVG={wb:'今日工作',cases:'案件',after:'售後',prod:'工具'};
 const TABS=['案件摘要','揪揪評估','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
-const ST={view:'wb',hid:3,tab:0,me:null,home:null,todos:null,plans:{},ids:[2,3,4]};
+// 12/08 S40：林媽媽家（1）補進案件；zhang 帳號那一家（3）照舊可用網址打開，但不列在清單（兩列林媽媽家併成一列，見 store11.js）
+const ST={view:'wb',hid:window.JJJDEMO&&JJJDEMO.day()!=='1'?0:3,tab:0,me:null,home:null,todos:null,plans:{},ids:window.JJJ_LIVE?[2,3,4]:[1,2,3,4]};
+const HIDE=()=>window.JJJ_LIVE?0:((window.JJJDEMO&&JJJDEMO.ids.Z)||3);
+// 示範案件：第 1 天沿用案件 3（已到報價階段的林媽媽家示範資料）；第 7 天起這些資料已搬到林媽媽家（1）
+const DEF=()=>window.JJJDEMO&&JJJDEMO.day()!=='1'?(JJJDEMO.ids.L||1):3;
 const IDS=()=>ST.ids;
 // 四類改善方式（示範資料）：店員依個案逐項調整
 const OPTS={
@@ -174,7 +159,7 @@ const OPTS={
   {t:'簡易施工',n:'可從外側解鎖的把手',p:1800,est:false,d:'半天',by:'施工師傅｜門窗（限浴室門）',dep:'—',acc:'外側解鎖測試',chk:'門扇材質'},
   {t:'改造工程',n:'改為外開門或橫拉門',p:null,est:true,d:'約 1–3 天',by:'施工師傅｜門窗（限浴室門）',dep:'租屋須房東同意',acc:'廠商書面保固',chk:'需到府估價'}]}};
 // 店員勾選、正式報價、補助、家庭交付與款式都存在資料庫，經 /api 讀寫（工作包 1）
-const SEL=window.JJJ_LIVE?{}:{3:{'走道':[1],'浴室':[0],'浴室門':[1]}},QUO={},SUB={},CH={};let HO=[],DR=[];
+const SEL=window.JJJ_LIVE?{}:{[DEF()]:{'走道':[1],'浴室':[0],'浴室門':[1]}},QUO={},SUB={},CH={};let HO=[],DR=[];
 const save=()=>{const hid=ST.hid;api('/advisor/selections/'+hid,{method:'PUT',body:{sel:SEL[hid]||{}}}).catch(()=>{});api('/advisor/subsidy/'+hid,{method:'PUT',body:{data:SUB[hid]||{}}}).catch(()=>{})};
 async function loadStore(){
  await Promise.all(IDS().map(async id=>{const [s,q,b,c]=await Promise.all([api('/advisor/selections/'+id),api('/advisor/quotes/'+id),api('/advisor/subsidy/'+id),api('/advisor/choices/'+id)]);if(s.sel)SEL[id]=s.sel;QUO[id]=q.quotes||[];SUB[id]=b.data||{};CH[id]=c.state||{}}));
@@ -182,20 +167,19 @@ async function loadStore(){
 const fmt=n=>n==null?'待估價':n===0?'免費':'NT$'+n.toLocaleString();
 const addM=(d,m)=>{const x=new Date(d.replace(' ','T'));x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
 
-// 門市店員（門市電腦）登入頁：企業管理端（電腦版）的一部分；手機外出用揪居家 App
-function gateLogin(){return new Promise(res=>{const g=document.getElementById('cGate'),f=document.getElementById('cLogin'),er=f.querySelector('.er');g.hidden=false;
- const WR={family:'這是家庭帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',tech:'這是師傅帳號，請改用 <a href="app.html">揪居家 App（手機）</a>。',hq:'這是總部帳號，請改用 <a href="admin.html">企業管理端（電腦版）</a>。'};
- async function go(email,pw){er.textContent='';try{const d=await api('/auth/login',{method:'POST',body:{email,password:pw}});if(d.user.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}er.innerHTML=WR[d.user.role]||'這個帳號不能在這裡登入。';return}g.hidden=true;res(d.user)}catch(x){er.textContent=x.message}}
- f.onsubmit=e=>{e.preventDefault();go(f.email.value.trim(),f.password.value)};
- f.querySelector('[data-demo]').onclick=e=>go(e.currentTarget.dataset.demo,'demo1234')})}
+// 門市店員（門市電腦）與總部共用 admin.html 的登入頁（員工編號＋密碼）；未登入就導過去，登入後 admin.html 會帶回來
+function toLogin(){location.replace('admin.html?next='+encodeURIComponent('consultant.html'+location.search))}
+// 12/08 S40 第 1 天：林媽媽家還沒預約，門市端照 S28 示範新案件呈現「新進案件｜待查看 揪揪評估」，評估內容用林媽媽家的示範評估（不寫進家人資料）
+function linDemo(){if(window.JJJ_LIVE)return;const L=(window.JJJDEMO&&JJJDEMO.ids.L)||1,p=ST.plans[L],z=ST.plans[HIDE()];if(!p||p.phase>=1)return;p.phase=1;p.demo=1;if(!p.assessment&&z&&z.assessment)p.assessment=Object.assign({},z.assessment)}
 async function boot(){
  try{ST.me=(await api('/me')).user}catch(e){ST.me=null}
  if(ST.me&&ST.me.role!=='advisor'){try{await api('/auth/logout',{method:'POST'})}catch(e){}ST.me=null}
- if(!ST.me){ST.me=await gateLogin()}
+ if(!ST.me){toLogin();return}
  acct();
  const [h,t]=await Promise.all([api('/advisor/home'),api('/advisor/todos')]);ST.home=h;ST.todos=t;
  if(window.JJJ_LIVE){try{ST.ids=((await api('/advisor/cases')).cases||[]).map(x=>x.hid)}catch(e){ST.ids=[]}if(!ST.ids.includes(ST.hid))ST.hid=ST.ids[0]||0}
  for(const id of IDS()){try{ST.plans[id]=await api('/advisor/plan/'+id)}catch(e){}}
+ linDemo();
  try{await loadStore()}catch(e){console.warn(e)}
  if(window.JJJPHASE_READY)await JJJPHASE_READY;
  addEventListener('jjjphase',()=>render());
@@ -204,7 +188,7 @@ async function boot(){
  render();
 }
 const handoffs=()=>HO;
-function cases(){return IDS().map(id=>ST.plans[id]).filter(Boolean)}
+function cases(){return IDS().filter(id=>id!==HIDE()).map(id=>ST.plans[id]).filter(Boolean)}
 function JT(rows){return `<div class="jt">${rows.map(([st,d,t,sm],k)=>`<div class="it ${st||'td'}"${st==='cu'?' aria-current="step"':''}><div class="dt"><i>${k+1}</i></div><div class="t">${t}${sm?`<small>${sm}</small>`:''}</div><div class="d">${d&&d!=='現在'?d:''}</div></div>`).join('')}</div>`}
 function mdx(v){const m=String(v||'').match(/(\d{4}-)?(\d{1,2})[\/-](\d{1,2})/);return m?(+m[2])+'/'+m[3].padStart(2,'0'):''}
 function stage(p){if(!p)return ['—','gray'];if(p.phase>=9)return ['關懷中｜售後','ok'];if(p.phase>=3){const pv=p.pv||{};return [pv.status==='差異已核准'?'施工中｜差異已核准':'待施工排程','am']}if(p.phase===2)return ['待長輩確認','am'];if(p.phase===1)return ['新進案件｜待查看 揪揪評估',''];return ['尚未評估','gray']}
@@ -215,7 +199,7 @@ function nav(){const cnt={wb:cases().filter(p=>p.phase===1).length+handoffs().le
 // 側邊欄底部帳號區：角色卡、變更密碼、登出（K7：電腦版登出統一在側邊欄底部）
 function acct(){const a=document.getElementById('acct');if(!a||!ST.me)return;const n=ST.me.name;a.innerHTML=`${JJJP.img(n,44)}<span><b id="who">${esc(n)}</b><small>門市店員｜居安規劃認證</small><small id="store">${esc(ST.me.store||'')}</small></span>`;document.getElementById('swAv').innerHTML=JJJP.img(n,28);document.getElementById('swName').textContent=n;document.getElementById('acAct').innerHTML=`<button type="button" class="arow" data-acc="card">我的角色卡</button><button type="button" class="arow" data-acc="pw">變更密碼</button><button type="button" class="arow out" data-acc="out" id="logoutBtn">登出</button>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b)return;const k=b.dataset.acc;
- if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.reload();return}
+ if(k==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確認登出';setTimeout(()=>{b.dataset.sure='';b.textContent='登出'},4000);return}try{await api('/auth/logout',{method:'POST'})}catch(x){}location.replace('admin.html');return}
  if(k==='card'){if(window.JJJCRS)JJJCRS.reset();ST.view='card';render();return}
  if(k==='pw'){ST.view='pw';render();return}});
 // 新增入口的基本版頁面（先有入口與示範內容，細節之後逐頁補）
@@ -228,7 +212,7 @@ function vNew(k){const F=fams(),f=i=>esc(F[i%Math.max(F.length,1)]||'示範家�
  if(k==='member')return pg('會員查詢 <small>輸入手機號碼，帶出家庭、家電檔案與保固；也可現場協助辦會員、補綁 LINE</small>',`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="mq" placeholder="輸入手機號碼，例如 0912000001" style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit"><button class="b pri" data-x="mq">查詢</button><button class="b" data-x="mreg">協助辦會員</button></div>`+tbl(['會員','綁定家庭','家電檔案','LINE'],[['陳小姐｜0912-000-001',f(0),'5 台｜2 台待處理','已綁定'],['李小姐｜0912-000-002',f(1),'3 台','未綁定 <button class="b" data-x="bind">協助補綁</button>']]));
  if(k==='coupon')return pg('優惠核銷 <small>掃會員條碼核銷 LINE 綁定禮、聯盟點數與折價券</small>',`<button class="b pri" data-x="scanc" style="margin-bottom:10px">掃會員條碼</button>`+tbl(['時間','會員','項目','狀態'],[['今天 11:20','陳小姐','LINE 綁定禮（示意）','<span class="tag ok">已核銷</span>'],['今天 10:05','李小姐','聯盟點數 200 點（示意）','<span class="tag ok">已核銷</span>']]));
  if(k==='subs')return pg('訂閱與方案 <small>續約、暫停；加購打掃與陪伴分階段開放</small>',tbl(['家庭','方案','到期','操作'],cases().filter(p=>p.phase>=3).map(p=>[esc(p.household),'揪夜安｜月費','續約前 30 天提醒','<button class="b" data-x="renew">續約</button> <button class="b" data-x="pause">暫停</button>']).concat([['—','加購：到府打掃、陪伴','分階段開放','<span class="tag gray">擴展期</span>']])));
- if(k==='care')return pg('長輩關懷 <small>異常事件與待回電清單；異常先問長輩，再依序通知家人</small>',tbl(['時間','家庭','事件','處理'],[['昨天 02:44',f(0),'夜間浴室停留較久','長輩已按「我很好」'],['8 天前',f(1),'浴室門感測器離線','<button class="b" data-x="call">回電並約換電池</button>']]));
+ if(k==='care')return pg('長輩關懷 <small>異常事件與待回電清單；異常先問長輩，再依序通知家人</small>',tbl(['時間','家庭','事件','處理'],(window.JJJDEMO&&+JJJDEMO.day()>=30?[['12/7 02:14','林媽媽家','夜間浴室停留較久｜活動','02:14 進入浴室／02:44 停留超過 30 分鐘，燈光詢問／02:45 林媽媽按「我很好」，流程結束'],['12/3 21:05','林媽媽家','浴室門感測器離線｜設備','21:05 感測器最後一次回傳／21:35 離線 30 分鐘，通知陳小姐與民族店／隔天 吳師傅到府更換電池']]:[]).concat([['昨天 02:44','李先生家','夜間浴室停留較久','長輩已按「我很好」'],['8 天前','李先生家','浴室門感測器離線','<button class="b" data-x="call">回電並約換電池</button>']])));
  if(k==='repair')return pg('報修與保固 <small>線上報修清單與保固狀態</small>',tbl(['家庭','設備','問題','保固'],[[f(0),'浴室門感測器','電量 12%','保固 2 年內'],[f(1),'床邊夜燈','亮度想調低','保固 2 年內']]));
  if(k==='wish')return pg('揪心願 <small>門市代記顧客心願、回覆本店心願；選品與出題由總部負責</small>',`<button class="b pri" data-x="wnew" style="margin-bottom:10px">幫顧客代記一則心願</button>`+tbl(['家庭','心願','狀態'],[[f(0),'希望夜燈不要太亮，媽媽怕睡不著','已回覆'],[f(1),'爸爸晚上起床找不到電燈開關','<button class="b" data-x="wrep">回覆</button>']]));
  if(k==='bbk')return pg('擺擺看（情境桌） <small>走進來的顧客直接擺給他看；已有案件的家庭帶入量好的格局</small>',`<button class="b pri" data-x="bbknew" style="margin-bottom:12px">開空白格局（現場顧客）</button><div class="mu" style="margin-bottom:6px">已有案件，帶入格局與目前方案：</div>`+cases().map(p=>`<button class="item" data-case="${p.household_id}" data-tabgo="2"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">開啟擺擺看（空間與成果）</span></span><span class="mu">›</span></button>`).join(''));
@@ -259,7 +243,7 @@ function vWb(){const h=ST.home,ho=handoffs(),P=cases(),stg=ST.stg||'all';
  const diffs=(h.diffs||[]).filter(d=>d.status==='待審核');
  let left='';
  if(stg==='today')left=`<div class="panel"><div class="ph">今日預約 <small>${esc(h.today)}</small></div><div class="pb">${(h.consults||[]).map(c=>`<button class="item" data-case="${c.household_id}"><span class="t"><b>${esc(c.label)}</b>｜${esc(c.household)} <div class="s">${esc(c.kind)}｜${esc(c.status)}｜帶著 AR 量測與 揪揪評估結果</div></span><span class="tag">待指派</span></button>`).join('')||'<span class="mu">今天沒有預約</span>'}</div></div>`;
- else if(stg==='quote')left=`<div class="panel"><div class="ph">待整合報價 <small>家庭從 App 交付的改善選擇</small></div><div class="pb">${ho.length?ho.map(x=>`<button class="item" data-case="3" data-tabgo="5"><span class="t"><b>${esc(x.household)}</b>｜${esc(x.from)}交付 <div class="s">${esc(x.at)}｜${x.items.map(it=>esc(it.space+'：'+it.name)).join('、')}</div></span><span class="tag">待報價</span></button>`).join(''):'<div class="mu">目前沒有新的交付。家人在 App「選改善方式」後按「交給門市店員整合報價」就會出現在這裡。</div><button class="item" data-case="3" data-tabgo="5"><span class="t"><b>林媽媽家</b>｜示範案件 <div class="s">走道感應夜燈＋止滑卡扣地板；浴室斜坡墊</div></span><span class="tag gray">示範資料</span></button>'}</div></div>`;
+ else if(stg==='quote')left=`<div class="panel"><div class="ph">待整合報價 <small>家庭從 App 交付的改善選擇</small></div><div class="pb">${ho.length?ho.map(x=>`<button class="item" data-case="${DEF()}" data-tabgo="5"><span class="t"><b>${esc(x.household)}</b>｜${esc(x.from)}交付 <div class="s">${esc(x.at)}｜${x.items.map(it=>esc(it.space+'：'+it.name)).join('、')}</div></span><span class="tag">待報價</span></button>`).join(''):'<div class="mu">目前沒有新的交付。家人在 App「選改善方式」後按「交給門市店員整合報價」就會出現在這裡。</div><button class="item" data-case="${DEF()}" data-tabgo="5"><span class="t"><b>林媽媽家</b>｜示範案件 <div class="s">走道感應夜燈＋止滑卡扣地板；浴室斜坡墊</div></span><span class="tag gray">示範資料</span></button>'}</div></div>`;
  else if(stg==='after')left=`<div class="panel"><div class="ph">售後與待補充現場資訊</div><div class="pb">${(ST.todos.requests||[]).map(r=>`<div class="item"><span class="t"><b>${esc(r.household)}</b>｜${esc(r.kind)}<div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')}${(ST.todos.care||[]).map(c=>`<div class="item"><span class="t"><b>${esc(c.household)}</b>｜${esc(c.title)}<div class="s">${esc(c.when)}｜${esc(c.outcome)}</div></span><span class="tag ok">事後關心</span></div>`).join('')}</div></div>`;
  else left=`${cur?`<div class="panel curcase" style="border:2px solid var(--brand,#D4003C)"><div class="ph">目前案件 <small>${esc(stage(cur)[0])}</small></div><div class="pb"><div style="font-size:16px"><b>${esc(cur.household)}</b>｜${esc(cur.elder_name)}　<span class="mu">${esc(cur.elder_note||'')}</span></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="b pri" data-case="${cur.household_id}" data-tabgo="${act(cur)[1]}">${act(cur)[0]}</button><button class="b" data-case="${cur.household_id}" data-tabgo="5">打開報價草稿</button><button class="b" data-case="${cur.household_id}">案件摘要</button></div></div></div>`:''}
   <div class="panel"><div class="ph">${stg==='all'?'全部案件':STG.find(x=>x[0]===stg)[1]} <small>點一下選案件</small></div><div class="pb">${L.map(p=>`<button class="item ${cur===p?'on':''}" data-wsel="${p.household_id}"><span class="t"><b>${esc(p.household)}</b>｜${esc(p.elder_name)}　<span class="s">${esc(stage(p)[0])}</span></span><span class="tag ${stage(p)[1]}">${stage(p)[0].split('｜')[0]}</span><span class="mu">›</span></button>`).join('')||'<span class="mu">這個階段目前沒有案件</span>'}</div></div>`;
@@ -273,7 +257,7 @@ function vCases(){if(!ST.acases){if(!ST.acLoading){ST.acLoading=1;api('/advisor/
  return `<div class="panel"><div class="ph">案件 <small>與手機版「案件」同一份資料；只顯示消費者授權分享、本門市服務的家庭</small></div><div class="pb">
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${SG.map(x=>`<button class="b" data-acf="${x}" aria-pressed="${f===x}">${x}｜${x==='全部'?ST.acases.length:ST.acases.filter(c=>c.stage===x).length}</button>`).join('')}<input id="acq" placeholder="搜尋家庭、家人" value="${esc(q)}" style="margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:180px"></div>
  <table class="actbl"><thead><tr><th>家庭</th><th>家人</th><th>進度</th><th>下一步</th><th>待辦</th><th></th></tr></thead><tbody>
- ${L.map(c=>`<tr><td><b>${esc(c.household)}</b><div class="mu" style="font-size:12.5px">${esc(c.elder_note||'')}</div></td><td>${esc(c.owner)}</td><td><span class="tag">${esc(c.stage)}</span></td><td>${esc(c.next)}</td><td>${c.care+c.req?c.care+c.req+' 件':'—'}</td><td>${ST.plans[c.hid]?`<button class="b" data-case="${c.hid}">打開</button>`:'<span class="mu" style="font-size:12.5px">問診後建立</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">沒有符合條件的案件</td></tr>'}
+ ${L.map(c=>`<tr><td><b>${esc(c.household)}</b><div class="mu" style="font-size:12.5px">${esc(c.elder_note||'')}</div>${c.demo_note?`<div class="mu" style="font-size:12.5px">${esc(c.demo_note)}</div>`:''}</td><td>${esc(c.owner)}</td><td><span class="tag">${esc(c.stage)}</span></td><td>${esc(c.next)}</td><td>${c.care+c.req?c.care+c.req+' 件':'—'}</td><td>${ST.plans[c.hid]?`<button class="b" data-case="${c.hid}">打開</button>`:'<span class="mu" style="font-size:12.5px">問診後建立</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">沒有符合條件的案件</td></tr>'}
  </tbody></table></div></div>`}
 function sel(hid){return SEL[hid]||(SEL[hid]={'走道':[1],'浴室':[0],'浴室門':[]})}
 function chosen(hid){const s=sel(hid);return Object.keys(OPTS).flatMap(sp=>(s[sp]||[]).map(i=>Object.assign({sp},OPTS[sp].items[i])))}
@@ -384,7 +368,7 @@ function tAfter(p){const hid=p.household_id,s=SUB[hid]||{};const rq=(ST.todos.re
  <p class="mu sm">門市店員協助轉介，不代辦、不保證核准；需事前核准的工程，核准前不派工。</p></div></div>
  <div class="panel"><div class="ph">驗收、保固與後續需求</div><div class="pb">${rq.map(r=>`<div class="item"><span class="t"><b>${esc(r.kind)}</b><div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')||'<div class="mu">目前沒有售後需求。</div>'}
  <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">師傅施工保固</span><span class="tag gray">完工起 1 年</span></div></div></div></div>`}
-function vProd(){ST.hid=ST.hid||(window.JJJ_LIVE?IDS()[0]:3);return `<div class="note" style="margin-bottom:12px">${window.JJJ_LIVE?'以本門市第一個案件為例':'以林媽媽家為例'}；實際操作請從「案件管理」進入個案。</div>${tProd()}<div style="height:12px"></div>${tOpt(ST.plans[3])}`}
+function vProd(){ST.hid=ST.hid||(window.JJJ_LIVE?IDS()[0]:DEF());return `<div class="note" style="margin-bottom:12px">${window.JJJ_LIVE?'以本門市第一個案件為例':'以林媽媽家為例'}；實際操作請從「案件管理」進入個案。</div>${tProd()}<div style="height:12px"></div>${tOpt(ST.plans[3])}`}
 function vQuoteList(){return `<div class="panel"><div class="ph">報價總覽</div><div class="pb">${cases().map(p=>{const L=quotes(p.household_id);return `<button class="item" data-case="${p.household_id}" data-tabgo="5"><span class="t"><b>${esc(p.household)}</b><div class="s">${L.length?`最新 v${L[0].v}｜NT$${L[0].total.toLocaleString()}`:'尚未送出報價'}</div></span><span class="tag ${L.length?'ok':'gray'}">${L.length?L.length+' 個版本':'待報價'}</span></button>`}).join('')}</div></div>`}
 function vSched(){return cases().filter(p=>p.phase>=3).map(p=>`<div style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">${esc(p.household)}</h3>${tWork(p)}</div>`).join('')}
 function vAfter(){return cases().map(p=>`<div style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">${esc(p.household)}</h3>${tAfter(p)}</div>`).join('')}
@@ -414,7 +398,7 @@ const G=[['wb',null,'店員工作台','首頁直接列出今天要做的事：�
  ['case',7,'工單與排程','施工師傅先做需要動工的項目，師傅再安裝設備，前置未完成就等待。'],
  ['case',8,'驗收與售後','記錄補助轉介 1966、核准狀態、保固與後續需求。導覽到這裡結束，可以自由操作。']];
 function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.remove();return}const [v,tab,h,d]=G[i];
- if(v==='case'){ST.view='case';ST.hid=window.JJJ_LIVE?(IDS()[0]||0):3;ST.tab=tab}else ST.view=v;render();
+ if(v==='case'){ST.view='case';ST.hid=window.JJJ_LIVE?(IDS()[0]||0):DEF();ST.tab=tab}else ST.view=v;render();
  if(!g){g=document.createElement('div');g.id='guide';document.body.appendChild(g)}
  g.innerHTML=`<div class="n">店員端導覽 ${i+1}／${G.length}</div><h3>${h}</h3><p class="mu" style="margin:0 0 10px">${d}</p><div style="display:flex;gap:6px"><button class="b pri" id="gN">${i===G.length-1?'完成':'下一步'}</button><button class="b" id="gX">關閉</button></div>`;
  g.querySelector('#gN').onclick=()=>guide(i+1);g.querySelector('#gX').onclick=()=>g.remove()}
@@ -436,7 +420,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="course-data.js?v=20261207s"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261204c"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261207a"></script>
+<script src="course-data.js?v=20261208a"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261208a"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
+<script src="guide.js?v=20261208r1"></script>
 </body>
 </html>

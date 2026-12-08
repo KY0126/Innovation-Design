@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { expect, tapDemo } = require('./helpers');
-// 分身分導覽：登入哪個身分就跑哪一套，每套 6～8 步；每步的編號框都要找得到
+// 完整版導覽的分身分導覽：登入哪個身分就跑哪一套，每套 6～8 步；每步的編號框都要找得到
 async function panel(page) {
   return page.evaluate(() => {
     const g = document.getElementById('jg'); if (!g || g.hidden) return null;
@@ -18,7 +18,7 @@ for (const [role, url, demo, first] of [
     test.skip(info.project.name !== 'desktop');
     test.setTimeout(240_000);
     const errs = []; page.on('pageerror', e => errs.push(e.message));
-    await page.goto(url); await page.evaluate(() => localStorage.clear()); await page.goto(url);
+    await page.goto(url); if (/consultant/.test(url)) await page.waitForURL(/admin\.html\?next=consultant\.html/); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); }); await page.goto(url); if (/consultant/.test(url)) await page.waitForURL(/admin\.html\?next=consultant\.html/);
     if (demo) { await tapDemo(page, `[data-demo="${demo}"]`); await page.waitForTimeout(2500); await page.evaluate(() => JJJGUIDE.start()); }
     else { await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 }); await page.click('#jg [data-t="login"]'); }
     await expect(page.locator('#jg h2')).toHaveText(first, { timeout: 20_000 });

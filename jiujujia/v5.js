@@ -104,7 +104,7 @@
     return `${CSS}${J.hdr('林媽媽家｜居家安全檢核')}<div class="scroll" style="padding-top:10px">
       <div class="card"><div class="muted" style="font-size:.88em">全國電子 AI 顧問揪揪評估</div><div style="font-size:1.45em;font-weight:900;margin:2px 0"><span style="color:var(--brand)">${red + yel}</span> 個地方建議處理</div>
         <div class="muted" style="font-size:.88em"><span style="color:${LC.r[1]}">●</span> 紅燈 ${red}　<span style="color:${LC.y[1]}">●</span> 黃燈 ${yel}　<span style="color:${LC.g[1]}">●</span> 綠燈 ${grn}</div></div>
-      ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '2D 平面圖｜居家安全地圖' }) : ''}
+      ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '居家安全地圖' }) : ''}
       <div class="card" style="padding:4px 14px">
         ${need.map(k => { const s = SP[k], o = ST.ok[k] ? cur(k) : null; return `<button class="v5sp" data-v5go="${k}"><span class="v5dot" style="background:${LC[s.l][1]}"></span><span style="flex:1"><b>${s.n}</b><div class="muted" style="font-size:.86em">${o ? '已選：' + e(o.n) + ' → <span style="color:' + LC[o.r][1] + '">' + LC[o.r][0] + '</span>' : e(s.why) + (s.more ? '、' + e(s.more) : '')}</div></span><span class="muted">›</span></button>`; }).join('')}
         <div class="v5sp" style="cursor:default"><span class="v5dot" style="background:${LC.g[1]}"></span><span style="flex:1"><b>其他 ${grn} 個空間</b><div class="muted" style="font-size:.86em">沒有明顯風險</div></span></div></div>

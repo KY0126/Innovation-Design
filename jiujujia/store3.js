@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS wish_themes (id INTEGER PRIMARY KEY, title TEXT NOT N
     const chen = uid('chen@example.com'), li = uid('li@example.com'), huang = uid('huang@example.com'), zhou = uid('zhou@example.com');
     const W = [
       [chen, '可調光感應夜燈', '臥室到浴室', { who: '長輩', when: '半夜起床上廁所', stuck: '感應夜燈太亮，很刺眼', hope: '亮度可以調低的感應夜燈' }, [{ slot: 0, part: 'light' }, { slot: 2, part: 'light' }, { slot: 3, part: 'strip' }, { slot: 4, part: 'light' }], 61, '2026-10-02 09:00:00'],
-      [huang, '床邊大按鍵開關', '臥室到浴室', { who: '長輩', when: '起身找不到開關', stuck: '開關太小、在門邊', hope: '床邊伸手就按得到的大按鍵' }, [{ slot: 0, part: 'btn' }, { slot: 2, part: 'light' }], 22, '2026-10-20 09:00:00'],
+      [chen, '床邊大按鍵開關', '臥室到浴室', { who: '長輩', when: '起身找不到開關', stuck: '開關太小、在門邊', hope: '床邊伸手就按得到的大按鍵' }, [{ slot: 0, part: 'btn' }, { slot: 2, part: 'light' }], 22, '2026-10-20 09:00:00'],
       [zhou, '睡前語音報平安', '全屋', { who: '長輩', when: '每天睡前', stuck: '不會用手機傳訊息', hope: '按一下就跟家人說晚安' }, [{ slot: 0, part: 'speaker' }], 9, '2026-11-04 09:00:00'],
       [li, '浴室門口止滑地墊', '臥室到浴室', { who: '長輩', when: '洗完澡出浴室', stuck: '門口地板濕滑', hope: '吸水又不會翹起的止滑墊' }, [{ slot: 4, part: 'mat' }, { slot: 3, part: 'strip' }], 5, '2026-11-12 09:00:00'],
     ];

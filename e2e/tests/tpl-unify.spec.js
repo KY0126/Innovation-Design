@@ -49,7 +49,7 @@ test('門市店員電腦版：空間與成果用長輩家公版 2D 圖、改善�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html?view=case&hid=3&tab=2');
-  await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(2000);
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForTimeout(2000);
   await expect(page.locator('img[src="home/tpl/A_2d.png"]')).toHaveCount(1);
   await page.goto('/jiujujia/consultant.html?view=case&hid=3&tab=3'); await page.waitForTimeout(1500);
   await expect(page.locator('img[src="home/tpl/A_plan.jpg"]')).toHaveCount(1);

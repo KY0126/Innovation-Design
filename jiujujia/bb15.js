@@ -261,7 +261,10 @@
     if (!s.framed) { s.framed = 1; frameFocus(); }
     draw();
     const inn = S.bbIn; S.bbIn = null;
-    if (inn && inn.sku && SKUS.includes(inn.sku) && s.rw) setTimeout(() => add(inn.sku), 150);
+    // 12/08 S40：小卡「3D 看看」帶商品進來（once）：已經放過就直接選它，不重複放
+    const had = inn && inn.once && (s.pins || []).find(p => p.k === inn.sku);
+    if (had) setTimeout(() => { s.sel = had.id; draw(); spot(had, NAME[inn.sku]); }, 150);
+    else if (inn && inn.sku && SKUS.includes(inn.sku) && s.rw) setTimeout(() => add(inn.sku), 150);
     else if (inn && inn.room) toast(`${inn.room}：點下方商品放進去，按住可以拖`);
   }
   // D：擺好的配置直接交給門市店員（長輩家沿用檢核的「交給門市店員」；我家改預約到府丈量）

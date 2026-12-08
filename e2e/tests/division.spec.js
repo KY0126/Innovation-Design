@@ -20,7 +20,7 @@ test('電腦版「改善方案」可以移動標記並存成新版本', async ({
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/consultant.html?view=case&hid=3&tab=3');
-  await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(2500);
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForTimeout(2500);
   const map = page.locator('#view [data-pmap]');
   await expect(map).toHaveCount(1);
   const before = await page.locator('#view').innerText();
@@ -40,7 +40,7 @@ test('電腦版「改善方案」可以移動標記並存成新版本', async ({
 test('師傅回報差異後，電腦版「驗收與售後」可以核准', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
-  await page.goto('/jiujujia/consultant.html');
+  await page.goto('/jiujujia/admin.html');
   await page.evaluate(async H => {
     await fetch('/api/auth/login', { method: 'POST', headers: H, body: JSON.stringify({ email: 'tech@example.com', password: 'demo1234' }) });
     const o = (await (await fetch('/api/tech/orders', { headers: H })).json()).orders.find(x => x.household === '林媽媽家');
@@ -48,7 +48,7 @@ test('師傅回報差異後，電腦版「驗收與售後」可以核准', async
     await fetch('/api/auth/logout', { method: 'POST', headers: H });
   }, H);
   await page.goto('/jiujujia/consultant.html?view=case&hid=3&tab=8');
-  await tapDemo(page, '#cLogin [data-demo]'); await page.waitForTimeout(2500);
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForTimeout(2500);
   await expect(page.locator('#view')).toContainText('師傅現場差異');
   await expect(page.locator('#view [data-cdfok]')).toHaveCount(1);
   await page.click('#view [data-cdfok]'); await page.waitForTimeout(1000);
