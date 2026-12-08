@@ -1,11 +1,51 @@
-# 揪居家｜最新交接（2026/12/08 08:55）
+# 揪居家｜最新交接（2026/12/08 19:00）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
 
 ---
 
-## 0. 下一個視窗先做這個（12/08 13:40 更新）
+## 0. 下一個視窗先做這個（12/08 19:00 更新，換帳號交接）
+
+**一句話：main 已有導覽以外的全部功能＋LINE 深層連結（#157，85bfd21）；新導覽與示範時間藏在 `?tour=week`。LINE webhook 線上是第 5 版，還沒換成深層連結版，要問使用者「要不要部署」。**
+
+### 0-A 等使用者的事（照順序）
+| # | 事項 | 怎麼做 | 狀態 |
+|---|---|---|---|
+| 1 | 部署 LINE webhook 第 6 版（深層連結） | 問使用者；同意才用 Supabase MCP `deploy_edge_function`（project `mmownoqzrhvgguxpukgl`、`line-webhook`、verify_jwt **false**），檔案取 main 的 `supabase/functions/line-webhook/` 的 index.ts、faq.ts、kb.json 三個一起傳。部署前先確認 GitHub Pages 已載到 85bfd21（app.html 有 `function deepLink`） | 等「部署」 |
+| 2 | 手機驗收 LINE | 每個圖文選單按鈕：選陳小姐登入後應停在對應頁（見 0-C）；會員綁定卡「打開綁定頁」到 6 碼綁定頁 | 等使用者 |
+| 3 | 新導覽＋示範時間進 main | 目前只在 preview-1208；main 要 `?tour=week` 才看得到。使用者決定何時開放 | 等決定 |
+| 4 | Tally 4 份問卷 | aO6rZW、BEXbA4、LDbMvz、X5DB1e 草稿已建，說「發布」才發布 | 等「發布」 |
+| 5 | S45 LINE 貼圖示意 | 推播用貼圖、長輩回貼圖算「我很好」；示意還沒畫（W2） | 未開始 |
+| 6 | 交接 zip | 說「更新」才重建（W5） | 等「更新」 |
+
+### 0-B 12/08 下午到晚上做了什麼
+- #150（13:40）導覽以外全部上 main；#154 main 的示範時間先藏；#155 LINE「還沒有長輩家」修正，webhook 第 5 版已部署。
+- **#157（18:52 合併，main 85bfd21）LINE 深層連結**：
+  - `jiujujia/app.html`：`?demo=1&to=<頁>`（白名單 b1、ch、svp、wall、b4、pl、shop、lineo、m2），家人帳號登入後 `deepLink()` 直接 `go(k)`，用一次就從網址拿掉；帶 `to=` 時寫入 `jjj_g_off`，導覽不自動跳出。
+  - `supabase/functions/line-webhook/index.ts`：`app(to)` 只接白名單，其他一律回 Demo 首頁；會員綁定卡改「按下方按鈕，選陳小姐登入，就會打開綁定頁，把 6 碼傳到這裡就完成。」＋「打開綁定頁」；長輩關懷卡加「看長輩關懷」；預約卡按鈕改「預約門市諮詢」。
+  - 測試：`tests/unit/line-demo.test.mjs`（5 項）、`e2e/tests/line-deeplink.spec.js`（9 案）；全套 292 過、2 略過；check 19 過。
+- Overture 建物資料：民族店一帶輪廓粗、沒有樓層，服務地圖不改；「門牌資料」想法留到決選後。
+
+### 0-C LINE 按鈕對應頁（第 6 版）
+| 按鈕 | to= | 頁面標題 |
+|---|---|---|
+| 居家診斷、門市型錄、歡迎訊息 | b1 | 居家評估 |
+| 長輩關懷 | ch | 長輩關懷 |
+| 安裝進度（含示範林媽媽家卡） | svp | 服務進度 |
+| 揪心願 | wall | 大家的心願 |
+| 預約門市、查詢門市 | b4 | 預約門市 |
+| 線上購物 | shop | 線上購物 |
+| 會員綁定 | lineo | 揪居家｜五子登科（會員中心那列叫「加入Line好友」） |
+| 還沒有長輩家 | m2 | 揪居家 |
+| App 下載、找真人、揪問 AI 常見問題 | （無） | Demo 首頁 |
+
+### 0-D 環境提醒（12/08 實測）
+- 背景子 agent 改程式會被系統擋（worktree 隔離與一般背景都被拒），改在前景做；chore-runner 背景合併可以。
+- 本機全套：`/tmp/pwtour/pw.config.js`（port 8785，根目錄指到工作副本）約 11 分鐘；新視窗要自己重建這份設定（見第 9 節）。
+- `gh api` 開 PR、合併（GraphQL 被擋）；Supabase 用 MCP 部署，shell 連不到 supabase.co。
+
+## 0-舊. 12/08 13:40 的版本（保留參考）
 
 **12/08 13:40：PR #150 已合併 main（導覽以外全部上線，新導覽先藏）；#151 LINE 改接 Demo 版已部署，14:45 再修「還沒有長輩家」（第 5 版）；#154 示範時間在 main 先藏（?tour=week 才出現），已合併 main 240d315。等使用者手機驗收 LINE。**
 
