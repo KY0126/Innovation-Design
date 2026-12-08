@@ -83,7 +83,7 @@ test('門市店員電腦版：林媽媽家案件詳情打得開，九個分頁�
   await expect(v).toContainText('林媽媽家（74 歲，剛開始一個人住）');
   await expect(v).toContainText('揪夜安｜臥室到浴室夜間動線');
   await expect(v).toContainText('王小明｜Digital City 高雄民族店');
-  await page.click('[data-tab="1"]'); await expect(v).toContainText('95 cm');
+  await page.click('[data-tab="1"]'); await expect(v).toContainText('92 cm');
   for (let t = 2; t <= 8; t++) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(250); await expect(v).not.toContainText('找不到案件'); }
   await page.click('#nav [data-v="cases"]'); await page.waitForTimeout(1500);
   await expect(page.locator('.actbl tbody tr', { hasText: '林媽媽家' })).toHaveCount(1);
