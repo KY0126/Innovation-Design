@@ -173,7 +173,7 @@
       why: '總部依導入階段決定擴張順序，每一戶的狀態都看得到。',
       flow: ['企業管理端'] }),
     M({ ch: 3, t: '試點分析', nav: { tab: 'kpi' },
-      items: [['~試點漏斗@.mg', '續訂率、轉換率、師傅負荷、誤報率、驗收一次通過率，<b>達標才擴展</b>']],
+      items: [['.k5g', '回應評審的 <b>5 個指標</b>：每案服務貢獻、AR 誤差、轉換、留存、售後，<b>達標才擴展</b>']],
       why: '試點是為了驗證假設，不是為了衝量；沒達標就回到前面的步驟調整。',
       flow: ['企業管理端'] }),
     M({ ch: 4, t: '營運階段開關', nav: { tab: 'phase' },
@@ -255,11 +255,45 @@
       items: [['.today3', '總部與門市看<b>同一份即時資料</b>'], ['~服務漏斗@.panel', '從評估、預約到關懷啟用，<b>每一戶走到哪</b>']] }),
     M({ ch: 7, day: '180', t: '試點分析', nav: { tab: 'kpi' },
       say: '試點是為了驗證假設：達標才擴展，沒達標就回頭調整。',
-      items: [['~試點漏斗@.mg', '轉換率、驗收一次通過率，<b>達標才擴展</b>']], last: '林媽媽家的一週到這裡結束，可以自由操作。' }),
+      items: [['.k5g', '回應評審的 <b>5 個指標</b>，達標才擴展']], last: '林媽媽家的一週到這裡結束，可以自由操作。' }),
+  ];
+  // 12/08 S42「快版」（預設）：開場＋13 步、約 5 分鐘，一步一句話、和簡報同步；18 步的 STORY 保留為「完整故事」
+  const SI = t => STORY.find(x => x.t === t);
+  const QUICK = [
+    SI('林媽媽家的一週'),
+    F({ ...SI('小安用 AR 量 3 個尺寸'), say: '週末小安回高雄，用手機 AR 量測，不必請假帶捲尺；揪揪的 5 個作息問題也一起答完。' }),
+    F({ ...SI('診斷結果與居家地圖'), t: '診斷結果與居家安全地圖', last: '' }),
+    F({ ch: 1, day: '1', ...H, t: '擺擺看：夜燈放進走道',
+      pre: async J => { if (!(J.S.hh && J.S.hh.assessment)) await J.tourDiag(); J.tourGo(['home', 'b3', 'optA'], 'parents'); if (J.openBB) await J.openBB({}); },
+      say: '買之前，陳小姐先把夜燈拖進林媽媽家的走道，看裝好的樣子。',
+      items: [['[data-bb="map"]', '按住商品<b>拖進走道</b>，燈號跟著變'], ['[data-bbx="cmp"]', '<b>看裝好的樣子</b>，白天夜間都能切']], last: '接下來陳小姐找哥哥一起決定。' }),
+    SI('分享給哥哥，談好分攤'),
+    SI('預約高雄民族店'),
+    A({ ch: 3, day: '1', t: '王小明：案件詳情與報價', nav: { view: 'case', hid: 1, tab: 5 },
+      say: '家人量的數字直接帶進門市案件，王小明把設備、安裝與工程合成一張報價。',
+      items: [['~整合報價（編輯中）@.panel', '設備、安裝與工程合成<b>一張報價</b>'], ['~報價版本@.panel', '最新一版就是<b>正式版本</b>']],
+      act: { click: '[data-q="send"]', label: '送出報價' } }),
+    A({ ch: 3, day: '1', t: 'AI 陪練：店員先練再上場', nav: { view: 'card' },
+      say: '王小明的角色卡有課程闖關：看門市情境影片、答考點，先練顧問式問診再去見客人。',
+      items: [['.crs .cc', '一堂一個<b>門市情境</b>：問診、報價、售後'], ['[data-crs="open"]', '看影片、答考點，<b>答對才過關</b>']],
+      last: '接下來回到揪居家 App：林媽媽本人到店確認。' }),
+    SI('林媽媽到店，大字確認'),
+    P({ ch: 4, day: '7', t: '師傅複量、工作包有人負責', pre: async J => { await J.openBoard(1); J.tourGo(['a1', 'apm']); },
+      say: '第 7 天師傅到府，先用捲尺複量手機量的尺寸，差異經門市核准成新版圖面；每段施工都標明哪位師傅負責。',
+      items: [['~差異已核准', '師傅複量後，圖面更新成<b>新版本</b>'], ['~關懷設備安裝', '工作包寫明<b>哪位師傅、先後順序</b>']],
+      last: '接下來是第 30 天：輪到陳小姐看後關心。' }),
+    SI('夜裡先問林媽媽'),
+    F({ ...SI('除濕機報修：不記得在哪裡買'), say: '半年後除濕機不除濕：先修好，不急著推新機。冷氣清洗、夜燈健檢也在同一頁提醒。', last: '接下來：林媽媽的一句話變成揪心願。' }),
+    F({ ...SI('林媽媽的一句話變成揪心願'), say: '林媽媽想要床邊伸手就按得到的大按鍵。陳小姐許下心願；滿 100 戶才開發，預購不壓庫存。' }),
+    M({ ch: 7, day: '180', t: '總部：每案服務貢獻', nav: { tab: 'svc' },
+      say: '一案賺多少算得出來：試點三個月後換成實測數字，就能複製到其他門市。',
+      items: [['~每案服務貢獻與停損門檻@.panel', '收入、成本、<b>服務貢獻</b>，每一行可看算式'], ['[data-finscn="c"]', '<b>保守／樂觀</b>切換，標明是示範估算']],
+      last: '林媽媽家的一週到這裡結束，可以自由操作。' }),
   ];
   // 完整版導覽：原本的分身分導覽（登入哪個身分就跑哪一套，每套 6～8 步）；「完整故事」跨身分一路走完
   const FULL = TOUR === 'story' || LS.get('jjj_g_full') === '1';
-  const STEPS = TOUR === 'story' ? STORY : ALL.filter(s => FULL ? s.mode !== 'short' : s.mode !== 'full');
+  const SLONG = LS.get('jjj_g_story') === 'long';
+  const STEPS = TOUR === 'story' ? (SLONG ? STORY : QUICK) : ALL.filter(s => FULL ? s.mode !== 'short' : s.mode !== 'full');
   const dayOf = s => s.day || '1'; // 完整版導覽照第 1 天的示範資料走
   const GRP = s => s.end === 'family' ? 'family' : s.end === 'tech' ? 'tech' : s.end === 'admin' ? 'admin' : 'advisor';
   const GN = { family: '家庭', advisor: '門市店員', tech: '師傅', admin: '總部' };
@@ -417,7 +451,7 @@ body.jgSheet #webDemo{display:none!important}
     let h = '', lastEnd = '';
     STEPS.forEach((s, k) => { if (!FULL && GRP(s) !== GRP(STEPS[i])) return; if (s.end + s.as !== lastEnd) { h += `<div class="e">${ENDS[s.end].n}｜${WHO[s.as]}</div>`; lastEnd = s.end + s.as; }
       h += `<button data-go="${k}" class="${k < i ? 'd' : k === i ? 'c' : ''}">${k < i ? '✓' : k === i ? '●' : '○'} ${num(k)}　${s.t}</button>`; });
-    return `<details class="toc"><summary>目錄（${TOUR === 'story' ? '林媽媽家的一週，' + STEPS.length + ' 步' : FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}${TOUR === 'story' ? '' : `<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button>`}<button data-t="tour" class="jbt">${TOUR === 'story' ? '改看完整版導覽（各身分的詳細功能）' : '回到「林媽媽家的一週」'}</button></details>`;
+    return `<details class="toc"><summary>目錄（${TOUR === 'story' ? '林媽媽家的一週' + (SLONG ? '（完整故事）' : '（快版）') + '，' + STEPS.length + ' 步' : FULL ? STEPS.length + ' 步，跨身分' : GN[GRP(STEPS[i])] + ' ' + track(i).L.length + ' 步'}）</summary>${h}${TOUR === 'story' ? `<button data-t="slen" class="jbt">${SLONG ? '改看快版（' + QUICK.length + ' 步）' : '改看完整故事（' + STORY.length + ' 步）'}</button>` : `<button data-t="mode" class="jbt">${FULL ? '改看分身分導覽（每個身分 6～8 步）' : '看完整故事（跨身分一路走完）'}</button>`}<button data-t="tour" class="jbt">${TOUR === 'story' ? '改看完整版導覽（各身分的詳細功能）' : '回到「林媽媽家的一週」'}</button></details>`;
   }
   async function show() {
     const i = stepI(); if (i == null || LS.get(OFF)) return; const s = STEPS[i]; if (!s) { stop(); return; }
@@ -549,6 +583,7 @@ body.jgSheet #webDemo{display:none!important}
     if (t === 'fold') { folded = true; panel.hidden = true; boxes.forEach(x => x.style.display = 'none'); maskDraw([]); openBtn(true); return; }
     if (moving && t !== 'min') return;
     if (t === 'min') { mini = !mini; panel.classList.toggle('min', mini); b.textContent = mini ? '展開' : '收合'; if (!mini) maskOff = false; place(); return; }
+    if (t === 'slen') { if (SLONG) LS.del('jjj_g_story'); else LS.set('jjj_g_story', 'long'); LS.del(K); LS.del(OFF); LS.del(DS); location.reload(); return; }
     if (t === 'tour') { if (TOUR === 'story') LS.set('jjj_g_tour', 'full'); else LS.del('jjj_g_tour'); LS.del(K); LS.del(OFF); LS.del(DS); location.reload(); return; }
     if (t === 'mode') { if (FULL) LS.del('jjj_g_full'); else LS.set('jjj_g_full', '1'); LS.del(K); LS.del(OFF); location.reload(); return; }
     if (t === 'prev') { const pi = prevIdx(i), p = STEPS[pi]; if (!p) return; p._navved = false; p._done = false; p._pre = false; LS.set(K, String(pi)); return show(); }
