@@ -141,6 +141,21 @@ CREATE TABLE IF NOT EXISTS svc_events (
   const notify = (h, title, body) => { try { run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [h, 'owner', 'App', 'svc', title, body || '', 'mysvc', now()]); } catch (e) { } };
   const scopeOf = u => u.role === 'hq' && !u.store ? null : { store: u.store };
   const canSee = (u, h) => { const s = scopeOf(u); if (!s) return true; const r = one('SELECT store FROM households WHERE id=?', [h]); return !!r && r.store === s.store; };
+  // 12/08 S43：每案服務貢獻（示範估算，試點後以實測取代）。到府安裝以半天計（每位師傅 4 小時，含出勤）
+  const FIN_DEMO = { labor: 450, margin: 20, stop: 1000 }, FIN_HALF = 4;
+  const FIN_SCN = { c: { lab: 1, dev: 0.8, store: 600, care: 50 }, o: { lab: 2 / 3, dev: 0.6, store: 450, care: 30 } };
+  function finInstalls(u) {
+    return all("SELECT b.id, b.code, b.household_id AS hid, b.slot_start, b.completed_at, h.name AS household FROM bookings b JOIN households h ON h.id=b.household_id WHERE b.kind='到府安裝' AND b.status='已完成' ORDER BY b.id").filter(b => canSee(u, b.hid)).map(b => {
+      const q = one('SELECT total FROM quotes WHERE household_id=? ORDER BY ver DESC LIMIT 1', [b.hid]) || {}, p = one("SELECT monthly FROM plans WHERE household_id=? ORDER BY id DESC LIMIT 1", [b.hid]) || {};
+      const techs = (one('SELECT COUNT(DISTINCT COALESCE(assignee_id, team)) AS n FROM work_packages WHERE booking_id=?', [b.id]) || {}).n || 1;
+      return { no: b.code, household: b.household, techs, once: q.total || 0, monthly: p.monthly || 0 };
+    });
+  }
+  function finCalc(r, P, k) {
+    const c = FIN_SCN[k], rev = r.once + r.monthly * 12, dev = Math.round(r.once * c.dev * (1 - P.margin / 100)), lab = Math.round(r.techs * FIN_HALF * P.labor * c.lab);
+    const care = c.care * 12, cost = dev + lab + c.store + care;
+    return { rev, dev, lab, store: c.store, care, cost, contrib: rev - cost };
+  }
   const RULES0 = { cancel: 'approve', discount: 500 }; // 示範值：取消已派工的預約要主管核准；折讓超過 500 元要主管核准（門市主管可在企業管理端改）
   const rules = () => Object.assign({}, RULES0, parse((one("SELECT value FROM config WHERE key='approval_rules'") || {}).value || '{}') || {});
   const needApprove = (u, kind, amt, o) => { if (isMgr(u) || (u.role === 'hq' && !u.store)) return false; const R = rules(); if (kind === 'cancel') return R.cancel === 'approve' && !!(o && (o.tech || pos(o) >= 1)); if (kind === 'discount') return amt > R.discount; return false; };
@@ -284,7 +299,31 @@ CREATE TABLE IF NOT EXISTS svc_events (
       const ev = all("SELECT household_id AS hid, order_id AS id, action, at FROM svc_events WHERE action IN ('arrive','done') ORDER BY id");
       const hrs = {}; for (const e of ev) { const k = e.hid + '|' + e.id; hrs[k] = hrs[k] || {}; hrs[k][e.action] = e.at; }
       const L = list(scopeOf(u)).filter(o => o.kind !== 'ask').map(o => { const t = hrs[o.hid + '|' + o.id] || {}, h = t.arrive && t.done ? Math.max(0, (new Date(t.done.replace(' ', 'T')) - new Date(t.arrive.replace(' ', 'T'))) / 36e5) : null; return { no: o.no || o.created, household: o.household, store: o.store, type: o.type, title: o.title, hours: h == null ? null : Math.round(h * 10) / 10, done: o.done || o.step >= 7 }; });
-      return J({ params: P, orders: L });
+      // 12/08 S43：沒填過參數時先帶示範值（使用者 12/08 同意：工時單價 450、設備毛利率 20%、停損 1,000）
+      const demo = !Object.keys(P).length; if (demo) Object.assign(P, FIN_DEMO);
+      return J({ params: P, demo, orders: L, installs: finInstalls(u) });
+    }],
+    // 12/08 S44：試點指標「回應評審的 5 個指標」、工班別成本、AI 陪練（店員成交）
+    ['GET', /^\/api\/admin\/pilot5$/, ['hq'], (u) => {
+      const P = Object.assign({}, FIN_DEMO, parse((one("SELECT value FROM config WHERE key='fin_params'") || {}).value || '{}') || {});
+      const ins = finInstalls(u), con = ins.map(r => finCalc(r, P, 'c'));
+      const ar = [];
+      for (const h of all("SELECT a.household_id AS hid, a.measures FROM assessments a WHERE a.id IN (SELECT MAX(id) FROM assessments GROUP BY household_id)")) {
+        if (!canSee(u, h.hid)) continue;
+        const d = one("SELECT data FROM household_docs WHERE household_id=? AND k='recheck'", [h.hid]); if (!d) continue;
+        const m = parse(h.measures) || {}, r = parse(d.data) || {};
+        if (m.corridor_cm == null || r.corridor_cm == null) continue;
+        ar.push({ hid: h.hid, err: Math.abs(+m.corridor_cm - +r.corridor_cm), os: r.os || '' });
+      }
+      const crews = {};
+      for (const w of all("SELECT w.team, w.name, w.status, w.booking_id, u2.name AS tech FROM work_packages w JOIN bookings b ON b.id=w.booking_id LEFT JOIN users u2 ON u2.id=w.assignee_id WHERE b.kind='到府安裝'")) {
+        const k = w.tech || w.team; const c = crews[k] || (crews[k] = { tech: k, job: w.name, n: 0, done: 0, pass: 0 });
+        c.n++; if (w.status === '已完成') { c.done++; const ok = one("SELECT result FROM acceptances WHERE booking_id=? ORDER BY id LIMIT 1", [w.booking_id]); if (ok && ok.result === '通過') c.pass++; }
+      }
+      const coach = all("SELECT u2.name AS name, COUNT(p.id) AS n, SUM(CASE WHEN p.status='已確認' THEN 1 ELSE 0 END) AS ok FROM plans p JOIN users u2 ON u2.id=p.advisor_id GROUP BY p.advisor_id");
+      return J({ params: P, contrib: { n: con.length, v: con.length ? Math.round(con.reduce((a, b) => a + b.contrib, 0) / con.length) : null },
+        ar: { n: ar.length, ok: ar.filter(x => x.err <= 3).length, rows: ar },
+        crews: Object.values(crews).map(c => Object.assign(c, { hours: FIN_HALF, cost: Math.round(FIN_HALF * P.labor) })), coach });
     }],
     ['PUT', /^\/api\/admin\/fin$/, ['hq'], (u, m, b) => {
       if (u.store) return ERR('門市主管不能改財務參數', 403);
