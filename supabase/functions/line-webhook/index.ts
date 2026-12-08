@@ -1,12 +1,12 @@
 // 揪居家｜五子登科官方帳號的自動回覆（Messaging API webhook）
 // 圖文選單（拼圖）12 個按鈕、自己打字提問、加好友，都由這裡回答；回不出來的問題記下來，並幫已綁定的家庭轉給門市店員。
-// 已用 LINE 登入實用版的家庭，會依自己長輩家的真實資料回覆（評估、預約、安裝、關懷、通知）。
+// 12/08 使用者：官方帳號改接 Demo 版（按鈕都開 Demo 的示範帳號清單、綁定走 Demo 6 碼）；已綁實用版的帳號仍照真實資料回覆（第三階段用）。
 // 金鑰只從 Supabase secrets 讀：LINE_OA_CHANNEL_ID、LINE_OA_CHANNEL_SECRET（驗簽、換短效存取權杖）。
 // LINE 訊息一律寫「揪居家／五子登科」，不寫全國電子；不放地址、平面圖、作息細節（R15）。
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { FAQ, match } from "./faq.ts";
 
-const BASE = "https://ky0126.github.io/Innovation-Design/live/app/";
+const BASE = "https://ky0126.github.io/Innovation-Design/jiujujia/app.html?demo=1"; // Demo 沒有網址分頁，按鈕都開示範帳號清單
 const RED = "#C8003A";
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
 
@@ -60,7 +60,8 @@ function card(alt: string, title: string, body: string | string[], btns: Btn[], 
     },
   };
 }
-const app = (hash = "") => BASE + (hash ? "#" + hash : "");
+const app = (_hash = "") => BASE;
+const DEMO_BIND = { label: "在 Demo 綁定 LINE", text: "會員綁定", primary: false };
 
 // ── 使用者（LINE 登入過實用版的家庭） ──
 type Who = { uid: string; name: string; hid: number | null; h: any; role: string } | null;
@@ -74,7 +75,7 @@ async function who(sb: ReturnType<typeof db>, lineId: string): Promise<Who> {
 const PHASE = ["還沒開始評估", "已預約門市諮詢", "門市店員在準備方案", "方案已確認，等待安裝", "已安裝，關懷中"];
 const tw = (iso: string | null) => { if (!iso) return ""; const d = new Date(new Date(iso).getTime() + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
 const slotLabel = (s: string | null) => { if (!s) return "待排定"; const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(s); if (!m) return s; const wd = "日一二三四五六"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()]; return `${+m[2]}/${+m[3]}（${wd}）${m[4]}`; };
-const NEED_LOGIN = (what: string) => card(`${what}要先綁定`, `查${what}要先綁定揪居家`, ["用 LINE 登入揪居家實用版一次，之後在這裡問就會回覆您長輩家的狀態。", "登入免費，不用另外註冊。"], [{ label: "用 LINE 綁定揪居家", uri: app("jjj") }]);
+const DEMO_INSTALL = card("示範｜林媽媽家的安裝進度", "示範｜林媽媽家的安裝進度", ["門市諮詢：高雄民族店", "方案：林媽媽 12/01 本人確認，一次 9,400 元、月費 299 元", "到府安裝：第 7 天吳師傅、陳師傅到府，林媽媽逐區驗收完成", "在 Demo 用「示範時間」切換第 1、7、30 天與半年後，可以看每個階段"], [{ label: "打開揪居家 Demo", uri: app() }]);
 const NEED_HH = card("先建立長輩家", "還沒有長輩家", ["登入後先建立長輩家，或用家人給的邀請碼加入。"], [{ label: "建立或加入長輩家", uri: app("jjj") }]);
 
 // ── 圖文選單 12 格 ──
@@ -96,14 +97,14 @@ async function tile(sb: ReturnType<typeof db>, k: string, u: Who): Promise<unkno
       return [card("免費居家診斷", "免費居家診斷｜約 10 分鐘", ["用手機 AR 量走道寬、浴室門檻、床到浴室的距離，再回答 5 題生活習慣，就會看到每個空間的紅黃綠燈。", "iPhone 可拍一張旁邊放了尺的照片換算；只存數字，不存影像。"], [{ label: "開始居家診斷", uri: app("jjj") }])];
     }
     case "長輩關懷": {
-      if (!u) return [card("長輩關懷", "夜間關懷怎麼運作", ["走道、浴室停留太久時，先用燈光和語音問長輩本人，長輩按「我很好」就結束。", "沒有回應才依序通知主要聯絡人、第二聯絡人；由家人判斷是否撥打 119。"], [{ label: "用 LINE 綁定揪居家", uri: app("care") }])];
+      if (!u) return [card("長輩關懷", "夜間關懷怎麼運作", ["走道、浴室停留太久時，先用燈光和語音問長輩本人，長輩按「我很好」就結束。", "沒有回應才依序通知主要聯絡人、第二聯絡人；由家人判斷是否撥打 119。"], [{ label: "在 Demo 綁定 LINE 收通知", text: "會員綁定" }])];
       if (!u.hid) return [NEED_HH];
       const { data: ev } = await sb.from("care_events").select("title, outcome, occurred_at").eq("household_id", u.hid).order("occurred_at", { ascending: false }).limit(3);
       const L = ev || [];
       return [card("長輩關懷", `${u.h.elder_name}家｜長輩關懷`, L.length ? L.map((e: any) => `・${tw(e.occurred_at)} ${e.title || "事件"}｜${e.outcome || "處理中"}`) : ["最近沒有異常事件，一切平安。"], [{ label: "看關懷紀錄", uri: app("care") }])];
     }
     case "安裝進度": {
-      if (!u) return [NEED_LOGIN("安裝進度")];
+      if (!u) return [DEMO_INSTALL];
       if (!u.hid) return [NEED_HH];
       const [{ data: bk }, { data: pl }] = await Promise.all([
         sb.from("bookings").select("kind, status, slot_start, store").eq("household_id", u.hid).neq("status", "已取消").order("id", { ascending: false }).limit(5),
@@ -130,10 +131,10 @@ async function tile(sb: ReturnType<typeof db>, k: string, u: Who): Promise<unkno
     case "查詢門市": return [card("試辦門市", "揪居家試辦門市（高雄）", STORES.map((s) => `・${s[0]}：${s[1]}；可預約 ${s[2]}`), [{ label: "預約門市免費諮詢", uri: app("jjj") }])];
     case "線上購物": return [card("線上購物", "線上購物", ["在揪居家的「線上購物」可以買夜燈、止滑墊、扶手等照顧小物，大型家電由師傅到府安裝。", "訂單和保固都在會員中心查得到。"], [{ label: "去逛逛", uri: app() }])];
     case "折價券": return [text("試辦期間沒有發折價券，改成這些優惠：\n・居家診斷與門市諮詢免費\n・選揪全家首年設定費減免\n・邀家人一起加入，長輩家多一位聯絡人\n有新的活動會在這裡通知您。", ["揪夜安月費多少？", "設定費怎麼算？", "居家診斷", "找真人"])];
-    case "App 下載": return [card("不用下載", "揪居家不用下載 App", ["用手機瀏覽器打開就能用，用 LINE 登入即可。", "想放在桌面：iPhone 用 Safari 的「分享 › 加入主畫面」；Android 用 Chrome 的「⋮ › 加到主畫面」。"], [{ label: "打開揪居家", uri: app() }])];
+    case "App 下載": return [card("不用下載", "揪居家不用下載 App", ["用手機瀏覽器打開就能用，示範帳號點一下就能登入。", "想放在桌面：iPhone 用 Safari 的「分享 › 加入主畫面」；Android 用 Chrome 的「⋮ › 加到主畫面」。"], [{ label: "打開揪居家", uri: app() }])];
     case "會員綁定": {
       if (u) return [text(`您已綁定揪居家（${u.name || "會員"}）${u.hid ? "，長輩家：" + u.h.elder_name + "家" : "，還沒有長輩家"}。`, ["安裝進度", "長輩關懷", "居家診斷", "找真人"])];
-      return [card("會員綁定", "用 LINE 綁定揪居家", ["按下方按鈕用 LINE 登入一次就完成綁定，之後在這裡問「安裝進度」「長輩關懷」，就會回覆您長輩家的真實狀態。"], [{ label: "用 LINE 綁定", uri: app("jjj") }])];
+      return [card("在 Demo 綁定 LINE", "在 Demo 綁定 LINE", ["打開揪居家 Demo，選陳小姐登入，到「會員中心 › 揪居家｜五子登科」拿 6 碼綁定碼，傳到這裡就完成。", "之後在 Demo 裡門市送報價、夜間關懷、長輩沒回應、施工完成，都會傳到這裡。"], [{ label: "打開揪居家 Demo", uri: app() }])];
     }
   }
   return null;
@@ -160,7 +161,7 @@ function smalltalk(t: string): unknown[] | null {
   return null;
 }
 async function handoff(sb: ReturnType<typeof db>, u: Who, q: string) {
-  if (!u || !u.hid) return [card("找真人", "轉給門市店員", ["這題我還答不好。用 LINE 綁定揪居家後，我可以直接幫您轉給綁定門市的門市店員，1 個工作天內回覆。", "也可以到試辦門市找門市店員。"], [{ label: "用 LINE 綁定揪居家", uri: app("jjj") }, { label: "查詢門市", text: "查詢門市", primary: false }])];
+  if (!u || !u.hid) return [card("找真人", "轉給門市店員", ["示範期間不會真的轉給門市；試辦時會轉給您綁定門市的門市店員，1 個工作天內回覆。", "想先看門市店員怎麼接案，可以在 Demo 選王小明登入。"], [{ label: "打開揪居家 Demo", uri: app() }, { label: "查詢門市", text: "查詢門市", primary: false }])];
   const { data: dup } = await sb.from("requests").select("id").eq("household_id", u.hid).eq("kind", "聯絡門市店員").eq("status", "待處理").limit(1);
   if (!dup || !dup.length) await sb.from("requests").insert({ household_id: u.hid, user_id: u.uid, kind: "聯絡門市店員", note: ("LINE 提問：" + q).slice(0, 200) });
   return [text(`已幫您轉給${String(u.h.store || "綁定門市").replace("Digital City ", "")}的門市店員，1 個工作天內會用 LINE 或電話跟您聯絡。${dup && dup.length ? "（您之前的需求還在處理中，已一併轉達）" : ""}`, ["安裝進度", "長輩關懷", "居家診斷"])];
@@ -202,7 +203,7 @@ Deno.serve(async (req) => {
       const lineId = ev.source && ev.source.userId; if (!lineId) continue;
       if (ev.type === "follow") {
         await sb.from("profiles").update({ is_friend: true }).eq("line_user_id", lineId);
-        await reply(ev.replyToken, [card("歡迎加入揪居家", "歡迎加入揪居家｜五子登科", ["幫爸媽家做一次免費居家診斷，夜裡走到浴室更安心。", "點下方選單，或直接打字問我；用 LINE 綁定後，可以在這裡查長輩家的安裝進度與關懷狀態。"], [{ label: "開始免費居家診斷", uri: app("jjj") }, { label: "用 LINE 綁定揪居家", uri: app("jjj"), primary: false }])]);
+        await reply(ev.replyToken, [card("歡迎加入揪居家", "歡迎加入揪居家｜五子登科", ["幫爸媽家做一次免費居家診斷，夜裡走到浴室更安心。", "點下方選單，或直接打字問我；在 Demo 綁定 LINE 後，門市報價、夜間關懷、施工完成的通知都會傳到這裡。"], [{ label: "開始免費居家診斷", uri: app("jjj") }, DEMO_BIND])]);
         continue;
       }
       if (ev.type === "unfollow") { await sb.from("profiles").update({ is_friend: false }).eq("line_user_id", lineId); continue; }
