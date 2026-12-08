@@ -10,6 +10,8 @@
   const KEY = 'jjj_demo_day', DAYS = ['1', '7', '30', '180'];
   const LABEL = { 1: '第 1 天', 7: '第 7 天', 30: '第 30 天', 180: '半年後' };
   const STEP = { 1: '評估', 7: '施工', 30: '關懷', 180: '報修' };
+  // 12/08 使用者：main 先不上線「示範時間」切換（和新導覽一樣，網址加 ?tour=week 才出現）；示範資料的邏輯照舊
+  const SHOW = (() => { try { if (/[?&]tour=week\b/.test(location.search)) localStorage.setItem('jjj_g_wk', '1'); return localStorage.getItem('jjj_g_wk') === '1'; } catch (e) { return false; } })();
   const day = () => { try { const v = localStorage.getItem(KEY); return DAYS.includes(v) ? v : '1'; } catch (e) { return '1'; } };
   const p2 = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -118,7 +120,7 @@
     if (/\/api\//.test(url)) await ready;
     const r = await f0(u, o);
     if ((o.method || 'GET').toUpperCase() !== 'GET' || !r.ok || !ids.Z) return r;
-    const note = '示範時間：' + LABEL[day()];
+    const note = SHOW ? '示範時間：' + LABEL[day()] : '';
     if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; d.households.unshift(h); } });
     if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
       if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
@@ -139,6 +141,7 @@
   }
   const segHTML = cls => { const c = day(); return `<span class="${cls}" role="group" aria-label="示範時間"><small>示範時間</small>${DAYS.map(d => `<button type="button" data-dday="${d}" aria-pressed="${c === d}">${LABEL[d]}｜${STEP[d]}</button>`).join('')}</span>`; };
   function mountUI() {
+    if (!SHOW) return;
     if (!document.getElementById('ddayCss')) {
       const st = document.createElement('style'); st.id = 'ddayCss';
       st.textContent = `#ends .dday{display:inline-flex;align-items:stretch;border:1px solid #DDD5D0;border-radius:8px;background:#fff;overflow:hidden}

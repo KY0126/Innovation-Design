@@ -8,14 +8,14 @@ const as = (page, email) => page.evaluate(async e => {
   await fetch('/api/auth/login', { method: 'POST', headers: h, body: JSON.stringify({ email: e, password: 'demo1234' }) });
 }, email);
 const hq = async page => {
-  await page.goto('/jiujujia/admin.html');
+  await page.goto('/jiujujia/admin.html?tour=week');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForTimeout(2500);
 };
 
 test('示範時間：上方列四段切換，林媽媽家在家人、師傅、總部一起換階段；預設第 1 天', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
-  await page.goto('/jiujujia/app.html'); await page.waitForTimeout(2000);
+  await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2000);
   const seg = page.locator('#ends .dday');
   await expect(seg).toContainText('示範時間');
   await expect(seg.locator('[data-dday]')).toHaveText(['第 1 天｜評估', '第 7 天｜施工', '第 30 天｜關懷', '半年後｜報修']);
@@ -50,7 +50,7 @@ test('手機寬度：示範時間放在「導覽與展示」選單', async ({ pa
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/jiujujia/app.html'); await page.waitForTimeout(2500);
+  await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2500);
   await page.click('#webDemo .wdm');
   const m = page.locator('#webDemo .ddayM');
   await expect(m).toBeVisible();
@@ -145,4 +145,14 @@ test('#112 商品小卡「3D 看看」開擺擺看（#115），尺寸在小卡�
   const r = await page.evaluate(async () => (await window.JJJ.api('/home/layout/parents')).pins);
   expect(r.filter(p => p.sku === 'light').length).toBe(1);
   expect(errs).toEqual([]);
+});
+
+test('main 預設不顯示示範時間（網址加 ?tour=week 才出現）', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await fresh(page);
+  await page.goto('/jiujujia/app.html'); await page.waitForTimeout(2500);
+  await expect(page.locator('#ends')).toBeVisible();
+  await expect(page.locator('#ends .dday')).toHaveCount(0);
+  await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2500);
+  await expect(page.locator('#ends .dday')).toHaveCount(1);
 });
