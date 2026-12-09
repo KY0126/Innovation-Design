@@ -64,14 +64,6 @@ CREATE TABLE IF NOT EXISTS acceptance_results (
   first_pass INTEGER NOT NULL,
   by_id INTEGER,
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
-);
-CREATE TABLE IF NOT EXISTS case_lifecycle (
-  household_id INTEGER PRIMARY KEY,
-  archived INTEGER NOT NULL DEFAULT 0,
-  status TEXT NOT NULL DEFAULT '進行中',
-  reason TEXT,
-  updated_by INTEGER,
-  updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );`;
 
   let ready = null;
@@ -83,7 +75,7 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
   // 其他分頁改了資料庫時，backend.js 會整個換掉資料庫；每次處理前確認這幾張表都在
   const EXT = []; // 其他工作包登記的資料表：[檢查用表名, 建表 SQL, 種子資料函式]
   function ensure() {
-    if (!one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='assessment_drafts'") || !one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='case_lifecycle'")) W().exec(SCHEMA);
+    if (!one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='assessment_drafts'")) W().exec(SCHEMA);
     for (const [t, sql, seed] of EXT) if (!one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='" + t + "'")) { W().exec(sql); if (seed) seed(); persist(); }
   }
   function one0(sql) { try { return W().prepare(sql).get(); } catch (e) { return null; } }
@@ -150,23 +142,6 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
       const hid = +m[1], v = ((one('SELECT MAX(ver) AS v FROM quotes WHERE household_id=?', [hid]) || {}).v || 0) + 1;
       run('INSERT INTO quotes(household_id,ver,total,pending,items,by_id,created_at) VALUES(?,?,?,?,?,?,?)', [hid, v, b.total | 0, b.pending | 0, JSON.stringify(b.items || []), u.id, b.at || '']);
       persist(); return J({ v });
-    }],
-    ['GET', /^\/api\/advisor\/cases\/(\d+)\/lifecycle$/, 'staff', (u, m) => {
-      const h = one('SELECT id,store FROM households WHERE id=?', [+m[1]]); if (!h) return ERR('找不到案件', 404);
-      if (u.role === 'advisor' && h.store !== u.store) return ERR('沒有權限', 403);
-      const r = one('SELECT household_id,archived,status,reason,updated_by,updated_at FROM case_lifecycle WHERE household_id=?', [+m[1]]);
-      return J({ lifecycle: r || { household_id: h.id, archived: 0, status: '進行中', reason: null, updated_by: null, updated_at: null } });
-    }],
-    ['POST', /^\/api\/advisor\/cases\/(\d+)\/lifecycle$/, 'staff', (u, m, b) => {
-      const h = one('SELECT id,store FROM households WHERE id=?', [+m[1]]); if (!h) return ERR('找不到案件', 404);
-      if (u.role === 'advisor' && h.store !== u.store) return ERR('沒有權限', 403);
-      const action = String(b.action || '');
-      if (!['archive', 'reopen_aftercare'].includes(action)) return ERR('不支援的案件操作', 400);
-      const archived = action === 'archive' ? 1 : 0;
-      const status = archived ? '已封存' : '售後';
-      run("INSERT INTO case_lifecycle(household_id,archived,status,reason,updated_by,updated_at) VALUES(?,?,?,?,?,datetime('now','localtime')) ON CONFLICT(household_id) DO UPDATE SET archived=excluded.archived,status=excluded.status,reason=excluded.reason,updated_by=excluded.updated_by,updated_at=excluded.updated_at", [+m[1], archived, status, String(b.reason || '').slice(0, 120), u.id]);
-      persist();
-      return J({ ok: true, lifecycle: one('SELECT household_id,archived,status,reason,updated_by,updated_at FROM case_lifecycle WHERE household_id=?', [+m[1]]) });
     }],
     ['GET', /^\/api\/home\/quote$/, 'family', async (u) => {
       const hid = await myHousehold(u); if (!hid) return J({ quote: null });
