@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/08 19:00）
+# 揪居家｜最新交接（2026/12/09 01:27）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -7,7 +7,7 @@
 
 ## 0. 下一個視窗先做這個（12/08 19:00 更新，換帳號交接）
 
-**一句話：main 已有導覽以外的全部功能＋LINE 深層連結（#157，85bfd21）；新導覽與示範時間藏在 `?tour=week`。LINE webhook 線上是第 5 版，還沒換成深層連結版，要問使用者「要不要部署」。**
+**一句話：方案服務包、P0 案件查詢與案件版本／封存切片已在 `stage2-solution-packs-1208` 完成；完整 `industry.spec.js` 9/9 通過，尚未合併。main 仍是 85bfd21，LINE webhook 第 6 版仍待使用者說「部署」。**
 
 ### 0-A 等使用者的事（照順序）
 | # | 事項 | 怎麼做 | 狀態 |
@@ -18,6 +18,24 @@
 | 4 | Tally 4 份問卷 | aO6rZW、BEXbA4、LDbMvz、X5DB1e 草稿已建，說「發布」才發布 | 等「發布」 |
 | 5 | S45 LINE 貼圖示意 | 推播用貼圖、長輩回貼圖算「我很好」；示意還沒畫（W2） | 未開始 |
 | 6 | 交接 zip | 說「更新」才重建（W5） | 等「更新」 |
+
+### 0-A1 本次方案服務包第一切片
+- 分支：`stage2-solution-packs-1208`，目前修改 `jiujujia/plans.js`、`jiujujia/svcpk.js`、`jiujujia/stage2.js`、`e2e/tests/industry.spec.js`，以及 `docs/STATUS.md`、`docs/HANDOFF.md`；沒有合併 main、preview 或 PR。
+- 揪食光｜廚房、揪團聚｜客廳、揪清爽｜洗衣陽台各有自己的診斷、關懷規則與三種服務包。揪全家沿用五個場域方案資料。
+- 消費者服務包可切換三個擴展期場域並查看診斷與服務包展示；揪全家仍顯示擴展期遮罩。師傅端維持階段控管，只讓揪夜安進入，其他場域顯示名稱與遮罩。
+- `stage2.js` 的進階影像版現在展示情境／風險、設備方向、標準安裝包、加裝包、居家改善包、示意收費，以及本機保存、異常截圖、暫停／刪除與事故規則；仍標示擴展期選配，預設不裝鏡頭。
+- 新增驗收在 `e2e/tests/industry.spec.js`。指令：`cd e2e && npx playwright test tests/stage2.spec.js tests/v2.spec.js tests/family.spec.js tests/industry.spec.js --reporter=line`；結果 22 passed，測試產物已清除。
+- 已通過：`node --check jiujujia/plans.js`、`node --check jiujujia/svcpk.js`、`git diff --check`。未做正式價格鍵、報價／施工資料閉環、migration、Live API 或 LINE 串接。
+- 影像版只補 Demo／規格展示；真實影像設備、資安、保存期限、權限、刪除、事故處理與正式報價／施工閉環仍未完成。
+- 下一步只有使用者決定是否說「合併」；未獲明確指示前不要合併任何分支或 PR。
+
+### 0-A2 本次 P0 案件查詢切片
+- `jiujujia/store2.js` 的 Demo `GET /api/advisor/cases` 已加入 `q`、`status/stage`、`sort_by`、`sort_order`、`page`、`page_size` 查詢契約，回傳原案件欄位與 `meta`。
+- `jiujujia/consultant.html` 案件清單已加入排序、排序方向、每頁筆數、上一頁／下一頁、總件數與空結果；原搜尋與狀態篩選保留。
+- 根因修正位於 `jiujujia/store11.js`：示範日補入林媽媽家後，現在會依 URL 查詢條件重新篩選並分頁，避免案件列數超過 `page_size`。
+- 三個 Demo 入口的 `store2.js`／`store11.js` cache-busting 已更新；`e2e/tests/industry.spec.js` 以版本化 app 入口驗收案件 API。
+- 檢查已通過：三個 `node --check`、`git diff --check`、完整 `industry.spec.js` 8/8。Playwright artifacts 已清除。
+- 本輪修改仍未 merge、rebase、push；Live、LINE 與 Demo 資料路徑未合併。
 
 ### 0-B 12/08 下午到晚上做了什麼
 - #150（13:40）導覽以外全部上 main；#154 main 的示範時間先藏；#155 LINE「還沒有長輩家」修正，webhook 第 5 版已部署。
@@ -195,3 +213,20 @@ S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安
 - `gh api` 對 Innovation-Design 要先用 add_repo（access＝push）掛上 repo 才有權限。
 - 畫布「揪居家｜示意總表 2」：S19_login、S20_xptpl、S21_line_ar（第 1 版）、S21_line_ar_v2（第 2 版，x=1800）、S21_impl（實作截圖）。發布流程：`upload_asset`（檔案放 /home/claude 下）→ `read_file` 取 `project/canvas.json` → 產生 `project/*.dc.html` 與 canvas.json → `publish_files`（patch，base_version＝最新版）。
 - Claude 記憶：各帳號記憶不互通；12/07 前的決定記在前一個帳號的專案記憶 `areas/innoconnect-2026.md`，12/07 起本帳號記在 claude.ai Project「Innoconnect 2026+」的 `areas/jiujujia-proposal.md`。換帳號時以本檔與 STATUS 為準。
+
+## 12/09 P0 案件版本／狀態切片（尚未合併）
+- 已依使用者確認的示意實作，示意與差異文件是 `docs/design/案件詳情P0_1209/案件版本狀態示意與差異.md`；修改前副本在 `docs/context/舊版/案件詳情P0_1209/`。
+- `store.js` 新增 `case_lifecycle` 表與生命週期 API。`archive` 封存案件並保留歷程；`reopen_aftercare` 將案件重新開啟為售後。門市店員限本門市，總部可操作全部。
+- `store2.js` 案件列表預設排除封存，`include_archived=1` 可查詢；`store11.js` 示範時間補正層不會重新插入已封存的林媽媽家。
+- `consultant.html` 案件詳情新增「案件狀態與操作」卡，顯示報價／圖面版本鎖定提示，提供封存與重新開啟售後。
+- 測試：`node --check`（store.js、store2.js、store11.js、industry.spec.js）、`git diff --check`、industry Playwright 9/9。測試產物已清除。
+- 未執行 merge、rebase、push；未改動 Live、LINE，也未開始 P1～P3。
+
+
+## 12/09 01:37 實際完整介面截圖
+
+案件版本／狀態 P0 切片已依使用者要求產出實際 UI 截圖，不再只有文字示意。檔案位於 `docs/design/案件詳情P0_1209/完整介面截圖/`，共 10 張 PNG：案件列表，以及案件詳情的案件摘要、揪揪評估、空間與成果、改善方案、商品與款式、報價、確認與同意、工單與排程、驗收與售後。
+
+截圖以 Demo 門市店員端登入流程擷取，desktop viewport 為 1440×900；案件詳情使用完整頁面長截圖。已移除自動導覽浮層、遮罩與標註框，並讀取檢查代表畫面。截圖索引已補入 `docs/design/案件詳情P0_1209/案件版本狀態示意與差異.md`。
+
+本次沒有改動正式程式、Live、LINE 或資料路徑，也沒有執行 merge、rebase、push。所有修改與截圖仍在 `stage2-solution-packs-1208`，`preview-1208` 仍只是整合目標，等待使用者確認後由使用者親自合併。
