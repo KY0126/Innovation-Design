@@ -123,8 +123,18 @@
     if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
       if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
       // 第 1 天：林媽媽家還沒建立預約，門市端照 S28 示範新案件（今天 10:30 門市諮詢）列出，不寫進家人資料
-      if (!d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
+      const qs0 = new URL(url, location.href).searchParams, includeArchived = qs0.get('include_archived') === '1', archivedL = one("SELECT archived FROM case_lifecycle WHERE household_id=? AND archived=1", [ids.L]);
+      if (!includeArchived && archivedL) d.cases = d.cases.filter(c => c.hid !== ids.L);
+      if (!archivedL && !d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
       d.cases.forEach(c => { if (c.hid === ids.L) c.demo_note = note; });
+      if (d.meta) {
+        const qs = new URL(url, location.href).searchParams;
+        const text = String(qs.get('q') || '').trim().toLowerCase(), status = String(qs.get('status') || qs.get('stage') || '').trim();
+        d.cases = d.cases.filter(c => (!status || c.stage === status) && (!text || [c.household, c.owner, c.elder_note, c.next, c.store].some(v => String(v || '').toLowerCase().includes(text))));
+        const size = Math.max(1, Number.parseInt(d.meta.page_size, 10) || d.cases.length || 1), page = Math.max(1, Number.parseInt(d.meta.page, 10) || 1);
+        d.meta.total = d.cases.length; d.meta.total_pages = Math.max(1, Math.ceil(d.meta.total / size));
+        d.cases = d.cases.slice((Math.min(page, d.meta.total_pages) - 1) * size, Math.min(page, d.meta.total_pages) * size);
+      }
     });
     if (/\/api\/svc\/care-due(\?|$)/.test(url)) return patch(r, d => { if (Array.isArray(d.items)) d.items = d.items.filter(x => x.hid !== ids.Z); });
     return r;

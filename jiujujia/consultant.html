@@ -3,9 +3,9 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261208s"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
+<script src="store.js?v=20261209u"></script><script src="store2.js?v=20261209r"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261208s"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
-<script src="store11.js?v=20261208s"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store11.js?v=20261209t"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜門市店員端</title>
@@ -139,7 +139,7 @@ const NAV=[['wb','今日案件'],['visit','預約與來客'],['msg','訊息'],['
 const NAVG={wb:'今日工作',cases:'案件',after:'售後',prod:'工具'};
 const TABS=['案件摘要','揪揪評估','空間與成果','改善方案','商品與款式','報價','確認與同意','工單與排程','驗收與售後'];
 // 12/08 S40：林媽媽家（1）補進案件；zhang 帳號那一家（3）照舊可用網址打開，但不列在清單（兩列林媽媽家併成一列，見 store11.js）
-const ST={view:'wb',hid:window.JJJDEMO&&JJJDEMO.day()!=='1'?0:3,tab:0,me:null,home:null,todos:null,plans:{},ids:window.JJJ_LIVE?[2,3,4]:[1,2,3,4]};
+const ST={view:'wb',hid:window.JJJDEMO&&JJJDEMO.day()!=='1'?0:3,tab:0,me:null,home:null,todos:null,plans:{},lifecycle:{},ids:window.JJJ_LIVE?[2,3,4]:[1,2,3,4]};
 const HIDE=()=>window.JJJ_LIVE?0:((window.JJJDEMO&&JJJDEMO.ids.Z)||3);
 // 示範案件：第 1 天沿用案件 3（已到報價階段的林媽媽家示範資料）；第 7 天起這些資料已搬到林媽媽家（1）
 const DEF=()=>window.JJJDEMO&&JJJDEMO.day()!=='1'?(JJJDEMO.ids.L||1):3;
@@ -178,7 +178,7 @@ async function boot(){
  acct();
  const [h,t]=await Promise.all([api('/advisor/home'),api('/advisor/todos')]);ST.home=h;ST.todos=t;
  if(window.JJJ_LIVE){try{ST.ids=((await api('/advisor/cases')).cases||[]).map(x=>x.hid)}catch(e){ST.ids=[]}if(!ST.ids.includes(ST.hid))ST.hid=ST.ids[0]||0}
- for(const id of IDS()){try{ST.plans[id]=await api('/advisor/plan/'+id)}catch(e){}}
+ for(const id of IDS()){try{ST.plans[id]=await api('/advisor/plan/'+id)}catch(e){}try{const x=await api('/advisor/cases/'+id+'/lifecycle');ST.lifecycle[id]=x.lifecycle}catch(e){}}
  linDemo();
  try{await loadStore()}catch(e){console.warn(e)}
  if(window.JJJPHASE_READY)await JJJPHASE_READY;
@@ -253,17 +253,23 @@ function vWb(){const h=ST.home,ho=handoffs(),P=cases(),stg=ST.stg||'all';
  <div><div class="panel"><div class="ph">今天 <small>${esc(h.today)}</small></div><div class="pb">${(h.consults||[]).map(c=>`<button class="item" data-case="${c.household_id}"><span class="t"><b>${esc((c.label.split('）')[1]||c.label))}</b>｜${esc(c.household)}<div class="s">${esc(c.kind)}</div></span><span class="mu">›</span></button>`).join('')||'<span class="mu">今天沒有預約</span>'}</div></div>
  <div class="panel decide"><div class="ph">需要你決定 <small>師傅現場差異</small></div><div class="pb">${diffs.length?diffs.map(d=>`<button class="item" data-case="${d.household_id||3}" data-tabgo="8"><span class="t"><b>${esc(d.household||'')}</b>｜${esc(d.text)}<div class="s">${esc(d.by||'師傅')}｜${esc(d.level||'')}</div></span><span class="tag am">待核准</span></button>`).join(''):'<span class="mu">目前沒有待核准的差異</span>'}</div></div></div></div>`}
 function vCases(){if(!ST.acases){if(!ST.acLoading){ST.acLoading=1;api('/advisor/cases').then(d=>{ST.acases=d.cases;ST.acLoading=0;render()}).catch(()=>{ST.acLoading=0})}return '<div class="panel"><div class="pb mu">載入中…</div></div>'}
- const SG=['全部','待問診','待報價','待長輩確認','施工中','售後'],f=ST.acf||'全部',q=(ST.acq||'').trim(),L=ST.acases.filter(c=>(f==='全部'||c.stage===f)&&(!q||(c.household+c.owner+(c.elder_note||'')).includes(q)));
+ const SG=['全部','待問診','待報價','待長輩確認','施工中','售後'],f=ST.acf||'全部',q=(ST.acq||'').trim(),sb=ST.acsb||'stage',so=ST.acso||'asc',ps=ST.acps||10;
+ let L=ST.acases.filter(c=>(f==='全部'||c.stage===f)&&(!q||(c.household+c.owner+(c.elder_note||'')).includes(q)));
+ const sv=c=>sb==='stage'?SG.indexOf(c.stage):sb==='care'||sb==='req'?Number(c[sb]||0):String(c[sb]||'').toLowerCase();
+ L.sort((a,b)=>{const x=sv(a),y=sv(b);if(x<y)return so==='desc'?1:-1;if(x>y)return so==='desc'?-1:1;return a.hid-b.hid});
+ const total=L.length,pageCount=Math.max(1,Math.ceil(total/ps)),page=Math.min(Math.max(1,ST.acpg||1),pageCount),items=L.slice((page-1)*ps,page*ps);
  return `<div class="panel"><div class="ph">案件 <small>與手機版「案件」同一份資料；只顯示消費者授權分享、本門市服務的家庭</small></div><div class="pb">
- <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${SG.map(x=>`<button class="b" data-acf="${x}" aria-pressed="${f===x}">${x}｜${x==='全部'?ST.acases.length:ST.acases.filter(c=>c.stage===x).length}</button>`).join('')}<input id="acq" placeholder="搜尋家庭、家人" value="${esc(q)}" style="margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:180px"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${SG.map(x=>`<button class="b" data-acf="${x}" aria-pressed="${f===x}">${x}｜${x==='全部'?ST.acases.length:ST.acases.filter(c=>c.stage===x).length}</button>`).join('')}<input id="acq" placeholder="搜尋家庭、家人" value="${esc(q)}" style="margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:180px"><label class="mu">排序 <select id="acsort"><option value="stage" ${sb==='stage'?'selected':''}>案件狀態</option><option value="household" ${sb==='household'?'selected':''}>家庭</option><option value="owner" ${sb==='owner'?'selected':''}>家人</option><option value="care" ${sb==='care'?'selected':''}>待關懷</option><option value="req" ${sb==='req'?'selected':''}>待處理</option></select></label><button class="b" data-acorder="1">${so==='desc'?'由大到小':'由小到大'}</button><label class="mu">每頁 <select id="acsize"><option value="10" ${ps===10?'selected':''}>10</option><option value="20" ${ps===20?'selected':''}>20</option><option value="50" ${ps===50?'selected':''}>50</option></select></label></div>
  <table class="actbl"><thead><tr><th>家庭</th><th>家人</th><th>進度</th><th>下一步</th><th>待辦</th><th></th></tr></thead><tbody>
- ${L.map(c=>`<tr><td><b>${esc(c.household)}</b><div class="mu" style="font-size:12.5px">${esc(c.elder_note||'')}</div>${c.demo_note?`<div class="mu" style="font-size:12.5px">${esc(c.demo_note)}</div>`:''}</td><td>${esc(c.owner)}</td><td><span class="tag">${esc(c.stage)}</span></td><td>${esc(c.next)}</td><td>${c.care+c.req?c.care+c.req+' 件':'—'}</td><td>${ST.plans[c.hid]?`<button class="b" data-case="${c.hid}">打開</button>`:'<span class="mu" style="font-size:12.5px">問診後建立</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">沒有符合條件的案件</td></tr>'}
- </tbody></table></div></div>`}
+ ${items.map(c=>`<tr><td><b>${esc(c.household)}</b><div class="mu" style="font-size:12.5px">${esc(c.elder_note||'')}</div>${c.demo_note?`<div class="mu" style="font-size:12.5px">${esc(c.demo_note)}</div>`:''}</td><td>${esc(c.owner)}</td><td><span class="tag">${esc(c.stage)}</span></td><td>${esc(c.next)}</td><td>${c.care+c.req?c.care+c.req+' 件':'—'}</td><td>${ST.plans[c.hid]?`<button class="b" data-case="${c.hid}">打開</button>`:'<span class="mu" style="font-size:12.5px">問診後建立</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">沒有符合條件的案件</td></tr>'}
+ </tbody></table><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="mu">第 ${page}／${pageCount} 頁，共 ${total} 件</span><span style="display:flex;gap:6px"><button class="b" data-acpage="${page-1}" ${page<=1?'disabled':''}>上一頁</button><button class="b" data-acpage="${page+1}" ${page>=pageCount?'disabled':''}>下一頁</button></span></div></div></div>`}
 function sel(hid){return SEL[hid]||(SEL[hid]={'走道':[1],'浴室':[0],'浴室門':[]})}
 function chosen(hid){const s=sel(hid);return Object.keys(OPTS).flatMap(sp=>(s[sp]||[]).map(i=>Object.assign({sp},OPTS[sp].items[i])))}
+function lifecyclePanel(p){const l=ST.lifecycle[p.household_id]||{},q=quotes(p.household_id),pv=p.pv||{},arch=!!l.archived,latest=q[0];return `<div class="panel" style="margin-top:12px;border-left:4px solid ${arch?'#777':'var(--brand,#D4003C)'}"><div class="ph">案件狀態與操作 <small>${arch?'已封存｜歷程保留':'可操作範圍依目前案件階段與角色顯示'}</small></div><div class="pb"><div class="sm mu">流程：待問診 → 待報價 → 待長輩確認 → 施工中 → 售後</div><table><tr><th>目前狀態</th><td><span class="tag ${arch?'gray':' '+stage(p)[1]}">${esc(arch?'已封存':stage(p)[0])}</span></td></tr><tr><th>報價版本</th><td>${latest?`v${latest.v}｜${esc(latest.status||'已送出')}；送出後不可覆蓋，只能建立新版本`:'尚未送出；送出後會建立 v1'}</td></tr><tr><th>圖面版本</th><td>${pv.ver?`v${pv.ver}｜${esc(pv.status||'草稿')}${pv.status&&pv.status!=='草稿'?'；修改後只能建立新版本':''}`:'尚未建立'}</td></tr></table><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${arch?'<button class="b pri" data-case-action="reopen_aftercare">重新開啟售後</button>':'<button class="b" data-case-action="archive">封存案件</button>'}</div><p class="mu sm" style="margin:8px 0 0">封存只從預設案件清單隱藏，不刪除報價、圖面、預約、施工與售後歷程。</p></div></div>`}
 function vCase(){const p=ST.plans[ST.hid];if(!p)return '找不到案件';const [sg,cl]=stage(p);
  return `<button class="b" data-v="cases">‹ 案件列表</button>
- <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><h2 style="margin:0;font-size:20px">${esc(p.household)}</h2><span class="tag ${cl}">${esc(sg)}</span><span class="mu">${esc(p.elder_note||'')}</span></div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><h2 style="margin:0;font-size:20px">${esc(p.household)}</h2><span class="tag ${ST.lifecycle[p.household_id]&&ST.lifecycle[p.household_id].archived?'gray':cl}">${esc(ST.lifecycle[p.household_id]&&ST.lifecycle[p.household_id].archived?'已封存':sg)}</span><span class="mu">${esc(p.elder_note||'')}</span></div>
+ ${lifecyclePanel(p)}
  <div class="tabs" role="tablist">${TABS.map((t,i)=>`<button role="tab" data-tab="${i}" aria-selected="${ST.tab===i}">${i+1} ${t}</button>`).join('')}</div>
  <div>${[tSum,tAI,tSpace,tOpt,tProd,tQuote,tConfirm,tWork,tAfter][ST.tab](p)}</div>`}
 function tSum(p){const pl=p.plan||{};return `<div class="grid"><div class="panel"><div class="ph">案件摘要</div><div class="pb"><table>
@@ -374,9 +380,10 @@ function vSched(){return cases().filter(p=>p.phase>=3).map(p=>`<div style="margi
 function vAfter(){return cases().map(p=>`<div style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">${esc(p.household)}</h3>${tAfter(p)}</div>`).join('')}
 
 document.addEventListener('click',e=>{const k=e.target.closest('[data-pk]');if(k){const O=ST.pkOpen||(ST.pkOpen={});O[k.dataset.pk]=!O[k.dataset.pk];render();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-case-action]');if(!b||b.disabled)return;const action=b.dataset.caseAction,hid=ST.hid;b.disabled=true;api('/advisor/cases/'+hid+'/lifecycle',{method:'POST',body:{action,reason:action==='archive'?'門市案件完成目前處理，保留歷程':'重新接手售後需求'}}).then(d=>{ST.lifecycle[hid]=d.lifecycle;ST.acases=null;ST.view=action==='archive'?'cases':'case';render()}).catch(x=>{b.disabled=false;console.warn(x)})});
 document.addEventListener('click',e=>{const w=e.target.closest('[data-stg],[data-wsel]');if(w){if(w.dataset.stg){ST.stg=w.dataset.stg;ST.wsel=null}else ST.wsel=+w.dataset.wsel;render();return}});
-document.addEventListener('click',e=>{const af=e.target.closest('[data-acf]');if(af){ST.acf=af.dataset.acf;render();return}});
-document.addEventListener('change',e=>{if(e.target.id==='acq'){ST.acq=e.target.value;render()}});
+ document.addEventListener('click',e=>{const af=e.target.closest('[data-acf]');if(af){ST.acf=af.dataset.acf;ST.acpg=1;render();return}const ao=e.target.closest('[data-acorder]');if(ao){ST.acso=ST.acso==='desc'?'asc':'desc';render();return}const ap=e.target.closest('[data-acpage]');if(ap&&!ap.disabled){ST.acpg=+ap.dataset.acpage;render();return}});
+ document.addEventListener('change',e=>{if(e.target.id==='acq'){ST.acq=e.target.value;ST.acpg=1;render()}else if(e.target.id==='acsort'){ST.acsb=e.target.value;ST.acpg=1;render()}else if(e.target.id==='acsize'){ST.acps=+e.target.value;ST.acpg=1;render()}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-case],[data-tab],[data-q]');if(!t)return;
  if(t.dataset.v){ST.view=t.dataset.v}else if(t.dataset.case){ST.hid=+t.dataset.case;ST.tab=t.dataset.tabgo?+t.dataset.tabgo:0;ST.view='case'}
  else if(t.dataset.tab){ST.tab=+t.dataset.tab}
