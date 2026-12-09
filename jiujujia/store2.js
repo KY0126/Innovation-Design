@@ -68,9 +68,15 @@ CREATE TABLE IF NOT EXISTS notifications (
       const d = new Date(), mon = (q && q.get('m')) || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       return J(summary(hid, mon));
     }],
-    // 門市店員：案件依狀態分區
-    ['GET', /^\/api\/advisor\/cases$/, ['advisor', 'hq'], (u) => J({ cases: cases(storeOf(u)) })],
-    ['GET', /^\/api\/advisor\/cases\/(\d+)$/, ['advisor', 'hq'], (u, m) => { const c = cases(storeOf(u)).find(x => x.hid === +m[1]); return c ? J({ case: caseDetail(c) }) : ERR('找不到案件', 404); }],
+    // 門市店員：案件依狀態分區；q／status／sort_by／sort_order／page／page_size 供列表與後台共用
+    ['GET', /^\/api\/advisor\/cases$/, ['advisor', 'hq'], (u, m, b, q) => {
+      const includeArchived = q && q.get('include_archived') === '1';
+      const raw = cases(storeOf(u)).filter(c => includeArchived || !one('SELECT archived FROM case_lifecycle WHERE household_id=? AND archived=1', [c.hid]));
+      const r = queryCases(raw, q);
+      const items = r.items.length <= r.meta.page_size ? r.items : r.items.filter((_, i) => i < r.meta.page_size);
+      return J({ cases: items, meta: { ...r.meta, include_archived: includeArchived } });
+    }],
+    ['GET', /^\/api\/advisor\/cases\/(\d+)$/, ['advisor', 'hq'], (u, m) => { const c = cases(storeOf(u)).find(x => x.hid === +m[1]); return c ? J({ case: caseDetail(c), lifecycle: one('SELECT household_id,archived,status,reason,updated_by,updated_at FROM case_lifecycle WHERE household_id=?', [+m[1]]) }) : ERR('找不到案件', 404); }],
   ]);
 
   function summary(hid, mon) {
@@ -94,6 +100,32 @@ CREATE TABLE IF NOT EXISTS notifications (
 
   const fmtSlot = t => String(t || '').replace('T', ' ').slice(5, 16).replace('-', '/');
   const STAGES = ['待問診', '待報價', '待長輩確認', '施工中', '售後'];
+  function queryCases(list, q) {
+    const text = String(q && (q.get('q') || '') || '').trim().toLowerCase();
+    const status = String(q && (q.get('status') || q.get('stage') || '') || '').trim();
+    const sortBy = ['stage', 'household', 'owner', 'care', 'req', 'next'].includes(String(q && q.get('sort_by') || '')) ? String(q.get('sort_by')) : 'stage';
+    const sortOrder = String(q && q.get('sort_order') || '').toLowerCase() === 'desc' ? 'desc' : 'asc';
+    const pageSize = Math.max(1, Math.min(100, Number.parseInt(q && q.get('page_size') || '50', 10) || 50));
+    const page = Math.max(1, Number.parseInt(q && q.get('page') || '1', 10) || 1);
+    const filtered = list.filter(c => {
+      if (status && c.stage !== status) return false;
+      if (!text) return true;
+      return [c.household, c.owner, c.elder_note, c.next, c.store].some(v => String(v || '').toLowerCase().includes(text));
+    });
+    const value = c => sortBy === 'stage' ? STAGES.indexOf(c.stage) : sortBy === 'care' || sortBy === 'req' ? Number(c[sortBy] || 0) : String(c[sortBy] || '').toLowerCase();
+    const dir = sortOrder === 'desc' ? -1 : 1;
+    const sorted = filtered.slice().sort((a, b) => {
+      const av = value(a), bv = value(b);
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return Number(a.hid) - Number(b.hid);
+    });
+    const total = sorted.length, totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages), start = (safePage - 1) * pageSize;
+    const items = [];
+    for (let i = start; i < Math.min(start + pageSize, sorted.length); i += 1) items.push(sorted[i]);
+    return { items, meta: { q: text, status, sort_by: sortBy, sort_order: sortOrder, page: safePage, page_size: pageSize, total, total_pages: totalPages } };
+  }
   function cases(store) {
     const H = all('SELECT h.id, h.elder_name, h.elder_note, h.store, h.address, h.phase, u.name AS owner FROM households h JOIN users u ON u.id=h.owner_id' + (store ? ' WHERE h.store=?' : ''), store ? [store] : []);
     const out = [];
