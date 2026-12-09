@@ -234,7 +234,7 @@
       items: [['.tacc', '逐區確認：<b>夜燈亮不亮、按鈕按不按得到</b>']], last: '接下來是第 30 天：輪到陳小姐看後關心。' }),
     F({ ch: 5, day: '30', ...H, t: '夜裡先問林媽媽', nav: ['home', 'm2', 'gl'],
       say: '夜裡在浴室停留太久，系統先問林媽媽本人，她按「我很好」就結束。',
-      items: [['~第二聯絡人陳先生@.card', '沒回應才依序通知<b>陳小姐、陳先生、王阿姨</b>'], ['[data-a="ntStart"]', '可以先看一次<b>演練</b>']] }),
+      items: [['#view .glist', '進入<b>通知設定</b>查看判斷時間與通知順序'], ['#view .sxt', '依<b>事件分類</b>查看關懷紀錄']] }),
     F({ ch: 5, day: '180', ...H, t: '除濕機報修：不記得在哪裡買', nav: ['home', 'mysvc'], pre: J => { J.S.msT2 = 'fix'; J.S.msS = 'all'; J.render(); },
       say: '半年後除濕機不除濕，陳小姐不記得在哪裡買，拍序號就能報修。',
       items: [['~不記得在哪裡買，依序號查保固', '拍<b>序號</b>查到原廠保固，保固內'], ['~王小明在民族店受理', '王小明在民族店受理，<b>代送原廠</b>']] }),
@@ -441,7 +441,7 @@ body.jgSheet #webDemo{display:none!important}
     const box = document.createElement('div'); box.className = 'wdx'; const cap = document.createElement('small'); cap.textContent = '瀏覽器展示版'; box.appendChild(cap);
     [...d.childNodes].forEach(k => { if (k.nodeType === 1) box.appendChild(k); else k.remove(); });
     const m = document.createElement('button'); m.type = 'button'; m.className = 'wdm'; m.textContent = '導覽與展示'; m.setAttribute('aria-expanded', 'false');
-    m.onclick = () => { const o = d.classList.toggle('open'); m.setAttribute('aria-expanded', String(o)); };
+    m.onclick = () => { const o = d.classList.toggle('open'); m.setAttribute('aria-expanded', String(o)); placeDemo(); };
     d.appendChild(box); d.appendChild(m); return d; }
   function openBtn(show) { let b = document.getElementById('jgOpen'); if (!show) { if (b) b.remove(); return; } const d = mergeDemo(); if (!b) { b = document.createElement('button'); b.id = 'jgOpen'; b.textContent = '開啟導覽'; b.onclick = () => { if (d) { d.classList.remove('open'); const m = d.querySelector('.wdm'); if (m) m.setAttribute('aria-expanded', 'false'); } if (stepI() != null && !LS.get(OFF)) { folded = false; openBtn(false); show(); } else start(); }; if (d) { const x = d.querySelector('.wdx'); x.insertBefore(b, x.children[1] || null); } else document.body.appendChild(b); } b.textContent = stepI() != null && !LS.get(OFF) ? '繼續導覽' : '開啟導覽'; if (!d) b.style.bottom = demoLift(16) + 'px'; }
   function relayout() { if (window.JJJFRAME && window.JJJFRAME.lay) window.JJJFRAME.lay(); place(); }
@@ -517,12 +517,13 @@ body.jgSheet #webDemo{display:none!important}
     const v = PAGE === 'app' && document.getElementById('view'), vb = v && v.getBoundingClientRect().bottom;
     const nv = v && [...v.querySelectorAll('nav.nav')].find(n => { const r = n.getBoundingClientRect(); return r.height && Math.abs(r.bottom - vb) < 4; });
     const want = nv ? Math.max(10, Math.round(innerHeight - nv.getBoundingClientRect().top) + 6) + 'px' : '10px';
-    if (d.style.bottom !== want) d.style.bottom = want;
+    if (mini) { const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0; d.style.position = 'absolute'; d.style.bottom = 'auto'; d.style.top = (scrollY + vt + vh - parseFloat(want) - d.offsetHeight) + 'px'; d.style.right = '10px'; }
+    if (!mini && d.style.bottom !== want) d.style.bottom = want;
   }
   function navLift(base) { const v = PAGE === 'app' && document.getElementById('view'); if (!v) return base; const vb = v.getBoundingClientRect().bottom; const nv = [...v.querySelectorAll('nav.nav')].find(n => { const r = n.getBoundingClientRect(); return r.height && Math.abs(r.bottom - vb) < 4; }); return nv ? Math.max(base, Math.round(innerHeight - nv.getBoundingClientRect().top) + 6) : base; }
   function demoLift(base) { placeDemo(); const d = document.getElementById('webDemo'); if (!d) return base; const r = d.getBoundingClientRect(); if (!r.height) return base; return Math.max(base, Math.round(innerHeight - r.top) + 8); }
   function setBoxes(items) { boxes.forEach((b, k) => { b.dataset.sel = items[k] ? items[k][0] : ''; }); place(); }
-  function scrollFirst() { const b = boxes[0]; const el = b && b.dataset.sel && find(b.dataset.sel); if (!el) return; const r = el.getBoundingClientRect(), c = clipRect(); if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: panel && panel.classList.contains('sheet') ? 'start' : 'center' }); place(); }
+  function scrollFirst() { if (panel && panel.classList.contains('sheet') && mini) return; const b = boxes[0]; const el = b && b.dataset.sel && find(b.dataset.sel); if (!el) return; const r = el.getBoundingClientRect(), c = clipRect(); if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: panel && panel.classList.contains('sheet') ? 'start' : 'center' }); place(); }
   function place() {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
@@ -533,7 +534,7 @@ body.jgSheet #webDemo{display:none!important}
         const B = document.body.classList;
         if (PAGE === 'app' && F && F.side) { panel.classList.remove('sheet'); panel.style.removeProperty('bottom'); Object.assign(panel.style, { left: F.gx + 'px', top: F.top + 'px', width: F.gw + 'px', height: F.h + 'px', right: 'auto', bottom: 'auto' }); B.remove('jgDock', 'jgSheet'); }
         else if (PAGE !== 'app' && innerWidth >= 900) { const w = innerWidth >= 1180 ? 388 : 330; panel.classList.remove('sheet'); Object.assign(panel.style, { left: 'auto', right: '16px', top: '16px', bottom: 'auto', maxHeight: (innerHeight - 16 - demoLift(16)) + 'px', width: w + 'px', height: 'auto' }); document.body.style.setProperty('--jgm', w + 32 + 'px'); B.add('jgDock'); B.remove('jgSheet'); }
-        else { panel.classList.add('sheet'); B.toggle('jgMin', mini); Object.assign(panel.style, { height: 'auto' }); panel.style.setProperty('bottom', navLift(8) + 'px', 'important'); B.remove('jgDock'); B.add('jgSheet'); }
+        else { panel.classList.add('sheet'); B.toggle('jgMin', mini); if (mini && scrollY) window.scrollTo(0, 0); Object.assign(panel.style, { left: '8px', right: '8px', top: 'auto', width: 'auto', maxWidth: 'calc(100vw - 16px)', height: 'auto' }); if (mini) { panel.style.position = 'absolute'; panel.style.bottom = 'auto'; const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0; panel.style.top = (scrollY + vt + vh - panel.offsetHeight - 8) + 'px'; } else { panel.style.position = 'fixed'; panel.style.setProperty('bottom', navLift(8) + 'px', 'important'); } B.remove('jgDock'); B.add('jgSheet'); }
       }
       const c = clipRect();
       boxes.forEach((b, k) => {
