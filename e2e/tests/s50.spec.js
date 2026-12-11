@@ -1,0 +1,148 @@
+// S50 新莊店訪談回饋（12/11）：第一批（預覽標籤、長輩同意、方案明細、手機核准、施工條件、代客建檔）與第二批（揪問分級、提醒、追蹤上限、必修、集章、校園大使測驗、1966 準備卡、社群）
+const { test } = require('playwright/test');
+const { fresh, expect, tapDemo } = require('./helpers');
+
+async function login(page, email) {
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/app.html');
+  await tapDemo(page, `[data-demo="${email}"]`);
+  await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me);
+  await page.waitForTimeout(800);
+  return errs;
+}
+const go = (page, v) => page.evaluate(x => window.JJJ.go(x), v).then(() => page.waitForTimeout(400));
+
+test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買的家電、提醒頻率、過保修理', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'chen@example.com');
+  await go(page, 'opt');
+  await expect(page.locator('#view [data-s50pv]')).toContainText('需現場確認');
+  await page.click('[data-s50="exp|清洗"]');
+  await expect(page.locator('#view [data-s50pv]')).toContainText('清洗前後實拍');
+  await go(page, 'ch');
+  await page.click('[data-s50^="pick|guard|有保全"]');
+  await expect(page.locator('[data-s50^="pick|guard|有保全"]')).toHaveAttribute('aria-pressed', 'true');
+  await go(page, 'x35d');
+  await expect(page.locator('#view [data-s50plan]')).toContainText('不包含');
+  await expect(page.locator('#view [data-s50plan]')).toContainText('冷氣已含 8 年');
+  await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
+  await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
+  await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');
+  await go(page, 'nset'); await expect(page.locator('#view [data-s50freq]')).toContainText('每月最多 1 次');
+  await go(page, 'wty'); await expect(page.locator('#view [data-s50care]')).toContainText('修理會員');
+  expect(errs).toEqual([]);
+});
+
+test('S50 家人：1966 申請準備卡要長輩同意才能產生摘要；不放身分證', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'chen@example.com');
+  await go(page, 'm1');
+  await expect(page.locator('#view [data-s50m1="1"]')).toContainText('1966 申請準備卡');
+  await page.click('#view [data-s50m1="1"]'); await page.waitForTimeout(300);
+  await expect(page.locator('#view')).toContainText('不代辦、不保證核准');
+  await expect(page.locator('[data-s50="ltcout"]')).toBeDisabled();
+  await page.click('[data-s50="ltcok"]');
+  await page.click('[data-s50="pick|mob|要用拐杖|0"]');
+  await page.click('[data-s50="ltcout"]');
+  await expect(page.locator('#view .s50pre')).toContainText('行動狀況：要用拐杖');
+  await expect(page.locator('#view .s50pre')).not.toContainText('身分證');
+  await page.click('[data-s50="pick|ltcSt|已核定|0"]');
+  await expect(page.locator('#view')).toContainText('已通知王小明');
+  expect(errs).toEqual([]);
+});
+
+test('S50 家人：社群三個看板、守則、電線改裝發文會摺疊並轉官方、緊急字眼提示 119', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'chen@example.com');
+  await go(page, 'cm');
+  await expect(page.locator('#view [data-s50^="board|"]')).toHaveText(['居家安全照明', '冷氣空調', '安裝清洗維修']);
+  await page.click('[data-s50="board|svc"]');
+  await expect(page.locator('#view .s50fold').first()).toContainText('已先摺疊');
+  await page.click('[data-s50="rules"]'); await expect(page.locator('#view .s50rules')).toContainText('不可以發');
+  await page.click('[data-s50="board|ac"]');
+  await expect(page.locator('#view')).toContainText('合作');
+  await expect(page.locator('#view')).toContainText('未認證');
+  await page.click('#view [data-s50="post|p2"]');
+  await expect(page.locator('#view')).toContainText('AI 直接回答');
+  await expect(page.locator('#view [data-go="rb"]')).toContainText('我也要預約');
+  await go(page, 'cmw');
+  await page.fill('#cmT', '家裡有人跌倒'); await page.fill('#cmB', '怎麼辦'); await page.click('[data-s50="wsend"]');
+  await expect(page.locator('#view')).toContainText('請立刻撥 119');
+  await page.fill('#cmT', '插座想自己換'); await page.fill('#cmB', '想改 220 自己拆'); await page.click('[data-s50="wsend"]');
+  await page.waitForTimeout(300);
+  await expect(page.locator('#view .top h1')).toHaveText('揪居家社群');
+  await expect(page.locator('#view .s50fold').first()).toBeVisible();
+  expect(errs).toEqual([]);
+});
+
+test('S50 揪問：回答分級（直接回答／需店員確認／請找真人）與兩個快捷問題', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'chen@example.com');
+  await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'm2']; A.render(); });
+  await page.click('[data-aigo]');
+  await page.fill('#aiQ', '預估施工時間'); await page.press('#aiQ', 'Enter');
+  await expect(page.locator('.aim').last()).toContainText('約 2 小時');
+  await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('AI 直接回答');
+  await page.fill('#aiQ', '插座可以自己換成 220 嗎'); await page.press('#aiQ', 'Enter');
+  await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('請找真人');
+  await expect(page.locator('.aim').last()).toContainText('合格人員');
+  await page.fill('#aiQ', '我家報價可以算便宜嗎'); await page.press('#aiQ', 'Enter');
+  await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('需店員確認');
+  expect(errs).toEqual([]);
+});
+
+test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代客建檔、集章核銷、追蹤上限、必修', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'advisor@example.com');
+  await go(page, 'a1');
+  await expect(page.locator('#view')).not.toContainText('74 歲');
+  await expect(page.locator('#view')).toContainText('70 多歲');
+  await page.click('[data-s50="diff|d2|ok"]');
+  await expect(page.locator('#view [data-s50diff]')).toContainText('已核准');
+  await page.click('#view [data-go="acr"]');
+  await page.click('[data-s50="acrgo"]'); await expect(page.locator('#view')).not.toContainText('LINE 邀請已產生');
+  await page.fill('#acrPhone', '0912000001'); await page.fill('#acrName', '林媽媽'); await page.click('[data-s50="acrgo"]');
+  await expect(page.locator('#view')).toContainText('LINE 邀請已產生');
+  await go(page, 'astamp');
+  await expect(page.locator('#view')).toContainText('單純到店或報名活動不蓋章');
+  await page.click('[data-s50="stamp|評估"]'); await expect(page.locator('[data-s50="stamp|評估"]')).toContainText('已核銷');
+  await go(page, 'acases'); await expect(page.locator('#view [data-s50cap]')).toContainText('上限 40 戶');
+  await go(page, 'acard'); await expect(page.locator('#view [data-s50crs]')).toContainText('（AR）');
+  expect(errs).toEqual([]);
+});
+
+test('S50 師傅與校園大使：完工三樣回傳、重工紀錄、隱私測驗通過才放行', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  let errs = await login(page, 'tech@example.com');
+  await go(page, 't3');
+  await page.click('[data-s50="t3|vid"]');
+  await expect(page.locator('#view [data-s50t3]')).toContainText('已傳 1／3');
+  await go(page, 'tcost'); await expect(page.locator('#view [data-s50rw]')).toContainText('本季第二次到府');
+  expect(errs).toEqual([]);
+  errs = await login(page, 'amb@example.com');
+  await go(page, 'u0'); await expect(page.locator('#view [data-s50pq]')).toBeVisible();
+  await page.click('#view [data-s50pq] [data-go="apq"]');
+  for (let i = 0; i < 3; i++) await page.click(`[data-s50="pq|${i}|0"]`);
+  await expect(page.locator('#view')).toContainText('測驗通過');
+  await go(page, 'u0'); await expect(page.locator('#view [data-s50pq]')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('S50 電腦版：排程與派工要長輩同意才能派工；揪心願頁有社群審核佇列', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/consultant.html'); await page.waitForTimeout(1500);
+  await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ email: 'advisor@example.com', password: 'demo1234' }) }));
+  await page.goto('/jiujujia/consultant.html?r=1'); await page.waitForTimeout(1500);
+  await page.click('#nav [data-v="sched"]'); await page.waitForTimeout(500);
+  const g = page.locator('[data-s50gate]');
+  await expect(g).toContainText('林媽媽家');
+  await expect(g.locator('button.pri').first()).toBeDisabled();
+  await g.locator('[data-s50d="ask|黃先生家"]').click();
+  await expect(page.locator('[data-s50gate]')).toContainText('長輩已確認');
+  await page.click('#nav [data-v="wish"]'); await page.waitForTimeout(500);
+  await expect(page.locator('[data-s50cm]')).toContainText('請找真人');
+  await page.click('#nav [data-v="care"]'); await page.waitForTimeout(500);
+  await expect(page.locator('#view')).not.toContainText('浴室停留較久');
+  expect(errs).toEqual([]);
+});

@@ -45,18 +45,24 @@ test('S26 幫我挑：三題後出 2～3 個排序方案；已有評估就直接
     await page.click('[data-svqn="manual"]'); await page.waitForTimeout(200);
   } else await page.click('[data-go="svq"]');
   await expect(page.locator('#view')).toContainText('家裡住著誰？');
-  await expect(page.locator('#view')).toContainText('1／3');
+  await expect(page.locator('#view')).toContainText('1／4');
   await page.click('[data-svqo^="0|長輩獨居"]');
   await page.click('[data-svqn="next"]');
   await expect(page.locator('#view')).toContainText('最擔心家裡哪件事？');
-  await expect(page.locator('#view')).toContainText('2／3');
+  await expect(page.locator('#view')).toContainText('2／4');
   await page.locator('#view [data-svqo^="1|"]', { hasText: '煮一鍋湯' }).click();
   await page.locator('#view [data-svqo^="1|"]', { hasText: '午後客廳' }).click();
   await page.click('[data-svqn="next"]');
   await expect(page.locator('#view')).toContainText('想先改哪個空間？');
   await page.click('[data-svqo^="2|廚房"]');
+  await page.click('[data-svqn="next"]');
+  await expect(page.locator('#view')).toContainText('長輩走路需要協助嗎？');
+  await expect(page.locator('#view')).toContainText('4／4');
+  await page.click('[data-svqo^="3|要用拐杖"]');
   await page.click('[data-svqn="next"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('建議先做這');
+  await expect(page.locator('#view [data-s50svr]')).toContainText('揪全家');
+  await expect(page.locator('#view [data-s50mob]')).toContainText('1966');
   const rows = page.locator('#view .svrk'); const n = await rows.count();
   expect(n).toBeGreaterThanOrEqual(2); expect(n).toBeLessThanOrEqual(3);
   await expect(rows.first()).toContainText('揪食光'); // 擔心 2 分＋空間 1 分，高於揪夜安 1 分
