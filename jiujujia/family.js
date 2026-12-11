@@ -63,7 +63,8 @@
   const WHO = ['長輩獨居', '兩老同住', '有寵物', '新婚或剛搬家'];
   const pk = c => PFX[c.k.split('｜')[0]];
   function worries() { const seen = {}, out = []; SC().forEach((c, i) => { if (!seen[c.t]) { seen[c.t] = 1; out.push([i, c.t]); } }); return out; }
-  const Q0 = () => S.svq || (S.svq = { step: 0, who: [], worry: [], room: [], manual: false });
+  const MOB = ['可以自己走', '要用拐杖', '需要人攙扶'];
+  const Q0 = () => S.svq || (S.svq = { step: 0, who: [], worry: [], room: [], mob: [], manual: false });
   const hasAssess = () => !!(S.hh && S.hh.assessment);
   function rank(q, fromAssess) {
     const sc = { night: 1, food: 0, tv: 0, wash: 0, all: 0 }, why = {};
@@ -80,11 +81,12 @@
   V.svq = () => {
     const q = Q0();
     if (hasAssess() && !q.manual) return svrBody(rank(q, true), `依${EN()}家的評估`, true);
-    const n = q.step || 0, T = ['家裡住著誰？', '最擔心家裡哪件事？', '想先改哪個空間？'][n];
-    const opts = n === 0 ? WHO.map(x => [x, x, q.who.includes(x)]) : n === 1 ? worries().map(([i, t]) => [String(i), t, q.worry.includes(i)]) : ROOMQ.map(([x]) => [x, x, q.room.includes(x)]);
+    if (!q.mob) q.mob = [];
+    const n = q.step || 0, T = ['家裡住著誰？', '最擔心家裡哪件事？', '想先改哪個空間？', '長輩走路需要協助嗎？'][n];
+    const opts = n === 0 ? WHO.map(x => [x, x, q.who.includes(x)]) : n === 1 ? worries().map(([i, t]) => [String(i), t, q.worry.includes(i)]) : n === 2 ? ROOMQ.map(([x]) => [x, x, q.room.includes(x)]) : MOB.map(x => [x, x, q.mob.includes(x)]);
     return `${hdr('幫我挑')}<div class="scroll" style="padding-top:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 6px"><span class="muted">可以選多個</span><b aria-label="第 ${n + 1} 題，共 3 題">${n + 1}／3</b></div>
-      <div class="bar" style="margin:0 16px 14px"><i style="width:${Math.round((n + 1) / 3 * 100)}%"></i></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 6px"><span class="muted">${n === 3 ? '選一個' : '可以選多個'}</span><b aria-label="第 ${n + 1} 題，共 4 題">${n + 1}／4</b></div>
+      <div class="bar" style="margin:0 16px 14px"><i style="width:${Math.round((n + 1) / 4 * 100)}%"></i></div>
       <div class="pad"><b style="font-size:1.15em;display:block;margin:0 4px 10px">${T}</b></div>
       ${opts.map(([v, t, on]) => `<button class="card opt" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 40px);text-align:left;min-height:44px">${on ? '☑' : '☐'} ${esc(t)}</button>`).join('')}</div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg);display:flex;gap:8px"><button class="btn ghost" data-svqn="back" style="margin:0;min-height:44px">上一題</button><button class="btn" data-svqn="next" style="margin:0;min-height:44px">${n === 2 ? '看建議' : '下一題'}</button></div>`;
@@ -102,7 +104,10 @@
       ${top.map((p, i) => `<button class="card svrk" data-svgo="${p.k === 'night' ? 'pl' : 'x26'}|${p.k}" style="width:calc(100% - 40px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px"><span class="svn" style="background:${i === 0 ? '#D4003C' : '#8A847F'}">${i + 1}</span><span class="th" style="width:56px;height:56px;flex:none;border-radius:10px;background:#EEE center/cover no-repeat;background-image:url(${PI[p.k]})"></span><span style="flex:1;min-width:0"><b>${p.n}</b> ${p.k === 'night' ? '<span class="tag ok">試點開放</span>' : '<span class="tag svgy">擴展期</span>'}<span class="muted" style="display:block;font-size:.85em;margin-top:2px">${esc(reason(p))}</span></span></button>`).join('')}
       ${foodTvWash >= 2 ? '<div class="card" style="background:var(--note)"><b>也可以改選揪全家｜每月 699 元</b><div class="rs">四個場域一起顧，比分開加購省錢</div><button type="button" class="btn ghost" data-svgo="x26|all" style="min-height:44px">看揪全家</button></div>' : ''}
       ${extra}
-      ${assess ? '<div class="pad"><button type="button" class="zlink" data-svqn="manual" style="min-height:44px;color:var(--brand)">改用 3 題重新挑</button></div>' : ''}</div>
+      ${(() => { const P = { night: 299, food: 200, tv: 150, wash: 100 }, H = { night: 2, food: 1.5, tv: 1, wash: 1 }, ks = top.map(p => p.k).filter(k => P[k]), sum = ks.reduce((a, k) => a + P[k], 0), hr = ks.reduce((a, k) => a + H[k], 0);
+        return ks.length ? `<div class="card" data-s50svr="1"><b>單買和組合怎麼選</b><div class="row"><span>上面 ${ks.length} 個場域分開訂</span><b>每月 ${sum} 元</b></div><div class="row"><span>四個場域都要：揪全家</span><b>每月 699 元</b></div><div class="row"><span>預計施工時間</span><b>約 ${hr} 小時</b></div><div class="rs" style="margin-top:6px">揪夜安以基本方案 299 元計；示範資料，正式以門市店員報價為準</div></div>` : ''; })()}
+      ${(q.mob || []).some(x => x !== '可以自己走') ? '<div class="card" data-s50mob="1" style="background:var(--note)"><b>走路需要協助</b><div class="rs" style="margin-top:4px">可以一起了解長照居家無障礙改善補助；資格由照管專員到府評估決定。</div><button type="button" class="btn ghost" data-go="ltc" style="min-height:44px">準備 1966 申請</button></div>' : ''}
+      ${assess ? '<div class="pad"><button type="button" class="zlink" data-svqn="manual" style="min-height:44px;color:var(--brand)">改用 4 題重新挑</button></div>' : ''}</div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-go="b4" style="min-height:44px">預約門市評估</button><button type="button" class="zlink" data-svto="x0" style="display:block;width:100%;text-align:center;min-height:44px;color:var(--muted)">看全部方案</button></div>`;
   }
   V.svr = () => { const q = Q0(); return svrBody(rank(q, hasAssess() && !q.manual), `依${EN()}家的評估`, hasAssess() && !q.manual); };
@@ -115,13 +120,14 @@
     if (d.svview) { e.stopPropagation(); S.svView = d.svview; S.svSel = null; if (window.JJJSVMAP) window.JJJSVMAP.reset(); try { localStorage.setItem('jjj_svview', S.svView); } catch (er) { } render(); return; }
     if (d.svto) { e.stopPropagation(); const i = S.stack.lastIndexOf('x0'); if (i >= 0) { S.stack = S.stack.slice(0, i + 1); render(); } else go('x0'); return; }
     const q = Q0();
-    if (d.svqo) { e.stopPropagation(); const [n, v] = d.svqo.split('|'), a = n === '0' ? q.who : n === '1' ? q.worry : q.room, x = n === '1' ? +v : v, i = a.indexOf(x);
+    if (d.svqo) { e.stopPropagation(); const [n, v] = d.svqo.split('|'), a = n === '0' ? q.who : n === '1' ? q.worry : n === '2' ? q.room : (q.mob || (q.mob = [])), x = n === '1' ? +v : v, i = a.indexOf(x);
+      if (n === '3') { a.length = 0; a.push(x); render(); return; }
       if (i >= 0) a.splice(i, 1); else { if (n === '2') { if (x === '不確定') a.length = 0; else if (a.includes('不確定')) a.splice(a.indexOf('不確定'), 1); } a.push(x); }
       render(); return; }
     if (d.svqn) { e.stopPropagation();
       if (d.svqn === 'manual') { q.manual = true; q.step = 0; render(); return; }
       if (d.svqn === 'back') { if (q.step > 0) { q.step--; render(); } else { S.stack.pop(); render(); } return; }
-      if (q.step < 2) { q.step++; render(); } else { go('svr'); } }
+      if (q.step < 3) { q.step++; render(); } else { go('svr'); } }
   }, true);
   document.getElementById('view').addEventListener('click', e => { if (e.target.closest('[data-go="svq"]')) S.svq = null; }, true);
   if (!document.getElementById('svCss')) { const st = document.createElement('style'); st.id = 'svCss'; st.textContent = `
