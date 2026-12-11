@@ -106,7 +106,7 @@
         <div class="muted" style="font-size:.88em"><span style="color:${LC.r[1]}">●</span> 紅燈 ${red}　<span style="color:${LC.y[1]}">●</span> 黃燈 ${yel}　<span style="color:${LC.g[1]}">●</span> 綠燈 ${grn}</div></div>
       ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '居家安全地圖' }) : ''}
       <div class="card" style="padding:4px 14px">
-        ${need.map(k => { const s = SP[k], o = ST.ok[k] ? cur(k) : null; return `<button class="v5sp" data-v5go="${k}"><span class="v5dot" style="background:${LC[s.l][1]}"></span><span style="flex:1"><b>${s.n}</b><div class="muted" style="font-size:.86em">${o ? '已選：' + e(o.n) + ' → <span style="color:' + LC[o.r][1] + '">' + LC[o.r][0] + '</span>' : e(s.why) + (s.more ? '、' + e(s.more) : '')}</div></span><span class="muted">›</span></button>`; }).join('')}
+        ${need.map(k => { const s = SP[k], o = ST.ok[k] ? cur(k) : null; return `<button class="v5sp" data-v5go="${k}"><span class="v5dot" style="background:${LC[s.l][1]}"></span><span style="flex:1"><b>${s.n}</b><div class="muted" style="font-size:.86em">${o ? '已選：' + e(o.n) + '｜改善後 <span style="color:' + LC[o.r][1] + '">' + LC[o.r][0] + '</span>' : e(s.why) + (s.more ? '、' + e(s.more) : '')}</div></span><span class="muted">›</span></button>`; }).join('')}
         <div class="v5sp" style="cursor:default"><span class="v5dot" style="background:${LC.g[1]}"></span><span style="flex:1"><b>其他 ${grn} 個空間</b><div class="muted" style="font-size:.86em">沒有明顯風險</div></span></div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號依《建築物無障礙設施設計規範》判斷，只協助排序、不取代專業評估。</div>
       <div class="v5bar"><div class="r"><span class="muted">${done.length ? '已選 ' + done.length + '／' + need.length + ' 個空間' : '尚未選擇改善方式'}</span></div>
@@ -129,7 +129,7 @@
       ${sp === 'hall' && /全國|簡易/.test(o.t) ? mountCard() : ''}
       ${J.openBB ? `<div class="pad" style="padding-top:0"><button class="btn ghost" data-v5bb style="width:100%">到擺擺看調整位置</button><div class="muted" style="font-size:.8em;margin-top:4px;text-align:center">把建議商品放進${e(S0.n)}，拖到想要的位置、看裝好的樣子</div></div>` : ''}
       <div class="muted" style="font-size:.8em;padding:0 16px">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
-      <div class="v5bar"><div class="r"><span>${e(S0.n)} <span style="color:${LC[S0.l][1]}">${LC[S0.l][0]}</span> → <b style="color:${LC[o.r][1]}">${LC[o.r][0]}</b></span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
+      <div class="v5bar"><div class="r"><span>${e(S0.n)}｜改善後 <b style="color:${LC[o.r][1]}">${LC[o.r][0]}</b></span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
         <button class="btn" data-v5ok>確定這個方式</button></div></div>`;
   };
 

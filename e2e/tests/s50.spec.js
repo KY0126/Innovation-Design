@@ -107,7 +107,7 @@ test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代�
   await expect(page.locator('#view')).toContainText('單純到店或報名活動不蓋章');
   await page.click('[data-s50="stamp|評估"]'); await expect(page.locator('[data-s50="stamp|評估"]')).toContainText('已核銷');
   await go(page, 'acases'); await expect(page.locator('#view [data-s50cap]')).toContainText('上限 40 戶');
-  await go(page, 'acard'); await expect(page.locator('#view [data-s50crs]')).toContainText('（AR）');
+  await go(page, 'acard'); await expect(page.locator('#view [data-s50crs]')).toContainText('（AR）'); await expect(page.locator('#view [data-s50crs]')).toContainText('五門課');
   expect(errs).toEqual([]);
 });
 
@@ -178,5 +178,46 @@ test('S51 門市店員代填評估，家人端同步看到並產生建議', asyn
   await page.click('[data-s50="acruse"]');
   await page.waitForFunction(() => window.JJJ.S.stack.slice(-1)[0] === 'b3');
   await expect(page.locator('#view [data-s51tag]')).toContainText('門市店員王小明代填');
+  expect(errs).toEqual([]);
+});
+
+// S52 六項 UIUX（12/11）：會員中心常用四格、心願併入社群＋問門市、方案頁預覽縮小、師傅步驟圈圈數字、大使新手關卡
+test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說、方案頁預覽列', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page, 'chen@example.com');
+  await go(page, 'm1');
+  await expect(page.locator('#view [data-s52grid] .s52tile')).toHaveCount(4);
+  await go(page, 'x35d');
+  await expect(page.locator('#view [data-s50pv]')).toContainText('約 2 小時');
+  await expect(page.locator('.aifab:visible')).toHaveCount(0);
+  await page.click('#view [data-s50="chatp|yna"]');
+  await expect(page.locator('#view')).toContainText('私訊只有你和門市看得到');
+  await page.fill('#chatT', '老公寓可以裝嗎？'); await page.click('[data-s50="chatgo"]');
+  await expect(page.locator('#view .s52m.u')).toContainText('老公寓可以裝嗎');
+  await go(page, 'x35d'); await page.click('#view [data-s50="prodf|yna"]');
+  await expect(page.locator('#view [data-s52pf]')).toContainText('揪夜安');
+  await page.click('#view [data-s52wish]');
+  await expect(page.locator('#view [data-s52wtab]')).toContainText('已併入揪居家社群');
+  await page.click('#view [data-s52wtab] [data-s50="board|ac"]');
+  await expect(page.locator('#view [data-s50="board|ac"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#view .s52fab')).toBeVisible();
+  await go(page, 'opt');
+  await expect(page.locator('#view')).not.toContainText('→');
+  expect(errs).toEqual([]);
+});
+
+test('S52 師傅步驟圈圈數字、三樣回傳放進步驟才可完工；大使新手關卡與本月目標', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  let errs = await login(page, 'tech@example.com');
+  await go(page, 't3');
+  await expect(page.locator('#view .s52steps [data-ts] .ck').first()).toHaveText('1');
+  await expect(page.locator('#view [data-s52at]')).toHaveCount(3);
+  await expect(page.locator('#view [data-a="tDone"]')).toBeDisabled();
+  expect(errs).toEqual([]);
+  errs = await login(page, 'amb@example.com');
+  await go(page, 'u0');
+  await expect(page.locator('#view [data-s52lv] .s52lvs > div')).toHaveCount(3);
+  await expect(page.locator('#view [data-s52goal]')).toContainText('再 3 人成團');
+  await expect(page.locator('#view [data-s52team]')).toContainText('不做個人排名');
   expect(errs).toEqual([]);
 });

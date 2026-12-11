@@ -5,6 +5,9 @@
 
 ---
 
+## 0-S52. 12/11 六項 UIUX
+- 分支 `stage2-s52-uiux`（疊在 S51 上），PR 等使用者說「合併」。細節見 STATUS「12/11 S52」；主要改 `jiujujia/s50.js`（pvCard、t3Stepper、社群看板、V.chat、u0 關卡）、`v5.js`（箭頭）、`app.html`／`consultant.html`／`admin.html`（五門必修）。
+
 ## 0-S51. 12/11 門市代填評估
 - 分支 `stage2-s51-store-assess` 併進 `preview-1208`；main 未動。代填從家人手機搬到門市店員端（`s50.js` 的 `V.acr` 四步、`V.acrv` 家人端），細節見 STATUS「12/11 S51」。
 - 新印樣已更新 #7 與代客建檔相關畫面；等使用者回「定稿」才合併 main。
