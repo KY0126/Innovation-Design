@@ -146,3 +146,37 @@ test('S50 電腦版：排程與派工要長輩同意才能派工；揪心願頁�
   await expect(page.locator('#view')).not.toContainText('浴室停留較久');
   expect(errs).toEqual([]);
 });
+
+// S51 門市代填評估（12/11）：門市店員用門市手機／平板建檔＋代填 5 題 → 家人確認 → 存進長輩家；家人端看到同一份並可產生建議
+test('S51 門市店員代填評估，家人端同步看到並產生建議', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  let errs = await login(page, 'advisor@example.com');
+  await go(page, 'acr');
+  await page.fill('#acrPhone', '0912345678'); await page.fill('#acrName', '林媽媽'); await page.click('[data-s50="acrgo"]');
+  await page.click('[data-s50="acrstep|2"]');
+  await expect(page.locator('[data-s50="acrstep|3"]')).toBeDisabled();
+  for (const [k, o] of [['live', '剛開始一個人住'], ['night', '一晚兩次以上'], ['light', '偏暗'], ['phone', '只會接電話'], ['worry', '夜間跌倒沒人知道']]) await page.click(`[data-s50="acra|${k}|${o}"]`);
+  await page.click('[data-s50="acrstep|3"]');
+  await expect(page.locator('[data-s50="acrdone"]')).toBeDisabled();
+  await page.click('[data-s50="acrfam|scan"]'); await page.click('[data-s50="acrelder|長輩在場，已口頭同意"]');
+  await page.click('[data-s50="acrdone"]');
+  await expect(page.locator('#view')).toContainText('只發給主要聯絡人');
+  await expect(page.locator('#view')).toContainText('0912-xxx-678');
+  expect(errs).toEqual([]);
+  const saved = await page.evaluate(() => localStorage.getItem('jjj_s50'));
+  errs = await fresh(page);
+  await page.evaluate(s => localStorage.setItem('jjj_s50', s), saved);
+  await page.goto('/jiujujia/app.html');
+  await tapDemo(page, '[data-demo="chen@example.com"]');
+  await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me); await page.waitForTimeout(800);
+  await go(page, 'b1');
+  await expect(page.locator('#view [data-s50="proxy"]')).toHaveCount(0);
+  await expect(page.locator('#view [data-s51note]')).toContainText('門市平板');
+  await expect(page.locator('#view [data-s51sync]')).toContainText('王小明已幫您填好評估');
+  await page.click('#view [data-go="acrv"]');
+  await expect(page.locator('#view')).toContainText('一晚兩次以上');
+  await page.click('[data-s50="acruse"]');
+  await page.waitForFunction(() => window.JJJ.S.stack.slice(-1)[0] === 'b3');
+  await expect(page.locator('#view [data-s51tag]')).toContainText('門市店員王小明代填');
+  expect(errs).toEqual([]);
+});

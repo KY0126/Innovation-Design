@@ -10,7 +10,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   const EN = () => (S.ctx && S.ctx.elder) || (S.hh && S.hh.household && S.hh.household.elder_name) || '林媽媽';
   const role = () => (S.me && S.me.role) || '';
-  const NEWV = ['acr', 'astamp', 'ltc', 'cm', 'cmp', 'cmw', 'apq', 'xreg'];
+  const NEWV = ['acr', 'acrv', 'astamp', 'ltc', 'cm', 'cmp', 'cmw', 'apq', 'xreg'];
   NEWV.forEach(v => { if (!J.NO_NAV.includes(v)) J.NO_NAV.push(v); if (window.JJJAI && !window.JJJAI.HIDE.includes(v)) window.JJJAI.HIDE.push(v); });
 
   // ---------- 共用小元件 ----------
@@ -81,7 +81,7 @@
   // ---------- 第一批｜步驟 3：施工條件、長照補助提示、到府複量 ----------
   const SITE = [['s_plug', '插座位置', ['床邊有', '走道有', '都沒有', '現場待確認']], ['s_wall', '牆面材質', ['磁磚', '油漆牆', '木作', '現場待確認']], ['s_lvl', '門檻高度', ['沒有門檻', '2 公分內', '超過 2 公分', '現場待確認']], ['s_who', '主要決策者', ['長輩本人', '子女', '配偶', '一起決定']]];
   function siteCard() {
-    return `<div class="card s50site" data-s50site="1"><b>施工條件｜現場待確認</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">${st.proxy ? '門市店員代填' : '家人先填'}；不是安全鑑定，師傅到府會再核對</div>
+    return `<div class="card s50site" data-s50site="1"><b>施工條件｜現場待確認</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">${st.acr && st.acr.used ? '門市店員代填' : '家人先填'}；不是安全鑑定，師傅到府會再核對</div>
       ${SITE.map(([k, l, o]) => `<div class="s50q"><span>${l}</span>${chips(k, o)}</div>`).join('')}</div>`;
   }
   function ltcHint() {
@@ -95,17 +95,64 @@
   }
 
   // ---------- 第一批｜步驟 1：代客建檔、別處買的家電 ----------
+  // S51 門市代填評估（參考 Best Buy 到府顧問單一窗口、Lowe's／特力屋門市平板建檔）：
+  // 門市店員用門市手機或平板建檔＋代填 5 題 → 家人掃碼確認（不方便用手機才當面確認）→ 存進長輩家，
+  // 同一戶的家人共用一份；LINE 只通知主要聯絡人（Demo 只顯示通知預覽，不實際發送）。
+  const AQ = [
+    ['live', '長輩目前的居住狀況？', ['剛開始一個人住', '一個人住超過一年', '和家人同住']],
+    ['night', '長輩晚上會起床上廁所嗎？', ['不會', '一晚一次', '一晚兩次以上', '不清楚']],
+    ['light', '臥室到浴室的走廊，晚上夠亮嗎？', ['夠亮', '偏暗', '不清楚']],
+    ['phone', '長輩習慣接電話，還是看 LINE？', ['會用 LINE', '只會接電話', '幾乎不用']],
+    ['worry', '家人最擔心長輩在家發生什麼事？', ['夜間跌倒沒人知道', '忘記關火或用電安全', '身體不舒服沒人發現', '接到詐騙電話']]
+  ];
+  const ADV = '王小明';
+  const maskPh = p => String(p || '').replace(/\D/g, '').replace(/^(\d{4})\d*(\d{3})$/, '$1-xxx-$2') || '主要聯絡人';
+  const acrSteps = n => `<div class="s51steps">${['建檔', '代填評估', '家人確認', '完成'].map((t, i) => `<span class="${i + 1 < n ? 'ok' : i + 1 === n ? 'on' : ''}"><b>${i + 1}</b>${t}</span>`).join('')}</div>`;
+  const qrBox = code => { let h = 0; const cells = []; for (let i = 0; i < 81; i++) { h = (h * 31 + code.charCodeAt(i % code.length) + i) % 97; const r = Math.floor(i / 9), c = i % 9, fin = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3); cells.push(fin ? ((r % 2 === 0 || c % 2 === 0) ? 1 : 0) : (h % 3 === 0 ? 0 : 1)); } return `<div class="s51qr" aria-label="確認用 QR Code">${cells.map(x => `<i class="${x ? 'b' : ''}"></i>`).join('')}</div>`; };
   V.acr = () => {
-    const d = st.acr || {};
-    return `${hdr('代客建檔')}<div class="scroll" style="padding-top:12px">
-      <div class="muted" style="margin:0 20px 10px">在門市用手機替家人建好長輩家；送出後產生 LINE 邀請，由家人自己確認資料</div>
-      <div class="card"><label class="mf"><span>家人手機</span><input class="fld" id="acrPhone" inputmode="tel" placeholder="09xx-xxx-xxx" value="${esc(d.phone || '')}"></label>
+    const d = st.acr || {}, n = d.step || 1, A = d.ans || {};
+    let body = '', foot = '';
+    if (n === 1) {
+      body = `<div class="muted" style="margin:0 20px 10px">用門市手機或平板替家人建好長輩家；不用借家人的手機</div>
+      <div class="card"><label class="mf"><span>主要聯絡家人手機</span><input class="fld" id="acrPhone" inputmode="tel" placeholder="09xx-xxx-xxx" value="${esc(d.phone || '')}"></label>
         <label class="mf" style="margin-top:8px"><span>長輩怎麼稱呼</span><input class="fld" id="acrName" placeholder="例如 林媽媽" value="${esc(d.name || '')}"></label>
         <div class="mf" style="margin-top:8px"><span>長輩家在哪一區</span>${chips('acrArea', ['高雄市三民區', '高雄市苓雅區', '高雄市鼓山區', '其他'])}</div></div>
       <div class="card"><b>POS 帶入的購買紀錄</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">勾選要放進長輩家的家電；年齡、病史、消費總額不會顯示在首頁</div>
         ${['客廳冷氣｜2015 購買', '洗衣機｜2013 購買', '冰箱｜2020 購買'].map(x => `<button type="button" class="row s50rowbtn" data-s50="acrdev|${esc(x)}" aria-pressed="${(d.dev || []).includes(x)}"><span>${esc(x)}</span><span class="tag">${(d.dev || []).includes(x) ? '已選' : '選擇'}</span></button>`).join('')}</div>
-      ${d.link ? `<div class="card"><b>LINE 邀請已產生</b><div class="muted" style="font-size:.88em;margin:4px 0">請家人用手機打開連結，或輸入 6 碼：<b>${d.code}</b></div><div class="s50link">${esc(d.link)}</div><button type="button" class="btn ghost" data-s50="copy|${esc(d.link)}">複製連結</button></div>` : ''}
-      </div><div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-s50="acrgo">${d.link ? '重新產生邀請' : '建立並產生 LINE 邀請'}</button></div>`;
+      ${d.link ? `<div class="card"><b>LINE 邀請已產生</b><div class="muted" style="font-size:.88em;margin:4px 0">請家人用手機打開連結，或輸入 6 碼：<b>${d.code}</b></div><div class="s50link">${esc(d.link)}</div><button type="button" class="btn ghost" data-s50="copy|${esc(d.link)}">複製連結</button></div>` : ''}`;
+      foot = d.link ? `<button class="btn" data-s50="acrstep|2">下一步：幫家人填居家評估</button><button class="btn ghost" data-s50="acrgo" style="margin-top:8px">重新產生邀請</button>` : `<button class="btn" data-s50="acrgo">建立並產生 LINE 邀請</button>`;
+    } else if (n === 2) {
+      const all = AQ.every(q => A[q[0]]);
+      body = `<div class="muted" style="margin:0 20px 10px">照家人口述填寫 ${esc(d.name || EN())}家的 5 題；量測留到師傅到府複量</div>
+      ${AQ.map((q, qi) => `<div class="card" data-s51q="${q[0]}"><b>${qi + 1}. ${esc(q[1])}</b><div class="s50chips" style="margin-top:6px">${q[2].map(o => `<button type="button" class="chip" data-s50="acra|${q[0]}|${esc(o)}" aria-pressed="${A[q[0]] === o}">${esc(o)}</button>`).join('')}</div></div>`).join('')}`;
+      foot = `<button class="btn" data-s50="acrstep|3" ${all ? '' : 'disabled'}>下一步：請家人確認</button><button class="btn ghost" data-s50="acrstep|1" style="margin-top:8px">上一步</button>`;
+    } else if (n === 3) {
+      const ok = d.fam && d.elder;
+      body = `<div class="muted" style="margin:0 20px 10px">家人確認後，這份評估才會存進長輩家</div>
+      <div class="card s51conf"><b>建議｜請家人用自己的手機掃描確認</b><div class="s51qrw">${qrBox(d.code || '000000')}<div class="muted" style="font-size:.88em">掃描後會看到這 5 題的答案，按「確認」就完成；也可以在 LINE 輸入 6 碼 <b>${esc(d.code || '')}</b></div></div>
+        ${d.fam === 'scan' ? '<div class="tag" style="margin-top:8px">陳小姐已用手機確認</div>' : `<button type="button" class="btn ghost" data-s50="acrfam|scan">（示範）家人已掃碼確認</button>`}</div>
+      <div class="card"><b>家人不方便用手機</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">把畫面轉給家人看完答案，再請家人按下面這顆</div>
+        <button type="button" class="row s50rowbtn" data-s50="acrfam|face" aria-pressed="${d.fam === 'face'}"><span>家人已看過答案並同意</span><span class="tag">${d.fam === 'face' ? '已當面確認' : '未確認'}</span></button></div>
+      <div class="card"><b>${esc(d.name || EN())}知道嗎？</b><div class="s50chips" style="margin-top:6px">${['長輩在場，已口頭同意', '長輩不在場，送長輩確認卡'].map(o => `<button type="button" class="chip" data-s50="acrelder|${esc(o)}" aria-pressed="${d.elder === o}">${esc(o)}</button>`).join('')}</div>
+        <div class="muted" style="font-size:.85em;margin-top:6px">這份資料不是長輩本人填的；確認畫面會寫明「由門市店員${ADV}依家人口述填寫」，長輩之後也能在確認卡上看到</div></div>`;
+      foot = `<button class="btn" data-s50="acrdone" ${ok ? '' : 'disabled'}>存進${esc(d.name || EN())}家</button><button class="btn ghost" data-s50="acrstep|2" style="margin-top:8px">上一步</button>`;
+    } else {
+      body = `<div class="card s51done"><b>已存進${esc(d.name || EN())}家</b>${row('填寫', '門市店員' + ADV + '代填')}${row('家人確認', d.fam === 'scan' ? '陳小姐用手機確認' : '陳小姐當面確認')}${row('長輩', d.elder === '長輩在場，已口頭同意' ? '在場，已口頭同意' : '確認卡已送出，等長輩回覆')}<div class="muted" style="font-size:.85em;margin-top:6px">門市平板上的答案已清除；之後只在家人的 App 與門市電腦看得到</div></div>
+      <div class="card"><b>LINE 通知｜只發給主要聯絡人</b><div class="s51line"><small>揪居家</small>門市店員${ADV}已幫您完成${esc(d.name || EN())}家的居家評估，打開 App 看建議與下一步。</div>
+        <div class="muted" style="font-size:.85em">收件人：${esc(maskPh(d.phone))}。其他已加入的家人打開 App 就看得到同一份；還沒加入的家人，由主要聯絡人轉傳邀請碼 <b>${esc(d.code || '')}</b>。Demo 版只顯示通知預覽，不實際發送。</div></div>`;
+      foot = `<button class="btn" data-s50="acrnew">再建一戶</button><button class="btn ghost" data-go="a1" style="margin-top:8px">回今日行程</button>`;
+    }
+    return `${hdr('代客建檔與代填評估')}<div class="scroll" style="padding-top:12px">${acrSteps(n)}${body}</div><div class="pad" style="padding-bottom:12px;background:var(--bg)">${foot}</div>`;
+  };
+  // 家人端：門市代填的評估（同一戶家人共用）
+  V.acrv = () => {
+    const d = st.acr || {}, A = d.ans || {};
+    const mem = (S.hh && S.hh.members && S.hh.members.length ? S.hh.members.map(m => m.name) : ['陳小姐']);
+    return `${hdr('門市代填的評估')}<div class="scroll" style="padding-top:12px">
+      <div class="card"><b>${esc(d.name || EN())}家｜居家評估</b>${row('填寫', '門市店員' + ADV + '依您口述代填')}${row('確認', d.fam === 'scan' ? '陳小姐用手機確認' : '陳小姐當面確認')}<div class="muted" style="font-size:.85em;margin-top:4px">答案不對可以直接改；改完會通知門市店員</div></div>
+      <div class="card">${AQ.map(q => row(esc(q[1]), esc(A[q[0]] || '未填'))).join('')}</div>
+      <div class="card"><b>誰看得到</b>${mem.map((m, i) => row(esc(m), i === 0 ? '主要聯絡人｜已收到 LINE 通知' : '已加入｜打開 App 看得到')).join('')}${row('其他家人', '轉傳邀請碼 ' + esc(d.code || '') + ' 加入後看得到')}</div>
+      </div><div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-s50="acruse">用這份答案看建議</button><button class="btn ghost" data-go="b2" style="margin-top:8px">修改答案</button></div>`;
   };
   V.xreg = () => {
     const d = st.xr || {};
@@ -222,8 +269,12 @@
     if (v === 'ch' && r === 'family') put(view, 'guard', guardCard());
     if (v === 'consents' && r === 'family') put(view, 'cons', `<div class="card" data-s50cons="1"><b>派工前確認</b>${row(esc(EN()) + '已知悉並同意到府服務', st.elderOk ? '已確認（12/10 長輩本人）' : '尚未確認')}<div class="muted" style="font-size:.85em;margin-top:4px">沒有確認，門市不能派工；師傅只看得到聯絡窗口與風險點</div></div>`, 'start');
     if (v === 'hf' && r === 'family') put(view, 'xreg', `<div class="pad" data-s50xr="1"><button type="button" class="btn ghost" data-go="xreg">登錄別處買的家電</button></div>`);
-    if (v === 'b1') { const b = view.querySelector('[data-a="loginSelf"]'); if (b && !view.querySelector('[data-s50="proxy"]')) b.insertAdjacentHTML('afterend', '<button class="btn ghost" data-s50="proxy">門市店員代填（在門市陪同時）</button>'); }
-    if (v === 'b2' && st.proxy) { const p = view.querySelector('.scroll .pad'); if (p && !p.querySelector('.s50proxy')) p.insertAdjacentHTML('afterbegin', '<div class="tag s50proxy" style="margin-bottom:6px">門市店員代填中</div>'); }
+    if (v === 'b1') {
+      const b = view.querySelector('[data-a="loginSelf"]');
+      if (b && !view.querySelector('[data-s51note]')) b.insertAdjacentHTML('afterend', '<div class="muted s51note" data-s51note="1">在門市嗎？請門市店員用門市平板幫您填，填完會出現在這個 App，家裡每位家人都看得到</div>');
+      if (r === 'family' && st.acr && st.acr.done) put(view, 'acrsync', `<div class="card s51sync" data-s51sync="1"><b>門市店員王小明已幫您填好評估</b><div class="muted" style="font-size:.88em;margin:4px 0 8px">${esc(st.acr.name || EN())}家｜${st.acr.fam === 'scan' ? '您已用手機確認' : '您已當面確認'}｜家人共用同一份</div><button type="button" class="btn" data-go="acrv">看門市代填的評估</button></div>`, 'start');
+    }
+    if ((v === 'b3' || v === 'b3full') && st.acr && st.acr.used) put(view, 'acrtag', '<div class="pad" data-s51tag="1" style="padding-top:8px;padding-bottom:0"><span class="tag">門市店員王小明代填｜陳小姐已確認</span></div>', 'start');
     if ((v === 'b3' || v === 'b3full') && hasAs) { put(view, 'site', siteCard()); put(view, 'ltch', ltcHint()); }
     if (v === 't3') put(view, 't3', t3Card());
     if (v === 'tcost') put(view, 'rw', `<div class="card" data-s50rw="1"><b>重工紀錄</b>${row('本季第二次到府', '0 次')}${row('近 30 天退回修正', '0 件')}<div class="muted" style="font-size:.85em;margin-top:4px">門市安排下一張工單時會參考這兩個數字</div></div>`);
@@ -258,10 +309,23 @@
     if (a === 'exp') { st.exp = x; save(); rr(); return; }
     if (a === 't3') { st.t3 = st.t3 || {}; st.t3[x] = !st.t3[x]; save(); rr(); return; }
     if (a === 'diff') { st.diff = st.diff || {}; st.diff[x] = y; save(); toast(y === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期'); rr(); return; }
-    if (a === 'proxy') { st.proxy = true; save(); const b = document.querySelector('[data-a="loginChild"]'); if (b) b.click(); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(x).then(() => toast('已複製'), () => toast('請長按選取文字複製')); } catch (er) { toast('請長按選取文字複製'); } return; }
     if (a === 'acrdev') { const d = st.acr || (st.acr = {}), L = d.dev || (d.dev = []), i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); d.phone = val('acrPhone'); d.name = val('acrName'); save(); rr(); return; }
-    if (a === 'acrgo') { const d = st.acr || (st.acr = {}); d.phone = val('acrPhone'); d.name = val('acrName'); if (!d.phone || !d.name) { toast('請填家人手機與長輩稱呼'); return; } d.code = String(Math.floor(100000 + Math.random() * 900000)); d.link = 'https://line.me/R/oaMessage/@jiujujia/?invite=' + d.code; save(); toast('已產生 LINE 邀請'); rr(); return; }
+    if (a === 'acrgo') { const d = st.acr || (st.acr = {}); d.phone = val('acrPhone'); d.name = val('acrName'); if (!d.phone || !d.name) { toast('請填家人手機與長輩稱呼'); return; } d.code = String(Math.floor(100000 + Math.random() * 900000)); d.link = 'https://line.me/R/oaMessage/@jiujujia/?invite=' + d.code; d.step = 1; save(); toast('已產生 LINE 邀請'); rr(); return; }
+    if (a === 'acrstep') { const d = st.acr || (st.acr = {}); if (d.step === 1 || !d.step) { d.phone = val('acrPhone') || d.phone; d.name = val('acrName') || d.name; } d.step = +x; save(); rr(); return; }
+    if (a === 'acra') { const d = st.acr || (st.acr = {}); d.ans = d.ans || {}; d.ans[x] = y; save(); rr(); return; }
+    if (a === 'acrfam') { const d = st.acr || (st.acr = {}); d.fam = x; save(); toast(x === 'scan' ? '陳小姐已用手機確認' : '已記錄當面確認'); rr(); return; }
+    if (a === 'acrelder') { const d = st.acr || (st.acr = {}); d.elder = x; save(); rr(); return; }
+    if (a === 'acrdone') { const d = st.acr || (st.acr = {}); if (!d.fam || !d.elder) return; d.done = 1; d.used = 0; d.step = 4; save(); toast('已存進長輩家，已通知主要聯絡人'); rr(); return; }
+    if (a === 'acrnew') { st.acr = {}; save(); rr(); return; }
+    if (a === 'acruse') {
+      const d = st.acr || {}; const A = Object.assign({}, d.ans || {});
+      if (A.worry === undefined) return;
+      J.api('/assessments', { method: 'POST', body: { answers: A, measures: {}, filled_by: 'child', duration_s: 300 } })
+        .then(h => { if (h && h.household) { S.hh = h; S.ph = h.household.phase; } d.used = 1; save(); go('b3'); })
+        .catch(() => toast('暫時無法產生建議，請稍後再試'));
+      return;
+    }
     if (a === 'xrgo') { const d = st.xr || (st.xr = {}); d.model = val('xrModel'); if (!st.xrKind || !d.model) { toast('請選種類並填型號'); return; } d.done = 1; save(); toast('已送出，等門市店員確認'); rr(); return; }
     if (a === 'stamp') { st.stp = st.stp || {}; if (st.stp[x]) return; st.stp[x] = 1; save(); toast('已核銷 +1 章'); rr(); return; }
     if (a === 'pq') { st.pqa = st.pqa || {}; st.pqa[x] = +y; st.pqPass = PQ.every((q, i) => st.pqa[i] === q[2]); save(); rr(); return; }
@@ -297,6 +361,10 @@
 .card.s50rowbtn{border-bottom:0;background:var(--card);margin:0 20px 12px;padding:12px 16px;border-radius:14px;width:calc(100% - 40px)}
 .s50rowbtn[aria-pressed="true"] .tag{background:var(--brand);color:#fff}
 .s50dr{padding:8px 0;border-top:1px solid var(--line)}.s50dr:first-of-type{border-top:0}
+.s51steps{display:flex;gap:6px;margin:0 20px 12px}.s51steps span{flex:1;text-align:center;font-size:.8em;color:var(--muted,#888);border-bottom:3px solid #e5e5e5;padding-bottom:6px}.s51steps b{display:block;font-size:1.05em}.s51steps .on{color:var(--red,#c8102e);border-color:var(--red,#c8102e);font-weight:700}.s51steps .ok{color:#333;border-color:#999}
+.s51qrw{display:flex;gap:12px;align-items:center;margin-top:8px}.s51qr{flex:none;display:grid;grid-template-columns:repeat(9,10px);grid-template-rows:repeat(9,10px);padding:8px;background:#fff;border:1px solid #ddd;border-radius:8px}.s51qr i{display:block}.s51qr i.b{background:#111}
+.s51line{background:#f3f7f2;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.92em;line-height:1.5}.s51line small{display:block;color:#06c755;font-weight:700;margin-bottom:2px}
+.s51note{font-size:.85em;line-height:1.5;margin:10px 4px 0;text-align:center}
 .s50btns{display:flex;gap:8px;margin-top:8px}.s50btns .btn{margin:0;min-height:44px}
 .s50sum b{color:var(--brand-ink)}
 .s50note{background:var(--note)}
