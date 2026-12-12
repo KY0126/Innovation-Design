@@ -10,7 +10,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   const EN = () => (S.ctx && S.ctx.elder) || (S.hh && S.hh.household && S.hh.household.elder_name) || '林媽媽';
   const role = () => (S.me && S.me.role) || '';
-  const PV_LIST_HIDE = ['opt', 'optA', 'optC', 'bb', 'bbph', 'p3d', 'x35d', 'b3full', 'par', 'esar']; // S52：有固定底欄的方案頁，揪揪改從預覽列的「問揪揪」進入
+  const PV_LIST_HIDE = ['bbph', 'b3full']; // S52：有固定底欄的方案頁，揪揪改從預覽列的「問揪揪」進入
   const NEWV = ['chat', 'acr', 'acrv', 'astamp', 'ltc', 'cm', 'cmp', 'cmw', 'apq', 'xreg'];
   if (window.JJJAI) PV_LIST_HIDE.forEach(v => { if (!window.JJJAI.HIDE.includes(v)) window.JJJAI.HIDE.push(v); });
   NEWV.forEach(v => { if (!J.NO_NAV.includes(v)) J.NO_NAV.push(v); if (window.JJJAI && !window.JJJAI.HIDE.includes(v)) window.JJJAI.HIDE.push(v); });
@@ -34,13 +34,18 @@
   }
 
   // ---------- 第一批｜步驟 4 觸發體驗：預覽標籤＋施工方式提醒＋三種體驗 ----------
-  const PV_VIEWS = ['opt', 'optA', 'optC', 'bb', 'bbph', 'p3d', 'x35d', 'b3full', 'par', 'esar'];
+  const PV_VIEWS = ['bbph', 'b3full']; // S54：optA、opt、optC、x35d、bb、par、esar 改用正式版型（s54.js），不再放預覽列
   const EXP = {
     改善: ['居家改善', '燈光、止滑、門檻提示的前後對比；位置與效果是示意，師傅到府覆核後才定案。'],
     清洗: ['清洗', '看清洗前後實拍與標準流程（拆洗、清洗、測試、拍照存證）；保固天數寫在方案明細。'],
     安裝: ['安裝', '看安裝位置、固定方式（背膠或鑽孔）與預計工時；老屋走線、打孔限制由師傅現場確認。']
   };
   // S52：預覽改成一行小字＋三個重點，施工方式收進展開（原本的大卡把方案擠到第二屏）
+  // S54：走道頁（opt）只留「居家改善／清洗／安裝」分段鈕與一句說明，放在標題下（預覽列拿掉）
+  function expBox() {
+    const t = st.exp || '改善', e = EXP[t];
+    return `<div class="s54exp" data-s50pv="1"><div class="seg s50seg s54seg" role="group" aria-label="體驗類型">${Object.keys(EXP).map(k => `<button type="button" data-s50="exp|${k}" aria-pressed="${t === k}">${EXP[k][0]}</button>`).join('')}</div><div class="muted" style="font-size:.85em;margin-top:6px">${e[1]}</div></div>`;
+  }
   function pvCard(v) {
     const t = st.exp || '改善', e = EXP[t];
     const seg = v === 'opt' ? `<div class="seg s50seg" role="group" aria-label="體驗類型" style="margin-top:8px">${Object.keys(EXP).map(k => `<button type="button" data-s50="exp|${k}" aria-pressed="${t === k}">${EXP[k][0]}</button>`).join('')}</div><div class="muted" style="font-size:.85em;margin-top:6px">${e[1]}</div>` : '';
@@ -251,8 +256,8 @@
   const URG = ['跌倒', '昏倒', '漏電', '瓦斯味', '冒煙'];
   const SEED = [
     { id: 'p1', b: 'night', k: '案例', prod: 'yna', by: '陳小姐', badge: '已認證施工', t: '臥室到浴室裝感應夜燈，半夜不用摸黑', body: '媽媽一晚起來兩次，以前要摸牆找開關。裝了三顆感應夜燈和門檻提示燈條，師傅用背膠固定，沒有鑽孔。', img: 'pk/p_nightlight.jpg', rep: [['門市', '王小明｜高雄民族店', '謝謝分享！同樣的走道，夜燈高度建議離地 30 公分內，比較不刺眼。']], n: 12 },
-    { id: 'p7', b: 'night', k: '問答', by: '黃小姐', badge: '已認證購買', t: '走道 5 公尺要裝幾顆感應夜燈？', body: '媽媽家走道不長，但有一個轉角。', rep: [['門市', '王小明｜高雄民族店', '一般每 2～3 公尺一顆，轉角加一顆；到府量測後再定位置。'], ['AI', '揪揪｜AI 直接回答', '依揪夜安標準安裝包：臥室床邊、走道、浴室門口各一顆。依據：揪夜安方案說明。']], n: 5 },
-    { id: 'p2', b: 'ac', k: '問答', by: '黃小姐', badge: '已認證購買', t: '冷氣多久要洗一次？', body: '家裡冷氣用了 6 年，開起來有味道。', rep: [['AI', '揪揪｜AI 直接回答', '原廠建議濾網每 2 週清一次；內部深層清洗一般 1～2 年一次，有異味或出風變弱可提早。依據：原廠說明書。'], ['師傅', '吳師傅', '有味道多半是散熱片發霉，深層清洗後會改善。']], n: 8 },
+    { id: 'p7', b: 'night', k: '問答', by: '黃小姐', badge: '已認證購買', t: '走道 5 公尺要裝幾顆感應夜燈？', body: '媽媽家走道不長，但有一個轉角。', rep: [['門市', '王小明｜高雄民族店', '一般每 2～3 公尺一顆，轉角加一顆；到府量測後再定位置。'], ['AI', '揪揪｜AI 顧問', '依揪夜安標準安裝包：臥室床邊、走道、浴室門口各一顆。依據：揪夜安方案說明。']], n: 5 },
+    { id: 'p2', b: 'ac', k: '問答', by: '黃小姐', badge: '已認證購買', t: '冷氣多久要洗一次？', body: '家裡冷氣用了 6 年，開起來有味道。', rep: [['AI', '揪揪｜AI 顧問', '原廠建議濾網每 2 週清一次；內部深層清洗一般 1～2 年一次，有異味或出風變弱可提早。依據：原廠說明書。'], ['師傅', '吳師傅', '有味道多半是散熱片發霉，深層清洗後會改善。']], n: 8 },
     { id: 'p3', b: 'svc', k: '問答', by: '周先生', badge: '', t: '冷氣插座要改 220V，可以自己換嗎？', body: '想自己把插座換掉……', fold: 1, rep: [['官方', '揪居家官方', '請勿自行改電線或插座；用電設備的裝設維修要由登記的電器承裝業與合格人員施作。可以預約師傅到府評估。']], n: 3 },
     { id: 'p4', b: 'ac', k: '影音', by: '小安｜校園大使', badge: '合作', t: '冷氣濾網 60 秒拆洗', body: '跟著做就能拆濾網；內部清洗請交給師傅。', img: 'pk/p_doorsensor.jpg', rep: [], n: 20 },
     { id: 'p5', b: 'svc', k: '評價', prod: 'acw', by: '李小姐', badge: '已認證施工', t: '冷氣清洗：準時、會拍清洗前後照片', body: '師傅先鋪防水布，洗完傳了前後對比照，30 天內有問題可以回來找。', rep: [['門市', '王小明｜高雄民族店', '謝謝！有任何問題 30 天內直接在「我的服務」報修。']], n: 6 },
@@ -280,12 +285,12 @@
   };
   V.cmp = () => {
     const p = posts().find(x => x.id === st.post) || SEED[0], open = p.fold && !st.unfold;
-    const who = { 門市: '門市', 師傅: '師傅', 官方: '官方', AI: 'AI 直接回答' };
+    const who = { 門市: '門市', 師傅: '師傅', 官方: '官方', AI: '直接回答' };
     return `${hdr(BOARDS.find(b => b[0] === p.b)[1])}<div class="scroll" style="padding-top:12px">
       <div class="card"><div class="s50ph"><span class="tag s50dim">${esc(p.k)}</span>${tagOf(p)}<span class="muted" style="font-size:.85em">${esc(p.by)}</span></div>
         ${open ? `<div class="s50fold">這則內容涉及電線改裝，已先摺疊並轉給官方回覆</div><button type="button" class="zlink" data-s50="unfold" style="min-height:44px">仍要查看原文</button>` : `<b style="display:block;margin:6px 0 4px;font-size:1.08em">${esc(p.t)}</b>${p.img ? `<img src="${p.img}" alt="${esc(p.t)}" class="s50img">` : ''}<div>${esc(p.body)}</div>${p.prod ? prodCard(p.prod) : ''}`}</div>
       <div class="sec">回覆</div>
-      ${p.rep.length ? p.rep.map(([r, n, t]) => `<div class="card"><div class="s50ph"><span class="tag">${who[r] || r}</span><b style="font-size:.92em">${esc(n)}</b></div><div style="margin-top:4px">${esc(t)}</div></div>`).join('') : '<div class="card muted">還沒有回覆；門市或官方會在 24 小時內回覆</div>'}
+      ${p.rep.length ? p.rep.map(([r, n, t]) => `<div class="card"><div class="s50ph"><span class="tag${r === 'AI' ? ' tg-g' : ''}">${who[r] || r}</span><b style="font-size:.92em">${esc(n)}</b></div><div style="margin-top:4px">${esc(t)}</div></div>`).join('') : '<div class="card muted">還沒有回覆；門市或官方會在 24 小時內回覆</div>'}
       </div><div class="pad" style="padding-bottom:12px;background:var(--bg);display:flex;gap:8px"><button class="btn ghost" data-s50="metoo|${p.id}" style="margin:0">我也需要 ${p.n + (st.metoo && st.metoo[p.id] ? 1 : 0)}</button><button class="btn" data-go="${p.b === 'night' ? 'b4' : 'rb'}" style="margin:0">我也要預約</button></div>`;
   };
   V.cmw = () => {
@@ -307,9 +312,10 @@
     const r = role();
     const hasAs = !!(S.hh && S.hh.assessment);
     if (PV_VIEWS.includes(v) && (v !== 'b3full' || hasAs)) put(view, 'pv', pvCard(v), 'start');
-    if (['pl', 'x35d', 'upq'].includes(v)) put(view, 'plan', planCard());
-    if (['pl', 'x35d', 'esprod'].includes(v) && r === 'family') put(view, 'ask', `<div class="card s52askc" data-s52ask="1"><button type="button" class="btn ghost" data-s50="chatp|${v === 'esprod' ? 'acw' : 'yna'}">問門市</button><button type="button" class="btn ghost" data-s50="prodf|${v === 'esprod' ? 'acw' : 'yna'}">看大家怎麼說</button></div>`);
-    if (v === 'optC') { const c = view.querySelector('#cmp_v5c'); if (c && !c.closest('details')) { const dt = document.createElement('details'); dt.className = 'card s52fold'; dt.innerHTML = '<summary>看全屋改善前後（示意）</summary>'; c.parentNode.insertBefore(dt, c); dt.appendChild(c); } }
+    if (v === 'opt') { const m = view.querySelector('[data-s54exp]'); if (m) put(view, 'pv', expBox(), m); }
+    if (['pl', 'upq'].includes(v) || (v === 'x35d' && !view.querySelector('[data-s54spec]'))) put(view, 'plan', planCard());
+    if ((['pl', 'esprod'].includes(v) || (v === 'x35d' && !view.querySelector('[data-s54spec]'))) && r === 'family') put(view, 'ask', `<div class="card s52askc" data-s52ask="1"><button type="button" class="btn ghost" data-s50="chatp|${v === 'esprod' ? 'acw' : 'yna'}">問門市</button><button type="button" class="btn ghost" data-s50="prodf|${v === 'esprod' ? 'acw' : 'yna'}">看大家怎麼說</button></div>`);
+    // S54：optC 的全屋前後滑桿改成頁首大圖（s54.js 版型），不再收進展開
     if (v === 'ch' && r === 'family') put(view, 'guard', guardCard());
     if (v === 'consents' && r === 'family') put(view, 'cons', `<div class="card" data-s50cons="1"><b>派工前確認</b>${row(esc(EN()) + '已知悉並同意到府服務', st.elderOk ? '已確認（12/10 長輩本人）' : '尚未確認')}<div class="muted" style="font-size:.85em;margin-top:4px">沒有確認，門市不能派工；師傅只看得到聯絡窗口與風險點</div></div>`, 'start');
     if (v === 'hf' && r === 'family') put(view, 'xreg', `<div class="pad" data-s50xr="1"><button type="button" class="btn ghost" data-go="xreg">登錄別處買的家電</button></div>`);
@@ -457,6 +463,7 @@
 .s50fold{margin-top:6px;padding:10px;border-radius:8px;background:var(--bg);color:var(--muted);font-size:.92em}
 .s50img{width:100%;border-radius:10px;margin:4px 0 8px;aspect-ratio:16/9;object-fit:cover}
 .s50proxy{display:inline-block}
-.ain .aitr{margin-left:6px;font-size:.92em}`; document.head.appendChild(s); }
+.ain .aitr{margin-left:6px;font-size:.92em}
+.aitr-g,.tg-g{background:#E3F3E6;color:#1D6B34}.aitr-y,.tg-y{background:#FFF1CC;color:#7A5A00}.aitr-r,.tg-r{background:#FBE1E4;color:#9B0F25}`; document.head.appendChild(s); }
   window.JJJS50 = { st, save, PQ, BOARDS };
 })();

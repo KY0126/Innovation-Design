@@ -89,6 +89,7 @@
 .eapick{padding:12px}.eapick button,.eapick label.pb{display:flex;gap:12px;align-items:center;width:100%;background:#fff;border:1.5px solid #eee;border-radius:14px;padding:14px;margin-bottom:10px;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .eapick .rec{border-color:#D4003C;background:#FFFBFC}.eapick button:disabled{opacity:.5;cursor:default}.eapick .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#F6F4F1;display:flex;align-items:center;justify-content:center;font-size:22px}
 .eapick b{display:block}.eapick small{display:block;color:#888;font-size:.8em;margin-top:2px}.eapick .tg{flex:none;font-size:.72em;background:#D4003C;color:#fff;border-radius:8px;padding:1px 7px;text-align:center}
+.eapick .rec{border-color:#eee;background:#fff}.eapick .st{flex:none;font-size:13px;color:#6B6262}.eapick button,.eapick label.pb{border-radius:12px}
 .eanote{margin:0 20px;font-size:.78em;color:#888;text-align:center}
 .eaph{position:relative;background:#222;flex:1;min-height:420px;overflow:hidden;touch-action:none}.eaph canvas{display:block;width:100%;height:auto}
 .eastp{display:flex;gap:6px;padding:8px 12px;background:#fff}.eastp span{flex:1;text-align:center;font-size:.74em;border-radius:10px;padding:5px 0;background:#F2F0EE;color:#888}.eastp .ok{background:#2E7D4F;color:#fff}.eastp .on{background:#D4003C;color:#fff;font-weight:700}
@@ -119,7 +120,8 @@
   // =====================================================================
   // 共用：頁首、存到我家
   // =====================================================================
-  const head = (t) => `<div class="estop"><button class="bk" data-ea="back" aria-label="返回">‹</button><b>${t}</b><span style="flex:1"></span></div><div class="esdemo">示意｜冷氣為依規格自建的近似模型；正式版沿用「AR 家的魔法秀」模型，需全國電子授權</div>`;
+  // S54：頁首改成「‹ 返回｜標題｜大字」；選方式頁的授權說明改放大圖下一行灰字，其他步驟維持原本的橫條
+  const head = (t, pick) => `<div class="top"><button class="back" data-ea="back" aria-label="返回上一頁">‹ 返回</button><h1>${t}</h1><button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>${pick ? '' : '<div class="esdemo">示意｜冷氣為依規格自建的近似模型；正式版沿用「AR 家的魔法秀」模型，需全國電子授權</div>'}`;
   function saveHome(extra) {
     const p = P(), H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
     LS('jjj_es_meas', Object.assign(LS('jjj_es_meas') || {}, { [p.sku]: Object.assign({ at: new Date().toISOString().slice(0, 16) }, extra || {}) }));
@@ -262,10 +264,10 @@
     if (!man.room) { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; man.room = (a && a.room_ping) || 4.2; man.roomFrom = true; }
     // ---- 選方式 ----
     if (ea.mode === 'pick') {
-      return `${head('AR 放現場')}<div class="scroll" style="padding-top:0;background:#F4F2F0"><div class="eahint" style="text-align:left"><b>${esc(p.n)}</b><br>機身 ${p.size.join('×')} cm｜照實際大小放進${EN()}家</div><div class="eapick">
-        <button data-ea="xr" class="${xrOK ? 'rec' : ''}" ${xrOK ? '' : 'disabled'}><span class="ic">📱</span><span style="flex:1"><b>開相機 AR</b><small>${xrOK ? '冷氣照實際大小貼在牆上，可以量上方留空、離地' : '這台手機不支援（Android Chrome 才能用）'}</small></span>${xrOK ? '<span class="tg">建議</span>' : ''}</button>
-        <label class="pb ${xrOK ? '' : 'rec'}" data-eapb="1"><input type="file" accept="image/*" capture="environment" data-eaf="ruler" hidden><span class="ic">📷</span><span style="flex:1"><b>拍照擺放</b><small>牆邊放一把尺拍一張，點尺上兩個刻度定比例（iPhone 也能用）</small></span>${xrOK ? '' : '<span class="tg">建議</span>'}</label>
-        <button data-ea="man"><span class="ic">📏</span><span style="flex:1"><b>手動輸入尺寸</b><small>開不了相機時，用捲尺量 3 個數字</small></span></button></div>
+      return `${head('AR 放現場', 1)}<div class="scroll" style="padding-top:12px;background:#F4F2F0"><div class="s54hero"><div data-es3d="1" style="height:200px;position:relative"></div></div><div class="s54cap">示意模型；正式版沿用「AR 家的魔法秀」模型，需全國電子授權</div><div class="s54sec"><div class="t">${esc(p.n.replace(/\s+[A-Z0-9-]{4,}$/, ''))}</div><p class="d">${esc((p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] || '')}${(p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] ? '｜' : ''}機身 ${p.size.join('×')} cm<br>照實際大小放進${EN()}家</p></div><div class="eapick">
+        <button data-ea="xr" class="${xrOK ? 'rec' : ''}" ${xrOK ? '' : 'disabled'}><span style="flex:1"><b>開相機 AR</b><small>${xrOK ? '冷氣照實際大小貼在牆上，可以量上方留空、離地' : '這台手機不支援（Android Chrome 才能用）'}</small></span><span class="st">${xrOK ? '建議' : '不能用'}</span></button>
+        <label class="pb ${xrOK ? '' : 'rec'}" data-eapb="1"><input type="file" accept="image/*" capture="environment" data-eaf="ruler" hidden><span style="flex:1"><b>拍照擺放</b><small>牆邊放一把尺拍一張，點尺上兩個刻度定比例（iPhone 也能用）</small></span><span class="st">${xrOK ? '選擇' : '建議'}</span></label>
+        <button data-ea="man"><span style="flex:1"><b>手動輸入尺寸</b><small>開不了相機時，用捲尺量 3 個數字</small></span><span class="st">選擇</span></button></div>
         <div class="eanote">照片只在手機裡處理，不上傳；量測為估算，最後以師傅到府確認為準</div></div>`;
     }
     // ---- ③ 照片＋尺 ----

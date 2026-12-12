@@ -53,7 +53,7 @@ test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→
   await expect(page.locator('#esFit')).toContainText('便宜 NT$1,327');
   await page.click('.esarb [data-es="ar"]');
   // 12/02 AR 放現場真實版：先選方式（開相機 AR／拍照擺放／手動輸入），詳細流程見 shopar.spec.js
-  await expect(page.locator('.eahint')).toContainText('機身 82×30×24 cm');
+  await expect(page.locator('.s54sec')).toContainText('機身 82×30×24 cm');
   await page.click('[data-ea="man"]');
   await page.fill('[data-eam="wall"]', '320'); await page.fill('[data-eam="ceil"]', '260');
   await page.click('[data-ea="res"]');

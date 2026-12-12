@@ -16,15 +16,19 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'opt');
-  await expect(page.locator('#view [data-s50pv]')).toContainText('需現場確認');
+  await expect(page.locator('#view .s54cap')).toContainText('以師傅到府覆核為準');
+  await expect(page.locator('#view [data-s50pv]')).toContainText('位置與效果是示意');
   await page.click('[data-s50="exp|清洗"]');
   await expect(page.locator('#view [data-s50pv]')).toContainText('清洗前後實拍');
   await go(page, 'ch');
   await page.click('[data-s50^="pick|guard|有保全"]');
   await expect(page.locator('[data-s50^="pick|guard|有保全"]')).toHaveAttribute('aria-pressed', 'true');
   await go(page, 'x35d');
-  await expect(page.locator('#view [data-s50plan]')).toContainText('不包含');
-  await expect(page.locator('#view [data-s50plan]')).toContainText('冷氣已含 8 年');
+  // S54 正式版型：規格表＋四個直式展開區塊（不包含與加價、延保都在展開區塊裡）
+  await expect(page.locator('#view [data-s54spec]')).toContainText('預計施工時間');
+  await expect(page.locator('#view [data-s54acc]')).toContainText('不包含與加價條件');
+  await expect(page.locator('#view [data-s54acc]')).toContainText('冷氣已含 8 年');
+  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['包含項目', '不包含與加價條件', '服務流程', '常見問題']);
   await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
   await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
   await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');
@@ -63,7 +67,7 @@ test('S50 家人：社群三個看板、守則、電線改裝發文會摺疊並�
   await expect(page.locator('#view')).toContainText('合作');
   await expect(page.locator('#view')).toContainText('未認證');
   await page.click('#view [data-s50="post|p2"]');
-  await expect(page.locator('#view')).toContainText('AI 直接回答');
+  await expect(page.locator('#view')).toContainText('直接回答');
   await expect(page.locator('#view [data-go="rb"]')).toContainText('我也要預約');
   await go(page, 'cmw');
   await page.fill('#cmT', '家裡有人跌倒'); await page.fill('#cmB', '怎麼辦'); await page.click('[data-s50="wsend"]');
@@ -82,7 +86,10 @@ test('S50 揪問：回答分級（直接回答／需店員確認／請找真人�
   await page.click('[data-aigo]');
   await page.fill('#aiQ', '預估施工時間'); await page.press('#aiQ', 'Enter');
   await expect(page.locator('.aim').last()).toContainText('約 2 小時');
-  await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('AI 直接回答');
+  await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('直接回答');
+  // #228：泡泡名字「揪揪｜AI 顧問」只出現一次
+  await expect(page.locator('.aim').last().locator('.ain')).toContainText('揪揪｜AI 顧問');
+  expect(((await page.locator('.aim').last().locator('.ain').innerText()).match(/AI 顧問/g) || []).length).toBe(1);
   await page.fill('#aiQ', '插座可以自己換成 220 嗎'); await page.press('#aiQ', 'Enter');
   await expect(page.locator('.aim').last().locator('.aitr')).toHaveText('請找真人');
   await expect(page.locator('.aim').last()).toContainText('合格人員');
@@ -142,6 +149,14 @@ test('S50 電腦版：排程與派工要長輩同意才能派工；揪心願頁�
   await expect(page.locator('[data-s50gate]')).toContainText('長輩已確認');
   await page.click('#nav [data-v="wish"]'); await page.waitForTimeout(500);
   await expect(page.locator('[data-s50cm]')).toContainText('請找真人');
+  // A10：標籤文字與三色、拿掉未認證、改「移到問答」
+  await expect(page.locator('[data-s50cm]')).toContainText('直接回答、需店員確認、請找真人三級分流');
+  await expect(page.locator('[data-s50cm]')).not.toContainText('AI 直接回答');
+  await expect(page.locator('[data-s50cm]')).not.toContainText('未認證');
+  await expect(page.locator('[data-s50cm] .tg-g')).toHaveText('直接回答');
+  await expect(page.locator('[data-s50cm] .tg-r')).toHaveCount(1);
+  await expect(page.locator('[data-s50cm] [data-s50d^="cm|"]', { hasText: '移到問答' })).toHaveCount(1);
+  await expect(page.locator('[data-s50cm]')).toContainText('揪揪已依原廠說明回答');
   await page.click('#nav [data-v="care"]'); await page.waitForTimeout(500);
   await expect(page.locator('#view')).not.toContainText('浴室停留較久');
   expect(errs).toEqual([]);
@@ -188,8 +203,10 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await go(page, 'm1');
   await expect(page.locator('#view [data-s52grid] .s52tile')).toHaveCount(4);
   await go(page, 'x35d');
-  await expect(page.locator('#view [data-s50pv]')).toContainText('約 2 小時');
-  await expect(page.locator('.aifab:visible')).toHaveCount(0);
+  await expect(page.locator('#view [data-s54spec]')).toContainText('約 2 小時');
+  await expect(page.locator('#view [data-s54bar]')).toContainText('請門市店員報價');
+  await expect(page.locator('#view [data-s50pv]')).toHaveCount(0); // 預覽列已拿掉
+  await expect(page.locator('.aifab:visible')).toHaveCount(1); // 揪揪維持右下圓鈕
   await page.click('#view [data-s50="chatp|yna"]');
   await expect(page.locator('#view')).toContainText('私訊只有你和門市看得到');
   await page.fill('#chatT', '老公寓可以裝嗎？'); await page.click('[data-s50="chatgo"]');

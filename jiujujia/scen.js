@@ -187,7 +187,21 @@
       <div class="tplmode" role="tablist">${[['pick', '幫我挑'], ['filter', '自己篩選']].map(([k, n]) => `<button role="tab" data-scmode="${k}" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${mode === 'pick' ? pickView() : filterView()}</div>`;
   };
-  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
+  // S54：開放的情境（揪夜安）改成正式方案頁版型（大圖、規格表、展開區塊、固定底欄）；未開放的維持原本的遮罩小卡
+  const planPage = c => {
+    const K = window.JJJS54, tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
+    const inc = c.sec.map(([sn, its]) => `<div class="g">${sn}</div>${its.map(([n, p, sfx]) => p == null ? `<div>${n}</div>` : `<div class="rw"><span>${n}</span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>`).join('')}`).join('')
+      + `<div class="g">其他服務</div><div>舊機回收：廢四機一對一免費回收（買一台收一台同類）</div><div>延長保固：冷氣已含 8 年；電視、小家電可加購</div><div class="g">關懷規則</div><div>${c.rule}</div>`
+      + `<div class="rw g"><span>商品參考價（官網 12/04）</span><span>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</span></div><div class="g">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>`;
+    return `${hdr('情境方案')}<div class="scroll" style="padding-top:12px">
+      <div class="s54hero"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
+      ${K.head(c.k, c.t, c.s)}<div class="s54sec"><div class="s54pr"><b>${K.PRICE}</b><small>門市店員到府確認後正式報價</small></div></div>
+      ${K.spec()}
+      ${K.acc([['x_inc', '包含項目', '', inc, 1], ['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
+      <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
+      ${K.bar(`<b>${K.PRICE}</b>正式報價以到府確認為準`, '<button class="btn" data-go="b4">請門市店員報價</button>')}</div>`;
+  };
+  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
   const rr = () => J.render();
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-scen],[data-scenmore],[data-scmode],[data-scq],[data-screc],[data-scredo],[data-scsh],[data-scf],[data-scsclr],[data-scx],[data-scsort],[data-schot]'); if (!t || t.disabled) return;

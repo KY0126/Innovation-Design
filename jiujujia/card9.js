@@ -89,9 +89,10 @@
   V.par = () => {
     const c = C(), p = P(c.sku) || P('light'), inf = INFO[p.sku] || INFO.light, a = c.ar || (c.ar = { x: 62, y: 58 });
     return `<div class="c9ar" id="c9ar"><video id="c9v" playsinline muted autoplay></video>${a.photo ? `<img class="ph" src="${a.photo}" alt="">` : '<img class="ph fb" src="home/svc/j0.jpg" alt="走道照片（鏡頭打不開時的示意）">'}
-      <div class="top"><button type="button" data-c9="arx" aria-label="關閉">✕</button><span class="pill">照比例示意</span><button type="button" class="hp" data-c9="arhelp">說明</button></div>
+      <div class="top"><button type="button" data-c9="arx" aria-label="返回上一頁">‹ 返回</button><span class="pill">照比例示意</span><button type="button" class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>
       <div class="tip">${a.placed ? '可以再拖曳調整位置' : '移動手機找到牆面，點一下放上去'}</div>
       ${a.placed ? `<div class="obj" id="c9obj" style="left:${a.x}%;top:${a.y}%"><img src="${p.img}" alt="${esc(p.n)}"><span>${esc(inf.ar)}</span></div>` : ''}
+      <div class="cap54">示意比例，位置與大小以師傅到府覆核為準</div>
       <div class="bot"><label class="w">拍照<input type="file" accept="image/*" capture="environment" data-c9f="1" hidden></label><button type="button" class="r" data-c9="arsave" ${a.placed ? '' : 'disabled'}>放好了，存到我家</button></div></div>`;
   };
 
@@ -214,12 +215,13 @@
 .c9main{display:block;width:100%;min-height:52px;border-radius:26px;border:0;background:${R};color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;text-align:center}
 .c9nt{text-align:center;color:#7A736D;font-size:13px;line-height:1.6;margin:10px 0 16px}
 .c9ar{position:relative;height:100%;min-height:600px;background:#111;overflow:hidden;touch-action:none;user-select:none}.c9ar video,.c9ar .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.c9ar .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;z-index:3}.c9ar .top button{background:none;border:0;color:#fff;font:inherit;font-size:15px;cursor:pointer;min-width:44px;min-height:44px}
+.c9ar .top{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:space-between;padding:12px 14px;z-index:3}.c9ar .top button{background:none;border:0;color:#fff;font:inherit;font-size:15px;cursor:pointer;min-width:44px;min-height:44px}
 .c9ar .pill{background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px}
 .c9ar .tip{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:16px;padding:8px 14px;font-size:14px;max-width:70%;text-align:center;z-index:2;pointer-events:none}
 .c9ar .obj{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2;cursor:grab}.c9ar .obj img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 0 24px rgba(255,200,110,.7)}
 .c9ar .obj span{display:block;margin-top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
-.c9ar .bot{position:absolute;left:12px;right:12px;bottom:16px;display:grid;grid-template-columns:1fr 1.2fr;gap:10px;z-index:3}.c9ar .bot>*{min-height:52px;border-radius:26px;font:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+.c9ar .cap54{position:absolute;left:0;right:0;bottom:132px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);z-index:3;pointer-events:none}.c9ar .top .aplus{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:3px 10px;font-size:13px;min-width:64px}.c9ar~.aifab{opacity:.8}
+.c9ar .bot{position:absolute;left:12px;right:12px;bottom:72px;display:grid;grid-template-columns:1fr 1.2fr;gap:10px;z-index:3}.c9ar .bot>*{min-height:52px;border-radius:26px;font:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
 .c9ar .w{background:#fff;color:#1D2433}.c9ar .r{background:${R};color:#fff}.c9ar .r:disabled{opacity:.6}
 .c9bb{margin-top:12px}.c9ent{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 12px 0}.c9ent button{min-height:40px;border-radius:12px;border:1px solid ${R};background:#fff;color:${R};font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;padding:0 4px}
 `; document.head.appendChild(s);
