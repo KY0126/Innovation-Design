@@ -59,16 +59,18 @@ test('S50 家人：社群三個看板、守則、電線改裝發文會摺疊並�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'cm');
-  await expect(page.locator('#view [data-s50^="board|"]')).toHaveText(['居家安全照明', '冷氣空調', '安裝清洗維修']);
-  await page.click('[data-s50="board|svc"]');
-  await expect(page.locator('#view .s50fold').first()).toContainText('已先摺疊');
-  await page.click('[data-s50="rules"]'); await expect(page.locator('#view .s50rules')).toContainText('不可以發');
-  await page.click('[data-s50="board|ac"]');
+  await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
+  await page.click('[data-s54b="csub|boards"]'); await page.click('[data-s54b="board|night"]');
+  await expect(page.locator('#view .s50fold').first()).toContainText('已收合');
+  await page.click('[data-s54b="rules"]'); await expect(page.locator('#view')).toContainText('板規：不要教別人自己改電線');
+  await page.click('[data-a="back"]');
+  await page.click('[data-s54b="board|ac"]');
   await expect(page.locator('#view')).toContainText('合作');
-  await expect(page.locator('#view')).toContainText('未認證');
-  await page.click('#view [data-s50="post|p2"]');
+  await expect(page.locator('#view')).not.toContainText('未認證');
+  await page.click('[data-a="back"]'); await page.click('[data-s54b="board|night"]');
+  await page.click('#view [data-s54b="post|p7"]');
   await expect(page.locator('#view')).toContainText('直接回答');
-  await expect(page.locator('#view [data-go="rb"]')).toContainText('我也要預約');
+  await expect(page.locator('#view [data-go="b4"]')).toContainText('我也要預約');
   await go(page, 'cmw');
   await page.fill('#cmT', '家裡有人跌倒'); await page.fill('#cmB', '怎麼辦'); await page.click('[data-s50="wsend"]');
   await expect(page.locator('#view')).toContainText('請立刻撥 119');
@@ -211,13 +213,14 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await expect(page.locator('#view')).toContainText('私訊只有你和門市看得到');
   await page.fill('#chatT', '老公寓可以裝嗎？'); await page.click('[data-s50="chatgo"]');
   await expect(page.locator('#view .s52m.u')).toContainText('老公寓可以裝嗎');
-  await go(page, 'x35d'); await page.click('#view [data-s50="prodf|yna"]');
-  await expect(page.locator('#view [data-s52pf]')).toContainText('揪夜安');
-  await page.click('#view [data-s52wish]');
-  await expect(page.locator('#view [data-s52wtab]')).toContainText('已併入揪居家社群');
-  await page.click('#view [data-s52wtab] [data-s50="board|ac"]');
-  await expect(page.locator('#view [data-s50="board|ac"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#view .s52fab')).toBeVisible();
+  await go(page, 'x35d'); // B6：方案頁的「看大家怎麼說」改成賣場評價
+  await expect(page.locator('#view [data-s54crev]')).toContainText('賣場評價（26）');
+  await expect(page.locator('#view [data-s50="prodf|yna"]')).toHaveCount(0);
+  await go(page, 'wall'); // B11：揪心願頁；拿掉四格看板分頁與「已併入」那行
+  await expect(page.locator('#view .top h1')).toHaveText('揪心願');
+  await expect(page.locator('#view [data-s52wtab]')).toHaveCount(0);
+  await expect(page.locator('#view .s52fab')).toHaveCount(0);
+  await expect(page.locator('.aifab:visible')).toHaveCount(1);
   await go(page, 'opt');
   await expect(page.locator('#view')).not.toContainText('→');
   expect(errs).toEqual([]);

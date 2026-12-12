@@ -348,7 +348,6 @@
       const anchor = [...view.querySelectorAll('.scroll .card')].find(c => /購買紀錄/.test(c.textContent) && /折價券/.test(c.textContent)) || box;
       put(view, 'm1g', html, anchor || 'start');
     }
-    if (v === 'wall') put(view, 'cmtabs', `<div class="pad" data-s52wtab="1" style="padding-bottom:6px"><div class="muted" style="font-size:.85em;margin-bottom:6px">大家的心願已併入揪居家社群「心願」看板</div>${boardTabs('wish')}</div>`, 'start');
     if (v === 'rwr' && r === 'family') put(view, 'pub', `<button type="button" class="card row s50rowbtn" data-s50="pub" aria-pressed="${!!st.pub}" data-s50pub="1" style="width:calc(100% - 40px)"><span>同意將這次完工匿名公開為案例<small class="muted" style="display:block">去掉臉、門牌與地址；可隨時撤回</small></span><span class="tag">${st.pub ? '已同意' : '不公開'}</span></button>`);
     if (v === 'u0') { // S52：新手關卡＋本月目標＋團隊進度（不做個人排行）
       const lv = [['隱私與安全測驗', st.pqPass], ['第一個陪同觀察', false], ['第一支短影音', false]], curI = lv.findIndex(x => !x[1]);
