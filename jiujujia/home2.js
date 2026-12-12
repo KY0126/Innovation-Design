@@ -140,8 +140,9 @@
   });
 
   // ---------- ⑤ 我的服務 ----------
-  const TYPES = [['fix', '家電維修', '冰箱、冷氣、洗衣機、電視壞了'], ['care', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備換電池'], ['ins', '修繕安裝', '水電、扶手、燈具、空調移機']];
-  const CTA = { fix: ['fix', '預約家電維修'], care: ['ac', '預約保養清洗'], ins: ['svc', '預約修繕安裝'] };
+  // D10（12/12）：家電維修＋修繕安裝合成「維修與安裝」，我的服務兩個分頁
+  const TYPES = [['rep', '維修與安裝', '家電壞了、家裡要修或要裝'], ['care', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備換電池']];
+  const CTA = { rep: ['fix', '預約維修與安裝'], care: ['ac', '預約保養清洗'] };
   const FIELD = { fix: '能不能修', care: '下一步', ins: '下一步' };
   const typeOf = x => x.ty || (/家電維修/.test(x.k) ? 'fix' : /保養|設備問題/.test(x.k) ? 'care' : /空調/.test(x.k) ? (/清洗/.test(x.t) ? 'care' : 'ins') : 'ins');
   const stOf = x => x.done ? 'end' : /進行中|等你確認/.test(x.st[0]) ? 'doing' : 'acc';
@@ -157,8 +158,8 @@
   }
   V.mysvc = () => {
     const all = A() ? A().services().filter(x => (x.home || 'parents') === (S.home === 'mine' ? 'mine' : 'parents')) : []; // 12/05：只看目前這個家（單子記著是哪個家）
-    const tt = S.msT2 || 'fix', sf = S.msS || 'all', q = (S.msQ || '').trim();
-    const byT = k => all.filter(x => typeOf(x) === k);
+    const tt = S.msT2 === 'care' ? 'care' : 'rep', sf = S.msS || 'all', q = (S.msQ || '').trim();
+    const byT = k => all.filter(x => (typeOf(x) === 'care') === (k === 'care'));
     const L0 = byT(tt).filter(x => !q || (x.t + x.k + (x.id || '')).includes(q));
     const cnt = k => L0.filter(x => k === 'all' || stOf(x) === k).length;
     const L = L0.filter(x => sf === 'all' || stOf(x) === sf);

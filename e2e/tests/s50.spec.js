@@ -37,8 +37,8 @@ test('S50 家人：1966 申請準備卡要長輩同意才能產生摘要；不�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'm1');
-  await expect(page.locator('#view [data-s50m1="1"]')).toContainText('1966 申請準備卡');
-  await page.click('#view [data-s50m1="1"]'); await page.waitForTimeout(300);
+  // C1：會員中心拿掉四宮格，1966 申請準備卡改從「保固補貼紀錄」進
+  await page.click('#view .row[data-go="wsub"]'); await page.click('#view [data-go="ltc"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('不代辦、不保證核准');
   await expect(page.locator('[data-s50="ltcout"]')).toBeDisabled();
   await page.click('[data-s50="ltcok"]');

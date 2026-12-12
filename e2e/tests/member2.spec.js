@@ -80,7 +80,7 @@ test('推薦碼逐字紅框、折價券張數圓圈；折價券可使用／票�
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
   await expect(page.locator('#view [data-cpn-n]')).toHaveText('2');
   await expect(page.locator('#view [data-cpn-n]')).toHaveCSS('background-color', 'rgb(214, 0, 58)');
-  await page.click('#view .qi[data-go="cpn"]');
+  await page.click('#view [data-go="cpn"]');
   await expect(page.locator('.top h1')).toHaveText('折價券');
   await expect(page.locator('[data-cpnt]')).toHaveText(['可使用', '票券紀錄']);
   await expect(page.locator('[data-cpnt="use"]')).toHaveAttribute('aria-selected', 'true');
