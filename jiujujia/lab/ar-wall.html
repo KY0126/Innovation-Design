@@ -39,15 +39,19 @@
   .ov .sh button{display:block;width:100%;font:inherit;border-radius:12px;padding:10px 0;margin-top:8px;border:1px solid #D9D2CF;background:#fff}
   .ov .sh .p{background:#C8102E;color:#fff;border:0;font-weight:700}.ov .sh .g{border:0;color:#6B6262}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:8px 14px;font-size:13px;z-index:400;display:none;max-width:86%;text-align:center}
+  .ov .cx{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-14px 0 0 -14px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none}
+  .ov .lb.red{background:#FBE3E6;color:#A3122A}
+  .ov .i .red{color:#A3122A;font-weight:700}
+  .ov .sh input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #D9D2CF;border-radius:12px;padding:9px 12px;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="lp" id="lp">
   <h1>AR 白牆實測頁</h1>
-  <p>這頁只用來實測「線上購物｜AR 放現場」改法（示意總表 2 的 E1），不是正式畫面，也不會存任何資料。</p>
+  <p>這頁只用來實測「線上購物｜AR 放現場」的改法（示意總表 2 的 E1 第三版），不是正式畫面，也不會存任何資料。</p>
   <div class="card">
     <p><b>商品</b>：日立豪華型冷暖空調 3.6kW（機身 82×30×24 cm）</p>
-    <p><b>怎麼測</b>：① 先往下照地面左右移動；② 牆有花紋就直接對牆按「放這裡」；③ 白牆就按「白牆？改點牆腳」，準心對牆和地板交界按「這裡是牆腳」；④ 放好後上下拖曳調高度。</p>
+    <p><b>怎麼測</b>：① 往下照地面，左右慢慢移動；② 準心對準牆和地板的交界，按「這裡是牆腳」；②-2 再點旁邊那面牆的牆腳（可略過）；③ 手機往上抬，畫面中間的圈對到天花板交界，按「這裡是天花板」；④ 手指上下、左右拖曳冷氣，看數字有沒有跟著變。</p>
   </div>
   <button class="go" id="go" disabled>檢查中…</button>
   <div class="st" id="st"></div>
@@ -58,33 +62,33 @@ import * as THREE from '../vendor/three.module.min.js';
 import { buildAC } from '../acmodel.js';
 
 const SIZE = [82, 30, 24], [W, H] = SIZE.map((v) => v / 100);
-const BASE_H = 2.10;          // 預設離地（機身底部），公尺
-const WALL_WAIT = 10;         // 秒：找不到牆面就跳提示
+const GAP = 0.10, MIN_GAP = 0.05;   // 上方留空：預設、最少（示意值，依機型說明書）
 const $ = (id) => document.getElementById(id);
 const toast = (m) => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); };
+const cm = (m) => Math.round(m * 100);
 
-// ---------- 支援檢查 ----------
 const go = $('go'), st = $('st');
 (async () => {
   let ok = false;
   try { ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) { ok = false; }
   if (ok) { go.disabled = false; go.textContent = '開始 AR 實測'; st.textContent = '這台手機支援開相機 AR（WebXR）。'; }
-  else { go.textContent = '這台手機不支援開相機 AR'; st.textContent = '需要 Android 手機的 Chrome，並裝有 Google Play 服務的 AR 元件（ARCore）。'; }
+  else { go.textContent = '這台手機不支援開相機 AR'; st.textContent = '需要 Android 手機的 Chrome，並裝有 Google Play 服務的 AR 元件（ARCore）。iPhone 不支援，正式版會改走拍照擺放。'; }
 })();
-
 go.onclick = () => start().catch((e) => { toast('開不了 AR：' + (e && e.message || e)); });
 
 async function start() {
-  // ---------- 疊層 ----------
   const ov = document.createElement('div'); ov.className = 'ov';
-  ov.innerHTML = `<div class="hit" id="hit"></div>
-    <div class="t" id="T"></div><div class="i" id="I"></div>
-    <div class="ch"><span id="cF" class="wait">地面：還在找</span><span id="cW" class="wait">牆面：還在找</span></div>
-    <div class="lb" id="LB"></div><div class="tip" id="TP">上下拖曳調高度</div><div class="yl" id="YL">牆和地板的交界</div>
-    <div class="md"><button id="m1" class="on">擺放</button><button id="m2">量高度</button><button id="mB" class="lnk">白牆？改點牆腳</button></div>
-    <div class="bt"><button class="x" id="bx">取消</button><button class="s" id="bs" disabled>放這裡</button></div>
-    <div class="sh" id="SH"><div class="bx"><b>這面牆比較難認</b><p>白色、沒有花紋的牆，手機不容易找到平面。可以改用下面的方法：</p>
-      <button class="p" id="sB">改點牆腳（建議）</button><button id="sP">改用拍照擺放</button><button class="g" id="sC">繼續找</button></div></div>`;
+  ov.innerHTML = `<div class="hit" id="hit"></div><div class="cx" id="CX"></div>
+    <div class="t" id="T"></div>
+    <div class="ch" id="CH" style="top:78px"><span id="cF" class="wait">地面：還在找</span><span id="cN" style="background:#fff;color:#3A3333">下一步：點牆腳</span></div>
+    <div class="lb" id="LG"></div><div class="lb" id="LF"></div><div class="yl" id="LC"></div><div class="tip" id="TP"></div><div class="yl" id="YL"></div><div class="lb" id="LH"></div>
+    <div class="md"><button id="mB" class="lnk" style="margin-left:0">整面牆腳都被擋住？</button></div>
+    <div class="i" id="I" style="top:auto;bottom:118px"></div>
+    <div class="bt"><button class="x" id="bx">取消</button><button class="s" id="bs" disabled>下一步</button></div>
+    <div class="sh" id="SH"><div class="bx"><b>整面牆腳都被擋住？</b><p>床、衣櫃把整面牆的牆腳都擋住時，手機量不到高度。可以改用：</p>
+      <button class="p" id="sP">改用拍照擺放</button><button id="sH">自己輸入天花板高度</button>
+      <div id="sHB" style="display:none"><input id="sHI" type="number" inputmode="decimal" step="0.01" min="2" max="4" placeholder="天花板高度（公尺），例如 2.65"><button class="p" id="sHO">用這個高度</button></div>
+      <button class="g" id="sC">回去點牆腳</button></div></div>`;
   document.body.appendChild(ov);
 
   const s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: ov } });
@@ -93,100 +97,146 @@ async function start() {
   await r.xr.setSession(s);
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   sc.add(new THREE.HemisphereLight(0xffffff, 0xbbbbbb, 2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, 2, 1); sc.add(dl);
+  const YEL = 0xffd34d, UP = new THREE.Vector3(0, 1, 0);
 
-  // 準心（平放的圓環；牆面時轉成貼牆）
   const ret = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.08, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   ret.matrixAutoUpdate = false; ret.visible = false; sc.add(ret);
-  // 冷氣：實體一台、半透明預覽一台
   const ac = buildAC(THREE, SIZE); ac.visible = false; sc.add(ac);
-  const ghost = buildAC(THREE, SIZE); ghost.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; } }); ghost.visible = false; sc.add(ghost);
   // 地面白點
   const MAXD = 80, dpos = new Float32Array(MAXD * 3); let dn = 0;
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dg.setDrawRange(0, 0);
   sc.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.02 })));
-  // 牆腳黃色虛線
-  const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-  const yline = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xffd34d, dashSize: 0.06, gapSize: 0.04 })); yline.visible = false; sc.add(yline);
+  // 黃色虛線（牆腳、旁邊牆腳）
+  const mkLine = () => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: YEL, dashSize: 0.06, gapSize: 0.04 })); l.visible = false; sc.add(l); return l; };
+  const baseLine = mkLine(), sideLine = mkLine();
+  const setLine = (l, a, b) => { l.geometry.setFromPoints([a, b]); l.computeLineDistances(); l.visible = true; };
+  // 直尺（細圓柱）、牆腳點、頂端點、牆角線
+  const yMat = new THREE.MeshBasicMaterial({ color: YEL });
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 1, 8), yMat); rod.visible = false; sc.add(rod);
+  const dotB = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 12), yMat); dotB.visible = false; sc.add(dotB);
+  const dotT = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })); dotT.visible = false; sc.add(dotT);
+  const corner = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 1, 8), yMat); corner.visible = false; sc.add(corner);
+  const dim = mkLine(); dim.material = new THREE.LineBasicMaterial({ color: YEL });
 
   const ref = await s.requestReferenceSpace('local'), viewer = await s.requestReferenceSpace('viewer');
   let hts, pointsOK = true;
   try { hts = await s.requestHitTestSource({ space: viewer, entityTypes: ['plane', 'point'] }); }
   catch (e) { pointsOK = false; hts = await s.requestHitTestSource({ space: viewer }); }
 
-  const S = { phase: 'scan', mode: 'place', floorY: null, floorSeen: false, wallSeen: false, t0: performance.now(), sheetShown: false,
-    hit: null, kind: null, wallN: null, top: null, nF: 0, nW: 0, camPos: new THREE.Vector3(), camDir: new THREE.Vector3() };
-  const UP = new THREE.Vector3(0, 1, 0);
+  // B：牆腳點；N：牆面朝向（指向使用者）；SD：沿牆的水平方向；cornerT：牆角在 SD 上的位置；ceilH：天花板高度
+  const S = { phase: 'floor', floorY: null, nF: 0, hit: null, kind: null, B: null, N: null, SD: null, cornerT: null, ceilH: null, rulerH: 2.4,
+    x: 0, bottom: 0, camPos: new THREE.Vector3(), camDir: new THREE.Vector3(), atTop: false };
 
   const setT = (h) => { $('T').innerHTML = h; };
+  const btn = (x, sTxt, on) => { $('bx').textContent = x; $('bs').textContent = sTxt; $('bs').disabled = !on; };
+  const hideLabels = () => ['LG', 'LF', 'LC', 'TP', 'YL', 'LH'].forEach((k) => { $(k).style.display = 'none'; });
+  const gap = () => S.ceilH - S.bottom - H;
+  const distCorner = () => { if (S.cornerT == null) return null; return S.cornerT >= 0 ? S.cornerT - (S.x + W / 2) : (S.x - W / 2) - S.cornerT; };
   const info = () => {
-    const fl = ac.visible && S.floorY != null ? `｜離地 ${(ac.position.y - H / 2 - S.floorY).toFixed(2)} m` : '';
-    const tp = S.top != null ? `｜上方留空 ${S.top} cm` : '';
-    $('I').innerHTML = `機身 ${SIZE.join('×')} cm｜臥室 4.2 坪${fl}${tp}<br><span style="color:#888;font-size:11px">實測資訊：地面點 ${S.nF}、牆面點 ${S.nW}｜特徵點 ${pointsOK ? '有開' : '不支援'}</span>`;
+    let t = '';
+    if (S.phase === 'placed') {
+      const g = cm(gap()), d = distCorner();
+      t = `離地 ${S.bottom.toFixed(2)} m｜上方留空 <span class="${S.atTop ? 'red' : ''}">${g}</span> cm${d != null ? `｜距牆角 ${cm(d)} cm` : ''}<br>`;
+    } else if (S.ceilH != null) t = `天花板 ${S.ceilH.toFixed(2)} m<br>`;
+    $('I').innerHTML = `${t}<span style="color:#888;font-size:11px">實測資訊：地面點 ${S.nF}｜特徵點 ${pointsOK ? '有開' : '不支援'}｜機身 ${SIZE.join('×')} cm</span>`;
   };
-  const btn = (x, sTxt, sOn) => { $('bx').textContent = x; $('bs').textContent = sTxt; $('bs').disabled = !sOn; };
   const phase = (p) => {
-    S.phase = p;
-    $('mB').style.display = p === 'scan' ? '' : 'none';
-    yline.visible = false; $('YL').style.display = 'none';
-    if (p === 'scan') { setT('先往下照<b>地面</b>，左右慢慢移動；找到地面後再抬起來對牆'); }
-    if (p === 'base') { setT('白牆不好認：準心對準<b>牆和地板的交界</b>，按「這裡是牆腳」'); }
-    if (p === 'placed') { setT('<b>已貼在牆上</b>｜照實際大小；預設離地 2.10 m，可以上下拖'); ghost.visible = false; }
+    S.phase = p; hideLabels(); $('CX').style.display = p === 'height' ? 'block' : 'none';
+    $('CH').style.display = p === 'floor' ? 'flex' : 'none';
+    $('mB').style.display = (p === 'base' || p === 'side') ? '' : 'none';
+    rod.visible = p === 'height'; dotT.visible = p === 'height';
+    if (p === 'floor') { setT('先往下照<b>地面</b>，左右慢慢移動'); btn('取消', '下一步', !!S.nF); }
+    if (p === 'base') { setT('準心對準<b>牆和地板的交界</b>，按「這裡是牆腳」；被床或櫃子擋住，點同一面牆看得到的地方就可以'); btn('取消', '這裡是牆腳', false); sideLine.visible = false; baseLine.visible = false; dotB.visible = false; corner.visible = false; }
+    if (p === 'side') { setT('再點一下<b>旁邊那面牆的牆腳</b>（例如窗戶那一側），用來量冷氣離牆角多遠'); btn('略過', '這裡是旁邊牆腳', false); }
+    if (p === 'height') { setT('手機慢慢往上抬，畫面中間的圈對到<b>天花板交界</b>，按「這裡是天花板」'); btn('重點牆腳', '這裡是天花板', true); sideLine.visible = false; }
+    if (p === 'placed') { setT('<b>已照量到的高度放好</b>｜上下、左右拖曳選位置'); btn('重新量', '存到我家', true); ret.visible = false; }
     info();
   };
-  const placeOnWall = (pos, n) => {
-    const nn = n.clone(); nn.y = 0; nn.normalize();
-    ac.position.copy(pos); if (S.floorY != null && pos.y - H / 2 - S.floorY < 1.2) ac.position.y = S.floorY + BASE_H + H / 2;
-    ac.lookAt(ac.position.clone().add(nn)); ac.visible = true; S.wallN = nn; S.top = null; phase('placed');
+  const placeAC = () => {
+    const p = S.B.clone().addScaledVector(S.SD, S.x).addScaledVector(UP, S.bottom + H / 2);
+    ac.position.copy(p); ac.lookAt(p.clone().add(S.N)); ac.visible = true;
   };
-  const placeFromBase = (p) => {
-    const n = S.camPos.clone().sub(p); n.y = 0; n.normalize();
-    ac.position.copy(p).addScaledVector(UP, BASE_H + H / 2);
-    ac.lookAt(ac.position.clone().add(n)); ac.visible = true; S.wallN = n; S.top = null;
-    if (S.floorY == null) S.floorY = p.y;
-    phase('placed');
+  const startPlaced = () => {
+    S.bottom = S.ceilH - GAP - H; S.x = 0;
+    if (S.cornerT != null) { const lim = Math.abs(S.cornerT) - W / 2 - 0.3; if (lim < 0) S.x = 0; }
+    S.atTop = false; clampX(); placeAC(); phase('placed');
+  };
+  const clampX = () => {
+    if (S.cornerT == null) return false;
+    if (S.cornerT >= 0 && S.x + W / 2 > S.cornerT) { S.x = S.cornerT - W / 2; return true; }
+    if (S.cornerT < 0 && S.x - W / 2 < S.cornerT) { S.x = S.cornerT + W / 2; return true; }
+    return false;
+  };
+  const setBase = (p) => {
+    S.B = p.clone(); if (S.floorY == null) S.floorY = p.y; S.B.y = S.floorY;
+    const n = S.camPos.clone().sub(S.B); n.y = 0; n.normalize(); S.N = n; S.SD = new THREE.Vector3().crossVectors(UP, n).normalize();
+    setLine(baseLine, S.B.clone().addScaledVector(S.SD, -1.2), S.B.clone().addScaledVector(S.SD, 1.2)); dotB.position.copy(S.B); dotB.visible = true;
+    S.cornerT = null; S.ceilH = null;
   };
 
   // ---------- 按鈕 ----------
   const end = () => { try { s.end(); } catch (e) {} };
   s.addEventListener('end', () => { r.setAnimationLoop(null); ov.remove(); });
-  $('bx').onclick = () => { if (S.phase === 'placed') { ac.visible = false; phase('scan'); btn('取消', '放這裡', false); } else if (S.phase === 'base') { phase('scan'); } else end(); };
-  $('bs').onclick = () => {
-    if (S.phase === 'placed') {
-      if (S.mode === 'h') { // 量高度：對天花板按
-        if (!S.hit || S.kind !== 'ceil') { toast('準心對著天花板再按'); return; }
-        S.top = Math.max(0, Math.round((S.hit.pos.y - (ac.position.y + H / 2)) * 100)); info();
-        toast(`上方留空 ${S.top} cm（估算）`); setMode('place'); return;
-      }
-      const fl = S.floorY != null ? (ac.position.y - H / 2 - S.floorY).toFixed(2) : '?';
-      toast(`實測頁不存資料：離地 ${fl} m${S.top != null ? `、上方留空 ${S.top} cm` : ''}`); return;
-    }
-    if (S.phase === 'base') { if (S.hit && S.kind === 'floor') placeFromBase(S.hit.pos); else toast('準心還沒落在地面上'); return; }
-    if (S.hit && S.kind === 'wall') placeOnWall(S.hit.pos, S.hit.n); else toast('還沒找到牆面；白牆可以改點牆腳');
+  $('bx').onclick = () => {
+    if (S.phase === 'floor' || S.phase === 'base') end();
+    else if (S.phase === 'side') phase('height');                // 略過
+    else if (S.phase === 'height') phase('base');                // 重點牆腳
+    else { ac.visible = false; dim.visible = false; phase('base'); } // 重新量
   };
-  const setMode = (m) => { S.mode = m; $('m1').className = m === 'place' ? 'on' : ''; $('m2').className = m === 'h' ? 'on' : '';
-    if (S.phase === 'placed') { if (m === 'h') { setT('準心對著<b>天花板</b>按一下，算上方留空'); btn('重新擺', '這裡是天花板', true); } else { phase('placed'); btn('重新擺', '存到我家', true); } } };
-  $('m1').onclick = () => setMode('place');
-  $('m2').onclick = () => { if (S.phase !== 'placed') { toast('先把冷氣放到牆上'); return; } setMode('h'); };
-  $('mB').onclick = () => phase('base');
-  $('sB').onclick = () => { $('SH').style.display = 'none'; phase('base'); };
+  $('bs').onclick = () => {
+    if (S.phase === 'floor') { phase('base'); return; }
+    if (S.phase === 'base') { if (S.kind === 'floor') { setBase(S.hit.pos); phase('side'); } else toast('準心還沒落在地面上'); return; }
+    if (S.phase === 'side') {
+      if (S.kind !== 'floor') { toast('準心還沒落在地面上'); return; }
+      const t = S.hit.pos.clone().sub(S.B).dot(S.SD);
+      if (Math.abs(t) < W / 2 + 0.05) { toast('這一點離牆腳太近，請點旁邊那面牆的牆腳'); return; }
+      S.cornerT = t; const c = S.B.clone().addScaledVector(S.SD, t);
+      corner.position.copy(c).addScaledVector(UP, 1.3); corner.scale.y = 2.6; corner.visible = true;
+      setLine(sideLine, c, c.clone().addScaledVector(S.N, 1.2)); phase('height'); return;
+    }
+    if (S.phase === 'height') { if (S.rulerH < 2.0 || S.rulerH > 4.0) { toast('高度不太對，請把中間的圈對到天花板交界'); return; } S.ceilH = S.rulerH; startPlaced(); return; }
+    const d = distCorner();
+    toast(`實測頁不存資料：離地 ${S.bottom.toFixed(2)} m、上方留空 ${cm(gap())} cm${d != null ? `、距牆角 ${cm(d)} cm` : ''}`);
+  };
+  $('mB').onclick = () => { $('SH').style.display = 'block'; $('sHB').style.display = 'none'; };
   $('sP').onclick = () => { $('SH').style.display = 'none'; toast('正式版會切到「拍照擺放」；實測頁直接結束'); setTimeout(end, 1200); };
-  $('sC').onclick = () => { $('SH').style.display = 'none'; S.t0 = performance.now(); };
+  $('sH').onclick = () => { $('sHB').style.display = 'block'; $('sHI').focus(); };
+  $('sHO').onclick = () => {
+    const h = parseFloat($('sHI').value); if (!(h >= 2 && h <= 4)) { toast('請輸入 2～4 之間的公尺數'); return; }
+    // 沒有牆腳：在正前方 1.5 m 立一面牆
+    const f = S.camDir.clone(); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+    const fy = S.floorY != null ? S.floorY : S.camPos.y - 1.4;
+    S.B = S.camPos.clone().addScaledVector(f, 1.5); S.B.y = fy; S.floorY = fy; S.N = f.clone().negate(); S.SD = new THREE.Vector3().crossVectors(UP, S.N).normalize();
+    S.cornerT = null; S.ceilH = h; $('SH').style.display = 'none'; dotB.visible = false; baseLine.visible = false; corner.visible = false; startPlaced();
+  };
+  $('sC').onclick = () => { $('SH').style.display = 'none'; };
 
-  // 上下拖曳調高度（放好之後）
-  let dragY = null;
-  $('hit').addEventListener('touchstart', (e) => { if (S.phase === 'placed' && S.mode === 'place') dragY = e.touches[0].clientY; }, { passive: true });
+  // ---------- 拖曳：手指的位置投到牆面上，冷氣只沿著牆動 ----------
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane();
+  const onWall = (cx, cy) => {
+    const c = r.xr.getCamera(); const cc = (c.cameras && c.cameras[0]) || c;
+    ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cc);
+    plane.setFromNormalAndCoplanarPoint(S.N, S.B); const p = new THREE.Vector3(); return ray.ray.intersectPlane(plane, p) ? p : null;
+  };
+  let drag = null;
+  $('hit').addEventListener('touchstart', (e) => { if (S.phase !== 'placed') return; const p = onWall(e.touches[0].clientX, e.touches[0].clientY); if (p) drag = { p, x: S.x, b: S.bottom }; }, { passive: true });
   $('hit').addEventListener('touchmove', (e) => {
-    if (dragY == null) return; const y = e.touches[0].clientY, d = (dragY - y) * 0.003; dragY = y;
-    const base = S.floorY != null ? S.floorY : ac.position.y - BASE_H - H / 2;
-    const bot = Math.min(2.8, Math.max(1.5, ac.position.y - H / 2 - base + d)); ac.position.y = base + bot + H / 2; info();
+    if (!drag) return; const p = onWall(e.touches[0].clientX, e.touches[0].clientY); if (!p) return;
+    const d = p.clone().sub(drag.p);
+    S.x = drag.x + d.dot(S.SD);
+    const maxB = S.ceilH - MIN_GAP - H, want = drag.b + d.y;
+    const wasTop = S.atTop; S.bottom = Math.max(1.0, Math.min(maxB, want)); S.atTop = want >= maxB - 0.002;
+    if (S.atTop && !wasTop) toast(`已經到最高：這台上方至少要留 ${cm(MIN_GAP)} cm，再往上就裝不上去`);
+    if (clampX()) { if (!drag.cornerToast) { toast('已經到牆角'); drag.cornerToast = true; } } else drag.cornerToast = false;
+    placeAC(); info();
   }, { passive: true });
-  $('hit').addEventListener('touchend', () => { dragY = null; });
+  $('hit').addEventListener('touchend', () => { drag = null; });
 
   // ---------- 每一格 ----------
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), tmp = new THREE.Vector3();
   const proj = (v) => { const c = r.xr.getCamera(); const cc = (c.cameras && c.cameras[0]) || c; tmp.copy(v).project(cc); return tmp.z < 1 ? [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight] : null; };
-  const showAt = (el, v) => { const p = proj(v); if (!p) { el.style.display = 'none'; return; } el.style.display = 'block'; el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; };
-  phase('scan'); btn('取消', '放這裡', false);
+  const showAt = (el, v, txt) => { if (txt != null) el.textContent = txt; const p = proj(v); if (!p) { el.style.display = 'none'; return; } el.style.display = 'block'; el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; };
+  phase('floor');
 
   r.setAnimationLoop((t, frame) => {
     if (!frame) return;
@@ -197,43 +247,52 @@ async function start() {
     if (hits.length) {
       const pose = hits[0].getPose(ref); m4.fromArray(pose.transform.matrix); m4.decompose(pv, q, sv);
       const n = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
-      let kind = Math.abs(n.y) <= 0.6 ? 'wall' : (pv.y < S.camPos.y - 0.4 ? 'floor' : 'ceil');
-      S.hit = { pos: pv.clone(), n }; S.kind = kind;
-      if (kind === 'floor') {
-        S.floorSeen = true; S.nF++; S.floorY = S.floorY == null ? pv.y : S.floorY * 0.9 + pv.y * 0.1;
+      const isFloor = Math.abs(n.y) > 0.6 && pv.y < S.camPos.y - 0.4;
+      if (isFloor) {
+        S.hit = { pos: pv.clone(), n }; S.kind = 'floor'; S.nF++;
+        S.floorY = S.floorY == null ? pv.y : S.floorY * 0.9 + pv.y * 0.1;
         const k = (dn % MAXD) * 3; dpos[k] = pv.x; dpos[k + 1] = pv.y + 0.003; dpos[k + 2] = pv.z; dn++; dg.setDrawRange(0, Math.min(dn, MAXD)); dg.attributes.position.needsUpdate = true;
       }
-      if (kind === 'wall') { S.wallSeen = true; S.nW++; }
-      ret.matrix.copy(m4); ret.visible = S.phase !== 'placed' || S.mode === 'h';
+      ret.matrix.copy(m4); ret.visible = isFloor && (S.phase === 'floor' || S.phase === 'base' || S.phase === 'side');
     } else ret.visible = false;
 
-    // 狀態標籤
-    const sec = Math.floor((performance.now() - S.t0) / 1000);
-    $('cF').className = S.floorSeen ? 'ok' : 'wait'; $('cF').textContent = S.floorSeen ? '地面：已找到' : '地面：還在找';
-    $('cW').className = S.wallSeen ? 'ok' : 'wait'; $('cW').textContent = S.wallSeen ? '牆面：已找到' : `牆面：還在找（${sec} 秒）`;
-
-    // 依階段畫預覽
-    if (S.phase === 'scan') {
-      btn('取消', '放這裡', S.kind === 'wall');
-      if (S.kind === 'wall') { const nn = S.hit.n.clone(); nn.y = 0; nn.normalize(); ghost.position.copy(S.hit.pos); ghost.lookAt(S.hit.pos.clone().add(nn)); }
-      else { const f = S.camDir.clone(); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize(); ghost.position.copy(S.camPos).addScaledVector(f, 1.6); ghost.lookAt(S.camPos.x, ghost.position.y, S.camPos.z); }
-      ghost.visible = true; showAt($('TP'), ghost.position.clone().addScaledVector(UP, -H)); $('TP').textContent = '冷氣照實際大小跟著你';
-      if (!S.wallSeen && !S.sheetShown && sec >= WALL_WAIT) { S.sheetShown = true; $('SH').style.display = 'block'; }
+    if (S.phase === 'floor') {
+      $('cF').className = S.nF ? 'ok' : 'wait'; $('cF').textContent = S.nF ? '地面：已找到' : '地面：還在找'; $('bs').disabled = !S.nF;
     } else if (S.phase === 'base') {
-      btn('取消', '這裡是牆腳', S.kind === 'floor');
+      $('bs').disabled = S.kind !== 'floor';
       if (S.kind === 'floor') {
         const n = S.camPos.clone().sub(S.hit.pos); n.y = 0; n.normalize(); const side = new THREE.Vector3().crossVectors(UP, n).normalize();
-        lg.setFromPoints([S.hit.pos.clone().addScaledVector(side, -0.6), S.hit.pos.clone().addScaledVector(side, 0.6)]); yline.computeLineDistances(); yline.visible = true;
-        showAt($('YL'), S.hit.pos.clone().addScaledVector(side, -0.35).addScaledVector(n, 0.05));
-        ghost.position.copy(S.hit.pos).addScaledVector(UP, BASE_H + H / 2); ghost.lookAt(ghost.position.clone().add(n)); ghost.visible = true;
-      } else { yline.visible = false; $('YL').style.display = 'none'; ghost.visible = false; }
-      $('TP').style.display = 'none';
-    } else {
-      $('YL').style.display = 'none';
-      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(ac.quaternion);
-      if (S.floorY != null) { $('LB').textContent = `離地 ${(ac.position.y - H / 2 - S.floorY).toFixed(2)} m`; showAt($('LB'), ac.position.clone().addScaledVector(UP, -H / 2 - 0.35)); } else $('LB').style.display = 'none';
-      if (S.mode === 'place') { $('TP').textContent = '上下拖曳調高度'; showAt($('TP'), ac.position.clone().addScaledVector(right, W / 2 + 0.25)); } else $('TP').style.display = 'none';
+        setLine(baseLine, S.hit.pos.clone().addScaledVector(side, -0.6), S.hit.pos.clone().addScaledVector(side, 0.6));
+        showAt($('YL'), S.hit.pos.clone().addScaledVector(n, 0.12), '牆和地板的交界');
+      } else { baseLine.visible = false; $('YL').style.display = 'none'; }
+    } else if (S.phase === 'side') {
+      $('bs').disabled = S.kind !== 'floor';
+      showAt($('LH'), S.B, '牆腳已記下');
+      if (S.kind === 'floor') {
+        const tt = S.hit.pos.clone().sub(S.B).dot(S.SD), c = S.B.clone().addScaledVector(S.SD, tt);
+        setLine(sideLine, c, S.hit.pos.clone().addScaledVector(S.N, 0.3));
+        showAt($('YL'), S.hit.pos.clone().addScaledVector(S.N, 0.12), '旁邊那面牆的牆腳');
+      } else { sideLine.visible = false; $('YL').style.display = 'none'; }
+    } else if (S.phase === 'height') {
+      // 畫面中心的視線，和牆腳往上的垂直線，取最接近的高度
+      const w0 = S.camPos.clone().sub(S.B), b = UP.dot(S.camDir), d = UP.dot(w0), e2 = S.camDir.dot(w0), den = 1 - b * b;
+      let h = den > 1e-4 ? (d - b * e2) / den : S.rulerH; h = Math.max(0.3, Math.min(4.5, h)); S.rulerH = h;
+      rod.scale.y = h; rod.position.copy(S.B).addScaledVector(UP, h / 2); dotT.position.copy(S.B).addScaledVector(UP, h);
+      showAt($('LH'), S.B.clone().addScaledVector(S.SD, 0.12), '牆腳');
+      showAt($('LG'), S.B.clone().addScaledVector(UP, h).addScaledVector(S.SD, -0.3), `天花板 ${h.toFixed(2)} m`);
+    } else if (S.phase === 'placed') {
+      const top = S.B.clone().addScaledVector(S.SD, S.x).addScaledVector(UP, S.bottom + H);
+      $('LG').className = 'lb' + (S.atTop ? ' red' : '');
+      showAt($('LG'), top.clone().addScaledVector(S.SD, -W / 2 - 0.25).addScaledVector(UP, gap() / 2), `上方留空 ${cm(gap())} cm`);
+      showAt($('LF'), S.B.clone().addScaledVector(S.SD, S.x + 0.15).addScaledVector(UP, S.bottom / 2), `離地 ${S.bottom.toFixed(2)} m`);
+      showAt($('TP'), top.clone().addScaledVector(UP, -H - 0.12), '上下、左右拖曳，數字跟著變');
+      const dc = distCorner();
+      if (dc != null) {
+        const sgn = S.cornerT >= 0 ? 1 : -1, y = S.bottom + H / 2, a = S.B.clone().addScaledVector(S.SD, S.x + sgn * W / 2).addScaledVector(UP, y), c2 = S.B.clone().addScaledVector(S.SD, S.cornerT).addScaledVector(UP, y);
+        setLine(dim, a, c2); showAt($('LC'), a.clone().lerp(c2, 0.5).addScaledVector(UP, -0.1), `距牆角 ${cm(dc)} cm`);
+      } else dim.visible = false;
     }
+    if (S.phase !== 'placed' && t % 500 < 20) info();
     r.render(sc, cam);
   });
 }
