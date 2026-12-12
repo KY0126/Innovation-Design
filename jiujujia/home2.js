@@ -1,6 +1,6 @@
 // 揪居家｜首頁與入口改版（12/03 定稿確認版 4，使用者「照這樣改」）
 // ① 全國電子首頁「分享好生活」補照片 ② 揪居家主頁：四宮格改狀態清單（紅圈數字）＋為你推薦橫幅，拿掉「要處理的事」
-// ③ 家電檔案：最上面「需處理 N 項」（商品照、期限、一顆按鈕） ④ 會員中心：保固補貼＆線上報修 3 列＋原 App 雙色圖示
+// ③ 家電檔案：最上面「需處理 N 項」（商品照、期限、一顆按鈕） ④ 會員中心：保固補貼&線上報修 3 列＋原 App 雙色圖示
 // ⑤ 我的服務：家電維修／保養清洗／修繕安裝三頁同版型；狀態按鈕＋圈圈數字；搜尋與進階篩選；固定「預約○○」按鈕
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -116,14 +116,12 @@
 
   // ---------- ④ 會員中心 ----------
   function m1(view) {
-    const s = [...view.querySelectorAll('.sec')].find(e => e.textContent.trim() === '我的服務'); if (s) s.textContent = '揪居家';
     const rows = [...view.querySelectorAll('.row')];
     const rb = rows.find(r => r.textContent.trim().startsWith('報修與預約到府')); if (rb) rb.remove();
     [['家電檔案', 'wty'], ['我的服務', 'fix'], ['保固補貼紀錄', 'sub']].forEach(([t, ic]) => {
       const r = [...view.querySelectorAll('.row')].find(x => x.textContent.trim().startsWith(t) && !x.querySelector('.ric'));
       if (!r) return; const sp = r.querySelector('span'); r.style.display = 'flex'; r.style.alignItems = 'center';
       sp.insertAdjacentHTML('beforebegin', `<img class="ric" src="home/m1/${ic}.png" alt="">`); sp.style.flex = '1';
-      if (t === '我的服務') { const m = r.querySelector('.muted'); if (m) m.textContent = '家電維修、保養清洗、修繕安裝的進度與紀錄；從這裡預約'; }
     });
   }
 

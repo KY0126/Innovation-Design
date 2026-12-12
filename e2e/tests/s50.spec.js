@@ -186,7 +186,10 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'm1');
-  await expect(page.locator('#view [data-s52grid] .s52tile')).toHaveCount(4);
+  // C1（12/12）：四宮格與點數、折價券兩格已拿掉，改回清單列
+  await expect(page.locator('#view [data-s52grid]')).toHaveCount(0);
+  await expect(page.locator('#view')).toContainText('保固補貼&線上報修');
+  await expect(page.locator('#view')).not.toContainText('會員折價券');
   await go(page, 'x35d');
   await expect(page.locator('#view [data-s50pv]')).toContainText('約 2 小時');
   await expect(page.locator('.aifab:visible')).toHaveCount(0);

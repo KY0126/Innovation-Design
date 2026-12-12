@@ -31,7 +31,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（30 天前）');
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（7 天前）');
   await go(page, 'm1', 'm1'); await page.evaluate(() => { window.JJJAPP.S.stack = []; window.JJJ.go('m1'); });
-  await expect(page.locator('#view button.card[data-go="cpn"]')).toContainText('3 張');
+  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('3');
   expect(errs).toEqual([]);
 });
 
