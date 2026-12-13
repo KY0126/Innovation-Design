@@ -109,7 +109,7 @@ test('未開放 4 張卡片灰階', async ({ page }) => {
   await openPlan(page);
   const dev = page.locator('#view .s59dev');
   await expect(dev).toHaveCount(4);
-  for (const t of ['揪夜安安心會員', '守護加購', '居家安全規劃', '選配：門口影像']) await expect(page.locator('#view [data-s59]')).toContainText(t);
+  for (const t of ['揪夜安安心會員', '保全加購', '居家安全規劃', '選配：門口影像']) await expect(page.locator('#view [data-s59]')).toContainText(t);
   expect(await dev.first().evaluate(e => getComputedStyle(e).filter)).toContain('grayscale(1)');
   expect(await dev.first().evaluate(e => +getComputedStyle(e).opacity)).toBeCloseTo(0.45, 2);
 });

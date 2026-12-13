@@ -234,7 +234,7 @@
           <div class="ac"><button type="button" data-s59f="lampbk" aria-expanded="${lampBk}">價格明細 ${lampBk ? '▴' : '▾'}</button><button type="button" data-s59f="lampft" aria-expanded="${lampFt}">商品特色 ${lampFt ? '▴' : '▾'}</button><button type="button" data-s59go="ceiling">看商品頁 ›</button></div>${lampFt ? '<div class="fx">通過 CNS 認證｜無藍光危害｜高光效 100LM/W</div>' : ''}</div><div class="pp">$1,910<small>含安裝</small></div>
           ${lampBk ? '<div class="bk" data-s59bk="1"><div><span>吸頂燈</span><span>$1,110</span></div><div><span>師傅安裝</span><span>$800</span></div><small>第二盞起安裝 $600</small></div>' : ''}</div></div>
       <div class="s59hr"></div><div class="s59sec">未開放（4）</div>
-      ${[['揪夜安安心會員', '每月收費：設備保養、耗材換新、會員價'], ['守護加購', '與保全合作，24 小時有人回應'], ['居家安全規劃', '1966 長照特約，協助申請補助'], ['選配：門口影像', '長輩同意才裝；只看門口、不錄臥室與浴室、可隨時關閉、家人看得到誰看過']].map(([n, d]) => hid(n, d)).join('')}
+      ${[['揪夜安安心會員', '每月收費：設備保養、耗材換新、會員價'], ['保全加購', '與保全合作，24 小時有人回應'], ['居家安全規劃', '1966 長照特約，協助申請補助'], ['選配：門口影像', '長輩同意才裝；只看門口、不錄臥室與浴室、可隨時關閉、家人看得到誰看過']].map(([n, d]) => hid(n, d)).join('')}
     </div>`;
   };
   if (!document.getElementById('s59Css')) {
