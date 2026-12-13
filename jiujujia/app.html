@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
-<script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214all"></script><script src="jiujiu-kb.js?v=20261214all"></script><script src="store3.js?v=20261214all"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
-<script src="store11.js?v=20261213e"></script><script src="store12.js?v=20261213a"></script><script src="phase.js?v=20261205p"></script>
+<script src="backend.js?v=20261214rv"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214rv"></script><script src="store3.js?v=20261214all"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
+<script src="store11.js?v=20261214rv"></script><script src="store12.js?v=20261214rv"></script><script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
@@ -873,7 +873,7 @@ wish:()=>{const c=S.wcat||'';return `${hdr('許一個揪心願')}<div class="scr
 const CAT=[
  {ring:0,id:'mgr',n:'家電檔案',d:'關懷設備序號、保固與電量提醒自動登錄',p:0,lock:1},
  {ring:1,id:'clean',n:'家電保養',d:'擴展期開放',p:0,exp:1},
- {ring:2,id:'night',n:'夜間動線照明',d:'感應夜燈 3、門窗感測 2、智慧插座 1',p:3900,g:1},
+ {ring:2,id:'night',n:'夜間動線照明',d:'感應夜燈 3、WiZ 動作感應器 1、WiZ 球泡 1、KINYO 呼叫鈴 1',p:3900,g:1},
  {ring:2,id:'morning',n:'晨起平安確認',d:'門窗感測 1、人體感測 1',p:2400,g:1},
  {ring:2,id:'power',n:'用電異常提醒',d:'智慧插座 3、溫度感測 1',p:1500,g:1},
  {ring:2,id:'alert',n:'異常時依序通知家人',d:'先問長輩，再通知家人與就近聯絡人',p:0,g:1},
@@ -892,9 +892,9 @@ function recommend(){const a=A(),sel={mgr:1},later={};const g=a.goals,c=S.case||
  if(a.budget==='先免費試用'){['night','alert','power','morning','strip'].forEach(k=>delete sel[k]);}
  a.sel=sel;a.later=later;}
 function hasGuard(){const a=A();return CAT.some(c=>c.g&&a.sel[c.id])}
-const BUNDLE_PRICE={basic:3399,two:5299};// S59：揪夜安改三個一次付清的組合包（夜燈組、夜燈＋防滑組），與情境方案頁同價
+const BUNDLE_PRICE={basic:3399,two:5299,b3:6799};// S59：揪夜安改三個一次付清的組合包（夜燈組、夜燈＋防滑組、夜燈＋防滑＋扶手組 b3），與情境方案頁同價；adv＝揪全家（擴展期）
 function totals(){const a=A();let one=0;CAT.forEach(c=>{if(a.sel[c.id])one+=c.p});if(hasGuard()&&BUNDLE_PRICE[a.plan||'basic'])return {one:BUNDLE_PRICE[a.plan||'basic'],setup:0,m:0,y:0,bundle:1};const setup=hasGuard()?1200:0;const m=hasGuard()?({adv:699}[a.plan]||0):0;return {one:one+setup,setup,m,y:m*10}}
-function planName(p){return {basic:'揪夜安組合包｜夜燈組',two:'揪夜安組合包｜夜燈＋防滑組',adv:'揪全家｜全屋套餐'}[p||'basic']}
+function planName(p){return {basic:'揪夜安組合包｜夜燈組',two:'揪夜安組合包｜夜燈＋防滑組',b3:'揪夜安組合包｜夜燈＋防滑＋扶手組',adv:'揪全家｜全屋套餐'}[p||'basic']}
 function clock(){const a=A();if(!a||!a.t0)return '00:00';const t=Math.floor(((a.t1||Date.now())-a.t0)/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function stf(t,b=true){const v=S.stack[S.stack.length-1],tm=A()&&A().t0&&!A().t1&&['a2','a3','a4','a5'].includes(v);return `<div class="stf">${b?'<button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button>':'<span class="tsp"></span>'}<h1>${t}</h1>${tm?`<span class="clk" title="規劃計時（試點目標 30 分鐘內）">⏱ <span id="clk">${clock()}</span></span>`:''}</div>`}
 function sumbar(label,act,dis,hint){const t=totals();return `<div class="hintbar" id="hintbar" style="display:${dis&&hint?'block':'none'}">${hint||''}</div><div class="sum"><div style="font-size:.9em"><div>一次性 ${fmt(t.one)}</div><div class="muted">${t.m?'＋每月 '+fmt(t.m):'無月費'}</div></div><button class="btn" data-a="${act}" ${dis?'disabled':''}>${label}</button></div>`}
@@ -945,7 +945,7 @@ a3:()=>{const a=A(),RS=RSNF();return `${stf('調整方案')}<div class="scroll">
   <button data-a="aiToggle" style="display:flex;justify-content:space-between;width:100%;align-items:center"><h3 style="margin:0;color:#A3002E">AI 建議與說明話術</h3><span class="tag" style="background:#FAE0E8;color:#A3002E">擴展期導入（示意）</span></button>
   ${S.aiOpen?`<div class="rs" style="margin:6px 0 8px">依診斷結果與家庭條件產生（不含姓名、地址等個資）；知識來源為總部情境模板。</div>
    <div class="row"><span><b>建議組合</b><span class="muted" style="display:block;font-size:.88em">夜間動線照明＋門檻提示燈條；床邊沒有插座時改用電池型夜燈</span></span></div>
-   <div class="row"><span><b>推薦理由</b><span class="muted" style="display:block;font-size:.88em">長輩夜間起床如廁、走廊偏暗；感應夜燈與門窗感測可在不拍畫面的情況下照顧夜間動線</span></span></div>
+   <div class="row"><span><b>推薦理由</b><span class="muted" style="display:block;font-size:.88em">長輩夜間起床如廁、走廊偏暗；感應夜燈與 WiZ 動作感應器可在不拍畫面的情況下照顧夜間動線</span></span></div>
    <div class="row"><span><b>對長輩的說明話術</b><span class="muted" style="display:block;font-size:.88em">「這個燈只會在您晚上起床時自己亮，不會拍任何畫面。沒事的話，您按一下『我很好』就好。」</span></span></div>
    <div class="row"><span><b>提醒</b><span class="muted" style="display:block;font-size:.88em">長輩家若沒有 Wi-Fi，需先處理網路；相容性請以下方規則檢查為準</span></span></div>
    <div style="display:flex;gap:6px;margin-top:8px"><button class="tag ok" data-a="aiUse" style="border:0">採用</button><button class="tag" data-a="aiEdit" style="border:0">修改後採用</button><button class="tag" data-a="aiSkip" style="border:0;background:var(--line);color:var(--muted)">不採用</button></div>
@@ -960,7 +960,7 @@ a3:()=>{const a=A(),RS=RSNF();return `${stf('調整方案')}<div class="scroll">
 a4:()=>{const a=A(),t=totals();return `${stf('報價與方案')}<div class="scroll">
  ${stepper(ASTEP,2)}<div class="step">${EN()}家</div>
  <div class="ly"><h3>一次性費用</h3>${t.bundle?`<div class="row"><span>${planName(a.plan)}</span><span>${fmt(t.one)}</span></div>`:CAT.filter(c=>a.sel[c.id]&&c.p).map(c=>`<div class="row"><span>${c.n}</span><span>${fmt(c.p)}</span></div>`).join('')}${t.setup?`<div class="row"><span>規劃與安裝設定費</span><span>${fmt(t.setup)}</span></div>`:''}<div class="row"><b>合計</b><b>${fmt(t.one)}</b></div><div class="rs">試點定價，實際依門市盤點</div><div class="rs" style="margin-top:4px">安裝時段由店員統一排程、合併到府。</div>${a.remeas?'<div class="rs" style="margin-top:4px;color:var(--brand-ink)">已註記：安裝前先到府複量</div>':''}</div>
- <div class="ly"><h3>到府分工（統一排程、合併到府）</h3><div class="row"><span>夜間照明</span><span class="rs">師傅｜夜燈、門檻提示燈條</span></div><div class="row"><span>關懷設備</span><span class="rs">師傅｜閘道器、感測器、測試通知</span></div><div class="rs">同一天先裝照明、再裝關懷設備，${EN()}只要在家一次。</div></div>
+ <div class="ly"><h3>到府分工（統一排程、合併到府）</h3><div class="row"><span>夜間照明</span><span class="rs">師傅｜夜燈、門檻提示燈條</span></div><div class="row"><span>關懷設備</span><span class="rs">師傅｜WiZ 動作感應器、WiZ 球泡、KINYO 呼叫鈴、測試通知</span></div><div class="rs">同一天先裝照明、再裝關懷設備，${EN()}只要在家一次。</div></div>
  ${hasGuard()?`<div class="ly"><h3>長輩關懷</h3>
   <button class="plan" data-plan="basic" aria-pressed="${a.plan==='basic'}"><b>揪夜安組合包｜夜燈組　一次付清 NT$ 3,399</b><div class="rs">感應夜燈 ×3＋關懷設備（動作感應器、全彩球泡、床邊呼叫鈴）；師傅到府設定費免收</div></button>
   <button class="plan" data-plan="two" aria-pressed="${a.plan==='two'}"><b>揪夜安組合包｜夜燈＋防滑組（主推）　一次付清 NT$ 5,299</b><div class="rs">夜燈組＋WiZ 燈帶 2 米、浴室止滑墊；師傅到府設定費免收</div></button>
@@ -1032,8 +1032,8 @@ c3:()=>{try{const d=new Date();localStorage.setItem('jjj_ntlast',(d.getMonth()+1
  <div class="card" style="border:2px solid ${n.done&&!em||dev?'var(--ok)':'var(--brand)'}"><div class="rs">今日狀態</div><b style="font-size:1.2em">${dev?'平安｜1 台設備待處理':(em?'已通報 119':(n.done?'已確認平安':'需要確認'))}</b><div class="rs">${n.done?'處理者：'+n.done:(dev?'門市將協助更換電池或檢查網路':'尚未有人確認')}</div></div>
  <div class="sec">這次發生的事</div><div class="card">${evTL(n.log,!n.done)}</div>
  <div class="sec">設備狀態</div><div class="card" style="padding:4px 14px">
- <div class="row"><span>門窗感測器｜浴室門</span>${dev?'<span class="tag">離線</span>':'<span class="tag ok">正常</span>'}</div>
- <div class="row"><span>門窗感測器｜臥室門</span><span class="tag ok">正常</span></div><div class="row"><span>浴室緊急按鈕</span><span class="tag ok">正常</span></div><div class="row"><span>智慧插座｜電熱水壺</span><span class="tag ok">正常</span></div></div>
+ <div class="row"><span>WiZ 動作感應器｜浴室門口</span>${dev?'<span class="tag">離線</span>':'<span class="tag ok">正常</span>'}</div>
+ <div class="row"><span>WiZ 全彩球泡｜客廳</span><span class="tag ok">正常</span></div><div class="row"><span>KINYO 床邊呼叫鈴</span><span class="tag ok">正常</span></div><div class="row"><span>智慧插座｜電熱水壺</span><span class="tag ok">正常</span></div></div>
  <div class="card"><b>綁定門市｜${STORE()}</b><div class="rs">負責事前設定與事後關心，不參與緊急處理</div></div>
  <div class="pad"><button class="btn ghost" data-a="shareEv">分享到家人 LINE 群組</button><button class="btn ghost" data-a="ntAgain">換一個情境</button><p class="muted" style="text-align:center">本頁不顯示任何影像；摘要不構成醫療判斷。</p></div></div>`}
 });
@@ -1100,14 +1100,14 @@ nset:()=>{const n=S.ns||(S.ns={daily:false,monthly:true,kid:true});const row=(k,
  <div class="sec">判斷規則</div><div class="card" style="padding:4px 14px">${(r=>`<div class="row"><span>浴室停留超過</span><b>${r.bath_min} 分鐘</b></div><div class="row"><span>早上無活動超過</span><b>${esc(r.morning)}</b></div><div class="row"><span>長輩未回應多久後通知家人</span><b>${r.elder_wait} 分鐘</b></div><div class="row"><span>家人未回應多久後通知下一位</span><b>${r.family_wait} 分鐘</b></div>`)(S.rules||{bath_min:30,morning:'10:00',elder_wait:5,family_wait:5})}<div class="muted" style="padding:8px 0">調整規則前，建議先與長輩討論；門市店員也可以協助設定。</div></div>
  <div class="sec">通知順序</div><div class="card"><div class="muted">1. ${EN()}本人（燈光與語音詢問、家中電話）→ 2. ${ON()}（LINE＋語音電話）→ 3. ${CN('第二聯絡人','第二聯絡人')} → 4. ${CN('就近','就近聯絡人')}（就近聯絡人）。由家人判斷是否撥打 119；門市不參與緊急處理。未成年成員不接收異常通知。</div></div></div>`},
 plan:()=>{const H=S.hh,p=H&&H.plan;return `${hdr('長輩關懷')}<div class="scroll" style="padding-top:12px">
- ${J()&&p?`<div class="card"><div class="muted">目前方案</div><b style="font-size:1.1em">${esc(planName(p.plan))}</b><div class="muted">每月 ${fmt(p.monthly)}｜不綁約，可由兄弟姊妹分攤</div></div>
+ ${J()&&p?`<div class="card"><div class="muted">目前方案</div><b style="font-size:1.1em">${esc(planName(p.plan))}</b><div class="muted">${p.monthly?`每月 ${fmt(p.monthly)}｜不綁約`:`一次付清 ${fmt(BUNDLE_PRICE[p.plan]||p.one_time)}｜不收月費`}，可由兄弟姊妹分攤</div></div>
  <div class="card" style="padding:4px 14px"><button class="row" data-req="方案升級" style="width:100%"><span>加購揪食光，或升級揪全家<span class="muted" style="display:block;font-size:.85em">擴展期開放；先登記，開放時優先通知</span></span><span class="chev">›</span></button><button class="row" data-req="改為年繳" style="width:100%"><span>改為年繳（10 付 12）</span><span class="chev">›</span></button><button class="row" data-req="修改第二聯絡人" style="width:100%"><span>修改第二聯絡人<span class="muted" style="display:block;font-size:.85em">目前：${CN('第二聯絡人','尚未設定')}</span></span><span class="chev">›</span></button></div>
  <div class="card"><b>取消長輩關懷</b><div class="muted" style="margin:4px 0 10px">月付不綁約，當期結束後停止服務；設備歸您所有，家電檔案仍可免費使用。</div><button class="btn ghost" data-req="取消方案" style="margin:0">申請取消</button></div>`
  :S.ph>=2&&p?`<div class="card"><b>方案${p.status==='待確認'?'待確認':'已確認'}</b><div class="muted" style="margin:4px 0 10px">${esc(planName(p.plan))}｜${p.monthly?'每月 '+fmt(p.monthly):'無月費'}；長輩關懷在到府安裝完成後啟用。</div><button class="btn" data-go="pl">查看專屬方案</button></div>`
  :`<div class="card"><b>尚未啟用長輩關懷</b><div class="muted" style="margin:4px 0 10px">家電檔案已免費為您服務。需要關懷長輩的日常時，可以先做 AR 量測與居家診斷，或預約門市諮詢。</div><button class="btn" data-go="b1">開始居家安全評估</button></div>`}
  <div class="card" style="padding:4px 14px"><button class="row" data-a="ntStart" style="width:100%"><span>異常時會怎麼通知？看演練</span><span class="chev">›</span></button></div>
  <div class="card"><b>揪居家怎麼一步步長大</b><div class="muted" style="font-size:.85em;margin:2px 0 8px">試點先做揪夜安，其他方案達標後依序開放；先登記，開放時優先通知</div>
- ${[['試點期','第 1–6 月','now','揪夜安（臥室到浴室）組合包一次付清（夜燈組 $3,399 起）；高雄三民區 民族店、澄清店、三民中華店'],['擴展期','約第 7–15 月','','揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699；保養、換新與以租代買；產險、居家清潔、租賃夥伴；長輩關懷 2.0'],['延伸期','單店約 194 戶以上','','育兒與寵物家庭；揪夥伴商用版（日照、住宿機構、租屋代管、民宿，不含長輩關懷通知）；新家與老宅翻修 AR 配置']].map(([n,t,c,d])=>`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line,#eee)"><div style="flex:none;width:74px"><b style="color:${c?'#D4003C':'inherit'}">${n}</b><div class="muted" style="font-size:.78em">${t}</div></div><div style="font-size:.88em;line-height:1.6">${c?'<span class="tag ok">目前</span> ':''}${d}</div></div>`).join('')}
+ ${[['試點期','第 1–6 月','now','揪夜安（臥室到浴室）組合包一次付清（夜燈組 $3,399 起）；高雄三民區 民族店、澄清店、三民中華店'],['擴展期','約第 7–15 月','','揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699；保養、換新與以租代買；產險、居家清潔、租賃夥伴；長輩關懷 2.0'],['延伸期','單店約 194 戶以上〔待重算〕','','育兒與寵物家庭；揪夥伴商用版（日照、住宿機構、租屋代管、民宿，不含長輩關懷通知）；新家與老宅翻修 AR 配置']].map(([n,t,c,d])=>`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line,#eee)"><div style="flex:none;width:74px"><b style="color:${c?'#D4003C':'inherit'}">${n}</b><div class="muted" style="font-size:.78em">${t}</div></div><div style="font-size:.88em;line-height:1.6">${c?'<span class="tag ok">目前</span> ':''}${d}</div></div>`).join('')}
  <button class="row" data-go="x0" style="width:100%;margin-top:4px"><span>看擴展期與延伸期會開放什麼</span><span class="chev">›</span></button><button class="row" data-req="擴展期方案登記" style="width:100%;margin-top:4px"><span>登記擴展期方案</span><span class="chev">›</span></button></div></div>`}
 });
 
@@ -1233,7 +1233,7 @@ hc:()=>{const h=(S.hh?S.hh.devices:[]).find(d=>d.id===S.hc);if(!h)return V.m2();
  ${window.JJJS2?JJJS2.entry('hc',h):''}
  <div class="pad"><button class="btn ghost" data-a="back">回到揪居家</button></div></div>`}
 });
-const TSTEPS=[['m','量測動線寬度與門檻','床邊到浴室門口的走道寬度、浴室門檻高度，寫入驗收清單'],['ph0','拍攝施工前照片','只拍設備位置，不拍人；浴室內部須長輩同意'],['g','安裝閘道器並連線','確認家中網路，並與先前裝好的夜燈配對'],['s','門窗感測器 ×2（浴室門、臥室門）','黏貼於門框，測試開關觸發'],['b','浴室緊急按鈕','安裝於馬桶旁，長輩伸手可及高度'],['scan','掃描設備序號','自動登錄家電檔案（各產品團隊共用）'],['fine','請長輩按一次「我很好」','確認長輩知道怎麼結束詢問'],['test','送出測試通知給家人','家人的 App 收到測試訊息'],['ph1','拍攝完工後照片','與施工前照片同角度，附在完工報告'],['rc','包材與廢電池帶回','紙箱、包材與替換下的舊電池帶回門市回收'],['teach','一對一教學與紙本說明','留下「我很好」與夜燈使用說明卡，貼在床邊']];
+const TSTEPS=[['m','量測動線寬度與門檻','床邊到浴室門口的走道寬度、浴室門檻高度，寫入驗收清單'],['ph0','拍攝施工前照片','只拍設備位置，不拍人；浴室內部須長輩同意'],['g','WiZ 球泡裝上並連 Wi‑Fi','確認家中 Wi‑Fi，在 WiZ App 與先前裝好的夜燈配對'],['s','WiZ 動作感應器 ×1（浴室門口）','貼在浴室門口牆面，走過測試觸發'],['b','KINYO 呼叫鈴','按鈕放在馬桶旁或床邊，長輩伸手可及；接收器放家人或客廳，按一次測試會響'],['scan','掃描設備序號','自動登錄家電檔案（各產品團隊共用）'],['fine','請長輩按一次「我很好」','確認長輩知道怎麼結束詢問'],['test','送出測試通知給家人','家人的 App 收到測試訊息'],['ph1','拍攝完工後照片','與施工前照片同角度，附在完工報告'],['rc','包材與廢電池帶回','紙箱、包材與替換下的舊電池帶回門市回收'],['teach','一對一教學與紙本說明','留下「我很好」與夜燈使用說明卡，貼在床邊']];
 function TS(){return S.tech||(S.tech={st:{},diff:'',done:false,insp:false})}
 Object.assign(V,{
 t1:()=>{const L=S.orders,T=L?L.filter(isToday):null;return `${stf('今日工單',false)}<div class="scroll">
@@ -1369,7 +1369,7 @@ function ipTL(H,o,p,d,steps){o=o||{};const st=o.status||'',pk=H.packages||[];
  const L=[['門市店員','整合報價',mdx(p&&p.created_at)],['長輩本人','確認同意',mdx(p&&p.confirmed_at)],['施工師傅','先做需動工項目',dd],['師傅','安裝設備',dd],['長輩','逐區驗收',acc]];
  const R=L.map(([w,t,dt],i)=>i<idx?['dn',dt,w,t]:i===idx?['cu',dt||'現在',w+'｜'+(i===4?'等你驗收':'進行中'),i===3&&now?t+'，'+now:t]:['td','',w,t]);
  return `<div class="sec">服務進度 ${idx===5?'<span class="tag ok">已完工</span>':''}</div><div class="card">${JT(R)}<div class="muted" style="font-size:.82em;margin-top:2px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；前一步沒完成，後一步顯示等待。</div></div>`}
-function IPSF(sel){return [['出發','師傅已出發','師傅'],['到府','到府，開始安裝','先與'+EN()+'確認夜燈位置'],['照明','夜間照明完成','師傅裝好夜燈與門檻提示燈條'],['安裝','關懷設備安裝完成','設備序號登錄到家電檔案'],['檢查','網路與通知檢查完成','確認閘道器連線'],['測試',EN()+'測試「我很好」按鈕','長輩知道怎麼結束詢問'],['完工','完工，長輩關懷啟用','完工報告同步到 App']]}
+function IPSF(sel){return [['出發','師傅已出發','師傅'],['到府','到府，開始安裝','先與'+EN()+'確認夜燈位置'],['照明','夜間照明完成','師傅裝好夜燈與門檻提示燈條'],['安裝','關懷設備安裝完成','設備序號登錄到家電檔案'],['檢查','網路與通知檢查完成','確認 WiZ 設備連上家中 Wi‑Fi'],['測試',EN()+'測試「我很好」按鈕','長輩知道怎麼結束詢問'],['完工','完工，長輩關懷啟用','完工報告同步到 App']]}
 function chainHTML(){return `<div><b>1</b><span><b style="all:unset;font-weight:700">先問長輩</b>：燈光、語音，再撥家中電話</span></div>
   <div><b>2</b><span>通知家人${ON()}：LINE 加語音來電</span></div>
   <div><b>3</b><span>第二聯絡人${CN('第二聯絡人','（尚未設定）')}</span></div>
@@ -1381,7 +1381,7 @@ const PIC={light:'燈',door:'門',btn:'鈕',gw:'閘',motion:'感',strip:'條',ou
 const STC={plan:'#D4003C',done:'#A3002E',diff:'#FF7A59',lock:'#BDBBB5'};
 function hpInv(sx,sy){const h=HPH,v=sy-(2.5-HPJ.FT)*24,a=h[0]-h[6]*sx,b=h[1]-h[7]*sx,c=h[3]-h[6]*v,d=h[4]-h[7]*v,e=sx-h[2],f=v-h[5],det=a*d-b*c;return [(e*d-b*f)/det,(a*f-c*e)/det]}
 function DPINS(sel,th){const P=[],add=(id,pkg,k,label,x,y,room)=>P.push({id,pkg,k,label,x,y,room,st:'plan'});
- if(sel.night){add('L1','B','light','感應小夜燈｜床邊',3.08,1.0,'臥室');add('L2','B','light','感應小夜燈｜走道',4.2,3.66,'走道');add('L3','B','light','感應小夜燈｜浴室門口',5.3,3.25,'浴室');add('D1','A','door','門窗感測器｜浴室門',4.75,3.5,'浴室');add('D2','A','door','門窗感測器｜大門',8.1,8.0,'玄關');add('BT','A','btn','浴室緊急按鈕',5.8,1.0,'浴室');add('GW','A','gw','閘道器｜客廳',6.5,6.0,'客廳')}
+ if(sel.night){add('L1','B','light','感應小夜燈｜床邊',3.08,1.0,'臥室');add('L2','B','light','感應小夜燈｜走道',4.2,3.66,'走道');add('L3','B','light','感應小夜燈｜浴室門口',5.3,3.25,'浴室');add('D1','A','door','WiZ 動作感應器｜浴室門口',4.75,3.5,'浴室');add('D2','A','door','門窗感測器｜大門',8.1,8.0,'玄關');add('BT','A','btn','KINYO 床邊呼叫鈴｜浴室',5.8,1.0,'浴室');add('GW','A','gw','WiZ 全彩球泡｜客廳',6.5,6.0,'客廳')}
  if(sel.morning){add('M1','A','motion','人體感測器｜客廳',5.4,6.4,'客廳');add('D3','A','door','門窗感測器｜臥室門',2.0,3.5,'臥室')}
  if(th!=null&&th>0.5)add('N1','B','strip','門檻提示燈條｜浴室門檻 '+th+' cm',5.15,3.5,'浴室');
  return P}
@@ -1521,8 +1521,8 @@ function cmpSet(id,p){CMP[id]=CMP[id]||{};CMP[id].p=p;const w=document.querySele
 
 // ===== 師傅施工清單：依區域分組、依施工順序編號；圖上只標號碼 =====
 const TSC={todo:['#D4003C','待施工'],done:['#A3002E','已完成'],diff:['#FF7A59','差異／暫停'],other:['#BDBBB5','其他人員／未解鎖']};
-const ACHK={'臥室':'從床上起身，床邊夜燈會自己亮','走道':'走到走道，夜燈一路亮到浴室門口','浴室':'浴室門檻燈條看得到，緊急按鈕坐著也按得到','玄關':'開關一次大門，家人手機收到測試','客廳':'閘道器燈號正常','收尾':'按一次「我很好」，詢問就結束；說明卡貼在床邊'};
-const PIN_SPEC={light:'感應小夜燈｜離地約 30 cm、朝走道方向',door:'門窗感測器｜貼在門框上緣，磁條對齊',btn:'浴室緊急按鈕｜馬桶旁，坐著伸手按得到',gw:'閘道器｜客廳插座旁，離地 1 公尺以上',motion:'人體感測器｜牆角約 2 公尺高',strip:'門檻提示燈條｜貼在門檻前緣',outlet:'床邊插座｜由師傅加裝'};
+const ACHK={'臥室':'從床上起身，床邊夜燈會自己亮','走道':'走到走道，夜燈一路亮到浴室門口','浴室':'浴室門檻燈條看得到，呼叫鈴按鈕坐著也按得到','玄關':'開關一次大門，家人手機收到測試','客廳':'WiZ 球泡連上家中 Wi‑Fi','收尾':'按一次「我很好」，詢問就結束；說明卡貼在床邊'};
+const PIN_SPEC={light:'感應小夜燈｜離地約 30 cm、朝走道方向',door:'WiZ 動作感應器｜貼在浴室門口牆面，朝走道方向',btn:'KINYO 呼叫鈴｜按鈕放馬桶旁，坐著伸手按得到',gw:'WiZ 全彩球泡｜換上客廳燈座，需家中 Wi‑Fi',motion:'人體感測器｜牆角約 2 公尺高',strip:'門檻提示燈條｜貼在門檻前緣',outlet:'床邊插座｜由師傅加裝'};
 function pkMine(o,c){const k=(o.packages||[]).find(x=>x.code===c);return !!(k&&k.mine)}
 function tState(t){if(t.done)return 'done';if(t.pin&&t.pin.st==='diff'||t.paused)return 'diff';if(!t.mine||t.locked)return 'other';return 'todo'}
 const MATI={D2:'安裝方式：背膠固定。門框為鋁框，依家人選定的背膠固定、不鑽孔；先清潔表面再貼合（AI 推薦・家人選定）',N1:'地板：磁磚。選磁磚用止滑條，貼在門檻內側（AI 辨識・家人已確認）'};
@@ -1941,7 +1941,7 @@ boot();
 async function tourDiag(){if(!S.meas||!Object.keys(S.meas).length)S.meas={corridor_cm:AR_RES.corridor_cm,threshold_cm:AR_RES.threshold_cm,bed_bath_m:AR_RES.bed_bath_m,outlets:AR_RES.outlets};
  const ans={live:'剛開始一個人住',night:'一晚兩次以上',light:'偏暗',phone:'只會接電話',worry:'夜間跌倒沒人知道'};
  applyHome(await api('/assessments',{method:'POST',body:{answers:ans,measures:S.meas,filled_by:'child',duration_s:S.d0?Math.round((Date.now()-S.d0)/1000):240}}));S.d0=null;S.stack=['home','b3'];render()}
-async function tourDiff(){await tourOrder();const o=S.order;S.order=await api('/tech/orders/'+o.id+'/diffs',{method:'POST',body:{pin_id:'D1',level:'輕微',text:'浴室門是推拉門，門窗感測器改用側裝支架',photo:true}});S.tpin='D1';S.ttab='work';S.tsel='pin:D1';S.topen='浴室';S.stack=['t1','tc'];render();toast('已送出差異回報，門市店員端會收到')}
+async function tourDiff(){await tourOrder();const o=S.order;S.order=await api('/tech/orders/'+o.id+'/diffs',{method:'POST',body:{pin_id:'D1',level:'輕微',text:'浴室門口牆面是磁磚，WiZ 動作感應器改用側裝支架',photo:true}});S.tpin='D1';S.ttab='work';S.tsel='pin:D1';S.topen='浴室';S.stack=['t1','tc'];render();toast('已送出差異回報，門市店員端會收到')}
 async function tourOrder(){if(!S.order){const d=await api('/tech/orders');S.orders=d.orders;S.today=d.today;S.order=d.orders.find(o=>o.status!=='已完成')||d.orders[0]}if(!S.order)throw new Error('沒有工單');S.order=await api('/tech/orders/'+S.order.id)}
 async function tourFinish(){await tourOrder();let T=taskList(S.order);await techStart('A');
  for(const t of T.filter(x=>x.pkg==='A'&&!x.done&&x.pin))S.order=await api('/tech/orders/'+S.order.id+'/pins/'+t.pin.id,{method:'POST',body:{st:'done'}});
@@ -1966,6 +1966,6 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
-<script src="s54.js?v=20261214all"></script><script src="stage2.js?v=20261214all"></script><script src="family.js?v=20261214all"></script><script src="svmap.js?v=20261207z"></script><script src="track.js?v=20261213e"></script><script src="repair.js?v=20261214all"></script><script src="booking.js?v=20261213e"></script><script src="svc4.js?v=20261213e"></script><script src="appl.js?v=20261213e"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261212b"></script><script src="book5.js?v=20261213e"></script><script src="plan3.js?v=20261214all"></script><script src="scen.js?v=20261214all"></script><script src="legal4.js?v=20261207z"></script><script src="xp.js?v=20261214all"></script><script src="tpl.js?v=20261207z"></script><script src="ai.js?v=20261214all"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261207z"></script><script src="ref.js?v=20261214all"></script><script src="pilot7.js?v=20261207a"></script><script src="amb8.js?v=20261207z"></script><script src="card9.js?v=20261213k"></script><script src="bb15.js?v=20261214all"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261206a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261207z"></script><script src="b4.js?v=20261214all"></script><script src="shop.js?v=20261214all"></script><script src="shopar.js?v=20261213g"></script><script src="fs-app.js?v=20261213e"></script><script src="tech3.js?v=20261207z"></script><script src="svcpk.js?v=20261207z"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261214all"></script><script src="diag5.js?v=20261214all"></script><script src="s50.js?v=20261214all"></script><script src="visit.js?v=20261214all"></script><script src="s54b.js?v=20261214all"></script><script src="s54c.js?v=20261214all2"></script><script src="s61.js?v=20261213a"></script>
+<script src="s54.js?v=20261214all"></script><script src="stage2.js?v=20261214rv"></script><script src="family.js?v=20261214all"></script><script src="svmap.js?v=20261207z"></script><script src="track.js?v=20261213e"></script><script src="repair.js?v=20261214rv"></script><script src="booking.js?v=20261213e"></script><script src="svc4.js?v=20261213e"></script><script src="appl.js?v=20261213e"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261212b"></script><script src="book5.js?v=20261213e"></script><script src="plan3.js?v=20261214all"></script><script src="scen.js?v=20261214rv"></script><script src="legal4.js?v=20261207z"></script><script src="xp.js?v=20261214all"></script><script src="tpl.js?v=20261207z"></script><script src="ai.js?v=20261214all"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261207z"></script><script src="ref.js?v=20261214all"></script><script src="pilot7.js?v=20261207a"></script><script src="amb8.js?v=20261207z"></script><script src="card9.js?v=20261213k"></script><script src="bb15.js?v=20261214all"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261206a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261207z"></script><script src="b4.js?v=20261214all"></script><script src="shop.js?v=20261214all"></script><script src="shopar.js?v=20261213g"></script><script src="fs-app.js?v=20261213e"></script><script src="tech3.js?v=20261207z"></script><script src="svcpk.js?v=20261207z"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261214all"></script><script src="diag5.js?v=20261214all"></script><script src="s50.js?v=20261214all"></script><script src="visit.js?v=20261214all"></script><script src="s54b.js?v=20261214all"></script><script src="s54c.js?v=20261214rv"></script><script src="s61.js?v=20261214rv"></script>
 <script src="guide.js?v=20261213f"></script></body>
 </html>

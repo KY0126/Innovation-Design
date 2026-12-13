@@ -130,3 +130,27 @@ test('截圖：x35d 手機版', async ({ page }) => {
   await page.waitForSelector('#view .espd');
   await page.screenshot({ path: '/home/claude/mock-home/s59impl_shop_light.png' });
 });
+
+test('第三款組合包 b3（夜燈＋防滑＋扶手組 $6,799）：門市店員建立方案後存成 b3，家庭 App 與門市電腦版都顯示扶手組；adv 仍是揪全家', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html');
+  await page.waitForFunction(() => window.JJJ && window.JJJ.api);
+  const r = await page.evaluate(async () => {
+    const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
+    await fetch('/api/auth/login', { method: 'POST', headers: H, body: JSON.stringify({ email: 'advisor@example.com', password: 'demo1234' }) });
+    const cs = await (await fetch('/api/advisor/households')).json().catch(() => ({}));
+    const hid = ((cs.households || []).find(h => h.elder_name === '黃先生') || {}).id || 2;
+    const post = await (await fetch('/api/advisor/plans', { method: 'POST', headers: H, body: JSON.stringify({ household_id: hid, sel: { night: 1 }, plan: 'b3', pay: 'm', c2n: '黃大哥' }) })).json();
+    const plan = await (await fetch('/api/advisor/plan/' + hid)).json();
+    return { hid, post, plan, name: window.JJJ.planName('b3'), adv: window.JJJ.planName('adv') };
+  });
+  expect(r.post.error, JSON.stringify(r.post)).toBeUndefined();
+  expect(r.post.totals.one).toBe(6799);
+  expect(r.post.totals.m).toBe(0);
+  const pl = r.plan.plan || r.plan;
+  expect(pl.plan).toBe('b3'); expect(pl.one_time).toBe(6799); expect(pl.monthly).toBe(0);
+  expect(r.name).toBe('揪夜安組合包｜夜燈＋防滑＋扶手組');
+  expect(r.adv).toBe('揪全家｜全屋套餐');
+  await page.goto(`/jiujujia/consultant.html?view=case&hid=${r.hid}&tab=0`);
+  await expect(page.locator('#view, body').first()).toContainText('夜燈＋防滑＋扶手組　一次付清 NT$6,799');
+  expect(errs).toEqual([]);
+});

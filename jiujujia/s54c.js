@@ -169,7 +169,7 @@
       body = `<div class="s54czg"><div class="sec4 t4">已開放（${zOn.length}）</div>${zOn.map(([n, sp, img]) => `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`).join('')}
         <div class="hr4"></div><div class="sec4">未開放（${zOff.length}）</div>${zOff.map(([n, sp, img]) => `<div class="card s54cz s54czoff dv"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></div>`).join('')}</div>
         <div class="card" style="margin:12px 20px"><b>揪全家｜全屋方案</b><div class="muted" style="font-size:13px;margin-top:2px">四個場域都投完後整理全屋清單</div></div>
-        <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折扣碼（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
+        <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折價券（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
     } else if (tab === 'pro') {
       body = `<div class="card" style="margin-top:12px"><b>全國電子全店評選｜揪居家是入口之一</b><div class="muted" style="font-size:13px;margin-top:2px">金牌店長、外部專家與師傅每類選一項，附一句評語（名單由全國電子決定）。與網友票分開計、分開公布。</div><div style="font-size:13px;margin-top:6px">評分加一項「長輩友善」：操作簡單、字大、安全設計</div></div>
         <div class="card" style="margin:12px 20px"><b>師傅獎｜好安裝、好維修</b><div class="muted" style="font-size:13px;margin-top:2px">到府的師傅評分：安裝快不快、要不要鑽孔、零件好不好換</div></div>
@@ -184,8 +184,8 @@
   V.awardz = () => {
     const n = nVoted(), done = n === CATS.length;
     return `${hdr('揪夜安｜臥室到浴室')}<div class="scroll" style="padding-top:12px"><div class="card" data-s54czp="1"><div class="muted" style="font-size:13px">全國電子年度好物大賞｜網友票選組</div><b>揪夜安已投 ${n}／3 類</b>${`<div class="s54cstp zp">${CATS.map((c, i) => `<div class="c">${circ(i + 1, st.votes[c[0]] ? 'dn' : 'td')}<div class="t ${st.votes[c[0]] ? 'dn' : 'td'}">${c[1]}</div></div>`).join('')}</div>`}</div>
-      ${done ? `<div class="card" data-s54ccoupon="1"><b>揪夜安投完了，送你 $100 折扣碼</b><div class="muted" style="font-size:13px;margin-top:2px">示範；實際面額由全國電子決定。參加就送，與投給誰無關，已放進你的折價券。</div></div>`
-        : `<div class="card"><b>再投 ${CATS.length - n} 類，揪夜安就投完了</b><div class="muted" style="font-size:13px;margin-top:2px">投完送 $100 折扣碼（參加就送，與投給誰無關）；1/20 公布後，得獎商品另有優惠</div></div>`}
+      ${done ? `<div class="card" data-s54ccoupon="1"><b>揪夜安投完了，送你 $100 折價券</b><div class="muted" style="font-size:13px;margin-top:2px">示範；實際面額由全國電子決定。參加就送，與投給誰無關，已放進你的折價券。</div></div>`
+        : `<div class="card"><b>再投 ${CATS.length - n} 類，揪夜安就投完了</b><div class="muted" style="font-size:13px;margin-top:2px">投完送 $100 折價券（參加就送，與投給誰無關）；1/20 公布後，得獎商品另有優惠</div></div>`}
       ${CATS.map(catCard).join('')}<div style="height:12px"></div></div>`;
   };
 
@@ -257,7 +257,7 @@
     if (a === 'atab') { st.atab = x; save(); render(); return; }
     if (a === 'zone2') { go('awardz'); return; }
     if (a === 'opt') { if (st.votes[x]) { st.votes[x] = y; save(); toast('已改票'); } else st.pick[x] = y; save(); render(); return; }
-    if (a === 'cast') { const p = st.pick[x]; if (!p) return; st.votes[x] = p; delete st.pick[x]; save(); toast(nVoted() === CATS.length ? '揪夜安投完了，$100 折扣碼已放進折價券' : '已投票'); render(); return; }
+    if (a === 'cast') { const p = st.pick[x]; if (!p) return; st.votes[x] = p; delete st.pick[x]; save(); toast(nVoted() === CATS.length ? '揪夜安投完了，$100 折價券已放進「我的折價券」' : '已投票'); render(); return; }
     if (a === 'pubdemo') { st.pub = true; save(); toast('示範：已模擬公布結果'); render(); return; }
     if (a === 'cirx') { st.cirx = !st.cirx; save(); rr(); return; }
   }, true);

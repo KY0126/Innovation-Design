@@ -1,6 +1,6 @@
 // 揪居家｜全國修繕工坊接入（示範版）
 // ① 工作包帶入修繕工坊預約 ② 師傅卡標示修繕工坊 ③ 雷達打卡上班 ④ 長輩給 4 碼打卡碼 ⑤ 師傅輸入才開工
-// ⑥ LINE 通知家人（示意） ⑦ 完工報告主動顯示師傅施工紀錄 ⑧ 家電檔案顯示保固到期、接月費
+// ⑥ LINE 通知家人（示意） ⑦ 完工報告主動顯示師傅施工紀錄 ⑧ 家電檔案顯示保固到期、接揪夜安安心會員（擴展期）
 // 進門與完工時間只在背景記錄（給門市與總部看工時），不顯示給家人與師傅。資料存在瀏覽器（示範）。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -177,7 +177,7 @@
       ${jobItems().map(x => `<div class="row"><span>${esc(x.split(' ×')[0])}</span><span>×${esc(x.split(' ×')[1] || '1')}</span></div>`).join('')}
       <div class="row"><span>更換配件</span><span style="text-align:right">${esc(o.diff ? '依現場回報：' + o.diff : '無')}</span></div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">保固</div><div class="row"><span>施工保固</span><span>1 年｜到 ${until.getFullYear()}/${md(until)}</span></div><div class="row"><span>商品保固</span><span>已寫進家電檔案</span></div>
-      <div class="rs" style="margin:4px 0 8px;color:#C42D5A">${md(remind)} 提醒：保固到期前，由揪居家月費接手</div></div>
+      <div class="rs" style="margin:4px 0 8px;color:#C42D5A">${md(remind)} 提醒：保固到期前，可由揪夜安安心會員（擴展期）接手</div></div>
     <div class="card"><b>給${esc(techOf(o))}評分</b><div class="rwStar" role="group" aria-label="評分">${[1, 2, 3, 4, 5].map(i => `<button data-a="rwStar" data-i="${i}" class="${i <= st ? 'on' : ''}" aria-label="${i} 顆星" aria-pressed="${i <= st}">★</button>`).join('')}</div></div>
     <div class="pad"><button class="btn" data-a="rwShare">分享給家人（LINE）</button></div></div>`;
   };
@@ -226,7 +226,7 @@
         ['', '擺擺看', '改善前後已存', ''],
         ['', 'AR 量測', (m.corridor_cm ? '走道 ' + m.corridor_cm + ' cm' : '') + (m.threshold_cm != null ? '、門檻 ' + m.threshold_cm + ' cm' : ''), '']];
       const first = document.createElement('div'); sc.prepend(first);
-      const el = add(`<div class="card"><div class="muted" style="font-size:.88em">下一件事</div><b>施工保固 ${until.getFullYear()}/${md(until)} 到期</b><div class="muted" style="font-size:.88em">接手方案：揪夜安月費（含年度到府健檢）</div></div>`, first); first.remove();
+      const el = add(`<div class="card"><div class="muted" style="font-size:.88em">下一件事</div><b>施工保固 ${until.getFullYear()}/${md(until)} 到期</b><div class="muted" style="font-size:.88em">接手方案：揪夜安安心會員（擴展期）</div></div>`, first); first.remove();
       add(`<div class="card"><b>服務紀錄</b><div class="rwTL">${tl.map(([d, t, sub, g], i) => `<div class="${i === 0 ? 'on' : ''}"><i></i><div style="flex:1">${d ? `<div class="muted" style="font-size:.8em">${d}</div>` : ''}<b style="font-size:.95em">${esc(t)}</b><div class="muted" style="font-size:.85em">${esc(sub || '')}</div></div>${g ? `<button class="btn ghost" style="margin:0;width:auto;align-self:center" data-go="${g}">查看</button>` : ''}</div>`).join('')}</div></div>`, el);
     }
   });

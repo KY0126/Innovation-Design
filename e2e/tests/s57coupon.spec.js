@@ -39,7 +39,7 @@ test('我的折價券：可使用分三段（到門市出示、App 預約時自�
 test('預約頁有可用的 App 自動套用折價券時顯示一行「已自動套用」', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'chen@example.com');
   await go(page, 'b4');
-  await expect(page.locator('[data-cpauto]')).toHaveText(/已自動套用：揪夜安月費首月免費\s*−\$299/);
+  await expect(page.locator('[data-cpauto]')).toHaveText(/已自動套用：揪夜安組合包折 \$100\s*−\$100/);
   expect(errs).toEqual([]);
 });
 

@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     { id: 'food', n: '揪食光｜廚房', field: 'food', monthly: 200, one: 0, phase: 1, g: '場域加購' },
     { id: 'tv', n: '揪團聚｜客廳', field: 'tv', monthly: 150, one: 0, phase: 1, g: '場域加購' },
     { id: 'wash', n: '揪清爽｜洗衣陽台', field: 'wash', monthly: 100, one: 0, phase: 1, g: '場域加購' },
-    { id: 'all', n: '揪全家｜全屋方案', field: 'all', monthly: 699, one: 0, phase: 1, g: '方案', note: '四個場域一起顧，比分開訂每月省 200 元；首年設定費減免' },
+    { id: 'all', n: '揪全家｜全屋套餐', field: 'all', monthly: 699, one: 0, phase: 1, g: '方案', note: '四個場域一起顧，比分開訂每月省 200 元；首年設定費減免' },
     { id: 'rent_washer_36', n: '以租代買｜洗脫烘洗衣機 36 期', monthly: 890, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'rent_washer_60', n: '以租代買｜洗脫烘洗衣機 60 期', monthly: 590, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'ins', n: '延保搭居家意外險', monthly: 99, one: 0, phase: 1, g: '異業加購', note: '合作產險；保費計算不使用長輩關懷資料' },
@@ -411,4 +411,52 @@ CREATE TABLE IF NOT EXISTS biz_repairs (id INTEGER PRIMARY KEY, site_id INTEGER 
   metric({ g: '延伸期與商用', k: 'biz_rep', l: '商用客戶報修與保養', u: '件', src: 'biz_repairs', f: () => n1('SELECT COUNT(*) AS n FROM biz_repairs') });
   metric({ g: '延伸期與商用', k: 'biz_open', l: '商用待派工', u: '件', src: 'biz_repairs', f: () => n1("SELECT COUNT(*) AS n FROM biz_repairs WHERE status='待派工'") });
   S.cases = cases; S.summary = summary; S.now = now; S.lastId = lastId;
+  // ===================== S59｜補正打包後端的揪夜安舊常數（backend.js 是打包檔，不手改） =====================
+  // 1. 組合包第三款 b3＝夜燈＋防滑＋扶手組 $6,799：後端只認 basic／two，收到 b3 會存成 basic，這裡寫回 b3。
+  //    adv 仍是「揪全家｜全屋套餐」（擴展期），不是組合包。
+  // 2. 關懷設備改成 WiZ 動作感應器 PW007、WiZ 全彩球泡 PW004、KINYO 床邊呼叫鈴 DB-371（不需閘道器）。
+  //    D2「門窗感測器｜大門」先保留：完整版導覽第 22 步（大門鋁框背膠）用到，要改導覽另案確認。
+  const B3 = { n: '揪夜安組合包｜夜燈＋防滑＋扶手組', one: 6799 };
+  const CARE_D = '感應夜燈 3、WiZ 動作感應器 1、WiZ 全彩球泡 1、KINYO 床邊呼叫鈴 1';
+  const DEV_MAP = { '閘道器': 'WiZ 全彩球泡', '門窗感測器': 'WiZ 動作感應器', '浴室緊急按鈕': 'KINYO 床邊呼叫鈴' };
+  const PIN_MAP = { D1: ['door', 'WiZ 動作感應器｜浴室門口'], BT: ['btn', 'KINYO 床邊呼叫鈴｜浴室'], GW: ['gw', 'WiZ 全彩球泡｜客廳'] };
+  function fixCare() {
+    try {
+      let dirty = 0;
+      for (const [o, n] of Object.entries(DEV_MAP)) {
+        const r = one("SELECT COUNT(*) AS n FROM devices WHERE source='到府安裝' AND name=?", [o]);
+        if (r && r.n) { run("UPDATE devices SET name=?, qty=1 WHERE source='到府安裝' AND name=?", [n, o]); dirty = 1; }
+      }
+      for (const v of all("SELECT id, pins FROM plan_versions WHERE pins LIKE '%閘道器%' OR pins LIKE '%門窗感測器｜浴室門%' OR pins LIKE '%浴室緊急按鈕%'")) {
+        const P = parse(v.pins); if (!Array.isArray(P)) continue;
+        const Q = P.map(x => PIN_MAP[x.id] && x.k === PIN_MAP[x.id][0] ? { ...x, label: PIN_MAP[x.id][1] } : x);
+        run('UPDATE plan_versions SET pins=? WHERE id=?', [JSON.stringify(Q), v.id]); dirty = 1;
+      }
+      if (dirty) persist();
+    } catch (e) { }
+  }
+  S.start().then(fixCare);
+  const fC = window.fetch;
+  const patchJ = async (r, fn) => { try { const d = await r.clone().json(); fn(d); return new Response(JSON.stringify(d), { status: r.status, headers: { 'Content-Type': 'application/json' } }); } catch (e) { return r; } };
+  window.fetch = async (u, o = {}) => {
+    const url = typeof u === 'string' ? u : (u && u.url) || '';
+    const method = (o.method || 'GET').toUpperCase();
+    const r = await fC(u, o);
+    if (!/\/api\//.test(url) || !r.ok) return r;
+    if (method === 'GET' && /\/api\/config(\?|$)/.test(url)) return patchJ(r, d => {
+      if (d.plans && !d.plans.b3) d.plans.b3 = { n: B3.n, m: 0, one: B3.one };
+      if (Array.isArray(d.catalog)) d.catalog = d.catalog.map(c => c.id === 'night' ? { ...c, d: CARE_D } : c);
+      if (d.install_devices && d.install_devices.night) d.install_devices.night = [['WiZ 動作感應器', 1], ['WiZ 全彩球泡', 1], ['感應小夜燈', 3], ['KINYO 床邊呼叫鈴', 1]];
+    });
+    if (method === 'GET') return r;
+    let body = null; try { body = o.body ? JSON.parse(o.body) : null; } catch (e) { }
+    if (method === 'POST' && /\/api\/advisor\/plans(\?|$)/.test(url) && body && body.plan === 'b3') {
+      const pl = one("SELECT id FROM plans WHERE household_id=? ORDER BY id DESC LIMIT 1", [+body.household_id]);
+      if (pl) { run("UPDATE plans SET plan_code='b3', one_time=?, monthly=0 WHERE id=?", [B3.one, pl.id]); persist(); }
+      fixCare();
+      return patchJ(r, d => { if (d.totals && d.totals.guard) Object.assign(d.totals, { one: B3.one, setup: 0, m: 0, y: 0 }); });
+    }
+    fixCare();
+    return r;
+  };
 })();

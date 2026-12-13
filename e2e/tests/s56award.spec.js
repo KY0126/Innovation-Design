@@ -1,4 +1,4 @@
-// 揪居家｜S56 全國電子年度好物大賞（B12 升級）：三個分頁、四個場域（無進度條）、揪夜安投票頁與折扣碼、達人評選組
+// 揪居家｜S56 全國電子年度好物大賞（B12 升級）：三個分頁、四個場域（無進度條）、揪夜安投票頁與折價券、達人評選組
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
@@ -45,11 +45,11 @@ test('S56 大賞頁：三個分頁、四個場域沒有進度元素、揪全家�
   await expect(page.locator('#view')).toContainText('四個場域都投完後整理全屋清單');
   await expect(page.locator('#view')).toContainText('一戶每類一票');
   await expect(page.locator('#view')).toContainText('1/15 前可改票');
-  await expect(page.locator('#view')).toContainText('投完一個場域就送 $100 折扣碼');
+  await expect(page.locator('#view')).toContainText('投完一個場域就送 $100 折價券');
   expect(errs).toEqual([]);
 });
 
-test('S56 揪夜安場域投票頁：每類單選、投完送折扣碼、返回回大賞頁', async ({ page }, info) => {
+test('S56 揪夜安場域投票頁：每類單選、投完送折價券、返回回大賞頁', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'award');
@@ -64,7 +64,7 @@ test('S56 揪夜安場域投票頁：每類單選、投完送折扣碼、返回�
   await page.click('[data-s54c="opt|easy|btn"]'); await page.click('[data-s54c="cast|easy"]');
   await page.click('[data-s54c="opt|bath|mat"]'); await page.click('[data-s54c="cast|bath"]');
   await expect(page.locator('#view')).toContainText('揪夜安已投 3／3 類');
-  await expect(page.locator('#view [data-s54ccoupon]')).toContainText('$100 折扣碼');
+  await expect(page.locator('#view [data-s54ccoupon]')).toContainText('$100 折價券');
   await page.click('#view .top .back');
   await page.waitForTimeout(400);
   await expect(page.locator('#view .top h1')).toHaveText('年度好物大賞');

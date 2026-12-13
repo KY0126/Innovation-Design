@@ -36,6 +36,8 @@
     if (!has('activity_sessions')) w.exec(SQL);
     if (!one('SELECT 1 AS x FROM activity_sessions LIMIT 1')) seedKid();
     if (!one("SELECT 1 AS x FROM config WHERE key='s57_cpn_seed'")) seedCpn();
+    // S59：試點不收月費，舊示範資料的「揪夜安月費首月免費」改成組合包折價券
+    run("UPDATE coupons SET scope='揪夜安組合包', tag='揪夜安新客', where_txt='App 預約適用', face='$100', title='揪夜安組合包折 $100', amount=100 WHERE code='c4' AND scope='揪夜安月費'");
     prepped = w;
   }
 
@@ -45,7 +47,7 @@
     { code: 'c1', kind: 'auto', scope: '施工費', tag: '揪居家會員', where_txt: 'App 預約適用', face: '$200', title: '施工費折 $200', note: '施工費滿 $800 可用', amount: 200, issued_at: '2026-12-01', expires_at: '2026-12-06' },
     { code: 'c2', kind: 'store', scope: '周邊好禮', tag: '周邊好禮', where_txt: '試點門市領取', face: '1F 積木', title: '周邊好禮領取券｜揪揪一家人積木 1F', note: '完成 3 項任務兌換', amount: 0, issued_at: '2026-12-01', expires_at: '2027-06-30', source: '周邊好禮' },
     { code: 'c3', kind: 'store', scope: '居家安全商品', tag: '揪居家會員', where_txt: '門市、線上適用', face: '95 折', title: '居家安全商品 95 折', note: '夜燈、扶手、止滑；最多折 $300', amount: 300, issued_at: '2026-12-01', expires_at: '2026-12-31' },
-    { code: 'c4', kind: 'auto', scope: '揪夜安月費', tag: '揪夜安新訂閱', where_txt: 'App 適用', face: '首月免費', title: '揪夜安月費首月免費', note: '綁定門市發放', amount: 299, issued_at: '2026-12-01', expires_at: '2027-01-31' },
+    { code: 'c4', kind: 'auto', scope: '揪夜安組合包', tag: '揪夜安新客', where_txt: 'App 預約適用', face: '$100', title: '揪夜安組合包折 $100', note: '綁定門市發放', amount: 100, issued_at: '2026-12-01', expires_at: '2027-01-31' },
     { code: 'c5', kind: 'store', scope: '施工費', tag: '揪居家會員', where_txt: '門市適用', face: '9 折', title: '冷氣清洗 9 折', note: '冷氣清洗', amount: 0, issued_at: '2026-11-01', expires_at: '2026-11-30', used_at: '2026-11-20 15:10:00', used_note: '高雄民族店｜11/20 使用' }];
   function seedCpn() {
     // 陳小姐有兩個示範帳號（chen、zhang＝第 1 天門市端的林媽媽家，見 store11.js），兩個都放示範券

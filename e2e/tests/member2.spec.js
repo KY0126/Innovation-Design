@@ -78,7 +78,7 @@ test('推薦碼逐字紅框、折價券張數圓圈；我的折價券可使用�
   expect(await page.locator('[data-refcode] span').allInnerTexts()).toEqual(code.split(''));
   await expect(page.locator('[data-refcode] span').first()).toHaveCSS('border-top-color', 'rgb(214, 0, 58)');
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
-  // S57（12/13）：張數改算全部可使用的折價券（推薦好友 2＋周邊好禮、會員 95 折、月費首月免費 3）
+  // S57（12/13）：張數改算全部可使用的折價券（推薦好友 2＋周邊好禮、會員 95 折、揪夜安組合包折 $100 3）
   await expect(page.locator('#view [data-cpn-n]')).toHaveText('5');
   await expect(page.locator('#view [data-cpn-n]')).toHaveCSS('background-color', 'rgb(214, 0, 58)');
   await page.click('#view [data-go="cpn"]');

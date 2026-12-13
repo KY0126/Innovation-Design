@@ -127,13 +127,13 @@
   }, true);
 
   // ---------- S57 預約頁：有適用的 App 自動套用折價券時顯示一行 ----------
-  // 門市預約（揪夜安方案）套用揪夜安組合包、月費券；到府修繕安裝套用施工費券
+  // 門市預約（揪夜安方案）套用揪夜安組合包折價券；到府修繕安裝套用施工費券
   const line = c => c ? `<div class="cpauto" data-cpauto="${esc(c.code)}"><span>已自動套用：${esc(c.title)}</span><b>−${$(c.amount)}</b></div>` : '';
   const ensureC = async () => { try { if (J.LOAD.cpn) await J.LOAD.cpn(); else S.cpns = await api('/home/coupons'); } catch (e) { } };
   const wrapLoad = k => { const L0 = J.LOAD[k]; J.LOAD[k] = async function () { await Promise.all([L0 ? L0.apply(this, arguments) : null, ensureC()]); }; };
   wrapLoad('b4'); wrapLoad('bk');
   const b40 = V.b4;
-  if (b40) V.b4 = () => { const h = b40(), c = J.cpnAuto && J.cpnAuto(['揪夜安組合包', '揪夜安月費']); if (!c || S.vsChg) return h; const i = h.lastIndexOf('<div class="bar">'); return i < 0 ? h : h.slice(0, i) + line(c) + h.slice(i); };
+  if (b40) V.b4 = () => { const h = b40(), c = J.cpnAuto && J.cpnAuto(['揪夜安組合包']); if (!c || S.vsChg) return h; const i = h.lastIndexOf('<div class="bar">'); return i < 0 ? h : h.slice(0, i) + line(c) + h.slice(i); };
   const bk0 = V.bk;
   if (bk0) V.bk = () => { const h = bk0(); if (!/data-bk="submit"/.test(h)) return h; const c = J.cpnAuto && J.cpnAuto(['施工費']); if (!c) return h; const i = h.lastIndexOf('</div><div class="bkNx">'); return i < 0 ? h : h.slice(0, i) + line(c) + h.slice(i); };
 })();

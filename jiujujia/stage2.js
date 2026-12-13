@@ -76,7 +76,7 @@
   Object.assign(V, {
     // 入口：擴展期與延伸期功能總覽
     x0: () => page('揪居家接下來會開放', `
-      <div class="card"><b>目前營運階段：${PHASES[ph()]}</b><div class="muted" style="font-size:.85em;margin-top:4px">試點只做揪夜安。決策點二（試點結束、四項門檻同時達標）通過後開放擴展期；決策點三（單店約 194 戶）通過後開放延伸期。</div></div>
+      <div class="card"><b>目前營運階段：${PHASES[ph()]}</b><div class="muted" style="font-size:.85em;margin-top:4px">試點只做揪夜安。決策點二（試點結束、四項門檻同時達標）通過後開放擴展期；決策點三（單店約 194 戶〔待重算〕）通過後開放延伸期。</div></div>
       <div class="ly"><h3>擴展期｜同一個家多顧幾個地方</h3></div>
       <div class="card" style="padding:4px 14px">
         ${row('x35', '情境方案', '全國電子商品配成家裡的 10 個情境', 1)}

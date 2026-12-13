@@ -45,9 +45,9 @@
     const z = one('SELECT address, phone FROM households WHERE id=?', [Z]) || {}, l = one('SELECT address, phone FROM households WHERE id=?', [L]) || {};
     if (!l.address && z.address) upd('households', L, 'address', z.address);
     if (!l.phone && z.phone) upd('households', L, 'phone', z.phone);
-    // 施工前報價已送出、長輩確認（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
+    // 施工前報價已送出、長輩確認（S59：組合包一次付清、不收月費、設定費免收）（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
     if (has('quotes') && !one('SELECT id FROM quotes WHERE household_id=?', [L]))
-      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9400, 0, JSON.stringify(['揪夜安安裝包＋設定費 NT$5,900', '走道｜感應夜燈 NT$900', '浴室｜斜坡墊＋止滑地墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800', '長輩關懷月費 NT$299／月']), '長輩已確認', '2026-12-01 19:30']);
+      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9399, 0, JSON.stringify(['揪夜安組合包｜夜燈＋防滑＋扶手組（設定費免收）NT$6,799', '浴室｜斜坡墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800']), '長輩已確認', '2026-12-01 19:30']);
     // 12/08 S44：師傅到府複量（手機 AR 量 92 cm，師傅捲尺複量 93 cm），給試點指標「AR 與複量誤差」用
     doc(L, 'recheck', () => ({ corridor_cm: 93, threshold_cm: 2, bed_bath_m: 5, os: 'iPhone', by: '陳師傅', at: addD(-1).slice(0, 10) }));
     upd('households', L, 'phase', 3); upd('households', L, 'updated_at', now());
