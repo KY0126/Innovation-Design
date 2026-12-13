@@ -65,8 +65,9 @@ test('S26 幫我挑：三題後出 2～3 個排序方案；已有評估就直接
   await expect(page.locator('#view [data-s50mob]')).toContainText('1966');
   const rows = page.locator('#view .svrk'); const n = await rows.count();
   expect(n).toBeGreaterThanOrEqual(2); expect(n).toBeLessThanOrEqual(3);
-  await expect(rows.first()).toContainText('揪食光'); // 擔心 2 分＋空間 1 分，高於揪夜安 1 分
-  await expect(rows.first().locator('.svn')).toHaveText('1');
+  // 擔心 2 分＋空間 1 分，揪食光排序第 1；S58：未開放的方案排到「未開放」區，開放中的揪夜安列在最前面
+  await expect(rows.filter({ hasText: '揪食光' }).first().locator('.svn')).toHaveText('1');
+  await expect(rows.first()).toContainText('揪夜安');
   await expect(page.locator('#view [data-go="b4"]')).toContainText('預約門市評估');
   await expect(page.locator('#view')).toContainText('看全部方案');
   expect(errs).toEqual([]);

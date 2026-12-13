@@ -45,7 +45,7 @@ test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張�
   const link = await c.getAttribute('data-link');
   expect(link).toMatch(/\/jiujujia\/app\.html#p=light&s=cq$/);
   await expect(c.locator('.shq svg')).toHaveCount(1); await expect(c.locator('.shi')).toHaveCount(1);
-  await expect(c.locator('.shb b')).toContainText('感應夜燈');
+  await expect(c.locator('.shb b')).toContainText('IRIS LED 造型感應燈');
   const price = await page.evaluate(() => window.JJJSHOP.BY.light.price);
   await expect(c.locator('.shp')).toHaveText('$' + price.toLocaleString('en-US'));
   await expect(c.locator('.shb small').first()).toHaveText('IRIS OHYAMA');
