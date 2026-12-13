@@ -20,7 +20,7 @@
   const flow = () => `<div class="s54fl">${FLOW.map(([t, s], k) => `<div><i>${k + 1}</i><span><b>${t}</b><small>${s}</small></span></div>`).join('')}</div>`;
   const FAQ = [['一定要鑽孔嗎？', '標準安裝用背膠固定，不鑽孔。老屋門框或牆面材質不適合時，由師傅現場確認，並先報價經你同意才施工。'], ['多久可以裝好？', '標準安裝包約 2 小時；加裝包每項約 30～60 分鐘。實際時間以門市排班和師傅到府覆核為準。'], ['加價怎麼算？', '需要改電線或打孔，從 +300 起，依現場狀況報價；沒有同意不會加收。']];
   const faq = () => FAQ.map(([q, a]) => `<div class="s54q"><b>${q}</b><div>${a}</div></div>`).join('');
-  const bar = (left, btn) => `<div class="s54bar" data-s54bar="1"><div class="s54bl">${left || ''}</div>${btn}</div>`;
+  const bar = (left, btn, top) => `<div class="s54bar" data-s54bar="1">${top ? `<div class="s54dg">${top}</div>` : ''}<div class="s54bl">${left || ''}</div>${btn}</div>`;
   const dis = (b) => `<span class="s54btn">${b}</span>`;
   const STAT = { r: '需處理', y: '建議處理', g: '良好' };
   window.JJJS54 = { CAP, PRICE, SPEC, hero, head, spec, acc, flow, faq, bar, dis, STAT };
@@ -44,6 +44,7 @@
 .s54q{margin-top:8px}.s54q:first-child{margin-top:0}.s54q b{display:block;font-weight:600}
 .s54lk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid #EEE8E6;background:none;font:inherit;font-size:15px;font-weight:600;color:inherit;text-align:left;cursor:pointer}.s54lk:first-child{border-top:0}.s54lk span{font-weight:400;font-size:13px;color:#6B6262;text-align:right}
 .s54bar{position:sticky;bottom:-16px;margin:12px 0 -16px;padding:10px 20px 28px;background:var(--card,#fff);border-top:1px solid var(--line,#EEE8E6);display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5;box-shadow:0 60px 0 0 #fff}
+.s54bar{flex-wrap:wrap;row-gap:10px}.s54dg{flex:0 0 calc(100% + 40px);margin:-10px -20px -2px;padding:8px 0;box-sizing:border-box;background:#F4F1EF;text-align:center;font-size:14px;color:#3A3333;line-height:1.4}.s54dg button{font:inherit;font-weight:600;color:#C8102E;background:none;border:0;padding:0;margin:0;text-decoration:underline;cursor:pointer;min-height:0;width:auto}
 .s54bar .btn{flex:none;width:auto;margin:0;padding:0 18px}.s54bl{flex:1;min-width:0;font-size:14px;color:#6B6262;line-height:1.4}.s54bl b{display:block;font-size:18px;font-weight:700;color:#C8102E}
 .s54bar.two .btn{flex:1;padding:0 8px}.s54bar.two .btn.ghost{background:#fff;color:#1F1A1A;border:1px solid #D9D2CF}
 .s54off{opacity:.45}

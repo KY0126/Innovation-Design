@@ -30,9 +30,16 @@ test('x35d 包含項目 5 列商品圖與型號，揪問 AI 在底欄下方', as
     await r.locator('img').scrollIntoViewIfNeeded();
     await expect.poll(() => r.locator('img').evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
   }
+  await expect(page.locator('#view').getByText('每月 299 元起')).toHaveCount(1);
+  await expect(page.locator('#view .s54pr')).toHaveCount(0);
+  const dg = page.locator('#view .s54dg');
+  await expect(dg).toContainText('還沒評估過爸媽家？先做免費居家診斷');
+  await expect(dg).toBeVisible();
   const g = await page.evaluate(() => {
     const f = document.querySelector('#view .aifab').getBoundingClientRect(), bb = Math.max(...[...document.querySelectorAll('#view .s54bar .btn, #view .s54bar .s54bl')].map(e => e.getBoundingClientRect().bottom)); // 底欄文字與按鈕的下緣（底欄下方的內距是空白）
     return { ft: f.top, bb };
   });
   expect(g.ft).toBeGreaterThanOrEqual(g.bb);
+  await dg.locator('button').click();
+  await expect.poll(() => page.evaluate(() => { const k = window.JJJ.S.stack; return k[k.length - 1]; })).toBe('b1');
 });

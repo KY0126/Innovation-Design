@@ -213,7 +213,6 @@
     return `${CSS}${J.hdr('改善方案')}<div class="scroll" style="padding-top:10px">
       ${J.cmpPlan ? J.cmpPlan('v5c', { L: lights(), pins: J.DPINS(sel && sel.night ? sel : { night: 1 }, picks.find(([k]) => k === 'bath')[1].ramp ? 0 : 2), path: true, title: '全屋改善前後（示意）', cap: K.CAP }) : ''}
       ${K.head('林媽媽家｜六個空間', `六個空間預估${allGreen ? '全部改善到良好' : '仍有待處理'}`, `可以直接買 ${L.F.length} 項${L.est.length ? `，到府丈量後報價 ${L.est.length} 項` : ''}。`)}
-      <div class="s54sec"><div class="s54pr"><b>$${nf(L.sum)}${L.est.length ? ' 起' : ''}${L.est.length ? `　最多約 ${mx}` : ''}</b><small>門市店員到府確認後正式報價</small></div></div>
       ${K.spec()}
       ${K.acc([['c_inc', '包含項目', `可直接買 ${L.F.length} 項${L.est.length ? `、丈量後報價 ${L.est.length} 項` : ''}`, estCard(L, `<div class="v5tg"><span>安裝方式：${e(MOUNT[ST.mount].n)}</span></div>`)], ['c_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需改電線或打孔 +300 起，先報價經你同意才施工。'], ['c_flow', '服務流程', '', K.flow()], ['c_faq', '常見問題', '', K.faq()], ['c_after', '售後合計', '延保、回收、健檢', '設備保固 5 年、施工 1 年；舊機回收廢四機一對一免費；延長保固與年度健檢可加購。']])}
       <div class="card" style="padding:4px 14px"><button class="v5lk" data-v5fine style="text-align:left">計價與保固說明 ${MORE_FINE ? '︿' : '›'}</button>${MORE_FINE ? `<div style="padding-bottom:10px"><div class="muted" style="font-size:14px;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>

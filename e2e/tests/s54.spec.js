@@ -28,7 +28,8 @@ test('S54 optA／opt／optC：灰字說明、展開區塊順序、固定底欄�
   await expect(page.locator('#view [data-s54spec]')).toContainText('保固');
   await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['包含項目', '不包含與加價條件', '服務流程', '常見問題', '售後合計']);
   await expect(page.locator('#view .v5bar')).not.toContainText('○');
-  await expect(page.locator('#view')).toContainText('門市店員到府確認後正式報價');
+  await expect(page.locator('#view .s54pr')).toHaveCount(0); // 價格只留底欄一處（12/13 使用者同意）
+  await expect(page.locator('#view .v5bar')).toContainText('預估合計');
   expect(errs).toEqual([]);
 });
 
