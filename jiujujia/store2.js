@@ -160,8 +160,10 @@ CREATE TABLE IF NOT EXISTS notifications (
   // ===================== 工作包 4｜擴展期家庭 =====================
   // 價目由這裡統一給（家庭端、門市店員、總部讀同一份）；phase：0 試點、1 擴展、2 延伸
   const CATALOG = [
-    { id: 'night_basic', n: '揪夜安｜基本方案', field: 'night', monthly: 299, one: 0, phase: 0, g: '方案' },
-    { id: 'night_plus', n: '揪夜安｜安心方案', field: 'night', monthly: 449, one: 0, phase: 0, g: '方案' },
+    // S59：揪夜安改三個一次付清的組合包（不收月費）；價格與 scen.js、shop.js 同一批官網商品（2026-12-13）
+    { id: 'night_b1', n: '揪夜安組合包｜夜燈組', field: 'night', monthly: 0, one: 3399, phase: 0, g: '方案', note: '感應夜燈 ×3＋關懷設備；師傅到府設定費免收' },
+    { id: 'night_b2', n: '揪夜安組合包｜夜燈＋防滑組', field: 'night', monthly: 0, one: 5299, phase: 0, g: '方案', note: '夜燈組＋WiZ 燈帶 2 米、浴室止滑墊；師傅到府設定費免收' },
+    { id: 'night_b3', n: '揪夜安組合包｜夜燈＋防滑＋扶手組', field: 'night', monthly: 0, one: 6799, phase: 0, g: '方案', note: '夜燈＋防滑組＋浴室扶手（含師傅安裝）；師傅到府設定費免收' },
     { id: 'food', n: '揪食光｜廚房', field: 'food', monthly: 200, one: 0, phase: 1, g: '場域加購' },
     { id: 'tv', n: '揪團聚｜客廳', field: 'tv', monthly: 150, one: 0, phase: 1, g: '場域加購' },
     { id: 'wash', n: '揪清爽｜洗衣陽台', field: 'wash', monthly: 100, one: 0, phase: 1, g: '場域加購' },

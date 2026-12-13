@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   // ---------- 長輩本人：待確認清單（由家人送出的申請算出來） ----------
   function pending(h) {
     const L = [], up = parse(docGet(h, 'jjj_up') || '{}') || {}, cs = parse(docGet(h, 'jjj_consent') || '{}') || {};
-    if (up.sent && !up.agreed) L.push({ k: 'up', t: '方案升級申請', s: '揪夜安基本方案升級成安心方案', go: 'upel' });
+    if (up.sent && !up.agreed) L.push({ k: 'up', t: '方案升級申請', s: '揪夜安夜燈組升級成夜燈＋防滑組', go: 'upel' });
     if (cs.c2p) L.push({ k: 'c2', t: '第二聯絡人設定', s: '新增：' + (cs.c2p.w || '大樓物業管家'), go: 'c2el' });
     return L;
   }

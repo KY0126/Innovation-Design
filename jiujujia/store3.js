@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS faq_logs (id INTEGER PRIMARY KEY, user_id INTEGER, ro
     { id: 'rack', n: '電動曬衣架', c: '架', p: 6990, tool: 1, min: 90, f: ['洗衣陽台'] },
   ];
   const STAGES = [[20, 30], [50, 90], [100, 0]]; // [戶數, 天內]
-  const FIELD_PLAN = { '臥室到浴室': ['night_basic', 'night_plus', 'all'], '廚房': ['food', 'all'], '客廳': ['tv', 'all'], '洗衣陽台': ['wash', 'all'], '全屋': ['all'] };
+  const FIELD_PLAN = { '臥室到浴室': ['night_b1', 'night_b2', 'night_b3', 'all'], '廚房': ['food', 'all'], '客廳': ['tv', 'all'], '洗衣陽台': ['wash', 'all'], '全屋': ['all'] };
   const PLAN_NAME = { '臥室到浴室': '揪夜安', '廚房': '揪食光', '客廳': '揪團聚', '洗衣陽台': '揪清爽', '全屋': '揪全家' };
   const BAN = [[/治療|療效|醫療|保證不跌|防止中風/, '不寫醫療效果'], [/飛利浦|Philips|小米|國際牌|Panasonic|大金|日立|三星|LG|Tapo/i, '不指名品牌'], [/門牌|地址|住址/, '不放地址或門牌']];
   function eligible(uid, field) {
