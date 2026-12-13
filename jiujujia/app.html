@@ -4,7 +4,7 @@
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214rv"></script><script src="store3.js?v=20261214all"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
-<script src="store11.js?v=20261214rv"></script><script src="store12.js?v=20261214rv"></script><script src="phase.js?v=20261205p"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214rv"></script><script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
@@ -536,7 +536,10 @@ async function enter(){S.guest=false;const r=S.me.role;
  if(r==='family'){await loadHome();S.stack=['home']}
  else if(r==='advisor'){await Promise.all([loadCases(),loadAdvHome()]);S.stack=['a1']}
  else if(r==='tech'){await loadOrders();S.stack=['t1']}
- render()}
+ render();deepLink()}
+// LINE 圖文選單深層連結：?demo=1&to=<頁面>，登入家人帳號後直接開那一頁（只接受白名單、只用一次）
+let DL=(()=>{try{const m=/[?&]to=([a-z0-9]+)/.exec(location.search);const k=m&&['b1','ch','svp','wall','b4','pl','shop','lineo','m2'].includes(m[1])?m[1]:null;if(k)localStorage.setItem('jjj_g_off','1');return k}catch(e){return null}})();
+function deepLink(){if(!DL||!S.me||S.me.role!=='family'||S.stack[0]!=='home')return;const k=DL;DL=null;try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])to=[a-z0-9]+&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(e){}go(k)}
 async function logout(){try{await api('/auth/logout',{method:'POST',noAuthRedirect:true})}catch(e){}
  Object.assign(S,{me:null,hh:null,ph:0,booked:null,saved:false,ans:{},meas:{},slots:null,cases:null,orders:null,todos:null,topics:null,case:null,order:null,adv:null,tech:null,obs:null,obsDone:false,big:false,invite:null,stack:['login']});render()}
 function demoBox(){const c=S.cfg;if(!c||!c.demo||!c.demo_accounts.length)return '';
@@ -1968,5 +1971,5 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
 })();
 </script>
 <script src="s54.js?v=20261214all"></script><script src="stage2.js?v=20261214rv"></script><script src="family.js?v=20261214all"></script><script src="svmap.js?v=20261207z"></script><script src="track.js?v=20261213e"></script><script src="repair.js?v=20261214rv"></script><script src="booking.js?v=20261213e"></script><script src="svc4.js?v=20261213e"></script><script src="appl.js?v=20261213e"></script><script src="elder.js?v=20261201b"></script><script src="home2.js?v=20261212b"></script><script src="book5.js?v=20261213e"></script><script src="plan3.js?v=20261214all"></script><script src="scen.js?v=20261214rv"></script><script src="legal4.js?v=20261207z"></script><script src="xp.js?v=20261214all"></script><script src="tpl.js?v=20261207z"></script><script src="ai.js?v=20261214all"></script><script src="ar.js?v=20261130d"></script><script src="ext.js?v=20261207z"></script><script src="ref.js?v=20261214all"></script><script src="pilot7.js?v=20261207a"></script><script src="amb8.js?v=20261207z"></script><script src="card9.js?v=20261214a"></script><script src="bb15.js?v=20261214all"></script><script src="cad.js?v=20261203a"></script><script src="tplcad.js?v=20261206a"></script><script>if(!window.JJJ_LIVE){window.JJJ_LAYOUT_DEMO=true;document.write('<script src="live-layout.js?v=20261130e"><\/script>')}</script><script src="wish.js?v=20261207z"></script><script src="b4.js?v=20261214all"></script><script src="shop.js?v=20261214all"></script><script src="shopar.js?v=20261213g"></script><script src="fs-app.js?v=20261213e"></script><script src="tech3.js?v=20261207z"></script><script src="svcpk.js?v=20261207z"></script><script src="homebar.js?v=20261205d"></script><script src="member.js?v=20261214all"></script><script src="diag5.js?v=20261214all"></script><script src="s50.js?v=20261214all"></script><script src="visit.js?v=20261214all"></script><script src="s54b.js?v=20261214all"></script><script src="s54c.js?v=20261214rv"></script><script src="s61.js?v=20261214rv"></script>
-<script src="guide.js?v=20261213f"></script></body>
+<script src="guide.js?v=20261214m"></script></body>
 </html>
