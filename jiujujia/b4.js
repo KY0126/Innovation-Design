@@ -309,18 +309,18 @@
     { id: 'warm', cat: '居家織品', n: 6, pick: 'merch', name: '揪阿公暖手熱水袋套', img: 'm_warm', d: '兩側插手口，冬天用' },
     { id: 'blanket', cat: '居家織品', n: 10, pick: 'merch', name: '揪揪帽兜抱枕毯', img: 'm_blanket', d: '抱著是抱枕、打開是毯子、披著是斗篷' }];
   const GCATS = ['全部', '積木', '絨毛玩偶', '居家織品'];
-  const GSTAGE = { e: ['評估', '第 1 天'], i: ['改善', '第 7 天'], c: ['關心', '第 30 天'], p: ['後關心', '半年後起'], a: ['隨時', ''] };
+  const GSTAGE = { e: ['先評估', ''], i: ['再改善', ''], p: ['後關心', ''], a: ['隨時', ''] }; // 12/13 與主流程一致：三步＋隨時；時間點寫在各任務（t）
   // 11 項任務（+2 的算 2 項）；done 是示範資料（診斷 11/22、預約到店 11/28、安裝 12/1 ＝ 1+1+2 ＝ 4 項）
   const GTASKS = [
     { id: 'e1', s: 'e', n: '完成免費居家診斷（AR 量測＋5 題）', w: 1, done: '11/22' },
     { id: 'e2', s: 'e', n: '邀家人加入長輩家', w: 1 },
-    { id: 'e3', s: 'e', n: '預約門市並到店報到', w: 1, done: '11/28' },
+    { id: 'e3', s: 'i', n: '預約門市並到店報到', w: 1, done: '11/28' },
     { id: 'i1', s: 'i', n: '揪夜安安裝完成，長輩驗收', w: 2, done: '12/1' },
     { id: 'i2', s: 'i', n: '完工後寫評價', w: 1, nx: 1 },
-    { id: 'c1', s: 'c', n: '綁定 LINE 接收關懷通知', w: 1 },
-    { id: 'c2', s: 'c', n: '看完第一個月關懷摘要', w: 1 },
-    { id: 'p1', s: 'p', n: '半年設備健檢（門市排程，師傅到府）', w: 1 },
-    { id: 'p2', s: 'p', n: '年度到府健檢', w: 2 },
+    { id: 'c1', s: 'i', n: '綁定 LINE 接收關懷通知', w: 1 },
+    { id: 'c2', s: 'p', n: '看完第一個月關懷摘要', w: 1, t: '第 30 天' },
+    { id: 'p1', s: 'p', n: '半年設備健檢（門市排程，師傅到府）', w: 1, t: '半年後' },
+    { id: 'p2', s: 'p', n: '年度到府健檢', w: 2, t: '一年後' },
     { id: 'a1', s: 'a', n: '參加門市活動（一年最多 2 次）', w: 1, v: '去報名' },
     { id: 'a2', s: 'a', n: '年度好物大賞投票（投完一個場域）', w: 1, v: '去投票', nx: 1 }];
   const GRULES = ['一個長輩家一份進度，家人一起完成。', '任務完成後，系統自動記錄。', '兌換後，已完成的項數不會減少。', '每月可登記抽獎一次；登記不影響兌換。', '任務進度和全國電子會員點數分開計算。', '獎項以門市公告為準。'];
@@ -335,7 +335,7 @@
   }
   function gTaskRow(t, cls) {
     const [sn, sd] = GSTAGE[t.s];
-    return `<div class="k4gk${cls || ''}"><span><b>${esc(t.n)}${t.w > 1 ? ` <i>+${t.w}</i>` : ''}</b><small>${sn}${sd ? '｜' + sd : ''}</small></span>${t.done ? `<span class="muted">已完成 ${t.done}</span>` : `<button type="button" class="k4gdo" data-k4g="do|${t.id}">${t.v || '去做'}</button>`}</div>`;
+    return `<div class="k4gk${cls || ''}"><span><b>${esc(t.n)}${t.w > 1 ? ` <i>+${t.w}</i>` : ''}</b><small>${sn}${t.t ? '｜' + t.t : sd ? '｜' + sd : ''}</small></span>${t.done ? `<span class="muted">已完成 ${t.done}</span>` : `<button type="button" class="k4gdo" data-k4g="do|${t.id}">${t.v || '去做'}</button>`}</div>`;
   }
   V.gift = () => {
     const st = ST(), cat = gCur(), L = gItems(st).filter(g => cat === '全部' || g.cat === cat), N = L.length + (cat === '全部' ? 1 : 0);
