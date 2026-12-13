@@ -33,15 +33,15 @@ test('已結案可以評價（師傅看不到是誰評的）；方案區域圖�
   // 還在開發中的功能統一半遮罩＋「功能擴展中，敬請期待」
   await expect(page.locator('.pad3.xp .xpl')).toHaveText('功能擴展中，敬請期待');
   await page.click('[data-zone=浴室]');
-  await expect(page.locator('.pad3 .oldn')).toHaveText('$299');
+  await expect(page.locator('.pad3 .oldn')).toHaveText('$3,399');
   await page.click('[data-go=upq]');
-  await expect(page.locator('.qt')).toContainText('$449');
+  await expect(page.locator('.qt')).toContainText('$5,299');
   await expect(page.locator('[data-up=send]')).toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-up=ck]'); await page.click('[data-up=send]');
   await page.click('[data-zonemap] [data-go=upel]');
   await expect(page.locator('.eld .big')).toHaveText('方案升級申請');
   await page.click('[data-up=yes]');
-  await expect(page.locator('[data-zonemap]')).toContainText('下期起每月 $449');
+  await expect(page.locator('[data-zonemap]')).toContainText('已同意，補差額 $1,900');
   expect(errs).toEqual([]);
 });
 
