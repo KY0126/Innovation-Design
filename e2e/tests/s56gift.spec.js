@@ -108,7 +108,7 @@ test('任務進度、下一步、看全部任務 11 項；活動辦法展開；�
   await expect(page.locator('[data-k4g="all"]')).toHaveText('看全部任務（11）');
   await page.click('[data-k4g="all"]');
   await expect(page.locator('.k4gfull .k4gk')).toHaveCount(11);
-  await expect(page.locator('.k4gfull .k4gh b')).toHaveText(['評估（第 1 天）', '改善（第 7 天）', '關心（第 30 天）', '後關心（半年後起）', '隨時']);
+  await expect(page.locator('.k4gfull .k4gh b')).toHaveText(['先評估', '再改善', '後關心', '隨時']);
   await expect(page.locator('.k4gfull')).toContainText('已完成 11/22');
   await expect(page.locator('.k4gfull')).toContainText('已完成 12/1');
   await expect(page.locator('.k4gfull')).toContainText('年度到府健檢');
