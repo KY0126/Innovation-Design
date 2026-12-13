@@ -12,7 +12,7 @@ test('評估前：公版地圖、狀態清單、家人與設定、為你推薦',
   await expect(page.locator('.h2r b')).toHaveText(['家電檔案', '長輩關懷', '方案與費用']);
   await expect(page.locator('.htile')).toHaveCount(0);
   await page.click('.h2rec'); await expect(page.locator('#view')).toContainText('不知道從哪裡改？');
-  await expect(page.locator('[data-k4rt]')).toHaveCount(2);
+  await expect(page.locator('[data-k4rt]')).toHaveCount(0);
   await expect(page.locator('#view')).toContainText('幫我挑');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = ['home', 'm2']; A.render(); });
   // 12/05 統一家列：右邊家的主人頭像（林媽媽）點了到家人與設定

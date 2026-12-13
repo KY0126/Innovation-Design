@@ -1,4 +1,4 @@
-// 揪居家｜S54 第二批 B6、B7、B3／B11、B12、B13：依空間逛與賣場評價、品牌頁標籤、揪心願頁、揪感心年度好家電、揪感心循環經濟計畫
+// 揪居家｜S54 第二批 B6、B7、B3／B11、B12、B13：依空間逛與賣場評價、品牌頁標籤、揪心願頁、全國電子年度好物大賞、揪感心循環經濟計畫
 // B14：揪心願只留社群看板一個入口，公益、企業分頁版型同家庭分頁。
 // 用新檔掛在既有畫面上（JJJHOOKS）：線上購物首頁（shop.js）、情境方案頁（scen.js）、揪心願（wall）、家電檔案詳情（appl.js 的 hc）。
 // 分數、則數、日期、得獎名單都是示範數字（R6）。
@@ -11,7 +11,7 @@
   const dflt = (k, v) => { if (st[k] === undefined) st[k] = v; return st[k]; };
   dflt('tw', 'cat'); dflt('brand', 'Panasonic'); dflt('rtopic', '全部'); dflt('rfil', '全部'); dflt('rsort', '最相關'); dflt('star', 0); dflt('pt', {});
   dflt('wsub', 'fam'); dflt('wline', 'own'); dflt('rl', {}); dflt('pc', { pub: 'all', corp: 'all' }); dflt('wf', 'all'); dflt('rule', false);
-  dflt('votes', { night: 'dim', easy: 'btn' }); dflt('atab', 'vote'); dflt('more', false); dflt('pub', false); dflt('arule', false); dflt('pick', {});
+  dflt('votes', { night: 'dim' }); dflt('atab', 'vote'); dflt('pub', false); dflt('pick', {});
   const rr = () => { const sc = document.querySelector('.scroll'), y = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('.scroll'); if (s2) s2.scrollTop = y; };
   const IC_OK = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#1E6B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const IC_WARN = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#7A5300" stroke-width="1.6"/><path d="M8 4.8v3.6M8 11.2v0.1" fill="none" stroke="#7A5300" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -62,9 +62,9 @@
   const BRANDS = ['dyson', 'HITACHI', 'LG 樂金', 'Panasonic', 'SAMSUNG'];
   const pubOn = () => !!st.pub;
   const BR_ITEMS = [{ n: 'LED 感應燈', img: 'home/appl/07.jpg', jj: 1 }, { n: '變頻冷氣', img: 'home/appl/02.jpg', win: 1 }, { n: '浴室暖風機', img: 'home/appl/12.jpg' }, { n: '吸頂燈', img: 'repair/svc/ceiling_light.jpg' }];
-  const tagOf = it => it.win && pubOn() ? '年度好家電' : it.jj ? '揪居家適用' : '';
+  const tagOf = it => it.win && pubOn() ? '年度好物' : it.jj ? '揪居家適用' : '';
   const brandPage = () => `<div class="s54cbc">${BRANDS.map(b => `<button type="button" class="${st.brand === b ? 'on' : ''}" data-s54c="brand|${b}" aria-pressed="${st.brand === b}">${b}</button>`).join('')}</div>
-    ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好家電' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
+    ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好物' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
   const spacePage = () => `<div class="s54csp"><button type="button" class="s54cspc" data-s54c="plan"><img src="pk/p_nightlight.jpg" alt=""><span><b>揪夜安｜臥室到浴室</b><small>感應夜燈、扶手、防滑</small><span class="pr">每月 <b>299</b> 元起</span></span></button>
     ${ratingBlock(false, '')}<button type="button" class="s54cbtn" data-s54c="plan">看方案</button></div><div class="s54cnote" style="padding:10px 20px">廚房、洗衣陽台、客廳等空間陸續開放</div>`;
   const shopTabs = () => `<div class="s54ctabs" data-s54ctw="1">${[['cat', '商品分類'], ['brand', '品牌購物'], ['space', '依空間逛']].map(([k, l]) => `<button type="button" role="tab" data-s54c="tw|${k}" aria-selected="${st.tw === k}">${l}</button>`).join('')}</div>`;
@@ -139,35 +139,53 @@
     return `${hdr('揪心願')}<div class="scroll" style="padding-top:0">${tabs}${body}<div style="height:8px"></div><div class="s54ccta">${cta}</div></div>${detSheet()}`;
   };
 
-  // ---------- B12 揪感心年度好家電／好服務 ----------
+  // ---------- B12 全國電子年度好物大賞（原「揪感心年度好家電／好服務」） ----------
   const CATS = [
-    ['night', '半夜安心獎', '讓長輩半夜起床更安全', [['dim', '可調光感應夜燈組', 'home/appl/07.jpg'], ['btn', '床邊大按鍵開關', 'home/appl/10.jpg'], ['heat', '浴室暖風機', 'home/appl/12.jpg']]],
-    ['svc', '師傅好服務獎', '只有讓師傅到過家裡的家庭能投', [['inst', '揪夜安標準安裝', 'pk/p_install.jpg'], ['wash', '冷氣深層清洗', 'repair/svc/ac_clean.jpg']]],
-    ['easy', '爸媽好上手獎', '長輩不用學就會用', [['btn', '床邊大按鍵開關', 'home/appl/10.jpg'], ['spk', '語音報平安音箱', 'home/appl/12.jpg'], ['rail', '起身扶手', 'home/shop/rail.jpg']]],
-    ['save', '省電省荷包獎', '用電少、月付划算', [['ac', '變頻冷氣', 'home/appl/02.jpg'], ['dh', '除濕機', 'home/appl/06.jpg'], ['heat', '浴室暖風機', 'home/appl/12.jpg']]],
+    ['night', '半夜安心獎', '讓長輩半夜起床更安全', [['dim', '可調光感應夜燈組', 'home/appl/07.jpg', '4.8 分｜26 則評價'], ['btn', '床邊大按鍵開關', 'home/appl/10.jpg', '4.6 分｜18 則評價'], ['heat', '浴室暖風機', 'home/appl/12.jpg', '4.5 分｜15 則評價']]],
+    ['easy', '爸媽好上手獎', '長輩不用學就會用', [['btn', '床邊大按鍵開關', 'home/appl/10.jpg', '4.6 分｜18 則評價'], ['spk', '語音報平安音箱', 'home/appl/12.jpg', '4.4 分｜12 則評價'], ['rail', '起身扶手', 'home/shop/rail.jpg', '4.7 分｜22 則評價']]],
+    ['bath', '浴室防滑獎', '浴室濕滑也站得穩', [['mat', '防滑地墊', 'home/shop/mat.jpg', '4.5 分｜14 則評價'], ['brail', '浴室安全扶手', 'repair/svc/rail_toilet.jpg', '4.7 分｜19 則評價'], ['hot', '浴室暖風機', 'home/appl/12.jpg', '4.5 分｜15 則評價']]],
   ];
-  const nVoted = () => Object.keys(st.votes).filter(k => st.votes[k]).length;
+  const STAGES = [['入圍提名', '12/1～12/14'], ['網友票選', '12/15～1/15'], ['達人評選', '1/16～1/19'], ['公布', '1/20']];
+  const circ = (n, state) => `<span class="s54ccr ${state}">${n}</span>`;
+  const circRow = (items, cur, cls) => `<div class="s54cstp ${cls || ''}">${items.map(([t, sub], i) => { const n = i + 1, s = n < cur ? 'dn' : n === cur ? 'cu' : 'td'; return `<div class="c">${circ(n, s)}<div class="t ${s}">${t}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }).join('')}</div>`;
+  const nVoted = () => CATS.filter(c => st.votes[c[0]]).length;
+  window.JJJS54C = { voted: () => nVoted() };
   const catCard = c => {
     const [id, name, desc, ops] = c, v = st.votes[id], sel = st.pick[id] || v;
-    return `<div class="card s54cac"><div class="hd"><b>${name}</b><span class="badge ${v ? 'ok' : 'ye'}">${v ? '已投' : '還沒投'}</span></div><div class="muted">${desc}</div>
-      ${ops.map(([k, n, img]) => `<button type="button" class="op" data-s54c="opt|${id}|${k}" role="radio" aria-checked="${sel === k}"><span class="rd${sel === k ? ' on' : ''}"></span><img src="${img}" alt=""><span>${n}</span></button>`).join('')}
-      ${v ? '<div class="muted" style="margin-top:6px">截止前可改票</div>' : `<button class="btn" data-s54c="cast|${id}" ${sel ? '' : 'disabled'}>投這一項</button>`}</div>`;
+    return `<div class="card s54cac" data-s54ccat="${id}"><div class="hd"><b>${name}</b><span class="muted">${v ? '已投' : '還沒投'}</span></div><div class="muted">${desc}｜單選</div>
+      ${ops.map(([k, n, img, r]) => `<button type="button" class="op" data-s54c="opt|${id}|${k}" role="radio" aria-checked="${sel === k}"><span class="rd${sel === k ? ' on' : ''}"></span><img src="${img}" alt=""><span>${n}<small style="display:block;color:var(--muted);font-size:12px">入圍依據：${r}</small></span></button>`).join('')}
+      ${v ? '<div class="muted" style="margin-top:6px">1/15 前可改票</div>' : `<button class="btn" data-s54c="cast|${id}" ${sel ? '' : 'disabled'}>投這一項</button>`}</div>`;
   };
+  const awardHead = () => `<div class="card s54cah"><div class="muted">2027 全國電子年度好物大賞｜示範</div><b style="font-size:1.15em">家的溫度，由你票選</b>${circRow(STAGES, 2, 'tm')}</div>`;
+  const awardTabs = tab => `<div class="s54ctabs eq" role="tablist">${[['vote', '網友票選組', '四個生活場域'], ['pro', '達人評選組', '十大類別'], ['win', '得獎名單', '1/20 公布']].map(([k, l, s]) => `<button type="button" role="tab" data-s54c="atab|${k}" aria-selected="${tab === k}">${l}<small>${s}</small></button>`).join('')}</div>`;
+  const ZONES = [['揪夜安', '臥室到浴室', 'pk/p_nightlight.jpg', 1], ['揪團聚', '客廳', 'repair/svc/tv_wall.jpg', 0], ['揪食光', '廚房', 'repair/svc/sink.jpg', 0], ['揪清爽', '洗衣陽台', 'repair/svc/wm_panel.jpg', 0]];
+  const EXPERT = [['電腦資訊', '學習與遠距辦公'], ['手機通訊', '長輩好用手機'], ['大型家電', '冰箱、洗衣機'], ['視聽娛樂', '電視、音響'], ['冷暖空調', '省電省荷包'], ['廚房衛浴', '好清潔、防滑'], ['季節家電', '除濕、暖器'], ['生活家電', '夜燈、吸塵'], ['健康美容', '血壓計、按摩'], ['生活百貨', '收納、旅行']];
   V.award = () => {
-    const n = nVoted(), tab = st.atab;
-    const head = `<div class="card s54cah"><div class="muted">2027 揪感心｜示範期間 12/15～1/15</div><b style="font-size:1.1em">選出爸媽家最好用的家電與服務</b><div class="s54crule" style="margin-top:8px">已認證購買的家庭，每類一票，截止前可改票；每投一類多一次抽獎機會</div><div class="s54car"><span>已投 ${n}／4 類</span><span>抽獎機會 ${n} 次</span></div><div class="bar" style="margin:8px 0 0"><i style="width:${n * 25}%"></i></div></div>`;
-    const tabs = `<div class="s54ctabs eq" role="tablist">${[['vote', '會員人氣票選', ''], ['pro', '達人評選', '入圍名單'], ['win', '得獎名單', '1/20 公布']].map(([k, l, s]) => `<button type="button" role="tab" data-s54c="atab|${k}" aria-selected="${tab === k}">${l}<small>${s || '　'}</small></button>`).join('')}</div>`;
+    const tab = st.atab;
     let body = '';
     if (tab === 'vote') {
-      const show = st.more ? CATS : CATS.slice(0, 2);
-      body = show.map(catCard).join('') + (st.more ? '' : `<div class="card s54cmore"><span>另外 2 類：爸媽好上手獎、省電省荷包獎</span><button type="button" class="s54clnk" data-s54c="more">展開</button></div>`);
+      body = `<div class="s54czg">${ZONES.map(([n, sp, img, on]) => on
+        ? `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`
+        : `<div class="card s54cz s54czoff"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span><span class="ex">擴展期開放</span></div>`).join('')}</div>
+        <div class="card" style="margin:12px 20px"><b>揪全家｜全屋方案</b><div class="muted" style="font-size:13px;margin-top:2px">四個場域都投完後整理全屋清單</div></div>
+        <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折扣碼（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
     } else if (tab === 'pro') {
-      body = `<div class="card"><b>達人評選入圍名單</b><div class="muted" style="font-size:.88em;margin:2px 0 8px">由門市店員、師傅、總部品保與外部長照專家組成評審（名單待全國電子決定），與會員票分開計、分開公布。</div>${CATS.map(c => `<div class="s54cpro"><b>${c[1]}</b><span class="muted">${c[3].map(o => o[1]).join('、')}</span></div>`).join('')}</div>`;
+      body = `<div class="card" style="margin-top:12px"><b>全國電子全店評選｜揪居家是入口之一</b><div class="muted" style="font-size:13px;margin-top:2px">金牌店長、外部專家與師傅每類選一項，附一句評語（名單由全國電子決定）。與網友票分開計、分開公布。</div><div style="font-size:13px;margin-top:6px">評分加一項「長輩友善」：操作簡單、字大、安全設計</div></div>
+        <div class="card" style="margin:12px 20px"><b>師傅獎｜好安裝、好維修</b><div class="muted" style="font-size:13px;margin-top:2px">到府的師傅評分：安裝快不快、要不要鑽孔、零件好不好換</div></div>
+        <div class="s54ceg">${EXPERT.map(([n, sub], i) => `<div class="card"><span class="no">${String(i + 1).padStart(2, '0')}</span><span><b>${n}</b><span class="muted">${sub}</span></span></div>`).join('')}</div>
+        <div class="card" style="margin:0 20px 12px"><b>到門市看實機</b><div class="muted" style="font-size:13px;margin-top:2px">1/20 公布後，得獎商品放門市體驗區，掃碼看評語並享優惠</div></div>`;
     } else {
-      body = st.pub ? `<div class="card"><b>得獎名單（示範）</b>${CATS.map(c => `<div class="s54cpro"><b>${c[1]}</b><span>${c[3][0][1]}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:8px">得獎商品進門市體驗區，品牌頁加「年度好家電」標籤；得獎服務加在方案頁。</div></div>`
-        : `<div class="card"><b>1/20 公布</b><div class="muted" style="font-size:.88em;margin:2px 0 8px">會員票與達人評選分開計、分開公布。結果公布前，品牌頁不會出現「年度好家電」標籤。</div><button class="btn ghost" data-s54c="pubdemo">示範：模擬公布結果</button></div>`;
+      body = st.pub ? `<div class="card" style="margin-top:12px"><b>得獎名單（示範）</b>${CATS.map(c => `<div class="s54cpro"><b>${c[1]}</b><span>${c[3][0][1]}</span></div>`).join('')}<div class="muted" style="font-size:.85em;margin-top:8px">得獎商品進門市體驗區，品牌頁加「年度好物」標籤；得獎服務加在方案頁。</div></div>`
+        : `<div class="card" style="margin-top:12px"><b>1/20 公布</b><div class="muted" style="font-size:.88em;margin:2px 0 8px">網友票選與達人評選分開計、分開公布。結果公布前，品牌頁不會出現「年度好物」標籤。</div><button class="btn ghost" data-s54c="pubdemo">示範：模擬公布結果</button></div>`;
     }
-    return `${hdr('年度好家電')}<div class="scroll" style="padding-top:12px">${head}${tabs}${body}<div class="s54cnote" style="padding:6px 20px 16px">會員票與達人評選分開計、分開公布；按讚不算票。<button type="button" class="s54clnk" data-s54c="arule">規則｜${st.arule ? '收合' : '展開'}</button>${st.arule ? '<div style="margin-top:6px">只有已認證購買的家庭能投，一戶每類一票，截止前可改票；服務獎只有師傅到過家裡的家庭能投。日期、入圍名單都是示範。</div>' : ''}</div></div>`;
+    return `${hdr('年度好物大賞')}<div class="scroll" style="padding-top:12px">${awardHead()}${awardTabs(tab)}${body}<div class="s54cnote" style="padding:6px 20px 16px">網友票選與達人評選分開計、分開公布；按讚不算票。日期、入圍名單都是示範。</div></div>`;
+  };
+  V.awardz = () => {
+    const n = nVoted(), done = n === CATS.length;
+    return `${hdr('揪夜安｜臥室到浴室')}<div class="scroll" style="padding-top:12px"><div class="card" data-s54czp="1"><div class="muted" style="font-size:13px">全國電子年度好物大賞｜網友票選組</div><b>揪夜安已投 ${n}／3 類</b>${`<div class="s54cstp zp">${CATS.map((c, i) => `<div class="c">${circ(i + 1, st.votes[c[0]] ? 'dn' : 'td')}<div class="t ${st.votes[c[0]] ? 'dn' : 'td'}">${c[1]}</div></div>`).join('')}</div>`}</div>
+      ${done ? `<div class="card" data-s54ccoupon="1"><b>揪夜安投完了，送你 $100 折扣碼</b><div class="muted" style="font-size:13px;margin-top:2px">示範；實際面額由全國電子決定。參加就送，與投給誰無關，已放進你的優惠券。</div></div>`
+        : `<div class="card"><b>再投 ${CATS.length - n} 類，揪夜安就投完了</b><div class="muted" style="font-size:13px;margin-top:2px">投完送 $100 折扣碼（參加就送，與投給誰無關）；1/20 公布後，得獎商品另有優惠</div></div>`}
+      ${CATS.map(catCard).join('')}<div style="height:12px"></div></div>`;
   };
 
   // ---------- B13 揪感心循環經濟計畫（家電檔案詳情） ----------
@@ -236,10 +254,9 @@
     if (a === 'rule') { st.rule = !st.rule; save(); render(); return; }
     if (a === 'htag') { if (window.JJJS54B && window.JJJS54B.openBoard) window.JJJS54B.openBoard('night'); return; }
     if (a === 'atab') { st.atab = x; save(); render(); return; }
-    if (a === 'more') { st.more = true; save(); render(); return; }
-    if (a === 'arule') { st.arule = !st.arule; save(); render(); return; }
+    if (a === 'zone2') { go('awardz'); return; }
     if (a === 'opt') { if (st.votes[x]) { st.votes[x] = y; save(); toast('已改票'); } else st.pick[x] = y; save(); render(); return; }
-    if (a === 'cast') { const p = st.pick[x]; if (!p) return; st.votes[x] = p; delete st.pick[x]; save(); toast('已投票，抽獎機會 +1'); render(); return; }
+    if (a === 'cast') { const p = st.pick[x]; if (!p) return; st.votes[x] = p; delete st.pick[x]; save(); toast(nVoted() === CATS.length ? '揪夜安投完了，$100 折扣碼已放進優惠券' : '已投票'); render(); return; }
     if (a === 'pubdemo') { st.pub = true; save(); toast('示範：已模擬公布結果'); render(); return; }
     if (a === 'cirx') { st.cirx = !st.cirx; save(); rr(); return; }
   }, true);
@@ -275,6 +292,9 @@
 .s54cred{background:#fff!important;color:var(--brand)!important;border:1.5px solid var(--brand)!important}
 .s54ccta{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 84px 12px 20px}.s54ccta .btn{margin:0}
 .s54cah .s54car{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}.s54cac .op{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-top:1px solid var(--line);padding:8px 0;min-height:52px;font-size:14.5px;text-align:left}.s54cac .op img{width:36px;height:36px;border-radius:6px;object-fit:cover}.s54cac .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #CFC7C4;background:#fff}.s54cac .rd.on{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,#fff 50%)}
+.s54cstp{display:flex;position:relative;margin:10px 0 2px}.s54cstp:before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:1.5px;background:#D9D2CF}.s54cstp.zp:before{left:16.7%;right:16.7%}.s54cstp .c{flex:1;text-align:center;position:relative}.s54ccr{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.5px solid #D9D2CF;box-sizing:border-box;align-items:center;justify-content:center;font-size:13px;background:#fff;color:#B9B2B2;position:relative;z-index:1}.s54ccr.dn{background:var(--brand);border-color:var(--brand);color:#fff}.s54ccr.cu{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 3px #FDE7EC}.s54cstp .t{font-size:12.5px;margin-top:4px;line-height:1.3;color:#B9B2B2}.s54cstp .t.dn{color:#3A3333}.s54cstp .t.cu{color:var(--ink);font-weight:700}.s54cstp .sub{font-size:11px;color:var(--muted)}
+.s54czg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px 0}.s54cz{margin:0;padding:10px;text-align:left;border:0;font:inherit;color:inherit;display:block;width:100%;box-sizing:border-box}.s54cz img{width:100%;height:56px;object-fit:cover;border-radius:8px;display:block}.s54cz b{display:block;margin-top:6px}.s54cz .muted{font-size:12px;display:block}.s54cz.s54czoff{color:#8E8787}.s54cz.s54czoff>.xpl{top:38px}.s54cz.s54czoff img{filter:grayscale(1);opacity:.55}.s54cz .ex{display:block;font-size:12px;margin-top:8px;color:#8E8787}
+.s54ceg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 12px}.s54ceg .card{margin:0;padding:10px 12px;display:flex;gap:10px;align-items:center}.s54ceg .no{color:var(--muted);font-size:13px;width:20px}.s54ceg b{display:block;font-size:14.5px}.s54ceg .muted{font-size:12px;display:block}
 .s54cmore{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}.s54cpro{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}.s54cpro .muted{text-align:right;font-size:12.5px}
 .s54ccir .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.s54ccir .st{display:flex;gap:10px;align-items:flex-start;padding:6px 0;position:relative}.s54ccir .st small{display:block;font-size:12.5px;color:var(--muted)}.s54ccir .st .tt{display:block}
 .s54ccir .n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:1.5px solid #D9D2CF;color:#B9B2B2;background:#fff;box-sizing:border-box}.s54ccir .dn .n{background:var(--brand);border-color:var(--brand);color:#fff}.s54ccir .dn .tt{color:#3A3333}.s54ccir .cu .n{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 3px #FDE7EC}.s54ccir .td .tt,.s54ccir .td small{color:#B9B2B2}

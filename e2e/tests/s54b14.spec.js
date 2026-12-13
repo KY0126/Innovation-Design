@@ -1,4 +1,4 @@
-// S54 B14：揪心願只留社群看板一個入口；為你推薦＝推薦｜集章；公益、企業版型同家庭
+// S54 B14：揪心願只留社群看板一個入口；為你推薦只有推薦；公益、企業版型同家庭
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
@@ -34,12 +34,12 @@ test('B14 看板的揪心願入口卡一律開到 家庭 › 我家出題；首�
   expect(errs).toEqual([]);
 });
 
-test('B14 為你推薦只有 推薦｜集章，推薦直接是全部服務', async ({ page }, info) => {
+test('B14 為你推薦只有推薦（沒有分頁），推薦直接是全部服務', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'rec');
   await expect(page.locator('#view .top h1')).toHaveText('為你推薦');
-  await expect(page.locator('#view [data-k4rt]')).toHaveText(['推薦', '集章']);
+  await expect(page.locator('#view [data-k4rt]')).toHaveCount(0);
   await expect(page.locator('#view')).toContainText('不知道從哪裡改？');
   await expect(page.locator('#view')).toContainText('幫我挑');
   await expect(page.locator('#view')).toContainText('目前營運階段');
@@ -47,8 +47,6 @@ test('B14 為你推薦只有 推薦｜集章，推薦直接是全部服務', asy
   await expect(page.locator('#view')).toContainText('全家場域方案'.slice(0, 0) + '長輩家的安全');
   await expect(page.locator('#view [data-go="x0"]')).toHaveCount(0); // 不再多一層「全部服務」列
   await expect(page.locator('#view')).not.toContainText('我家許過的願');
-  await page.click('#view [data-k4rt="stamp"]');
-  await expect(page.locator('.k4tier')).toHaveCount(3);
   expect(errs).toEqual([]);
 });
 

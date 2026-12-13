@@ -38,7 +38,7 @@ test('訪客也能逛線上購物、放購物車；去結帳才要登入', async
   expect(errs).toEqual([]);
 });
 
-test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→ AR 放現場、存到我家蓋 1 章', async ({ page }) => {
+test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→ AR 放現場、存到我家', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.click('nav.nav [data-nav="cart"]');
   await page.click('[data-escat="ac"] >> nth=0');

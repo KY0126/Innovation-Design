@@ -1,6 +1,6 @@
 // 揪居家｜S50 新莊店訪談回饋（第一批＋第二批，12/11）
 // 依新莊店店長訪談與商業分析：預覽標籤、派工前長輩同意、方案明細、手機核准、施工條件、代客建檔、
-// 揪問分級、提醒頻率、追蹤上限、認證必修、集章任務、校園大使測驗、1966 申請準備卡、揪居家社群。
+// 揪問分級、提醒頻率、追蹤上限、認證必修、周邊好禮任務、校園大使測驗、1966 申請準備卡、揪居家社群。
 // 都是在既有畫面上補一塊（JJJHOOKS），或新增獨立頁面；不改既有資料流程。示範資料存在本機。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -205,14 +205,14 @@
       </div><div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-s50="xrgo">送出登錄</button></div>`;
   };
 
-  // ---------- 第二批｜方案二 集章核銷（門市手機） ----------
+  // ---------- 第二批｜方案二 任務核銷（門市手機） ----------
   V.astamp = () => {
     const d = st.stp || {};
     const TK = [['評估', '完成居家評估'], ['安裝', '完成安裝驗收'], ['健檢', '年度到府健檢']];
-    return `${hdr('集章核銷')}<div class="scroll" style="padding-top:12px">
-      <div class="card"><div class="muted" style="font-size:.85em">已掃描會員條碼</div><b>陳小姐｜${esc(EN())}家</b><div class="muted" style="font-size:.88em">目前 ${3 + Object.keys(d).length} 章</div></div>
-      <div class="card"><b>可以蓋章的任務</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">只限評估、安裝、健檢；單純到店或報名活動不蓋章</div>
-        ${TK.map(([k, l]) => `<button type="button" class="row s50rowbtn" data-s50="stamp|${k}" aria-pressed="${!!d[k]}"><span>${l}</span><span class="tag">${d[k] ? '已核銷' : '核銷 +1 章'}</span></button>`).join('')}</div>
+    return `${hdr('任務核銷')}<div class="scroll" style="padding-top:12px">
+      <div class="card"><div class="muted" style="font-size:.85em">已掃描會員條碼</div><b>陳小姐｜${esc(EN())}家</b><div class="muted" style="font-size:.88em">已完成 ${3 + Object.keys(d).length} 項任務</div></div>
+      <div class="card"><b>可以核銷的任務</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">只限評估、安裝、健檢；單純到店或報名活動不核銷</div>
+        ${TK.map(([k, l]) => `<button type="button" class="row s50rowbtn" data-s50="stamp|${k}" aria-pressed="${!!d[k]}"><span>${l}</span><span class="tag">${d[k] ? '已核銷' : '核銷 +1 項'}</span></button>`).join('')}</div>
       <div class="card"><b>贈品庫存｜高雄民族店</b>${row('一樓積木', '12 組')}${row('二樓積木', '8 組')}${row('三樓積木', '3 組｜快沒了')}${row('揪揪聯名周邊', '15 個')}</div></div>`;
   };
 
@@ -333,7 +333,7 @@
       view.querySelectorAll('.scroll *').forEach(n => { if (n.childNodes.length === 1 && n.firstChild.nodeType === 3 && /差異核准請到門市電腦/.test(n.firstChild.nodeValue)) n.firstChild.nodeValue = n.firstChild.nodeValue.replace('報價、派工、差異核准請到門市電腦', '報價與派工在門市電腦；現場差異在這裡核准'); });
       const first = view.querySelector('.scroll .card');
       put(view, 'diff', diffCard(), first || 'start');
-      put(view, 'acts', `<div class="card" data-s50acts="1"><b>門市快速工具</b><div class="s50btns"><button type="button" class="btn ghost" data-go="acr">代客建檔</button><button type="button" class="btn ghost" data-go="astamp">掃 QR 核銷集章</button></div></div>`);
+      put(view, 'acts', `<div class="card" data-s50acts="1"><b>門市快速工具</b><div class="s50btns"><button type="button" class="btn ghost" data-go="acr">代客建檔</button><button type="button" class="btn ghost" data-go="astamp">掃 QR 核銷任務</button></div></div>`);
     }
     if (v === 'acases' && r === 'advisor') put(view, 'cap', `<div class="card" data-s50cap="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>我的深度追蹤</b><span class="muted">4／上限 40 戶</span></div><div class="bar" style="margin:8px 0"><i style="width:10%"></i></div><div class="muted" style="font-size:.85em">試點上限 30～50 戶；1966 轉介與異常關懷一律人工聯絡，不發罐頭訊息</div></div>`, 'start');
     if (v === 'acard') put(view, 'crs', `<div class="card" data-s50crs="1"><b>接案前必修｜五門課</b>${row('情境模板與相容性、長輩溝通與陪同模式、隱私與同意、異常處理流程', '必修 4 門')}${row('跌倒風險辨識、評估表與量測（AR）', '第 5 門必修')}<div class="muted" style="font-size:.85em;margin-top:4px">認證後第一件真實案件，由店長或資深店員陪同一次</div></div>`, view.querySelector('.scroll .card') || 'start');
@@ -348,10 +348,6 @@
       const stat = [...view.querySelectorAll('.scroll .card, .scroll .ly, .scroll > div')].find(c => /團購成團/.test(c.textContent) && /點數/.test(c.textContent) && !c.querySelector('[data-s52lv]'));
       put(view, 'goal', `<div class="card s52goal" data-s52goal="1"><b>本月目標</b>${row('團購成團', '再 3 人成團｜+200 點')}${row('短影音', '再 1 支上架｜+100 點（每月最多 4 支）')}${row('點數', '再 150 點可換 7-11 禮券 100 元（示範）')}<div class="muted" style="font-size:.85em;margin-top:6px">點數只給完成居家評估、成團這類任務；拍攝要去識別化，審核中會標「去識別化檢查中」</div></div>
         <div class="card s52team" data-s52team="1"><b>文藻外語大學團隊</b>${row('本月完成', '12 件｜目標 20 件')}<div class="muted" style="font-size:.85em;margin-top:4px">以團隊呈現，不做個人排名</div></div>`, stat || null);
-    }
-    if (v === 'rec' && S.recT === 'stamp') {
-      view.querySelectorAll('.scroll .row').forEach(n => { if (/到門市參加活動/.test(n.textContent) && !n.dataset.s50x) { n.dataset.s50x = 1; const b = n.querySelector('span'); if (b) b.firstChild.nodeValue = '到門市完成居家評估'; } });
-      put(view, 'stp', `<div class="card" data-s50stp="1"><b>集章規則</b><div class="muted" style="font-size:.88em;margin-top:4px">只有完成居家評估、安裝驗收、年度到府健檢才蓋章；單純到店或報名活動不蓋章。門市店員用手機掃你的會員條碼核銷。</div></div>`);
     }
   });
 
@@ -382,7 +378,7 @@
       return;
     }
     if (a === 'xrgo') { const d = st.xr || (st.xr = {}); d.model = val('xrModel'); if (!st.xrKind || !d.model) { toast('請選種類並填型號'); return; } d.done = 1; save(); toast('已送出，等門市店員確認'); rr(); return; }
-    if (a === 'stamp') { st.stp = st.stp || {}; if (st.stp[x]) return; st.stp[x] = 1; save(); toast('已核銷 +1 章'); rr(); return; }
+    if (a === 'stamp') { st.stp = st.stp || {}; if (st.stp[x]) return; st.stp[x] = 1; save(); toast('已核銷 +1 項'); rr(); return; }
     if (a === 'pq') { st.pqa = st.pqa || {}; st.pqa[x] = +y; st.pqPass = PQ.every((q, i) => st.pqa[i] === q[2]); save(); rr(); return; }
     if (a === 'ltcok') { st.ltcOk = !st.ltcOk; save(); rr(); return; }
     if (a === 'ltcout') { if (!st.ltcOk) return; st.ltcOut = 1; save(); rr(); return; }
