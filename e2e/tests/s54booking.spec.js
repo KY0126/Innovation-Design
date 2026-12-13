@@ -61,7 +61,11 @@ test('D1 到府日曆：換日期後可選時段；換日期清掉原時段，�
   expect(errs).toEqual([]);
 });
 
+
+// 預約當天不能線上改時段或取消（只出現到店報到）：時鐘固定在台北今天 21:30，最早可約的時段一定是明天以後
+const lateTonight = () => new Date(new Date().toLocaleDateString('sv', { timeZone: 'Asia/Taipei' }) + 'T21:30:00+08:00');
 test('D9 預約門市：到店準備→回答與推薦→商品小卡回原位→選時間→預約完成→預約紀錄→店員端報到', async ({ page, context }) => {
+  await context.clock.install({ time: lateTonight() });
   const errs = await login(page);
   await go(page, 'vp');
   await expect(page.locator('#view')).toContainText('照順序點選');
@@ -142,7 +146,8 @@ test('D9 預約門市：到店準備→回答與推薦→商品小卡回原位�
   expect(errs).toEqual([]);
 });
 
-test('D9 不用到店了：確認後取消預約，時段讓給別人', async ({ page }) => {
+test('D9 不用到店了：確認後取消預約，時段讓給別人', async ({ page, context }) => {
+  await context.clock.install({ time: lateTonight() });
   const errs = await login(page);
   await go(page, 'b4');
   await page.click('[data-vs="book"]'); await expect(page.locator('.top h1')).toHaveText('預約門市｜預約完成');

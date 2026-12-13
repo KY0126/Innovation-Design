@@ -182,7 +182,7 @@
       <div class="v5tc">可以直接買 ${L.F.length} 項｜到府丈量後報價 ${L.est.length} 項</div>
       ${tail || ''}${nBB ? `<div class="v5tf">從擺擺看帶入 ${nBB} 件</div>` : ''}</div>`;
     const row = (img, n, sub, right, rsub) => `<div class="v5ri">${img}<div class="v5rt"><b>${n}</b><small>${sub}</small></div><div class="v5rp"><b>${right}</b>${rsub ? `<small>${rsub}</small>` : ''}</div></div>`;
-    const list = `<div class="card v5est"><div class="v5eh">可以直接買</div>
+    const list = `<div class="card v5est">${nBB ? `<div class="v5tf" style="margin:0 0 6px">從擺擺看帶入 ${nBB} 件</div>` : ''}<div class="v5eh">可以直接買</div>
       ${L.F.map(f => row(`<img src="${pimgOf(f.sku)}" alt="">`, e(f.n.replace(/（.*$/, '')), `裝在${e(f.room)}${f.q > 1 ? `｜${f.q} 個` : ''}`, '$' + nf(f.price * f.q), f.q > 1 ? `單價 $${nf(f.price)}` : '')).join('') || '<div class="muted" style="font-size:15px;padding:10px 0">還沒有可以直接買的商品</div>'}
       <div class="v5ri v5rs"><span>售價合計</span><b>$${nf(L.sum)}</b></div>
       ${L.est.length ? `<div class="v5eh" style="margin-top:18px">到府丈量後報價</div>${L.est.map(x => row(`<span class="v5ph">丈量</span>`, e(x.n), `裝在${e(x.room)}｜${WHY[x.n] || '依現場尺寸計價'}`, rngOf(x.n), RANGE[x.n] ? '' : '區間待提供')).join('')}

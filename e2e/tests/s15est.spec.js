@@ -14,6 +14,7 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('optC');
   await expect(page.locator('.v5top')).toHaveCount(0); // 包含項目不再放第二個合計
   const est = page.locator('.v5est');
+  await expect(est).toContainText('從擺擺看帶入 4 件'); // 只留這一行小字，不放第二個合計
   await expect(est).toContainText('可以直接買');
   await expect(est).toContainText('感應夜燈');
   await expect(est).toContainText('裝在走道｜2 個');

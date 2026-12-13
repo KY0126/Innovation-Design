@@ -41,7 +41,7 @@ test('S18 數字照建議：預估清單斜坡墊區間 $200～$600、最多約�
   await page.click('[data-v5toC]'); await page.waitForTimeout(1200);
   await expect(page.locator('.v5est')).toContainText('$200～$600');
   await expect(page.locator('.v5est')).not.toContainText('區間待提供');
-  await expect(page.locator('.v5tm')).toContainText(/最多約 \$[\d,]+/);
+  await expect(page.locator('.v5bar')).toContainText(/最多約 \$[\d,]+/); // 最多約在底欄合計
   await page.evaluate(() => { const J = window.JJJ; J.S.stack = ['home']; J.S.home = 'parents'; J.openBB(); }); await page.waitForTimeout(2000);
   await page.evaluate(() => { const s = window.JJJ.BB.state(); s.sel = s.pins.find(p => p.k === 'rail').id; document.querySelector('[data-bbn="0"]').click(); }); await page.waitForTimeout(500);
   await expect(page.locator('[data-bb="sheet"]')).toContainText('高 52 公分');
