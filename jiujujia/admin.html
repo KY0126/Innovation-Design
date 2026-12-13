@@ -4,7 +4,7 @@
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261208m"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261209r"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="store4.js?v=20261213e"></script><script src="store5.js?v=20261213s"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261213e"></script><script src="store12.js?v=20261213a"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store11.js?v=20261213e"></script><script src="store12.js?v=20261213a"></script><script src="shop.js?v=20261213g"></script><script src="shelf.js?v=20261214a"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -1363,6 +1363,8 @@ TABS.splice(TABS.findIndex(t=>t[0]==='kpi')+1,0,['pkp','服務包價格',0]);GRO
 TABS.splice(TABS.findIndex(t=>t[0]==='pkp')+1,0,['ref','推薦碼',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('pkp')+1,0,'ref');LIVE.push('ref');
 // ===== S61 冬季親子活動（12/13 使用者確認示意 S61 v3 ④⑤）：活動成效即時計算（store12.js）、夥伴費率表（公開版，金額待議定） =====
 TABS.splice(TABS.findIndex(t=>t[0]==='ref')+1,0,['kidkpi','活動成效',0],['ptier','夥伴費率表',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ref')+1,0,'kidkpi','ptier');LIVE.push('kidkpi');
+// ===== 12/14 店頭商品卡列印（shelf.js）：門市貼在展示架的商品小卡，QR 連到 app.html#p=sku&s=門市 =====
+TABS.splice(TABS.findIndex(t=>t[0]==='ptier')+1,0,['shelf','店頭商品卡列印',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ptier')+1,0,'shelf');if(window.JJJSHELF)JJJSHELF.rerender=hqRender;V.shelf=()=>window.JJJSHELF?JJJSHELF.view():'<div class="panel pb c-mu">載入中…</div>';
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
