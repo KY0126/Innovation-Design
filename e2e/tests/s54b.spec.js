@@ -1,4 +1,4 @@
-// S54 第二批（B1～B13）：最新的四個分頁、社群、看板、貼文、個人頁、依空間逛與賣場評價、品牌頁、揪心願頁、年度好家電、揪感心循環
+// S54 第二批（B1～B13）：最新的四個分頁、社群、看板、貼文、個人頁、依空間逛與賣場評價、品牌頁、揪心願頁、年度好物大賞、揪感心循環
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
@@ -24,7 +24,7 @@ test('B1/B2 最新有四個分頁；社群分推薦、追蹤、看板；貼文�
   await page.click('[data-s54b="tab|vid"]');
   await expect(page.locator('#view')).toContainText('會員實拍');
   await page.click('[data-s54b="tab|act"]');
-  await expect(page.locator('#view')).toContainText('揪感心年度好家電／好服務票選');
+  await expect(page.locator('#view')).toContainText('全國電子年度好物大賞 2027');
   await page.click('[data-s54b="tab|comm"]');
   await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
   await expect(page.locator('#view')).toContainText('爸媽家最近有什麼小困擾？');
@@ -134,17 +134,17 @@ test('B6/B7 依空間逛卡片有星等分布與看方案；方案頁賣場評�
   await page.click('[data-s54c="pv|0"]');
   await expect(page.locator('#view [data-s54cpv] img')).toHaveCount(11);
   await page.click('[data-s54c="pvx"]');
-  // 品牌頁：品牌館 5 個不變；年度好家電標籤只在公布結果後出現；一件商品最多一個標籤
+  // 品牌頁：品牌館 5 個不變；年度好物標籤只在公布結果後出現；一件商品最多一個標籤
   await go(page, 'eshop'); await page.click('[data-s54c="tw|brand"]');
   await expect(page.locator('#view .s54cbc button')).toHaveText(['dyson', 'HITACHI', 'LG 樂金', 'Panasonic', 'SAMSUNG']);
   await expect(page.locator('#view .s54ctag:not(.no)')).toHaveText(['揪居家適用']);
   await go(page, 'award'); await page.click('[data-s54c="atab|win"]'); await page.click('[data-s54c="pubdemo"]');
   await go(page, 'eshop');
-  await expect(page.locator('#view .s54ctag:not(.no)')).toHaveText(['揪居家適用', '年度好家電']);
+  await expect(page.locator('#view .s54ctag:not(.no)')).toHaveText(['揪居家適用', '年度好物']);
   expect(errs).toEqual([]);
 });
 
-test('B3/B11 揪心願頁結構；B12 年度好家電；B13 家電檔案的揪感心循環', async ({ page }, info) => {
+test('B3/B11 揪心願頁結構；B12 年度好物大賞；B13 家電檔案的揪感心循環', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'wall'); await page.waitForTimeout(800);
@@ -167,16 +167,16 @@ test('B3/B11 揪心願頁結構；B12 年度好家電；B13 家電檔案的揪�
   await expect(page.locator('#view .aifab')).toHaveCount(1);
   await page.click('[data-s54c="wsub|pub"]');
   await expect(page.locator('#view')).toContainText('全國電子 × 華山基金會');
-  // 年度好家電
+  // 年度好物大賞
   await go(page, 'award');
-  await expect(page.locator('#view .top h1')).toHaveText('年度好家電');
-  await expect(page.locator('#view')).toContainText('已投 2／4 類');
-  await expect(page.locator('#view [data-s54c^="atab|"]')).toHaveText([/會員人氣票選/, /達人評選/, /得獎名單/]);
-  await expect(page.locator('#view')).toContainText('半夜安心獎');
-  await expect(page.locator('#view')).toContainText('師傅好服務獎');
-  await page.click('[data-s54c="opt|svc|inst"]'); await page.click('[data-s54c="cast|svc"]');
-  await expect(page.locator('#view')).toContainText('已投 3／4 類');
-  await expect(page.locator('#view')).toContainText('抽獎機會 3 次');
+  await expect(page.locator('#view .top h1')).toHaveText('年度好物大賞');
+  await expect(page.locator('#view [data-s54c^="atab|"]')).toHaveText([/網友票選組/, /達人評選組/, /得獎名單/]);
+  await page.click('[data-s54c="zone2"]');
+  await expect(page.locator('#view .top h1')).toHaveText('揪夜安｜臥室到浴室');
+  await expect(page.locator('#view')).toContainText('揪夜安已投 1／3 類');
+  await expect(page.locator('#view')).toContainText('浴室防滑獎');
+  await page.click('[data-s54c="opt|easy|rail"]'); await page.click('[data-s54c="cast|easy"]');
+  await expect(page.locator('#view')).toContainText('揪夜安已投 2／3 類');
   // 家電檔案：揪感心循環
   await go(page, 'hf');
   await page.evaluate(() => document.querySelector('[data-hc]').click()); await page.waitForTimeout(500);
