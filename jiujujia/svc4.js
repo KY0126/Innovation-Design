@@ -44,7 +44,7 @@
 .s4sub .sv{outline:2px solid var(--brand);outline-offset:1px}
 .s4now p{font-size:.84em;color:var(--muted);margin:6px 0 0}
 .s4back{display:flex;justify-content:space-between;align-items:center;margin:8px 20px 0;background:#FFF8E6;color:#8A5A00;border-radius:10px;padding:7px 12px;font-size:.84em}.s4back button{border:0;background:none;color:var(--brand);font:inherit;cursor:pointer}
-.s4pane{margin:8px 20px 0;border-radius:14px;overflow:auto;border:1px solid #E5E2DF;background:var(--bg);max-height:440px;position:relative}
+.s4pane{margin:8px 6px 0;position:relative}.s4src{margin:0 14px 2px;font-size:.82em;color:var(--muted)}
 .s4pane .who{position:sticky;float:right;top:8px;margin:8px 8px -30px 0;z-index:5;background:rgba(29,36,51,.82);color:#fff;font-size:.72em;border-radius:10px;padding:2px 8px}
 .s4pane .scroll{overflow:visible;flex:none;padding-bottom:10px}.s4pane .trkWrap{height:230px;min-height:0}.s4pane nav.nav{display:none}
 .s4mini{display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 14px;font-size:.92em;border-bottom:1px solid var(--line)}.s4mini span{color:var(--muted)}.s4mini b{flex:1;text-align:center;margin-right:40px}
@@ -261,9 +261,9 @@
     let h = ''; try { h = V[v](); } catch (e) { h = '<div class="s4c">畫面載入失敗</div>'; }
     S.s4emb = save;
     h = h.replace(/^\s*<div class="top">[\s\S]*?<\/div>/, '');
-    return `<div class="s4mini"><span>‹ 返回</span><b>${esc(title)}</b></div>${h}`;
+    return h; // 12/13：拿掉內嵌的「‹ 返回」標題列，內容直接接在步驟說明下面
   }
-  const mini = t => `<div class="s4mini"><span>‹ 返回</span><b>${esc(t)}</b></div>`;
+  const mini = () => ''; // 12/13：不再畫小手機標題列
   const kv = (a, b) => `<div class="s4kv"><span>${a}</span><span>${b}</span></div>`;
 
   // ---------- 新畫面 1：到府前準備 ----------
@@ -391,7 +391,7 @@
     return `<div class="s4" data-s4id="${id}"><div class="s4hd"><div class="t"><span>${h.t}</span><span class="tag">${p >= n ? '已完工' : h.tag}</span></div><div class="s"><span>${h.info}</span>${canRes ? `<button data-s4="${id}|res">改期</button>` : ''}</div>${bar(id)}</div>
       <div class="s4now"><h4><span>${cur.s + 1}</span> ${STG[cur.s]}｜${cur.n}</h4><div class="s4sub" role="group" aria-label="${STG[cur.s]}的小步驟">${chips}</div><p>${desc}</p></div>
       ${v !== Math.min(p, n - 1) ? `<div class="s4back"><span>這是當時的畫面</span><button data-s4v="${id}|${Math.min(p, n - 1)}">回到目前進度 ›</button></div>` : ''}
-      <div class="s4pane" data-emb="${cur.n === '師傅出發' ? 'trk' : ''}"><span class="who">${who}</span>${paneOf(id, cur.n, live)}</div>
+      <div class="s4pane" data-emb="${cur.n === '師傅出發' ? 'trk' : ''}">${who === '師傅進度同步' ? '<div class="s4src">師傅回報</div>' : ''}${paneOf(id, cur.n, live)}</div>
       ${fam && (v < p || live) ? `<div class="s4fam"><span>✓ 已同步通知家人：${fam}</span>${k === 'jy' ? '<button data-go="rwl">看訊息 ›</button>' : ''}</div>` : ''}
       ${act[0] ? `<div class="s4act"><button class="btn" data-s4="${id}|${act[1]}">${act[0]}</button></div>` : ''}
       ${demo ? `<div class="s4act"><button class="btn ghost" data-s4="${id}|adv">示範：推進到下一步</button></div>` : ''}
