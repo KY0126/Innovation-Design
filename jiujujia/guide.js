@@ -247,7 +247,7 @@
       items: [['~系統依使用 11 年主動提醒，陳小姐一鍵預約', '系統主動提醒，陳小姐<b>一鍵預約清洗</b>'], ['[data-h2t="rep"]', '維修與安裝裡的夜燈<b>半年健檢</b>：遠端檢查正常，異常才派師傅']],
       last: '接下來：林媽媽的一句話變成揪心願。' }),
     F({ ch: 6, day: '180', ...H, t: '林媽媽的一句話變成揪心願', nav: ['home', 'cm'], home: 'parents',
-      pre: async () => { const b = document.querySelector('#view [data-s54b="csub|boards"]'); if (b) b.click(); await waitFor(() => document.querySelector('#view .s54bwish')); const w = document.querySelector('#view .s54bwish'); if (w) w.click(); await waitFor(() => document.querySelector('#view .s54cwc')); await wait(600); },
+      pre: async () => { const b = document.querySelector('#view [data-s54b="csub|boards"]'); if (b) b.click(); await waitFor(() => document.querySelector('#view .s54bwish')); const w = document.querySelector('#view .s54bwish'); if (w) w.click(); await waitFor(() => document.querySelector('#view .s54cwc')); const k = [...document.querySelectorAll('#view .s54cwc')].find(c => /床邊大按鍵開關/.test(c.textContent)); if (k) k.scrollIntoView({ block: 'center' }); await wait(600); },
       say: '林媽媽說：「床邊想要伸手就按得到的大按鍵。」陳小姐把這句話寫成心願，放進社群的揪心願，同場域的家庭看得到。',
       items: [['~床邊大按鍵開關@.s54cwc', '林媽媽的話變成<b>揪心願「床邊大按鍵開關」</b>，進度條看累積幾戶'], ['.s54cwc .s54cred', '其他家庭按<b>我也需要</b>，累積到 100 戶進入審查']],
       last: '接下來輪到總部張經理（企業管理端電腦版）。' }),
