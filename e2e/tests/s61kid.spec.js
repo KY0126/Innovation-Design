@@ -11,7 +11,7 @@ const go = (page, v, base = 'home') => page.evaluate(([v, b]) => { window.JJJAPP
 const kpi = async page => Object.fromEntries(await page.locator('[data-kidkpi] .kpi').evaluateAll(L => L.map(k => [k.querySelector('.l').textContent, k.querySelector('.v').textContent])));
 
 test('家人報名、示範抽籤、我的活動有報到 QR；店員報到後折價券進「App 預約時自動套用」、預約頁已自動套用；總部活動成效加一；夥伴費率表三層', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   const errs = await fresh(page); await page.goto('/jiujujia/app.html');
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
   await page.click('#nav [data-tab="kidkpi"]');
@@ -21,6 +21,7 @@ test('家人報名、示範抽籤、我的活動有報到 QR；店員報到後�
   expect(k0['捐出公益金額']).toMatch(/^\$[\d,]+$/);
   await expect(page.locator('#view')).toContainText('不顯示小朋友個資');
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await as(page, 'chen@example.com');
   // 最新 › 當期活動 › 門市活動卡：封面圖，詳情打開活動頁
   await page.evaluate(() => window.JJJ.go('news')); await page.waitForTimeout(500);
@@ -116,7 +117,7 @@ test('權限：家人看不到別人的報名；門市店員只能幫自己門�
   const r = await page.evaluate(async () => { const f = (u, o) => fetch('/api' + u, Object.assign({ headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' } }, o)).then(async x => ({ s: x.status, d: await x.json() }));
     const mine = await f('/kid'); const draw = await f('/kid/regs/1/draw', { method: 'POST' }); const adv = await f('/advisor/kid'); return { n: mine.d.regs.length, draw: draw.s, adv: adv.s }; });
   expect(r).toEqual({ n: 0, draw: 404, adv: 403 });
-  await as(page, 'advisor2@example.com', '/jiujujia/admin.html');
+  await as(page, 'advisor2@example.com', '/jiujujia/consultant.html'); await page.waitForSelector('#nav [data-v="kid"]');
   const a = await page.evaluate(async () => { const f = (u, o) => fetch('/api' + u, Object.assign({ headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' } }, o)).then(async x => ({ s: x.status, d: await x.json() }));
     const L = await f('/advisor/kid'); const x = await f('/advisor/kid/checkin', { method: 'POST', body: JSON.stringify({ session_id: 1, code: 'A01' }) }); return { stores: [...new Set(L.d.sessions.map(s => s.store_short))], x: x.s }; });
   expect(a).toEqual({ stores: ['高雄澄清店'], x: 403 });
