@@ -1,9 +1,51 @@
-# 揪居家｜最新交接（2026/12/11）
+# 揪居家｜最新交接（2026/12/13）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
 
 ---
+
+## 0-S54. 12/13 示意總表 2 全部換進原型（先看這段，換帳號接手）
+
+**一句話：示意總表 2 的 A、B、C1、D1、D9、D10、E1 都已實作，合在整合分支 `stage2-s54-all`（ab5e505），全套測試除已知 9 項 AR 相機測試外全過。還沒併進 `preview-1208`，main 未動。**
+
+### 分支（都在 GitHub，接手直接 fetch）
+| 分支 | 內容 | 基底 |
+|---|---|---|
+| `preview-1208` | 12/12 21:50 已快轉到 S52（含 S50、S51、S52 與文件） | — |
+| `stage2-s54-a` | A1～A10：S53 方案頁正式版型（x35d、optA、opt、optC、bb、par、esar）、#228 揪問名字與「直接回答」、A10 門市電腦佇列；新檔 `jiujujia/s54.js` | preview-1208 |
+| `stage2-s54-b` | B1～B13：最新四分頁、社群、看板、貼文、依空間逛＋賣場評價、品牌頁、個人頁與成就、頭貼、揪心願、年度好家電、循環經濟；新檔 `s54b.js`、`s54c.js` | s54-a |
+| `stage2-s54-e` | E1：開相機 AR 白牆流程（找地面、點牆腳、旁邊牆腳、量天花板、沿牆拖曳、數字連動）；改 `shopar.js`、`acmodel.js`（純數學 `ARW`） | s54-a |
+| `stage2-s54-booking` | C1 會員中心、D1 共用日曆缺陷 1～7、D9 預約門市 15 步（新檔 `visit.js`、`visit-staff.js`）、D10 維修與安裝合併 | preview-1208 |
+| **`stage2-s54-all`** | 上面四個合在一起（衝突已解：四個 HTML 的 script 版本號取聯集、`s50.js` 兩邊刪的段落一起刪、預約批測試改名 `e2e/tests/s54booking.spec.js`） | preview-1208 |
+| `lab-ar-wall-1212` | AR 白牆實測頁 `jiujujia/lab/ar-wall.html`（給使用者 Android 實測，不連原型） | main |
+
+### 測試
+- 各批：`npm run check` 都過；A 批 e2e 285 過；預約批 244 過；B 批 269 過（修 1 項後相關 14 項重跑過）；E 批 shopar 5 項過、單元 27 項過。
+- 已知、非本次造成：`live-batch1.spec.js:173`（2D／3D 示意格局）原本就失敗；AR 拍照量測 9 項本機缺 chromium 1194 跑不起來，要靠 CI。
+- 整合分支全套：12/13 已跑完（commit ab5e505）：`npm run check` 過（單元 27/27）；e2e 桌面＋手機 311 項，300 過、2 略過、9 失敗＝已知 AR 相機測試（ar.spec 4、live-measure.spec 5，本機開不了相機）；live-batch1:173 這次通過；L2、L4～L8 共 12 項全過。合併造成的失敗 0。唯一修正：`ai.js` 方案頁（optA／opt／optC）揪揪圓鈕改放底欄下方左側，不再蓋住「居家改善／清洗／安裝」。截圖在對話工作區，不進 repo。
+- 本機跑 e2e：Playwright 1.56 要 chromium 1194，機器只有 google-chrome；用暫存設定檔指定 `/usr/bin/google-chrome` 與埠號，不要提交。整套桌面約 30 分鐘，worker 開 2 個以下避免逾時。`--project` 加過濾字時避開路徑裡會出現的字（如 home）。
+
+### 等使用者決定（接手先問，使用者說會回覆）
+1. A5 p3d 感應夜燈 3D 頁（S40 已刪）：建議「不做」。
+2. x35d 包含項目的品牌名（Panasonic、舞光）：建議方案頁改「品類＋規格」，商品頁保留官網名（R13）。
+3. x35d 底欄改單一「請門市店員報價」後，「免費居家診斷」「看月費方案」兩顆不見：建議只補「免費居家診斷」為底欄上方一行文字連結。
+4. 方案頁服務流程（5 步）與常見問題（3 題）是子 agent 自寫：建議預覽時看；併 preview 前先對照領域鐵律與 PRD 校正時數、保固、價格。
+5. 店員端常見問題「＋1」：建議＝店員記錄現場被問一次（線上次數系統自動算），旁加小字「現場被問時按一下」。
+6. 服務進度頁仍有「原廠 1～2 個工作天內來電」：建議改「師傅」（D10 畫面不出現原廠、修繕工坊；G10）。
+- 使用者若回「照建議」就照上面做。另告知過、不用馬上決定：B3 與 B11 內容重疊（B3 做成看板分類＋揪心願入口卡）；B10 頭貼由 `home/jiu_family.png` 裁出 20 款，正式版需重新輸出；B7「年度好家電」標籤 Demo 要按「模擬公布結果」才出現。
+
+### 接下來的步驟（流程卡同步在 STATUS「進行中｜示意總表 2 全部換進原型」）
+1. 照使用者 6 項決定在 `stage2-s54-all` 補改（等級 2，Sonnet）。
+2. 另派沒參與的 independent-reviewer（Opus）審查：用語、品牌、G16 箭頭、G21 進度圈、價格一致。
+3. 併進 `preview-1208`，給預覽網址：`https://raw.githack.com/KY0126/Innovation-Design/<commit>/jiujujia/app.html`（綁 commit 避免快取）。
+4. 使用者試用後說「合併」才開 PR 併 main（C3）；12/16 中午送件，最晚 12/15 要定。
+5. E1 要使用者用 Android 實測：實測頁 `https://raw.githack.com/KY0126/Innovation-Design/b09cd1adb289fbea395f7b2d8ded995fba4f7dfb/jiujujia/lab/ar-wall.html`，原型裡是 線上購物 › 冷氣 › AR 放現場 › 開相機 AR。
+
+### 示意與規則
+- 畫布「揪居家｜示意總表 2（待一起實作）」https://claude.ai/artifact/SY6JGM92U2SDbCFwNYTfbY 屬於原帳號，另一個帳號打不開；要看的話請使用者在原帳號分享。實作已完成，接手主要看分支程式與本段。
+- 新規則：G21 補充「所有有步驟的畫面與示意圖一律用進度圈」；D10 空間不用「#」、畫面不出現「原廠」「修繕工坊」；E1 上方留空預設 10 cm、最少 5 cm（示意值，依機型說明書）。
+- 待一起做、還沒畫：總部試點數字報表（D9 未畫）；iPhone 的拍照擺放（E1 另畫）。
 
 ## 0-S52. 12/11 六項 UIUX
 - 分支 `stage2-s52-uiux`（疊在 S51 上），PR 等使用者說「合併」。細節見 STATUS「12/11 S52」；主要改 `jiujujia/s50.js`（pvCard、t3Stepper、社群看板、V.chat、u0 關卡）、`v5.js`（箭頭）、`app.html`／`consultant.html`／`admin.html`（五門必修）。
