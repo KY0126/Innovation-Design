@@ -20,16 +20,18 @@ test('B1/B2 最新有四個分頁；社群分推薦、追蹤、看板；貼文�
   await expect(page.locator('#view .top h1')).toHaveText('最新');
   await expect(page.locator('#view [data-s54b^="tab|"]')).toHaveText(['分享好生活', '影音專區', '當期活動', '揪居家社群']);
   await expect(page.locator('#view nav.nav [aria-current="page"]')).toContainText('最新');
-  await expect(page.locator('#view')).toContainText('12 則會員問答，到社群看');
+  await expect(page.locator('#view')).toContainText('扶手要裝多高？三種高度實測');
   await page.click('[data-s54b="tab|vid"]');
-  await expect(page.locator('#view')).toContainText('會員實拍');
+  await expect(page.locator('#view')).not.toContainText('會員實拍'); // S60：分類沿用現行 App
   await page.click('[data-s54b="tab|act"]');
+  await expect(page.locator('#view [data-s54b="tab|act"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#view')).toContainText('全國電子年度好物大賞 2027');
   await page.click('[data-s54b="tab|comm"]');
-  await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
   await expect(page.locator('#view')).toContainText('爸媽家最近有什麼小困擾？');
   await expect(page.locator('#view .s52fab')).toHaveCount(0); // 右下發文浮動鈕拿掉
   await expect(page.locator('#view .aifab')).toHaveCount(1); // 全 App 只留揪揪一顆
+  await page.click('[data-s54b="more|comm"]');
+  await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
   // 貼文最多兩行：第一行名字、第二行一個徽章
   const posts = page.locator('#view .s54bpost');
   expect(await posts.count()).toBeGreaterThan(3);
@@ -56,7 +58,7 @@ test('B1/B2 最新有四個分頁；社群分推薦、追蹤、看板；貼文�
 test('B4/B5/B8/B10 看板內頁、貼文內頁（@揪揪、選解答、排序）、個人頁與換頭貼、改名規則', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
-  await page.click('[data-nav="news"]'); await page.click('[data-s54b="tab|comm"]'); await page.click('[data-s54b="csub|boards"]');
+  await page.click('[data-nav="news"]'); await page.click('[data-s54b="more|comm"]'); await page.click('[data-s54b="csub|boards"]');
   await page.click('[data-s54b="board|night"]');
   await expect(page.locator('#view')).toContainText('管理：門市店員＋總部');
   await expect(page.locator('#view')).toContainText('你想問什麼？');

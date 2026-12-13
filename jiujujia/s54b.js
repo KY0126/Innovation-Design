@@ -10,7 +10,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 本機空間不足時略過 */ } };
   const dflt = (k, v) => { if (st[k] === undefined) st[k] = v; return st[k]; };
   dflt('solved', { p7: 'c1' }); dflt('follow', { night: true, ac: true }); dflt('helped', {}); dflt('cms', {}); dflt('badgeOn', 'night'); dflt('tab', 'share');
-  dflt('nc', { share: '家電知識', vid: '會員實拍', act: '全部活動' }); dflt('csub', 'rec'); dflt('bsort', 'hot'); dflt('bkind', '全部'); dflt('csort', 'hot');
+  dflt('nc', { share: '全部分類', vid: '全部分類', act: '全部活動' }); dflt('csub', 'rec'); dflt('bsort', 'hot'); dflt('bkind', '全部'); dflt('csort', 'hot');
   dflt('open', {}); dflt('openB', { home: true, ac: true }); dflt('pf', '全部看板');
   const MEMBER_NO = '3825', MY_SLOT_DEFAULT = 5;
   // 貼文內頁有固定留言列、個人頁與看板內頁不放圓鈕（全 App 只留揪揪一顆，不蓋住按鈕）
@@ -141,21 +141,78 @@
     return ctabs() + askBox('') + pf + body;
   };
 
-  // ---------- 最新：分享好生活／影音專區／當期活動／揪居家社群 ----------
+  // ---------- 最新（S60 12/13）：復刻現行 App 一頁往下滑；上方四個分頁置中、固定在頂端，點了平滑捲到該區段；分類列沿用現行 App 名稱 ----------
   const TABS = [['share', '分享好生活'], ['vid', '影音專區'], ['act', '當期活動'], ['comm', '揪居家社群']];
-  const chipRow = (grp, list) => `<div class="s54bchips">${list.map(x => `<button type="button" class="${st.nc[grp] === x ? 'on' : ''}" data-s54b="nc|${grp}|${x}" aria-pressed="${st.nc[grp] === x}">${x}</button>`).join('')}</div>`;
-  const newsBody = () => {
-    if (st.tab === 'share') return chipRow('share', ['全部分類', '主題指南', '新聞稿', '網紅推薦', '部落客推薦', '家電知識', '重要通知'])
-      + `<div class="s54bnc"><b>扶手要裝多高？三種高度實測</b><div class="muted">家電知識｜示範內容</div><button type="button" class="s54blk" data-s54b="toq">12 則會員問答，到社群看</button></div>`;
-    if (st.tab === 'vid') return chipRow('vid', ['全部分類', '會員實拍', '人才招募', '品牌影片', '檔期優惠', '網紅推薦'])
-      + (st.nc.vid === '會員實拍' ? `<div class="s54bnc muted">總部審核過的會員、校園大使短影音</div>${allPosts().filter(p => p.k === '影音').map(p => postCard(p)).join('')}` : '<div class="s54bnc muted">這個分類之後陸續上架</div>');
-    if (st.tab === 'act') return chipRow('act', ['全部活動', '登記抽', '空調特輯', '政府活動', '銀行活動', '品牌活動', '門市活動'])
-      + (['全部活動', '登記抽'].includes(st.nc.act) && J.giftCard ? J.giftCard() : '') // S56：揪居家周邊好禮活動卡（b4.js）
-      + (!['全部活動', '登記抽'].includes(st.nc.act) ? '<div class="s54bnc muted" style="text-align:center">暫無相關內容</div>' : st.nc.act === '登記抽' ? '' : `<button type="button" class="s54bnc s54bvote" data-go="award"><b>全國電子年度好物大賞 2027</b><span class="muted">網友票選組（生活場域）＋達人評選組（十大類別）｜12/15～1/15 投票，1/20 公布</span><span style="display:block;margin-top:6px;font-size:13px">現在：網友票選中｜揪夜安已投 ${window.JJJS54C ? window.JJJS54C.voted() : 1}／3 類</span></button>`);
-    return commBody();
+  if (st.nc.vid === '會員實拍') st.nc.vid = '全部分類'; // 會員實拍不是現行 App 的分類，會員影片改放社群
+  const NC = {
+    share: ['全部分類', '主題指南', '新聞稿', '網紅推薦', '部落客推薦', '家電知識', '重要通知'],
+    vid: ['全部分類', '人才招募', '品牌影片', '檔期優惠', '網紅推薦'],
+    act: ['全部活動', '登記抽', '空調特輯', '政府活動', '銀行活動', '品牌活動', '門市活動'],
   };
-  const tabBar = () => `<div class="s54btabs scr" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}">${l}</button>`).join('')}</div>`;
+  const SHARE = [
+    { c: '主題指南', d: '2026/12/09', t: '長輩開始一個人住，家裡這 3 個地方要先注意', img: 'home/svc/j0.jpg', at: 'data-go="x35d"' },
+    { c: '家電知識', d: '2026/12/05', t: '扶手要裝多高？三種高度實測', img: 'pk/p_rail.jpg', at: 'data-s54b="toq"' },
+    { c: '部落客推薦', d: '2026/12/02', t: '臥室到浴室裝感應夜燈，半夜不用摸黑', img: 'pk/p_nightlight.jpg', at: 'data-s54b="post|p1"' },
+  ];
+  const VIDS = [
+    { c: '品牌影片', d: '2026/12/10', t: '揪夜安是什麼？3 分鐘看懂先評估、再改善、後關心', img: 'home/svc/j2.jpg' },
+    { c: '人才招募', d: '2026/12/06', t: '揪居家師傅招募：到府安裝也能陪長輩聊聊天', img: 'home/svc/plan.jpg' },
+  ];
+  const pick = (grp, L) => st.nc[grp] === NC[grp][0] ? L : L.filter(x => x.c === st.nc[grp]);
+  const none = '<div class="s60none">暫無相關內容</div>';
+  const chipRow = (grp, list) => `<div class="s60ch" role="tablist">${list.map(x => `<button type="button" role="tab" class="${st.nc[grp] === x ? 'on' : ''}" data-s54b="nc|${grp}|${x}" aria-pressed="${st.nc[grp] === x}">${x}</button>`).join('')}</div>`;
+  const secHead = (k, n) => `<div class="s60sh"><h2>${n}</h2><button type="button" data-s54b="more|${k}">看更多 <i>▸</i></button></div>`;
+  const shareList = L => L.length ? L.map(x => `<button type="button" class="s60li" ${x.at}><img src="${x.img}" alt=""><span class="m"><span class="mt"><span>${x.c}</span><span>${x.d}</span></span><b>${esc(x.t)}</b></span></button>`).join('') : none;
+  const vidCards = L => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})"><span class="pl" aria-hidden="true">▶</span></div><div class="bd"><div class="ct">▶ ${x.c}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" data-s54b="vdemo">詳情</button></div></div></div>`).join('')}</div>` : none;
+  const awardCard = () => `<button type="button" class="s54bnc s54bvote" data-go="award"><b>全國電子年度好物大賞 2027</b><span class="muted">網友票選組（生活場域）＋達人評選組（十大類別）｜12/15～1/15 投票，1/20 公布</span><span style="display:block;margin-top:6px;font-size:13px">現在：網友票選中｜揪夜安已投 ${window.JJJS54C ? window.JJJS54C.voted() : 1}／3 類</span></button>`;
+  const kidCard = () => `<div class="s60cd"><div class="im" style="background-image:url(home/svc/fday.jpg)"></div><div class="bd"><div class="ct red">＝ 門市活動 ＝</div><b>冬季親子活動｜一日小師傅</b><div class="ft"><span>活動期間<br>2027/01/09-2027/01/24</span><button type="button" class="dt" data-s54b="kdemo">詳情</button></div></div></div>`;
+  const actCards = () => {
+    const c = st.nc.act, L = [];
+    if (['全部活動', '登記抽'].includes(c) && J.giftCard) L.push(J.giftCard()); // S56：揪居家周邊好禮活動卡（b4.js）
+    if (['全部活動', '門市活動'].includes(c)) L.push(kidCard());
+    if (['全部活動', '品牌活動'].includes(c)) L.push(awardCard());
+    return L.length ? `<div class="s60hs">${L.join('')}</div>` : none;
+  };
+  const commPrev = () => askBox('') + allPosts().slice(0, 2).map(p => postCard(p)).join('');
+  const newsBody = () => `<img class="s60bn" src="home/banners/j0.jpg" alt="長輩開始一個人住？先做 5 分鐘居家診斷" data-go="b1">
+    <section class="s60sec" id="s60-share" data-s60="share">${secHead('share', '分享好生活')}${chipRow('share', NC.share)}${shareList(pick('share', SHARE))}</section>
+    <section class="s60sec"><h2 class="s60h2">資訊捷徑</h2><div class="s60sub">會員資訊・長期公告・規則說明</div><button type="button" class="s60bnr" data-go="m1"><span><small>折價券、組合包、師傅到府、隱私與關懷規則</small><b>揪居家會員權益一次看</b></span><img src="home/svc/j1.jpg" alt=""></button></section>
+    <section class="s60sec" id="s60-vid" data-s60="vid">${secHead('vid', '影音專區')}${chipRow('vid', NC.vid)}${vidCards(pick('vid', VIDS))}</section>
+    <section class="s60sec" id="s60-act" data-s60="act">${secHead('act', '當期活動')}${chipRow('act', NC.act)}${actCards()}</section>
+    <section class="s60sec" id="s60-comm" data-s60="comm">${secHead('comm', '揪居家社群')}${commPrev()}</section>`;
+  const tabBar = () => `<div class="s54btabs s60tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}">${l}</button>`).join('')}</div>`;
   V.news = () => `${hdr('最新', { back: false, aplus: false })}<div class="scroll" style="padding-top:0">${tabBar()}${newsBody()}<div style="height:24px"></div></div>`;
+  // ---------- 首頁（S60 12/13）：精選商品（沿用現行 App 九類）、分享好生活、影音專區、DM型錄 ----------
+  const FEAT = [['電腦資訊', 'data-go="eshop"'], ['行動通訊', 'data-go="eshop"'], ['空調冷氣', 'data-escat="ac"'], ['大型家電', 'data-esp="wm_wh10"'], ['視聽娛樂', 'data-esp="tv_he43"'], ['生活家電', 'data-esp="dh_nwt6"'], ['健康美容', 'data-go="eshop"'], ['廚房家電', 'data-go="eshop"'], ['生活百貨', 'data-go="eshop"']];
+  const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v2.jpg', t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
+  dflt('hdm', '檔期手冊');
+  const homeCards = (L, vid) => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})">${vid ? '<span class="pl" aria-hidden="true">▶</span>' : ''}</div><div class="bd"><div class="ct">${vid ? '▶ ' + x.c : `<span class="s60bar">${x.c}</span>`}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" ${vid ? 'data-s54b="vdemo"' : x.at}>詳情</button></div></div></div>`).join('')}</div>` : none;
+  const homeSecs = () => {
+    const dm = DMS[st.hdm];
+    return `<section class="s60sec s60gold"><div class="s60sh"><h2><i class="s60ic" aria-hidden="true"></i>精選商品</h2><button type="button" data-go="eshop">看更多 <i>▸</i></button></div>
+      <div class="s60ft">${FEAT.map(([n, at], i) => `<button type="button" ${at} aria-label="${n}"><img src="home/feat/feat_${String(i + 1).padStart(2, '0')}_${n}_v1.jpg" alt="${n}"></button>`).join('')}</div></section>
+    <section class="s60sec">${secHead('share', '分享好生活')}${chipRow('share', NC.share)}${homeCards(pick('share', SHARE))}</section>
+    <section class="s60sec">${secHead('vid', '影音專區')}${chipRow('vid', NC.vid)}${homeCards(pick('vid', VIDS), 1)}</section>
+    <section class="s60sec s60gold"><div class="s60sh"><h2><i class="s60ic dm" aria-hidden="true"></i>DM型錄</h2><button type="button" data-s54b="hdm|檔期手冊">看更多 <i>▸</i></button></div>
+      <div class="s60ch" role="tablist">${['限時優惠', '檔期手冊', '節慶手冊', '其他期別DM'].map(x => `<button type="button" role="tab" class="${st.hdm === x ? 'on' : ''}" data-s54b="hdm|${x}" aria-pressed="${st.hdm === x}">${x}</button>`).join('')}</div>
+      ${dm ? `<button type="button" class="s60dm" ${dm.at} aria-label="${dm.t}"><img src="${dm.img}" alt="${dm.t}"></button>` : none}</section>`;
+  };
+  { const o = V.home; V.home = () => { const h = o(); const re = /<div class="sec">分享好生活<\/div>[\s\S]*?<\/button>/; return re.test(h) ? h.replace(re, homeSecs()) : h; }; }
+  // 看更多：單一分類的完整頁（社群直接進社群頁）
+  V.newsx = () => { const k = st.more || 'share', n = (TABS.find(t => t[0] === k) || TABS[0])[1];
+    const body = k === 'share' ? chipRow('share', NC.share) + `<div class="s60sec" style="margin:0">${shareList(pick('share', SHARE))}</div>` : k === 'vid' ? chipRow('vid', NC.vid) + `<div class="s60sec" style="margin:0">${vidCards(pick('vid', VIDS))}</div>` : chipRow('act', NC.act) + `<div class="s60sec" style="margin:0">${actCards()}</div>`;
+    return `${hdr(n)}<div class="scroll" style="padding-top:0">${body}<div style="height:24px"></div></div>`; };
+  const s60jump = k => { const sc = document.querySelector('#view .scroll'), sec = document.getElementById('s60-' + k), tb = document.querySelector('#view .s60tabs'); if (!sc || !sec) return;
+    st.tab = k; save(); s60mark(k); s60lock = Date.now() + 900; const zk = sc.getBoundingClientRect().height / (sc.offsetHeight || 1) || 1; // 電腦版外框有縮放，換算回實際捲動距離
+    sc.scrollTo({ top: sc.scrollTop + (sec.getBoundingClientRect().top - (tb ? tb.getBoundingClientRect().bottom : sc.getBoundingClientRect().top)) / zk, behavior: 'smooth' }); };
+  const s60y = (sc, el) => sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+  let s60lock = 0; // 點分頁捲動途中不改底線，避免頁尾不夠長時跳到最後一段
+  const s60mark = k => document.querySelectorAll('#view .s60tabs [data-s54b^="tab|"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s54b === 'tab|' + k)));
+  document.addEventListener('scroll', e => { const sc = e.target; if (Date.now() < s60lock) return; if (!sc.classList || !sc.classList.contains('scroll') || !sc.querySelector('.s60tabs')) return;
+    const tb = sc.querySelector('.s60tabs'), lim = tb.getBoundingClientRect().bottom + 12; let cur = 'share';
+    sc.querySelectorAll('[data-s60]').forEach(s => { if (s.getBoundingClientRect().top <= lim) cur = s.dataset.s60; });
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = 'comm';
+    s60mark(cur); }, true);
   V.cm = () => { const n = userPosts().length; if (n > (st.seenU || 0)) { st.csub = 'rec'; st.seenU = n; save(); } return cmPage(); }; // 剛發完文回到推薦，看得到自己的貼文
   const cmPage = () => `${hdr('揪居家社群')}<div class="scroll" style="padding-top:10px">${commBody()}<div style="height:24px"></div></div>`;
 
@@ -256,7 +313,11 @@
   view.addEventListener('click', e => {
     const t = e.target.closest('[data-s54b]'); if (!t) return;
     const [a, x, y] = t.dataset.s54b.split('|'); e.stopPropagation(); e.preventDefault();
-    if (a === 'tab') { st.tab = x; save(); rr(); return; }
+    if (a === 'tab') { if (document.querySelector('#view .s60tabs')) { s60jump(x); return; } st.tab = x; save(); rr(); return; }
+    if (a === 'more') { if (x === 'comm') { go('cm'); return; } st.more = x; save(); go('newsx'); return; }
+    if (a === 'hdm') { st.hdm = x; save(); rr(); return; }
+    if (a === 'vdemo') { toast('示範內容：影片之後上架'); return; }
+    if (a === 'kdemo') { toast('示範內容：親子活動 1/9 開放報名'); return; }
     if (a === 'nc') { st.nc[x] = y; save(); rr(); return; }
     if (a === 'csub') { st.csub = x; save(); rr(); return; }
     if (a === 'toq') { st.board = 'night'; st.bkind = '問答'; save(); go('cmb'); return; }
@@ -326,6 +387,35 @@
 .s54btabs{display:flex;gap:18px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}.s54btabs.eq{gap:0}.s54btabs.eq button{flex:1;text-align:center}
 .s54btabs button{padding:12px 0;min-height:44px;font-size:15px;color:var(--muted);border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}.s54btabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--brand)}
 .s54bchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px}.s54bchips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 11px;min-height:32px;font-size:13px;color:var(--ink)}.s54bchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.s60gold .s60sh h2{color:#8A6D2E;font-weight:500;display:flex;align-items:center;gap:8px}.s60ic{width:20px;height:20px;border:3px solid #B49556;border-radius:4px;display:inline-block}.s60ic.dm{width:18px;height:22px}
+.s60ft{display:flex;gap:2px;overflow-x:auto;margin:0 -16px;padding:0 10px 2px;scrollbar-width:none}.s60ft::-webkit-scrollbar{display:none}.s60ft button{flex:none;border:0;padding:0;background:none;width:96px}.s60ft img{display:block;width:96px;height:auto}
+.s60bar{border-left:3px solid #D4003C;padding-left:6px;color:var(--ink)}
+.s60dm{display:block;width:100%;border:0;padding:0;background:none;margin-top:8px}.s60dm img{display:block;width:100%;border-radius:16px}
+.s60tabs{position:sticky;top:0;z-index:5;justify-content:center;overflow-x:visible}
+.s60bn{display:block;width:calc(100% - 32px);margin:10px 16px 0;border-radius:12px;aspect-ratio:3.7/1;object-fit:cover;cursor:pointer}
+.s60sec{background:var(--card);margin-top:10px;padding:14px 16px}
+.s60sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.s60sh h2,.s60h2{margin:0;font-size:18px}.s60sh button{border:0;background:none;font-size:14px;color:var(--ink);min-height:32px}.s60sh i{color:#D4003C;font-style:normal}
+.s60sub{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.s60ch{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line);margin:0 -16px 6px;padding:0 16px;scrollbar-width:none;background:var(--card)}.s60ch::-webkit-scrollbar{display:none}
+.s60ch button{border:0;background:none;font-size:15px;color:var(--muted);padding:6px 0 8px;min-height:40px;border-bottom:3px solid transparent;margin-bottom:-1px}.s60ch button.on{color:var(--ink);font-weight:700;border-bottom-color:#D4003C}
+.s60li{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:inherit}.s60li:last-child{border-bottom:0}
+.s60li img{width:78px;height:78px;object-fit:cover;border-radius:8px;flex:none}.s60li .m{flex:1;min-width:0}
+.s60li .mt{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.s60li .mt span:first-child{border-left:3px solid #D4003C;padding-left:6px}
+.s60li b{display:block;font-size:15px;line-height:1.45;margin-top:4px}
+.s60bnr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid #F2D7DE;border-radius:12px;padding:12px 14px;background:#FFF8FA;text-align:left;font:inherit;color:inherit}
+.s60bnr small{display:block;color:var(--muted);font-size:12px}.s60bnr b{font-size:16px}.s60bnr img{width:56px;height:44px;object-fit:cover;border-radius:8px}
+.s60hs{display:flex;gap:12px;overflow-x:auto;margin:6px -16px 0;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-left:16px;scrollbar-width:none}.s60hs::-webkit-scrollbar{display:none}
+.s60hs>*{flex:none;width:78%;max-width:300px;scroll-snap-align:start;margin:0}
+.s60cd{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.s60cd .im{position:relative;height:150px;background:#ddd center/cover}
+.s60cd .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:38px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.s60cd .bd{padding:10px 12px}.s60cd .ct{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}.s60cd .ct:after{content:"";flex:1;border-top:1px solid var(--line)}.s60cd .ct.red{color:#D4003C}
+.s60cd b{display:block;font-size:15px;margin:8px 0 10px;line-height:1.45}
+.s60cd .ft{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--muted)}
+.s60cd .dt{border:1px solid #bbb;border-radius:18px;padding:5px 16px;color:var(--ink);font-size:14px;background:none;min-height:34px}
+.s60hs>.s54bvote{width:78%;border:1px solid var(--line)}
+.s60none{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+.s60sec .s54bpost{padding-left:0;padding-right:0}
 .s54bnc{display:block;width:calc(100% - 40px);margin:8px 20px;background:var(--card);border-radius:14px;padding:14px;text-align:left;font-size:14px;line-height:1.55;box-sizing:border-box}.s54bnc b{display:block}.s54bnc.muted{color:var(--muted)}
 .s54bvote{border:1px solid var(--line)}.s54bvote .muted{display:block;margin-top:4px;font-size:13px}
 .s54blk{display:block;margin-top:8px;padding:6px 0;min-height:40px;border:0;background:none;color:#1F4E86;font-size:13px;text-align:left}
