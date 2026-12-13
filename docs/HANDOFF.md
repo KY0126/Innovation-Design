@@ -1,9 +1,17 @@
-# 揪居家｜最新交接（2026/12/13 中午）
+# 揪居家｜最新交接（2026/12/14 清晨）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
 
 ---
+
+
+## 0-S57. 12/14 清晨進度（先看這段，再看 0-S56）
+
+- S60 最新／首頁、S59 組合包、S58 遮罩第 5 版、S57 折價券、S61 親子活動、商品卡 QR 兩缺口：全部實作完成，合在 stage2-1214-all，PR 到 main（CI 綠燈自動合併，使用者已同意）。
+- 模擬後端新表：coupons（擴欄）、activity_sessions、activity_regs（jiujujia/store12.js）；方案代碼 b3＝夜燈＋防滑＋扶手組 $6,799，由 store2.js 補正層處理（backend.js 打包檔不手改）。
+- 測試：npm run check 32 過；desktop Playwright 全套約 296 過、0 不過（ar／live-measure 需把 headless shell 指到 google-chrome 才跑得起來，屬環境問題）。
+- 等使用者決定的 6 件見 STATUS「12/14 清晨」段。
 
 ## 0-S56. 12/13 晚間進度（先看這段，再看 0-S55）
 
