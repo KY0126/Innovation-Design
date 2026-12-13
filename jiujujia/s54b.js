@@ -150,7 +150,8 @@
     if (st.tab === 'vid') return chipRow('vid', ['全部分類', '會員實拍', '人才招募', '品牌影片', '檔期優惠', '網紅推薦'])
       + (st.nc.vid === '會員實拍' ? `<div class="s54bnc muted">總部審核過的會員、校園大使短影音</div>${allPosts().filter(p => p.k === '影音').map(p => postCard(p)).join('')}` : '<div class="s54bnc muted">這個分類之後陸續上架</div>');
     if (st.tab === 'act') return chipRow('act', ['全部活動', '登記抽', '空調特輯', '政府活動', '銀行活動', '品牌活動', '門市活動'])
-      + `<button type="button" class="s54bnc s54bvote" data-go="award"><b>揪感心年度好家電／好服務票選</b><span class="muted">已認證購買的會員一戶一類一票｜投票即參加登記抽｜得獎商品進門市體驗區</span></button>`;
+      + (['全部活動', '登記抽'].includes(st.nc.act) && J.giftCard ? J.giftCard() : '') // S56：揪居家周邊好禮活動卡（b4.js）
+      + (!['全部活動', '登記抽'].includes(st.nc.act) ? '<div class="s54bnc muted" style="text-align:center">暫無相關內容</div>' : st.nc.act === '登記抽' ? '' : `<button type="button" class="s54bnc s54bvote" data-go="award"><b>揪感心年度好家電／好服務票選</b><span class="muted">已認證購買的會員一戶一類一票｜投票即參加登記抽｜得獎商品進門市體驗區</span></button>`);
     return commBody();
   };
   const tabBar = () => `<div class="s54btabs scr" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}">${l}</button>`).join('')}</div>`;

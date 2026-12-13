@@ -134,8 +134,7 @@
   function saveHome(extra) {
     const p = P(), H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
     LS('jjj_es_meas', Object.assign(LS('jjj_es_meas') || {}, { [p.sku]: Object.assign({ at: new Date().toISOString().slice(0, 16) }, extra || {}) }));
-    const st = LS('jjj_stamp') || { n: 4, got: {} }; st.n = (st.n || 0) + 1; LS('jjj_stamp', st);
-    toast(`已存到我家（擺擺看「${EN()}家 臥室」），並蓋 1 章`);
+    toast(`已存到我家（擺擺看「${EN()}家 臥室」）`);
   }
 
   // =====================================================================

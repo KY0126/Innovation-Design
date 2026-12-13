@@ -1,13 +1,13 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
-// 介面總整理第 4 批（12/01「全部照這樣改」）：揪心願第 9 版、擺擺看兩步驟、集章第 7 版、優惠券第 3 版
+// 介面總整理第 4 批（12/01「全部照這樣改」）：揪心願第 9 版、擺擺看兩步驟、周邊好禮（原集章，S56 改放最新›當期活動）、優惠券第 3 版
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const go = (page, v) => page.evaluate(x => { const A = window.JJJAPP; A.S.stack = ['home']; A.go(x); }, v);
 
-test('為你推薦兩分頁：推薦（直接是全部服務）｜集章；揪心願頁分家庭、公益、企業（B14）', async ({ page }) => {
+test('為你推薦只有推薦（直接是全部服務、沒有分頁）；揪心願頁分家庭、公益、企業（B14）', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await go(page, 'rec');
-  await expect(page.locator('[data-k4rt]')).toHaveText(['推薦', '集章']);
+  await expect(page.locator('[data-k4rt]')).toHaveCount(0);
   await expect(page.locator('#view')).toContainText('幫我挑'); // B14：推薦直接是全部服務
   await go(page, 'wall'); // B14：揪心願頁
   await expect(page.locator('#view .top h1')).toHaveText('揪心願');
@@ -17,9 +17,6 @@ test('為你推薦兩分頁：推薦（直接是全部服務）｜集章；揪�
   await expect(page.locator('#view')).toContainText('全國電子 × 華山基金會');
   await page.click('[data-s54c="wsub|corp"]');
   await expect(page.locator('[data-go="wcorp"]')).toBeVisible();
-  await go(page, 'rec');
-  await page.click('[data-k4rt="stamp"]');
-  await expect(page.locator('.k4tier')).toHaveCount(3);
   expect(errs).toEqual([]);
 });
 
@@ -119,18 +116,21 @@ test('公益表單 21 題、企業表單 17 題：必填完成顯示「已可送
   expect(errs).toEqual([]);
 });
 
-test('集章第 7 版：3 章二選一兌換聯名、我的收藏仍是 0 層；優惠券 IKEA 模式三頁', async ({ page }) => {
+test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減少、我的收藏仍是 0 層；優惠券 IKEA 模式三頁', async ({ page }) => {
   const errs = await login(page, '0912000002');
-  await go(page, 'rec'); await page.click('[data-k4rt="stamp"]');
-  await page.click('[data-k4red="3"]');
+  await go(page, 'gift');
+  await expect(page.locator('.k4big b')).toHaveText('4');
+  await page.click('.k4gs[data-k4gid="charm"] [data-k4red="3"]');
   await expect(page.locator('.k4ch .c')).toHaveCount(2);
   await page.click('[data-k4pick="merch"]');
   await page.click('[data-k4redgo]');
   await expect(page.locator('#view svg[aria-label="會員卡號 QR Code"]')).toBeVisible();
   await page.click('[data-k4st="民族店"]');
   await page.click('[data-k4cxgo]');
-  await expect(page.locator('.k4tier').first()).toContainText('已換聯名');
-  await page.click('[data-go="zcol"]');
+  await expect(page.locator('#view .top h1')).toHaveText('活動詳情');
+  await expect(page.locator('.k4big b')).toHaveText('4'); // 兌換後完成項數不減少
+  await expect(page.locator('.k4gs[data-k4gid="charm"]')).toContainText('已兌換');
+  await go(page, 'zcol');
   await expect(page.locator('#view')).toContainText('已蓋 0 層');
   await go(page, 'zcp');
   await expect(page.locator('.k4cp')).toHaveCount(4);

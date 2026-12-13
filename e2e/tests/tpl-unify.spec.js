@@ -28,7 +28,7 @@ test('投影：公版座標落在長輩家公版圖的範圍內，臥室在浴�
   expect(r.ok && r.bedLeft && r.hallBelow).toBe(true);
 });
 
-test('集章「其他公版系列」只列未開放的 5 款，編號依排序', async ({ page }) => {
+test('我的收藏「其他公版系列」只列未開放的 5 款，編號依排序', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await show(page, ['home', 'zcol']); await page.waitForTimeout(300);
   expect(await page.locator('.k4oth img').evaluateAll(a => a.map(i => i.alt))).toEqual(['公版 B', '公版 C', '公版 D', '公版 E', '公版 G']);

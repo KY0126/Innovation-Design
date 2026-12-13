@@ -1,4 +1,4 @@
-// S50 新莊店訪談回饋（12/11）：第一批（預覽標籤、長輩同意、方案明細、手機核准、施工條件、代客建檔）與第二批（揪問分級、提醒、追蹤上限、必修、集章、校園大使測驗、1966 準備卡、社群）
+// S50 新莊店訪談回饋（12/11）：第一批（預覽標籤、長輩同意、方案明細、手機核准、施工條件、代客建檔）與第二批（揪問分級、提醒、追蹤上限、必修、任務核銷、校園大使測驗、1966 準備卡、社群）
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
@@ -100,7 +100,7 @@ test('S50 揪問：回答分級（直接回答／需店員確認／請找真人�
   expect(errs).toEqual([]);
 });
 
-test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代客建檔、集章核銷、追蹤上限、必修', async ({ page }, info) => {
+test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代客建檔、任務核銷、追蹤上限、必修', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'advisor@example.com');
   await go(page, 'a1');
@@ -113,7 +113,7 @@ test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代�
   await page.fill('#acrPhone', '0912000001'); await page.fill('#acrName', '林媽媽'); await page.click('[data-s50="acrgo"]');
   await expect(page.locator('#view')).toContainText('LINE 邀請已產生');
   await go(page, 'astamp');
-  await expect(page.locator('#view')).toContainText('單純到店或報名活動不蓋章');
+  await expect(page.locator('#view')).toContainText('單純到店或報名活動不核銷');
   await page.click('[data-s50="stamp|評估"]'); await expect(page.locator('[data-s50="stamp|評估"]')).toContainText('已核銷');
   await go(page, 'acases'); await expect(page.locator('#view [data-s50cap]')).toContainText('上限 40 戶');
   await go(page, 'acard'); await expect(page.locator('#view [data-s50crs]')).toContainText('（AR）'); await expect(page.locator('#view [data-s50crs]')).toContainText('五門課');

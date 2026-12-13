@@ -304,7 +304,7 @@
       <svg class="mm" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice"><g stroke="#fff" stroke-width="2" fill="none" style="filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))"><path d="M39 175v-12h12M178 163h12v12M39 217v12h12M178 229h12v-12"/><path d="M46 242h137M46 237v10M183 237v10"/><path d="M200 152v17M195 152h10M195 169h10"/><path d="M214 223v160M209 223h10M209 383h10" stroke-dasharray="5 4"/><path d="M214 383v122M209 505h10" stroke-dasharray="5 4"/></g></svg>
       <div class="info"><b>AR 量測（估算）</b>｜臥室 ${ROOM} 坪｜機身 ${(p.size || [82, 30, 24]).join('×')} cm<br><span class="w">出風口在床頭正上方</span>：建議風向朝上或朝牆，不直吹睡覺的人</div>
       <div class="alb" style="left:76px;top:250px">機身寬 ${(p.size || [82])[0]} cm</div><div class="alb" style="left:226px;top:150px">上方留空 15 cm</div><div class="alb" style="left:226px;top:292px">距床頭 1.0 m</div><div class="alb" style="left:226px;top:436px">離地 1.8 m</div>
-      <div class="nt">${saved ? '已存到我家：擺擺看「我想買的」裡看得到' : `存到我家後，會帶進擺擺看「${EN()}家 臥室」，並蓋 1 章`}</div>
+      <div class="nt">${saved ? '已存到我家：擺擺看「我想買的」裡看得到' : `存到我家後，會帶進擺擺看「${EN()}家 臥室」`}</div>
       <div class="bt"><button class="x" data-es="rear">重新擺</button><button class="s" data-es="save" ${saved ? 'disabled' : ''}>${saved ? '已存到我家' : '存到我家'}</button></div></div>`;
   };
 
@@ -407,8 +407,7 @@
     if (a === 'rear') { toast('移動手機對準牆面，重新偵測'); return; }
     if (a === 'save') {
       const p = BY[S.esp] || BY.ac_hi36, H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
-      const st = LS('jjj_stamp') || { n: 4, got: {} }; st.n = (st.n || 0) + 1; LS('jjj_stamp', st);
-      toast('已存到我家，並蓋 1 章'); render(); return;
+      toast('已存到我家'); render(); return;
     }
   }, true);
   document.addEventListener('input', (e) => { const t = e.target.closest('[data-esfm]'); if (t && S.esc && S.esc.f) S.esc.f[t.dataset.esfm] = t.value; }, true);
