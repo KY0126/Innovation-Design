@@ -107,7 +107,7 @@ test('家人報名、示範抽籤、我的活動有報到 QR；店員報到後�
   await expect(page.locator('[data-ptier]')).toContainText('③ 單季活動贊助');
   await expect(page.locator('#view')).toContainText('〔待議定〕');
   await expect(page.locator('#view')).toContainText('付費買不到');
-  await expect(page.locator('#nav')).not.toContainText('商品卡列印');
+  await expect(page.locator('#nav')).toContainText('店頭商品卡列印'); // 12/14 使用者同意加入，原本此處斷言「還沒有」
   expect(errs).toEqual([]);
 });
 

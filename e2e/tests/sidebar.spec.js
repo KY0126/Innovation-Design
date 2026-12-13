@@ -26,7 +26,7 @@ test('總部：側邊欄只列主頁面、無子項與數字，子頁面走頁�
   await expect(page.locator('#nav .nvk')).toHaveCount(0);
   await expect(page.locator('#nav [data-tog]')).toHaveCount(0);
   await expect(page.locator('#nav .n')).toHaveCount(0);
-  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['即時總覽', '派工與工單', '服務單與同意', '主管核准', '客服轉接', '服務地圖', '家庭', '揪心願', '人員與夥伴', '試點分析', '服務包價格', '推薦碼', '活動成效', '夥伴費率表', '設定']);
+  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['即時總覽', '派工與工單', '服務單與同意', '主管核准', '客服轉接', '服務地圖', '家庭', '揪心願', '人員與夥伴', '試點分析', '服務包價格', '推薦碼', '活動成效', '夥伴費率表', '店頭商品卡列印', '設定']);
   await expect(page.locator('.side', { hasText: '連結' }).locator('.grp', { hasText: '連結' })).toHaveCount(0);
   // 子頁面從頁內分頁進入，父項維持高亮
   await page.click('#nav [data-tab="wl"]');

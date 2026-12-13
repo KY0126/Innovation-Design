@@ -43,6 +43,9 @@ test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html#p=light&s=mz'); await page.waitForTimeout(1200);
+  // 12/14：未登入直接看小卡；要帳號的動作先問登入，登入後回到同一張
+  await expect(page.locator('#view')).toContainText('你在高雄民族店');
+  await page.click('[data-c9="save"]'); await page.click('#gsheet [data-g="login"]'); await page.waitForTimeout(500);
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(3000);
   await expect(page.locator('#view')).toContainText('你在高雄民族店');
   await expect(page.locator('#view')).toContainText('$339');
