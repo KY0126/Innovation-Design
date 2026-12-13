@@ -53,11 +53,11 @@ test('S15 我家用公版 C：四個角度、區域特寫與感應式走一遍�
   const errs = await fresh(page); await login(page);
   await page.evaluate(() => { const J = window.JJJ; J.S.home = 'mine'; J.openBB(); }); await page.waitForTimeout(1500);
   await expect(page.locator('#bb15')).toHaveAttribute('data-tpl', 'C');
-  await expect(page.locator('[data-bb="sum"]')).toContainText('紅 1');
+  await expect(page.locator('[data-bb="sum"]')).toContainText('需處理 1');
   await page.click('[data-bbadd="strip"]'); await page.waitForTimeout(400); await page.click('[data-bbs="done"]');
   await page.click('[data-bbadd="light"]'); await page.waitForTimeout(400); await page.click('[data-bbs="done"]');
   await page.click('[data-bbadd="mat"]'); await page.waitForTimeout(900); await page.click('[data-bbs="done"]');
-  await expect(page.locator('[data-bb="sum"]')).toContainText('綠 2');
+  await expect(page.locator('[data-bb="sum"]')).toContainText('良好 2');
   for (const n of ['C1', 'C2', 'C3', 'C0']) { await page.click('[data-bbx="rot"]'); await page.waitForTimeout(350); await expect(page.locator('.bblay img')).toHaveAttribute('src', new RegExp(n + '\\.jpg')); }
   // 12/06 公版 C 移床後補上區域特寫：看裝好的樣子、感應式沿路走一遍
   await page.click('[data-bbx="cmp"]'); await page.waitForTimeout(800);

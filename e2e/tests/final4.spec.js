@@ -116,7 +116,7 @@ test('師傅已指派：門市依距離、時段、資格派工，可看師傅�
   await go(page, ['home', 'rb']); await page.click('[data-bkgo=care]');
   await page.locator('[data-bkdev]').first().click(); await page.click('[data-bk=next]');
   await page.locator('[data-bksym]').first().click(); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
-  await page.click('[data-bktech=last]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
+  await page.click('[data-bktech=last]'); await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk=next]');
   await expect(page.locator('#view')).toContainText('指定吳師傅');
   expect(errs).toEqual([]);
 });

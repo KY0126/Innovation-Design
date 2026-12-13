@@ -25,13 +25,15 @@
   const Q = [
     ['紅', '冷氣插座要改 220V，可以自己換嗎？', '冷氣空調', '電線改裝｜已摺疊', '總部', 0],
     ['黃', '冷氣清洗後還是有味道，保固內嗎？', '安裝清洗維修', '保固判斷', '高雄民族店', 1],
-    ['黃', '走道 5 公尺要裝幾顆感應夜燈？', '居家安全照明', '推薦｜AI 擬稿待確認', '高雄民族店', 3],
-    ['綠', '冷氣多久要洗一次？', '冷氣空調', 'AI 已依原廠說明回答', '—', 0],
-    ['檢舉', '這牌子冷氣是不是很吵？（未認證）', '冷氣空調', '檢舉：疑似同業', '總部', 2]];
-  const LV = { 紅: '請找真人', 黃: '需店員確認', 綠: 'AI 直接回答', 檢舉: '檢舉處理' };
+    ['黃', '走道 5 公尺要裝幾顆感應夜燈？', '居家安全照明', '推薦｜揪揪擬稿待確認', '高雄民族店', 3],
+    ['綠', '冷氣多久要洗一次？', '冷氣空調', '揪揪已依原廠說明回答', '—', 0],
+    ['檢舉', '這牌子冷氣是不是很吵？', '冷氣空調', '檢舉：疑似同業', '總部', 2]];
+  const LV = { 紅: '請找真人', 黃: '需店員確認', 綠: '直接回答', 檢舉: '檢舉處理' };
+  const TG = { 紅: 'tg-r', 黃: 'tg-y', 綠: 'tg-g' };
+  if (!document.getElementById('s50dcss')) { const s = document.createElement('style'); s.id = 's50dcss'; s.textContent = '.tg-g,.tg-y{background:var(--line);color:var(--muted)}.tg-r{background:var(--line);color:#9B0F25}'; document.head.appendChild(s); }
   function cmQueue() {
-    return `<div class="panel" data-s50cm="1" style="margin-bottom:14px"><div class="ph">揪居家社群｜回覆與審核佇列 <small>AI 直接回答、需店員確認、請找真人三級分流；24 小時沒回覆自動轉總部</small></div><div class="pb"><table><thead><tr><th>分級</th><th>貼文</th><th>看板</th><th>原因</th><th>負責</th><th>已等（小時）</th><th></th></tr></thead><tbody>
-      ${Q.map(([l, t, b, w, who, h], i) => { const d = st.cm && st.cm[i]; return `<tr><td><span class="tag">${LV[l]}</span></td><td>${t}</td><td>${b}</td><td>${w}</td><td>${who}</td><td>${h}</td><td>${l === '綠' ? '<span class="mu">不用處理</span>' : d ? `<span class="mu">${d}</span>` : `<button class="b pri" data-s50d="cm|${i}|已回覆">回覆</button> ${l === '檢舉' ? `<button class="b" data-s50d="cm|${i}|已標未認證、不計評分">標未認證</button>` : ''}`}</td></tr>`; }).join('')}
+    return `<div class="panel" data-s50cm="1" style="margin-bottom:14px"><div class="ph">揪居家社群｜回覆與審核佇列 <small>直接回答、需店員確認、請找真人三級分流；24 小時沒回覆自動轉總部</small></div><div class="pb"><table><thead><tr><th>分級</th><th>貼文</th><th>看板</th><th>原因</th><th>負責</th><th>已等（小時）</th><th></th></tr></thead><tbody>
+      ${Q.map(([l, t, b, w, who, h], i) => { const d = st.cm && st.cm[i]; return `<tr><td><span class="tag ${TG[l] || ''}">${LV[l]}</span></td><td>${t}</td><td>${b}</td><td>${w}</td><td>${who}</td><td>${h}</td><td>${l === '綠' ? '<span class="mu">不用處理</span>' : d ? `<span class="mu">${d}</span>` : `<button class="b pri" data-s50d="cm|${i}|已回覆">回覆</button> ${l === '檢舉' ? `<button class="b" data-s50d="cm|${i}|已移到問答">移到問答</button>` : ''}`}</td></tr>`; }).join('')}
       </tbody></table><div class="mu" style="margin-top:8px">真實的負評不刪除，改由官方公開回覆處理進度；合作內容一律標「合作」。門市每週負擔 1～2 小時，規格問題由總部或原廠回覆。</div></div></div>`;
   }
   function inject() {

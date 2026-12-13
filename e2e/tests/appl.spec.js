@@ -39,27 +39,26 @@ test('我的服務分三頁（維修／保養／修繕）＋狀態圈圈＋搜�
   const errs = await login(page, '0912000002');
   await page.evaluate(() => localStorage.setItem('jjj_rb', JSON.stringify({ orders: [{ id: 'F1', kind: 'fix', title: '洗衣機｜脫水異音', st: 1, p: 1, created: '2026/12/01' }, { id: 'S1', kind: 'svc', title: '浴室扶手 ×1', store: '建工二門市', date: '12/4（五）09:00–11:00', st: 0, p: 2, total: 800, created: '2026/12/01' }] })));
   await go(page, ['m1']);
-  await expect(page.locator('#view .sec', { hasText: '揪居家' })).toHaveCount(1);
+  await expect(page.locator('#view .sec', { hasText: '保固補貼&線上報修' })).toHaveCount(1); // C1：區名改這個，不再另放「揪居家」區名
   await expect(page.locator('#view .ric')).toHaveCount(3);
   await expect(page.locator('#view .row', { hasText: '報修與預約到府' })).toHaveCount(0);
   await page.click('#view [data-go="mysvc"]');
   await expect(page.locator('.top h1')).toHaveText('我的服務');
-  await expect(page.locator('[data-h2t]')).toHaveText([/家電維修/, /保養清洗/, /修繕安裝/]);
+  await expect(page.locator('[data-h2t]')).toHaveText([/維修與安裝/, /保養清洗/]); // D10：三個分頁合成兩個
   await expect(page.locator('[data-h2s]')).toHaveText([/全部/, /已受理/, /處理中/, /已結案/]);
-  await expect(page.locator('.h2cta [data-rb="fix"]')).toHaveText('預約家電維修');
+  await expect(page.locator('.h2cta [data-rb="fix"]')).toHaveText('預約維修與安裝');
   const card = page.locator('#view .apSv', { hasText: '洗衣機' });
   await expect(card.locator('.s4bar li')).toHaveCount(4);
   await expect(card.locator('.fx .k')).toHaveText('能不能修');
-  // 等你確認：先比較修與換新，再選「修這台」進原廠報價確認
-  await expect(card.locator('.fx .v')).toContainText('原廠報價 $2,800');
+  // 等你確認：先比較修與換新，再選「修這台」進維修報價確認
+  await expect(card.locator('.fx .v')).toContainText('維修報價 $2,800');
   await card.locator('[data-cmpfix]').click();
   await expect(page.locator('.top h1')).toHaveText('修或換新比較');
   await expect(page.locator('.cmpT .hd')).toHaveText(['', '修這台', '換新甲款', '換新乙款']);
   await page.click('[data-cmpgo^="fix|"]');
-  await expect(page.locator('#view .s4now h4')).toContainText('原廠報價確認');
+  await expect(page.locator('#view .s4now h4')).toContainText('維修報價確認');
   await go(page, ['home', 'mysvc']);
-  await page.click('[data-h2t="ins"]');
-  await expect(page.locator('.h2cta [data-rb="svc"]')).toHaveText('預約修繕安裝');
+  await expect(page.locator('.h2cta [data-rb="fix"]')).toHaveText('預約維修與安裝');
   await expect(page.locator('#view .apSv', { hasText: '浴室扶手' })).toBeVisible();
   await page.fill('[data-h2q]', '找不到的東西'); await page.press('[data-h2q]', 'Enter');
   await expect(page.locator('.h2emp')).toContainText('找不到符合的紀錄');

@@ -12,9 +12,16 @@
   function after(v, view) {
     if (v === 'm2' || v === 'a1') hidden = false; // 回到揪居家主頁（店員：今日行程）才再出現
     if (!roleOK() || hidden || HIDE.includes(v) || /^t/.test(v) && S.me.role !== 'family') return;
-    const navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
-    view.insertAdjacentHTML('beforeend', `<div class="aifab" style="bottom:${navH + 10}px"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
-    const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = '128px';
+    let navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
+    // S54：頁面有固定底欄時，揪揪圓鈕放在底欄上方，不蓋住按鈕
+    const bar = view.querySelector('.s54bar,.v5bar,.bbbar2,.eaab,.c9ar .bot');
+    if (bar) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); if (bb.height && bb.top < vb.bottom) navH = Math.max(navH, Math.round(vb.bottom - bb.top)); }
+    // 方案頁（.v5bar）的底欄上方緊接「居家改善／清洗／安裝」切換鈕，圓鈕改放底欄下方、導覽上方的空檔（靠左，右側是展示版標籤），不蓋住切換鈕
+    const under = bar && (bar.classList.contains('v5bar') || bar.classList.contains('s54bar')) && view.querySelector('nav.nav');
+    let pos = `bottom:${navH + 10}px`;
+    if (under) { const vb = view.getBoundingClientRect(), nt = view.querySelector('nav.nav').getBoundingClientRect().top; pos = `bottom:${Math.round(vb.bottom - nt) + 6}px;left:12px;right:auto`; }
+    view.insertAdjacentHTML('beforeend', `<div class="aifab" style="${pos}"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
+    const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = bar ? '16px' : '128px'; // 有固定底欄時不另留空白，底欄才會貼在導覽上方
   }
 
   // ---------- 回答 ----------
@@ -69,13 +76,13 @@
       <button class="ainote" data-ainote="1" aria-expanded="${!!S.aiNote}">ⓘ 對話保存 90 天；不要輸入密碼和卡號<span>${S.aiNote ? '收起' : '詳細'}</span></button>
       ${S.aiNote ? '<div class="ainote2">・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」</div>' : ''}
       <div class="scroll aichat" id="aiS">
-      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問${m.tier ? `<span class="tag aitr">${TIER[m.tier]}</span>` : ''}</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
-      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
+      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}${m.tier ? `<span class="tag aitr aitr-${m.tier}">${TIER[m.tier]}</span>` : ''}</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
+      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
       <div class="aibar"><div class="aichips" aria-label="建議問題">${chips}</div><div class="aidis">回答依你的資料整理並標出處；不構成醫療判斷</div>
       <form class="aif" id="aiForm"><input id="aiQ" class="fld" placeholder="輸入問題" autocomplete="off" aria-label="輸入問題"><button class="btn" type="submit" style="margin:0;width:auto;padding:0 18px">送出</button></form></div>`;
   };
   // S50 回答分級（新莊店回饋＋社群規範共用）：g＝依資料直接回答、y＝需門市店員確認、r＝不回答，請找真人
-  const TIER = { g: 'AI 直接回答', y: '需店員確認', r: '請找真人' };
+  const TIER = { g: '直接回答', y: '需店員確認', r: '請找真人' };
   const RISK_KW = ['電線', '插座', '開關箱', '配線', '220', '瓦斯', '打孔', '承重'];
   function tierRule(q) {
     if (RISK_KW.some(k => q.includes(k)) && has(q, '自己', '換', '改', '拆', 'DIY', '可以')) return { t: '請不要自己改電線、插座或瓦斯管線。用電設備的裝設維修要由登記的電器承裝業與合格人員施作；可以預約師傅到府評估。', a: [['預約師傅到府', 'rb']], tier: 'r' };

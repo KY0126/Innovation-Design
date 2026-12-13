@@ -13,9 +13,9 @@ const order = (page, id) => page.evaluate(i => (JSON.parse(localStorage.getItem(
 test('預約修繕：家人送出 → 店員確認派工 → 師傅出發到完工 → 家人看到進度 → 門市主管與總部看得到', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await family(page);
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.S.home = 'parents'; A.go('rb'); });
-  await page.click('[data-bkgo=ins]'); await page.click('[data-bkitem=rail]'); await page.click('[data-bk=next]');
+  await page.click('[data-bkgo=rep]'); await page.click('[data-bkview=room]'); await page.click('[data-bkspace=hr]'); await page.click('[data-bk=next]');
   await page.click('[data-bksym="安裝新的"]'); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
-  await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
+  await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk=next]');
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
   await expect(page.locator('.bk .big')).toHaveText('預約已送出');
   const id = await page.evaluate(() => window.JJJAPP.S.bkDone);
@@ -26,16 +26,16 @@ test('預約修繕：家人送出 → 店員確認派工 → 師傅出發到完�
   // 門市店員：報修與保固 → 確認時段並派工
   await as(page, 'advisor@example.com', '/jiujujia/consultant.html');
   await page.click('#nav [data-v="repair"]');
-  const row = page.locator('#view tr', { hasText: '浴室或走道扶手' });
+  const row = page.locator('#view tr', { hasText: '走道扶手' });
   await expect(row).toContainText('待門市確認');
   await row.locator('select').selectOption({ label: '吳師傅' });
   await row.locator('[data-fsa^="assign"]').click();
-  await expect(page.locator('#view tr', { hasText: '浴室或走道扶手' })).toContainText('吳師傅處理中');
+  await expect(page.locator('#view tr', { hasText: '走道扶手' })).toContainText('吳師傅處理中');
 
   // 師傅：今日工單下方的門市指派預約
   await as(page, 'tech@example.com', '/jiujujia/app.html');
   await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1');
-  const card = page.locator('[data-tsvc]', { hasText: '浴室或走道扶手' });
+  const card = page.locator('[data-tsvc]', { hasText: '走道扶手' });
   const steps = ['出發', '我到了', '開始施工', '完工，請長輩驗收'];
   for (let i = 0; i < steps.length; i++) { await card.getByRole('button', { name: steps[i], exact: true }).click(); if (steps[i + 1]) await expect(card.getByRole('button', { name: steps[i + 1], exact: true })).toBeVisible(); }
   await expect(card).toContainText('完工驗收'); await expect(card.locator('button')).toHaveCount(0);
@@ -51,7 +51,7 @@ test('預約修繕：家人送出 → 店員確認派工 → 師傅出發到完�
   await as(page, 'store.mgr@example.com', '/jiujujia/admin.html');
   await page.click('#nav [data-tab="svc"]');
   await expect(page.locator('#who')).toContainText('門市主管');
-  await expect(page.locator('#view')).toContainText('浴室或走道扶手');
+  await expect(page.locator('#view')).toContainText('走道扶手');
   await expect(page.locator('#view')).toContainText('只顯示高雄民族店');
   await expect(page.locator('#view')).not.toContainText('機構與企業提案');
   await expect(page.locator('#nav [data-tab="acct"]')).toHaveCount(0);
@@ -72,7 +72,7 @@ test('預約修繕：家人送出 → 店員確認派工 → 師傅出發到完�
 test('問門市：家人問能不能修 → 店員在「訊息」回覆 → 家人在我的服務按「繼續預約」', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await family(page);
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.S.home = 'parents'; A.go('rb'); });
-  await page.click('[data-bkgo=fix]'); await page.click('[data-bk=oth]');
+  await page.click('[data-bkgo=rep]'); await page.click('[data-bk=oth]');
   await page.click('[data-bkoth="cat|洗衣機"]'); await page.click('[data-bkck=ack]'); await page.click('[data-bk=next]');
   await page.click('[data-bksym="異音"]'); await page.click('[data-bk=next]'); await page.click('[data-bk=ask]');
   await expect(page.locator('#view')).toContainText('店員確認中');
@@ -81,7 +81,7 @@ test('問門市：家人問能不能修 → 店員在「訊息」回覆 → 家�
   await page.click('#nav [data-v="msg"]');
   const row = page.locator('#view tr', { hasText: '能不能修' });
   await expect(row).toContainText('待店員回覆');
-  await row.getByRole('button', { name: '原廠可以修' }).click();
+  await row.getByRole('button', { name: '可以修' }).click();
   await expect(page.locator('#view tr', { hasText: '能不能修' })).toContainText('店員已回覆');
 
   await family(page);

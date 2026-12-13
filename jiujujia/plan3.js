@@ -1,5 +1,5 @@
 // 揪居家｜修或換新比較、服務評價、方案區域圖、升級報價單與長輩確認（12/03 定稿確認版 4，使用者「照這樣改」）
-// 數字為示範與估算：原廠報價、新機價格、電費、壽命、升級補差額，以門市與原廠正式報價為準。
+// 數字為示範與估算：維修報價、新機價格、電費、壽命、升級補差額，以門市與原廠正式報價為準。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { S, V, esc, toast } = J;
@@ -52,7 +52,7 @@
     const q = 2800, C = [['修這台', 'home/appl/01.jpg', q, 2, 1260, '修好 3 個月', '—'], ['換新甲款', 'home/appl/01.jpg', 18900, 12, 870, '新機 3 年', '免費回收'], ['換新乙款', 'home/appl/01.jpg', 16900, 12, 900, '新機 3 年', '免費回收']];
     const avg = c => Math.round(c[2] / c[3] + c[4]), lo = Math.min(...C.map(avg));
     const row = (k, f) => `<div class="k">${k}</div>${C.map(c => `<div class="${avg(c) === lo ? 'lo' : ''}">${f(c)}</div>`).join('')}`;
-    return `${J.hdr('修或換新比較')}<div class="scroll bk" style="padding-top:0"><div class="fh">原廠報價 ${$n(q)}，要修還是換？<small>數字為估算，實際依原廠與門市報價</small></div>
+    return `${J.hdr('修或換新比較')}<div class="scroll bk" style="padding-top:0"><div class="fh">維修報價 ${$n(q)}，要修還是換？<small>數字為估算，實際依師傅與門市報價</small></div>
       <div class="cmpT"><div class="k hd"></div>${C.map(c => `<div class="hd ${avg(c) === lo ? 'lo' : ''}">${c[0]}</div>`).join('')}<div class="k"></div>${C.map(c => `<div class="${avg(c) === lo ? 'lo' : ''}"><img src="${c[1]}" alt=""></div>`).join('')}
       ${row('一次費用', c => $n(c[2]))}${row('還能用', c => '約 ' + c[3] + ' 年')}${row('每年電費', c => $n(c[4]))}${row('保固', c => c[5])}${row('舊機', c => c[6])}${row('平均每年', c => `<b>${$n(avg(c))}</b>`)}
       <div class="k"></div><div><button class="btn ghost" data-cmpgo="fix|${esc(o.id || '')}">修這台</button></div><div class="${avg(C[1]) === lo ? 'lo' : ''}"><button class="btn" data-go="eprod" data-k="washer|甲">換這台</button></div><div class="${avg(C[2]) === lo ? 'lo' : ''}"><button class="btn ghost" data-go="eprod" data-k="washer|乙">換這台</button></div></div>
@@ -129,7 +129,7 @@
     P.services = function () {
       const L = s0(), O = ORD();
       L.forEach(x => { const o = O.find(y => y.id === x.id); if (!o) return;
-        if (o.kind === 'fix' && x.st[0] === '等你確認') { x.fv = '<b>可以修</b>，原廠報價 $2,800<small style="display:block;color:#888;font-weight:400">比較修與換新後再決定</small>'; x.btn = `<button data-cmpfix="${o.id}">比較修與換新</button>`; }
+        if (o.kind === 'fix' && x.st[0] === '等你確認') { x.fv = '<b>可以修</b>，維修報價 $2,800<small style="display:block;color:#888;font-weight:400">比較修與換新後再決定</small>'; x.btn = `<button data-cmpfix="${o.id}">比較修與換新</button>`; }
         if (x.done && o.kind !== 'ask') x.btn = o.rating ? `<button data-s4open="${o.id}">看紀錄</button>` : `<button data-rate="${o.id}">評價這次服務</button>`;
       });
       return L;

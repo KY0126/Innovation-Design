@@ -31,7 +31,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（30 天前）');
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（7 天前）');
   await go(page, 'm1', 'm1'); await page.evaluate(() => { window.JJJAPP.S.stack = []; window.JJJ.go('m1'); });
-  await expect(page.locator('#view button.card[data-go="cpn"]')).toContainText('3 張');
+  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('3');
   expect(errs).toEqual([]);
 });
 
@@ -77,7 +77,7 @@ test('5 我家的預約：共用同一條預約，帶入我家的家電、地址
   await expect(page.locator('#view .sel')).toContainText('我家');
   await expect(page.locator('#view')).not.toContainText('林媽媽家');
   for (let i = 0; i < 2; i++) await page.click('[data-bk="next"]');
-  await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk="next"]');
+  await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk="next"]');
   await expect(page.locator('#view .sm', { hasText: '聯絡與地址' })).toContainText('陳小姐（你）');
   await expect(page.locator('#view .sm', { hasText: '聯絡與地址' })).toContainText('民族一路');
   await expect(page.locator('[data-bkck="elder"]')).toHaveCount(0);
@@ -105,7 +105,7 @@ test('6 居家評估紀錄：家的首頁一張卡，未送出可直接開送出
   await card.locator('[data-d5r="send"]').click();
   await expect(page.locator('[data-d5sheet="send"]')).toBeVisible();
   await page.click('[data-d5="sendGo"]');
-  await expect(page.locator('.top h1')).toHaveText('預約門市');
+  await expect(page.locator('.top h1')).toHaveText('預約門市｜選時間');
   await page.evaluate(() => { window.JJJAPP.S.stack = ['home']; window.JJJ.go('m2'); });
   await expect(page.locator('[data-d5reccard="parents"] [data-d5recst]')).toHaveText('已送出');
   await expect(page.locator('[data-d5reccard="parents"] [data-d5r="send"]')).toHaveCount(0);

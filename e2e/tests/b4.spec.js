@@ -4,19 +4,20 @@ const { fresh, expect } = require('./helpers');
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const go = (page, v) => page.evaluate(x => { const A = window.JJJAPP; A.S.stack = ['home']; A.go(x); }, v);
 
-test('為你推薦三分頁：推薦｜揪心願｜集章；揪心願分家庭、公益、企業', async ({ page }) => {
+test('為你推薦兩分頁：推薦（直接是全部服務）｜集章；揪心願頁分家庭、公益、企業（B14）', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await go(page, 'rec');
-  await expect(page.locator('[data-k4rt]')).toHaveCount(3);
-  await page.click('[data-k4rt="wish"]');
-  await expect(page.locator('[data-k4ws]')).toHaveCount(3);
-  await expect(page.locator('.wcard').first()).toBeVisible();
-  await page.click('[data-k4ws="pub"]');
-  await expect(page.locator('#view')).toContainText('示意，合作待洽');
-  await page.click('[data-k4sup]');
-  await expect(page.locator('[data-k4sup]')).toHaveText('已按「我也支持」');
-  await page.click('[data-k4ws="corp"]');
+  await expect(page.locator('[data-k4rt]')).toHaveText(['推薦', '集章']);
+  await expect(page.locator('#view')).toContainText('幫我挑'); // B14：推薦直接是全部服務
+  await go(page, 'wall'); // B14：揪心願頁
+  await expect(page.locator('#view .top h1')).toHaveText('揪心願');
+  await expect(page.locator('[data-s54c^="wsub|"]')).toHaveCount(3);
+  await expect(page.locator('.s54cwc').first()).toBeVisible();
+  await page.click('[data-s54c="wsub|pub"]');
+  await expect(page.locator('#view')).toContainText('全國電子 × 華山基金會');
+  await page.click('[data-s54c="wsub|corp"]');
   await expect(page.locator('[data-go="wcorp"]')).toBeVisible();
+  await go(page, 'rec');
   await page.click('[data-k4rt="stamp"]');
   await expect(page.locator('.k4tier')).toHaveCount(3);
   expect(errs).toEqual([]);
@@ -24,7 +25,7 @@ test('為你推薦三分頁：推薦｜揪心願｜集章；揪心願分家庭�
 
 test('第一次許願先「認識你的家」，存好後帶入；必填完成才可下一步', async ({ page }) => {
   const errs = await login(page, '0912000002');
-  await go(page, 'rec'); await page.click('[data-k4rt="wish"]');
+  await go(page, 'wall');
   await page.click('[data-wcreate]');
   await expect(page.locator('.top h1')).toHaveText('認識你的家');
   await expect(page.locator('.k4tp')).toHaveCount(7);

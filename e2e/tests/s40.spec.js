@@ -122,7 +122,7 @@ test('除濕機報修走「不記得在哪裡買」：拍序號查到原廠保�
   await expect(page.locator('#view')).toContainText('除濕機｜不除濕');
   await expect(page.locator('#view')).toContainText('維修中');
   await page.click('[data-h2t="care"]'); await expect(page.locator('#view')).toContainText('客廳冷氣｜年度清洗保養');
-  await page.click('[data-h2t="ins"]'); await expect(page.locator('#view')).toContainText('揪夜安感應夜燈｜半年健檢');
+  await page.click('[data-h2t="rep"]'); await expect(page.locator('#view')).toContainText('揪夜安感應夜燈｜半年健檢');
   await as(page, 'advisor@example.com');
   const L = (await J(page, '/svc/orders')).orders.filter(o => o.household === '林媽媽家').map(o => o.title + '｜' + o.status);
   expect(L).toEqual(expect.arrayContaining(['除濕機｜不除濕｜維修中', '客廳冷氣｜年度清洗保養｜已預約', '揪夜安感應夜燈｜半年健檢｜已完成']));

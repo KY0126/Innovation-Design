@@ -12,8 +12,8 @@
     { k: '揪夜安｜臥室、走道、浴室', t: '半夜起身，浴室又冷又滑', w: ['fall'], rm: 'bed', open: 1, img: ['banners/j0.jpg', '205% auto', '100% 50%'],
       s: '林媽媽半夜要上兩次廁所：床頭摸不到開關，浴室比臥室低 8 度，洗完手地上一攤水。', lt: 'r', risk: '夜間如廁跌倒',
       sec: [['關懷設備', [['揪夜安套組：感應夜燈、門窗感測器、緊急按鈕、網關', null]]],
-        ['標準安裝包', [['Panasonic 30 型浴室暖風機', 11650], ['舞光 30W 雲朵吸頂燈（臥室換裝）', 1110]]],
-        ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699], ['KEYTOSS 環保止滑墊', 139], ['PHILIPS WiZ 延伸燈帶（門檻提示）', 599]]],
+        ['標準安裝包', [['Panasonic 30 型浴室暖風機', 11650, '', { img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', m: 'FV-30BD1R', no: '2161111' }], ['舞光 30W 雲朵吸頂燈（臥室換裝）', 1110, '', { img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', m: 'D-CEN30WR2', no: '2155346' }]]],
+        ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699, '', { img: 'pk/elife/x35d_扶手_5132-93_v1.jpg', m: '5132-93', no: '2162587' }], ['KEYTOSS 環保止滑墊', 139, '', { img: 'pk/elife/x35d_止滑墊_P5600_v1.jpg', m: 'P5600', no: '2117310' }], ['PHILIPS WiZ 延伸燈帶（門檻提示）', 599, '', { img: 'pk/elife/x35d_延伸燈帶_PW002_v1.jpg', m: 'PW002', no: '2121308' }]]],
         ['居家改善包', [['浴室止滑地板、床頭加裝開關', null]]]],
       rule: '浴室停留 30 分鐘先用燈光語音問長輩，沒回應才通知家人', n: 974, cats: '衛浴設備、免治便座、浴室暖風機、照明燈具' },
     { k: '揪食光｜廚房', t: '煮一鍋湯，人走開了', w: ['fire'], rm: 'kit', img: ['banners/j1.jpg', '205% auto', '100% 50%'],
@@ -90,7 +90,7 @@
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
       <div class="zru"><b>關懷規則</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
-      <div class="zsum"><span>商品參考價（官網 12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
+      <div class="zsum"><span>商品官網價合計（12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
@@ -187,7 +187,21 @@
       <div class="tplmode" role="tablist">${[['pick', '幫我挑'], ['filter', '自己篩選']].map(([k, n]) => `<button role="tab" data-scmode="${k}" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${mode === 'pick' ? pickView() : filterView()}</div>`;
   };
-  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
+  // S54：開放的情境（揪夜安）改成正式方案頁版型（大圖、規格表、展開區塊、固定底欄）；未開放的維持原本的遮罩小卡
+  const planPage = c => {
+    const K = window.JJJS54, tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
+    const inc = c.sec.map(([sn, its]) => `<div class="g">${sn}</div>${its.map(([n, p, sfx, x]) => p == null ? `<div>${n}</div>` : x ? `<div class="rw s54pi"><img src="${x.img}" alt="${n}" width="56" height="56" loading="lazy"><span class="s54pn">${n}<small>${x.m}｜商品編號 ${x.no}</small></span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>` : `<div class="rw"><span>${n}</span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>`).join('')}`).join('')
+      + `<div class="g">其他服務</div><div>舊機回收：廢四機一對一免費回收（買一台收一台同類）</div><div>延長保固：冷氣已含 8 年；電視、小家電可加購</div><div class="g">關懷規則</div><div>${c.rule}</div>`
+      + `<div class="rw g"><span>商品官網價合計（12/04）</span><span>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</span></div><div class="g">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>`;
+    return `${hdr('情境方案')}<div class="scroll" style="padding-top:12px">
+      <div class="s54hero"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
+      ${K.head(c.k, c.t, c.s)}
+      ${K.spec([['預計施工時間', '約半天'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '依項目：背膠或鑽孔，先報價經同意才施工']])}
+      ${K.acc([['x_inc', '包含項目', '', inc, 1], ['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
+      <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
+      ${K.bar(`<b>${K.PRICE}</b>正式報價以到府確認為準`, '<button class="btn" data-go="b4">請門市店員報價</button>', '還沒評估過爸媽家？<button type="button" data-go="b1">先做免費居家診斷</button>')}</div>`;
+  };
+  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
   const rr = () => J.render();
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-scen],[data-scenmore],[data-scmode],[data-scq],[data-screc],[data-scredo],[data-scsh],[data-scf],[data-scsclr],[data-scx],[data-scsort],[data-schot]'); if (!t || t.disabled) return;
