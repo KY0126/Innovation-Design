@@ -35,9 +35,9 @@
   const sumLine = p => [p.who.concat(p.othT.who ? [p.othT.who] : []).join('、'), p.when.join('、'), p.bad.join('、'), (p.home[0] || '')].filter(Boolean).join('・');
   // 常一起看的商品（價格、圖沿用線上購物商品）
   const PD = {
-    light: { n: '米家感應夜燈2 藍牙版', why: '走道太暗', tip: '走道太暗，人走過就亮，背膠貼上不用鑽孔', no: '2119601', stock: '展示區 2', tag: '最符合' },
+    light: { n: 'IRIS LED 造型感應燈（電池式）', why: '走道太暗', tip: '走道太暗，人走過就亮，乾電池供電免配線', no: '2165872', stock: '展示區 2', tag: '最符合' },
     mat: { n: 'KEYTOSS 專利環保止滑墊', why: '浴室門口濕', tip: '浴室門口濕，貼上止滑墊，踩上去更穩', no: '2117310', stock: '倉庫，要調貨' },
-    strip: { n: 'PHILIPS WiZ 延伸燈帶（門檻提示）', why: '浴室門檻 0.4 cm', tip: '浴室門檻有高低差，燈帶一直亮，夜間看得到門檻', no: '2121308', stock: '展示區 1', tag: '常一起看' },
+    strip: { n: 'PHILIPS WiZ 全彩燈帶 2 米', why: '浴室門檻 0.4 cm', tip: '浴室門檻有高低差，燈帶一直亮，夜間看得到門檻', no: '2121313', stock: '展示區 1', tag: '常一起看' },
     btn: { n: '床邊大按鍵開關', why: '躺著就按得到', tip: '半夜起床不用摸黑找開關，床邊大按鍵一按就亮', no: '', stock: '展示區 3', tag: '同一段路' }
   };
   const FIRST = ['light', 'mat'], MORE = ['strip', 'btn'];

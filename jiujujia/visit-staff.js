@@ -5,7 +5,7 @@
   const { ST, esc, pg, tbl } = C, KEY = 'jjj_visit_v1', FAQ = 'jjj_faq_v1', BUSY = 'jjj_store_busy', WK = '日一二三四五六';
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
   const NAMES = { 'chen@example.com': '陳小姐（林媽媽家）', 'li@example.com': '李小姐（李先生家）' };
-  const PD = { light: ['米家感應夜燈2 藍牙版', '$339', '展示區 2'], mat: ['KEYTOSS 專利環保止滑墊', '$139', '倉庫，要調貨'], strip: ['PHILIPS WiZ 延伸燈帶（門檻提示）', '$599', '展示區 1'], btn: ['床邊大按鍵開關', '$490', '展示區 3'] };
+  const PD = { light: ['IRIS LED 造型感應燈（電池式）', '$597', '展示區 2'], mat: ['KEYTOSS 專利環保止滑墊', '$139', '倉庫，要調貨'], strip: ['PHILIPS WiZ 全彩燈帶 2 米', '$1,990', '展示區 1'], btn: ['床邊大按鍵開關', '$490', '展示區 3'] };
   const recs = () => { const a = ld(KEY, {}); return Object.keys(a).filter(k => a[k].visit).map(k => Object.assign({ email: k, name: NAMES[k] || k }, a[k])); };
   const save = (email, patch) => { const a = ld(KEY, {}); a[email] = Object.assign({}, a[email] || {}, patch); localStorage.setItem(KEY, JSON.stringify(a)); };
   const first = () => recs().find(r => r.visit.status !== '已取消') || recs()[0] || null;
