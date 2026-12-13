@@ -2,7 +2,7 @@
 // ① 為你推薦（只有推薦，不再分頁）＋揪心願家庭／公益／企業（S11 第 9 版）
 // ② 第 0 步「認識你的家」、家庭許願新題目、公益表單（7 區塊 21 題）、企業表單（7 區塊 17 題）
 // ③ 擺擺看兩步驟：擺放商品（拖曳、復原、全部清除、左右轉）→ 看效果（照片模式：定稿生活感照片、開燈／關燈拖軸、沿路走一遍、重新擺放；12/03 起不開放 720° 旋轉）
-// ④ 揪居家周邊好禮（原「集章」，S56：最新›當期活動›登記抽›詳情；積木或揪揪一家人聯名，每階二選一）＋優惠券第 3 版（IKEA 模式）
+// ④ 揪居家周邊好禮（原「集章」，S56：最新›當期活動›登記抽›詳情；積木或揪揪一家人聯名，每階二選一）＋折價券第 3 版（IKEA 模式）
 // 載入順序：wish.js、tpl.js 之後。示範資料存在瀏覽器（localStorage），不寫資料庫。
 (function () {
   const J = window.JJJ; if (!J) return;
@@ -291,7 +291,7 @@
   V.wcorp = () => formView('wcorp');
 
   // =====================================================================
-  // ④ 揪居家周邊好禮（原集章）＋優惠券第 3 版
+  // ④ 揪居家周邊好禮（原集章）＋折價券第 3 版
   // =====================================================================
   const TIERS = [
     { n: 3, fl: '1F', fn: '1F 積木', fd: '客廳・廚房・樓梯口', m: 'charm', mn: '揪揪 15cm 絨毛吊飾', md: '附珠鍊，掛包包' },
@@ -385,7 +385,7 @@
       <div class="k4gb"><b>使用方式</b><p>選好後到綁定門市，請門市店員掃碼領取。</p><b>注意事項</b><p>免費兌換；每個家庭每一階限換 1 次，數量有限，換完為止。</p></div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4redgo="1">完成 ${t.n} 項，兌換${pick === 'brick' ? t.fn : '聯名商品'}（請由門市店員操作）</button></div>`;
   };
-  // 優惠券（IKEA 模式）
+  // 折價券（IKEA 模式）
   const COUP = [
     { id: 'c1', tag: '揪居家會員獨享', where: 'App 預約適用', t: '施工費折 $200', s: '施工費滿 $800 可用', exp: '2026/12/06止', left: '剩 5 天', st: 'ok', k: '施工費' },
     { id: 'c2', tag: '集章獎勵', where: '門市適用', t: '集章獎勵兌換', s: '用 3 章換 1F 積木或絨毛吊飾｜限定門市', exp: '2026/12/31止', st: 'ok', k: '獎勵' },
@@ -395,14 +395,14 @@
   V.zcp = () => {
     const tab = S.k4ct || 'ok', f = S.k4cf || '全部', L = COUP.filter(c => (tab === 'ok' ? c.st === 'ok' : tab === 'used' ? c.st === 'used' : c.st === 'exp') && (f === '全部' || c.k === f));
     const n = k => COUP.filter(c => c.st === k).length;
-    return `${hdr('我的優惠券')}<div class="scroll" style="padding-top:8px"><div class="k4tabs" role="tablist">${[['ok', '可使用 ' + n('ok')], ['used', '已使用'], ['exp', '已過期']].map(([k, l]) => `<button role="tab" data-k4ct="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+    return `${hdr('我的折價券')}<div class="scroll" style="padding-top:8px"><div class="k4tabs" role="tablist">${[['ok', '可使用 ' + n('ok')], ['used', '已使用'], ['exp', '已過期']].map(([k, l]) => `<button role="tab" data-k4ct="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
       <div class="pad">${['全部', '施工費', '商品', '揪居家月費', '獎勵'].map(x => `<button class="slot" style="margin:6px 6px 0 0" data-k4cf="${x}" aria-pressed="${f === x}">${x}</button>`).join('')}</div>
-      ${L.map(c => `<div class="k4cp${c.st !== 'ok' ? ' off' : ''}"><i class="sp"></i><div class="bd"><div class="tp1"><span class="pill">${esc(c.tag)}</span><span class="ch">${esc(c.where)}</span></div><div class="ti"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span>${c.st === 'ok' ? `<button class="ub" data-k4cpd="${c.id}">使用</button>` : '<span class="muted">已使用</span>'}</div><div class="tear"></div><div class="ex"><span>有效期限：${esc(c.exp)}</span>${c.left ? `<em>${esc(c.left)}</em>` : ''}</div></div></div>`).join('') || '<div class="card muted">沒有符合的優惠券</div>'}
+      ${L.map(c => `<div class="k4cp${c.st !== 'ok' ? ' off' : ''}"><i class="sp"></i><div class="bd"><div class="tp1"><span class="pill">${esc(c.tag)}</span><span class="ch">${esc(c.where)}</span></div><div class="ti"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span>${c.st === 'ok' ? `<button class="ub" data-k4cpd="${c.id}">使用</button>` : '<span class="muted">已使用</span>'}</div><div class="tear"></div><div class="ex"><span>有效期限：${esc(c.exp)}</span>${c.left ? `<em>${esc(c.left)}</em>` : ''}</div></div></div>`).join('') || '<div class="card muted">沒有符合的折價券</div>'}
       <div class="card k4hint" style="font-size:.88em">結帳時會自動套用最划算的券；施工費、商品、月費每類每筆最多用一張。</div></div>`;
   };
   V.zcpd = () => {
     const c = COUP.find(x => x.id === S.k4cp) || COUP[0];
-    return `${hdr('揪居家專屬優惠券')}<div class="scroll" style="padding-top:0"><div class="k4cphero"><b>${esc(c.t)}</b><span class="dt">${esc(c.exp)}</span><img src="home/jiu_family.png" alt=""></div>
+    return `${hdr('揪居家專屬折價券')}<div class="scroll" style="padding-top:0"><div class="k4cphero"><b>${esc(c.t)}</b><span class="dt">${esc(c.exp)}</span><img src="home/jiu_family.png" alt=""></div>
       <div class="card"><span class="pill">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：2026/12/01 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜建工二門市、民族店、博愛店、三民中華店</div>
       <div class="k4gb"><b>使用方式</b><p>到適用門市，打開這張券給門市店員掃碼；線上與 App 結帳時自動套用。</p><b>注意事項</b><p>每個家庭限換 2 次；贈品以現場實物為主，數量有限，送完為止；截圖或重複使用無效。</p></div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cx="${c.id}">前往兌換（請由門市店員操作）</button></div>`;
@@ -411,7 +411,7 @@
   const bars = s => { let x = 0, c = '', k = 7; for (const ch of s) { k = (k * 31 + ch.charCodeAt(0)) % 997; for (let i = 0; i < 4; i++) { const w = 1 + ((k >> i) & 1) + ((k >> (i + 3)) & 1); if (i % 2 === 0) c += `<rect x="${x}" y="0" width="${w}" height="60"/>`; x += w; } } return `<svg viewBox="0 0 ${x} 60" preserveAspectRatio="none" width="100%" height="60" aria-label="券條碼">${c}</svg>`; };
   V.zcx = () => {
     const c = COUP.find(x => x.id === S.k4cp) || COUP[0], st = S.k4store || '建工二門市';
-    return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>揪居家專屬優惠券</h1><span></span></div><div class="scroll" style="padding-top:12px">
+    return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>揪居家專屬折價券</h1><span></span></div><div class="scroll" style="padding-top:12px">
       <div class="pad muted" style="font-size:.85em">出示給門市店員，由店員掃碼兌換</div>
       <div class="card" style="text-align:center"><b style="display:block;text-align:left">會員卡號</b>${qr(912000002)}<span class="muted">${esc((S.me && S.me.phone) || '0912000002')}</span></div>
       <div class="card"><span class="pill">${esc(c.tag)}</span><b style="display:block;margin:8px 0">${esc(c.t)}</b>${bars('JJ-' + c.id + '-20261201')}<div class="muted" style="text-align:center;font-size:.85em;letter-spacing:1px">JJ-${c.id.toUpperCase()}-20261201-0412</div>

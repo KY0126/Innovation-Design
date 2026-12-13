@@ -161,13 +161,14 @@
   // ---------- 固定連結：app.html#p=light（門市 QR 加 &s=mz） ----------
   // 登入流程跑完（家庭帳號要等首頁資料 S.hh 載好）第一次畫面時才換頁，避免被登入後的首頁蓋掉
   let deep = null, dT = null, keep = null;
-  const readP = () => { const m = /#p=([a-z0-9_]+)(?:&s=([a-z]+))?/.exec(location.hash); deep = m ? { sku: m[1], store: m[2] || null } : null; };
+  const GO_OK = ['m2', 'gift']; // S60：DM 型錄 QR（#go=m2 揪夜安→揪居家頁；#go=gift 周邊好禮→換好禮）
+  const readP = () => { const m = /#p=([a-z0-9_]+)(?:&s=([a-z]+))?/.exec(location.hash), g = /#go=([a-z0-9]+)/.exec(location.hash); deep = m ? { sku: m[1], store: m[2] || null } : g && GO_OK.includes(g[1]) ? { go: g[1] } : null; };
   const ready = v => S.me && S.me.role && !/^(login|staffLogin|register|fgpw|boot)$/.test(v || '') && (S.me.role !== 'family' || S.hh);
-  const openP = () => { const d = deep; deep = null; if (!d || !P(d.sku)) return; const c = C(); c.sku = d.sku; c.store = d.store; c.open = null; setTimeout(() => { S.stack = [S.stack[0] || 'home', 'pc']; J.LOAD.pc().then(render).catch(() => { }); }, 0); };
+  const openP = () => { const d = deep; deep = null; if (d && d.go) { setTimeout(() => { S.stack = [S.stack[0] || 'home', d.go]; render(); }, 0); return; } if (!d || !P(d.sku)) return; const c = C(); c.sku = d.sku; c.store = d.store; c.open = null; setTimeout(() => { S.stack = [S.stack[0] || 'home', 'pc']; J.LOAD.pc().then(render).catch(() => { }); }, 0); };
   readP(); window.addEventListener('hashchange', () => { readP(); if (deep && ready(S.stack[S.stack.length - 1])) openP(); });
   window.JJJHOOKS.push(() => {
     // 登入流程最後會把畫面設回首頁；連結打開後 5 秒內、使用者還沒點畫面，被設回首頁就再換回來
-    if (keep && Date.now() < keep.until && S.stack.length === 1 && S.stack[0] !== 'pc') { deep = keep.d; keep = null; }
+    if (keep && Date.now() < keep.until && S.stack.length === 1 && S.stack[0] !== 'pc' && S.stack[0] !== (keep.d && keep.d.go)) { deep = keep.d; keep = null; }
     if (!deep) return; clearTimeout(dT); dT = setTimeout(() => { if (deep && ready(S.stack[S.stack.length - 1])) { keep = { d: deep, until: Date.now() + 5000 }; openP(); } }, 300);
   });
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { keep = null; }, true));

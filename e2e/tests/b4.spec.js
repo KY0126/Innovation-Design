@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
-// 介面總整理第 4 批（12/01「全部照這樣改」）：揪心願第 9 版、擺擺看兩步驟、周邊好禮（原集章，S56 改放最新›當期活動）、優惠券第 3 版
+// 介面總整理第 4 批（12/01「全部照這樣改」）：揪心願第 9 版、擺擺看兩步驟、周邊好禮（原集章，S56 改放最新›當期活動）、折價券第 3 版
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const go = (page, v) => page.evaluate(x => { const A = window.JJJAPP; A.S.stack = ['home']; A.go(x); }, v);
 
@@ -116,7 +116,7 @@ test('公益表單 21 題、企業表單 17 題：必填完成顯示「已可送
   expect(errs).toEqual([]);
 });
 
-test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減少、我的收藏仍是 0 層；優惠券 IKEA 模式三頁', async ({ page }) => {
+test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減少、我的收藏仍是 0 層；折價券 IKEA 模式三頁', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await go(page, 'gift');
   await expect(page.locator('.k4big b')).toHaveText('4');
