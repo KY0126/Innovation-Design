@@ -71,29 +71,30 @@ test('兩個家資料不混：我家首頁、家電檔案、保固補貼、電�
   expect(errs).toEqual([]);
 });
 
-test('推薦碼逐字紅框、折價券張數圓圈；折價券可使用／票券紀錄兩分頁與印章；會員中心接張數', async ({ page }) => {
+test('推薦碼逐字紅框、折價券張數圓圈；我的折價券可使用／票券紀錄兩分頁與印章；會員中心接張數（S57：全部折價券一頁）', async ({ page }) => {
   const errs = await fresh(page); await fam(page);
   await go(page, 'ref');
   const code = await page.locator('[data-refcode]').getAttribute('data-refcode');
   expect(await page.locator('[data-refcode] span').allInnerTexts()).toEqual(code.split(''));
   await expect(page.locator('[data-refcode] span').first()).toHaveCSS('border-top-color', 'rgb(214, 0, 58)');
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
-  await expect(page.locator('#view [data-cpn-n]')).toHaveText('2');
+  // S57（12/13）：張數改算全部可使用的折價券（推薦好友 2＋周邊好禮、會員 95 折、月費首月免費 3）
+  await expect(page.locator('#view [data-cpn-n]')).toHaveText('5');
   await expect(page.locator('#view [data-cpn-n]')).toHaveCSS('background-color', 'rgb(214, 0, 58)');
   await page.click('#view [data-go="cpn"]');
-  await expect(page.locator('.top h1')).toHaveText('折價券');
-  await expect(page.locator('[data-cpnt]')).toHaveText(['可使用', '票券紀錄']);
+  await expect(page.locator('.top h1')).toHaveText('我的折價券');
+  await expect(page.locator('[data-cpnt]')).toHaveText(['可使用 5', '票券紀錄']);
   await expect(page.locator('[data-cpnt="use"]')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(2);
-  await expect(page.locator('.rfcp[data-cpn="use"]').first()).toContainText('推薦好友');
-  await expect(page.locator('.rfcp[data-cpn="use"] svg[aria-label="已領取印章"]')).toHaveCount(2);
+  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(5);
+  await expect(page.locator('[data-cpsec="quote"] ~ .rfcp', { hasText: '推薦好友' })).toHaveCount(2);
+  // S57 C 案：可使用的券不蓋印章，印章只在票券紀錄
+  await expect(page.locator('.rfcp[data-cpn="use"] svg')).toHaveCount(0);
   await page.click('[data-cpnt="rec"]');
   await expect(page.locator('svg[aria-label="已使用印章"]')).toHaveCount(1);
-  // 12/05 決定事項：已過期依效期自動移過來（示範資料的券都還在效期內）
-  await expect(page.locator('svg[aria-label="已過期印章"]')).toHaveCount(0);
-  await expect(page.locator('#view')).toContainText('示意');
+  // 12/05 決定事項：已過期依效期自動移過來（示範券「施工費折 $200」2026/12/06 到期）
+  await expect(page.locator('svg[aria-label="已過期印章"]')).toHaveCount(1);
   await page.evaluate(() => { const A = window.JJJAPP; A.S.stack = []; window.JJJ.go('m1'); });
-  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('2');
+  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('5');
   expect(errs).toEqual([]);
 });
 

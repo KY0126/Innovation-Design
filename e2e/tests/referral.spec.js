@@ -25,7 +25,8 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
   await expect(page.locator('#view .gi.rfrec', { hasText: '黃○○' })).toContainText('已發券');
   await expect(page.locator('#view .gi.rfrec', { hasText: '王○○' })).toContainText('已預約');
   // 12/05 定稿：拿掉「已得 N 張」，我的折價券列標題後面紅底白字圓圈
-  await expect(page.locator('#view [data-cpn-n]')).toHaveText('2');
+  // S57：圓圈算全部可使用的折價券（推薦好友 2 張＋示範券 3 張）
+  await expect(page.locator('#view [data-cpn-n]')).toHaveText('5');
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
   await page.click('[data-ref=in]');
 
@@ -49,7 +50,7 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
   // 完成居家評估（示範：直接寫一筆評估）→ 雙方各得一張
   await page.evaluate(() => { globalThis.__DBW.prepare("INSERT INTO assessments(household_id,user_id,answers,measures,lights,rec) VALUES(1,6,'{}','{}','[]','{}')").run(); });
   await page.evaluate(async () => { await window.JJJ.LOAD.ref(); window.JJJ.render(); });
-  await expect(page.locator('#view [data-cpn-n]')).toHaveText('3');
+  await expect(page.locator('#view [data-cpn-n]')).toHaveText('6');
   await page.click('[data-go=cpn]');
   await expect(page.locator('#view .rfcp', { hasText: '輸入李○○的推薦碼' })).toContainText('$300');
   await fam(page, 'li@example.com'); await m1(page, '我的推薦碼');
