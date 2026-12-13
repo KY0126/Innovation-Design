@@ -115,7 +115,7 @@
     ['dm', '保固與客服', '牽涉訂單與個資，不開公開看板'],
   ];
   const fbtn = id => `<button type="button" class="${st.follow[id] ? 's54bfb on' : 's54bfb'}" data-s54b="follow|${id}">${st.follow[id] ? '已追蹤' : '追蹤'}</button>`;
-  const dirHtml = () => `<button type="button" class="s54bwish" data-go="wall"><span><b>揪心願</b><small>許願、看大家的心願、前往預購</small></span><span class="s54bgo">進入</span></button>
+  const dirHtml = () => `<button type="button" class="s54bwish" data-s54c="wishgo"><span><b>揪心願</b><small>許願、看大家的心願、前往預購</small></span><span class="s54bgo">進入</span></button>
     <div class="s54bsrch"><input id="s54bQ" type="search" placeholder="搜尋看板，例如：冷氣、扶手" aria-label="搜尋看板"></div><div id="s54bDir">${GROUPS.map(g => {
     if (g[0] === 'sh') return `<div class="s54bsh">${g[1]}</div>`;
     if (g[0] === 'soon') return `<div class="s54bgh" data-q="${g[1]}${g[2]}"><div><b>${g[1]}</b><small>${g[2]}</small></div><span>陸續開放</span></div>`;
