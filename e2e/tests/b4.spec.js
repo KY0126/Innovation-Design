@@ -117,7 +117,7 @@ test('公益表單 21 題、企業表單 17 題：必填完成顯示「已可送
 });
 
 test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減少、我的收藏仍是 0 層；折價券 IKEA 模式三頁', async ({ page }) => {
-  const errs = await login(page, '0912000002');
+  const errs = await login(page, '0912000001'); // S57：示範折價券存在資料庫，發給陳小姐
   await go(page, 'gift');
   await expect(page.locator('.k4big b')).toHaveText('4');
   await page.click('.k4gs[data-k4gid="charm"] [data-k4red="3"]');
@@ -132,14 +132,15 @@ test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減�
   await expect(page.locator('.k4gs[data-k4gid="charm"]')).toContainText('已兌換');
   await go(page, 'zcol');
   await expect(page.locator('#view')).toContainText('已蓋 0 層');
+  // S57（12/13）：舊入口 zcp 轉到同一頁「我的折價券」，依用法分三段、不用點篩選；到門市出示的券按「出示」給店員掃
   await go(page, 'zcp');
-  await expect(page.locator('.k4cp')).toHaveCount(4);
-  await page.click('[data-k4cf="施工費"]');
-  await expect(page.locator('.k4cp')).toHaveCount(1);
-  await page.click('[data-k4cpd="c1"]');
-  await expect(page.locator('#view')).toContainText('使用方式');
-  await page.click('[data-k4cx="c1"]');
+  await expect(page.locator('#view .top h1')).toHaveText('我的折價券');
+  await expect(page.locator('[data-cpsec="store"] ~ .rfcp [data-k4cx]')).toHaveCount(2);
+  await page.click('[data-k4cx="c3"]');
+  await expect(page.locator('#view')).toContainText('居家安全商品 95 折');
   await expect(page.locator('[data-k4st]')).toHaveCount(4);
+  await page.click('[data-k4cxgo]');
+  await expect(page.locator('.rfcp[data-cpcode="c3"]')).toHaveCount(0);
   for (const f of ['brick/1F.jpg', 'brick/2F.jpg', 'brick/3F.jpg', 'brick/prog_0.jpg', 'brick/prog_3.jpg', 'brick/m_charm.jpg', 'brick/m_warm.jpg', 'brick/m_blanket.jpg', 'brick/m_cape.jpg', 'shop/rail.jpg', 'shop/mat.jpg']) expect((await page.request.get('/jiujujia/home/' + f)).status(), f).toBe(200);
   expect(errs).toEqual([]);
 });

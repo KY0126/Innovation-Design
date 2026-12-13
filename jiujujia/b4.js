@@ -297,7 +297,9 @@
     { n: 3, fl: '1F', fn: '1F 積木', fd: '客廳・廚房・樓梯口', m: 'charm', mn: '揪揪 15cm 絨毛吊飾', md: '附珠鍊，掛包包' },
     { n: 6, fl: '2F', fn: '2F 積木', fd: '臥室・浴室', m: 'warm', mn: '揪阿公暖手熱水袋套', md: '兩側插手口，冬天用' },
     { n: 10, fl: '3F', fn: '3F 積木', fd: '神明廳・頂樓花園', m: 'blanket', mn: '揪揪帽兜抱枕毯', md: '抱著是抱枕、打開是毯子、披著是斗篷' }];
-  const ST = () => LS('jjj_stamp') || { n: 4, got: {} };
+  const ST0 = () => LS('jjj_stamp') || { n: 4, got: {} };
+  // S61：親子活動報到後，「參加門市活動」自動完成（J.kidDone 回報到日；只加在畫面上，不寫回 jjj_stamp，避免重複計算）
+  const ST = () => { const s = ST0(), k = J.kidDone && J.kidDone(); if (k) s.n += 1; return s; };
   const floors = st => TIERS.filter(t => st.got[t.n] === 'brick').length;
   // ---------- 揪居家周邊好禮（S56）：活動卡、活動詳情、完成任務提示 ----------
   // 資料：沿用 jjj_stamp（n＝已完成任務項數，got＝每階兌換了哪一款）；兌換只記 got，不減少 n
@@ -338,6 +340,7 @@
     return `<div class="k4gk${cls || ''}"><span><b>${esc(t.n)}${t.w > 1 ? ` <i>+${t.w}</i>` : ''}</b><small>${sn}${t.t ? '｜' + t.t : sd ? '｜' + sd : ''}</small></span>${t.done ? `<span class="muted">已完成 ${t.done}</span>` : `<button type="button" class="k4gdo" data-k4g="do|${t.id}">${t.v || '去做'}</button>`}</div>`;
   }
   V.gift = () => {
+    { const k = J.kidDone && J.kidDone(), a1 = GTASKS.find(t => t.id === 'a1'); if (k) a1.done = k; else delete a1.done; }
     const st = ST(), cat = gCur(), L = gItems(st).filter(g => cat === '全部' || g.cat === cat), N = L.length + (cat === '全部' ? 1 : 0);
     const cur = [3, 6, 10].find(t => st.n < t), reg = st.reg === '2026-12', open = !!S.k4gall;
     const nx = GTASKS.filter(t => !t.done).sort((a, b) => (b.nx || 0) - (a.nx || 0)).slice(0, 2);
@@ -385,25 +388,16 @@
       <div class="k4gb"><b>使用方式</b><p>選好後到綁定門市，請門市店員掃碼領取。</p><b>注意事項</b><p>免費兌換；每個家庭每一階限換 1 次，數量有限，換完為止。</p></div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4redgo="1">完成 ${t.n} 項，兌換${pick === 'brick' ? t.fn : '聯名商品'}（請由門市店員操作）</button></div>`;
   };
-  // 折價券（IKEA 模式）
-  const COUP = [
-    { id: 'c1', tag: '揪居家會員獨享', where: 'App 預約適用', t: '施工費折 $200', s: '施工費滿 $800 可用', exp: '2026/12/06止', left: '剩 5 天', st: 'ok', k: '施工費' },
-    { id: 'c2', tag: '集章獎勵', where: '門市適用', t: '集章獎勵兌換', s: '用 3 章換 1F 積木或絨毛吊飾｜限定門市', exp: '2026/12/31止', st: 'ok', k: '獎勵' },
-    { id: 'c3', tag: '揪居家會員獨享', where: '線上、門市適用', t: '居家安全商品 95 折', s: '夜燈、扶手、止滑；最多折 $300', exp: '2026/12/31止', st: 'ok', k: '商品' },
-    { id: 'c4', tag: '揪夜安新訂閱', where: 'App 適用', t: '揪夜安月費首月免費', s: '綁定門市發放', exp: '2027/01/31止', st: 'ok', k: '揪居家月費' },
-    { id: 'c5', tag: '揪居家會員獨享', where: '門市適用', t: '冷氣清洗 9 折', s: '已於 11/20 使用', exp: '2026/11/30止', st: 'used', k: '施工費' }];
-  V.zcp = () => {
-    const tab = S.k4ct || 'ok', f = S.k4cf || '全部', L = COUP.filter(c => (tab === 'ok' ? c.st === 'ok' : tab === 'used' ? c.st === 'used' : c.st === 'exp') && (f === '全部' || c.k === f));
-    const n = k => COUP.filter(c => c.st === k).length;
-    return `${hdr('我的折價券')}<div class="scroll" style="padding-top:8px"><div class="k4tabs" role="tablist">${[['ok', '可使用 ' + n('ok')], ['used', '已使用'], ['exp', '已過期']].map(([k, l]) => `<button role="tab" data-k4ct="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
-      <div class="pad">${['全部', '施工費', '商品', '揪居家月費', '獎勵'].map(x => `<button class="slot" style="margin:6px 6px 0 0" data-k4cf="${x}" aria-pressed="${f === x}">${x}</button>`).join('')}</div>
-      ${L.map(c => `<div class="k4cp${c.st !== 'ok' ? ' off' : ''}"><i class="sp"></i><div class="bd"><div class="tp1"><span class="pill">${esc(c.tag)}</span><span class="ch">${esc(c.where)}</span></div><div class="ti"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span>${c.st === 'ok' ? `<button class="ub" data-k4cpd="${c.id}">使用</button>` : '<span class="muted">已使用</span>'}</div><div class="tear"></div><div class="ex"><span>有效期限：${esc(c.exp)}</span>${c.left ? `<em>${esc(c.left)}</em>` : ''}</div></div></div>`).join('') || '<div class="card muted">沒有符合的折價券</div>'}
-      <div class="card k4hint" style="font-size:.88em">結帳時會自動套用最划算的券；施工費、商品、月費每類每筆最多用一張。</div></div>`;
-  };
+  // 折價券：S57（12/13）起只有一頁「我的折價券」（ref.js V.cpn，資料在 store12.js coupons）；這裡留詳情與出示兩頁
+  // 舊的 zcp 入口轉到同一頁；示範券改存資料庫，找不到時才用下面的備用資料
+  const COUP0 = [{ id: 'c2', tag: '周邊好禮', where: '試點門市領取', t: '1F 積木', s: '周邊好禮領取券｜揪揪一家人積木 1F', exp: '2027/06/30止' }];
+  const COUP = { find: f => { const c = J.cpnGet && J.cpnGet(S.k4cp); return c ? { id: c.code, tag: c.tag, where: c.where, t: c.face === c.title || /^\$/.test(c.face) ? c.title : c.face + '｜' + c.title, s: c.note || c.title, exp: c.expires + '止', issued: c.issued } : COUP0.find(f); }, 0: COUP0[0] };
+  V.zcp = () => V.cpn ? V.cpn() : '';
+  J.LOAD.zcx = J.LOAD.zcpd = async () => { if (!S.cpns && J.LOAD.cpn) await J.LOAD.cpn(); };
   V.zcpd = () => {
     const c = COUP.find(x => x.id === S.k4cp) || COUP[0];
     return `${hdr('揪居家專屬折價券')}<div class="scroll" style="padding-top:0"><div class="k4cphero"><b>${esc(c.t)}</b><span class="dt">${esc(c.exp)}</span><img src="home/jiu_family.png" alt=""></div>
-      <div class="card"><span class="pill">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：2026/12/01 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜建工二門市、民族店、博愛店、三民中華店</div>
+      <div class="card"><span class="muted" style="font-weight:700">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：${esc(c.issued || '2026/12/01')} 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜建工二門市、民族店、博愛店、三民中華店</div>
       <div class="k4gb"><b>使用方式</b><p>到適用門市，打開這張券給門市店員掃碼；線上與 App 結帳時自動套用。</p><b>注意事項</b><p>每個家庭限換 2 次；贈品以現場實物為主，數量有限，送完為止；截圖或重複使用無效。</p></div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cx="${c.id}">前往兌換（請由門市店員操作）</button></div>`;
   };
@@ -414,7 +408,7 @@
     return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>揪居家專屬折價券</h1><span></span></div><div class="scroll" style="padding-top:12px">
       <div class="pad muted" style="font-size:.85em">出示給門市店員，由店員掃碼兌換</div>
       <div class="card" style="text-align:center"><b style="display:block;text-align:left">會員卡號</b>${qr(912000002)}<span class="muted">${esc((S.me && S.me.phone) || '0912000002')}</span></div>
-      <div class="card"><span class="pill">${esc(c.tag)}</span><b style="display:block;margin:8px 0">${esc(c.t)}</b>${bars('JJ-' + c.id + '-20261201')}<div class="muted" style="text-align:center;font-size:.85em;letter-spacing:1px">JJ-${c.id.toUpperCase()}-20261201-0412</div>
+      <div class="card"><span class="muted" style="font-weight:700">${esc(c.tag)}</span><b style="display:block;margin:8px 0">${esc(c.t)}</b>${bars('JJ-' + c.id + '-20261201')}<div class="muted" style="text-align:center;font-size:.85em;letter-spacing:1px">JJ-${c.id.toUpperCase()}-20261201-0412</div>
         <b style="display:block;margin-top:12px">請選擇兌換門市</b><div class="k4grid">${['建工二門市', '民族店', '博愛店', '三民中華店'].map(x => `<button class="slot" data-k4st="${x}" aria-pressed="${st === x}">${x}</button>`).join('')}</div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cxgo="${c.id}">門市店員已掃碼（示範）</button></div>`;
   };
@@ -470,8 +464,8 @@
       if (k === 'cat') { S.k4gc = v; render(); return; }
       if (k === 'all') { S.k4gall = !S.k4gall; rg(); return; }
       if (k === 'rules') { S.k4grl = !S.k4grl; rg(); return; }
-      if (k === 'reg') { const st = ST(); if (st.n < 3 || st.reg === '2026-12') return; st.reg = '2026-12'; LS('jjj_stamp', st); toast('已登記本月抽獎，1/5 公布'); rg(); return; }
-      if (k === 'do') { toast('完成後系統會自動記錄（示範）'); return; }
+      if (k === 'reg') { const st = ST0(); if (ST().n < 3 || st.reg === '2026-12') return; st.reg = '2026-12'; LS('jjj_stamp', st); toast('已登記本月抽獎，1/5 公布'); rg(); return; }
+      if (k === 'do') { if (v === 'a1' && V.kid) { go('kid'); return; } toast('完成後系統會自動記錄（示範）'); return; }
       if (k === 'toast') { const el = document.getElementById('k4gtoast'); if (el) el.remove(); if (top() !== 'gift') go('gift'); return; }
       return;
     }
@@ -485,8 +479,8 @@
     if (d.k4st) { S.k4store = d.k4st; rr(); return; }
     if (d.k4cxgo) {
       const r = S.k4redeem;
-      if (r && d.k4cxgo === 'c2') { const st = ST(); st.got[r.tier] = r.pick; LS('jjj_stamp', st); S.k4redeem = null; const t = TIERS.find(x => x.n === r.tier); toast(`已兌換：${r.pick === 'brick' ? t.fn : t.mn}`); S.stack = S.stack.filter(v => v !== 'zred' && v !== 'zcx'); render(); return; }
-      toast('門市店員已掃碼（示範），券已使用'); S.stack.pop(); render(); return;
+      if (r && d.k4cxgo === 'c2') { const st = ST0(); st.got[r.tier] = r.pick; LS('jjj_stamp', st); S.k4redeem = null; const t = TIERS.find(x => x.n === r.tier); toast(`已兌換：${r.pick === 'brick' ? t.fn : t.mn}`); S.stack = S.stack.filter(v => v !== 'zred' && v !== 'zcx'); render(); return; }
+      const code = d.k4cxgo; (async () => { try { await J.api('/home/coupons/' + code + '/use', { method: 'POST' }); } catch (er) { } if (J.LOAD.cpn) await J.LOAD.cpn(); toast('門市店員已掃碼（示範），券已使用'); S.stack.pop(); render(); })(); return;
     }
   }, true);
   document.addEventListener('input', e => {

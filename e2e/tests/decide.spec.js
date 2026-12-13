@@ -20,7 +20,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
     globalThis.__DBW.prepare("INSERT INTO coupons(user_id,title,amount,source,at) VALUES(?,?,?,?,?)").run(u, '揪夜安加裝包折價券', 300, '推薦好友 張○○', d(200));
   }, uid);
   await go(page, 'cpn');
-  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(3);
+  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(6); // S57：含示範券 3 張
   await expect(page.locator('.rfcp[data-cpn="use"]', { hasText: '林○○' }).locator('[data-cpnexp]')).toContainText(/還剩 (19|20|21) 天/);
   await expect(page.locator('.rfcp[data-cpn="use"]', { hasText: '周○○' }).locator('[data-cpnexp]')).toContainText(/還剩 1[78][0-9] 天/);
   await expect(page.locator('#view')).toContainText('效期發券起 180 天，到期前 30 天、7 天用 LINE 提醒');
@@ -31,7 +31,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（30 天前）');
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（7 天前）');
   await go(page, 'm1', 'm1'); await page.evaluate(() => { window.JJJAPP.S.stack = []; window.JJJ.go('m1'); });
-  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('3');
+  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('6');
   expect(errs).toEqual([]);
 });
 
