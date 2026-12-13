@@ -8,15 +8,17 @@ test('為你推薦三分頁：推薦｜揪心願｜集章；揪心願分家庭�
   const errs = await login(page, '0912000002');
   await go(page, 'rec');
   await expect(page.locator('[data-k4rt]')).toHaveCount(3);
-  await page.click('[data-k4rt="wish"]');
-  await expect(page.locator('[data-k4ws]')).toHaveCount(3);
-  await expect(page.locator('.wcard').first()).toBeVisible();
-  await page.click('[data-k4ws="pub"]');
+  await page.click('[data-k4rt="wish"]'); // B11：為你推薦的揪心願進到揪心願頁
+  await expect(page.locator('#view .top h1')).toHaveText('揪心願');
+  await expect(page.locator('[data-s54c^="wsub|"]')).toHaveCount(3);
+  await expect(page.locator('.s54cwc').first()).toBeVisible();
+  await page.click('[data-s54c="wsub|pub"]');
   await expect(page.locator('#view')).toContainText('示意，合作待洽');
   await page.click('[data-k4sup]');
   await expect(page.locator('[data-k4sup]')).toHaveText('已按「我也支持」');
-  await page.click('[data-k4ws="corp"]');
+  await page.click('[data-s54c="wsub|corp"]');
   await expect(page.locator('[data-go="wcorp"]')).toBeVisible();
+  await page.click('[data-a="back"]');
   await page.click('[data-k4rt="stamp"]');
   await expect(page.locator('.k4tier')).toHaveCount(3);
   expect(errs).toEqual([]);

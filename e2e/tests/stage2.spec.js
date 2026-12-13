@@ -189,12 +189,14 @@ test('揪心願（參考 LEGO Ideas）：寫作模板＋標籤、揪揪比對相
   await expect(page.locator('#view')).not.toContainText('官方寫作模板');
   // 心願牆：標籤、三段門檻、擴展期證據卡、標籤篩選
   await page.evaluate(() => window.JJJ.go('wall')); await page.waitForTimeout(1200);
-  await expect(v).toContainText('#防跌照明');
-  await expect(v).toContainText('第 2 關：90 天內 50 戶');
+  await expect(v).toContainText('#居家安全照明');
+  await expect(v).toContainText('#臥室到浴室');
+  await expect(page.locator('#view .s54cwc').nth(1).locator('.tk')).toHaveCount(3); // 三段門檻 20、50、100 戶
+  await expect(v).toContainText('再 14 戶進每季審查');
   await expect(v).toContainText('擴展期證據');
-  await page.click('[data-wtag="聯絡與陪伴"]');
-  await expect(v).toContainText('睡前語音報平安');
-  await expect(v).not.toContainText('浴室門口止滑地墊');
+  await page.click('[data-s54c="wf|預購中"]'); // B11：篩選只留一排狀態
+  await expect(v).toContainText('可調光感應夜燈');
+  await expect(v).not.toContainText('睡前語音報平安');
   // 企業管理端
   const adm = await context.newPage(); const aerr = []; adm.on('pageerror', e => aerr.push(e.message));
   await adm.goto('/jiujujia/admin.html');
@@ -251,7 +253,7 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   await page.evaluate(() => window.JJJ.go('wall')); await page.waitForTimeout(1200);
   await expect(v).toContainText('做過 62 戶');
   await expect(v).toContainText('從自己家遇到的問題出發');
-  await page.click('[data-wline="hq"]');
+  await page.click('[data-s54c="wline|hq"]');
   await expect(v).toContainText('全國電子出題，揪全國的家庭一起想');
   await expect(v).toContainText('好鄰居題');
   await expect(v).not.toContainText('床邊大按鍵開關');

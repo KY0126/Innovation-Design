@@ -155,7 +155,8 @@
   };
   const tabBar = () => `<div class="s54btabs scr" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}">${l}</button>`).join('')}</div>`;
   V.news = () => `${hdr('最新', { back: false, aplus: false })}<div class="scroll" style="padding-top:0">${tabBar()}${newsBody()}<div style="height:24px"></div></div>`;
-  V.cm = () => `${hdr('揪居家社群')}<div class="scroll" style="padding-top:10px">${commBody()}<div style="height:24px"></div></div>`;
+  V.cm = () => { const n = userPosts().length; if (n > (st.seenU || 0)) { st.csub = 'rec'; st.seenU = n; save(); } return cmPage(); }; // 剛發完文回到推薦，看得到自己的貼文
+  const cmPage = () => `${hdr('揪居家社群')}<div class="scroll" style="padding-top:10px">${commBody()}<div style="height:24px"></div></div>`;
 
   // ---------- B4 看板內頁 ----------
   V.cmb = () => {
