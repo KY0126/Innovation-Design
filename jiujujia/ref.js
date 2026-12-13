@@ -123,7 +123,8 @@
       : `<div class="card"><div class="sbimg" style="margin:0;padding:0"><img src="pk/p_rail.jpg" alt="床邊扶手"><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>長照居家無障礙改善補助</b>${n === 4 ? `<span class="tag ${d.ok === '已核准' ? 'ok' : ''}">${esc(d.ok)}</span>` : n ? '<span class="tag">申請中</span>' : ''}</div>
         <div class="muted" style="font-size:.86em;margin-top:4px">扶手、斜坡、止滑等改善；長輩符合長照需要等級（2～8 級）可申請，由 1966 長照專線受理</div></div></div>
         ${n ? `${ring(n, d.ok === '不符資格')}<div style="font-size:.92em;margin-top:12px">${esc(res)}</div>` : '<button class="btn" data-sub="req" style="margin-top:10px">請門市協助轉介 1966</button>'}
-        <div class="muted" style="font-size:.8em;margin-top:8px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div></div>`;
+        <div class="muted" style="font-size:.8em;margin-top:8px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div>
+        <div class="muted" style="font-size:.8em;margin-top:4px" data-sub1966="1">擴展期：全國電子成為特約單位後只付差額（規劃洽談）</div></div>`;
     return `${J.hdr('保固補貼紀錄')}${bar}<div class="scroll">
       <div class="sec">保固</div>${care}
       <div class="glist">${dev.length ? dev.map(row).join('') : '<div class="gi muted" style="cursor:default">家電檔案還沒有資料</div>'}<button class="gi" data-go="wty"><span><b>看全部保固與線上報修</b><span class="muted" style="display:block;font-size:.85em">只列${esc(hn)}的家電，共 ${all.length} 項</span></span><span class="chev">›</span></button></div>

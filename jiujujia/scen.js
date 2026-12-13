@@ -84,7 +84,7 @@
     const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
     const tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
     const act = c.open
-      ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看月費方案</button></div>`
+      ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看組合包與方案</button></div>`
       : `<div class="zact"><button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
