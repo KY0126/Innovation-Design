@@ -16,7 +16,7 @@ test('場域服務包：家人看得到包含／不包含／你要準備，未�
   await page.click('[data-pkx=std]');
   for (const t of ['包含', '不包含', '你要準備', '設備保固 5 年、施工保固 1 年']) await expect(page.locator('#view [data-pk=std]')).toContainText(t);
   await page.click('[data-pks="1"]');
-  await expect(page.locator('#view .xp .xpl')).toHaveText('功能擴展中，敬請期待');
+  await expect(page.locator('#view .xp.dv')).toHaveCount(1); await expect(page.locator('#view .xp .xpl')).toHaveCount(0);
   await as(page, 'tech@example.com', '/jiujujia/app.html');
   await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1');
   await page.evaluate(() => window.JJJAPP.go('tacct'));
@@ -110,11 +110,11 @@ test('擴展期場域服務包：揪食光、揪團聚、揪清爽各自顯示�
   for (const [scene, title, text] of [['1', '廚房用火用電診斷', '瓦斯偵測器'], ['2', '客廳舒適與聯絡診斷', '視訊未接三次'], ['3', '洗衣陽台與熱水器診斷', '一氧化碳與天然氣偵測']]) {
     await page.click(`[data-pks="${scene}"]`); await expect(page.locator('#view .zdiag')).toContainText(title); await expect(page.locator('#view .zdiag')).toContainText(text); await expect(page.locator('#view .zpc:not(.zdiag)')).toHaveCount(3); await expect(page.locator('#view')).toContainText('標準安裝包'); await expect(page.locator('#view')).toContainText('加裝包'); await expect(page.locator('#view')).toContainText('居家改善包');
   }
-  await page.click('[data-pks="4"]'); await expect(page.locator('#view .xp .xpl')).toHaveText('功能擴展中，敬請期待'); expect(errs).toEqual([]);
+  await page.click('[data-pks="4"]'); await expect(page.locator('#view .xp.dv')).toHaveCount(1); await expect(page.locator('#view .xp .xpl')).toHaveCount(0); expect(errs).toEqual([]);
 });
 
 test('師傅端場域階段：揪夜安可進入服務包，其他場域保留各自名稱與擴展期遮罩', async ({ page }) => {
-  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'tech@example.com', '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1'); await page.evaluate(() => window.JJJAPP.go('tacct')); await page.click('[data-t3go=tpk]'); await expect(page.locator('#view')).toContainText('揪食光'); await expect(page.locator('#view')).toContainText('揪團聚'); await expect(page.locator('#view')).toContainText('揪清爽'); await expect(page.locator('#view .xp .xpl')).toHaveCount(4); await page.click('[data-tpkp=std][data-tpkscene="0"]'); await expect(page.locator('#view h1')).toHaveText('揪夜安｜標準安裝包'); await expect(page.locator('#view')).toContainText('感應夜燈'); expect(errs).toEqual([]);
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'tech@example.com', '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1'); await page.evaluate(() => window.JJJAPP.go('tacct')); await page.click('[data-t3go=tpk]'); await expect(page.locator('#view')).toContainText('揪食光'); await expect(page.locator('#view')).toContainText('揪團聚'); await expect(page.locator('#view')).toContainText('揪清爽'); await expect(page.locator('#view .xp.dv')).toHaveCount(4); await expect(page.locator('#view')).toContainText('未開放（4）'); await page.click('[data-tpkp=std][data-tpkscene="0"]'); await expect(page.locator('#view h1')).toHaveText('揪夜安｜標準安裝包'); await expect(page.locator('#view')).toContainText('感應夜燈'); expect(errs).toEqual([]);
 });
 
 test('揪夜安進階影像版：選配服務包完整展示，四項同意未完成前不能送長輩確認', async ({ page }) => {

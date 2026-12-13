@@ -30,8 +30,9 @@ test('已結案可以評價（師傅看不到是誰評的）；方案區域圖�
   await expect(page.locator('.zn.up')).toHaveText('廚房');
   await expect(page.locator('.zmap.dim')).toHaveCount(1);
   await expect(page.locator('.pad3')).toContainText('揪食光');
-  // 還在開發中的功能統一半遮罩＋「功能擴展中，敬請期待」
-  await expect(page.locator('.pad3.xp .xpl')).toHaveText('功能擴展中，敬請期待');
+  // S58 第 5 版：未開放的整個變灰階（.dv），不再蓋遮罩、不寫「功能擴展中」
+  await expect(page.locator('.pad3.xp.dv')).toHaveCount(1);
+  await expect(page.locator('.pad3.xp .xpl')).toHaveCount(0);
   await page.click('[data-zone=浴室]');
   await expect(page.locator('.pad3 .oldn')).toHaveText('$3,399');
   await page.click('[data-go=upq]');

@@ -22,14 +22,17 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   expect(await page.locator('#view .svc.svp.plc.xp').count()).toBe(0);
   await expect(page.locator('#view .svc.svp.plc', { hasText: '揪夜安' })).toContainText('試點開放');
   const all = page.locator('#view .svc.svp.plc', { hasText: '揪全家' });
-  await expect(all).not.toHaveClass(/xp/); await expect(all).toContainText('擴展期');
+  await expect(all).not.toHaveClass(/xp/); await expect(all).toHaveClass(/dv/); await expect(all).not.toContainText('擴展期'); // S58：揪全家也放在未開放，不再寫擴展期標籤
   // 延伸期功能照舊蓋同一套遮罩
   await expect(page.locator('#view .svc.svp', { hasText: '寵物模式' })).toHaveClass(/xp/);
   await expect(page.locator('#view .svc.svp', { hasText: '育兒模式' })).toHaveClass(/xp/);
   await expect(all.locator('.xpl')).toHaveCount(0);
   await expect(page.locator('#view .svc.svp', { hasText: '校園大使短影音' })).not.toHaveClass(/xp/);
-  const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.svc.svp:not(.plc).xp'), '::after').backgroundColor);
-  expect(bg).toBe('rgba(236, 233, 230, 0.55)');
+  // S58 第 5 版：不蓋遮罩，改成灰階 45%
+  const dv = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.svc.svp:not(.plc).xp.dv')); return [c.filter, c.opacity]; });
+  expect(dv).toEqual(['grayscale(1)', '0.45']);
+  await expect(page.locator('#view .sec4').filter({ hasText: /^未開放（\d+）$/ }).first()).toBeVisible();
+  await expect(page.locator('#view')).not.toContainText('功能擴展中');
   await page.locator('[data-xprev]').click(); await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(2);
   expect(await page.locator('#view .xp').count()).toBe(0);
@@ -42,7 +45,7 @@ test('S11 登記優先通知：服務頁首是照片＋標籤，登記後出現�
   const errs = await fresh(page);
   await loginApp(page, 'chen@example.com');
   await page.evaluate(() => window.JJJ.go('x26')); await page.waitForTimeout(800);
-  await expect(page.locator('.s2hd .s2pill')).toHaveText('擴展期｜功能擴展中，敬請期待');
+  await expect(page.locator('.s2hd.dv')).toHaveCount(1); await expect(page.locator('.s2hd .s2pill')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '未開放' })).toBeVisible();
   await expect(page.locator('#view')).toContainText('和分開訂購比較');
   await page.locator('[data-ntf="x26"]').click(); await page.waitForTimeout(500);
   await expect(page.locator('[data-ntf="x26"]')).toHaveText('已登記，開放時通知你');

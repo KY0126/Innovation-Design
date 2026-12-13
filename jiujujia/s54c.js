@@ -164,9 +164,10 @@
     const tab = st.atab;
     let body = '';
     if (tab === 'vote') {
-      body = `<div class="s54czg">${ZONES.map(([n, sp, img, on]) => on
-        ? `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`
-        : `<div class="card s54cz s54czoff"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span><span class="ex">擴展期開放</span></div>`).join('')}</div>
+      const zOn = ZONES.filter(z => z[3]), zOff = ZONES.filter(z => !z[3]);
+      // 12/14 S58 第 5 版：已開放在上、虛線、「未開放（N）」、未開放灰階 45%
+      body = `<div class="s54czg"><div class="sec4 t4">已開放（${zOn.length}）</div>${zOn.map(([n, sp, img]) => `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`).join('')}
+        <div class="hr4"></div><div class="sec4">未開放（${zOff.length}）</div>${zOff.map(([n, sp, img]) => `<div class="card s54cz s54czoff dv"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></div>`).join('')}</div>
         <div class="card" style="margin:12px 20px"><b>揪全家｜全屋方案</b><div class="muted" style="font-size:13px;margin-top:2px">四個場域都投完後整理全屋清單</div></div>
         <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折扣碼（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
     } else if (tab === 'pro') {
