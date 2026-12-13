@@ -455,6 +455,6 @@
 .s50img{width:100%;border-radius:10px;margin:4px 0 8px;aspect-ratio:16/9;object-fit:cover}
 .s50proxy{display:inline-block}
 .ain .aitr{margin-left:6px;font-size:.92em}
-.aitr-g,.tg-g{background:#E3F3E6;color:#1D6B34}.aitr-y,.tg-y{background:#FFF1CC;color:#7A5A00}.aitr-r,.tg-r{background:#FBE1E4;color:#9B0F25}`; document.head.appendChild(s); }
+.aitr-g,.tg-g,.aitr-y,.tg-y{background:var(--line);color:var(--muted)}.aitr-r,.tg-r{background:var(--line);color:#9B0F25}`; document.head.appendChild(s); }
   window.JJJS50 = { st, save, PQ, BOARDS };
 })();

@@ -30,6 +30,8 @@ test('S54 optA／opt／optC：灰字說明、展開區塊順序、固定底欄�
   await expect(page.locator('#view .v5bar')).not.toContainText('○');
   await expect(page.locator('#view .s54pr')).toHaveCount(0); // 價格只留底欄一處（12/13 使用者同意）
   await expect(page.locator('#view .v5bar')).toContainText('預估合計');
+  await expect(page.locator('#view .v5top')).toHaveCount(0); // 合計只在底欄一處
+  await expect(page.locator('#view .v5tb')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 

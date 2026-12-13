@@ -96,7 +96,7 @@
   const CORPS = [
     { t: '行動電源換然一新', by: '全國電子 × PHILIPS（2026 年 8/17～9/30）', d: '帶任何品牌的舊行動電源購買證明或照片到門市，店員確認後，可以用 7 折換購新款；全台 300 多家門市都能辦。', tags: ['汰舊換新', '用電安全'], bd: '已完成', gy: 1, k: '汰舊換新' },
     { t: '家具 × 3C 複合通路', by: '全國電子 × 寶元智造（2026 年）', d: '家具品牌和全國電子合作，把家具和 3C 家電放在一起賣，開出新的通路型態。', tags: ['新品引進', '居家空間'], bd: '已推出', k: '新品引進' },
-    { t: '聯名概念店與保健品引進', by: '全國電子 × 三麗鷗、正官庄', d: '全國電子和三麗鷗打造首間 3C 家電聯名概念店，並引進保健品牌，擴大「揪居家」的生活品項。', tags: ['新品引進', '異業結盟'], bd: '已推出', k: '新品引進' },
+    { t: '聯名概念店與保健品引進', by: '全國電子 × 三麗鷗、正官庄', d: '全國電子和三麗鷗打造首間 3C 家電聯名概念店，並引進保健品牌，擴大門市的生活品項。', tags: ['新品引進', '異業結盟'], bd: '已推出', k: '新品引進' },
   ];
   const projCard = (kind, i, p, btn) => `<div class="card s54cwc"><div class="hd"><b>${esc(p.t)}</b><span class="badge ${p.bd === '已推出' ? 'ok' : 'gy'}">${p.bd}</span></div><div class="muted" style="font-size:.88em">${esc(p.by)}</div><div class="muted" style="margin-top:4px">${esc(p.d)}</div>
       <div class="hts">${p.tags.map(x => `<span class="ht">#${x}</span>`).join('')}</div><button class="btn ghost s54cred" data-s54c="det|${kind}|${i}">${btn}</button></div>`;
@@ -176,11 +176,11 @@
   const circular = (nm, years, bad) => {
     const k = kindOf(nm), cur = bad || years >= 8 ? 3 : 1, n = /冷氣/.test(nm) ? 3 : 2;
     const desc = i => i === 2 ? (cur === 3 ? `已用 ${years || '多'} 年${bad ? '、狀況不佳' : '、耗電偏高'}，揪揪建議比較換新` : '壞了先查保固，修理不划算才建議換新') : STEPS[i][1](n);
-    const steps = STEPS.map(([t], i) => { const c = i + 1 < cur ? 'dn' : i + 1 === cur ? 'cu' : 'td'; return `<div class="st ${c}"><span class="n">${i + 1}</span><div>${i + 1 === cur ? `<b>現在：${t === '要修還是換' ? '要修還是換？' : t}</b>` : `<span class="tt">${t}</span>`}<small>${desc(i)}</small></div></div>`; }).join('');
+    const steps = STEPS.map(([t], i) => { const c = i + 1 < cur ? 'dn' : i + 1 === cur ? 'cu' : 'td'; return `<div class="st ${c}"><span class="n">${i + 1}</span><div>${i + 1 === cur ? `<b>${t === '要修還是換' ? '要修還是換？' : t}</b>` : `<span class="tt">${t}</span>`}<small>${desc(i)}</small></div></div>`; }).join('');
     return `<div class="card s54ccir" data-s54ccir="1"><div class="hd"><b>揪感心｜這台${k}的一生</b><button type="button" class="s54clnk" data-s54c="cirx">說明</button></div>
       ${st.cirx ? '<div class="muted" style="font-size:.88em;margin-bottom:6px">把保養、維修、延保、換新含舊機回收、公益捐出串成一條線；順序是先保養延壽、再建議換新。</div>' : ''}${steps}
       <div class="s54cbt"><button type="button" class="btn ghost" data-s4mt="${esc(nm)}">預約保養</button>${cur === 3 && /冷氣|洗衣/.test(nm) ? `<button type="button" class="btn ghost" data-go="cmp3" data-k="${/冷氣/.test(nm) ? 'ac' : 'washer'}">比較換新</button>` : `<button type="button" class="btn ghost" data-go="x28">比較換新</button>`}</div></div>
-      <div class="card s54ccir"><b>我家的揪感心紀錄</b><div class="s54ckv"><span><b>5</b>次保養延壽</span><span><b>1</b>台舊機回收</span><span><b>1</b>個公益專案</span></div><div class="muted" style="font-size:.85em">每一筆都換會員點數；公益專案在<button type="button" class="s54clnk" data-s54c="pubgo">揪心願｜公益</button></div></div>`;
+      <div class="card s54ccir"><b>我家的揪感心紀錄</b><div class="s54ckv"><span><b>5</b>次保養延壽</span><span><b>1</b>台舊機回收</span><span><b>1</b>個公益專案</span></div><div class="muted" style="font-size:.85em">每一筆都換會員點數；公益專案在社群看板的揪心願</div></div>`;
   };
   const LEGAL = '<div class="s54cleg2">本店配合環境部資源循環署廢四機回收服務<br>廢四機回收專線 0800-085717</div>';
 
@@ -242,7 +242,6 @@
     if (a === 'cast') { const p = st.pick[x]; if (!p) return; st.votes[x] = p; delete st.pick[x]; save(); toast('已投票，抽獎機會 +1'); render(); return; }
     if (a === 'pubdemo') { st.pub = true; save(); toast('示範：已模擬公布結果'); render(); return; }
     if (a === 'cirx') { st.cirx = !st.cirx; save(); rr(); return; }
-    if (a === 'pubgo') { S.wsub = 'pub'; st.wsub = 'pub'; go('wall'); }
   }, true);
   view.addEventListener('change', e => { const s = e.target.closest('[data-s54c-sel]'); if (!s) return; st[s.dataset.s54cSel] = s.value; save(); rr(); });
 

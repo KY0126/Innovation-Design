@@ -12,8 +12,7 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   await expect(page.locator('.bbfull')).toHaveText('看預估清單');
   await page.click('.bbfull'); await page.waitForTimeout(1200);
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('optC');
-  await expect(page.locator('.v5top')).toContainText('預估合計');
-  await expect(page.locator('.v5top')).toContainText('從擺擺看帶入 4 件');
+  await expect(page.locator('.v5top')).toHaveCount(0); // 包含項目不再放第二個合計
   const est = page.locator('.v5est');
   await expect(est).toContainText('可以直接買');
   await expect(est).toContainText('感應夜燈');
@@ -22,7 +21,6 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   await expect(est.locator('img')).toHaveCount(3);     // 每列商品圖
   // 合計＝線上購物售價加總
   const sum = await page.evaluate(() => { const B = window.JJJSHOP.BY; return B.light.price * 2 + B.strip.price + B.mat.price; });
-  await expect(page.locator('.v5tb')).toContainText('$' + sum.toLocaleString());
   await expect(page.locator('.v5bar')).toContainText('$' + sum.toLocaleString());
   // 計價說明收合
   await expect(page.locator('#view')).not.toContainText('計價方式：設備與長輩關懷月費');

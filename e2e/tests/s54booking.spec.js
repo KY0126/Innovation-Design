@@ -86,7 +86,7 @@ test('D9 預約門市：到店準備→回答與推薦→商品小卡回原位�
   await page.evaluate(() => { document.querySelector('#view .scroll').scrollTop = 200; });
   await page.click('[data-vs="open|mat"]');
   await expect(page.locator('.top h1')).toHaveText('商品小卡');
-  await expect(page.locator('.top .back')).toContainText('回推薦商品');
+  await expect(page.locator('.top .back')).toContainText('返回');
   await page.click('.top .back');
   await expect(page.locator('.top h1')).toHaveText('預約門市｜回答與推薦');
   expect(await page.evaluate(() => document.querySelector('#view .scroll').scrollTop)).toBeGreaterThan(100);

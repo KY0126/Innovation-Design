@@ -156,8 +156,8 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   function advList(b) { // 進階搜尋結果：家電＋家裡的項目，依空間、狀況、保固篩選；每組可多選
     const f = b.f || { rooms: [], kind: [], war: 'any' }, q = mq(b), out = [];
     const roomOk = (rs) => !f.rooms.length || f.rooms.some(r => rs.includes(r)), kindOk = k => !f.kind.length || f.kind.includes(k);
-    DEVS('fix').forEach(d => { const wOk = f.war === 'any' || (f.war === 'in') === !wexp(d); if (roomOk([room(d)]) && wOk && matchQ(q, nm(d) + room(d), 'd')) out.push({ k: 'dev', d }); });
-    if (f.war === 'any') SPACE.forEach(x => { if (roomOk(x[2]) && matchQ(q, x[1] + x[2].join(''), 's')) out.push({ k: 'sp', x }); });
+    DEVS('fix').forEach(d => { const wOk = f.war === 'any' || (f.war === 'in') === !wexp(d); if (roomOk([room(d)]) && wOk && kindOk('壞了要修') && matchQ(q, nm(d) + room(d), 'd')) out.push({ k: 'dev', d }); });
+    if (f.war === 'any') SPACE.forEach(x => { if (kindOk('要裝或改') && roomOk(x[2]) && matchQ(q, x[1] + x[2].join(''), 's')) out.push({ k: 'sp', x }); });
     return out.sort((p, r) => (b.sort === 'due' && p.k === 'dev' && r.k === 'dev') ? wkey(p.d).localeCompare(wkey(r.d)) : 0);
   }
   const devRow = (b, d) => `<button class="dv" data-bkdev="${d.id}" aria-pressed="${b.dev === d.id && !b.oth}"><img src="${imgOf(d.name)}" alt=""><span class="n"><b>${esc(nm(d))}｜${esc(room(d))}</b><small>${esc(wtxt(d))}</small></span><span class="rd"></span></button>`;
@@ -170,8 +170,8 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       <button class="pc2" data-bk="oth"><span><b>沒登錄的家電</b><small>不是在全國電子買的、或不知道品牌型號，都從這裡填</small></span><span class="cv">›</span></button>
       <div class="fm"><div class="lb">家裡的空間</div><div class="ch">${ROOMS.map(r => `<button data-bkroom="${r}">${r}</button>`).join('')}</div></div>`;
     if (b.view === 'res') return head + `<div class="shd"><span>共 ${advList(b).length} 項</span><button data-bk="advClr">清除條件</button></div>${advList(b).filter(r => r.k === 'dev').map(r => devRow(b, r.d)).join('')}<div class="grid3">${advList(b).filter(r => r.k === 'sp').map(r => spTile(b, r.x)).join('')}</div>`;
-    const shown = b.more ? ROOMS : ROOMS.slice(0, 3), sp = SPACE.filter(x => matchQ(q, x[1] + x[2].join(''), 's'));
-    return head + shown.map(r => { const L = sp.filter(x => x[2].includes(r)); return L.length ? `<div class="rmh">${r}</div><div class="grid3">${L.map(x => spTile(b, x)).join('')}</div>` : ''; }).join('') + `<button class="rmmore" data-bk="more">${b.more ? '收合' : ROOMS.slice(3).join('、') + '｜展開'}</button>`;
+    const shown = b.more || (b.room && ROOMS.indexOf(b.room) > 2) ? ROOMS : ROOMS.slice(0, 3), sp = SPACE.filter(x => matchQ(q, x[1] + x[2].join(''), 's'));
+    return head + shown.map(r => { const L = sp.filter(x => x[2].includes(r)); return L.length ? `<div class="rmh" data-rmh="${r}">${r}</div><div class="grid3">${L.map(x => spTile(b, x)).join('')}</div>` : ''; }).join('') + `<button class="rmmore" data-bk="more">${b.more ? '收合' : ROOMS.slice(3).join('、') + '｜展開'}</button>`;
   }
   function advPage(b) {
     const f = b.f || (b.f = { rooms: [], kind: [], war: 'any' }), chip = (k, v, on, t) => `<button data-bkf="${k}|${v}" aria-pressed="${on}">${t || v}</button>`;
@@ -239,7 +239,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       body = `<div class="sel" style="margin-top:12px"><span><b>${esc(label(b))}${rm ? '｜' + esc(rm) : ''}｜${esc(b.sym.join('、'))}</b>${b.desc ? `<small>${esc(b.desc)}</small>` : ''}</span></div><div class="fm"><div class="sm">
         <div class="r"><span>費用</span><b>${fix ? '到府檢測後先報價，你同意才維修' : '照價目表，材料另計；現場要加工先報價，你同意才做'}</b></div>
         ${sv ? '<div class="r"><span>場勘</span><b>移機要先場勘，量管線再給正式報價</b></div>' : ''}
-        <div class="r"><span>保固</span><b>${fix ? (dd && wexp(dd) ? '已過保，先檢測再報價' : '保固內，依保固條件處理') : '施工保固三個月'}</b></div></div></div>`;
+        <div class="r"><span>保固</span><b>${fix ? (b.oth ? '不享全國電子保固，以報價為準' : dd && wexp(dd) ? '已過保，先檢測再報價' : '保固內，依保固條件處理') : '施工保固三個月'}</b></div></div></div>`;
       nx = next(sv ? '下一步：選場勘時間' : '下一步：到府時間');
     } else if (s === 2) {
       if (b.t === 'fix' && needAsk(b)) {
@@ -383,7 +383,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (d.bkdev) { b.dev = +d.bkdev; b.oth = null; b.sp = null; return keep(); }
     if (d.bkspace) { b.sp = d.bkspace; b.dev = null; b.oth = null; return keep(); }
     if (d.bkview) { b.view = d.bkview; return keep(); }
-    if (d.bkroom) { b.view = 'room'; b.room = d.bkroom; return keep(); }
+    if (d.bkroom) { b.view = 'room'; b.room = d.bkroom; keep(); const h = document.querySelector('#view [data-rmh="' + d.bkroom + '"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); return; }
     if (d.bkitem) { b.item = d.bkitem; return keep(); }
     if (d.bkoth) { const [k, v] = d.bkoth.split('|'); b.oth[k] = b.oth[k] === v && k === 'photo' ? '' : v; if (k === 'photo' && /LINE/.test(v) && b.oth.photo) toast('已用 LINE 傳連結給' + EN() + '，拍完會自動帶進來'); return keep(); }
     if (d.bksym) { const i = b.sym.indexOf(d.bksym); if (b.t === 'care') b.sym = [d.bksym]; else i >= 0 ? b.sym.splice(i, 1) : b.sym.push(d.bksym); return keep(); }
