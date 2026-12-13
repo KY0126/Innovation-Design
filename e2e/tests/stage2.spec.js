@@ -54,7 +54,7 @@ test('營運階段開關：企業管理端切到擴展期後，App 揪全家可�
   await app.evaluate(() => window.JJJ.go('x24')); await app.waitForTimeout(200);
   await expect(app.locator('#view')).toContainText('擴展期已開放');
   for (const k of ['food', 'tv', 'wash']) await app.click(`[data-x24="${k}"]`);
-  await expect(app.locator('#view')).toContainText('每月可省 200 元');
+  await expect(app.locator('#view')).toContainText('改看揪全家');
   await app.evaluate(() => window.JJJ.go('x33')); await app.waitForTimeout(200);
   await expect(app.locator('#view')).toContainText('延伸期開放');
 

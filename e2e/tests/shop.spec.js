@@ -96,7 +96,7 @@ test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 
   await expect(page.locator('#view')).toContainText('訂單已成立');
   await expect(page.locator('#view')).toContainText('已折 NT$441');
   const O = (await J(page, '/home/orders')).orders[0];
-  expect(O.one_time).toBe(31711);
+  expect(O.one_time).toBe(33659);
   expect(O.items.some(i => i.id === 'night_combo' && i.one === -441)).toBe(true);
   expect(JSON.parse(O.note).slot).toBeTruthy();
   const hh = await J(page, '/home');

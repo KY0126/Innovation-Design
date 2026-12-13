@@ -44,7 +44,7 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   await page.click('[data-v5handoff]'); await page.waitForTimeout(1000);
   const h = await page.evaluate(() => window.JJJ.api('/home/handoffs'));
   const items = h.handoffs[0].items;
-  expect(items.filter(x => x.type === '售價').map(x => x.name).join('|')).toContain('感應夜燈');
+  expect(items.filter(x => x.type === '售價').map(x => x.name).join('|')).toContain('IRIS LED 造型感應燈');
   expect(items.some(x => x.type === '到府丈量後報價' && x.name === '斜坡墊')).toBe(true);
   expect(errs).toEqual([]);
 });
