@@ -1,16 +1,20 @@
-// x35d 包含項目：官網商品圖＋型號編號；揪問 AI 圓鈕放在底欄下方、不蓋內容
+// x35d 組合包商品：官網商品圖＋型號編號；揪問 AI 圓鈕放在底欄下方、不蓋內容
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
 const ROWS = [
+  ['IRIS LED 造型感應燈（電池式）', 'BSL-SMSP｜商品編號 2165872'],
+  ['PHILIPS WiZ 全彩燈帶 2 米', 'PW001｜商品編號 2121313'],
+  ['KEYTOSS 專利環保止滑墊', 'P5600｜商品編號 2117310'],
+  ['手易坊 抗菌防滑超荷重扶手 52cm', '5132-93｜商品編號 2162587'],
+  ['PHILIPS WiZ 動作感應器', 'PW007｜商品編號 2121312'],
+  ['飛利浦照明 WiZ 全彩球泡', 'PW004｜商品編號 2121357'],
+  ['KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', 'DB-371｜商品編號 2107531'],
   ['Panasonic 30 型浴室暖風機', 'FV-30BD1R｜商品編號 2161111'],
-  ['舞光 30W 雲朵吸頂燈（臥室換裝）', 'D-CEN30WR2｜商品編號 2155346'],
-  ['手易坊抗菌防滑超荷重扶手 52cm', '5132-93｜商品編號 2162587'],
-  ['KEYTOSS 環保止滑墊', 'P5600｜商品編號 2117310'],
-  ['PHILIPS WiZ 延伸燈帶（門檻提示）', 'PW002｜商品編號 2121308'],
+  ['舞光 30W 雲朵吸頂燈', 'D-CEN30WR2｜商品編號 2155346'],
 ];
 
-test('x35d 包含項目 5 列商品圖與型號，揪問 AI 在底欄下方', async ({ page }) => {
+test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄下方', async ({ page }) => {
   await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]');
@@ -18,19 +22,16 @@ test('x35d 包含項目 5 列商品圖與型號，揪問 AI 在底欄下方', as
   await page.waitForTimeout(800);
   await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
   await page.waitForTimeout(600);
-  const acc = page.locator('#view [data-s54acc]').first();
-  await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => { if (/包含項目/.test(d.textContent.slice(0, 20))) d.open = true; }));
-  const rows = page.locator('#view .rw.s54pi');
-  await expect(rows).toHaveCount(5);
-  for (let i = 0; i < 5; i++) {
+  const rows = page.locator('#view .s59pr');
+  await expect(rows).toHaveCount(9);
+  for (let i = 0; i < 9; i++) {
     const r = rows.nth(i);
-    await expect(r.locator('.s54pn')).toContainText(ROWS[i][0]);
-    await expect(r.locator('small')).toHaveText(ROWS[i][1]);
-    await expect(r.locator('img')).toHaveAttribute('alt', ROWS[i][0]);
+    await expect(r.locator('.nm')).toContainText(ROWS[i][0]);
+    await expect(r.locator('.md')).toContainText(ROWS[i][1]);
     await r.locator('img').scrollIntoViewIfNeeded();
     await expect.poll(() => r.locator('img').evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(page.locator('#view').getByText('每月 299 元起')).toHaveCount(1);
+  await expect(page.locator('#view [data-s59bar]')).toHaveText('組合價 $3,399 起');
   await expect(page.locator('#view .s54pr')).toHaveCount(0);
   const dg = page.locator('#view .s54dg');
   await expect(dg).toContainText('還沒評估過爸媽家？先做免費居家診斷');

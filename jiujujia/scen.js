@@ -213,7 +213,7 @@
     return `<div class="s59pr" data-s59sku="${k}"><img src="${x.img}" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">${x.n}</div><div class="md">${x.md}</div>
       <div class="ac"><button type="button" data-s59f="${key}" aria-expanded="${!!on}">商品特色 ${on ? '▴' : '▾'}</button><button type="button" data-s59go="${k}">看商品頁 ›</button></div>${on ? `<div class="fx">${x.ft}</div>` : ''}</div><div class="pp">$${$n(price)}${q > 1 ? `<small>×${q}</small>` : ''}</div></div>`;
   };
-  const bundle59 = () => {
+  const bundle59 = (c) => {
     const i = sel59(), b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
     const volts = [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']], vi = S.s59v | 0, vf = fo59().heater != null ? fo59().heater : false;
     const lampBk = fo59().lampbk != null ? fo59().lampbk : true, lampFt = fo59().lampft || false;
@@ -226,6 +226,7 @@
       <div class="s59box" data-s59care="1"><b>關懷設備（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
         <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
       <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>3 件以上 9 折</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>
+      <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>關懷規則：${c.rule}</div>
       <div class="s59box" data-s59add="1"><b>加購（不算在組合包）</b>
         <div class="s59pr" data-s59sku="heater"><img src="${E59}x35d_暖風機_FV30BD1R_v1.jpg" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">Panasonic 30 型浴室暖風機</div><div class="md">${volts[vi][0]} ${volts[vi][1]}｜商品編號 ${volts[vi][2]}</div>
           <div class="s59seg" data-s59volt="1">${volts.map((v, k) => `<button type="button" data-s59v="${k}" aria-pressed="${k === vi}" class="${k === vi ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
@@ -264,7 +265,7 @@
       <div class="s54hero"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
       ${K.head(c.k, c.t, c.s)}
       ${K.spec([['預計施工時間', '約半天'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '依項目：背膠或鑽孔，先報價經同意才施工']])}
-      ${bundle59()}
+      ${bundle59(c)}
       ${K.acc([['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
       <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
       ${K.bar(`<b data-s59bar="1">${S.s59b == null ? `組合價 $${$n(B59[0].price)} 起` : `組合價 $${$n(b.price)}`}</b>一次付清，不收月費`, '<button class="btn" data-go="b4">請門市店員報價</button>', '還沒評估過爸媽家？<button type="button" data-go="b1">先做免費居家診斷</button>')}</div>`;

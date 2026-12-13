@@ -16,7 +16,7 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   const est = page.locator('.v5est');
   await expect(est).toContainText('從擺擺看帶入 4 件'); // 只留這一行小字，不放第二個合計
   await expect(est).toContainText('可以直接買');
-  await expect(est).toContainText('感應夜燈');
+  await expect(est).toContainText('IRIS LED 造型感應燈');
   await expect(est).toContainText('裝在走道｜2 個');
   await expect(est.locator('.v5src')).toHaveCount(0); // 來源標籤拿掉
   await expect(est.locator('img')).toHaveCount(3);     // 每列商品圖
@@ -59,7 +59,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await expect(page.locator('#bb15 svg text', { hasText: '實際 8 公分' })).toHaveCount(1);
   const reqs = []; page.on('request', r => { if (r.method() !== 'GET') reqs.push(r.url()); });
   await page.click('[data-bbs="photo"]'); await page.waitForTimeout(500);
-  await expect(page.locator('#view .top h1')).toContainText('放進自家照片｜感應夜燈');
+  await expect(page.locator('#view .top h1')).toContainText('放進自家照片｜IRIS 感應夜燈');
   await expect(page.locator('.phst .cu')).toHaveText('1');
   await page.click('[data-ph="demo"]'); await page.waitForTimeout(600);
   await expect(page.locator('[data-ph="next"]')).toBeDisabled();

@@ -27,8 +27,8 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   // S54 正式版型：規格表＋四個直式展開區塊（不包含與加價、延保都在展開區塊裡）
   await expect(page.locator('#view [data-s54spec]')).toContainText('預計施工時間');
   await expect(page.locator('#view [data-s54acc]')).toContainText('不包含與加價條件');
-  await expect(page.locator('#view [data-s54acc]')).toContainText('冷氣已含 8 年');
-  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['包含項目', '不包含與加價條件', '服務流程', '常見問題']);
+  await expect(page.locator('#view [data-s59svc]')).toContainText('冷氣已含 8 年');
+  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['不包含與加價條件', '服務流程', '常見問題']);
   await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
   await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
   await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');

@@ -112,7 +112,7 @@ test('B6/B7 依空間逛卡片有星等分布與看方案；方案頁賣場評�
   await page.click('[data-s54c="tw|space"]');
   const card = page.locator('#view .s54csp');
   await expect(card).toContainText('揪夜安｜臥室到浴室');
-  await expect(card).toContainText('每月 299 元起');
+  await expect(card).toContainText('組合價 $3,399 起');
   await expect(card).toContainText('4.5');
   await expect(card).toContainText('賣場評價（26）');
   await expect(card.locator('.s54cdist')).toHaveCount(5);
