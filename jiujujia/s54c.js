@@ -89,7 +89,7 @@
   };
   // 公益、企業分頁（B14）：全國電子做過的真實合作（新聞報導），版型與家庭分頁相同
   const PUBS = [
-    { t: '一點心意，電亮溫暖｜社區送暖', by: '全國電子 × 華山基金會（2025 年實際合作）', d: '10/1～11/15 民眾把民生用品、全新小家電送到全國電子門市，由華山志工送到需要的長輩家。全國電子多年來已關懷超過 1,000 位長輩。', tags: ['社區送暖', '獨居長輩'], bd: '已完成', k: '已完成' },
+    { t: '一點心意，電亮溫暖｜社區送暖', by: '全國電子 × 華山基金會（2025 年實際合作）', d: '10/1～11/15 民眾把民生用品、全新小家電送到全國電子門市，由華山志工送到需要的長輩家。全國電子多年來已關懷超過 1,000 位長輩。', tags: ['社區送暖', '獨居長輩'], bd: '已完成', k: '已完成', src: '蕃薯藤新聞（2025/10/03）' },
     { t: '花蓮光復鄉｜災區長輩加碼送暖', by: '全國電子 × 華山基金會光復站（2025 年實際合作）', d: '花蓮光復鄉受災後，花蓮區門市另外募集生活用品與營養食品，統一交給華山光復站，由志工送到災區長輩家。', tags: ['災後送暖', '長輩'], bd: '已完成', k: '已完成' },
     { t: '全國傳愛馨，舊換新做公益', by: '全國電子 × 恆隆行（Dyson）× 勵馨基金會（2025 年實際合作）', d: '活動期間每賣出一台 Dyson 新主機，全國電子和恆隆行一起捐 200 元給勵馨，支持婦幼關懷；同時鼓勵舊機回收。', tags: ['舊換新', '循環經濟'], bd: '已完成', k: '已完成' },
   ];
@@ -105,7 +105,7 @@
   const detSheet = () => {
     if (!S.s54det) return '';
     const [kind, i] = S.s54det.split('|'), p = (kind === 'pub' ? PUBS : CORPS)[+i]; if (!p) return '';
-    return `<div class="sheet-bg" data-s54c="dxbg"><div class="sheet" role="dialog" aria-label="${kind === 'pub' ? '活動成果' : '合作內容'}"><div class="hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(p.t)}</b><span class="badge ${p.bd === '已推出' ? 'ok' : 'gy'}">${p.bd}</span></div><div class="muted" style="font-size:.88em;margin-top:2px">${esc(p.by)}</div><p style="margin:10px 0 6px;line-height:1.6">${esc(p.d)}</p><div class="hts">${p.tags.map(x => `<span class="ht">#${x}</span>`).join('')}</div><div class="muted" style="font-size:.85em;margin:10px 0">資料來源：新聞報導</div><button type="button" class="btn" data-s54c="dx">關閉</button></div></div>`;
+    return `<div class="sheet-bg" data-s54c="dxbg"><div class="sheet" role="dialog" aria-label="${kind === 'pub' ? '活動成果' : '合作內容'}"><div class="hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(p.t)}</b><span class="badge ${p.bd === '已推出' ? 'ok' : 'gy'}">${p.bd}</span></div><div class="muted" style="font-size:.88em;margin-top:2px">${esc(p.by)}</div><p style="margin:10px 0 6px;line-height:1.6">${esc(p.d)}</p><div class="hts">${p.tags.map(x => `<span class="ht">#${x}</span>`).join('')}</div><div class="muted" style="font-size:.85em;margin:10px 0">資料來源：${esc(p.src || '新聞報導')}</div><button type="button" class="btn" data-s54c="dx">關閉</button></div></div>`;
   };
   V.wall = () => {
     const T = S.topics;
@@ -115,14 +115,14 @@
     let body = '', cta = '<button class="btn" data-wcreate="1">許一個揪心願</button>';
     if (sub === 'pub') {
       const f = st.pc.pub, L = PUBS.filter(p => f === 'all' || p.k === f);
-      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button>';
+      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">擴展期開放</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">基金會、社福團體、社區據點發起的專案</div>${ruleRow('pub', '受益戶由立案單位轉介，不公開個人資料。', '公益專案由立案單位發起，全國電子門市協助收件與轉送；受益戶的姓名、住址都不會公開。以下是全國電子過去實際做過的合作。')}
         ${chipRow('pub', [['all', '全部', PUBS.length], ['募集中', '募集中', 0], ['施工中', '施工中', 0], ['已完成', '已完成', PUBS.filter(p => p.k === '已完成').length]])}</div>
         ${L.map((p, i) => projCard('pub', PUBS.indexOf(p), p, '看活動成果')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}
         <div class="pad muted" style="font-size:.85em">以上是全國電子做過的公益合作</div>`;
     } else if (sub === 'corp') {
       const f = st.pc.corp, L = CORPS.filter(p => f === 'all' || p.k === f), n = k => CORPS.filter(p => p.k === k).length;
-      cta = '<button class="btn" data-go="wcorp">企業合作提案</button>';
+      cta = '<button class="btn" data-go="wcorp">企業合作提案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">擴展期開放</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">企業、品牌和全國電子一起做的合作專案</div>${ruleRow('corp', '家人可以許願想要的合作，企業也可以提案。', '家人在家庭分頁許下的心願，總部會整理後邀請合適的企業；企業想一起做，按下方「企業合作提案」，由全國電子總部評估。')}
         ${chipRow('corp', [['all', '全部', CORPS.length], ['汰舊換新', '汰舊換新', n('汰舊換新')], ['新品引進', '新品引進', n('新品引進')]])}</div>
         ${L.map(p => projCard('corp', CORPS.indexOf(p), p, '看合作內容')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}`;

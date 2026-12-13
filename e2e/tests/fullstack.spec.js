@@ -81,7 +81,7 @@ test('問門市：家人問能不能修 → 店員在「訊息」回覆 → 家�
   await page.click('#nav [data-v="msg"]');
   const row = page.locator('#view tr', { hasText: '能不能修' });
   await expect(row).toContainText('待店員回覆');
-  await row.getByRole('button', { name: '原廠可以修' }).click();
+  await row.getByRole('button', { name: '可以修' }).click();
   await expect(page.locator('#view tr', { hasText: '能不能修' })).toContainText('店員已回覆');
 
   await family(page);

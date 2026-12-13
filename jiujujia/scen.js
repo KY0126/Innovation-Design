@@ -90,7 +90,7 @@
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
       <div class="zru"><b>關懷規則</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
-      <div class="zsum"><span>商品參考價（官網 12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
+      <div class="zsum"><span>商品官網價合計（12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
@@ -192,11 +192,11 @@
     const K = window.JJJS54, tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
     const inc = c.sec.map(([sn, its]) => `<div class="g">${sn}</div>${its.map(([n, p, sfx, x]) => p == null ? `<div>${n}</div>` : x ? `<div class="rw s54pi"><img src="${x.img}" alt="${n}" width="56" height="56" loading="lazy"><span class="s54pn">${n}<small>${x.m}｜商品編號 ${x.no}</small></span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>` : `<div class="rw"><span>${n}</span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>`).join('')}`).join('')
       + `<div class="g">其他服務</div><div>舊機回收：廢四機一對一免費回收（買一台收一台同類）</div><div>延長保固：冷氣已含 8 年；電視、小家電可加購</div><div class="g">關懷規則</div><div>${c.rule}</div>`
-      + `<div class="rw g"><span>商品參考價（官網 12/04）</span><span>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</span></div><div class="g">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>`;
+      + `<div class="rw g"><span>商品官網價合計（12/04）</span><span>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</span></div><div class="g">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>`;
     return `${hdr('情境方案')}<div class="scroll" style="padding-top:12px">
       <div class="s54hero"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
       ${K.head(c.k, c.t, c.s)}
-      ${K.spec()}
+      ${K.spec([['預計施工時間', '約半天'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '依項目：背膠或鑽孔，先報價經同意才施工']])}
       ${K.acc([['x_inc', '包含項目', '', inc, 1], ['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
       <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
       ${K.bar(`<b>${K.PRICE}</b>正式報價以到府確認為準`, '<button class="btn" data-go="b4">請門市店員報價</button>', '還沒評估過爸媽家？<button type="button" data-go="b1">先做免費居家診斷</button>')}</div>`;

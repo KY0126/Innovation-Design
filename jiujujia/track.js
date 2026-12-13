@@ -33,7 +33,7 @@
       <div class="on"><i></i><b>師傅已出發</b><span class="muted" id="trkGo"></span></div>
       <div><i></i><span class="muted">抵達｜施工｜驗收</span></div></div></div>
     <div class="card"><div class="trkTech">${JJJP.img(n, 52)}
-      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:1.08em">${esc(n)}</b><span class="muted" style="font-size:.88em">全國修繕工坊</span><span style="color:#C8851A;font-size:.85em">★ 4.9</span></div>
+      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:1.08em">${esc(n)}</b><span class="muted" style="font-size:.88em">師傅</span><span style="color:#C8851A;font-size:.85em">★ 4.9</span></div>
       <div class="muted" style="font-size:.88em;margin-top:2px">墨灰色工程車｜ABC-1234（示範）</div></div></div>
       <div class="rs" style="margin-top:8px">到門口時，長輩手機會出現 4 碼打卡碼；開門前對照照片。</div>
       <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="tag" data-go="techas">看師傅資料 ›</button></div></div>
@@ -52,7 +52,7 @@
     <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
       <div><div class="muted" style="font-size:.88em">${done.getMonth() + 1}月${done.getDate()}日（${ww}）</div><b style="font-size:1.12em">${esc(job().split('：')[0].replace(/安裝$/, ''))}安裝</b></div>
       <div style="text-align:right"><div class="muted" style="font-size:.8em">本次費用</div><b style="font-size:1.3em">${fee}</b></div></div>
-    <div class="card"><div class="trkTech">${JJJP.img(n, 52)}<div style="flex:1"><b>${esc(n)}</b>｜<span class="muted">全國修繕工坊</span><div class="muted" style="font-size:.88em">示範資料</div></div><button class="tag" data-go="techas" style="flex:none">看師傅資料 ›</button></div></div>
+    <div class="card"><div class="trkTech">${JJJP.img(n, 52)}<div style="flex:1"><b>${esc(n)}</b>｜<span class="muted">師傅</span><div class="muted" style="font-size:.88em">示範資料</div></div><button class="tag" data-go="techas" style="flex:none">看師傅資料 ›</button></div></div>
     <div class="sec">下次安排</div><div class="card">
       <div class="trdBt"><button class="btn ${pick === 'keep' ? '' : 'ghost'}" data-a="trdPick" data-k="keep" aria-pressed="${pick === 'keep'}">♡ 下次指定這位</button><button class="btn ${pick === 'swap' ? '' : 'ghost'}" data-a="trdPick" data-k="swap" aria-pressed="${pick === 'swap'}">下次換一位</button></div>
       <div class="rs" style="margin-top:8px">長輩、家人都可以評分；選擇只給門市排班參考，師傅看不到是誰選的。</div></div>

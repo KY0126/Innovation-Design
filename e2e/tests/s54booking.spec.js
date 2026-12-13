@@ -182,7 +182,7 @@ test('D10 預約師傅到府：入口兩張卡；第 1 步依空間／依家電�
   await expect(page.locator('#view')).toContainText('壞了要修'); await expect(page.locator('#view')).toContainText('要裝或改');
   await page.click('[data-bksym="移機"]'); await page.click('[data-bk="next"]');
   await expect(page.locator('#view')).toContainText('移機要先場勘');
-  await expect(page.locator('#view')).toContainText('施工保固三個月');
+  await expect(page.locator('#view')).toContainText('施工保固 1 年');
   await expect(page.locator('#view')).not.toContainText('原廠');
   await expect(page.locator('#view')).not.toContainText('修繕工坊');
   expect(errs).toEqual([]);

@@ -207,7 +207,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
         <div class="phb" style="margin-top:8px"><button data-bk="photo">＋ 加照片（選填）</button></div></div>`;
       nx = next('下一步：確認', b.sym.length > 0);
     } else if (s === 0 && b.t === 'ins') {
-      body = `<div class="fh">要修繕或安裝什麼？<small>全國修繕工坊；標準項目照價目表，改造工程先場勘</small></div>${INS.map(([k, n, d, im]) => `<button class="dv" data-bkitem="${k}" aria-pressed="${b.item === k}"><img src="repair/svc/${im}.jpg" alt="" style="object-fit:cover"><span class="n"><b>${n}</b><small>${d}</small></span><span class="rd"></span></button>`).join('')}`;
+      body = `<div class="fh">要修繕或安裝什麼？<small>標準項目照價目表，改造工程先場勘</small></div>${INS.map(([k, n, d, im]) => `<button class="dv" data-bkitem="${k}" aria-pressed="${b.item === k}"><img src="repair/svc/${im}.jpg" alt="" style="object-fit:cover"><span class="n"><b>${n}</b><small>${d}</small></span><span class="rd"></span></button>`).join('')}`;
       nx = next('下一步：怎麼了', !!b.item);
     } else if (s === 0) {
       const D = DEVS(b.t);
@@ -226,7 +226,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
           <div class="lb">品牌</div><div class="ch">${['甲品牌', '乙品牌', '丁品牌', '不知道'].map(n => `<button data-bkoth="brand|${n}" aria-pressed="${o.brand === n}">${n}</button>`).join('')}</div>
           <div class="lb">型號或照片<small>選填，一張就好</small></div><div class="phb">${['拍銘牌', '拍整台', 'LINE 請長輩拍'].map(n => `<button data-bkoth="photo|${n}" aria-pressed="${o.photo === n}">${n}</button>`).join('')}</div>
           <div class="hint">銘牌在機身背面或上蓋內側｜照片只給門市店員判斷這次維修，30 天後自動刪除</div></div>
-          ${o.where === 'nk' ? '' : consent('不是在全國電子買的，請先了解', ['<b>不享全國電子保固</b>，費用以原廠或維修單位報價為準', '第 3 步會由門市店員確認能不能修'], [ck('ack', '我已了解', o.ack)], '合作品牌清單（示意）')}`;
+          ${o.where === 'nk' ? '' : consent('不是在全國電子買的，請先了解', ['<b>不享全國電子保固</b>，費用以師傅報價為準', '第 3 步會由門市店員確認能不能修'], [ck('ack', '我已了解', o.ack)], '合作品牌清單（示意）')}`;
         nx = next('下一步：怎麼了', !!o.cat && (o.where === 'nk' || o.ack) && (o.where !== 'unk' || !!o.sn)) + `<button class="btn ghost" data-bk="othBack">回家電清單</button>`;
       }
     } else if (s === 1) {
@@ -239,7 +239,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       body = `<div class="sel" style="margin-top:12px"><span><b>${esc(label(b))}${rm ? '｜' + esc(rm) : ''}｜${esc(b.sym.join('、'))}</b>${b.desc ? `<small>${esc(b.desc)}</small>` : ''}</span></div><div class="fm"><div class="sm">
         <div class="r"><span>費用</span><b>${fix ? '到府檢測後先報價，你同意才維修' : '照價目表，材料另計；現場要加工先報價，你同意才做'}</b></div>
         ${sv ? '<div class="r"><span>場勘</span><b>移機要先場勘，量管線再給正式報價</b></div>' : ''}
-        <div class="r"><span>保固</span><b>${fix ? (b.oth ? '不享全國電子保固，以報價為準' : dd && wexp(dd) ? '已過保，先檢測再報價' : '保固內，依保固條件處理') : '施工保固三個月'}</b></div></div></div>`;
+        <div class="r"><span>保固</span><b>${fix ? (b.oth ? '不享全國電子保固，以報價為準' : dd && wexp(dd) ? '已過保，先檢測再報價' : '保固內，依保固條件處理') : '施工保固 1 年'}</b></div></div></div>`;
       nx = next(sv ? '下一步：選場勘時間' : '下一步：到府時間');
     } else if (s === 2) {
       if (b.t === 'fix' && needAsk(b)) {
@@ -248,7 +248,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
         nx = `<button class="btn" data-bk="ask">送給店員確認</button>`;
       } else if (b.t === 'fix') {
         const d = devOf(b);
-        body = selCard(b) + `<div class="fh">確認能不能修</div><div class="fm"><span class="pass">${b.ask ? '門市店員確認｜可以修' : '全國電子購買｜可直接預約'}</span><div class="sm">${b.ask ? `<div class="r"><span>店員回覆</span><b>${esc(b.ask)}</b></div><div class="r"><span>保固</span><b>不享全國電子保固，以報價為準</b></div>` : `<div class="r"><span>購買紀錄</span><b>${d && d.years != null ? (2026 - d.years) + ' 年｜' : ''}全國電子</b></div><div class="r"><span>保固</span><b>${d && expired(d) ? '已過保：原廠到府檢測後先報價' : '保固中：原廠到府維修'}</b></div>`}<div class="r"><span>處理單位</span><b>${b.ask && /修繕工坊/.test(b.ask) ? '全國修繕工坊' : '原廠服務站'}</b></div></div></div>`;
+        body = selCard(b) + `<div class="fh">確認能不能修</div><div class="fm"><span class="pass">${b.ask ? '門市店員確認｜可以修' : '全國電子購買｜可直接預約'}</span><div class="sm">${b.ask ? `<div class="r"><span>店員回覆</span><b>${esc(b.ask)}</b></div><div class="r"><span>保固</span><b>不享全國電子保固，以報價為準</b></div>` : `<div class="r"><span>購買紀錄</span><b>${d && d.years != null ? (2026 - d.years) + ' 年｜' : ''}全國電子</b></div><div class="r"><span>保固</span><b>${d && expired(d) ? '已過保：師傅到府檢測後先報價' : '保固中：師傅到府維修'}</b></div>`}<div class="r"><span>處理單位</span><b>${'師傅'}</b></div></div></div>`;
         nx = next('下一步：到府時間');
       } else if (b.t === 'care') {
         const f = CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗;
@@ -271,7 +271,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       body = `<div class="sm"><div class="h">${fix ? '報修內容' : '預約內容'}<button data-bk="edit0">修改</button></div><div class="r"><span>${b.t === 'ins' ? '項目' : '家電'}</span><b>${esc(label(b))}</b></div><div class="r"><span>${b.t === 'care' ? '要做' : '問題'}</span><b>${esc(b.sym.join('、'))}</b></div><div class="r"><span>${fix ? '能不能修' : survey(b) ? '場勘' : '費用'}</span><b>${fix ? (b.ask ? '可以（門市店員確認）' : '可以（全國電子購買）') : survey(b) ? '先場勘再報價' : '照價目表'}</b></div></div>
         <div class="sm"><div class="h">${survey(b) ? '場勘時間' : '到府時間'}<button data-bk="edit3">修改</button></div><div class="r"><span>希望時間</span><b>${esc(b.slot || '')}</b></div><div class="r"><span>師傅</span><b>${b.tech === 'last' ? '指定吳師傅' : '門市安排'}</b></div></div>
         <div class="sm"><div class="h">聯絡與地址</div><div class="r"><span>到府聯絡人</span><b>${CONT()}</b></div><div class="r"><span>地址</span><b>${ADDR()}</b></div></div>
-        ${consent('送出前請閱讀', [`<b>費用</b>：${fix ? (b.m ? '到府檢測後報價，你同意才維修' : '原廠到府檢測後報價，你同意才維修') : survey(b) ? '場勘後給正式報價，你同意才施工' : '照價目表，材料與追加項目現場先問你'}；師傅出發後取消收空趟費 $500`, '<b>7 天解除權</b>：依消費者保護法，可以在期限內解除', `<b>個資</b>：只用在這次${fix ? '報修' : '預約'}，給${fix && !b.m ? '原廠' : '門市'}與師傅聯絡${HM() === 'mine' ? '你' : '你和' + EN()}`], [ck('terms', '我已閱讀並同意服務條款、取消與費用說明、個資告知事項', b.ck.terms)].concat(HM() === 'mine' ? [] : [ck('elder', `我已取得${EN()}同意到府，並提供他的聯絡資料`, b.ck.elder)]), '看完整條款')}`;
+        ${consent('送出前請閱讀', [`<b>費用</b>：${fix ? (b.m ? '到府檢測後報價，你同意才維修' : '師傅到府檢測後報價，你同意才維修') : survey(b) ? '場勘後給正式報價，你同意才施工' : '照價目表，材料與追加項目現場先問你'}；師傅出發後取消收空趟費 $500`, '<b>7 天解除權</b>：依消費者保護法，可以在期限內解除', `<b>個資</b>：只用在這次${fix ? '報修' : '預約'}，給${fix && !b.m ? '師傅' : '門市'}與師傅聯絡${HM() === 'mine' ? '你' : '你和' + EN()}`], [ck('terms', '我已閱讀並同意服務條款、取消與費用說明、個資告知事項', b.ck.terms)].concat(HM() === 'mine' ? [] : [ck('elder', `我已取得${EN()}同意到府，並提供他的聯絡資料`, b.ck.elder)]), '看完整條款')}`;
       const need = (HM() === 'mine' ? ['terms'] : ['terms', 'elder']).filter(k => !b.ck[k]).length;
       nx = `<button class="btn ${need ? 'off' : ''}" data-bk="submit" ${need ? 'aria-disabled="true"' : ''}>${fix ? '送出報修' : '送出預約'}</button>${need ? `<small>還有 ${need} 項要勾選</small>` : ''}`;
     }
@@ -284,7 +284,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     return `${J.hdr('問門市｜' + esc(o.topic || '能不能修'))}<div class="scroll bk" style="padding-top:0">${o.snap ? stp(Object.assign({}, o.snap, { step: 2 })) : ''}<div class="wait"><div class="big">店員確認中</div><div style="color:#666;margin:-8px 0 10px">${esc(o.q || '')}</div>
       <div class="ln"><span>已收到</span><span>${o.snap ? '家電、問題、照片都存好了，不用再填一次' : '你的問題已送到門市'}</span></div><div class="ln"><span>回覆時間</span><span>${STAFF[2]}</span></div><div class="ln"><span>回覆後</span><span>LINE 和 App 通知你${o.snap ? '，按「繼續預約」從第 4 步接著填' : ''}</span></div></div>
       ${o.snap ? '<div class="hint o">這還不是報修單，店員確認可以修之後才會預約到府。</div>' : ''}
-      <div class="demo">示範：模擬門市店員回覆<div class="ch">${[['ok', '原廠可以修'], ['ws', '修繕工坊可以處理'], ['no', '不建議修']].map(([k, n]) => `<button data-bkreply="${o.id}|${k}">${n}</button>`).join('')}</div></div></div>
+      <div class="demo">示範：模擬門市店員回覆<div class="ch">${[['ok', '可以修'], ['no', '不建議修']].map(([k, n]) => `<button data-bkreply="${o.id}|${k}">${n}</button>`).join('')}</div></div></div>
       <div class="bkNx"><button class="btn" data-bk="toSvc">回我的服務</button></div>`;
   };
   V.bkdone = () => {
@@ -297,7 +297,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   // ---------- 師傅已指派（門市依距離、時段、資格派工；不讓使用者自己搜尋師傅） ----------
   V.techas = () => {
     const rated = ORD().some(o => o.rating && o.rating.next === '指定這位師傅');
-    return `${J.hdr('師傅資料')}<div class="scroll bk" style="padding-top:12px"><div class="adv" style="padding:14px">${JJJP.img('吳師傅', 56)}<span><b style="font-size:1.1em">吳師傅</b><small>全國修繕工坊｜工號 W-0213</small></span></div>
+    return `${J.hdr('師傅資料')}<div class="scroll bk" style="padding-top:12px"><div class="adv" style="padding:14px">${JJJP.img('吳師傅', 56)}<span><b style="font-size:1.1em">吳師傅</b><small>師傅｜工號 W-0213</small></span></div>
       <div class="sm"><div class="r"><span>證照</span><b>室內配線技術士（乙級）</b></div><div class="r"><span>年資</span><b>8 年</b></div><div class="r"><span>評價</span><b>4.9（128 則）</b></div><div class="r"><span>揪夜安安裝</span><b>36 次</b></div></div>
       <div class="sm"><div class="h">由門市安排的原因</div><div class="r"><span>距離</span><b>離${HN()}約 3 公里</b></div><div class="r"><span>時段</span><b>你選的時段有空</b></div><div class="r"><span>資格</span><b>可安裝揪夜安設備</b></div>${rated ? '<div class="r"><span>指定</span><b>你上次指定這位</b></div>' : ''}</div>
       <div class="hint o">師傅的手機號碼不公開，用轉接撥打；完整地址出發當天才給師傅。到門口時，${HM() === 'mine' ? '你' : EN()}的手機會收到 4 碼打卡碼。</div>
@@ -331,7 +331,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       O.filter(o => o.kind === 'ask').slice().reverse().forEach(o => {
         const r = o.reply, ok = r === 'ok' || r === 'ws';
         L.push({ id: o.id, done: false, ty: o.ty || 'fix', home: o.home || 'parents', k: '問門市｜' + HNo(o), t: o.q, in: o.created + ' 送出', bar: '', st: [r ? '店員已回覆' : '等店員確認', ''], nx: '', lk: null, fk: o.topic === '能不能修' ? '能不能修' : '問門市',
-          fv: !r ? `<b>等店員確認</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}｜${STAFF[2]}</small>` : ok ? `<b>可以修</b><small style="display:block;color:#888;font-weight:400">${o.snap && o.snap.m ? '店員已確認，資料已帶好' : r === 'ok' ? (o.snap && o.snap.oth ? esc(o.snap.oth.brand) : '') + '原廠服務站，資料已帶好' : '全國修繕工坊可以處理'}</small>` : `<b>不建議修</b><small style="display:block;color:#888;font-weight:400">店員建議換新，可以先比較</small>`,
+          fv: !r ? `<b>等店員確認</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}｜${STAFF[2]}</small>` : ok ? `<b>可以修</b><small style="display:block;color:#888;font-weight:400">${o.snap && o.snap.m ? '店員已確認，資料已帶好' : r === 'ok' ? '師傅會到府處理，資料已帶好' : '師傅會到府處理'}</small>` : `<b>不建議修</b><small style="display:block;color:#888;font-weight:400">店員建議換新，可以先比較</small>`,
           btn: !r ? '' : ok && o.snap ? `<button data-bkres="${o.id}">繼續預約</button>` : r === 'no' ? `<button data-go="cmpfix">比較修與換新</button>` : '' });
       });
       return L;
@@ -393,7 +393,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (d.askt) { S.askq.topic = d.askt; return keep(); }
     if (d.askw) { S.askq.when = d.askw; return keep(); }
     if (d.bkreply) { const [id, r] = d.bkreply.split('|'); const o = ORD().find(x => x.id === id); if (!o) return; o.reply = r; saveOrd(o); toast(STAFF[0] + '回覆了：LINE 和 App 已通知你'); S.msT2 = o.ty || 'fix'; S.stack = S.stack.filter(v => v !== 'bkwait'); if (S.stack[S.stack.length - 1] !== 'mysvc') S.stack.push('mysvc'); return render(); }
-    if (d.bkres) { const o = ORD().find(x => x.id === d.bkres); if (!o || !o.snap) return; S.bk = Object.assign({}, o.snap, { step: 3, ask: o.reply === 'ws' ? '全國修繕工坊可以處理' : '原廠可以修', askId: o.id }); if (o.reply === 'ws') S.bk.oth = Object.assign({}, S.bk.oth); return go('bk'); }
+    if (d.bkres) { const o = ORD().find(x => x.id === d.bkres); if (!o || !o.snap) return; S.bk = Object.assign({}, o.snap, { step: 3, ask: '可以修', askId: o.id }); if (o.reply === 'ws') S.bk.oth = Object.assign({}, S.bk.oth); return go('bk'); }
     const a = d.bk; if (!a) return;
     if (a === 'pick') { if (J.askStore) return J.askStore('其他'); }
     if (a === 'sort') { const i = SORTS.findIndex(x => x[0] === (b.sort || 'due')); b.sort = SORTS[(i + 1) % SORTS.length][0]; return keep(); }

@@ -19,7 +19,7 @@
     if (!F.d) { load().then(render); return wait('訊息'); }
     const L = F.d.orders.filter(o => o.kind === 'ask');
     const act = o => o.reply ? `<span class="mu">${esc(o.status)}</span>` : o.topic === '能不能修'
-      ? [['ok', '原廠可以修'], ['ws', '修繕工坊可以處理'], ['no', '不建議修']].map(([r, n]) => `<button class="b${r === 'ok' ? ' pri' : ''}" data-fsa="reply|${o.hid}|${esc(o.id)}|${r}">${n}</button>`).join(' ')
+      ? [['ok', '可以修'], ['no', '不建議修']].map(([r, n]) => `<button class="b${r === 'ok' ? ' pri' : ''}" data-fsa="reply|${o.hid}|${esc(o.id)}|${r}">${n}</button>`).join(' ')
       : `<button class="b pri" data-fsa="reply|${o.hid}|${esc(o.id)}|ans">已回覆</button>`;
     return pg('訊息 <small>家人在揪居家 App 按「問門市」送來的問題；回覆後 App 與 LINE 會通知家人</small>',
       L.length ? tbl(['送出', '家庭', '要問的事', '內容', '狀態', '回覆'], L.map(o => [esc(o.created), esc(o.household), esc(o.topic || '其他'), esc(o.title), tg(o.status), act(o)]))
@@ -30,8 +30,8 @@
     const L = F.d.orders.filter(o => o.kind !== 'ask');
     const act = o => {
       if (o.done) return '<span class="mu">—</span>';
-      if (o.track) return `<span class="mu">${esc(o.ty === 'fix' ? '王小明在民族店受理，代送原廠（或約原廠技師到府）' : o.tech || '')}</span>`; // 12/08 S40 售後示範單
-      if (o.ty === 'fix') return o.step === 0 ? `<button class="b pri" data-fsa="confirm|${o.hid}|${esc(o.id)}">受理報修</button>` : `<button class="b" data-fsa="fixprog|${o.hid}|${esc(o.id)}">更新原廠進度</button>`;
+      if (o.track) return `<span class="mu">${esc(o.ty === 'fix' ? '王小明在民族店受理，代為送修（或約師傅到府）' : o.tech || '')}</span>`; // 12/08 S40 售後示範單
+      if (o.ty === 'fix') return o.step === 0 ? `<button class="b pri" data-fsa="confirm|${o.hid}|${esc(o.id)}">受理報修</button>` : `<button class="b" data-fsa="fixprog|${o.hid}|${esc(o.id)}">更新維修進度</button>`;
       if (!o.tech) return `${sel(o)} <button class="b pri" data-fsa="assign|${o.hid}|${esc(o.id)}">確認時段並派工</button>`;
       return `<span class="mu">${esc(o.tech)}處理中</span>`;
     };

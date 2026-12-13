@@ -208,7 +208,7 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await expect(page.locator('#view')).toContainText('保固補貼&線上報修');
   await expect(page.locator('#view')).not.toContainText('會員折價券');
   await go(page, 'x35d');
-  await expect(page.locator('#view [data-s54spec]')).toContainText('約 2 小時');
+  await expect(page.locator('#view [data-s54spec]')).toContainText('約半天');
   await expect(page.locator('#view [data-s54bar]')).toContainText('請門市店員報價');
   await expect(page.locator('#view [data-s50pv]')).toHaveCount(0); // 預覽列已拿掉
   await expect(page.locator('.aifab:visible')).toHaveCount(1); // 揪揪維持右下圓鈕

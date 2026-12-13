@@ -85,8 +85,8 @@
   function logs(d) {
     const O = ORD().filter(o => String(o.title || '').includes(String(d.name).replace(/客廳/, '')));
     const L = O.map(o => [o.created || '', (o.kind === 'fix' ? '家電維修｜' : o.kind === 'ac' ? '空調｜' : '修繕與安裝｜') + o.title.split('｜').pop(), o.id]);
-    if (/冷氣/.test(d.name)) L.push(['2025/07', '冷氣清洗｜建工二門市・全國修繕工坊', ''], ['2023/06', '冷媒補充｜原廠服務站', '']);
-    if (care(d)) { const ins = (S.hh && S.hh.install) || {}; L.unshift([ins.label ? String(ins.label).split('（')[0] : '12/1', '修繕工坊施工｜' + (ins.assignee || '吳師傅'), 'jy']); }
+    if (/冷氣/.test(d.name)) L.push(['2025/07', '冷氣清洗｜建工二門市・師傅', ''], ['2023/06', '冷媒補充｜維修服務', '']);
+    if (care(d)) { const ins = (S.hh && S.hh.install) || {}; L.unshift([ins.label ? String(ins.label).split('（')[0] : '12/1', '師傅施工｜' + (ins.assignee || '吳師傅'), 'jy']); }
     return L;
   }
   V.hc = () => {
@@ -103,7 +103,7 @@
         : st[0] === '建議換新' ? `<button class="btn" data-rbfix="${d.id}">我要報修</button><button class="btn ghost" data-s4mt="${esc(d.name)}">預約保養</button>`
           : `<button class="btn" data-s4mt="${esc(d.name)}">預約保養</button><button class="btn ghost" data-rbfix="${d.id}">我要報修</button>`}</div></div>`;
     if (care(d)) return `${J.hdr('家電詳情')}<div class="scroll">${head}
-      ${sec('wty', '保固', '施工保固 1 年', kv('施工保固', '到 2027/12/01（全國修繕工坊）') + kv('設備保固', esc(d.warranty || '保固 2 年')) + kv('負責', '綁定門市｜門市店員'))}
+      ${sec('wty', '保固', '施工保固 1 年', kv('施工保固', '到 2027/12/01（師傅）') + kv('設備保固', esc(d.warranty || '保固 2 年')) + kv('負責', '綁定門市｜門市店員'))}
       ${sec('log', '服務紀錄', esc(L[0] ? L[0][0] + ' ' + L[0][1] : '—'), L.map(([a, b, g]) => kv(esc(a) + ' ' + esc(b), g ? `<button class="lk" data-s4open="${g}">看服務進度 ›</button>` : '')).join(''))}</div>`;
     const R = showRen ? REN[k] : null;
     const ren = R ? `<div class="apSec" style="padding-bottom:12px"><button data-hco="${d.id}|ren" aria-expanded="true"><span>換新與以租代買</span><span><em>˄</em></span></button>
@@ -137,7 +137,7 @@
     const [k, id] = S.apCard.split('|'), R = REN[k], p = R.P.find(x => x[0] === id); if (!p) return '';
     return `<div class="rbBg" data-apx="1"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="商品小卡"><div class="grab"></div><img class="rbPimg" style="object-fit:contain;background:#F7F6F4" src="${img(k === 'ac' ? '冷氣' : '洗衣')}" alt="">
       <b style="font-size:1.08em">${esc(p[1])}</b><div class="rbPrice"><b>${$n(p[6])}</b><small>全國電子會員價（示範）</small></div><div class="rbPop3"><span>${p[3]}能效</span><span>舊機免費回收</span>${p[7] !== '不提供' ? '<span>可以租代買</span>' : ''}</div>
-      <div class="rbKV"><span>跟你現在這台比</span><b>${k === 'ac' ? '能源效率提升' : '容量多 ' + (parseInt(p[2]) - 11) + ' kg'}，每年約省 ${$n(p[5])}</b></div><div class="rbKV"><span>安裝</span><b>含基本配管；由全國修繕工坊到府</b></div><div class="rbKV"><span>保固</span><b>3 年</b></div><div class="rbKV"><span>庫存</span><b>建工二門市有展示機</b></div>
+      <div class="rbKV"><span>跟你現在這台比</span><b>${k === 'ac' ? '能源效率提升' : '容量多 ' + (parseInt(p[2]) - 11) + ' kg'}，每年約省 ${$n(p[5])}</b></div><div class="rbKV"><span>安裝</span><b>含基本配管；由師傅到府</b></div><div class="rbKV"><span>保固</span><b>3 年</b></div><div class="rbKV"><span>庫存</span><b>建工二門市有展示機</b></div>
       <button class="btn" style="margin-top:12px" data-go="eprod" data-k="${k}|${id}">到全國電子線上購物看這款</button>
       <div class="apBt"><button class="btn ghost" data-req="聯絡門市店員">到門市看實品</button><button class="btn ghost" data-go="x28">以租代買</button></div><button class="btn ghost" style="margin-top:8px" data-apx="1">關閉</button></div></div>`;
   }
@@ -153,16 +153,16 @@
   // ---------- 10 我的服務（清單）：合併服務進度、線上報修清單、預約紀錄 ----------
   function services() {
     const L = [], ins = (S.hh && S.hh.install) || null;
-    if (ins && ins.code && S4()) { const p = S4().pos('jy'), n = S4().N('jy'); const fin = p >= n || ins.status === '已完成'; L.push({ id: 'jy', done: fin, k: '到府安裝｜' + EN() + '家', t: '揪夜安安裝', in: (S4().rec('jy').slotText || ins.label || '') + '｜全國修繕工坊', bar: S4().mini('jy'), st: fin ? ['已完成', 'g'] : ['進行中', ''], nx: fin ? '完工報告與保固已寫進家電檔案' : '安裝進行中', lk: ['看服務進度', 'jy'] }); }
+    if (ins && ins.code && S4()) { const p = S4().pos('jy'), n = S4().N('jy'); const fin = p >= n || ins.status === '已完成'; L.push({ id: 'jy', done: fin, k: '到府安裝｜' + EN() + '家', t: '揪夜安安裝', in: (S4().rec('jy').slotText || ins.label || '') + '｜師傅', bar: S4().mini('jy'), st: fin ? ['已完成', 'g'] : ['進行中', ''], nx: fin ? '完工報告與保固已寫進家電檔案' : '安裝進行中', lk: ['看服務進度', 'jy'] }); }
     ORD().slice().reverse().forEach(o => { if (o.demo && o.track) { L.push(demoSvc(o)); return; } if (!S4()) return; const p = S4().pos(o.id), n = S4().N(o.id), fix = o.kind === 'fix', wait = fix && p === 1 && !o.quote;
-      L.push({ id: o.id, done: p >= n || o.done, k: (fix ? '家電維修' : o.kind === 'ac' ? '空調移機與清洗' : '修繕與安裝') + '｜' + EN() + '家', t: o.title.replace('｜', '：'), in: (o.date || o.created || '') + (fix ? '｜原廠服務站' : '｜' + (o.store || '建工二門市')), bar: S4().mini(o.id), st: p >= n ? ['已完成', 'g'] : wait ? ['等你確認', 'am'] : ['進行中', ''], nx: wait ? '原廠報價 $2,800，同意後才維修' : p >= n ? '已完工' : '專人會依你選的時段聯繫', lk: [wait ? '確認報價' : '看服務進度', o.id] }); });
+      L.push({ id: o.id, done: p >= n || o.done, k: (fix ? '家電維修' : o.kind === 'ac' ? '空調移機與清洗' : '修繕與安裝') + '｜' + EN() + '家', t: o.title.replace('｜', '：'), in: (o.date || o.created || '') + (fix ? '｜維修服務' : '｜' + (o.store || '建工二門市')), bar: S4().mini(o.id), st: p >= n ? ['已完成', 'g'] : wait ? ['等你確認', 'am'] : ['進行中', ''], nx: wait ? '維修報價 $2,800，同意後才維修' : p >= n ? '已完工' : '專人會依你選的時段聯繫', lk: [wait ? '確認報價' : '看服務進度', o.id] }); });
     ((S.hh && S.hh.requests) || []).forEach(r => L.push({ id: 'q' + r.id, done: r.status === '已完成', k: (/保養/.test(r.kind) ? '保養詢問' : '設備問題') + '｜' + EN() + '家', t: r.kind === '設備問題' ? String(r.note || r.kind).split('，')[0] : r.kind, in: String(r.created_at || '').slice(5, 10).replace('-', '/') + ' 送出｜' + esc((S.hh.household && S.hh.household.store) || '門市'), bar: miniStatic(0), st: ['門市處理中', 'g'], nx: '門市會電話聯絡你', lk: null }));
     const bk = S.hh && S.hh.booking; if (bk) L.push({ id: 'b', done: S.ph >= 2, k: '門市諮詢｜' + EN() + '家', t: '揪居家門市諮詢', in: esc((window.JJJ.visitLabel && window.JJJ.visitLabel()) || bk.label || '') + '｜' + esc(bk.store || ''), bar: miniStatic(S.ph >= 2 ? 4 : 0), st: S.ph >= 2 ? ['已完成', 'g'] : ['已預約', ''], nx: S.ph >= 2 ? '門市店員已整合報價' : '帶長輩一起到店確認方案', lk: null, btn: window.JJJ.visitLabel && S.ph < 2 ? '<button data-go="vrec">看預約紀錄</button>' : '' });
     return L;
   }
   // 12/08 S40 售後示範單（示範時間「半年後」，store11.js 寫進林媽媽家）：除濕機報修、客廳冷氣清洗、揪夜安夜燈半年健檢；進度用單子自己的段落
   const TKN = { fix: '家電維修', care: '保養清洗', ins: '修繕與安裝' };
-  const NX = { fix: '王小明在民族店受理，代送原廠（或約原廠技師到府）；修好後補建進家電檔案', care: '系統依使用 11 年主動提醒｜全國修繕工坊 6/20 09:00 到府', ins: '遠端檢查電量與靈敏度正常；異常才派師傅' };
+  const NX = { fix: '王小明在民族店受理，代為送修（或約師傅到府）；修好後補建進家電檔案', care: '系統依使用 11 年主動提醒｜師傅 6/20 09:00 到府', ins: '遠端檢查電量與靈敏度正常；異常才派師傅' };
   function demoSvc(o) {
     const T = o.track, c = Math.min(o.tk | 0, T.length - 1), done = c >= T.length - 1, k = TKN[o.ty] || '服務';
     const bar = `<ol class="s4bar sm" aria-label="服務進度 ${T.length} 段"><span class="fill" style="width:calc((100% - 40px) * ${c / (T.length - 1)})"></span>${T.map((n, i) => `<li class="${i < c || done ? 'dn' : i === c ? 'cu' : ''}"><i>${i + 1}</i>${n}</li>`).join('')}</ol>`;
@@ -186,7 +186,7 @@
       const sec = [...view.querySelectorAll('.sec')].find(x => /^要處理的事/.test(x.textContent.trim())); if (!sec) return;
       const box = sec.nextElementSibling; if (!box) return;
       const rows = [...box.querySelectorAll(':scope > .row')].filter(r => !/目前沒有要處理的事/.test(r.textContent));
-      const rank = r => r.querySelector('[data-rb="prog"]') ? (/原廠|檢測|報價/.test(r.textContent) ? 0 : 1) : r.querySelector('[data-rbook],[data-req*="預約"]') ? 3 : r.querySelector('[data-req]') ? 2 : 4;
+      const rank = r => r.querySelector('[data-rb="prog"]') ? (/檢測|報價/.test(r.textContent) ? 0 : 1) : r.querySelector('[data-rbook],[data-req*="預約"]') ? 3 : r.querySelector('[data-req]') ? 2 : 4;
       const lab = r => ['預約｜等你確認', '預約｜到府', '保養', '提醒', /保固到/.test(r.textContent) ? '保固' : '提醒'][rank(r)];
       rows.sort((a, b) => rank(a) - rank(b));
       rows.forEach((r, i) => { r.classList.add('apTd'); const s = r.querySelector('span'); if (s && !s.querySelector('.apLb')) s.insertAdjacentHTML('afterbegin', `<small class="apLb" style="display:block;color:var(--muted);font-size:.78em">${lab(r)}</small>`); const pb = r.querySelector('[data-rb="prog"]'); if (pb && rank(r) === 0) pb.textContent = '確認報價'; if (rank(r) === 2) { const q = r.querySelector('[data-req]'); const nm = (r.querySelector('span').childNodes[1] || {}).textContent || ''; if (q && nm) { q.removeAttribute('data-req'); q.setAttribute('data-s4mt', nm.trim()); q.textContent = '預約保養'; } } box.appendChild(r); if (i >= 3 && !S.tdAll) r.style.display = 'none'; });

@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
 
   // ---------- 服務單（預約 5 步、報修、保養、修繕、問門市）共用規則 ----------
   const FLAT_STD = ['預約確認', '到府前準備', '師傅出發', '到場報到', '身分核對', '施工進行', '現場追加確認', '完工驗收', '完工付款', '建檔保固'];
-  const FLAT_FIX = ['報修受理', '原廠報價確認', '師傅出發', '到場報到', '維修進行', '完工付款', '建檔保固'];
+  const FLAT_FIX = ['報修受理', '維修報價確認', '師傅出發', '到場報到', '維修進行', '完工付款', '建檔保固'];
   const OLDLEN = { svc: 7, fix: 4, ac: 5 };
   const flat = o => o.kind === 'fix' ? FLAT_FIX : FLAT_STD;
   function pos(o) { // 與 svc4.js 的 pos() 相同算法
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   function status(o) {
     if (o.cancel) return '已取消';
     if (o.pending) return '待主管核准';
-    if (o.track) return o.track[Math.min(o.tk | 0, o.track.length - 1)]; // 12/08 S40 售後示範單：自己的進度（例：已受理／送原廠／維修中／已完成）
+    if (o.track) return o.track[Math.min(o.tk | 0, o.track.length - 1)]; // 12/08 S40 售後示範單：自己的進度（例：已受理／送修／維修中／已完成）
     if (o.kind === 'ask') return o.reply ? '店員已回覆' : '待店員回覆';
     const p = pos(o), F = flat(o); if (p >= F.length) return '已完工';
     if (p === 0) return o.kind === 'fix' ? '待受理' : '待門市確認';
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
   // 服務包價格：預設為同業參考的示範價（12/04 使用者同意「先寫再讓管理端改」），總部在企業管理端「服務包價格」修改
   const PK0 = { std: 2500, add_light: 300, add_strip: 250, add_btn: 300, add_door: 300, fix_visit: 0, fix_rail: 800, fix_ramp: 600, fix_floor: 0, base: 750 };
   const pkPrices = () => Object.assign({}, PK0, parse((one("SELECT value FROM config WHERE key='pk_prices'") || {}).value || '{}') || {});
-  const REPLY = { ok: '原廠可以修', ws: '修繕工坊可以處理', no: '不建議修，建議比較換新', ans: '已回覆' };
+  const REPLY = { ok: '可以修', ws: '可以修', no: '不建議修，建議比較換新', ans: '已回覆' };
 
   // ---------- 長輩本人：待確認清單（由家人送出的申請算出來） ----------
   function pending(h) {
@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
         if (o.cancel) throw new Error('這張單已經取消');
         if (o.pending) throw new Error('這張單正在等主管核准');
         if (a === 'reply') { if (o.kind !== 'ask') throw new Error('這張不是問門市'); const r = REPLY[b.r] ? b.r : 'ans'; o.reply = r; o.replyText = String(b.text || REPLY[r]).slice(0, 120); o.replyBy = u.name; o.replyAt = now(); msg = u.name + '回覆了：' + o.replyText; }
-        else if (a === 'confirm') { if (o.kind === 'ask') throw new Error('問門市不用確認時段'); o.p = Math.max(pos(o), 1); o.confirmed = now(); msg = '門市已確認' + (o.kind === 'fix' ? '報修，原廠會聯繫到府時間' : '到府時間：' + (o.date || '')); }
+        else if (a === 'confirm') { if (o.kind === 'ask') throw new Error('問門市不用確認時段'); o.p = Math.max(pos(o), 1); o.confirmed = now(); msg = '門市已確認' + (o.kind === 'fix' ? '報修，師傅會聯繫到府時間' : '到府時間：' + (o.date || '')); }
         else if (a === 'assign') { const t = one("SELECT id,name FROM users WHERE id=? AND role='tech'", [+b.tech]); if (!t) throw new Error('找不到這位師傅'); o.tech = t.name; o.techId = t.id; o.p = Math.max(pos(o), 1); o.confirmed = o.confirmed || now(); msg = '已安排' + t.name + '到府'; }
         else if (a === 'cancel' || a === 'discount') {
           const amt = a === 'discount' ? Math.round(Number(b.amount)) : null;
@@ -201,7 +201,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
           if (needApprove(u, a, amt, o)) { o.pending = a; b.__queue = { kind: a, amount: amt, note: String(b.note || '').slice(0, 60) }; msg = (a === 'cancel' ? '取消預約' : '折讓 $' + amt) + '已送門市主管核准'; }
           else { if (a === 'cancel') o.cancel = { at: now(), by: u.name }; else o.discount = { amount: amt, by: u.name, at: now() }; msg = a === 'cancel' ? '門市已取消這次預約' : '門市給你折讓 $' + amt; }
         }
-        else if (a === 'fixprog') { if (o.kind !== 'fix') throw new Error('只有原廠維修由門市更新進度'); const N = FLAT_FIX.length; o.p = Math.min(N, pos(o) + 1); if (o.p >= N) o.done = true; msg = '維修進度：' + (FLAT_FIX[o.p] || '已完工'); }
+        else if (a === 'fixprog') { if (o.kind !== 'fix') throw new Error('只有報修單由門市更新進度'); const N = FLAT_FIX.length; o.p = Math.min(N, pos(o) + 1); if (o.p >= N) o.done = true; msg = '維修進度：' + (FLAT_FIX[o.p] || '已完工'); }
         else throw new Error('不支援的動作');
       }); } catch (e) { return ERR(e.message, 400); }
       if (!o) return ERR('找不到這張單', 404);
