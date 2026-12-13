@@ -117,7 +117,7 @@ test('公益表單 21 題、企業表單 17 題：必填完成顯示「已可送
 });
 
 test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減少、我的收藏仍是 0 層；折價券 IKEA 模式三頁', async ({ page }) => {
-  const errs = await login(page, '0912000002');
+  const errs = await login(page, '0912000001'); // S57：示範折價券存在資料庫，發給陳小姐
   await go(page, 'gift');
   await expect(page.locator('.k4big b')).toHaveText('4');
   await page.click('.k4gs[data-k4gid="charm"] [data-k4red="3"]');
