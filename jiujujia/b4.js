@@ -18,45 +18,21 @@
   const TPLN = { A: '老公寓・一房', B: '老公寓・三房', C: '電梯三房', D: '電梯兩房', E: '小宅／社宅', F: '透天一樓', G: '透天・三層' };
 
   // =====================================================================
-  // ① 為你推薦：三分頁
+  // ① 為你推薦：兩分頁（推薦｜集章）
   // =====================================================================
-  const _rec = V.rec;
-  const stripWish = h => h.replace(/<section class="sx"><div class="sxh"><b>揪心願<\/b>[\s\S]*?<\/section>/, '');
-  const preorders = () => ((S.wl2d && S.wl2d.works) || []).filter(w => w.status === '預購').length;
+  // ---------- 為你推薦：推薦｜集章（B14：揪心願只留一個入口，推薦直接是「全部服務」） ----------
   function recTabs(t) {
-    const n = preorders();
-    return `<div class="k4tabs" role="tablist">${[['rec', '推薦'], ['wish', '揪心願'], ['stamp', '集章']].map(([k, l]) => `<button role="tab" data-k4rt="${k}" aria-selected="${t === k}">${l}${k === 'wish' && n ? `<i class="k4num">${n}</i>` : ''}</button>`).join('')}</div>`;
+    return `<div class="k4tabs" role="tablist">${[['rec', '推薦'], ['stamp', '集章']].map(([k, l]) => `<button role="tab" data-k4rt="${k}" aria-selected="${t === k}">${l}</button>`).join('')}</div>`;
   }
   V.rec = () => {
-    const t = S.recT || 'rec';
-    if (t === 'rec') { const h = stripWish(_rec()); return h.replace('<div class="scroll" style="padding-top:12px">', `<div class="scroll" style="padding-top:8px">${recTabs(t)}`); }
-    return `${hdr('為你推薦')}<div class="scroll" style="padding-top:8px">${recTabs(t)}${t === 'wish' ? wishTab() : stampTab()}</div>`;
+    const t = S.recT === 'stamp' ? 'stamp' : 'rec';
+    if (t === 'rec') {
+      const h = V.x0().replace(hdr('全部服務'), hdr('為你推薦')); // 沿用全部服務（family.js V.x0）的畫面，不另存一份
+      return h.replace('<div class="scroll" style="padding-top:12px">', `<div class="scroll" style="padding-top:8px">${recTabs(t)}`);
+    }
+    return `${hdr('為你推薦')}<div class="scroll" style="padding-top:8px">${recTabs(t)}${stampTab()}</div>`;
   };
-
-  // ---------- 揪心願分頁：家庭｜公益｜企業 ----------
-  const PUB_DEMO = { title: '讓獨居長輩冬天洗澡不怕冷', by: '全國電子 × 永齡基金會（示意，合作待洽）', done: 23, goal: 50, fans: 612 };
-  function wishTab() {
-    const sub = S.wsub || 'fam', D = S.wl2d;
-    const subs = `<div class="k4sub" role="tablist">${[['fam', '家庭'], ['pub', '公益'], ['corp', '企業']].map(([k, l]) => `<button role="tab" data-k4ws="${k}" aria-selected="${sub === k}">${l}${k === 'corp' ? '<small>擴展期</small>' : ''}</button>`).join('')}</div>`;
-    if (sub === 'pub') {
-      const me = LS('jjj_pub_sup');
-      return `${subs}<div class="card"><b>基金會、社福團體、社區據點發起的專案</b><div class="muted" style="font-size:.88em">你可以按「我也支持」（不花錢），或買揪夜安時一起捐。受益戶由立案單位轉介，不公開個人資料。</div></div>
-        <div class="card"><span class="tag">公益｜善因</span><b style="display:block;margin-top:6px">${esc(PUB_DEMO.title)}</b><div class="muted" style="font-size:.85em">${esc(PUB_DEMO.by)}</div><div class="k4bar"><i style="width:${PUB_DEMO.done / PUB_DEMO.goal * 100}%"></i></div><div class="muted" style="font-size:.85em">已幫 ${PUB_DEMO.done}／${PUB_DEMO.goal} 戶裝好浴室暖風機｜支持 ${nf(PUB_DEMO.fans + (me ? 1 : 0))} 人</div><button class="btn ${me ? 'ghost' : ''}" data-k4sup="1" style="margin-top:8px" ${me ? 'disabled' : ''}>${me ? '已按「我也支持」' : '我也支持'}</button></div>
-        <div class="pad muted" style="font-size:.85em">試點期先開放 1 個專案</div>
-        <div class="pad"><button class="btn ghost k4entry" data-go="wpub">機構發起公益專案 ›</button></div>`;
-    }
-    if (sub === 'corp') {
-      return `${subs}<div class="card"><b>企業、品牌、物業的合作專案</b><div class="muted" style="font-size:.88em">擴展期開放：員工家庭福利、出題共創、新品引進。試點期先收提案。</div></div>
-        ${J.xpCard({ ban: 'pk/p_welfare.jpg', title: '員工爸媽家的揪夜安', tag: '員工家庭福利', desc: '合作企業的福委會補助一部分', need: 1 })}
-        ${J.xpCard({ title: '冬天熱水器怎麼更安全？', tag: '出題共創', desc: '瓦斯公司出題', need: 1 })}
-        <div class="pad"><button class="btn ghost k4entry" data-go="wcorp" style="border-color:#1D6FB8;color:#1D6FB8">企業合作提案 ›</button></div>`;
-    }
-    const f = S.wfst || 'all', W = (D && D.works) || [], cnt = k => W.filter(w => k === 'all' || w.status === k).length;
-    const L = W.filter(w => f === 'all' || w.status === f);
-    return `${subs}<div class="pad">${[['all', '全部'], ['預購', '預購中'], ['審查中', '季審中'], ['共鳴中', '集共鳴']].map(([k, l]) => `<button class="slot" style="margin:0 6px 6px 0" data-k4wf="${k}" aria-pressed="${f === k}">${l} ${cnt(k)}</button>`).join('')}</div>
-      ${!D ? '<div class="card muted">載入中…</div>' : L.length ? L.map(w => `<button class="card wcard" data-wk="${w.id}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(w.title)}</b>${w.status === '預購' ? '<span class="tag ok">預購中</span>' : ''}</div><div class="muted" style="font-size:.85em">${esc(w.field)}｜${esc(w.designer)}</div><div class="k4bar"><i style="width:${Math.min(100, w.count)}%"></i></div><div class="muted" style="font-size:.85em">${w.count} 戶也需要｜${esc(w.stage ? w.stage.label : w.status)}</div></button>`).join('') : '<div class="card muted">這個分類還沒有心願</div>'}
-      <div class="pad"><button class="btn" data-wcreate="1">許一個揪心願</button></div>`;
-  }
+  { const L0 = J.LOAD.rec; J.LOAD.rec = async () => { if (L0) await L0(); if (J.LOAD.x0) await J.LOAD.x0(); }; }
 
   // =====================================================================
   // ② 第 0 步：認識你的家（只問一次，全功能共用）

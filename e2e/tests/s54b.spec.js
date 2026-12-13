@@ -149,7 +149,7 @@ test('B3/B11 揪心願頁結構；B12 年度好家電；B13 家電檔案的揪�
   const errs = await login(page, 'chen@example.com');
   await go(page, 'wall'); await page.waitForTimeout(800);
   await expect(page.locator('#view .top h1')).toHaveText('揪心願');
-  await expect(page.locator('#view [data-s54c^="wsub|"]')).toHaveText(['家庭', '公益試點 1 個專案', '企業擴展期']);
+  await expect(page.locator('#view [data-s54c^="wsub|"]')).toHaveText(['家庭', '公益', '企業']);
   await expect(page.locator('#view [data-s54c^="wline|"]')).toHaveText(['我家出題', '全國電子']);
   await expect(page.locator('#view')).toContainText('從自己家遇到的問題出發');
   await expect(page.locator('#view')).toContainText('30 天 20 戶、90 天 50 戶、100 戶進每季審查，通過才開放預購。');
@@ -166,7 +166,7 @@ test('B3/B11 揪心願頁結構；B12 年度好家電；B13 家電檔案的揪�
   await expect(page.locator('#view [data-wcreate]')).toHaveText('許一個揪心願');
   await expect(page.locator('#view .aifab')).toHaveCount(1);
   await page.click('[data-s54c="wsub|pub"]');
-  await expect(page.locator('#view')).toContainText('試點期先開放 1 個專案');
+  await expect(page.locator('#view')).toContainText('全國電子 × 華山基金會');
   // 年度好家電
   await go(page, 'award');
   await expect(page.locator('#view .top h1')).toHaveText('年度好家電');

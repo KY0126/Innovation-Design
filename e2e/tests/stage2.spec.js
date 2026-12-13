@@ -91,7 +91,7 @@ test('分享連結 ?phase= 帶入階段；店員端與 App 既有畫面入口依
   // 11/30 揪居家主頁定稿：其他場域、全部服務收進「為你推薦」
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(300);
   await page.click('.h2rec'); await page.waitForTimeout(300);
-  await expect(page.locator('#view')).toContainText('全部服務');
+  await expect(page.locator('#view')).toContainText('不知道從哪裡改？');
   // 12/07 S26：方案卡收進「全部服務」頁
   await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(300);
   await expect(page.locator('#view [data-svgo="x26|all"]').first()).toBeVisible();
@@ -215,7 +215,7 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   const v = page.locator('#view');
   // 標語
   await page.evaluate(() => window.JJJ.go('rec')); await page.waitForTimeout(300);
-  await expect(v).toContainText('揪居家，讓家更有電');
+  await expect(v).toContainText('不知道從哪裡改？'); // B14：為你推薦＝全部服務內容，原標語已隨「全部服務」列拿掉
   // 拼出預覽圖
   await page.evaluate(() => window.JJJ.go('wish')); await page.waitForTimeout(300);
   await page.click('#view button[data-go="wbuild"]'); await page.waitForTimeout(300);

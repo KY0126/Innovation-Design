@@ -6,7 +6,7 @@ const login = async (page, email) => { await page.goto('/jiujujia/app.html'); aw
 test('揪心願白板：業界平面圖、拖曳零件、移動、復原、離牆提示、3D、關燈看看、作品頁施工圖', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page, 'li@example.com');
-  await app(page, "A=>{localStorage.setItem('jjj_home0',JSON.stringify({tpl:'A',who:['長輩獨居'],age:'75–84'}));A.S.stack=['home','m2','rec'];A.S.recT='wish';A.render()}");
+  await app(page, "A=>{localStorage.setItem('jjj_home0',JSON.stringify({tpl:'A',who:['長輩獨居'],age:'75–84'}));A.S.stack=['home','m2'];A.go('wall')}");
   await page.click('[data-wcreate]');
   await page.fill('[data-wst="hope"]', '浴室扶手');
   await app(page, "A=>{Object.assign(A.S.wn.story,{stuck:'晚上看不清楚',freq:'每天',types:['防跌照明']});A.render()}"); await page.click('[data-wnext="1"]');

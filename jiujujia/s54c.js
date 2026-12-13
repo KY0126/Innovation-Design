@@ -1,4 +1,5 @@
 // 揪居家｜S54 第二批 B6、B7、B3／B11、B12、B13：依空間逛與賣場評價、品牌頁標籤、揪心願頁、揪感心年度好家電、揪感心循環經濟計畫
+// B14：揪心願只留社群看板一個入口，公益、企業分頁版型同家庭分頁。
 // 用新檔掛在既有畫面上（JJJHOOKS）：線上購物首頁（shop.js）、情境方案頁（scen.js）、揪心願（wall）、家電檔案詳情（appl.js 的 hc）。
 // 分數、則數、日期、得獎名單都是示範數字（R6）。
 (function () {
@@ -9,7 +10,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 本機空間不足時略過 */ } };
   const dflt = (k, v) => { if (st[k] === undefined) st[k] = v; return st[k]; };
   dflt('tw', 'cat'); dflt('brand', 'Panasonic'); dflt('rtopic', '全部'); dflt('rfil', '全部'); dflt('rsort', '最相關'); dflt('star', 0); dflt('pt', {});
-  dflt('wsub', 'fam'); dflt('wline', 'own'); dflt('wf', 'all'); dflt('rule', false);
+  dflt('wsub', 'fam'); dflt('wline', 'own'); dflt('rl', {}); dflt('pc', { pub: 'all', corp: 'all' }); dflt('wf', 'all'); dflt('rule', false);
   dflt('votes', { night: 'dim', easy: 'btn' }); dflt('atab', 'vote'); dflt('more', false); dflt('pub', false); dflt('arule', false); dflt('pick', {});
   const rr = () => { const sc = document.querySelector('.scroll'), y = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('.scroll'); if (s2) s2.scrollTop = y; };
   const IC_OK = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#1E6B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -86,29 +87,56 @@
       ${S2 && S2.topicExtra ? S2.topicExtra(t) : ''}
       ${t.st === 'pre' ? `<button class="btn" data-go="pre" style="margin-top:10px">前往預購：可調光感應夜燈組</button>` : `<button class="btn ghost s54cred" data-me="${t.id}" aria-pressed="${!!t.me}">${t.me ? '已表示需要' : '我也需要'}</button>`}</div>`;
   };
+  // 公益、企業分頁（B14）：全國電子做過的真實合作（新聞報導），版型與家庭分頁相同
+  const PUBS = [
+    { t: '一點心意，電亮溫暖｜社區送暖', by: '全國電子 × 華山基金會（2025 年實際合作）', d: '10/1～11/15 民眾把民生用品、全新小家電送到全國電子門市，由華山志工送到需要的長輩家。全國電子多年來已關懷超過 1,000 位長輩。', tags: ['社區送暖', '獨居長輩'], bd: '已完成', k: '已完成' },
+    { t: '花蓮光復鄉｜災區長輩加碼送暖', by: '全國電子 × 華山基金會光復站（2025 年實際合作）', d: '花蓮光復鄉受災後，花蓮區門市另外募集生活用品與營養食品，統一交給華山光復站，由志工送到災區長輩家。', tags: ['災後送暖', '長輩'], bd: '已完成', k: '已完成' },
+    { t: '全國傳愛馨，舊換新做公益', by: '全國電子 × 恆隆行（Dyson）× 勵馨基金會（2025 年實際合作）', d: '活動期間每賣出一台 Dyson 新主機，全國電子和恆隆行一起捐 200 元給勵馨，支持婦幼關懷；同時鼓勵舊機回收。', tags: ['舊換新', '循環經濟'], bd: '已完成', k: '已完成' },
+  ];
+  const CORPS = [
+    { t: '行動電源換然一新', by: '全國電子 × PHILIPS（2026 年 8/17～9/30）', d: '帶任何品牌的舊行動電源購買證明或照片到門市，店員確認後，可以用 7 折換購新款；全台 300 多家門市都能辦。', tags: ['汰舊換新', '用電安全'], bd: '已完成', gy: 1, k: '汰舊換新' },
+    { t: '家具 × 3C 複合通路', by: '全國電子 × 寶元智造（2026 年）', d: '家具品牌和全國電子合作，把家具和 3C 家電放在一起賣，開出新的通路型態。', tags: ['新品引進', '居家空間'], bd: '已推出', k: '新品引進' },
+    { t: '聯名概念店與保健品引進', by: '全國電子 × 三麗鷗、正官庄', d: '全國電子和三麗鷗打造首間 3C 家電聯名概念店，並引進保健品牌，擴大「揪居家」的生活品項。', tags: ['新品引進', '異業結盟'], bd: '已推出', k: '新品引進' },
+  ];
+  const projCard = (kind, i, p, btn) => `<div class="card s54cwc"><div class="hd"><b>${esc(p.t)}</b><span class="badge ${p.bd === '已推出' ? 'ok' : 'gy'}">${p.bd}</span></div><div class="muted" style="font-size:.88em">${esc(p.by)}</div><div class="muted" style="margin-top:4px">${esc(p.d)}</div>
+      <div class="hts">${p.tags.map(x => `<span class="ht">#${x}</span>`).join('')}</div><button class="btn ghost s54cred" data-s54c="det|${kind}|${i}">${btn}</button></div>`;
+  const ruleRow = (key, txt, more) => `<div class="s54crule">${txt}<button type="button" class="s54clnk" data-s54c="rl|${key}" aria-expanded="${!!st.rl[key]}">規則｜${st.rl[key] ? '收合' : '展開'}</button>${st.rl[key] ? `<div class="muted" style="font-size:.88em;margin-top:6px">${more}</div>` : ''}</div>`;
+  const chipRow = (key, items) => `<div class="s54cchips2">${items.map(([k, l, n]) => `<button type="button" class="${st.pc[key] === k ? 'on' : ''}" data-s54c="pc|${key}|${k}" aria-pressed="${st.pc[key] === k}">${l} ${n}</button>`).join('')}</div>`;
+  const detSheet = () => {
+    if (!S.s54det) return '';
+    const [kind, i] = S.s54det.split('|'), p = (kind === 'pub' ? PUBS : CORPS)[+i]; if (!p) return '';
+    return `<div class="sheet-bg" data-s54c="dxbg"><div class="sheet" role="dialog" aria-label="${kind === 'pub' ? '活動成果' : '合作內容'}"><div class="hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(p.t)}</b><span class="badge ${p.bd === '已推出' ? 'ok' : 'gy'}">${p.bd}</span></div><div class="muted" style="font-size:.88em;margin-top:2px">${esc(p.by)}</div><p style="margin:10px 0 6px;line-height:1.6">${esc(p.d)}</p><div class="hts">${p.tags.map(x => `<span class="ht">#${x}</span>`).join('')}</div><div class="muted" style="font-size:.85em;margin:10px 0">資料來源：新聞報導</div><button type="button" class="btn" data-s54c="dx">關閉</button></div></div>`;
+  };
   V.wall = () => {
     const T = S.topics;
     if (!T) return `${hdr('揪心願')}<div class="ld">載入中…</div>`;
     if (!S.wl2d && J.LOAD.wl2) J.LOAD.wl2().then(() => { if (S.stack[S.stack.length - 1] === 'wall') render(); }).catch(() => { });
-    const sub = S.wsub || st.wsub, tabs = `<div class="s54ctabs eq" role="tablist">${[['fam', '家庭', ''], ['pub', '公益', '試點 1 個專案'], ['corp', '企業', '擴展期']].map(([k, l, s]) => `<button type="button" role="tab" data-s54c="wsub|${k}" aria-selected="${sub === k}">${l}<small>${s || '　'}</small></button>`).join('')}</div>`;
-    let body = '';
+    const sub = S.wsub || st.wsub, tabs = `<div class="s54ctabs eq" role="tablist">${[['fam', '家庭'], ['pub', '公益'], ['corp', '企業']].map(([k, l]) => `<button type="button" role="tab" data-s54c="wsub|${k}" aria-selected="${sub === k}">${l}<small>　</small></button>`).join('')}</div>`;
+    let body = '', cta = '<button class="btn" data-wcreate="1">許一個揪心願</button>';
     if (sub === 'pub') {
-      const me = (() => { try { return JSON.parse(localStorage.getItem('jjj_pub_sup') || 'null'); } catch (e) { return null; } })();
-      body = `<div class="card"><b>基金會、社福團體、社區據點發起的專案</b><div class="muted" style="font-size:.88em">你可以按「我也支持」（不花錢），或買揪夜安時一起捐。受益戶由立案單位轉介，不公開個人資料。</div></div>
-        <div class="card"><b style="display:block">讓獨居長輩冬天洗澡不怕冷</b><div class="muted" style="font-size:.85em">全國電子 × 永齡基金會（示意，合作待洽）</div><div class="bar" style="margin:10px 0 4px"><i style="width:46%"></i></div><div class="muted" style="font-size:.85em">已幫 23／50 戶裝好浴室暖風機｜支持 ${612 + (me ? 1 : 0)} 人</div><button class="btn ${me ? 'ghost' : ''}" data-k4sup="1" style="margin-top:8px" ${me ? 'disabled' : ''}>${me ? '已按「我也支持」' : '我也支持'}</button></div>
-        <div class="pad muted" style="font-size:.85em">試點期先開放 1 個專案</div><div class="pad"><button class="btn ghost" data-go="wpub">機構發起公益專案</button></div>`;
+      const f = st.pc.pub, L = PUBS.filter(p => f === 'all' || p.k === f);
+      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button>';
+      body = `<div class="s54cpad"><div class="muted s54cone">基金會、社福團體、社區據點發起的專案</div>${ruleRow('pub', '受益戶由立案單位轉介，不公開個人資料。', '公益專案由立案單位發起，全國電子門市協助收件與轉送；受益戶的姓名、住址都不會公開。以下是全國電子過去實際做過的合作。')}
+        ${chipRow('pub', [['all', '全部', PUBS.length], ['募集中', '募集中', 0], ['施工中', '施工中', 0], ['已完成', '已完成', PUBS.filter(p => p.k === '已完成').length]])}</div>
+        ${L.map((p, i) => projCard('pub', PUBS.indexOf(p), p, '看活動成果')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}
+        <div class="pad muted" style="font-size:.85em">以上是全國電子做過的公益合作</div>`;
     } else if (sub === 'corp') {
-      body = `<div class="card"><b>企業、品牌、物業的合作專案</b><div class="muted" style="font-size:.88em">擴展期開放：員工家庭福利、出題共創、新品引進。試點期先收提案。</div></div>${J.xpCard ? J.xpCard({ ban: 'pk/p_welfare.jpg', title: '員工爸媽家的揪夜安', tag: '員工家庭福利', desc: '合作企業的福委會補助一部分', need: 1 }) + J.xpCard({ title: '冬天熱水器怎麼更安全？', tag: '出題共創', desc: '瓦斯公司出題', need: 1 }) : ''}<div class="pad"><button class="btn ghost" data-go="wcorp">企業合作提案</button></div>`;
+      const f = st.pc.corp, L = CORPS.filter(p => f === 'all' || p.k === f), n = k => CORPS.filter(p => p.k === k).length;
+      cta = '<button class="btn" data-go="wcorp">企業合作提案</button>';
+      body = `<div class="s54cpad"><div class="muted s54cone">企業、品牌和全國電子一起做的合作專案</div>${ruleRow('corp', '家人可以許願想要的合作，企業也可以提案。', '家人在家庭分頁許下的心願，總部會整理後邀請合適的企業；企業想一起做，按下方「企業合作提案」，由全國電子總部評估。')}
+        ${chipRow('corp', [['all', '全部', CORPS.length], ['汰舊換新', '汰舊換新', n('汰舊換新')], ['新品引進', '新品引進', n('新品引進')]])}</div>
+        ${L.map(p => projCard('corp', CORPS.indexOf(p), p, '看合作內容')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}`;
     } else {
       const L = T.topics, cnt = k => L.filter(t => k === 'all' || stOf(t) === k).length, f = st.wf;
-      const line = st.wline, S2 = window.JJJS2;
+      const line = st.wline, S2 = window.JJJS2, H = S.hh, W = (H && H.wishes) || [];
+      const mine = `<div class="card s54cmine"><b>我家許過的願</b>${W.length ? W.map(w => `<div class="row" style="align-items:flex-start"><span>${esc(w.text)}${w.reply ? `<span class="muted" style="display:block;font-size:.85em">門市回覆：${esc(w.reply)}</span>` : ''}</span><span class="badge ${w.status === '已回覆' ? 'ok' : 'ye'}">${w.status === '已回覆' ? '門市已回覆' : '已送出'}</span></div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:4px">還沒許過願</div>'}</div>`;
       body = `<div class="s54cpad"><div class="seg" role="group" aria-label="心願路線"><button data-s54c="wline|own" aria-pressed="${line === 'own'}">我家出題</button><button data-s54c="wline|hq" aria-pressed="${line === 'hq'}">全國電子</button></div>
-        <div class="muted s54cone">${line === 'own' ? '從自己家遇到的問題出發' : '全國電子出題，揪全國的家庭一起想'}</div>
-        ${line === 'own' ? `<div class="s54crule">30 天 20 戶、90 天 50 戶、100 戶進每季審查，通過才開放預購。<button type="button" class="s54clnk" data-s54c="rule" aria-expanded="${st.rule}">規則｜${st.rule ? '收合' : '展開'}</button>${st.rule ? '<div class="muted" style="font-size:.88em;margin-top:6px">只顯示整理過的主題，不公開任何家庭的內容。訂閱同場域方案的家庭可按「我也需要」：30 天內 20 戶、90 天內 50 戶、最終 100 戶進入每季審查（市場性、長輩安全、成本），通過才開放預購；逾期封存，相似心願可合併重來。</div>' : ''}</div>
+        <div class="muted s54cone">${line === 'own' ? '從自己家遇到的問題出發' : '全國電子出題，揪全國的家庭一起想'}</div></div>${line === 'own' ? mine : ''}
+        <div class="s54cpad" style="padding-top:0">${line === 'own' ? `<div class="s54crule">30 天 20 戶、90 天 50 戶、100 戶進每季審查，通過才開放預購。<button type="button" class="s54clnk" data-s54c="rule" aria-expanded="${st.rule}">規則｜${st.rule ? '收合' : '展開'}</button>${st.rule ? '<div class="muted" style="font-size:.88em;margin-top:6px">只顯示整理過的主題，不公開任何家庭的內容。訂閱同場域方案的家庭可按「我也需要」：30 天內 20 戶、90 天內 50 戶、最終 100 戶進入每季審查（市場性、長輩安全、成本），通過才開放預購；逾期封存，相似心願可合併重來。</div>' : ''}</div>
           <div class="s54cchips2">${[['all', '全部'], ['預購中', '預購中'], ['季審中', '季審中'], ['集共鳴', '集共鳴']].map(([k, l]) => `<button type="button" class="${f === k ? 'on' : ''}" data-s54c="wf|${k}" aria-pressed="${f === k}">${l} ${cnt(k)}</button>`).join('')}</div>` : ''}</div>
         ${line === 'own' ? (L.filter(t => f === 'all' || stOf(t) === f).map(wishCard).join('') || '<div class="card muted">這個分類還沒有心願</div>') + (S2 && S2.wallTail ? S2.wallTail() : '') : (S2 && S2.themes ? S2.themes() : '')}`;
     }
-    return `${hdr('揪心願')}<div class="scroll" style="padding-top:0">${tabs}${body}<div style="height:8px"></div><div class="s54ccta"><button class="btn" data-wcreate="1">許一個揪心願</button></div></div>`;
+    return `${hdr('揪心願')}<div class="scroll" style="padding-top:0">${tabs}${body}<div style="height:8px"></div><div class="s54ccta">${cta}</div></div>${detSheet()}`;
   };
 
   // ---------- B12 揪感心年度好家電／好服務 ----------
@@ -179,11 +207,6 @@
     }
   });
 
-  // 首頁「為你推薦｜揪心願」也進到揪心願頁（B3／B11），不再另有一份重複的清單
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('[data-k4rt="wish"]'); if (!t) return;
-    e.stopImmediatePropagation(); e.preventDefault(); S.wsub = 'fam'; go('wall');
-  }, true);
   const view = document.getElementById('view');
   view.addEventListener('click', e => {
     const t = e.target.closest('[data-s54c]'); if (!t) return;
@@ -204,6 +227,12 @@
     if (a === 'wsub') { S.wsub = x; st.wsub = x; save(); render(); return; }
     if (a === 'wline') { st.wline = x; save(); render(); return; }
     if (a === 'wf') { st.wf = x; save(); render(); return; }
+    if (a === 'wishgo') { S.wsub = 'fam'; st.wsub = 'fam'; st.wline = 'own'; save(); go('wall'); return; }
+    if (a === 'rl') { st.rl[x] = !st.rl[x]; save(); render(); return; }
+    if (a === 'pc') { st.pc[x] = y; save(); render(); return; }
+    if (a === 'det') { S.s54det = x + '|' + y; render(); return; }
+    if (a === 'dx' || (a === 'dxbg' && e.target === t)) { S.s54det = ''; render(); return; }
+    if (a === 'dxbg') return;
     if (a === 'rule') { st.rule = !st.rule; save(); render(); return; }
     if (a === 'htag') { if (window.JJJS54B && window.JJJS54B.openBoard) window.JJJS54B.openBoard('night'); return; }
     if (a === 'atab') { st.atab = x; save(); render(); return; }
@@ -243,7 +272,7 @@
 .s54cchips2{display:flex;gap:6px;margin:10px 0 8px;overflow-x:auto}.s54cchips2 button{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:38px;font-size:13px;padding:0 6px}.s54cchips2 button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
 .s54cwk{display:block;width:100%;text-align:left;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.s54cwk .muted{display:block}.s54cwc .hd,.s54cac .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.s54cwc .hts{margin-top:6px}.s54cwc .ht{border:0;font:inherit;font-size:12px;padding:2px 9px;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);margin-right:6px;min-height:28px}
 .s54cwc .bar{position:relative;height:8px;border-radius:4px;background:#EEE8E6;margin:12px 0 4px}.s54cwc .bar i{display:block;height:100%;background:var(--brand);border-radius:4px}.s54cwc .tk{position:absolute;top:-3px;width:2px;height:14px;background:#3D3A40;opacity:.35}.s54cwc .ms{position:relative;height:1.3em;font-size:.75em;color:var(--muted)}.s54cwc .ms span{position:absolute;white-space:nowrap}.s54cwc .ms span:first-child{left:0}
-.badge{font-size:12px;padding:2px 9px;border-radius:12px;white-space:nowrap}.badge.ok{background:#E4F3EA;color:#1E6B3A}.badge.ye{background:#FFF0C2;color:#7A5300}.badge.rv{background:#E5EEF9;color:#1F4E86}
+.badge{font-size:12px;padding:2px 9px;border-radius:12px;white-space:nowrap}.badge.ok{background:#E4F3EA;color:#1E6B3A}.badge.ye{background:#FFF0C2;color:#7A5300}.badge.rv{background:#E5EEF9;color:#1F4E86}.badge.gy{background:#ECE8E6;color:#5C5656}
 .s54cred{background:#fff!important;color:var(--brand)!important;border:1.5px solid var(--brand)!important}
 .s54ccta{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 84px 12px 20px}.s54ccta .btn{margin:0}
 .s54cah .s54car{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}.s54cac .op{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-top:1px solid var(--line);padding:8px 0;min-height:52px;font-size:14.5px;text-align:left}.s54cac .op img{width:36px;height:36px;border-radius:6px;object-fit:cover}.s54cac .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #CFC7C4;background:#fff}.s54cac .rd.on{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,#fff 50%)}
