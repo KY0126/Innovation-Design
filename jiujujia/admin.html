@@ -3,7 +3,7 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261209r"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="store4.js?v=20261213e"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261213s59"></script><script src="jiujiu-kb.js?v=20261213s59"></script><script src="store3.js?v=20261213s59"></script><script src="store4.js?v=20261213s59"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
 <script src="store11.js?v=20261213e"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -504,7 +504,7 @@ const DEFAULT_TAB='live';
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P=[
- {k:'fee',n:'平均關懷月費（基本 299／安心 449）',u:'元',min:249,max:449,st:10,src:'我方定價'},
+ {k:'fee',n:'平均關懷月費（擴展期方案，價格待重算）',u:'元',min:249,max:449,st:10,src:'我方定價'},
  {k:'conv',n:'診斷轉為訂閱',u:'%',min:5,max:60,st:1,src:'待問卷'},
  {k:'ret',n:'三個月續訂率',u:'%',min:50,max:98,st:1,src:'待問卷'},
  {k:'diag',n:'每月診斷需求',u:'戶',min:20,max:200,st:5,src:'待企業資料'},
@@ -748,7 +748,7 @@ const CAT=[['exist','既有商品可滿足'],['tpl','新增情境模板'],['sku'
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)};
 const V={
 phase:()=>{const P=PH(),N=['試點期','擴展期','延伸期'];
- const F=[['家庭端方案','揪夜安（基本 299／安心 449）','＋揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699','＋育兒與寵物模式'],['家電服務','家電檔案（免費）','＋家電保養、換新建議、以租代買','＋新家與老宅翻修 AR 配置'],['長輩關懷','先問長輩本人、依序通知','＋長輩關懷 2.0（既有家電接入）、進階影像版（長輩同意）','—'],['異業合作','長照轉介 1966、社區集客','＋產險、居家清潔、主廚與營養師、租賃公司','＋建商；學校規劃洽談'],['內容與集客','Digital City 社區健檢日','＋節氣食譜、節氣共煮、校園大使短影音','—'],['新客群','—','新婚與搬家家庭','育兒與寵物家庭；揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）']];
+ const F=[['家庭端方案','揪夜安組合包（一次付清 $3,399／$5,299／$6,799）','＋揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699','＋育兒與寵物模式'],['家電服務','家電檔案（免費）','＋家電保養、換新建議、以租代買','＋新家與老宅翻修 AR 配置'],['長輩關懷','先問長輩本人、依序通知','＋長輩關懷 2.0（既有家電接入）、進階影像版（長輩同意）','—'],['異業合作','長照轉介 1966、社區集客','＋產險、居家清潔、主廚與營養師、租賃公司','＋建商；學校規劃洽談'],['內容與集客','Digital City 社區健檢日','＋節氣食譜、節氣共煮、校園大使短影音','—'],['新客群','—','新婚與搬家家庭','育兒與寵物家庭；揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）']];
  return `<div class="panel pb" ><b>營運階段開關</b><div class="c-mu" style="font-size:13.5px;margin-top:6px;line-height:1.7">同一套系統依階段開放功能；家庭端與門市店員端會依目前階段顯示「可訂」或「擴展期開放」。此開關為示範用，正式版依決策點由總部切換。</div>
  <div class="seg" role="group" aria-label="營運階段" style="margin-top:12px">${N.map((n,i)=>`<button data-ph="${n}" aria-pressed="${P===i}">${n}</button>`).join('')}</div><div class="c-mu" style="font-size:13px;margin-top:12px;line-height:1.8">分享給評審或組員時，用下列連結打開就會直接進入「${N[P]}」（切換會存進資料庫 config 表；原型的資料庫在各自的瀏覽器裡）：<br>${[['app.html','揪居家 App'],['consultant.html','門市店員（電腦版）'],['business.html','揪夥伴商用版']].map(([pg,t])=>`<a href="${window.JJJPHASE_LINK?JJJPHASE_LINK(pg,P):pg}" target="_blank" rel="noopener" data-plink="${pg}">${t}</a>`).join('　｜　')}</div></div>
  <div class="panel"><div class="ph">各階段開放的功能 <small>目前：${N[P]}</small></div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>項目</th>${N.map((n,i)=>`<th${i===P?' style="color:#D4003C"':''}>${n}${i===P?'（目前）':''}</th>`).join('')}</tr></thead><tbody>${F.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td${i>P?' class="c-mu"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
@@ -914,13 +914,13 @@ vc:()=>{const f=FM,r=fmRun(f),c=fmC(f.mix),be=Math.round(49400/c),be2=Math.round
  const sl=(k,n,mi,ma,st,u)=>`<div class="p"><div class="t"><label for="fm-${k}">${n}</label><b>${f[k]} ${u}</b></div><input type="range" id="fm-${k}" data-fm="${k}" min="${mi}" max="${ma}" step="${st}" value="${f[k]}"></div>`;
  const ok=x=>x?`第 ${x} 月`:'36 個月內未達';
  return `<div class="panel pb" ><b>單店財務模擬（與決選構想計畫書同一套模型）</b><div class="c-mu" style="font-size:13.5px;margin-top:6px;line-height:1.7">每店每月固定與半固定成本 49,400 元；每戶每月貢獻 = 平均月費 − 年繳折扣 − 變動成本 + 加購毛利。訂閱超過 260 戶加 0.5 位門市店員（+29,700 元）。拖動下方參數即可看回本時點；團隊推估，非預測，待全國電子提供實際成本後更新。</div></div>
- <div class="grid2"><div class="panel pb">${sl('n','每月淨新增訂閱',5,40,1,'戶')}${sl('mix','安心方案（449）占比',0,100,10,'%')}${sl('churn','年流失率',5,40,1,'%')}
+ <div class="grid2"><div class="panel pb">${sl('n','每月淨新增訂閱',5,40,1,'戶')}${sl('mix','擴展期進階方案占比',0,100,10,'%')}${sl('churn','年流失率',5,40,1,'%')}
   <button class="b" data-a="fmReset" style="margin-top:6px">回到計畫書基準（20 戶／60%／15%）</button></div>
   <div class="panel pb"><div class="kv"><span>每戶每月貢獻</span><b>${Math.round(c)} 元</b></div><div class="kv"><span>損益兩平戶數</span><b>${be} 戶（加店員後 ${be2} 戶）</b></div><div class="kv"><span>單月轉正</span><b>${ok(r.pos)}</b></div><div class="kv"><span>累積回本</span><b style="color:#D4003C">${ok(r.pay)}</b></div><div class="kv"><span>最多先墊</span><b>${wan(r.min)}</b></div><div class="kv"><span>第 36 月累積損益</span><b class="${r.cum[35]>=0?'up':'dn'}">${wan(r.cum[35])}</b></div><div class="kv"><span>第 36 月訂閱戶</span><b>${Math.round(r.h[35])} 戶</b></div></div></div>
  <div class="panel"><div class="ph">累積損益（萬元）× 月</div><div class="pb"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:900px;display:block;margin:0 auto" font-family="inherit"><line x1="${x0}" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#bbb" stroke-dasharray="3 3"/>${[1,12,24,36].map(m=>`<text x="${X(m)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#888">${m}</text>`).join('')}${[Math.ceil(mn/20)*20,0,Math.floor(mx/20)*20].map(v2=>`<text x="${x0-6}" y="${Y(v2)+4}" font-size="11" text-anchor="end" fill="#888">${v2}</text>`).join('')}<polyline points="${arr.map((v2,i)=>`${X(i+1)},${Y(v2)}`).join(' ')}" fill="none" stroke="#D4003C" stroke-width="2.4"/>${mk(r.pos,'單月轉正','#3D3A40')}${mk(r.pay,'回本','#D4003C')}</svg></div></div>
  <div class="grid2"><div class="panel"><div class="ph">敏感度：每月淨新增 × 回本時點</div><div class="pb"><table><thead><tr><th>每月淨新增</th><th>單月轉正</th><th>累積回本</th><th>最多先墊</th></tr></thead><tbody>${sens.map(([n,x])=>`<tr${n===f.n?' style="background:var(--head)"':''}><td>${n} 戶</td><td>${ok(x.pos)}</td><td>${x.pay?'第 '+x.pay+' 月':'超過 120 月'}</td><td>${wan(x.min)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><div class="ph">方案組合 × 損益兩平戶數</div><div class="pb"><table><thead><tr><th>安心占比</th><th>每戶貢獻</th><th>兩平戶數</th></tr></thead><tbody>${[40,60,80].map(m=>`<tr${m===f.mix?' style="background:var(--head)"':''}><td>${m}%</td><td>${Math.round(fmC(m))} 元</td><td>${Math.round(49400/fmC(m))} 戶</td></tr>`).join('')}</tbody></table></div></div></div>
- <div class="grid2"><div class="panel pb"><b>規模示意（非預估）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">以平均月費 389 元（基本 299 四成、安心 449 六成）、月繳計算，若 80 家 Digital City 每店平均有 200 戶訂閱：</div>
+ <div class="grid2"><div class="panel pb"><b>規模示意（非預估）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">以平均月費 389 元（擴展期方案示範值，價格待重算）、月繳計算，若 80 家 Digital City 每店平均有 200 戶訂閱：</div>
   <div class="kv"><span>訂閱戶數</span><b>16,000 戶</b></div><div class="kv"><span>每月經常性營收</span><b>約 622 萬元</b></div><div class="kv"><span>每年經常性營收</span><b>約 7,469 萬元</b></div></div>
  <div class="panel pb"><b>三個決策點</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">◆一 第 2 月：整合測試、個資檢查、試裝 3 戶一次驗收通過才接案<br>◆二 第 6 月：以下四項同時達標才進入擴展期<br>◆三 約第 15 月：單店約 194 戶以上才進入延伸期</div>
   <div class="kv"><span>三個月續訂率</span><b>≥ 85%</b></div><div class="kv"><span>診斷轉訂閱率</span><b>≥ 18%</b></div><div class="kv"><span>師傅負荷</span><b>≤ 80%</b></div><div class="kv"><span>誤報率</span><b>≤ 10%</b></div></div></div>`},
@@ -1001,7 +1001,7 @@ kpi:()=>{const rows=storeRowsF();const m=month;const ser=f=>Array.from({length:m
   <tr><td>知識管理系統 KMS</td><td>情境模板與規則版本、第一線回報、認證課程</td><td>情境模板與規則</td></tr>
   <tr><td>知識工作系統 KWS</td><td>門市店員提案工具、AI 建議與說明話術、居家場景預演</td><td>可點選原型（門市店員端）</td></tr></tbody></table></div></div>
  <div class="panel"><div class="ph">場域方案、訂閱線與揪夥伴 <small>四層＝服務深度｜場域＝商品範圍</small></div><div style="overflow-x:auto"><table><thead><tr><th>場域方案</th><th>範圍</th><th>階段</th><th>關懷月費</th><th>主要合作夥伴</th></tr></thead><tbody>
-  <tr><td><b style="font-weight:500">揪夜安</b> <span class="badge c-rd">主推</span></td><td>臥室到浴室</td><td>試點期（只做此場域）</td><td>基本 299／安心 449 元</td><td>防災、保險（延保＋居家意外險）、無障礙改造</td></tr>
+  <tr><td><b style="font-weight:500">揪夜安</b> <span class="badge c-rd">主推</span></td><td>臥室到浴室</td><td>試點期（只做此場域）</td><td>組合包一次付清：夜燈組 $3,399、夜燈＋防滑組 $5,299、夜燈＋防滑＋扶手組 $6,799（不收月費）</td><td>防災、保險（延保＋居家意外險）、無障礙改造</td></tr>
   <tr><td><b style="font-weight:500">揪食光</b></td><td>廚房</td><td>擴展期</td><td>加購 +200 元</td><td>主廚節氣食譜、新開業餐廳開店廚房整包</td></tr>
   <tr><td><b style="font-weight:500">揪團聚</b></td><td>客廳</td><td>擴展期</td><td>加購 +150 元</td><td>運動教練、日照中心影音整包</td></tr>
   <tr><td><b style="font-weight:500">揪清爽</b></td><td>洗衣陽台</td><td>擴展期</td><td>加購 +100 元</td><td>收納、清潔業者；自助洗衣店整包；包租代管退租清潔</td></tr>

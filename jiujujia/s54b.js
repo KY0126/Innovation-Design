@@ -72,7 +72,7 @@
     { id: 'p5', b: 'fix', k: '評價', au: 'm6407', badge: '熱心解惑', age: '6 天', t: '冷氣清洗：準時、會拍清洗前後照片', body: '師傅先鋪防水布，洗完傳了前後對比照，30 天內有問題可以回來找。', prod: 'acw', help: 6, cm: 2, top: [['wang', '謝謝！有任何問題 30 天內直接在「我的服務」報修。']], cms: [] },
     { id: 'p9', b: 'ship', k: '問答', au: 'm7712', age: '1 天', t: '大型家電配送可以指定時段嗎？', body: '想請爸媽在家時再送。', help: 1, cm: 0, cms: [] },
   ];
-  const PRODS = { yna: '揪夜安｜基本方案　每月 299 元起', acw: '冷氣深層清洗　單台示範價' };
+  const PRODS = { yna: '揪夜安組合包｜組合價 $3,399 起', acw: '冷氣深層清洗　單台示範價' };
   const PGO = { yna: 'x35d', acw: 'rb' };
   const userPosts = () => ((S50 && S50.st.posts) || []).map(u => ({ id: u.id, b: BOARDS.some(x => x[0] === u.b) ? u.b : 'fix', k: u.k === '評價' ? '評價' : u.k, au: 'me', age: '剛剛', t: u.t, body: u.body, fold: u.fold, prod: u.prod, help: 0, cm: (u.rep || []).length, top: (u.rep || []).slice(0, 1).map(r => [r[0] === '官方' ? 'off' : 'wang', r[2]]), cms: [] }));
   const allPosts = () => userPosts().concat(SEED);
@@ -137,7 +137,7 @@
     if (S50 && S50.st.prodF) L = L.filter(p => p.prod === S50.st.prodF);
     if (sub === 'follow') L = L.filter(p => st.follow[p.b]);
     body = L.length ? L.map(p => postCard(p)).join('') : '<div class="s54bnone">還沒有追蹤的看板，到「看板」挑一個吧</div>';
-    const pf = S50 && S50.st.prodF ? `<div class="s54bpf"><span>只看「${esc(PRODS[S50.st.prodF].split('　')[0])}」相關的貼文</span><button type="button" class="s54btx" data-s54b="pfclr">看全部</button></div>` : '';
+    const pf = S50 && S50.st.prodF ? `<div class="s54bpf"><span>只看「${esc(PRODS[S50.st.prodF].split(/　|｜/)[0])}」相關的貼文</span><button type="button" class="s54btx" data-s54b="pfclr">看全部</button></div>` : '';
     return ctabs() + askBox('') + pf + body;
   };
 

@@ -81,7 +81,7 @@
       <div class="card" style="padding:4px 14px">
         ${row('x35', '情境方案', '全國電子商品配成家裡的 10 個情境', 1)}
         ${row('x24', '全家場域方案', '揪食光 +200、揪團聚 +150、揪清爽 +100', 1)}
-        ${row('x26', '揪全家：全屋方案', '每月 699 元，比分開訂省 200 元', 1)}
+        ${row('x26', '揪全家：全屋方案', '每月 699 元（價格待重算）', 1)}
         ${row('x30', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
         ${row('x31', '揪夜安進階影像版', '長輩本人同意才裝，預設仍不裝鏡頭', 1)}
         ${row('x32', '揪食光：節氣食譜', '合作主廚食譜與節氣共煮', 1)}
@@ -98,16 +98,16 @@
     x24: () => {
       const sel = L.s.f24 || (L.s.f24 = {});
       const add = FIELDS.slice(1).filter(f => sel[f[0]]);
-      const sum = 449 + add.reduce((a, f) => a + f[3], 0);
+      const sum = add.reduce((a, f) => a + f[3], 0);
       const all = add.length === 3;
       return page('全家場域方案', `${bar(1)}
       ${zoneMap()}
       <div class="card"><div class="muted" style="font-size:.85em">加購沿用已完成的 AR 量測與家電檔案，只補量新空間。月費依風險分級。</div></div>
       ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
-        ? `<div class="card" ><b>${n}｜${w}</b> <span class="tag ok">已訂閱</span><div class="rs">${d}｜安心方案 449 元／月</div></div>`
+        ? `<div class="card" ><b>${n}｜${w}</b> <span class="tag ok">已訂閱</span><div class="rs">${d}｜揪夜安組合包（一次付清，不收月費）</div></div>`
         : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 40px);margin:0 20px 10px;text-align:left"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
-      <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
-      ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">四個場域都要了，改用<b>揪全家 699 元</b>每月可省 ${sum - 699} 元。</div><button class="btn" data-go="x26" style="margin-top:8px">改看揪全家</button>`
+      <div class="card"><div style="display:flex;justify-content:space-between"><span>擴展期方案每月合計（價格待重算）</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
+      ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">四個場域都要了，可以改用<b>揪全家</b>，價格待重算。</div><button class="btn" data-go="x26" style="margin-top:8px">改看揪全家</button>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
       <button class="btn ghost" data-go="x25" style="margin:0 20px 12px;width:calc(100% - 40px)">揪食光：先看廚房用火用電診斷</button>
       <button class="btn ghost" data-go="x35" style="margin:0 20px 12px;width:calc(100% - 40px)">看全部情境方案</button>`);
@@ -127,23 +127,24 @@
       const sel = L.s.f24 || (L.s.f24 = {});
       if (J.S.x26add) { sel[J.S.x26add] = true; J.S.x26add = null; }
       const add = FIELDS.slice(1).filter(f => sel[f[0]]);
-      const sum = 449 + add.reduce((a, f) => a + f[3], 0);
+      const sum = add.reduce((a, f) => a + f[3], 0);
       const all = add.length === 3;
       const rel = (window.JJJSC || []).map((c, i) => [c, i]).filter(([c]) => !/^揪夜安/.test(c.k));
       return page('揪全家｜全屋方案', `${bar(1)}
-      <div class="card" ><b style="font-size:1.1em">揪全家　每月 NT$ 699</b>
+      <div class="card" ><b style="font-size:1.1em">揪全家　每月 NT$ 699（價格待重算）</b>
       <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・安心等級服務：門市店員每月關心、年度健檢<br>・首年設定費減免</div></div>
       <div class="card"><b>和分開訂購比較</b>
-      ${[['揪夜安｜安心方案', 449], ['揪食光', 200], ['揪團聚', 150], ['揪清爽', 100]].map(([n, p]) => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">${n}</span><span>${p} 元</span></div>`).join('')}
-      <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#eee)"><span>分開訂合計</span><s>899 元</s></div>
-      <div style="display:flex;justify-content:space-between"><b>改用揪全家</b><b style="color:#D4003C">699 元｜每月省 200 元（約兩成）</b></div></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">揪夜安組合包</span><span>一次付清，$3,399 起</span></div>
+      ${[['揪食光', 200], ['揪團聚', 150], ['揪清爽', 100]].map(([n, p]) => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">${n}</span><span>${p} 元／月</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#eee)"><b>組合包＋擴展期方案</b><b>價格待重算</b></div>
+      <div class="rs" style="margin-top:4px">揪夜安改成一次付清的組合包後，揪全家與各場域的月費要重新計算；上面的月費是示範資料。</div></div>
       <div class="pad">${act(1, '改用揪全家', 'data-co="all"')}</div>
       <div class="sec">也可以只加一個場域</div>
       ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
-        ? `<div class="card"><b>${n}｜${w}</b> <span class="tag ok">基本方案</span><div class="rs">${d}｜安心方案 449 元／月</div></div>`
+        ? `<div class="card"><b>${n}｜${w}</b> <span class="tag ok">組合包</span><div class="rs">${d}｜揪夜安組合包（一次付清，不收月費）</div></div>`
         : `<button class="card opt" data-x24="${k}" aria-pressed="${!!sel[k]}" ${open(1) ? '' : 'disabled style="opacity:.6"'} style="width:calc(100% - 40px);margin:0 20px 10px;text-align:left;min-height:44px"><b>${n}｜${w}　+${p} 元／月</b><div class="rs">${d}</div></button>`).join('')}
-      <div class="card"><div style="display:flex;justify-content:space-between"><span>每月合計</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
-      ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">改選揪全家，每月省 ${sum - 699} 元。</div>`
+      <div class="card"><div style="display:flex;justify-content:space-between"><span>擴展期方案每月合計（價格待重算）</span><b>NT$ ${sum.toLocaleString('en-US')}</b></div>
+      ${all ? `<div style="margin-top:8px;padding:8px 10px;background:#FBF3F3;border-radius:8px;font-size:.9em">改選揪全家，價格待重算。</div>`
         : `<div style="margin-top:10px">${add.length || !open(1) ? act(1, '加購這些場域', 'data-co="fields"') : '<button class="btn ghost" disabled style="opacity:.6">先選要加購的場域</button>'}</div>`}</div>
       ${rel.length ? `<div class="sec">相關情境</div><div class="glist">${rel.map(([c, i]) => `<button class="gi" data-scen="${i}" style="min-height:44px"><span><b>${esc(c.t)}</b><span class="muted" style="display:block;font-size:.85em">${esc(c.k)}</span></span><span class="chev">›</span></button>`).join('')}</div>` : ''}`);
     },
@@ -271,7 +272,7 @@
       }
       if (where === 'a1') { // 門市店員手機版：依目前階段提醒可提案的方案
         const p = ph();
-        const t = ['試點期｜只提案揪夜安（基本 299／安心 449）；其他場域可幫家人登記', '擴展期｜可加購揪食光 +200、揪團聚 +150、揪清爽 +100，四場域改揪全家 699；可提以租代買', '延伸期｜另可接新家與老宅翻修、育兒與寵物家庭'][p];
+        const t = ['試點期｜只提案揪夜安組合包（組合價 $3,399 起，一次付清）；其他場域可幫家人登記', '擴展期｜可加購揪食光 +200、揪團聚 +150、揪清爽 +100，四場域改揪全家 699；可提以租代買', '延伸期｜另可接新家與老宅翻修、育兒與寵物家庭'][p];
         return `<div class="card" style="background:var(--note);padding:8px 14px"><span class="${p ? 'tag ok' : 'rtag'}">營運階段</span> <span style="font-size:.88em">${t}</span></div>`;
       }
       return '';

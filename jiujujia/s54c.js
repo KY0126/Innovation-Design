@@ -65,7 +65,7 @@
   const tagOf = it => it.win && pubOn() ? '年度好物' : it.jj ? '揪居家適用' : '';
   const brandPage = () => `<div class="s54cbc">${BRANDS.map(b => `<button type="button" class="${st.brand === b ? 'on' : ''}" data-s54c="brand|${b}" aria-pressed="${st.brand === b}">${b}</button>`).join('')}</div>
     ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好物' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
-  const spacePage = () => `<div class="s54csp"><button type="button" class="s54cspc" data-s54c="plan"><img src="pk/p_nightlight.jpg" alt=""><span><b>揪夜安｜臥室到浴室</b><small>感應夜燈、扶手、防滑</small><span class="pr">每月 <b>299</b> 元起</span></span></button>
+  const spacePage = () => `<div class="s54csp"><button type="button" class="s54cspc" data-s54c="plan"><img src="pk/p_nightlight.jpg" alt=""><span><b>揪夜安｜臥室到浴室</b><small>感應夜燈、扶手、防滑</small><span class="pr">組合價 <b>$3,399</b> 起</span></span></button>
     ${ratingBlock(false, '')}<button type="button" class="s54cbtn" data-s54c="plan">看方案</button></div><div class="s54cnote" style="padding:10px 20px">廚房、洗衣陽台、客廳等空間陸續開放</div>`;
   const shopTabs = () => `<div class="s54ctabs" data-s54ctw="1">${[['cat', '商品分類'], ['brand', '品牌購物'], ['space', '依空間逛']].map(([k, l]) => `<button type="button" role="tab" data-s54c="tw|${k}" aria-selected="${st.tw === k}">${l}</button>`).join('')}</div>`;
 
@@ -164,9 +164,10 @@
     const tab = st.atab;
     let body = '';
     if (tab === 'vote') {
-      body = `<div class="s54czg">${ZONES.map(([n, sp, img, on]) => on
-        ? `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`
-        : `<div class="card s54cz s54czoff"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span><span class="ex">擴展期開放</span></div>`).join('')}</div>
+      const zOn = ZONES.filter(z => z[3]), zOff = ZONES.filter(z => !z[3]);
+      // 12/14 S58 第 5 版：已開放在上、虛線、「未開放（N）」、未開放灰階 45%
+      body = `<div class="s54czg"><div class="sec4 t4">已開放（${zOn.length}）</div>${zOn.map(([n, sp, img]) => `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`).join('')}
+        <div class="hr4"></div><div class="sec4">未開放（${zOff.length}）</div>${zOff.map(([n, sp, img]) => `<div class="card s54cz s54czoff dv"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></div>`).join('')}</div>
         <div class="card" style="margin:12px 20px"><b>揪全家｜全屋方案</b><div class="muted" style="font-size:13px;margin-top:2px">四個場域都投完後整理全屋清單</div></div>
         <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折扣碼（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
     } else if (tab === 'pro') {

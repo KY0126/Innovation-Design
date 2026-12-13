@@ -3,7 +3,7 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261209u"></script><script src="store2.js?v=20261209r"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261213e"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
+<script src="store.js?v=20261209u"></script><script src="store2.js?v=20261213s59"></script><script src="jiujiu-kb.js?v=20261213s59"></script><script src="store3.js?v=20261213s59"></script><script src="demoline.js?v=20261207a"></script><script src="store4.js?v=20261213s59"></script><script src="store5.js?v=20261205d"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
 <script src="store11.js?v=20261213e"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
@@ -165,6 +165,9 @@ async function loadStore(){
  await Promise.all(IDS().map(async id=>{const [s,q,b,c]=await Promise.all([api('/advisor/selections/'+id),api('/advisor/quotes/'+id),api('/advisor/subsidy/'+id),api('/advisor/choices/'+id)]);if(s.sel)SEL[id]=s.sel;QUO[id]=q.quotes||[];SUB[id]=b.data||{};CH[id]=c.state||{}}));
  const [h,d]=await Promise.all([api('/advisor/handoffs'),api('/advisor/drafts')]);HO=h.handoffs||[];DR=d.drafts||[]}
 const fmt=n=>n==null?'待估價':n===0?'免費':'NT$'+n.toLocaleString();
+// S59：揪夜安改三個一次付清的組合包（與 App 情境方案頁、線上購物同價；官網價 2026-12-13）
+const BUNDLE={basic:['夜燈組',3399],two:['夜燈＋防滑組',5299],adv:['夜燈＋防滑＋扶手組',6799]};
+const bundleOf=p=>BUNDLE[(p&&p.plan)||'basic']||BUNDLE.basic;
 const addM=(d,m)=>{const x=new Date(d.replace(' ','T'));x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
 
 // 門市店員（門市電腦）與總部共用 admin.html 的登入頁（員工編號＋密碼）；未登入就導過去，登入後 admin.html 會帶回來
@@ -233,7 +236,7 @@ function certCard(){const C=[['情境模板與相容性','依場域選設備、�
 const TIPS={'鞋櫃移出走廊':'走道先清空，夜裡起身就不會撞到東西，這項家人自己就能做。','感應夜燈':'走道偏暗，媽媽夜裡起床看不清楚，所以先裝感應夜燈，人一走過就亮。','止滑卡扣地板（淺橡木）':'卡扣地板不用拆舊地板，止滑又能復原，施工師傅半天就做完。','斜坡墊＋止滑地墊':'浴室門檻 2 公分，加斜坡墊就不容易踢到，磁磚地也比較不滑。','木製斜坡＋地面止滑':'木製斜坡比較穩，地面另做止滑，由師傅施工並提供書面保固。','移除門檻、更換止滑磁磚':'這項會動到防水層，要先到府估價，費用會另出新版本報價。','防夾門擋':'門擋可避免門突然關上夾到手。','可從外側解鎖的把手':'萬一媽媽在浴室跌倒擋住門，家人也能從外面打開。','改為外開門或橫拉門':'改門要先到府估價；如果是租屋，需要房東同意。'};
 function tips(p){const items=chosen(p.household_id);
  return `<div class="panel" style="margin-top:12px"><div class="ph">向家人說明提示 <small>情境模板自動帶出；店員確認後照著說即可</small></div><div class="pb"><ul class="tips">${items.map(i=>`<li><b>${esc(i.sp)}｜${esc(i.n)}</b>${esc(TIPS[i.n]||'')}</li>`).join('')}
- <li><b>鏡頭</b>揪夜安預設不裝鏡頭，要不要加裝由林媽媽本人決定。</li><li><b>費用</b>設備與設定費一次付清，月費基本 299 元、安心 449 元，兄弟姊妹可以分攤。</li>${(()=>{const p=window.JJJPHASE?JJJPHASE():0;return p>=1?'<li><b>擴展期加購</b>揪食光 +200、揪團聚 +150、揪清爽 +100 元／月；四個場域都要時改用揪全家 699 元，每月省 200 元。家電換新可提以租代買（36／60 期）。</li>'+(p>=2?'<li><b>延伸期</b>搬新家或老宅翻修可用 AR 配置全屋家電；育兒與寵物家庭可開對應模式。</li>':''):'<li><b>其他場域</b>揪食光、揪團聚、揪清爽與揪全家在擴展期開放，現在可先幫家人登記。</li>'})()}<li><b>成交</b>報價要林媽媽本人在 App 大字確認，才算成交。</li></ul></div></div>`}
+ <li><b>鏡頭</b>揪夜安預設不裝鏡頭，要不要加裝由林媽媽本人決定。</li><li><b>費用</b>揪夜安組合包一次付清、不收月費（夜燈組 $3,399、夜燈＋防滑組 $5,299、夜燈＋防滑＋扶手組 $6,799），兄弟姊妹可以分攤。</li>${(()=>{const p=window.JJJPHASE?JJJPHASE():0;return p>=1?'<li><b>擴展期加購</b>揪食光 +200、揪團聚 +150、揪清爽 +100 元／月；四個場域都要時改用揪全家 699 元，每月省 200 元。家電換新可提以租代買（36／60 期）。</li>'+(p>=2?'<li><b>延伸期</b>搬新家或老宅翻修可用 AR 配置全屋家電；育兒與寵物家庭可開對應模式。</li>':''):'<li><b>其他場域</b>揪食光、揪團聚、揪清爽與揪全家在擴展期開放，現在可先幫家人登記。</li>'})()}<li><b>成交</b>報價要林媽媽本人在 App 大字確認，才算成交。</li></ul></div></div>`}
 function vWb(){const h=ST.home,ho=handoffs(),P=cases(),stg=ST.stg||'all';
  const by=s=>P.filter(p=>stage(p)[0].startsWith(s));
  const STG=[['today','今日預約',(h.consults||[]).length],['ai','待查看 揪揪評估',by('新進').length],['quote','待整合報價',ho.length],['elder','待長輩確認',by('待長輩').length],['build','待施工排程',by('待施工').length+by('施工中').length],['after','售後待處理',(ST.todos.requests||[]).length+(ST.todos.care||[]).length]];
@@ -308,14 +311,14 @@ function tProd(){const st=(CH[ST.hid]||{}).style||{};return `<div class="grid"><
 function quotes(hid){return QUO[hid]||(QUO[hid]=[])}
 function tQuote(p){return tQuote0(p)+tips(p)}
 function tQuote0(p){const hid=p.household_id,items=chosen(hid),L=quotes(hid),pl=p.plan||{};
- const dev=pl.one_time||5900,known=items.filter(i=>!i.est).reduce((a,b)=>a+(b.p||0),0),pend=items.filter(i=>i.est);
+ const bd=bundleOf(pl),dev=bd[1],known=items.filter(i=>!i.est).reduce((a,b)=>a+(b.p||0),0),pend=items.filter(i=>i.est);
  const ho=handoffs()[0];
  return `${ho&&(window.JJJ_LIVE?ho.hid===hid:hid===3)?`<div class="note" style="margin-bottom:12px">家庭交付（${esc(ho.at)}）：${ho.items.map(i=>esc(i.space+'｜'+i.type+'：'+i.name+(i.style?'（'+i.style+'）':''))).join('、')}</div>`:''}
  <div class="grid"><div class="panel"><div class="ph">整合報價（編輯中）</div><div class="pb"><table><tr><th>項目</th><th>執行單位</th><th>價格來源</th><th>金額</th></tr>
- <tr><td>揪夜安設備＋設定費</td><td>全國電子</td><td>方案定價</td><td>NT$${dev.toLocaleString()}</td></tr>
+ <tr><td>揪夜安組合包｜${bd[0]}（師傅到府設定費免收）</td><td>全國電子</td><td>方案定價</td><td>NT$${dev.toLocaleString()}</td></tr>
  ${items.map(i=>`<tr><td>${esc(i.sp)}｜${esc(i.n)}</td><td>${esc(i.by)}</td><td>${i.est?'需到府估價':'示範資料'}</td><td>${fmt(i.p)}</td></tr>`).join('')}
  <tr><td colspan="3"><b>已確認小計</b></td><td><b>NT$${(dev+known).toLocaleString()}</b></td></tr>${pend.length?`<tr><td colspan="4" class="mu">另有 ${pend.length} 項「待估價」，到府估價後另出新版本，不自動套用示範價格。</td></tr>`:''}
- <tr><td colspan="3">長輩關懷月費</td><td>NT$${pl.monthly||299}／月</td></tr></table>
+ <tr><td colspan="3">月費</td><td>不收月費（一次付清）</td></tr></table>
  <div style="display:flex;gap:8px;margin-top:10px"><button class="b pri" data-q="send">建立並送出新版本</button></div></div></div>
  <div class="panel"><div class="ph">報價版本 <small>最新一版為正式版本；長輩在 App 大字確認的是這一版</small></div><div class="pb">${L.length?L.map(v=>`<div class="ver sent"><b>v${v.v}</b>｜${esc(v.at)}｜NT$${v.total.toLocaleString()}${v.pending?`＋${v.pending} 項待估價`:''} ${v.v===Math.max(...L.map(x=>x.v))?'<span class="tag ok">正式</span>':'<span class="tag">舊版</span>'}<div class="sm mu">${v.items.map(esc).join('、')}</div></div>`).join(''):'<div class="mu">尚未送出報價。</div>'}${(()=>{const D=DR.filter(d=>d.hid===hid);return D.length?`<div class="sm mu" style="margin-top:8px">手機草稿（${esc(mdx(D[0].created_at))} 到店陪同）已匯入，整合後送出正式版本</div>`:''})()}</div></div></div>`}
 function tConfirm(p){const pl=p.plan||{},pv=p.pv||{};const vs=p.versions||[];
@@ -387,9 +390,9 @@ document.addEventListener('click',e=>{const w=e.target.closest('[data-stg],[data
 document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-case],[data-tab],[data-q]');if(!t)return;
  if(t.dataset.v){ST.view=t.dataset.v}else if(t.dataset.case){ST.hid=+t.dataset.case;ST.tab=t.dataset.tabgo?+t.dataset.tabgo:0;ST.view='case'}
  else if(t.dataset.tab){ST.tab=+t.dataset.tab}
- else if(t.dataset.q==='send'){const p=ST.plans[ST.hid],items=chosen(ST.hid),L=quotes(ST.hid),dev=(p.plan||{}).one_time||5900;
+ else if(t.dataset.q==='send'){const p=ST.plans[ST.hid],items=chosen(ST.hid),L=quotes(ST.hid),dev=bundleOf(p.plan)[1];
   const d=new Date(),at=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  const hid=ST.hid,body={at,total:dev+items.filter(i=>!i.est).reduce((a,b)=>a+(b.p||0),0),pending:items.filter(i=>i.est).length,items:['揪夜安設備＋設定費'].concat(items.map(i=>i.sp+'｜'+i.n))};
+  const hid=ST.hid,body={at,total:dev+items.filter(i=>!i.est).reduce((a,b)=>a+(b.p||0),0),pending:items.filter(i=>i.est).length,items:['揪夜安組合包｜'+bundleOf(p.plan)[0]].concat(items.map(i=>i.sp+'｜'+i.n))};
   api('/advisor/quotes/'+hid,{method:'POST',body}).then(()=>api('/advisor/quotes/'+hid)).then(r=>{QUO[hid]=r.quotes||[];render()}).catch(e=>console.warn(e));return}
  render();window.scrollTo(0,0)});
 document.addEventListener('change',e=>{const t=e.target;
@@ -427,7 +430,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="course-data.js?v=20261208a"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261213e"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261213f"></script><script src="s50d.js?v=20261213d"></script><script src="visit-staff.js?v=20261213c"></script>
+<script src="course-data.js?v=20261213s59"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261204b"></script><script src="fs-adv.js?v=20261213e"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
+<script src="guide.js?v=20261213f"></script><script src="s50d.js?v=20261213d"></script><script src="visit-staff.js?v=20261213s59"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { S, esc } = J;
   const CAP = '示意圖，位置與效果以師傅到府覆核為準';
-  const PRICE = '每月 299 元起'; // 揪夜安價格尚未統一（$199 或 299／449），先照原型 PRODS
+  const PRICE = '組合價 $3,399 起'; // S59：揪夜安改三個一次付清的組合包（官網價 2026-12-13）
   const SPEC = [['預計施工時間', '約 2 小時'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '背膠固定，不鑽孔']];
   const open = () => (S.s54o || (S.s54o = {}));
   const hero = (inner, cap) => `<div class="s54hero">${inner}</div><div class="s54cap">${cap || CAP}</div>`;

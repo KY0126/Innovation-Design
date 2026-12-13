@@ -266,7 +266,7 @@
   const posts = () => (st.posts || []).concat(SEED);
   // S52：心願看板（沿用原本的「大家的心願」頁）；看板分頁共用
   const boardTabs = b => `<div class="seg s50seg" role="tablist" aria-label="看板">${BOARDS.map(([k, l]) => `<button type="button" role="tab" data-s50="board|${k}" aria-selected="${b === k}" aria-pressed="${b === k}">${l}</button>`).join('')}<button type="button" role="tab" data-go="wall" data-s52wish="1" aria-selected="${b === 'wish'}" aria-pressed="${b === 'wish'}">心願</button></div>`;
-  const PRODS = { yna: { n: '揪夜安｜基本方案', p: '每月 299 元起', img: 'pk/p_nightlight.jpg', go: 'x35d' }, acw: { n: '冷氣深層清洗', p: '單台示範價', img: 'pk/p_doorsensor.jpg', go: 'rb' } };
+  const PRODS = { yna: { n: '揪夜安組合包', p: '組合價 $3,399 起', img: 'pk/p_nightlight.jpg', go: 'x35d' }, acw: { n: '冷氣深層清洗', p: '單台示範價', img: 'pk/p_doorsensor.jpg', go: 'rb' } };
   const prodCard = (id, small) => { const x = PRODS[id]; if (!x) return ''; return small ? `<span class="s52pchip">附方案：${esc(x.n)}</span>` : `<div class="s52pc"><img src="${x.img}" alt=""><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="muted" style="font-size:.85em">${esc(x.p)}</div></div><button type="button" class="btn" data-go="${x.go}" style="width:auto;margin:0;padding:8px 14px;min-height:40px">看方案</button></div>`; };
   const tagOf = p => p.badge ? `<span class="tag${p.badge === '未認證' ? ' s50dim' : ''}">${esc(p.badge)}</span>` : '';
   V.cm = () => {
@@ -298,7 +298,7 @@
     return `${hdr('發文')}<div class="scroll" style="padding-top:12px">
       <div class="card"><div class="mf"><span>看板</span>${chips('wBoard', BOARDS.map(b => b[1]))}</div>
         <div class="mf" style="margin-top:8px"><span>類型</span>${chips('wKind', ['問答', '經驗分享', '服務評價'])}</div>
-        <div class="mf" style="margin-top:8px"><span>附上商品或方案（選填）</span>${chips('wProd', ['揪夜安｜基本方案', '冷氣深層清洗'])}</div>
+        <div class="mf" style="margin-top:8px"><span>附上商品或方案（選填）</span>${chips('wProd', ['揪夜安組合包｜組合價 $3,399 起', '冷氣深層清洗'])}</div>
         <label class="mf" style="margin-top:8px"><span>標題</span><input class="fld" id="cmT" value="${esc(d.t || '')}" placeholder="一句話說重點"></label>
         <label class="mf" style="margin-top:8px"><span>內容</span><textarea class="fld" id="cmB" rows="4" placeholder="可以寫坪數、使用年數、遇到的狀況">${esc(d.b || '')}</textarea></label></div>
       <button type="button" class="card row s50rowbtn" data-s50="wpic" aria-pressed="${!!st.wPic}" style="width:calc(100% - 40px)"><span>照片已去掉臉、門牌與地址<small class="muted" style="display:block">有附照片才需要勾</small></span><span class="tag">${st.wPic ? '已確認' : '確認'}</span></button>

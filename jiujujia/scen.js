@@ -11,9 +11,9 @@
   const SC = [
     { k: '揪夜安｜臥室、走道、浴室', t: '半夜起身，浴室又冷又滑', w: ['fall'], rm: 'bed', open: 1, img: ['banners/j0.jpg', '205% auto', '100% 50%'],
       s: '林媽媽半夜要上兩次廁所：床頭摸不到開關，浴室比臥室低 8 度，洗完手地上一攤水。', lt: 'r', risk: '夜間如廁跌倒',
-      sec: [['關懷設備', [['揪夜安套組：感應夜燈、門窗感測器、緊急按鈕、網關', null]]],
+      sec: [['關懷設備', [['感應夜燈、動作感應器、全彩球泡、床邊呼叫鈴（每一組都有）', null]]],
         ['標準安裝包', [['Panasonic 30 型浴室暖風機', 11650, '', { img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', m: 'FV-30BD1R', no: '2161111' }], ['舞光 30W 雲朵吸頂燈（臥室換裝）', 1110, '', { img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', m: 'D-CEN30WR2', no: '2155346' }]]],
-        ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699, '', { img: 'pk/elife/x35d_扶手_5132-93_v1.jpg', m: '5132-93', no: '2162587' }], ['KEYTOSS 環保止滑墊', 139, '', { img: 'pk/elife/x35d_止滑墊_P5600_v1.jpg', m: 'P5600', no: '2117310' }], ['PHILIPS WiZ 延伸燈帶（門檻提示）', 599, '', { img: 'pk/elife/x35d_延伸燈帶_PW002_v1.jpg', m: 'PW002', no: '2121308' }]]],
+        ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699, '', { img: 'pk/elife/x35d_扶手_5132-93_v1.jpg', m: '5132-93', no: '2162587' }], ['KEYTOSS 環保止滑墊', 139, '', { img: 'pk/elife/x35d_止滑墊_P5600_v1.jpg', m: 'P5600', no: '2117310' }], ['PHILIPS WiZ 全彩燈帶 2 米（門檻提示）', 1990, '', { img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', m: 'PW001', no: '2121313' }]]],
         ['居家改善包', [['浴室止滑地板、床頭加裝開關', null]]]],
       rule: '浴室停留 30 分鐘先用燈光語音問長輩，沒回應才通知家人', n: 974, cats: '衛浴設備、免治便座、浴室暖風機、照明燈具' },
     { k: '揪食光｜廚房', t: '煮一鍋湯，人走開了', w: ['fire'], rm: 'kit', img: ['banners/j1.jpg', '205% auto', '100% 50%'],
@@ -84,7 +84,7 @@
     const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
     const tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
     const act = c.open
-      ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看月費方案</button></div>`
+      ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看組合包與方案</button></div>`
       : `<div class="zact"><button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
@@ -188,21 +188,99 @@
       ${mode === 'pick' ? pickView() : filterView()}</div>`;
   };
   // S54：開放的情境（揪夜安）改成正式方案頁版型（大圖、規格表、展開區塊、固定底欄）；未開放的維持原本的遮罩小卡
+  // S59：揪夜安組合包（一次付清、不收月費）。商品與價格同線上購物（shop.js），官網價 2026-12-13
+  const E59 = 'pk/elife/';
+  const IT59 = {
+    light: { n: 'IRIS LED 造型感應燈（電池式）', md: 'BSL-SMSP｜商品編號 2165872', p: 597, img: E59 + 'x35d_感應燈_BSL-SMSP_v1.jpg', ft: '人體感應自動亮燈｜高亮、低亮兩段調光｜乾電池供電，免插電、免配線' },
+    strip: { n: 'PHILIPS WiZ 全彩燈帶 2 米', md: 'PW001｜商品編號 2121313', p: 1990, img: E59 + 'x35d_燈帶_PW001_v1.jpg', ft: '全彩 1600 萬色｜可自由剪裁｜Wi‑Fi＋藍牙連線' },
+    mat: { n: 'KEYTOSS 專利環保止滑墊', md: 'P5600｜商品編號 2117310', p: 139, img: E59 + 'x35d_止滑墊_P5600_v1.jpg', ft: 'SGS 無毒認證｜可自然分解｜親膚' },
+    rail: { n: '手易坊 抗菌防滑超荷重扶手 52cm', md: '5132-93｜商品編號 2162587', p: 699, img: E59 + 'x35d_扶手_5132-93_v1.jpg', ft: '耐腐蝕、耐重｜抗菌表層｜防滑握持' },
+    wizsensor: { n: 'PHILIPS WiZ 動作感應器', md: 'PW007｜商品編號 2121312', p: 999, img: E59 + 'x35d_動作感應器_PW007_v1.jpg', ft: '有人走過自動開燈、人走即暗｜探測距離 3 米｜2 顆鹼性電池' },
+    wizbulb: { n: '飛利浦照明 WiZ 全彩球泡', md: 'PW004｜商品編號 2121357', p: 799, img: E59 + 'x35d_球泡_PW004_v1.jpg', ft: 'Wi‑Fi 直連免網關｜App 調色 1600 萬色｜806 流明、7.5W' },
+    callbell: { n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', md: 'DB-371｜商品編號 2107531', p: 249, img: E59 + 'x35d_呼叫鈴_DB-371_v1.jpg', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
+  };
+  const CARE59 = ['wizsensor', 'wizbulb', 'callbell'];
+  // 組合價 ＝ 商品合計 9 折後取 99 結尾，再加扶手師傅安裝 800；師傅到府設定原價 500 組合包免收
+  const B59 = [
+    { n: '夜燈組', d: '感應夜燈 ×3＋關懷設備', items: [['light', 3]], orig: 4338, off: 439, price: 3399, inst: 0 },
+    { n: '夜燈＋防滑組', d: '夜燈組，再加 WiZ 燈帶 2 米、浴室止滑墊', items: [['light', 3], ['strip', 1], ['mat', 1]], orig: 6467, off: 668, price: 5299, inst: 0 },
+    { n: '夜燈＋防滑＋扶手組', d: '夜燈＋防滑組，再加浴室扶手（含師傅安裝）', items: [['light', 3], ['strip', 1], ['mat', 1], ['rail', 1]], orig: 7966, off: 667, price: 6799, inst: 800 },
+  ];
+  const sel59 = () => (S.s59b == null ? 2 : S.s59b);
+  const fo59 = () => (S.s59f || (S.s59f = {}));
+  const pr59 = (k, key, q, price, open, extra) => {
+    const x = IT59[k], on = fo59()[key] != null ? fo59()[key] : open;
+    return `<div class="s59pr" data-s59sku="${k}"><img src="${x.img}" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">${x.n}</div><div class="md">${x.md}</div>
+      <div class="ac"><button type="button" data-s59f="${key}" aria-expanded="${!!on}">商品特色 ${on ? '▴' : '▾'}</button><button type="button" data-s59go="${k}">看商品頁 ›</button></div>${on ? `<div class="fx">${x.ft}</div>` : ''}</div><div class="pp">$${$n(price)}${q > 1 ? `<small>×${q}</small>` : ''}</div></div>`;
+  };
+  const bundle59 = (c) => {
+    const i = sel59(), b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
+    const volts = [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']], vi = S.s59v | 0, vf = fo59().heater != null ? fo59().heater : false;
+    const lampBk = fo59().lampbk != null ? fo59().lampbk : true, lampFt = fo59().lampft || false;
+    const hid = (n, d, on) => `<div class="s59c s59dev" data-s59dev="1"><span class="m"><b>${n}</b><small>${d}</small></span></div>`;
+    return `<div class="s59" data-s59="1">
+      <div class="s59sec" style="margin-top:4px">已開放（3）</div>
+      <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定 原價 $500，組合包免收</div>
+      ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b><small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b></span></button>`).join('')}
+      <div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light')).join('')}</div>
+      <div class="s59box" data-s59care="1"><b>關懷設備（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
+        <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
+      <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>3 件以上 9 折</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>
+      <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>關懷規則：${c.rule}</div>
+      <div class="s59box" data-s59add="1"><b>加購（不算在組合包）</b>
+        <div class="s59pr" data-s59sku="heater"><img src="${E59}x35d_暖風機_FV30BD1R_v1.jpg" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">Panasonic 30 型浴室暖風機</div><div class="md">${volts[vi][0]} ${volts[vi][1]}｜商品編號 ${volts[vi][2]}</div>
+          <div class="s59seg" data-s59volt="1">${volts.map((v, k) => `<button type="button" data-s59v="${k}" aria-pressed="${k === vi}" class="${k === vi ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
+          <div class="ac"><button type="button" data-s59f="heater" aria-expanded="${!!vf}">商品特色 ${vf ? '▴' : '▾'}</button><button type="button" data-s59go="heater">看商品頁 ›</button></div>${vf ? `<div class="fx">${volts[vi][3]}</div>` : ''}</div><div class="pp">$11,650<small>兩種電壓同價</small></div></div>
+        <div class="s59pr s59lamp" data-s59sku="ceiling"><img src="${E59}x35d_吸頂燈_DCEN30WR2_v1.jpg" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">舞光 30W 雲朵吸頂燈</div><div class="md">D-CEN30WR2｜商品編號 2155346</div>
+          <div class="ac"><button type="button" data-s59f="lampbk" aria-expanded="${lampBk}">價格明細 ${lampBk ? '▴' : '▾'}</button><button type="button" data-s59f="lampft" aria-expanded="${lampFt}">商品特色 ${lampFt ? '▴' : '▾'}</button><button type="button" data-s59go="ceiling">看商品頁 ›</button></div>${lampFt ? '<div class="fx">通過 CNS 認證｜無藍光危害｜高光效 100LM/W</div>' : ''}</div><div class="pp">$1,910<small>含安裝</small></div>
+          ${lampBk ? '<div class="bk" data-s59bk="1"><div><span>吸頂燈</span><span>$1,110</span></div><div><span>師傅安裝</span><span>$800</span></div><small>第二盞起安裝 $600</small></div>' : ''}</div></div>
+      <div class="s59hr"></div><div class="s59sec">未開放（4）</div>
+      ${[['揪夜安安心會員', '每月收費：設備保養、耗材換新、會員價'], ['保全加購', '與保全合作，24 小時有人回應'], ['居家安全規劃', '1966 長照特約，協助申請補助'], ['選配：門口影像', '長輩同意才裝；只看門口、不錄臥室與浴室、可隨時關閉、家人看得到誰看過']].map(([n, d]) => hid(n, d)).join('')}
+    </div>`;
+  };
+  if (!document.getElementById('s59Css')) {
+    const st = document.createElement('style'); st.id = 's59Css'; st.textContent = `
+.s59{margin:12px 16px 0}.s59 h3{font-size:1.05em;margin:0 0 2px}.s59 .rs{color:#6B6560;font-size:.86em}
+.s59c{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:12px;margin-top:10px}
+.s59c.on{border-color:#D4003C;box-shadow:0 0 0 1px #D4003C inset}
+.s59c i.r{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #BDB6B0;margin-top:2px;box-sizing:border-box}.s59c.on i.r{border:6px solid #D4003C}
+.s59c .m{flex:1;min-width:0}.s59c b{display:block}.s59c small{display:block;color:#6B6560;font-size:.85em;margin-top:2px;line-height:1.45}
+.s59c .p{text-align:right;flex:none}.s59c .p s{display:block;color:#9A938D;font-size:.82em}.s59c .p b{color:#D4003C}
+.s59box{background:#fff;border-radius:14px;padding:6px 12px;margin-top:10px;font-size:.92em;line-height:1.5}.s59box>b{display:block;padding:6px 0 2px}
+.s59pr{display:flex;gap:10px;padding:10px 0;border-top:1px solid #F0ECE8}.s59box>b+.s59pr{border-top:0}
+.s59pr img{width:48px;height:48px;border-radius:8px;border:1px solid #eee;object-fit:contain;background:#fff;flex:none}
+.s59pr .m{flex:1;min-width:0}.s59pr .nm{font-weight:600}.s59pr .md{font-size:.8em;color:#8A847F}
+.s59pr .ac{display:flex;gap:14px;margin-top:4px;font-size:.84em;flex-wrap:wrap}.s59pr .ac button{border:0;background:none;padding:0;font:inherit;color:#444}.s59pr .ac button[data-s59go]{color:#D4003C}
+.s59pr .fx{margin:6px 0 0;padding:8px 10px;background:#F7F5F2;border-radius:8px;font-size:.84em;color:#555}
+.s59pr .pp{text-align:right;flex:none;font-size:.95em}.s59pr .pp small{display:block;color:#8A847F;font-size:.78em}
+.s59seg{display:inline-flex;border:1px solid #D6D0CA;border-radius:8px;overflow:hidden;margin:8px 0 6px}.s59seg button{border:0;background:#fff;padding:3px 10px;font:inherit;font-size:.82em}.s59seg button.on{background:#D4003C;color:#fff}
+.s59lamp{flex-wrap:wrap}.s59lamp .bk{flex-basis:100%;margin-left:58px;margin-top:2px;padding-top:6px;border-top:1px dashed #E0DAD4;font-size:.86em;color:#555}.s59lamp .bk div{display:flex;justify-content:space-between;padding:2px 0}.s59lamp .bk small{display:block;color:#9A938D;font-size:.9em;margin-top:2px}
+.s59dev{filter:grayscale(1);opacity:.45}.s59hr{border-top:2px dashed #D6D6D6;margin:16px 0 8px}.s59sec{font-weight:700;margin-top:14px}
+.s59 .sum{display:flex;justify-content:space-between;padding:4px 0;font-size:.9em}.s59 .sum.t{font-weight:700;border-top:1px solid #eee;padding-top:8px;margin-top:4px}`;
+    document.head.appendChild(st);
+  }
   const planPage = c => {
-    const K = window.JJJS54, tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
-    const inc = c.sec.map(([sn, its]) => `<div class="g">${sn}</div>${its.map(([n, p, sfx, x]) => p == null ? `<div>${n}</div>` : x ? `<div class="rw s54pi"><img src="${x.img}" alt="${n}" width="56" height="56" loading="lazy"><span class="s54pn">${n}<small>${x.m}｜商品編號 ${x.no}</small></span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>` : `<div class="rw"><span>${n}</span><span>$${$n(p)}${sfx ? ' ' + sfx : ''}</span></div>`).join('')}`).join('')
-      + `<div class="g">其他服務</div><div>舊機回收：廢四機一對一免費回收（買一台收一台同類）</div><div>延長保固：冷氣已含 8 年；電視、小家電可加購</div><div class="g">關懷規則</div><div>${c.rule}</div>`
-      + `<div class="rw g"><span>商品官網價合計（12/04）</span><span>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</span></div><div class="g">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>`;
+    const K = window.JJJS54, b = B59[sel59()];
     return `${hdr('情境方案')}<div class="scroll" style="padding-top:12px">
       <div class="s54hero"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
       ${K.head(c.k, c.t, c.s)}
       ${K.spec([['預計施工時間', '約半天'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '依項目：背膠或鑽孔，先報價經同意才施工']])}
-      ${K.acc([['x_inc', '包含項目', '', inc, 1], ['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
+      ${bundle59(c)}
+      ${K.acc([['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
       <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
-      ${K.bar(`<b>${K.PRICE}</b>正式報價以到府確認為準`, '<button class="btn" data-go="b4">請門市店員報價</button>', '還沒評估過爸媽家？<button type="button" data-go="b1">先做免費居家診斷</button>')}</div>`;
+      ${K.bar(`<b data-s59bar="1">${S.s59b == null ? `組合價 $${$n(B59[0].price)} 起` : `組合價 $${$n(b.price)}`}</b>一次付清，不收月費`, '<button class="btn" data-go="b4">請門市店員報價</button>', '還沒評估過爸媽家？<button type="button" data-go="b1">先做免費居家診斷</button>')}</div>`;
   };
   V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
   const rr = () => J.render();
+  const keep59 = () => { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; J.render(); const n = document.querySelector('#view .scroll'); if (n) n.scrollTop = y; };
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-s59b],[data-s59v],[data-s59f],[data-s59go]'); if (!t) return;
+    const d = t.dataset;
+    if (d.s59b != null) { S.s59b = +d.s59b; return keep59(); }
+    if (d.s59v != null) { S.s59v = +d.s59v; return keep59(); }
+    if (d.s59f) { const f = fo59(), cur = f[d.s59f] != null ? f[d.s59f] : t.getAttribute('aria-expanded') === 'true'; f[d.s59f] = !cur; return keep59(); }
+    if (d.s59go) { S.esp = d.s59go; S.esacc = {}; S.esvolt = d.s59go === 'heater' ? (S.s59v | 0) : 0; return J.go('esprod'); }
+  });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-scen],[data-scenmore],[data-scmode],[data-scq],[data-screc],[data-scredo],[data-scsh],[data-scf],[data-scsclr],[data-scx],[data-scsort],[data-schot]'); if (!t || t.disabled) return;
     const d = t.dataset;
