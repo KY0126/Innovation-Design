@@ -99,7 +99,7 @@ test('先存起來：只有家人看得到，門市店員端看不到；送門�
   await page.click('[data-d5="send"]');
   await expect(page.locator('[data-d5sheet="send"]')).toContainText('揪夜安｜夜間動線照明');
   await page.click('[data-d5="sendGo"]');
-  await expect(page.locator('.top h1')).toHaveText('預約門市');
+  await expect(page.locator('.top h1')).toHaveText('預約門市｜選時間');
   box = await staffSees(page);
   const row = box.locator('tr', { hasText: '李先生家' });
   await expect(row).toContainText('揪夜安｜夜間動線照明');

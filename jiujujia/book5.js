@@ -96,19 +96,33 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   const expired = d => /過保|過期|已過/.test(String(d.warranty || '') + String(d.status || '')) || (d.years != null && d.years >= 3 && !/保固中/.test(String(d.warranty || '')));
   const imgOf = n => A() ? A().img(n) : '';
   const SYM = { fix: ['異音', '不運轉', '漏水', '不冷／不熱', '有異味', '其他'], care: ['冷氣清洗', '家電健檢', '揪夜安設備換電池', '揪夜安設備健檢'], ins: ['安裝新的', '壞了要換', '位置要移', '其他'] };
-  const INS = [['rail', '浴室或走道扶手', '多向性扶手，$800／支起', 'rail_toilet', 0], ['light', '燈具、插座、開關', '吸頂燈、插座、開關，$800 起', 'ceiling_light', 0], ['water', '水龍頭、馬桶、水管', '衛浴與水五金，$800 起', 'faucet', 0], ['acmv', '空調移機', '拆、運、裝套餐 $6,000／組', 'ac_move', 0], ['reno', '浴室改造（拓寬門、拆浴缸）', '改造工程，先到府場勘再報價', 'after', 1]];
+  const INS = [['mat', '止滑墊、防滑處理', '貼止滑墊，$800 起', 'rail_toilet', 0], ['rail', '浴室或走道扶手', '多向性扶手，$800／支起', 'rail_toilet', 0], ['light', '燈具、插座、開關', '吸頂燈、插座、開關，$800 起', 'ceiling_light', 0], ['water', '水龍頭、馬桶、水管', '衛浴與水五金，$800 起', 'faucet', 0], ['acmv', '空調移機', '拆、運、裝套餐 $6,000／組', 'ac_move', 0], ['reno', '浴室改造（拓寬門、拆浴缸）', '改造工程，先到府場勘再報價', 'after', 1]];
   const INSf = k => INS.find(x => x[0] === k) || INS[0];
   const CARE_FEE = { 冷氣清洗: ['分離式清洗', '$2,500（示範）'], 家電健檢: ['到府健檢', '$800（示範）'], 揪夜安設備換電池: ['揪夜安設備換電池', '月費方案內含'], 揪夜安設備健檢: ['揪夜安設備健檢', '月費方案內含'] };
   const STAFF = ['王小明', 'Digital City 高雄民族店', '今天 18:00 前'];
-  const newBk = (t, o) => (S.bk = Object.assign({ t, step: 0, dev: null, oth: null, othOpen: false, sym: [], desc: '', item: null, slot: null, ck: {}, ask: null }, o || {}));
+  const newBk = (t, o) => (S.s28 && delete S.s28.bk5, S.bk = Object.assign({ t, step: 0, dev: null, oth: null, othOpen: false, sym: [], desc: '', item: null, slot: null, ck: {}, ask: null }, o || {}));
   const B = () => S.bk || newBk('fix');
-  const label = b => b.t === 'ins' ? INSf(b.item)[1] : b.oth ? `${b.oth.cat || '家電'}（${b.oth.brand || '品牌不知道'}）` : (() => { const d = H().devices.find(x => x.id === b.dev); return d ? nm(d) : ''; })();
+  // D10（12/12）：維修與安裝合一。使用者只說「要處理什麼、怎麼了」，派原廠或修繕工坊由後台依項目安排，畫面不寫
+  const ROOMS = ['臥室', '走道', '浴室', '客廳', '廚房', '陽台', '玄關'];
+  const SPACE = [['nl', '夜燈', ['臥室', '走道'], 'light', 'ceiling_light'], ['sw', '床頭開關', ['臥室'], 'light', 'switch'], ['ac', '冷氣', ['臥室', '客廳'], 'acmv', 'ac_move'],
+    ['hr', '走道扶手', ['走道'], 'rail', 'rail_hall'], ['br', '浴室扶手', ['浴室'], 'rail', 'rail_toilet'], ['mat', '止滑墊', ['浴室'], 'mat', 'rail_toilet'], ['hw', '熱水、蓮蓬頭', ['浴室'], 'water', 'shower'],
+    ['lv', '燈具、插座', ['客廳'], 'light', 'outlet'], ['kt', '水龍頭、水管', ['廚房'], 'water', 'faucet'], ['bl', '陽台曬衣架', ['陽台'], 'light', 'bulb'], ['dr', '門鈴、玄關燈', ['玄關'], 'light', 'doorbell']];
+  const spOf = k => SPACE.find(x => x[0] === k);
+  const SYMM = { ac: { fix: ['不冷', '漏水', '有怪聲', '遙控沒反應'], ins: ['移機', '拆除回收', '加裝'] }, dev: { fix: SYM.fix, ins: ['移機', '拆除回收', '加裝'] }, sp: { fix: ['不亮或不通電', '鬆動', '漏水', '其他'], ins: ['安裝新的', '位置要移', '拆除回收', '加裝'] } };
+  const symOf = b => b.sp ? SYMM.sp : (() => { const d = devOf(b); return /冷氣/.test(d ? nm(d) : (b.oth && b.oth.cat) || '') ? SYMM.ac : SYMM.dev; })();
+  const wexp = d => /已過|過保/.test(String(d.warranty || '')) ? true : /到期/.test(String(d.warranty || '')) ? false : expired(d);
+  const wtxt = d => wexp(d) ? '保固已過' : '保固到 ' + String(d.warranty || '').replace(/-(\d\d).*/, '/$1');
+  const wkey = d => wexp(d) ? '9999' : (String(d.warranty || '').match(/(\d{4})-(\d\d)/) || [0, '9998', '00']).slice(1, 3).join('');
+  const SORTS = [['due', '保固快到期'], ['recent', '最近用過'], ['rel', '最相關']];
+  const sortDev = (L, k) => L.slice().sort((a, b) => k === 'due' ? wkey(a).localeCompare(wkey(b)) : k === 'recent' ? b.id - a.id : 0);
+  const matchQ = (q, txt, kind) => !q || txt.includes(q) || (SYM.fix.concat(['不亮', '壞了', '要裝', '移機']).some(w => w.includes(q) || q.includes(w)) && kind !== 'x');
+  const label = b => b.m && b.t === 'ins' && b.sp ? spOf(b.sp)[1] : b.m && b.t === 'ins' && b.dev != null ? (devOf(b) ? nm(devOf(b)) : '家電') : b.t === 'ins' && !(b.m && b.oth) ? INSf(b.item)[1] : b.oth ? `${b.oth.cat || '家電'}（${b.oth.brand || '品牌不知道'}）` : (() => { const d = H().devices.find(x => x.id === b.dev); return d ? nm(d) : ''; })();
   const devOf = b => H().devices.find(x => x.id === b.dev);
   const needAsk = b => b.t === 'fix' && b.oth && b.oth.where !== 'nk' && !b.ask;
-  const survey = b => b.t === 'ins' && INSf(b.item)[4];
-  const STEPS = b => [b.t === 'ins' ? '選項目' : '選家電', '怎麼了', '確認', survey(b) ? '場勘時間' : '到府時間', '確認送出'];
+  const survey = b => b.t === 'ins' && (INSf(b.item)[4] || b.sv);
+  const STEPS = b => b.m ? ['選對象', '怎麼了', '確認', '到府時間', '送出'] : [b.t === 'ins' ? '選項目' : '選家電', '怎麼了', '確認', survey(b) ? '場勘時間' : '到府時間', '確認送出'];
   const stp = b => `<div class="stp" aria-label="第 ${b.step + 1} 步，共 5 步">${STEPS(b).map((t, i) => `<div class="${i <= b.step ? 'on' : ''}"><i>${i + 1}</i>${t}</div>`).join('')}</div>`;
-  const selCard = b => { const d = devOf(b); if (b.t === 'ins') { const it = INSf(b.item); return `<div class="sel"><img src="repair/svc/${it[3]}.jpg" alt=""><span><b>${esc(it[1])}</b><small>${HN()}</small></span></div>`; }
+  const selCard = b => { const d = devOf(b); if (b.m && b.sp) { const x = spOf(b.sp); return `<div class="sel"><img src="repair/svc/${x[4]}.jpg" alt="" style="object-fit:cover"><span><b>${esc(x[1])}</b><small>${HN()}・${x[2].join('、')}</small></span></div>`; } if (b.t === 'ins' && !(b.m && (d || b.oth))) { const it = INSf(b.item); return `<div class="sel"><img src="repair/svc/${it[3]}.jpg" alt=""><span><b>${esc(it[1])}</b><small>${HN()}</small></span></div>`; }
     if (b.oth) return `<div class="sel"><img src="${imgOf(b.oth.cat || '')}" alt=""><span><b>${esc(label(b))}</b><small>${HN()}｜${b.oth.where === 'nk' ? '全國電子購買紀錄' : '不是在全國電子買的'}</small></span></div>`;
     return d ? `<div class="sel"><img src="${imgOf(d.name)}" alt=""><span><b>${esc(nm(d))}</b><small>${HN()}・${esc(room(d))}${d.years != null ? '｜使用 ' + d.years + ' 年' : ''}<span class="wt">${expired(d) ? '已過保' : '保固中'}</span></small></span></div>` : ''; };
   const slots = () => { const L = [], t0 = new Date(); for (let i = 2; L.length < 6; i++) { const d = new Date(t0.getTime() + i * 864e5); if (d.getDay() === 0) continue; L.push([`${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`, '09:00–11:00']); if (L.length < 6) L.push([`${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`, '14:00–16:00']); } return L; };
@@ -123,17 +137,76 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const h = rb0();
     const a = h.indexOf('<div class="rbHint"'), endTag = '全部服務進度</button></div>', b = h.indexOf(endTag);
     if (a < 0 || b < 0) return h;
-    const C = [['fix', 'svc_repair', '家電維修', '冰箱、冷氣、洗衣機、電視壞了；原廠到府檢測、報價'], ['care', 'ac_clean', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備健檢與換電池'], ['ins', 'svc_fix', '修繕安裝', '水電、扶手、燈具、空調移機；全國修繕工坊']];
-    const body = `<div class="bk"><div class="fh">你要預約什麼？<small>之後的進度都在「我的服務」，三種分開看</small></div></div>${C.map(([k, im, n, d]) => `<button class="pcb" data-bkgo="${k}"><div class="im" style="background-image:url(repair/svc/${im}.jpg)"></div><div class="tx"><span><b>${n}</b><small>${d}</small></span><span class="cv">›</span></div></button>`).join('')}
+    const C = [['rep', 'svc_fix', '維修與安裝', '家電壞了、家裡要修或要裝：冷氣、冰箱、水電、扶手、燈具、移機'], ['care', 'ac_clean', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備健檢與換電池']];
+    const body = `<div class="bk"><div class="fh">你要預約什麼？<small>之後的進度都在「我的服務」</small></div></div>${C.map(([k, im, n, d]) => `<button class="pcb" data-bkgo="${k}"><div class="im" style="background-image:url(repair/svc/${im}.jpg)"></div><div class="tx"><span><b>${n}</b><small>${d}</small></span><span class="cv">›</span></div></button>`).join('')}
+      <div class="bk"><button class="pc2" data-bk="pick" style="cursor:pointer"><span><b style="font-weight:600">不知道選哪個？直接說哪裡怎麼了，揪揪幫你選</b></span><span class="cv">›</span></button></div>
       <div class="pad"><button class="btn ghost" data-go="mysvc">我的服務 ›</button></div>`;
     return h.slice(0, a).replace(J.hdr('報修與預約到府'), J.hdr('預約師傅到府')) + body + h.slice(b + endTag.length);
   };
+
+  // D10：第 1 步「要處理什麼」＝搜尋＋依家電／依空間＋進階；第 2 步後才依「壞了要修／要裝或改」決定派工（後台依項目，不顯示）
+  function resolve(b) {
+    const G = symOf(b), ins = b.sym.some(x => G.ins.includes(x)), dd = devOf(b);
+    if (b.sp) { b.t = 'ins'; b.item = spOf(b.sp)[3]; }
+    else if (ins) { b.t = 'ins'; b.item = /冷氣/.test(dd ? nm(dd) : (b.oth && b.oth.cat) || '') ? 'acmv' : 'light'; }
+    else b.t = 'fix';
+    b.sv = b.t === 'ins' && b.sym.includes('移機');
+  }
+  const mq = b => (b.q || '').trim();
+  function advList(b) { // 進階搜尋結果：家電＋家裡的項目，依空間、狀況、保固篩選；每組可多選
+    const f = b.f || { rooms: [], kind: [], war: 'any' }, q = mq(b), out = [];
+    const roomOk = (rs) => !f.rooms.length || f.rooms.some(r => rs.includes(r)), kindOk = k => !f.kind.length || f.kind.includes(k);
+    DEVS('fix').forEach(d => { const wOk = f.war === 'any' || (f.war === 'in') === !wexp(d); if (roomOk([room(d)]) && wOk && matchQ(q, nm(d) + room(d), 'd')) out.push({ k: 'dev', d }); });
+    if (f.war === 'any') SPACE.forEach(x => { if (roomOk(x[2]) && matchQ(q, x[1] + x[2].join(''), 's')) out.push({ k: 'sp', x }); });
+    return out.sort((p, r) => (b.sort === 'due' && p.k === 'dev' && r.k === 'dev') ? wkey(p.d).localeCompare(wkey(r.d)) : 0);
+  }
+  const devRow = (b, d) => `<button class="dv" data-bkdev="${d.id}" aria-pressed="${b.dev === d.id && !b.oth}"><img src="${imgOf(d.name)}" alt=""><span class="n"><b>${esc(nm(d))}｜${esc(room(d))}</b><small>${esc(wtxt(d))}</small></span><span class="rd"></span></button>`;
+  const spTile = (b, x) => `<button class="spt" data-bkspace="${x[0]}" aria-pressed="${b.sp === x[0]}"><img src="repair/svc/${x[4]}.jpg" alt=""><b>${esc(x[1])}</b><small>${esc(x[2].join('、'))}</small></button>`;
+  function mStep0(b) {
+    const q = mq(b), view = b.view === 'room' || b.view === 'res' ? b.view : 'dev', sort = b.sort || 'due';
+    const D = sortDev(DEVS('fix').filter(d => matchQ(q, nm(d) + room(d), 'd')), sort), seg = `<div class="seg2" role="tablist"><button role="tab" data-bkview="room" aria-selected="${view === 'room'}">依空間</button><button role="tab" data-bkview="dev" aria-selected="${view === 'dev'}">依家電</button></div>`;
+    const head = `<div class="fh">要處理什麼？</div><div class="srch"><input data-bkq="1" value="${esc(b.q || '')}" placeholder="搜尋家電、問題或空間" aria-label="搜尋家電、問題或空間"><button data-bk="adv">進階</button></div>${seg}`;
+    if (view === 'dev') return head + `<div class="shd"><span>家電檔案 ${D.length} 台</span><button data-bk="sort">排序：${SORTS.find(x => x[0] === sort)[1]} ▾</button></div>${D.map(d => devRow(b, d)).join('') || '<div class="hint o">找不到符合的家電，換個關鍵字，或選下面的空間。</div>'}
+      <button class="pc2" data-bk="oth"><span><b>沒登錄的家電</b><small>不是在全國電子買的、或不知道品牌型號，都從這裡填</small></span><span class="cv">›</span></button>
+      <div class="fm"><div class="lb">家裡的空間</div><div class="ch">${ROOMS.map(r => `<button data-bkroom="${r}">${r}</button>`).join('')}</div></div>`;
+    if (b.view === 'res') return head + `<div class="shd"><span>共 ${advList(b).length} 項</span><button data-bk="advClr">清除條件</button></div>${advList(b).filter(r => r.k === 'dev').map(r => devRow(b, r.d)).join('')}<div class="grid3">${advList(b).filter(r => r.k === 'sp').map(r => spTile(b, r.x)).join('')}</div>`;
+    const shown = b.more ? ROOMS : ROOMS.slice(0, 3), sp = SPACE.filter(x => matchQ(q, x[1] + x[2].join(''), 's'));
+    return head + shown.map(r => { const L = sp.filter(x => x[2].includes(r)); return L.length ? `<div class="rmh">${r}</div><div class="grid3">${L.map(x => spTile(b, x)).join('')}</div>` : ''; }).join('') + `<button class="rmmore" data-bk="more">${b.more ? '收合' : ROOMS.slice(3).join('、') + '｜展開'}</button>`;
+  }
+  function advPage(b) {
+    const f = b.f || (b.f = { rooms: [], kind: [], war: 'any' }), chip = (k, v, on, t) => `<button data-bkf="${k}|${v}" aria-pressed="${on}">${t || v}</button>`;
+    const grp = (t, body) => `<div class="lb">${t}</div><div class="ch">${body}</div>`;
+    return `<div class="fh">篩選條件<small>每一組都可以多選</small></div><div class="srch"><input data-bkq="1" value="${esc(b.q || '')}" placeholder="搜尋家電、問題或空間" aria-label="搜尋"><button data-bk="advClr">清除</button></div>
+      <div class="fm">${grp('空間', chip('rooms', '全部', !f.rooms.length) + ['浴室', '廚房', '客廳', '陽台'].map(r => chip('rooms', r, f.rooms.includes(r))).join(''))}
+      ${grp('狀況', ['壞了要修', '要裝或改'].map(k => chip('kind', k, f.kind.includes(k))).join(''))}
+      ${grp('保固', [['any', '不限'], ['in', '保固內'], ['out', '已過保固']].map(([k, t]) => chip('war', k, f.war === k, t)).join(''))}
+      ${grp('排序', [['rel', '最相關'], ['due', '保固快到期'], ['recent', '最近用過']].map(([k, t]) => chip('sort', k, (b.sort || 'rel') === k, t)).join(''))}</div>`;
+  }
+  const top0 = (t, a) => `<div class="top"><button class="back" data-bk="${a}" aria-label="返回">‹ 返回</button><h1>${t}</h1><button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>`;
+  (function () { if (document.getElementById('bkMcss')) return; const st = document.createElement('style'); st.id = 'bkMcss'; st.textContent = `
+.bk .srch{display:flex;gap:8px;margin:8px 20px}.bk .srch input{flex:1;min-width:0;border:1.5px solid #D8D2CC;border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}.bk .srch button{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;min-height:44px;padding:0 6px}
+.bk .seg2{display:flex;margin:8px 20px;border:1.5px solid #D8D2CC;border-radius:12px;overflow:hidden}.bk .seg2 button{flex:1;border:0;background:#fff;font:inherit;min-height:44px;color:var(--ink)}.bk .seg2 button[aria-selected=true]{background:#3D3A40;color:#fff;font-weight:700}
+.bk .shd{display:flex;justify-content:space-between;align-items:center;margin:8px 20px 0;font-size:.88em;color:#777}.bk .shd button{border:0;background:none;font:inherit;color:#555;min-height:36px}
+.bk .rmh{margin:14px 20px 0;font-weight:700}.bk .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 20px 0}
+.bk .spt{background:var(--card);border:1.5px solid #E7E2DE;border-radius:12px;padding:8px 6px;font:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}.bk .spt img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#EEE}.bk .spt b{font-size:.86em}.bk .spt small{color:#888;font-size:.72em}.bk .spt[aria-pressed=true]{border-color:var(--brand);background:#FFF5F7}
+.bk .rmmore{display:block;margin:12px 20px;border:0;background:none;color:#777;font:inherit;font-size:.88em;min-height:44px}
+`; document.head.appendChild(st); })();
 
   // ---------- 5 步 ----------
   V.bk = () => {
     const b = B(), s = b.step; let body = '', nx = '';
     const next = (t, ok = true) => `<button class="btn ${ok ? '' : 'off'}" data-bk="next" ${ok ? '' : 'aria-disabled="true"'}>${t}</button>`;
-    if (s === 0 && b.t === 'ins') {
+    if (b.m && s === 0 && !b.othOpen) {
+      body = b.adv ? advPage(b) : mStep0(b); nx = b.adv ? `<button class="btn" data-bk="advGo">顯示 ${advList(b).length} 項結果</button>` : next('下一步：怎麼了', !!(b.dev != null || b.oth || b.sp));
+    } else if (b.m && s === 1) {
+      const G = symOf(b), grp = (t, L) => `<div class="lb">${t}</div><div class="ch">${L.map(x => `<button data-bksym="${x}" aria-pressed="${b.sym.includes(x)}">${x}</button>`).join('')}</div>`;
+      const dd = devOf(b), nameL = b.sp ? spOf(b.sp)[1] + '｜' + spOf(b.sp)[2][0] : b.oth ? label(b) : nm(dd) + '｜' + room(dd);
+      body = `<div class="sel" style="margin-top:12px"><span><b>${esc(nameL)}</b><small>${b.sp ? HN() : b.oth ? HN() : esc(wtxt(dd))}</small></span><button data-bk="edit0" style="margin-left:auto;border:0;background:none;color:var(--brand);font:inherit;min-height:44px">改</button></div>
+        <div class="fh">怎麼了？<small>選最接近的，可以複選</small></div><div class="fm">${grp('壞了要修', G.fix)}${grp('要裝或改', G.ins)}
+        <div class="lb">補充說明<small>選填</small></div><textarea class="fld" id="bkDesc" rows="2" placeholder="例：從客廳移到主臥，管線約 4 公尺">${esc(b.desc)}</textarea>
+        <div class="phb" style="margin-top:8px"><button data-bk="photo">＋ 加照片（選填）</button></div></div>`;
+      nx = next('下一步：確認', b.sym.length > 0);
+    } else if (s === 0 && b.t === 'ins') {
       body = `<div class="fh">要修繕或安裝什麼？<small>全國修繕工坊；標準項目照價目表，改造工程先場勘</small></div>${INS.map(([k, n, d, im]) => `<button class="dv" data-bkitem="${k}" aria-pressed="${b.item === k}"><img src="repair/svc/${im}.jpg" alt="" style="object-fit:cover"><span class="n"><b>${n}</b><small>${d}</small></span><span class="rd"></span></button>`).join('')}`;
       nx = next('下一步：怎麼了', !!b.item);
     } else if (s === 0) {
@@ -161,6 +234,13 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       body = selCard(b) + `<div class="fh">${b.t === 'care' ? '要做什麼？' : esc(label(b)) + '怎麼了？'}<small>選最接近的${b.t === 'care' ? '' : '，可以複選'}</small></div><div class="fm"><div class="sym">${L.map(x => `<button data-bksym="${x}" aria-pressed="${b.sym.includes(x)}">${x}</button>`).join('')}</div>
         <div class="lb">補充說明<small>選填</small></div><textarea class="fld" id="bkDesc" rows="2" placeholder="${b.t === 'ins' ? '例：浴室門口要裝一支扶手，長輩起身不方便' : '例：脫水時很大聲，最近一週開始'}">${esc(b.desc)}</textarea></div>`;
       nx = next('下一步：確認', b.sym.length > 0);
+    } else if (s === 2 && b.m && !needAsk(b)) {
+      const fix = b.t === 'fix', dd = devOf(b), sv = survey(b), rm = b.sp ? spOf(b.sp)[2][0] : dd ? room(dd) : '';
+      body = `<div class="sel" style="margin-top:12px"><span><b>${esc(label(b))}${rm ? '｜' + esc(rm) : ''}｜${esc(b.sym.join('、'))}</b>${b.desc ? `<small>${esc(b.desc)}</small>` : ''}</span></div><div class="fm"><div class="sm">
+        <div class="r"><span>費用</span><b>${fix ? '到府檢測後先報價，你同意才維修' : '照價目表，材料另計；現場要加工先報價，你同意才做'}</b></div>
+        ${sv ? '<div class="r"><span>場勘</span><b>移機要先場勘，量管線再給正式報價</b></div>' : ''}
+        <div class="r"><span>保固</span><b>${fix ? (dd && wexp(dd) ? '已過保，先檢測再報價' : '保固內，依保固條件處理') : '施工保固三個月'}</b></div></div></div>`;
+      nx = next(sv ? '下一步：選場勘時間' : '下一步：到府時間');
     } else if (s === 2) {
       if (b.t === 'fix' && needAsk(b)) {
         body = selCard(b) + `<div class="fh">確認能不能修<small>不是在全國電子買的，請門市店員確認</small></div><div class="adv"><img src="home/staff.jpg" alt=""><span><b>${STAFF[0]}｜你的門市店員</b><small>${STAFF[1]}｜${STAFF[2]}回覆</small></span></div>
@@ -180,7 +260,10 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
         nx = next(survey(b) ? '下一步：選場勘時間' : '下一步：到府時間');
       }
     } else if (s === 3) {
-      body = selCard(b) + `<div class="fh">${survey(b) ? '選場勘時間' : '希望到府的時間'}<small>門市確認後會用 LINE 和 App 通知你</small></div><div class="fm"><div class="slots">${slots().map(([d, t]) => { const k = d + ' ' + t; return `<button data-bkslot="${k}" aria-pressed="${b.slot === k}">${d}<small>${t}</small></button>`; }).join('')}</div></div>`;
+      // D1（12/12）：到府和到店共用同一個預約日曆，規則一處維護（svc4.js）
+      const cfg = { key: 'bk5', title: survey(b) ? '希望場勘的時間' : '希望到府的時間', recSub: STAFF[1], warn: p => `${EN()}在家時段：上午都在；` + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '門市確認後會用 LINE 和 App 通知你' };
+      body = selCard(b) + (J.s28reg ? J.s28reg(cfg) : '');
+      b.slot = J.s28val ? J.s28val('bk5', cfg) : b.slot;
       body += `<div class="fm"><div class="lb">師傅<small>由綁定門市依距離、時段與資格安排</small></div><div class="ch">${[['any', '都可以'], ['last', '指定上次的吳師傅']].map(([k, n]) => `<button data-bktech="${k}" aria-pressed="${(b.tech || 'any') === k}">${n}</button>`).join('')}</div><div class="hint">${(b.tech || 'any') === 'last' ? '吳師傅這個時段沒空時，門市會先問你要改時間或換人' : '派好後通知你師傅的名字、照片與資格'}</div></div>`;
       nx = next('下一步：確認送出', !!b.slot);
     } else {
@@ -188,11 +271,11 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       body = `<div class="sm"><div class="h">${fix ? '報修內容' : '預約內容'}<button data-bk="edit0">修改</button></div><div class="r"><span>${b.t === 'ins' ? '項目' : '家電'}</span><b>${esc(label(b))}</b></div><div class="r"><span>${b.t === 'care' ? '要做' : '問題'}</span><b>${esc(b.sym.join('、'))}</b></div><div class="r"><span>${fix ? '能不能修' : survey(b) ? '場勘' : '費用'}</span><b>${fix ? (b.ask ? '可以（門市店員確認）' : '可以（全國電子購買）') : survey(b) ? '先場勘再報價' : '照價目表'}</b></div></div>
         <div class="sm"><div class="h">${survey(b) ? '場勘時間' : '到府時間'}<button data-bk="edit3">修改</button></div><div class="r"><span>希望時間</span><b>${esc(b.slot || '')}</b></div><div class="r"><span>師傅</span><b>${b.tech === 'last' ? '指定吳師傅' : '門市安排'}</b></div></div>
         <div class="sm"><div class="h">聯絡與地址</div><div class="r"><span>到府聯絡人</span><b>${CONT()}</b></div><div class="r"><span>地址</span><b>${ADDR()}</b></div></div>
-        ${consent('送出前請閱讀', [`<b>費用</b>：${fix ? '原廠到府檢測後報價，你同意才維修' : survey(b) ? '場勘後給正式報價，你同意才施工' : '照價目表，材料與追加項目現場先問你'}；師傅出發後取消收空趟費 $500`, '<b>7 天解除權</b>：依消費者保護法，可以在期限內解除', `<b>個資</b>：只用在這次${fix ? '報修' : '預約'}，給${fix ? '原廠' : '門市'}與師傅聯絡${HM() === 'mine' ? '你' : '你和' + EN()}`], [ck('terms', '我已閱讀並同意服務條款、取消與費用說明、個資告知事項', b.ck.terms)].concat(HM() === 'mine' ? [] : [ck('elder', `我已取得${EN()}同意到府，並提供他的聯絡資料`, b.ck.elder)]), '看完整條款')}`;
+        ${consent('送出前請閱讀', [`<b>費用</b>：${fix ? (b.m ? '到府檢測後報價，你同意才維修' : '原廠到府檢測後報價，你同意才維修') : survey(b) ? '場勘後給正式報價，你同意才施工' : '照價目表，材料與追加項目現場先問你'}；師傅出發後取消收空趟費 $500`, '<b>7 天解除權</b>：依消費者保護法，可以在期限內解除', `<b>個資</b>：只用在這次${fix ? '報修' : '預約'}，給${fix && !b.m ? '原廠' : '門市'}與師傅聯絡${HM() === 'mine' ? '你' : '你和' + EN()}`], [ck('terms', '我已閱讀並同意服務條款、取消與費用說明、個資告知事項', b.ck.terms)].concat(HM() === 'mine' ? [] : [ck('elder', `我已取得${EN()}同意到府，並提供他的聯絡資料`, b.ck.elder)]), '看完整條款')}`;
       const need = (HM() === 'mine' ? ['terms'] : ['terms', 'elder']).filter(k => !b.ck[k]).length;
       nx = `<button class="btn ${need ? 'off' : ''}" data-bk="submit" ${need ? 'aria-disabled="true"' : ''}>${fix ? '送出報修' : '送出預約'}</button>${need ? `<small>還有 ${need} 項要勾選</small>` : ''}`;
     }
-    return `${J.hdr('預約師傅到府｜' + TY[b.t])}<div class="scroll bk" style="padding-top:0">${stp(b)}${body}</div><div class="bkNx">${nx}</div>`;
+    return `${b.m && b.adv ? top0('進階搜尋', 'advBack') : J.hdr(b.m ? '維修與安裝' : '預約師傅到府｜' + TY[b.t])}<div class="scroll bk" style="padding-top:0">${stp(b)}${body}</div><div class="bkNx">${nx}</div>`;
   };
 
   // 送給店員後的等待頁（這還不是報修單）
@@ -207,7 +290,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   V.bkdone = () => {
     const o = ORD().find(x => x.id === S.bkDone) || {};
     return `${J.hdr(TY[o.ty] || '預約師傅到府')}<div class="scroll bk"><div class="wait"><div class="big">${o.ty === 'fix' ? '報修' : '預約'}已送出</div>
-      <div class="ln"><span>單號</span><span>${esc(o.no || '')}｜已受理</span></div><div class="ln"><span>接下來</span><span>${o.ty === 'fix' ? `原廠 1～2 個工作天內打電話給${HM() === 'mine' ? '你' : EN()}確認時間` : o.survey ? '門市店員帶師傅到府場勘，之後給正式報價' : '門市確認到府時段後通知你'}</span></div><div class="ln"><span>通知</span><span>LINE 和 App 都會通知你</span></div></div></div>
+      <div class="ln"><span>單號</span><span>${esc(o.no || '')}｜已受理</span></div><div class="ln"><span>接下來</span><span>${o.ty === 'fix' ? `${o.m ? '' : '原廠 '}1～2 個工作天內${o.m ? '師傅來電約時間' : '打電話給' + (HM() === 'mine' ? '你' : EN()) + '確認時間'}` : o.survey ? '門市店員帶師傅到府場勘，之後給正式報價' : '門市確認到府時段後通知你'}</span></div><div class="ln"><span>通知</span><span>LINE 和 App 都會通知你</span></div></div></div>
       <div class="bkNx"><button class="btn" data-bk="toSvc">看進度（我的服務）</button><button class="btn ghost" data-bk="toHome">回揪居家</button></div>`;
   };
 
@@ -243,12 +326,12 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
       L.forEach(x => { const o = O.find(y => y.id === x.id); if (o && o.home) x.home = o.home; if (!o || !o.ty) return; x.ty = o.ty; if (o.demo) return; // 12/08 S40 售後示範單用自己的卡片內容（appl.js demoSvc）
         if (o.ty === 'care') { x.k = '保養清洗｜' + HNo(o); x.fk = '費用'; x.fv = esc(o.fee || '照價目表') + `<small style="display:block;color:#888;font-weight:400">${x.done ? '已完工' : '門市確認到府時段中'}</small>`; }
         if (o.ty === 'ins') { x.k = '修繕安裝｜' + HNo(o); x.fk = o.survey ? '場勘' : '費用'; x.fv = o.survey ? `<b>${esc(o.date || '')}</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}帶師傅到府，免費（示範）</small>` : esc(o.fee || '照價目表'); }
-        if (o.ty === 'fix' && !x.fv && x.st[0] !== '等你確認') { x.fv = `<b>${o.ask ? '可以修' : '可以修'}</b>，${o.ask ? '門市店員已確認' : '全國電子購買'}<small style="display:block;color:#888;font-weight:400">${esc(x.nx)}</small>`; }
+        if (o.ty === 'fix' && !x.fv && x.st[0] !== '等你確認') { x.fv = o.m ? `<b>1～2 個工作天內師傅來電約時間</b>` : `<b>${o.ask ? '可以修' : '可以修'}</b>，${o.ask ? '門市店員已確認' : '全國電子購買'}<small style="display:block;color:#888;font-weight:400">${esc(x.nx)}</small>`; }
       });
       O.filter(o => o.kind === 'ask').slice().reverse().forEach(o => {
         const r = o.reply, ok = r === 'ok' || r === 'ws';
         L.push({ id: o.id, done: false, ty: o.ty || 'fix', home: o.home || 'parents', k: '問門市｜' + HNo(o), t: o.q, in: o.created + ' 送出', bar: '', st: [r ? '店員已回覆' : '等店員確認', ''], nx: '', lk: null, fk: o.topic === '能不能修' ? '能不能修' : '問門市',
-          fv: !r ? `<b>等店員確認</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}｜${STAFF[2]}</small>` : ok ? `<b>可以修</b><small style="display:block;color:#888;font-weight:400">${r === 'ok' ? (o.snap && o.snap.oth ? esc(o.snap.oth.brand) : '') + '原廠服務站，資料已帶好' : '全國修繕工坊可以處理'}</small>` : `<b>不建議修</b><small style="display:block;color:#888;font-weight:400">店員建議換新，可以先比較</small>`,
+          fv: !r ? `<b>等店員確認</b><small style="display:block;color:#888;font-weight:400">${STAFF[0]}｜${STAFF[2]}</small>` : ok ? `<b>可以修</b><small style="display:block;color:#888;font-weight:400">${o.snap && o.snap.m ? '店員已確認，資料已帶好' : r === 'ok' ? (o.snap && o.snap.oth ? esc(o.snap.oth.brand) : '') + '原廠服務站，資料已帶好' : '全國修繕工坊可以處理'}</small>` : `<b>不建議修</b><small style="display:block;color:#888;font-weight:400">店員建議換新，可以先比較</small>`,
           btn: !r ? '' : ok && o.snap ? `<button data-bkres="${o.id}">繼續預約</button>` : r === 'no' ? `<button data-go="cmpfix">比較修與換新</button>` : '' });
       });
       return L;
@@ -270,7 +353,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const b = B(), now = new Date(), seq = ORD().filter(o => o.created === ymd(now)).length + 1;
     const pre = { fix: 'F', care: 'C', ins: 'S' }[b.t];
     const o = { home: HM(), id: pre + now.getTime(), no: `${pre}-${ymd(now).replace(/\//g, '')}-${pad(seq)}`, kind: b.t === 'fix' ? 'fix' : b.t === 'care' ? 'ac' : 'svc', ty: b.t, title: label(b) + '｜' + b.sym.join('、'), st: b.t === 'fix' ? 1 : 0, p: b.t === 'fix' ? 1 : 0, created: ymd(now), date: b.slot, desc: b.desc, survey: !!survey(b), ask: b.ask || null, store: '建工二門市',
-      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
+      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', m: !!b.m, consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
     if (b.askId) delOrd(b.askId);
     saveOrd(o); S.bkDone = o.id; S.bk = null; S.msT2 = o.ty;
     S.stack = S.stack.filter(v => v !== 'bk').concat('bkdone'); render();
@@ -280,17 +363,27 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const t = e.target.closest('[data-rb="fix"],[data-rb="ac"],[data-rb="svc"],[data-rbfix],[data-s4mt],[data-bkgo]'); if (!t) return;
     if (t.closest('.rbChips') || t.closest('.rbPop')) return;
     const d = t.dataset; e.stopImmediatePropagation(); e.preventDefault();
-    if (d.bkgo) newBk(d.bkgo);
-    else if (d.rbfix) newBk('fix', { dev: +d.rbfix, step: 1, from: 'dev' });
+    if (d.bkgo) newBk(d.bkgo === 'care' ? 'care' : 'fix', d.bkgo === 'care' ? {} : { m: true });
+    else if (d.rbfix) newBk('fix', { m: true, dev: +d.rbfix, step: 1, from: 'dev' });
     else if (d.s4mt) { const dv = DEVS('care').find(x => x.name === d.s4mt || nm(x) === d.s4mt); newBk('care', dv ? { dev: dv.id, step: 1, sym: [/冷氣/.test(d.s4mt) ? '冷氣清洗' : dv.source === '到府安裝' ? '揪夜安設備健檢' : '家電健檢'], from: 'dev' } : {}); }
-    else newBk({ fix: 'fix', ac: 'care', svc: 'ins' }[d.rb]);
+    else if (d.rb === 'ac') newBk('care');
+    else newBk('fix', { m: true });
     go('bk');
   }, true);
+  document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-bkq]'); if (!t || !S.bk) return; S.bk.q = t.value; const pos = t.selectionStart; render(); const n = document.querySelector('[data-bkq]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { } } });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-bk],[data-bkdev],[data-bkitem],[data-bkoth],[data-bksym],[data-bkslot],[data-bktech],[data-bkck],[data-bkreply],[data-bkres],[data-askt],[data-askw]'); if (!t) return;
+    const t = e.target.closest('[data-bkf]'); if (!t || !S.bk) return; const [k, v] = t.dataset.bkf.split('|'), f = S.bk.f || (S.bk.f = { rooms: [], kind: [], war: 'any' });
+    if (k === 'rooms' || k === 'kind') { const i = f[k].indexOf(v); i >= 0 ? f[k].splice(i, 1) : f[k].push(v); if (v === '全部') f[k] = []; } else if (k === 'war') f.war = v; else if (k === 'sort') S.bk.sort = v;
+    keep();
+  });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-bk],[data-bkdev],[data-bkspace],[data-bkview],[data-bkroom],[data-bkadv],[data-bkitem],[data-bkoth],[data-bksym],[data-bkslot],[data-bktech],[data-bkck],[data-bkreply],[data-bkres],[data-askt],[data-askw]'); if (!t) return;
     const d = t.dataset, b = S.bk;
     const ta = document.getElementById('bkDesc'); if (ta && b) b.desc = ta.value; const sn = document.getElementById('bkSn'); if (sn && b && b.oth) b.oth.snv = sn.value;
-    if (d.bkdev) { b.dev = +d.bkdev; b.oth = null; return keep(); }
+    if (d.bkdev) { b.dev = +d.bkdev; b.oth = null; b.sp = null; return keep(); }
+    if (d.bkspace) { b.sp = d.bkspace; b.dev = null; b.oth = null; return keep(); }
+    if (d.bkview) { b.view = d.bkview; return keep(); }
+    if (d.bkroom) { b.view = 'room'; b.room = d.bkroom; return keep(); }
     if (d.bkitem) { b.item = d.bkitem; return keep(); }
     if (d.bkoth) { const [k, v] = d.bkoth.split('|'); b.oth[k] = b.oth[k] === v && k === 'photo' ? '' : v; if (k === 'photo' && /LINE/.test(v) && b.oth.photo) toast('已用 LINE 傳連結給' + EN() + '，拍完會自動帶進來'); return keep(); }
     if (d.bksym) { const i = b.sym.indexOf(d.bksym); if (b.t === 'care') b.sym = [d.bksym]; else i >= 0 ? b.sym.splice(i, 1) : b.sym.push(d.bksym); return keep(); }
@@ -302,9 +395,15 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     if (d.bkreply) { const [id, r] = d.bkreply.split('|'); const o = ORD().find(x => x.id === id); if (!o) return; o.reply = r; saveOrd(o); toast(STAFF[0] + '回覆了：LINE 和 App 已通知你'); S.msT2 = o.ty || 'fix'; S.stack = S.stack.filter(v => v !== 'bkwait'); if (S.stack[S.stack.length - 1] !== 'mysvc') S.stack.push('mysvc'); return render(); }
     if (d.bkres) { const o = ORD().find(x => x.id === d.bkres); if (!o || !o.snap) return; S.bk = Object.assign({}, o.snap, { step: 3, ask: o.reply === 'ws' ? '全國修繕工坊可以處理' : '原廠可以修', askId: o.id }); if (o.reply === 'ws') S.bk.oth = Object.assign({}, S.bk.oth); return go('bk'); }
     const a = d.bk; if (!a) return;
-    if (a === 'oth') { b.othOpen = true; b.dev = null; return render(); }
+    if (a === 'pick') { if (J.askStore) return J.askStore('其他'); }
+    if (a === 'sort') { const i = SORTS.findIndex(x => x[0] === (b.sort || 'due')); b.sort = SORTS[(i + 1) % SORTS.length][0]; return keep(); }
+    if (a === 'more') { b.more = !b.more; return keep(); }
+    if (a === 'adv') { b.adv = true; b.f = b.f || { rooms: [], kind: [], war: 'any' }; return render(); }
+    if (a === 'advBack' || a === 'advGo') { b.adv = false; if (a === 'advGo') { b.view = 'res'; } return render(); }
+    if (a === 'advClr') { b.f = { rooms: [], kind: [], war: 'any' }; b.q = ''; return render(); }
+    if (a === 'oth') { b.othOpen = true; b.dev = null; b.sp = null; return render(); }
     if (a === 'othBack') { b.othOpen = false; b.oth = null; return render(); }
-    if (a === 'next') { if (t.getAttribute('aria-disabled') === 'true') return toast(b.step === 0 ? '請先選一項' : b.step === 3 ? '請選時間' : '請先選一項'); b.step = Math.min(4, b.step + 1); return render(); }
+    if (a === 'next') { if (t.getAttribute('aria-disabled') === 'true') return toast(b.step === 0 ? '請先選一項' : b.step === 3 ? '請選時間' : '請先選一項'); if (b.m && b.step === 1) resolve(b); b.step = Math.min(4, b.step + 1); return render(); }
     if (a === 'edit0') { b.step = 0; return render(); }
     if (a === 'edit3') { b.step = 3; return render(); }
     if (a === 'ask') { const now = new Date(); const o = { id: 'Q' + now.getTime(), kind: 'ask', ty: 'fix', topic: '能不能修', q: `${label(b)}能不能修`, title: `${label(b)}能不能修`, created: ymd(now).slice(5), snap: JSON.parse(JSON.stringify(b)), reply: null }; saveOrd(o); S.bkAsk = o.id; S.bk = null; S.stack = S.stack.filter(v => v !== 'bk').concat('bkwait'); render(); return toast('已送給' + STAFF[0] + '，' + STAFF[2] + '回覆'); }

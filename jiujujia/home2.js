@@ -1,6 +1,6 @@
 // 揪居家｜首頁與入口改版（12/03 定稿確認版 4，使用者「照這樣改」）
 // ① 全國電子首頁「分享好生活」補照片 ② 揪居家主頁：四宮格改狀態清單（紅圈數字）＋為你推薦橫幅，拿掉「要處理的事」
-// ③ 家電檔案：最上面「需處理 N 項」（商品照、期限、一顆按鈕） ④ 會員中心：保固補貼＆線上報修 3 列＋原 App 雙色圖示
+// ③ 家電檔案：最上面「需處理 N 項」（商品照、期限、一顆按鈕） ④ 會員中心：保固補貼&線上報修 3 列＋原 App 雙色圖示
 // ⑤ 我的服務：家電維修／保養清洗／修繕安裝三頁同版型；狀態按鈕＋圈圈數字；搜尋與進階篩選；固定「預約○○」按鈕
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -116,14 +116,12 @@
 
   // ---------- ④ 會員中心 ----------
   function m1(view) {
-    const s = [...view.querySelectorAll('.sec')].find(e => e.textContent.trim() === '我的服務'); if (s) s.textContent = '揪居家';
     const rows = [...view.querySelectorAll('.row')];
     const rb = rows.find(r => r.textContent.trim().startsWith('報修與預約到府')); if (rb) rb.remove();
     [['家電檔案', 'wty'], ['我的服務', 'fix'], ['保固補貼紀錄', 'sub']].forEach(([t, ic]) => {
       const r = [...view.querySelectorAll('.row')].find(x => x.textContent.trim().startsWith(t) && !x.querySelector('.ric'));
       if (!r) return; const sp = r.querySelector('span'); r.style.display = 'flex'; r.style.alignItems = 'center';
       sp.insertAdjacentHTML('beforebegin', `<img class="ric" src="home/m1/${ic}.png" alt="">`); sp.style.flex = '1';
-      if (t === '我的服務') { const m = r.querySelector('.muted'); if (m) m.textContent = '家電維修、保養清洗、修繕安裝的進度與紀錄；從這裡預約'; }
     });
   }
 
@@ -142,8 +140,9 @@
   });
 
   // ---------- ⑤ 我的服務 ----------
-  const TYPES = [['fix', '家電維修', '冰箱、冷氣、洗衣機、電視壞了'], ['care', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備換電池'], ['ins', '修繕安裝', '水電、扶手、燈具、空調移機']];
-  const CTA = { fix: ['fix', '預約家電維修'], care: ['ac', '預約保養清洗'], ins: ['svc', '預約修繕安裝'] };
+  // D10（12/12）：家電維修＋修繕安裝合成「維修與安裝」，我的服務兩個分頁
+  const TYPES = [['rep', '維修與安裝', '家電壞了、家裡要修或要裝'], ['care', '保養清洗', '冷氣清洗、家電健檢、揪夜安設備換電池']];
+  const CTA = { rep: ['fix', '預約維修與安裝'], care: ['ac', '預約保養清洗'] };
   const FIELD = { fix: '能不能修', care: '下一步', ins: '下一步' };
   const typeOf = x => x.ty || (/家電維修/.test(x.k) ? 'fix' : /保養|設備問題/.test(x.k) ? 'care' : /空調/.test(x.k) ? (/清洗/.test(x.t) ? 'care' : 'ins') : 'ins');
   const stOf = x => x.done ? 'end' : /進行中|等你確認/.test(x.st[0]) ? 'doing' : 'acc';
@@ -159,8 +158,8 @@
   }
   V.mysvc = () => {
     const all = A() ? A().services().filter(x => (x.home || 'parents') === (S.home === 'mine' ? 'mine' : 'parents')) : []; // 12/05：只看目前這個家（單子記著是哪個家）
-    const tt = S.msT2 || 'fix', sf = S.msS || 'all', q = (S.msQ || '').trim();
-    const byT = k => all.filter(x => typeOf(x) === k);
+    const tt = S.msT2 === 'care' ? 'care' : 'rep', sf = S.msS || 'all', q = (S.msQ || '').trim();
+    const byT = k => all.filter(x => (typeOf(x) === 'care') === (k === 'care'));
     const L0 = byT(tt).filter(x => !q || (x.t + x.k + (x.id || '')).includes(q));
     const cnt = k => L0.filter(x => k === 'all' || stOf(x) === k).length;
     const L = L0.filter(x => sf === 'all' || stOf(x) === sf);

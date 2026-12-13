@@ -340,14 +340,6 @@
     if (v === 'nset' && r === 'family') put(view, 'freq', `<div class="card" data-s50freq="1"><b>提醒頻率</b>${row('保養摘要', '每月最多 1 次')}${row('保固到期', '到期前 30 天、7 天各 1 次')}${row('過保換機、1966 進度', '先由門市店員看過才通知')}<div class="muted" style="font-size:.85em;margin-top:4px">不想收到可以隨時關閉；長照相關不會發促銷訊息</div></div>`);
     if (v === 'wty' && r === 'family') put(view, 'care', `<div class="card" data-s50care="1"><b>已過保 3 台</b><div class="muted" style="font-size:.88em;margin:4px 0 8px">先修好再決定要不要換：修理會員 2 年 NT$1,200（示範），每次修理自付 NT$300</div><button type="button" class="btn ghost" data-go="cmpfix">看修或換新比較</button></div>`, 'start');
     if (v === 'wsub' && r === 'family') put(view, 'ltcw', `<div class="pad" data-s50ltcw="1"><button type="button" class="btn ghost" data-go="ltc">準備 1966 申請</button></div>`);
-    if (v === 'm1' && r === 'family' && !view.querySelector('[data-s52grid]')) { // S52：常用四格（實心色塊＋文字），不加第二顆浮動鈕
-      const svc = [...view.querySelectorAll('.scroll .row')].find(x => /我的服務/.test(x.textContent)), wty = [...view.querySelectorAll('.scroll .row')].find(x => /保固補貼紀錄/.test(x.textContent));
-      const ga = n => n && n.getAttribute('data-go') ? `data-s50="tgo|${n.getAttribute('data-go')}"` : ''; // 不重複 data-go，避免和清單列撞名
-      const box = (view.querySelector('.scroll .card') || null);
-      const html = `<div class="card s52grid" data-s52grid="1"><b>揪居家常用</b><div class="s52tiles"><button type="button" class="s52tile t1" ${ga(svc) || 'data-s50="tgo|svp"'}>我的服務<small>維修保養進度</small></button><button type="button" class="s52tile t2" ${ga(wty) || 'data-s50="tgo|wty"'}>保固<small>到期與補貼</small></button><button type="button" class="s52tile t3" data-s50="tgo|ltc" data-s50m1="1">1966 申請準備卡<small>不代辦</small></button><button type="button" class="s52tile t4" data-s50="tgo|cm" data-s50m1="2">揪居家社群<small>案例與問答</small></button></div></div>`;
-      const anchor = [...view.querySelectorAll('.scroll .card')].find(c => /購買紀錄/.test(c.textContent) && /折價券/.test(c.textContent)) || box;
-      put(view, 'm1g', html, anchor || 'start');
-    }
     if (v === 'rwr' && r === 'family') put(view, 'pub', `<button type="button" class="card row s50rowbtn" data-s50="pub" aria-pressed="${!!st.pub}" data-s50pub="1" style="width:calc(100% - 40px)"><span>同意將這次完工匿名公開為案例<small class="muted" style="display:block">去掉臉、門牌與地址；可隨時撤回</small></span><span class="tag">${st.pub ? '已同意' : '不公開'}</span></button>`);
     if (v === 'u0') { // S52：新手關卡＋本月目標＋團隊進度（不做個人排行）
       const lv = [['隱私與安全測驗', st.pqPass], ['第一個陪同觀察', false], ['第一支短影音', false]], curI = lv.findIndex(x => !x[1]);

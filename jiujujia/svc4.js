@@ -85,6 +85,7 @@
 .s28strip{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:4px;scrollbar-width:none}
 .s28d{flex:none;width:46px;border:1px solid #E3E3E3;border-radius:10px;text-align:center;padding:6px 0 5px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
 .s28d small{display:block;font-size:.72em;color:var(--muted)}.s28d b{display:block;font-size:1.05em}.s28d i{display:block;width:6px;height:6px;border-radius:50%;background:var(--brand);margin:3px auto 0}
+.s28d em{display:block;font-style:normal;font-size:.68em;color:var(--muted);margin-top:2px}.s28d[aria-pressed="true"] em{color:#FAD5DD}.s28d.off em{color:#BBB}.s28d i{display:none}.s28rec.none{border-color:#E3E3E3;background:#fff}.s28rec .pk{font:inherit;border:0;background:none;color:var(--brand);font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}
 .s28d.off{background:#F2F2F2;color:#BBB;border-color:#EEE;cursor:default}.s28d.off small{color:#CCC}.s28d.off i{background:transparent}.s28d.few i{background:#E8A33D}
 .s28d[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}.s28d[aria-pressed="true"] small{color:#FAD5DD}.s28d[aria-pressed="true"] i{background:#fff}
 .s28lg{display:flex;gap:12px;font-size:.76em;color:var(--muted);margin-top:8px}.s28lg span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle;background:var(--brand)}.s28lg .f:before{background:#E8A33D}.s28lg .x:before{background:#CCC}
@@ -104,42 +105,72 @@
   const T2 = ['09:00–11:00', '11:00–13:00', '14:00–16:00', '16:00–18:00'];
   const st28 = k => { S.s28 = S.s28 || {}; return S.s28[k] || (S.s28[k] = {}); };
   const dayOff = d => { const n = Math.round((d - day0()) / 864e5); return n < 2 || d.getDay() === 0 || d.getDay() === 6; };
-  const dayFew = d => d.getDate() % 4 === 0;
+  // D1（12/12）：忙碌度分三級，規則放這一處。到府＝師傅排程（已派工單數÷出勤師傅數）；到店＝門市監視器即時人數；示範用固定規則算
+  const LV_HOME = ['較空', '普通', '較忙'];
+  const DAYLV = [2, 0, 1, 0, 1, 0], SLP = [1, 0, 2, 1];
+  const dayLv = d => { const n = Math.round((d - day0()) / 864e5); if (n === 0 && localStorage.getItem('jjj_store_busy') === '1') return 2; /* 店員按「現在很忙」 */ return n >= 0 && n < DAYLV.length ? DAYLV[n] : (d.getDate() * 5 + d.getMonth()) % 3; };
+  const lvLab = o => o.levels || LV_HOME;
   const slotSt = (d, i) => { const h = (d.getDate() * 7 + i * 3 + d.getMonth()) % 9; return h === 0 ? { full: true } : { left: 1 + (h % 3) }; };
-  // 依模式產生某一天的時段：[{id, t, sub, full}]
+  // 依模式產生某一天的時段：[{id, t, sub, full, lv}]
   function slotsOf(o, d) {
-    if (o.list) return o.list.filter(x => x.d === iso(d)).map(x => ({ id: x.id, t: x.t, sub: x.full ? '額滿' : '可預約', full: x.full }));
+    const lb = lvLab(o);
+    if (o.list) return o.list.filter(x => x.d === iso(d)).map((x, i) => { const lv = (dayLv(d) + SLP[i % 4]) % 3; return { id: x.id, t: x.t, sub: x.full ? '額滿' : lb[lv], full: x.full, lv }; });
     if (dayOff(d)) return [];
-    return T2.map((t, i) => { const s = slotSt(d, i); return { id: t, t, sub: s.full ? '額滿' : '剩 ' + s.left + ' 組', full: s.full }; });
+    return T2.map((t, i) => { const s = slotSt(d, i), lv = (dayLv(d) + SLP[i % 4]) % 3; return { id: t, t, sub: s.full ? '額滿' : '剩 ' + s.left + ' 組｜' + lb[lv], full: s.full, lv }; });
   }
-  const dayState = (o, d) => { const L = slotsOf(o, d); if (!L.length || L.every(x => x.full)) return 'off'; return o.list ? '' : dayFew(d) ? 'few' : ''; };
+  // 日期格：休（沒有時段）、額滿、或當天忙碌度
+  function dayInfo(o, d) {
+    const L = slotsOf(o, d); if (!L.length) return { k: 'off', lab: '休' }; const A = L.filter(x => !x.full); if (!A.length) return { k: 'off', lab: '額滿' };
+    const lv = dayLv(d); return { k: lv === 2 ? 'few' : '', lab: lvLab(o)[lv] };
+  }
+  const dayState = (o, d) => dayInfo(o, d).k;
   function recOf(o) {
     if (o.fixed && fromIso(o.fixed.d) > day0()) return o.fixed; // 門市排定已過期就改推最快可到府
-    for (let i = 0; i < 45; i++) { const d = new Date(day0().getTime() + i * 864e5), L = slotsOf(o, d).filter(x => !x.full); if (L.length) return { d: iso(d), t: L[0].t, id: L[0].id }; }
-    return null;
+    let first = null;
+    for (let i = 0; i < 45; i++) { const d = new Date(day0().getTime() + i * 864e5), L = slotsOf(o, d).filter(x => !x.full); if (!L.length) continue;
+      if (!first) first = { d: iso(d), t: L[0].t, id: L[0].id };
+      const g = L.find(x => x.lv === 0); if (g && i < 10) return { d: iso(d), t: g.t, id: g.id }; } // 先挑最不忙的時段
+    return first;
   }
-  // 目前選定：{d, t, id}；沒選過就用推薦
-  function pick(o) { const s = st28(o.key); if (o.list) { const x = o.list.find(y => y.id === S.slot); return x ? { d: x.d, t: x.t, id: x.id } : null; } return s.t ? s : recOf(o); }
+  // 過期的選擇清掉：日期早於日期列第一天、或時段已額滿／不存在（每次畫之前先檢查）
+  function clean(o, s) {
+    const start = day0().getTime() + (o.list ? 0 : 1) * 864e5;
+    if (s.d && fromIso(s.d).getTime() < start) { s.d = s.t = s.id = null; s.none = false; }
+    if (!o.list && s.t && !(s.d && slotsOf(o, fromIso(s.d)).some(x => x.t === s.t && !x.full))) { s.t = s.id = null; }
+    if (o.list && S.slot && !o.list.some(y => y.id === S.slot && !y.full)) S.slot = null;
+  }
+  // 目前選定：{d, t, id}；沒動過就用推薦；換了日期（none）就是沒選
+  function pick(o) { const s = st28(o.key); if (o.list) { const x = o.list.find(y => y.id === S.slot); return x ? { d: x.d, t: x.t, id: x.id } : null; } return s.t ? s : s.none ? null : recOf(o); }
   const fmt28 = p => p ? mdw(fromIso(p.d)) + p.t : '';
-  J.s28val = (key, o) => { const s = (S.s28 || {})[key]; if (s && s.t) return fmt28(s); return o ? fmt28(recOf(Object.assign({ key }, o))) : ''; };
+  J.s28val = (key, o) => { const s = (S.s28 || {})[key]; if (s && s.t) return fmt28(s); if (s && s.none) return ''; return o ? fmt28(recOf(Object.assign({ key }, o))) : ''; };
   J.s28 = function (o) {
-    if (o.fixed && !(fromIso(o.fixed.d) > day0())) o = Object.assign({}, o, { fixed: null, recLab: '最快可到府' });
-    const s = st28(o.key), rec = recOf(o), p = pick(o), selD = s.d || (p && p.d) || (rec && rec.d) || iso(day0());
-    const days = []; for (let i = 0; i < 14; i++) days.push(new Date(day0().getTime() + (i + (o.list ? 0 : 1)) * 864e5));
+    if (o.fixed && !(fromIso(o.fixed.d) > day0())) o = Object.assign({}, o, { fixed: null, recLab: '系統建議' });
+    const s = st28(o.key); clean(o, s);
+    const rec = recOf(o);
+    if (o.list && !s.none && !S.slot && rec) S.slot = rec.id; // 到店預設放系統建議（已選），換日期才清掉
+    const p = pick(o), selD = s.d || (p && p.d) || (rec && rec.d) || iso(day0()), n0 = o.list ? 0 : 1, lb = lvLab(o);
+    let cnt = 14; const k = Math.round((fromIso(selD) - day0()) / 864e5) - n0 + 1; if (k > cnt) cnt = k + 2; // 月曆選到第 14 天以後，日期列跟著拉長
+    const days = []; for (let i = 0; i < cnt; i++) days.push(new Date(day0().getTime() + (i + n0) * 864e5));
     const L = slotsOf(o, fromIso(selD));
     const tb = x => o.list ? `data-slot="${esc(x.id)}"` : `data-s28="${o.key}|t|${esc(selD)}|${esc(x.t)}"`;
     const recOn = !!(p && rec && p.d === rec.d && p.t === rec.t);
     const warn = typeof o.warn === 'function' ? o.warn(p) : o.warn;
+    const pS = p ? slotsOf(o, fromIso(p.d)).find(x => x.t === p.t) : null;
+    const recS = rec ? slotsOf(o, fromIso(rec.d)).find(x => x.t === rec.t) : null;
+    // 上方一張卡：已選（預設是系統建議）；換日期後顯示「請選時段」，不另放已選摘要列
+    const top = !rec ? '<div class="muted">近期沒有可預約的時段</div>'
+      : p ? `<div class="s28rec" data-s28card="1" aria-pressed="${recOn}"><span><small>${recOn ? '已選｜' + esc(o.recLab || '系統建議') : '已選'}</small><b>${fmt28(p)}</b><small>${recOn ? esc(o.recSub || (pS && !pS.full ? lb[pS.lv] : '')) : esc(pS ? pS.sub : '')}</small></span><button class="pk" data-s28="${o.key}|${recOn ? 'clr' : 'rec'}">${recOn ? '換一個' : '改回建議'}</button></div>`
+      : `<div class="s28rec none" data-s28card="1" aria-pressed="false"><span><small>尚未選時段</small><b>請選 ${mdw(fromIso(selD))} 的時段</b><small>建議：${fmt28(rec)}${recS && !recS.full ? '｜' + esc(recS.sub) : ''}</small></span><button class="pk" data-s28="${o.key}|rec">選建議</button></div>`;
     return `<div class="card s28" data-s28box="${o.key}"><div class="lab">${esc(o.title)}</div>
-      ${rec ? `<button class="s28rec" ${o.list ? `data-slot="${esc(rec.id)}"` : `data-s28="${o.key}|rec"`} aria-pressed="${recOn}"><span><small>${esc(o.recLab || '最快可到府')}</small><b>${fmt28(rec)}</b><small>${esc(o.recSub || '')}</small></span><span class="pk">${recOn ? '已選' : '選這個'}</span></button>` : '<div class="muted">近期沒有可預約的時段</div>'}
+      ${top}
       <div class="lab" style="margin-top:14px"><span>或選其他時間</span><button data-s28="${o.key}|cal">看月曆 ›</button></div>
-      <div class="s28strip" role="listbox" aria-label="日期">${days.map(d => { const k = dayState(o, d); return `<button class="s28d ${k}" data-s28="${o.key}|d|${iso(d)}" aria-pressed="${iso(d) === selD}" ${k === 'off' ? 'aria-disabled="true"' : ''} aria-label="${mdw(d)}${k === 'off' ? '，額滿或休息' : ''}"><small>${WK[d.getDay()]}</small><b>${d.getDate()}</b><i></i></button>`; }).join('')}</div>
-      <div class="s28lg"><span>有空</span><span class="f">快滿</span><span class="x">額滿／休息</span></div>
-      <div class="s28sl">${L.length ? L.map(x => `<button ${tb(x)} aria-pressed="${!!(p && p.d === selD && p.t === x.t)}" ${x.full ? 'disabled' : ''}>${esc(x.t)}<small>${rec && rec.d === selD && rec.t === x.t ? esc(o.recLab || '最快可到府') : esc(x.sub)}</small></button>`).join('') : '<div class="muted" style="grid-column:1/3;font-size:.88em">這天額滿或休息，請選其他日期</div>'}</div>
+      <div class="s28strip" role="listbox" aria-label="日期">${days.map(d => { const di = dayInfo(o, d); return `<button class="s28d ${di.k === 'few' ? 'few' : di.k}" data-s28="${o.key}|d|${iso(d)}" aria-pressed="${iso(d) === selD}" ${di.k === 'off' ? 'aria-disabled="true"' : ''} aria-label="${mdw(d)}，${di.lab}"><small>${WK[d.getDay()]}</small><b>${d.getDate()}</b><em>${di.lab}</em></button>`; }).join('')}</div>
+      <div class="muted" style="margin:10px 0 0;font-size:.86em">${mdw(fromIso(selD))}可預約的時段</div>
+      <div class="s28sl">${L.length ? L.map(x => `<button ${tb(x)} aria-pressed="${!!(p && p.d === selD && p.t === x.t)}" ${x.full ? 'disabled' : ''}>${esc(x.t)}<small>${esc(x.sub)}${!o.list && rec && rec.d === selD && rec.t === x.t ? '｜建議' : ''}</small></button>`).join('') : '<div class="muted" style="grid-column:1/3;font-size:.88em">這天額滿或休息，請選其他日期</div>'}</div>
       ${warn ? `<div class="s28warn">${warn}</div>` : ''}${o.note ? `<div class="muted" style="font-size:.82em;margin-top:8px">${o.note}</div>` : ''}${s.cal ? cal(o, selD) : ''}</div>`;
   };
   function cal(o, selD) {
-    const s = st28(o.key), base = day0(), m0 = new Date(base.getFullYear(), base.getMonth() + (s.m || 0), 1), last = new Date(base.getTime() + 45 * 864e5);
+    const s = st28(o.key), base = day0(), m0 = new Date(base.getFullYear(), base.getMonth() + (s.m || 0), 1), last = new Date(base.getTime() + 45 * 864e5), lb = lvLab(o);
     const lead = m0.getDay(), n = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), C = [];
     for (let i = 0; i < lead; i++) C.push('<span></span>');
     for (let i = 1; i <= n; i++) { const d = new Date(m0.getFullYear(), m0.getMonth(), i); if (d <= base || d > last) { C.push(`<span class="c">${i}</span>`); continue; }
@@ -147,7 +178,7 @@
     return `<div class="rbBg" data-s28="${o.key}|calx"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="月曆"><div class="grab"></div>
       <div class="s28mh"><button data-s28="${o.key}|m|-1" ${(s.m || 0) <= 0 ? 'disabled' : ''} aria-label="上個月">‹</button><span>${m0.getFullYear()} 年 ${m0.getMonth() + 1} 月</span><button data-s28="${o.key}|m|1" ${(s.m || 0) >= 1 ? 'disabled' : ''} aria-label="下個月">›</button></div>
       <div class="s28cal">${[...WK].map(w => `<span class="w">${w}</span>`).join('')}${C.join('')}</div>
-      <div class="s28lg" style="justify-content:center"><span>有空</span><span class="f">快滿</span><span class="x">額滿／休息</span></div>
+      <div class="s28lg" style="justify-content:center"><span>${lb[0]}、${lb[1]}</span><span class="f">${lb[2]}</span><span class="x">額滿／休息</span></div>
       <button class="btn ghost" style="margin-top:12px" data-s28="${o.key}|calx">關閉</button></div></div>`;
   }
   document.addEventListener('click', e => {
@@ -157,10 +188,15 @@
     if (a === 'cal') { s.cal = true; return keep(); }
     if (a === 'm') { s.m = Math.max(0, Math.min(1, (s.m || 0) + Number(v))); return keep(); }
     if (t.getAttribute('aria-disabled') === 'true') return;
-    if (a === 'rec') { const o = REG[k]; const r = o && recOf(o); if (r) Object.assign(s, { d: r.d, t: r.t, id: r.id }); return keep(); }
-    if (a === 'd' || a === 'cd') { s.d = v; if (s.t && !(REG[k] && slotsOf(REG[k], fromIso(v)).some(x => x.t === s.t && !x.full))) s.t = null; if (a === 'cd') s.cal = false; if (REG[k] && REG[k].list) { const x = REG[k].list.find(y => y.d === v && !y.full); S.slot = x ? x.id : null; } return keep(); }
-    if (a === 't') { Object.assign(s, { d: v, t: w, id: w }); return keep(); }
+    // 換一個：清掉目前選的，留在同一天，上方卡片改顯示「請選時段」
+    if (a === 'clr') { s.t = s.id = null; s.none = true; if (REG[k] && REG[k].list) S.slot = null; return keep(); }
+    if (a === 'rec') { const o = REG[k]; const r = o && recOf(o); if (r) { Object.assign(s, { d: r.d, t: r.t, id: r.id, none: false }); if (o.list) S.slot = r.id; } return keep(); }
+    // 換日期一律清掉原本的時段（不自動代選、不沿用同一時間），要客人自己點
+    if (a === 'd' || a === 'cd') { s.d = v; s.t = s.id = null; s.none = true; if (a === 'cd') s.cal = false; if (REG[k] && REG[k].list) S.slot = null; return keep(); }
+    if (a === 't') { Object.assign(s, { d: v, t: w, id: w, none: false }); return keep(); }
   });
+  // 日期列自動捲到選的那天（月曆選的日子在列上看得到）
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => { (view || document).querySelectorAll('.s28strip').forEach(st => { const b = st.querySelector('[aria-pressed="true"]'); if (b) st.scrollLeft = Math.max(0, b.offsetLeft - st.offsetLeft - (st.clientWidth - b.offsetWidth) / 2); }); });
   // 每次畫 S28 時登記設定，點擊時才知道規則
   const REG = {};
   const s28 = o => { REG[o.key] = o; return J.s28(o); };

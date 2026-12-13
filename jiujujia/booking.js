@@ -272,9 +272,9 @@
   // 預約時間選擇（S28）：只換選時間那一段
   const home = p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家');
   const T28 = {
-    rbs: st => ({ key: 'rbs', title: '希望到府的時間', recLab: '最快可到府', recSub: st.n + '｜全國修繕工坊', warn: home }),
-    rbfix: () => ({ key: 'rbfix', title: '希望檢測的時間', recLab: '最快可到府檢測', recSub: '原廠服務站（會再電話確認）', warn: p => '原廠會依這個時間電話確認；' + home(p).replace('；', '，') }),
-    rbac: a => ({ key: 'rbac', title: a.how === 'survey' ? '希望場勘的時間' : '希望施工的時間', recLab: a.how === 'survey' ? '最快可到府場勘' : '最快可到府施工', recSub: '建工二門市｜全國修繕工坊', warn: home }),
+    rbs: st => ({ key: 'rbs', title: '希望到府的時間', recSub: st.n + '｜全國修繕工坊', warn: home }),
+    rbfix: () => ({ key: 'rbfix', title: '希望檢測的時間', recSub: '原廠服務站（會再電話確認）', warn: p => '原廠會依這個時間電話確認；' + home(p).replace('；', '，') }),
+    rbac: a => ({ key: 'rbac', title: a.how === 'survey' ? '希望場勘的時間' : '希望施工的時間', recSub: '建工二門市｜全國修繕工坊', warn: home }),
   };
   const when = k => (J.s28val ? J.s28val(k, T28[k] ? T28[k](k === 'rbs' ? ST((S.rb || {}).store) : k === 'rbac' ? (S.rba || {}) : {}) : null) : '');
 

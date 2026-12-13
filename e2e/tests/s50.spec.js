@@ -41,8 +41,8 @@ test('S50 家人：1966 申請準備卡要長輩同意才能產生摘要；不�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'm1');
-  await expect(page.locator('#view [data-s50m1="1"]')).toContainText('1966 申請準備卡');
-  await page.click('#view [data-s50m1="1"]'); await page.waitForTimeout(300);
+  // C1：會員中心拿掉四宮格，1966 申請準備卡改從「保固補貼紀錄」進
+  await page.click('#view .row[data-go="wsub"]'); await page.click('#view [data-go="ltc"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('不代辦、不保證核准');
   await expect(page.locator('[data-s50="ltcout"]')).toBeDisabled();
   await page.click('[data-s50="ltcok"]');
@@ -203,7 +203,10 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await go(page, 'm1');
-  await expect(page.locator('#view [data-s52grid] .s52tile')).toHaveCount(4);
+  // C1（12/12）：四宮格與點數、折價券兩格已拿掉，改回清單列
+  await expect(page.locator('#view [data-s52grid]')).toHaveCount(0);
+  await expect(page.locator('#view')).toContainText('保固補貼&線上報修');
+  await expect(page.locator('#view')).not.toContainText('會員折價券');
   await go(page, 'x35d');
   await expect(page.locator('#view [data-s54spec]')).toContainText('約 2 小時');
   await expect(page.locator('#view [data-s54bar]')).toContainText('請門市店員報價');

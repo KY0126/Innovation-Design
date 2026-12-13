@@ -65,10 +65,10 @@ test('家電維修：5 步送出，服務進度第 1 段是原廠報價確認；
   const errs = await login(page, '0912000002');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.go('rb'); });
   // 12/03 定稿確認版 4：報修改成 5 步；送出後在「我的服務 › 家電維修」看進度
-  await page.click('[data-bkgo=fix]');
+  await page.click('[data-bkgo=rep]');
   await page.locator('[data-bkdev]').filter({ hasText: '洗衣機' }).click();
   await page.click('[data-bk=next]'); await page.click('[data-bksym="異音"]'); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
-  await page.locator('[data-bkslot]').nth(2).click(); await page.click('[data-bk=next]');
+  await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').nth(2).click(); await page.click('[data-bk=next]');
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
   await page.click('[data-bk=toSvc]');
   await expect(page.locator('.top h1')).toHaveText('我的服務');
