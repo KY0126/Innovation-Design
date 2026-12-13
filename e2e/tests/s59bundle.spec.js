@@ -118,17 +118,17 @@ test('截圖：x35d 手機版', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openPlan(page);
   const sc = page.locator('#view .scroll');
-  await page.screenshot({ path: '/home/claude/mock-home/s59impl_x35d_top.png' });
+  await page.screenshot({ path: test.info().outputPath('s59impl_x35d_top.png') });
   await page.locator('#view [data-s59]').scrollIntoViewIfNeeded();
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
-  await page.screenshot({ path: '/home/claude/mock-home/s59impl_x35d_bundle.png' });
+  await page.screenshot({ path: test.info().outputPath('s59impl_x35d_bundle.png') });
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59add]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
-  await page.screenshot({ path: '/home/claude/mock-home/s59impl_x35d_addon.png' });
+  await page.screenshot({ path: test.info().outputPath('s59impl_x35d_addon.png') });
   await sc.evaluate(e => { e.scrollTop = e.scrollHeight; });
-  await page.screenshot({ path: '/home/claude/mock-home/s59impl_x35d_bar.png' });
+  await page.screenshot({ path: test.info().outputPath('s59impl_x35d_bar.png') });
   await page.evaluate(() => { window.JJJ.S.esp = 'light'; window.JJJ.go('esprod'); });
   await page.waitForSelector('#view .espd');
-  await page.screenshot({ path: '/home/claude/mock-home/s59impl_shop_light.png' });
+  await page.screenshot({ path: test.info().outputPath('s59impl_shop_light.png') });
 });
 
 test('第三款組合包 b3（夜燈＋防滑＋扶手組 $6,799）：門市店員建立方案後存成 b3，家庭 App 與門市電腦版都顯示扶手組；adv 仍是揪全家', async ({ page }) => {

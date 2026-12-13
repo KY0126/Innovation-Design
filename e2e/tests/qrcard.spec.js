@@ -59,6 +59,6 @@ test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張�
   await page.emulateMedia({ media: 'screen' });
   await page.evaluate(() => { window.__p = 0; window.print = () => { window.__p++; }; });
   await page.click('[data-shprint]'); expect(await page.evaluate(() => window.__p)).toBe(1);
-  await page.screenshot({ path: '/home/claude/mock-home/qrimpl_admin_1280.png', fullPage: false });
+  await page.screenshot({ path: test.info().outputPath('qrimpl_admin_1280.png'), fullPage: false });
   expect(errs).toEqual([]);
 });
