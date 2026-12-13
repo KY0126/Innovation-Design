@@ -26,11 +26,12 @@ test('B1/B2 最新有四個分頁；社群分推薦、追蹤、看板；貼文�
   await page.click('[data-s54b="tab|act"]');
   await expect(page.locator('#view [data-s54b="tab|act"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#view')).toContainText('全國電子年度好物大賞 2027');
-  await page.click('[data-s54b="tab|comm"]'); await page.click('[data-s54b="more|comm"]');
-  await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
+  await page.click('[data-s54b="tab|comm"]');
   await expect(page.locator('#view')).toContainText('爸媽家最近有什麼小困擾？');
   await expect(page.locator('#view .s52fab')).toHaveCount(0); // 右下發文浮動鈕拿掉
   await expect(page.locator('#view .aifab')).toHaveCount(1); // 全 App 只留揪揪一顆
+  await page.click('[data-s54b="more|comm"]');
+  await expect(page.locator('#view [data-s54b^="csub|"]')).toHaveText(['推薦', '追蹤', '看板']);
   // 貼文最多兩行：第一行名字、第二行一個徽章
   const posts = page.locator('#view .s54bpost');
   expect(await posts.count()).toBeGreaterThan(3);

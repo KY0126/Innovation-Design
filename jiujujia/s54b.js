@@ -187,13 +187,14 @@
     const body = k === 'share' ? chipRow('share', NC.share) + `<div class="s60sec" style="margin:0">${shareList(pick('share', SHARE))}</div>` : k === 'vid' ? chipRow('vid', NC.vid) + `<div class="s60sec" style="margin:0">${vidCards(pick('vid', VIDS))}</div>` : chipRow('act', NC.act) + `<div class="s60sec" style="margin:0">${actCards()}</div>`;
     return `${hdr(n)}<div class="scroll" style="padding-top:0">${body}<div style="height:24px"></div></div>`; };
   const s60jump = k => { const sc = document.querySelector('#view .scroll'), sec = document.getElementById('s60-' + k), tb = document.querySelector('#view .s60tabs'); if (!sc || !sec) return;
-    st.tab = k; save(); s60mark(k); s60lock = Date.now() + 900; sc.scrollTo({ top: s60y(sc, sec) - (tb ? tb.offsetHeight : 0), behavior: 'smooth' }); };
+    st.tab = k; save(); s60mark(k); s60lock = Date.now() + 900; const zk = sc.getBoundingClientRect().height / (sc.offsetHeight || 1) || 1; // 電腦版外框有縮放，換算回實際捲動距離
+    sc.scrollTo({ top: sc.scrollTop + (sec.getBoundingClientRect().top - (tb ? tb.getBoundingClientRect().bottom : sc.getBoundingClientRect().top)) / zk, behavior: 'smooth' }); };
   const s60y = (sc, el) => sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top;
   let s60lock = 0; // 點分頁捲動途中不改底線，避免頁尾不夠長時跳到最後一段
   const s60mark = k => document.querySelectorAll('#view .s60tabs [data-s54b^="tab|"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s54b === 'tab|' + k)));
   document.addEventListener('scroll', e => { const sc = e.target; if (Date.now() < s60lock) return; if (!sc.classList || !sc.classList.contains('scroll') || !sc.querySelector('.s60tabs')) return;
-    const tb = sc.querySelector('.s60tabs'), y = sc.scrollTop + tb.offsetHeight + 12; let cur = 'share';
-    sc.querySelectorAll('[data-s60]').forEach(s => { if (s60y(sc, s) <= y) cur = s.dataset.s60; });
+    const tb = sc.querySelector('.s60tabs'), lim = tb.getBoundingClientRect().bottom + 12; let cur = 'share';
+    sc.querySelectorAll('[data-s60]').forEach(s => { if (s.getBoundingClientRect().top <= lim) cur = s.dataset.s60; });
     if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = 'comm';
     s60mark(cur); }, true);
   V.cm = () => { const n = userPosts().length; if (n > (st.seenU || 0)) { st.csub = 'rec'; st.seenU = n; save(); } return cmPage(); }; // 剛發完文回到推薦，看得到自己的貼文
