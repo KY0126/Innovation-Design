@@ -48,7 +48,7 @@ test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張�
   await expect(c.locator('.shb b')).toContainText('感應夜燈');
   const price = await page.evaluate(() => window.JJJSHOP.BY.light.price);
   await expect(c.locator('.shp')).toHaveText('$' + price.toLocaleString('en-US'));
-  await expect(c.locator('.shb small').first()).toHaveText('米家');
+  await expect(c.locator('.shb small').first()).toHaveText('IRIS OHYAMA');
   // QR 是真的：矩陣第一列有 finder 圖樣，且各卡 QR 不同
   const m = await page.evaluate(() => JJJSHELF.qrMatrix(JJJSHELF.linkOf('light', 'cq')).map(r => r.map(Number).join('')));
   expect(m.length).toBeGreaterThanOrEqual(21); expect(m[0].slice(0, 7)).toBe('1111111');
