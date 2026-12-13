@@ -115,14 +115,14 @@
     let body = '', cta = '<button class="btn" data-wcreate="1">許一個揪心願</button>';
     if (sub === 'pub') {
       const f = st.pc.pub, L = PUBS.filter(p => f === 'all' || p.k === f);
-      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">擴展期開放</div>';
+      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">未開放，點按鈕看說明</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">基金會、社福團體、社區據點發起的專案</div>${ruleRow('pub', '受益戶由立案單位轉介，不公開個人資料。', '公益專案由立案單位發起，全國電子門市協助收件與轉送；受益戶的姓名、住址都不會公開。以下是全國電子過去實際做過的合作。')}
         ${chipRow('pub', [['all', '全部', PUBS.length], ['募集中', '募集中', 0], ['施工中', '施工中', 0], ['已完成', '已完成', PUBS.filter(p => p.k === '已完成').length]])}</div>
         ${L.map((p, i) => projCard('pub', PUBS.indexOf(p), p, '看活動成果')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}
         <div class="pad muted" style="font-size:.85em">以上是全國電子做過的公益合作</div>`;
     } else if (sub === 'corp') {
       const f = st.pc.corp, L = CORPS.filter(p => f === 'all' || p.k === f), n = k => CORPS.filter(p => p.k === k).length;
-      cta = '<button class="btn" data-go="wcorp">企業合作提案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">擴展期開放</div>';
+      cta = '<button class="btn" data-go="wcorp">企業合作提案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">未開放，點按鈕看說明</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">企業、品牌和全國電子一起做的合作專案</div>${ruleRow('corp', '家人可以許願想要的合作，企業也可以提案。', '家人在家庭分頁許下的心願，總部會整理後邀請合適的企業；企業想一起做，按下方「企業合作提案」，由全國電子總部評估。')}
         ${chipRow('corp', [['all', '全部', CORPS.length], ['汰舊換新', '汰舊換新', n('汰舊換新')], ['新品引進', '新品引進', n('新品引進')]])}</div>
         ${L.map(p => projCard('corp', CORPS.indexOf(p), p, '看合作內容')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}`;
