@@ -22,7 +22,7 @@
   const MATS = [
     { key: 'bath', name: '浴室地板', why: '止滑條貼法', opts: ['磁磚', '木地板', '塑膠地板', '石材'] },
     { key: 'wall', name: '走廊牆面', why: '夜燈固定方式', opts: ['水泥牆', '木板牆', '磁磚牆', '輕隔間'] },
-    { key: 'door', name: '大門門框', why: '門窗感測器貼法', opts: ['鋁框', '木框', '鐵框'] },
+    { key: 'door', name: '大門門框', why: '動作感應器貼法', opts: ['鋁框', '木框', '鐵框'] },
   ];
   const UNSURE = '待店員確認';
   const fmtU = (cm, unit) => (unit === '公尺' ? Math.round(cm / 10) / 10 : Math.round(cm * 2) / 2);

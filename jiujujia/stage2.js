@@ -76,12 +76,12 @@
   Object.assign(V, {
     // 入口：擴展期與延伸期功能總覽
     x0: () => page('揪居家接下來會開放', `
-      <div class="card"><b>目前營運階段：${PHASES[ph()]}</b><div class="muted" style="font-size:.85em;margin-top:4px">試點只做揪夜安。決策點二（試點結束、四項門檻同時達標）通過後開放擴展期；決策點三（單店約 194 戶〔待重算〕）通過後開放延伸期。</div></div>
+      <div class="card"><b>目前營運階段：${PHASES[ph()]}</b><div class="muted" style="font-size:.85em;margin-top:4px">試點只做揪夜安。決策點二（試點結束、四項門檻同時達標）通過後開放擴展期；決策點三（單店約 140 戶打平〔試算〕）通過後開放延伸期。</div></div>
       <div class="ly"><h3>擴展期｜同一個家多顧幾個地方</h3></div>
       <div class="card" style="padding:4px 14px">
         ${row('x35', '情境方案', '全國電子商品配成家裡的 10 個情境', 1)}
         ${row('x24', '全家場域方案', '揪食光 +200、揪團聚 +150、揪清爽 +100', 1)}
-        ${row('x26', '揪全家：全屋方案', '每月 699 元（價格待重算）', 1)}
+        ${row('x26', '揪全家：全屋方案', '一次付清 $11,499，或每月 $479 × 24 期〔金額示範〕', 1)}
         ${row('x30', '長輩關懷 2.0', '家裡現有的家電也能接入', 1)}
         ${row('x31', '揪夜安進階影像版', '長輩本人同意才裝，預設仍不裝鏡頭', 1)}
         ${row('x32', '揪食光：節氣食譜', '合作主廚食譜與節氣共煮', 1)}
@@ -131,13 +131,14 @@
       const all = add.length === 3;
       const rel = (window.JJJSC || []).map((c, i) => [c, i]).filter(([c]) => !/^揪夜安/.test(c.k));
       return page('揪全家｜全屋方案', `${bar(1)}
-      <div class="card" ><b style="font-size:1.1em">揪全家　每月 NT$ 699（價格待重算）</b>
-      <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・安心等級服務：門市店員每月關心、年度健檢<br>・首年設定費減免</div></div>
+      <div class="card" ><b style="font-size:1.1em">揪全家　一次付清 NT$ 11,499</b>
+      <div class="rs" style="margin-top:2px"><s>原價 $12,799</s>　省 $1,300；或以租代買每月 $479 × 24 期（0 利率、免押金）〔金額示範〕</div>
+      <div class="rs" style="line-height:1.8;margin-top:6px">・四個場域一起顧：臥室到浴室、廚房、客廳、洗衣陽台<br>・含首年 2 次到府健檢，門市店員定期關心<br>・師傅到府設定費免收</div></div>
       <div class="card"><b>和分開訂購比較</b>
       <div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">揪夜安組合包</span><span>一次付清，$3,399 起</span></div>
       ${[['揪食光', 200], ['揪團聚', 150], ['揪清爽', 100]].map(([n, p]) => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="muted">${n}</span><span>${p} 元／月</span></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#eee)"><b>組合包＋擴展期方案</b><b>價格待重算</b></div>
-      <div class="rs" style="margin-top:4px">揪夜安改成一次付清的組合包後，揪全家與各場域的月費要重新計算；上面的月費是示範資料。</div></div>
+      <div class="rs" style="margin-top:4px">揪全家改成一次付清的全屋套餐（也可 24 期以租代買）；各場域加購的月費要重新計算，上面的金額是示範資料。</div></div>
       <div class="pad">${act(1, '改用揪全家', 'data-co="all"')}</div>
       <div class="sec">也可以只加一個場域</div>
       ${FIELDS.map(([k, n, w, p, d]) => k === 'night'
@@ -272,7 +273,7 @@
       }
       if (where === 'a1') { // 門市店員手機版：依目前階段提醒可提案的方案
         const p = ph();
-        const t = ['試點期｜只提案揪夜安組合包（組合價 $3,399 起，一次付清）；其他場域可幫家人登記', '擴展期｜可加購揪食光 +200、揪團聚 +150、揪清爽 +100，四場域改揪全家 699；可提以租代買', '延伸期｜另可接新家與老宅翻修、育兒與寵物家庭'][p];
+        const t = ['試點期｜只提案揪夜安組合包（組合價 $3,399 起，一次付清）；其他場域可幫家人登記', '擴展期｜可加購揪食光 +200、揪團聚 +150、揪清爽 +100，四場域改揪全家（一次付清 $11,499 或每月 $479 × 24 期）；各方案都可提以租代買', '延伸期｜另可接新家與老宅翻修、育兒與寵物家庭'][p];
         return `<div class="card" style="background:var(--note);padding:8px 14px"><span class="${p ? 'tag ok' : 'rtag'}">營運階段</span> <span style="font-size:.88em">${t}</span></div>`;
       }
       return '';

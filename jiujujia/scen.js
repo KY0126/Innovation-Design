@@ -202,9 +202,9 @@
   const CARE59 = ['wizsensor', 'wizbulb', 'callbell'];
   // 組合價 ＝ 商品合計 9 折後取 99 結尾，再加扶手師傅安裝 800；師傅到府設定原價 500 組合包免收
   const B59 = [
-    { n: '夜燈組', d: '感應夜燈 ×3＋關懷設備', items: [['light', 3]], orig: 4338, off: 439, price: 3399, inst: 0 },
-    { n: '夜燈＋防滑組', d: '夜燈組，再加 WiZ 燈帶 2 米、浴室止滑墊', items: [['light', 3], ['strip', 1], ['mat', 1]], orig: 6467, off: 668, price: 5299, inst: 0 },
-    { n: '夜燈＋防滑＋扶手組', d: '夜燈＋防滑組，再加浴室扶手（含師傅安裝）', items: [['light', 3], ['strip', 1], ['mat', 1], ['rail', 1]], orig: 7966, off: 667, price: 6799, inst: 800 },
+    { n: '夜燈組', d: '感應夜燈 ×3＋關懷設備', items: [['light', 3]], orig: 4338, off: 439, price: 3399, inst: 0, rent: 149 },
+    { n: '夜燈＋防滑組', d: '夜燈組，再加 WiZ 燈帶 2 米、浴室止滑墊', items: [['light', 3], ['strip', 1], ['mat', 1]], orig: 6467, off: 668, price: 5299, inst: 0, rent: 229 },
+    { n: '夜燈＋防滑＋扶手組', d: '夜燈＋防滑組，再加浴室扶手（含師傅安裝）', items: [['light', 3], ['strip', 1], ['mat', 1], ['rail', 1]], orig: 7966, off: 667, price: 6799, inst: 800, rent: 289 },
   ];
   const sel59 = () => (S.s59b == null ? 2 : S.s59b);
   const fo59 = () => (S.s59f || (S.s59f = {}));
@@ -213,19 +213,26 @@
     return `<div class="s59pr" data-s59sku="${k}"><img src="${x.img}" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">${x.n}</div><div class="md">${x.md}</div>
       <div class="ac"><button type="button" data-s59f="${key}" aria-expanded="${!!on}">商品特色 ${on ? '▴' : '▾'}</button><button type="button" data-s59go="${k}">看商品頁 ›</button></div>${on ? `<div class="fx">${x.ft}</div>` : ''}</div><div class="pp">$${$n(price)}${q > 1 ? `<small>×${q}</small>` : ''}</div></div>`;
   };
+  // S63：組合包細項（這一組包含、關懷設備、合計）抽成共用，家人 App 方案頁與門市店員報價頁（app.html a4）同一份
+  const detail59 = (i) => {
+    const b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
+    return `<div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light')).join('')}</div>
+      <div class="s59box" data-s59care="1"><b>關懷設備（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
+        <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
+      <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>組合價折抵（3 件以上約 9 折）</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>`;
+  };
+  J.bundleDetail = i => `<div class="s59 s63dt" data-s63detail="1">${detail59(i)}</div>`;
+  J.bundleCount = i => B59[i].items.length + CARE59.length;
   const bundle59 = (c) => {
-    const i = sel59(), b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
+    const i = sel59(), b = B59[i];
     const volts = [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']], vi = S.s59v | 0, vf = fo59().heater != null ? fo59().heater : false;
     const lampBk = fo59().lampbk != null ? fo59().lampbk : true, lampFt = fo59().lampft || false;
     const hid = (n, d, on) => `<div class="s59c s59dev" data-s59dev="1"><span class="m"><b>${n}</b><small>${d}</small></span></div>`;
     return `<div class="s59" data-s59="1">
       <div class="s59sec" style="margin-top:4px">已開放（3）</div>
       <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定 原價 $500，組合包免收</div>
-      ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b><small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b></span></button>`).join('')}
-      <div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light')).join('')}</div>
-      <div class="s59box" data-s59care="1"><b>關懷設備（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
-        <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
-      <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>組合價折抵（3 件以上約 9 折）</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>
+      ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b><small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b><small data-s63m="1">或每月 $${x.rent} × 24 期</small></span></button>`).join('')}
+      ${detail59(i)}
       <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>關懷規則：${c.rule}</div>
       <div class="s59box" data-s59add="1"><b>加購（不算在組合包）</b>
         <div class="s59pr" data-s59sku="heater"><img src="${E59}x35d_暖風機_FV30BD1R_v1.jpg" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">Panasonic 30 型浴室暖風機</div><div class="md">${volts[vi][0]} ${volts[vi][1]}｜商品編號 ${volts[vi][2]}</div>

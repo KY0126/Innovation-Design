@@ -55,14 +55,13 @@
   }
 
   // ---------- 第一批｜步驟 7 提供方案：方案明細 ----------
+  // S64（12/14 使用者選 B）：方案明細分「時間／費用／售後」三組，每列上灰色小字標籤、下 15px 內容；內容不變
   function planCard() {
-    return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">示範資料；正式以門市店員送出的報價為準</div>
-      ${row('最快可預約日', '12/16（二）起')}${row('預計施工時間', '約 2 小時（標準安裝包）')}
-      ${row('加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工')}
-      ${row('不包含', '泥作、木作、油漆、隔間與電路重拉')}
-      ${row('舊機回收', '廢四機一對一免費回收（買一台收一台同類）')}
-      ${row('保固', '設備 5 年、施工 1 年；冷氣清洗 30 天')}
-      ${row('延長保固', '冷氣已含 8 年；電視、小家電可加購')}
+    const G = [['時間', [['最快可預約日', '12/16（二）起'], ['預計施工時間', '約 2 小時（標準安裝包）']]],
+      ['費用', [['加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工'], ['不包含', '泥作、木作、油漆、隔間與電路重拉']]],
+      ['售後', [['保固', '設備 5 年、施工 1 年；冷氣清洗 30 天'], ['延長保固', '冷氣已含 8 年；電視、小家電可加購'], ['舊機回收', '廢四機一對一免費回收（買一台收一台同類）']]]];
+    return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 4px">示範資料；正式以門市店員送出的報價為準</div>
+      ${G.map(([h, L]) => `<div class="s64g" data-s64g="${h}">${h}</div>${L.map(([k, v]) => `<div class="s64r"><div class="s64k">${k}</div><div class="s64v">${v}</div></div>`).join('')}`).join('')}
       <div class="row s50sum"><span>本單附加服務</span><b>安裝、回收、延保 3 項</b></div></div>`;
   }
 
@@ -442,6 +441,7 @@
 .s52lvs{display:flex;gap:6px;margin-top:8px}.s52lvs div{flex:1;text-align:center}.s52lvs span{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;border:2px solid #cfcfcf;color:#999;font-weight:700;background:#fff}.s52lvs small{display:block;font-size:.78em;margin-top:4px;color:#666}.s52lvs .ok span{background:var(--brand,#c8102e);border-color:var(--brand,#c8102e);color:#fff}.s52lvs .on span{border-color:var(--brand,#c8102e);color:var(--brand,#c8102e)}
 .s50btns{display:flex;gap:8px;margin-top:8px}.s50btns .btn{margin:0;min-height:44px}
 .s50sum b{color:var(--brand-ink)}
+.s64g{font-size:13px;color:var(--brand,#D4003C);font-weight:700;margin:12px 0 2px}.s64r{padding:8px 0;border-top:1px solid var(--line,#EFEDEA)}.s64k{font-size:12.5px;color:#888}.s64v{font-size:15px;margin-top:2px}
 .s50note{background:var(--note)}
 .s50link,.s50pre{font-size:.85em;word-break:break-all;background:var(--bg);border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;font-family:inherit}
 .s50ph{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
