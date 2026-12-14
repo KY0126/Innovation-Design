@@ -11,11 +11,11 @@
   const SC = [
     { k: '揪夜安｜臥室、走道、浴室', t: '半夜起身，浴室又冷又滑', w: ['fall'], rm: 'bed', open: 1, img: ['banners/j0.jpg', '205% auto', '100% 50%'],
       s: '林媽媽半夜要上兩次廁所：床頭摸不到開關，浴室比臥室低 8 度，洗完手地上一攤水。', lt: 'r', risk: '夜間如廁跌倒',
-      sec: [['關懷設備', [['感應夜燈、動作感應器、全彩球泡、床邊呼叫鈴（每一組都有）', null]]],
+      sec: [['起身感應與呼叫鈴', [['感應夜燈、動作感應器、全彩球泡、床邊呼叫鈴（每一組都有）', null]]],
         ['標準安裝包', [['Panasonic 30 型浴室暖風機', 11650, '', { img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', m: 'FV-30BD1R', no: '2161111' }], ['舞光 30W 雲朵吸頂燈（臥室換裝）', 1110, '', { img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', m: 'D-CEN30WR2', no: '2155346' }]]],
         ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699, '', { img: 'pk/elife/x35d_扶手_5132-93_v1.jpg', m: '5132-93', no: '2162587' }], ['KEYTOSS 環保止滑墊', 139, '', { img: 'pk/elife/x35d_止滑墊_P5600_v1.jpg', m: 'P5600', no: '2117310' }], ['PHILIPS WiZ 全彩燈帶 2 米（門檻提示）', 1990, '', { img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', m: 'PW001', no: '2121313' }]]],
         ['居家改善包', [['浴室止滑地板、床頭加裝開關', null]]]],
-      rule: '浴室停留 30 分鐘先用燈光語音問長輩，沒回應才通知家人', n: 974, cats: '衛浴設備、免治便座、浴室暖風機、照明燈具' },
+      rule: '半夜起身，感應器自動開燈；按床邊呼叫鈴，家中門鈴會響', n: 974, cats: '衛浴設備、免治便座、浴室暖風機、照明燈具' },
     { k: '揪食光｜廚房', t: '煮一鍋湯，人走開了', w: ['fire'], rm: 'kit', img: ['banners/j1.jpg', '205% auto', '100% 50%'],
       s: '爸爸燉湯後回客廳看電視，一睡就是一小時。', lt: 'r', risk: '瓦斯爐沒防乾燒，長輩常忘記關火',
       sec: [['關懷設備', [['正德住宅用偵煙型火災警報器 RD-888', 480], ['PHILIPS WiZ 智慧插座', 799]]],
@@ -89,7 +89,7 @@
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
-      <div class="zru"><b>關懷規則</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
+      <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
       <div class="zsum"><span>商品官網價合計（12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
@@ -202,7 +202,7 @@
   const CARE59 = ['wizsensor', 'wizbulb', 'callbell'];
   // 組合價 ＝ 商品合計 9 折後取 99 結尾，再加扶手師傅安裝 800；師傅到府設定原價 500 組合包免收
   const B59 = [
-    { n: '夜燈組', d: '感應夜燈 ×3＋關懷設備', items: [['light', 3]], orig: 4338, off: 439, price: 3399, inst: 0, rent: 149 },
+    { n: '夜燈組', d: '感應夜燈 ×3＋起身感應與呼叫鈴', items: [['light', 3]], orig: 4338, off: 439, price: 3399, inst: 0, rent: 149 },
     { n: '夜燈＋防滑組', d: '夜燈組，再加 WiZ 燈帶 2 米、浴室止滑墊', items: [['light', 3], ['strip', 1], ['mat', 1]], orig: 6467, off: 668, price: 5299, inst: 0, rent: 229 },
     { n: '夜燈＋防滑＋扶手組', d: '夜燈＋防滑組，再加浴室扶手（含師傅安裝）', items: [['light', 3], ['strip', 1], ['mat', 1], ['rail', 1]], orig: 7966, off: 667, price: 6799, inst: 800, rent: 289 },
   ];
@@ -217,7 +217,7 @@
   const detail59 = (i) => {
     const b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
     return `<div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light')).join('')}</div>
-      <div class="s59box" data-s59care="1"><b>關懷設備（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
+      <div class="s59box" data-s59care="1"><b>起身感應與呼叫鈴（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
         <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
       <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>組合價折抵（3 件以上約 9 折）</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>`;
   };
@@ -233,7 +233,7 @@
       <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定 原價 $500，組合包免收</div>
       ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b><small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b><small data-s63m="1">或每月 $${x.rent} × 24 期</small></span></button>`).join('')}
       ${detail59(i)}
-      <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>關懷規則：${c.rule}</div>
+      <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>使用方式：${c.rule}</div>
       <div class="s59box" data-s59add="1"><b>加購（不算在組合包）</b>
         <div class="s59pr" data-s59sku="heater"><img src="${E59}x35d_暖風機_FV30BD1R_v1.jpg" alt="" width="48" height="48" loading="lazy"><div class="m"><div class="nm">Panasonic 30 型浴室暖風機</div><div class="md">${volts[vi][0]} ${volts[vi][1]}｜商品編號 ${volts[vi][2]}</div>
           <div class="s59seg" data-s59volt="1">${volts.map((v, k) => `<button type="button" data-s59v="${k}" aria-pressed="${k === vi}" class="${k === vi ? 'on' : ''}">${v[0]}</button>`).join('')}</div>

@@ -162,7 +162,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   const CATALOG = [
     // S59：揪夜安改三個一次付清的組合包（不收月費）；價格與 scen.js、shop.js 同一批官網商品（2026-12-13）
     // S63：每一組都可選以租代買（24 期 0 利率、免押金、期滿設備歸你），rent＝每月金額（組合價 ÷ 24 取 9 結尾）
-    { id: 'night_b1', n: '揪夜安組合包｜夜燈組', field: 'night', monthly: 0, one: 3399, rent: 149, months: 24, phase: 0, g: '方案', note: '感應夜燈 ×3＋關懷設備；師傅到府設定費免收；或以租代買每月 $149 × 24 期' },
+    { id: 'night_b1', n: '揪夜安組合包｜夜燈組', field: 'night', monthly: 0, one: 3399, rent: 149, months: 24, phase: 0, g: '方案', note: '感應夜燈 ×3＋起身感應與呼叫鈴；師傅到府設定費免收；或以租代買每月 $149 × 24 期' },
     { id: 'night_b2', n: '揪夜安組合包｜夜燈＋防滑組', field: 'night', monthly: 0, one: 5299, rent: 229, months: 24, phase: 0, g: '方案', note: '夜燈組＋WiZ 燈帶 2 米、浴室止滑墊；師傅到府設定費免收；或以租代買每月 $229 × 24 期' },
     { id: 'night_b3', n: '揪夜安組合包｜夜燈＋防滑＋扶手組', field: 'night', monthly: 0, one: 6799, rent: 289, months: 24, phase: 0, g: '方案', note: '夜燈＋防滑組＋浴室扶手（含師傅安裝）；師傅到府設定費免收；或以租代買每月 $289 × 24 期' },
     { id: 'food', n: '揪食光｜廚房', field: 'food', monthly: 200, one: 0, phase: 1, g: '場域加購' },
@@ -305,8 +305,9 @@ CREATE TABLE IF NOT EXISTS video_tasks (
   metric({ g: '服務品質', k: 'first_pass', l: '驗收一次通過率', u: '%', t: 90, hi: 1, src: 'acceptance_results', f: () => pct(n1('SELECT COUNT(*) AS n FROM acceptance_results WHERE first_pass=1'), n1('SELECT COUNT(*) AS n FROM acceptance_results')) });
   metric({ g: '服務品質', k: 'diff', l: '師傅現場差異（待核准）', u: '件', src: 'site_diffs', f: () => n1("SELECT COUNT(*) AS n FROM site_diffs WHERE status='待審核'") });
   metric({ g: '長輩關懷', k: 'care', l: '關懷事件', u: '件', src: 'care_events', f: st => n1('SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE 1=1' + STW(st), SA(st)) });
-  metric({ g: '長輩關懷', k: 'self', l: '長輩自己按「我很好」', u: '%', t: 60, hi: 1, src: 'care_events', f: st => pct(n1("SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE e.outcome='長輩確認'" + STW(st), SA(st)), n1("SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE e.kind='act'" + STW(st), SA(st))) });
-  metric({ g: '長輩關懷', k: 'follow', l: '事後關心完成率', u: '%', t: 90, hi: 1, src: 'care_events', f: st => pct(n1('SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE e.followed_up=1' + STW(st), SA(st)), n1('SELECT COUNT(*) AS n FROM care_events e JOIN households h ON h.id=e.household_id WHERE 1=1' + STW(st), SA(st))) });
+  // S70（12/15）：長輩關懷移到擴展期；試點看後關心＝產品售後
+  metric({ g: '售後服務', k: 'maint', l: '保養提醒完成率', u: '%', t: 90, hi: 1, src: 'reminders', f: st => pct(n1("SELECT COUNT(*) AS n FROM reminders r JOIN households h ON h.id=r.household_id WHERE r.status<>'待處理'" + STW(st), SA(st)), n1('SELECT COUNT(*) AS n FROM reminders r JOIN households h ON h.id=r.household_id WHERE 1=1' + STW(st), SA(st))) });
+  metric({ g: '售後服務', k: 'fix', l: '報修處理率', u: '%', t: 90, hi: 1, src: 'requests', f: st => pct(n1("SELECT COUNT(*) AS n FROM requests r JOIN households h ON h.id=r.household_id WHERE r.status<>'待處理' AND r.kind LIKE '%修%'" + STW(st), SA(st)), n1("SELECT COUNT(*) AS n FROM requests r JOIN households h ON h.id=r.household_id WHERE r.kind LIKE '%修%'" + STW(st), SA(st))) });
   metric({ g: '長輩關懷', k: 'notify', l: '送出的通知', u: '則', src: 'notifications', f: st => n1('SELECT COUNT(*) AS n FROM notifications x JOIN households h ON h.id=x.household_id WHERE 1=1' + STW(st), SA(st)) });
   metric({ g: '家庭與營收', k: 'req', l: '門市需求處理率', u: '%', t: 90, hi: 1, src: 'requests', f: st => pct(n1("SELECT COUNT(*) AS n FROM requests r JOIN households h ON h.id=r.household_id WHERE r.status<>'待處理'" + STW(st), SA(st)), n1('SELECT COUNT(*) AS n FROM requests r JOIN households h ON h.id=r.household_id WHERE 1=1' + STW(st), SA(st))) });
   metric({ g: '家庭與營收', k: 'orders', l: '加購與訂閱訂單', u: '筆', src: 'orders', f: st => n1("SELECT COUNT(*) AS n FROM orders o JOIN households h ON h.id=o.household_id WHERE o.status<>'已取消'" + STW(st), SA(st)) });
@@ -415,7 +416,7 @@ CREATE TABLE IF NOT EXISTS biz_repairs (id INTEGER PRIMARY KEY, site_id INTEGER 
   // ===================== S59｜補正打包後端的揪夜安舊常數（backend.js 是打包檔，不手改） =====================
   // 1. 組合包第三款 b3＝夜燈＋防滑＋扶手組 $6,799：後端只認 basic／two，收到 b3 會存成 basic，這裡寫回 b3。
   //    adv 仍是「揪全家｜全屋套餐」（擴展期），不是組合包。
-  // 2. 關懷設備改成 WiZ 動作感應器 PW007、WiZ 全彩球泡 PW004、KINYO 床邊呼叫鈴 DB-371（不需閘道器）。
+  // 2. 起身感應與呼叫鈴改成 WiZ 動作感應器 PW007、WiZ 全彩球泡 PW004、KINYO 床邊呼叫鈴 DB-371（不需閘道器）。
   //    D2 大門也改「WiZ 動作感應器｜大門」（12/14 使用者確認）；導覽第 22 步（大門鋁框背膠）仍指 pin:D2，照常可用。
   const B3 = { n: '揪夜安組合包｜夜燈＋防滑＋扶手組', one: 6799 };
   // S63（12/14 使用者確認）：以租代買 24 期 0 利率、免押金、期滿設備歸你；揪全家改一次付清 $11,499（擴展期，金額示範）
@@ -426,9 +427,9 @@ CREATE TABLE IF NOT EXISTS biz_repairs (id INTEGER PRIMARY KEY, site_id INTEGER 
   const HOMES = ['自有', '租屋，房東同意鑽孔', '租屋，不能鑽孔'];
   // a3 調整方案的項目與組合包一致（後端型錄仍是舊價格與舊設備名）
   const CAT_FIX = {
-    night: { d: '感應夜燈 3＋關懷設備（WiZ 動作感應器、WiZ 全彩球泡、KINYO 床邊呼叫鈴）｜夜燈組', p: 3399 },
+    night: { d: '感應夜燈 3＋起身感應與呼叫鈴（WiZ 動作感應器、WiZ 全彩球泡、KINYO 床邊呼叫鈴）｜夜燈組', p: 3399 },
     strip: { d: 'WiZ 燈帶 2 米＋浴室止滑墊；浴室門檻高於 0.5 cm 時加裝，夜間標出高低差｜夜燈＋防滑組再加', p: 1900 },
-    morning: { d: 'WiZ 動作感應器 1（關懷設備已含，不另加價）', p: 0 },
+    morning: { d: 'WiZ 動作感應器 1（起身感應與呼叫鈴已含，不另加價）', p: 0 },
   };
   function planCols() {
     for (const c of ['pay_mode TEXT', 'months INTEGER', 'monthly_rent INTEGER', 'home TEXT']) { try { run('ALTER TABLE plans ADD COLUMN ' + c); } catch (e) { } }

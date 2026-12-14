@@ -342,7 +342,7 @@
     }],
     ['POST', /^\/api\/home\/repair$/, async (c, m, b) => {
       const d = await q(db('devices').select('*').eq('id', +b.device_id).eq('household_id', c.hid).maybeSingle()); if (!d) throw new E('找不到家電', 404);
-      if (d.source === '到府安裝') throw new E('揪夜安關懷設備請找門市店員處理');
+      if (d.source === '到府安裝') throw new E('揪夜安起身感應與呼叫鈴請找門市店員處理');
       const dup = await q(db('requests').select('id').eq('household_id', c.hid).eq('kind', '線上報修').eq('status', '待處理').like('note', d.name + '｜%').limit(1));
       if (dup.length) return J({ duplicate: true });
       await q(db('requests').insert({ household_id: c.hid, user_id: c.uid, kind: '線上報修', note: d.name + '｜' + String(b.note || '待師傅聯絡').slice(0, 60) })); return J({ ok: true });

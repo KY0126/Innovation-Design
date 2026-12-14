@@ -6,7 +6,7 @@ const HPJ={O:[620, 194.8687947858078],EX:[53.19165665853666, 34.190937838807855]
 const HPV=[120,40,960,800];const HPH=[40.747897,-39.38237,545,28.68139,36.426561,75,-0.013704,-0.001405];// 12/02 公版統一：公版 A 3D（A_plan.jpg 裁切座標）牆頂平面的投影；地面往下 (2.5-y)×24 px
 const hpp=(x,y,z)=>{const h=HPH,w=h[6]*x+h[7]*z+1;return [(h[0]*x+h[1]*z+h[2])/w,(h[3]*x+h[4]*z+h[5])/w+(2.5-y)*24]};
 const hps=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-const PKC={A:'#D4003C',B:'#A3002E',S:'#D4003C'},PKN={A:'關懷設備',B:'夜間照明',S:'設備檢修'};
+const PKC={A:'#D4003C',B:'#A3002E',S:'#D4003C'},PKN={A:'起身感應與呼叫鈴',B:'夜間照明',S:'設備檢修'};
 const PIC={light:'燈',door:'門',btn:'鈕',gw:'閘',motion:'感',strip:'條',outlet:'插',note:'!'};
 const STC={plan:'#D4003C',done:'#A3002E',diff:'#FF7A59',lock:'#BDBBB5'};
 function hpInv(sx,sy){const h=HPH,v=sy-(2.5-HPJ.FT)*24,a=h[0]-h[6]*sx,b=h[1]-h[7]*sx,c=h[3]-h[6]*v,d=h[4]-h[7]*v,e=sx-h[2],f=v-h[5],det=a*d-b*c;return [(e*d-b*f)/det,(a*f-c*e)/det]}
