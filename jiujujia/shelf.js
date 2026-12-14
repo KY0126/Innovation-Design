@@ -100,8 +100,8 @@
 .shpage{width:210mm;min-height:297mm;background:#fff;color:#1F1A1A;border:1px solid var(--line,#ddd);box-shadow:0 1px 4px rgba(0,0,0,.08);padding:10mm;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;gap:4mm;box-sizing:border-box;max-width:100%}
 .shc{display:flex;gap:3mm;border:1px dashed #b9b2ac;border-radius:3mm;padding:3mm;overflow:hidden;break-inside:avoid}
 .shi{flex:none;width:30mm;height:100%;background:#F4F2F0 center/cover no-repeat;border-radius:2mm}
-.shb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.5mm}.shb small,.shq small{color:#6B6560;font-size:9pt}.shb b{font-size:11pt;line-height:1.35}.shp{font-size:18pt;font-weight:800;color:#D4003C;margin-top:auto}
-.shq{flex:none;width:28mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm}.shq svg{width:28mm;height:28mm}
+.shc .shb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.5mm}.shc .shb small,.shc .shq small{color:#6B6560;font-size:9pt}.shc .shb b{font-size:11pt;line-height:1.35}.shc .shp{font-size:18pt;font-weight:800;color:#D4003C;margin-top:auto} /* 12/15 只套在商品小卡 .shc 裡：原本全域 .shb／.shp 和後台頂列按鈕撞名，通知、帳號按鈕被放大 */
+.shc .shq{flex:none;width:28mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm}.shc .shq svg{width:28mm;height:28mm}
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;height:auto}
