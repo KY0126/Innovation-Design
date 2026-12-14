@@ -15,7 +15,7 @@ test('家庭：揪居家主頁有浮動按鈕；問長輩狀況、價格，回�
   await page.click('[data-aiq="媽媽昨晚還好嗎？"]');
   await expect(page.locator('.aim').last()).toContainText('長輩確認');
   await page.fill('#aiQ', '揪全家多少錢？'); await page.press('#aiQ', 'Enter');
-  await expect(page.locator('.aim').last()).toContainText('699');
+  await expect(page.locator('.aim').last()).toContainText('11,499'); // S63：揪全家改一次付清 $11,499
   await page.fill('#aiQ', '可以幫我修水管嗎'); await page.press('#aiQ', 'Enter');
   await expect(page.locator('.aim').last().locator('[data-aihand]')).toBeVisible();
   // 流程頁不顯示
