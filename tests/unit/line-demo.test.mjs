@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { src } from './_load.mjs';
 
 const DEMO = 'https://ky0126.github.io/Innovation-Design/jiujujia/app.html?demo=1';
-const TILES = ['居家診斷', '長輩關懷', '安裝進度', '揪心願', '預約門市', '揪問 AI', '門市型錄', '查詢門市', '線上購物', '折價券', 'App 下載', '會員綁定'];
+const TILES = ['居家診斷', '長輩關懷', '安裝進度', '揪心願', '預約門市', '揪揪客服', '維修保固', '好康活動', '門市型錄', '查詢門市', '線上購物', '會員綁定'];
 
 async function load(faqStub) {
   let s = src('supabase/functions/line-webhook/index.ts');
