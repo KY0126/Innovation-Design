@@ -16,7 +16,7 @@ test('R8：沒有訂閱該場域方案的家庭不能按「我也需要」', () 
   assert.match(store3, /403\)/);
 });
 test('R7：揪夜安組合包一次付清（3,399／5,299／6,799，不收月費）；擴展期方案待重算、問答不寫月費金額', () => {
-  const kb = src('jiujujia/jiujiu-kb.json'); // 12/07 常見問題移到揪揪大腦（jiujiu-kb.json）
+  const kb = src('jiujujia/jiujiu-kb.json').replace(/[⟦⟧]/g, ''); // 12/07 常見問題移到揪揪大腦（jiujiu-kb.json）
   assert.match(kb, /夜燈組 \$3,399、夜燈＋防滑組 \$5,299、夜燈＋防滑＋扶手組 \$6,799/);
   assert.match(kb, /不收月費/);
   // 12/14 15:48 使用者「確認」：揪食光、揪團聚、揪清爽寫「價格待重算」；揪全家一次付清 $11,499 或以租代買每月 $479 × 24 期（分期，不是月費）
