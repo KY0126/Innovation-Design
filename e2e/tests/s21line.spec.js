@@ -2,7 +2,7 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
-test('S21 會員中心「揪居家｜五子登科」：6 碼綁定碼、綁好後可傳測試訊息；夜間關懷長輩按我很好會觸發推播', async ({ page }, info) => {
+test('S21 會員中心「揪居家｜五子登科」：6 碼綁定碼、綁好後可傳測試訊息；夜間關懷已移到擴展期，不再觸發推播', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const calls = []; let st = 0;
   await page.route('**/functions/v1/demo-push', async (r) => {
@@ -24,13 +24,14 @@ test('S21 會員中心「揪居家｜五子登科」：6 碼綁定碼、綁好�
   await expect(v).toContainText('已綁定這個 Demo', { timeout: 12000 });
   await page.click('[data-dl="test"]');
   await expect.poll(() => calls.filter((c) => c.act === 'push' && c.kind === 'test').length).toBe(1);
-  // 觸發：夜間關懷建立後，長輩按「我很好」
+  // S70：夜間關懷建立後，長輩按「我很好」不再推播（擴展期）
   await page.evaluate(async () => {
     const post = (p, m, body) => fetch('/api' + p, { method: m, headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify(body) }).then((r) => r.json());
     const d = await post('/care/drill', 'POST', { kind: 'act', title: '浴室停留時間較長', timeline: [], notify: [] });
     await post('/care/drill/' + d.id, 'PUT', { timeline: [], outcome: '長輩確認', notify: [] });
   });
-  await expect.poll(() => calls.filter((c) => c.act === 'push' && c.kind === 'night').length).toBe(1);
+  await page.waitForTimeout(800);
+  expect(calls.filter((c) => c.act === 'push' && (c.kind === 'night' || c.kind === 'noreply')).length).toBe(0);
   expect(calls.every((c) => !('to' in c))).toBe(true); // 前端不能自己填收件人
   expect(errs).toEqual([]);
 });

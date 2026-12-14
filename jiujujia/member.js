@@ -119,7 +119,7 @@
   const lnKey = () => 'jjj_line_' + (mine() ? 'mine' : 'parents');
   const lnGet = () => { try { return Object.assign({ mt: false }, JSON.parse(localStorage.getItem(lnKey()) || '{}')); } catch (e) { return { mt: false }; } };
   // 12/07 S21：Demo 綁定自己的 LINE（demoline.js → Edge Function demo-push）；四種通知會真的傳到 LINE
-  const REAL = { plan: 'quote', night: 'night', done: 'done' };
+  const REAL = { plan: 'quote', done: 'done' }; // S70：夜間關懷（night）擴展期開放，只剩示意
   function dlCard() {
     const D = window.JJJDL, v = D && D.state(), lnBtns = '<div class="mb2"><a class="g" href="https://line.me/R/ti/p/@071iyyoa" target="_blank" rel="noopener">打開 LINE 聊天</a>';
     const head = (stTxt, c) => `<div class="mbln">${JJJP.role('lineoa',48)}<span style="flex:1"><b>揪居家｜五子登科</b><span class="muted" style="display:block;font-size:.87em">官方帳號 @071iyyoa</span><span style="font-size:.87em;color:${c};font-weight:700">${stTxt}</span></span></div>`;
@@ -220,7 +220,7 @@
       if (d.dl === 'test') return D.push('test').then((r) => toast(r && r.sent ? '已傳一則測試訊息到 LINE' : (r && r.reason) || '這次沒有傳出去')).catch((er) => toast(er.message));
       if (d.dl === 'unbind') return D.unbind().then(() => { render(); toast('已解除綁定'); });
     }
-    if (d.lns) { const st = lnGet(); st[d.lns] = !(st[d.lns] !== false); if (window.JJJDL && REAL[d.lns]) { window.JJJDL.setOff(REAL[d.lns], !st[d.lns]); if (d.lns === 'night') window.JJJDL.setOff('noreply', !st[d.lns]); } try { localStorage.setItem(lnKey(), JSON.stringify(st)); } catch (er) { } render(); return toast((st[d.lns] ? '已開啟' : '已關閉') + '「' + t.getAttribute('aria-label') + '」通知｜' + hn()); }
+    if (d.lns) { const st = lnGet(); st[d.lns] = !(st[d.lns] !== false); if (window.JJJDL && REAL[d.lns]) window.JJJDL.setOff(REAL[d.lns], !st[d.lns]); try { localStorage.setItem(lnKey(), JSON.stringify(st)); } catch (er) { } render(); return toast((st[d.lns] ? '已開啟' : '已關閉') + '「' + t.getAttribute('aria-label') + '」通知｜' + hn()); }
     if (d.lnqr) { S.lnQr = !S.lnQr; return render(); }
     if (d.lninv) return toast('示範：用 LINE 傳邀請給' + d.lninv);
     if (d.prfh) { S.stack = ['home', 'm2']; if (J.homePick) J.homePick(d.prfh); else { S.home = d.prfh; render(); } return; }

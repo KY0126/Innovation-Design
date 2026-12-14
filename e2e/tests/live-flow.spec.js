@@ -96,20 +96,15 @@ test('實用版後台：家庭帳號不能進後台', async ({ page }, info) => 
   await expect(page.locator('#lvAdm')).toHaveCount(0);
 });
 
-test('我很好回覆頁：不用登入，先確認再送出；連結用過就不能再用', async ({ page }, info) => {
+test('S70 我很好頁：不再回覆，只顯示「長輩關懷將於擴展期推出」，也不呼叫 line-push', async ({ page }, info) => {
   desktopOnly(info);
   await fresh(page, false);
-  let used = false;
-  const M = createMock({ functions: { 'line-push': (b) => { if (b.action !== 'reply' || b.t !== 'tok1' || used) return { status: 410, data: { error: '這個連結已經用過或過期了' } }; used = true; return { data: { ok: true, reply: b.a } }; } } });
+  const M = createMock({ functions: { 'line-push': () => ({ status: 400, data: { error: '此功能擴展期開放' } }) } });
   await M.install(page);
   await page.goto('/live/ok/?t=tok1&a=ok');
-  await expect(page.locator('h1')).toHaveText('昨晚還好嗎？');
-  await page.click('button[data-a="ok"]');
-  await expect(page.locator('h1')).toHaveText('已告訴家人：您很好');
-  expect(M.st.calls[0].body).toEqual({ action: 'reply', t: 'tok1', a: 'ok' });
-  await page.goto('/live/ok/?t=tok1&a=ok');
-  await page.click('button[data-a="ok"]');
-  await expect(page.locator('h1')).toHaveText('這個連結已經用過了');
+  await expect(page.locator('h1')).toHaveText('長輩關懷將於擴展期推出');
+  await expect(page.locator('button')).toHaveCount(0);
+  expect(M.st.calls.filter((c) => c.name === 'line-push').length).toBe(0);
   await expect(page.locator('body')).not.toContainText('全國電子');
 });
 
