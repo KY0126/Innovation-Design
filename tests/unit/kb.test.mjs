@@ -16,3 +16,13 @@ test('題庫用語：不用「生活顧問」；LINE 看得到的回答不出現
   assert.match(KB.find((x) => x.q === '揪夜安組合包多少錢？').a, /以門市店員報價為準/);
   assert.equal(new Set(KB.map((x) => x.q)).size, KB.length);
 });
+
+test('S63 以租代買：新增「可以分期嗎？以租代買怎麼算？」、「租屋可以裝嗎？」App 與 LINE 都能問；揪全家不再寫每月 699／899 元', () => {
+  const r = KB.find((x) => x.q === '可以分期嗎？以租代買怎麼算？');
+  assert.ok(r && r.ch === 'both');
+  assert.match(r.a, /24 期 0 利率/); assert.match(r.a, /\$149.*\$229.*\$289/); assert.match(r.a, /不是月費/);
+  const h = KB.find((x) => x.q === '租屋可以裝嗎？');
+  assert.equal(h.ch, 'both'); assert.match(h.a, /免鑽孔/); assert.match(h.a, /房東同意/);
+  for (const x of KB) assert.ok(!/揪全家[^。]*(699|899)/.test(x.a), x.q);
+  assert.match(KB.find((x) => x.q === '揪夜安組合包多少錢？').a, /揪全家全屋套餐，一次付清 \$11,499/);
+});
