@@ -1,5 +1,5 @@
 const { test } = require('playwright/test');
-const { expect } = require('./helpers');
+const { expect, fresh, tapDemo } = require('./helpers');
 // 以另一個角色查詢資料：開第二個分頁（同一個瀏覽器，資料共用），查完把登入換回原本的人
 async function peek(page, email, path) {
   const ctx = page.context();
@@ -19,67 +19,51 @@ async function peek(page, email, path) {
 }
 module.exports.peek = peek;
 
-async function panel(page) {
-  return page.evaluate(() => {
-    const g = document.getElementById('jg'); if (!g || g.hidden) return null;
-    const h = g.querySelector('h2'), n = g.querySelector('.hd b');
-    return { busy: [...g.querySelectorAll('.ft button')].some(b => b.disabled), n: n && n.textContent, h: h && h.textContent, btns: [...g.querySelectorAll('.ft button')].map(b => b.dataset.t), miss: [...g.querySelectorAll('.li')].filter(l => l.classList.contains('miss')).map(l => l.textContent.trim()), boxes: [...document.querySelectorAll('.jgb')].filter(x => x.style.display === 'block').length, url: location.pathname + location.search };
-  });
-}
 const snap = async page => ({
   adv: await peek(page, 'advisor@example.com', '/api/advisor/home'),
   wo: await peek(page, 'manager@example.com', '/api/admin/workorders'),
   bk: await peek(page, 'manager@example.com', '/api/admin/bookings'),
   ov: await peek(page, 'manager@example.com', '/api/admin/overview'),
 });
+// S67 起導覽只介紹、不代按：原本「完整版導覽」一路代按的資料串接，改成直接操作同樣的畫面按鈕來驗
+const click = async (page, sel, ms = 900) => { await page.locator(sel).first().waitFor({ state: 'attached', timeout: 15_000 }); await page.$eval(sel, e => e.click()); await page.waitForTimeout(ms); };
+const logout = page => page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }));
+async function asApp(page, email) { await logout(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, `[data-demo="${email}"]`); await page.waitForTimeout(2500); }
 
-test('完整版導覽：全部步驟跨 App 與企業管理端走完：每步編號框都找得到、沒有錯誤或對話框，資料即時串接', async ({ page }, info) => {
-  test.setTimeout(420_000);
-  const errs = [];
-  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
-  await page.goto('/consumer.html');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); localStorage.setItem('jjj_g_full', '1'); });
-  await page.goto('/consumer.html');
-  await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 });
-  const seen = new Set(), log = [], S = {}, ui = {};
+test('資料串接（原完整版導覽代按的動作）：家人送出、門市店員報價、師傅回報差異與驗收、李小姐一鍵預約，各端即時看到', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  test.setTimeout(300_000);
+  const errs = await fresh(page);
+  const S = {}, ui = {};
+  await asApp(page, 'chen@example.com');
   S.start = await snap(page);
-  for (let guard = 0; guard < 90; guard++) {
-    // 等畫面穩定：編號框都找到，最多 6 秒
-    let st;
-    for (let k = 0; k < 20; k++) { await page.waitForTimeout(500); st = await panel(page).catch(() => null); if (st && st.n && !st.busy && st.miss.length === 0) break; }
-    if (!st) break;
-    if (!st.n) continue; // 換頁中的空白面板（沒有步驟編號）不算一步
-    if (process.env.WALKLOG) console.log('STEP', JSON.stringify(st)); log.push(`${st.n}｜${st.h}｜框 ${st.boxes}${st.miss.length ? '｜找不到：' + st.miss.join('／') : ''}`);
-    expect.soft(st.miss, `${st.n} ${st.h} 的編號項目要找得到`).toEqual([]);
-    seen.add(st.n);
-    if (st.h === '門市店員（電腦版）｜今天') ui.kpiQuote = await page.locator('.kpis > *', { hasText: '待整合報價' }).first().innerText();
-    if (st.h === '整合成一張報價') ui.handoffNote = await page.getByText('家庭交付').count();
-    if (st.h === '師傅｜今日工單') ui.techCard = await page.locator('.card.focus').first().innerText();
-    const has = t => st.btns.includes(t);
-    if (has('goend')) { await Promise.all([page.waitForNavigation(), page.click('#jg [data-t="goend"]')]); await expect(page.locator('#jg')).toBeVisible({ timeout: 10_000 }); continue; }
-    if (has('login')) { await page.click('#jg [data-t="login"]'); await expect.poll(async () => { const p = await panel(page).catch(() => null); return !!p && !p.busy && !p.btns.includes('login'); }, { timeout: 20_000 }).toBeTruthy(); continue; }
-    if (has('act')) {
-      await page.click('#jg [data-t="act"]');
-      await expect.poll(async () => { const s = await panel(page); return !s || (!s.busy && (s.h !== st.h || !s.btns.includes('act'))); }, { timeout: 20_000 }).toBeTruthy();
-      if (st.h === '請門市店員報價') { await page.waitForTimeout(400); S.handoff = await page.evaluate(async () => (await (await fetch('/api/home/handoffs')).json()).handoffs || []); }
-      if (st.h.includes('現場不符就回報')) S.diff = await snap(page);
-      if (st.h === '長輩逐區驗收') S.accept = await snap(page);
-      if (st.h.includes('後關心｜揪居家')) S.book = await snap(page);
-      const s2 = await panel(page); if (!s2 || s2.h !== st.h) continue;
-    }
-    const nx = page.locator('#jg [data-t="next"]');
-    const lab = await nx.textContent();
-    await nx.click();
-    if (lab.includes('完成')) break;
-  }
-  await info.attach('walk.txt', { body: log.join('\n'), contentType: 'text/plain' });
-  console.log(log.join('\n'));
-  // 完整故事模式：不含 mode: 'short' 的步驟
-  // 只數完整版導覽（ALL）的步驟；「林媽媽家的一週」由 tour-story.spec.js 測
-  const src0 = require('fs').readFileSync(require('path').join(__dirname, '../../jiujujia/guide.js'), 'utf8');
-  const src = src0.slice(src0.indexOf('const ALL = ['), src0.indexOf('const STORY = ['));
-  expect(seen.size, '導覽每一步都有走到').toBe(src.match(/^\s+[A-Z]\(\{ ch:/gm).length - src.match(/^\s+[A-Z]\(\{ ch: \d+, mode: 'short'/gm).length);
+  // ① 陳小姐：診斷、選走道與浴室的改善方式，請門市店員報價
+  await page.evaluate(async () => { await JJJ.tourDiag(); JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); }); await page.waitForTimeout(1200);
+  for (const sel of ['[data-v5go="hall"]', '[data-v5opt="hall|h_part"]', '[data-v5ok]', '[data-v5ok]', '[data-v5toC]']) await click(page, sel);
+  await page.evaluate(() => { JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); JJJ.go('optC'); }); await page.waitForTimeout(1200);
+  await click(page, '[data-v5handoff]', 1200);
+  S.handoff = await page.evaluate(async () => (await (await fetch('/api/home/handoffs', { headers: { 'X-JJJ': '1' } })).json()).handoffs || []);
+  // ② 王小明（門市電腦版）：今天看到待整合報價，案件報價頁看到家庭交付內容，送出正式版本
+  await logout(page); await page.goto('/jiujujia/admin.html?next=consultant.html');
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]'); await page.waitForURL(/consultant\.html/, { timeout: 15_000 }); await page.waitForTimeout(2000);
+  await page.evaluate(() => { Object.assign(JCON.ST, { view: 'wb' }); JCON.render(); }); await page.waitForTimeout(800);
+  ui.kpiQuote = await page.locator('.kpis > *', { hasText: '待整合報價' }).first().innerText();
+  await page.evaluate(() => { Object.assign(JCON.ST, { view: 'case', hid: 3, tab: 5 }); JCON.render(); }); await page.waitForTimeout(1200);
+  ui.handoffNote = await page.getByText('家庭交付').count();
+  await click(page, '[data-q="send"]', 1500);
+  // ③ 吳師傅：今日工單是林媽媽家；回報差異；做完全部項目；林媽媽驗收
+  await asApp(page, 'tech@example.com');
+  ui.techCard = await page.locator('.card.focus').first().innerText();
+  await page.evaluate(() => JJJ.tourDiff()); await page.waitForTimeout(1500);
+  S.diff = await snap(page);
+  await page.evaluate(() => JJJ.tourFinish()); await page.waitForTimeout(1500);
+  await page.evaluate(() => JJJ.tourAccept()); await page.waitForTimeout(2000);
+  S.accept = await snap(page);
+  // ④ 李小姐：家電檔案一鍵預約維護
+  await asApp(page, 'li@example.com');
+  await page.evaluate(() => { JJJ.tourGo(['home', 'm2'], 'parents'); JJJ.go('hf'); }); await page.waitForTimeout(1500);
+  await click(page, '[data-rbook]', 1500);
+  S.book = await snap(page);
   // ---- 資料串接 ----
   // 工單編號含日期（W-年月日-序號），改用家庭＋類型找，避免跨日或時區不同對不到
   const W = s => s.wo.orders.find(o => o.household === '林媽媽家' && o.kind === '到府安裝' && /^W-\d{8}-06$/.test(o.code));
