@@ -18,11 +18,11 @@ main = `cbe93bb`，已包含 S57～S64 全部（PR #165、#166、#168 已合併�
 - **計畫書財務（甲／乙）與總部投資效益模型**：由新視窗比較甲、乙後提建議，使用者決定（第 6 節）。
 - **計畫書其餘部分**：使用者已確認（15:30），等財務定案與圖 10、11 示意 S65 後，一次建 Word＋PDF。
 
-### 1-1. 12/14 18:20 補充（先看這段）
-- **還沒進 main 的**：#171（S66 LINE 回覆卡紅字）、#172（S67 圖文選單，疊在 #171 上）、#170（本文件）。順序：#171、#172 CI 綠燈後合併，部署 line-webhook 第 8 版與 line-richmenu-setup，重建選單（C9 先問），讀回，使用者 LINE 驗收，最後重讀 main 再合 #170。
-- 新選單圖在 `line-assets` 分支：tab_jjj_v2.jpg、tab_deals_v2.jpg（舊圖保留）。示意 S66：https://claude.ai/artifact/WRn8zjcHmjePyoSvaWbtYn ；S67：https://claude.ai/artifact/4E2xAN12q6akXCUeqsTDYV（都已「照這樣改」）。
-- **分支整理（使用者 16:49 同意）**：15 個未合併舊分支的最後 commit 收進封存分支 `archive/2026-12-14`（已逐一確認）；異業合作地圖、設計思考紀錄已複製到交接 repo `10_計畫書/18_參考資料_舊分支封存/`；#134 已關。用使用者 Chrome 刪了 84 個分支，**還剩 87 個待刪**：保留 main、line-assets、lab-ar-wall-1212、archive/2026-12-14、docs-1214d、stage2-s66-line-red、stage2-s67-richmenu，其餘都可刪（用 `git ls-remote --heads` 比對）。本工作環境的 git 不能刪分支、不能推 tag，只能用使用者瀏覽器刪。
-- **計畫書**：財務定案「甲＋C」（每店每月約 53～76 組）；S65 示意 https://claude.ai/artifact/X92HbdDFWB1WZkzr4Eyy6d **等使用者回「照這樣改」**，之後建 Word＋PDF（交接 repo）、改原型投資效益模型（開 PR）。
+### 1-1. 12/14 19:00 補充（先看這段）
+- **main＝`da05c72`**：#171（S66 LINE 回覆卡紅字）、#172（S67 圖文選單）已合併（使用者 18:51「繼續並合併」，CI 全綠）。
+- **LINE 線上仍是第 7 版**：下一步部署 line-webhook 第 8 版＋line-richmenu-setup，重建選單（C9，等使用者同意），verify 讀回，使用者 LINE 驗收。選單圖 tab_jjj_v2.jpg、tab_deals_v2.jpg 在 `line-assets`。
+- **分支整理完成**：只剩 main、line-assets、lab-ar-wall-1212、archive/2026-12-14、docs-1214d（本 PR）。15 個未合併舊分支的最後 commit 收在 `archive/2026-12-14`；異業合作地圖、設計思考紀錄在交接 repo `10_計畫書/18_參考資料_舊分支封存/`；#134 已關。建議使用者在 repo Settings 開「Automatically delete head branches」。
+- **計畫書**：財務定案「甲＋C」（每店每月約 53～76 組）；S65 https://claude.ai/artifact/X92HbdDFWB1WZkzr4Eyy6d **等「照這樣改」**，之後建 Word＋PDF（交接 repo）、改原型投資效益模型（開 PR）。
 
 ### 2. 連結
 
