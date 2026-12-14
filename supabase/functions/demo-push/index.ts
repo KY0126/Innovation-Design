@@ -71,7 +71,9 @@ Deno.serve(async (req) => {
   if (act === "unbind") { await db.from("demo_line_bind").delete().eq("code", code); return json(req, 200, { ok: true }); }
   if (act === "push") {
     if (!row.line_user_id) return json(req, 409, { error: "還沒綁定 LINE" });
-    const kind = String(b.kind || ""), msg = build(kind, (b.data || {}) as Record<string, unknown>);
+    const kind = String(b.kind || "");
+    if (kind === "night" || kind === "noreply") return json(req, 400, { error: "此功能擴展期開放" }); // S70：夜間關懷移到擴展期
+    const msg = build(kind, (b.data || {}) as Record<string, unknown>);
     if (!msg) return json(req, 400, { error: "不支援的通知種類" });
     const now = Date.now(), win = now - new Date(row.win_start).getTime() > 3600000;
     const count = win ? 0 : row.win_count;
