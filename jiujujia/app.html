@@ -1317,7 +1317,7 @@ function topCard(){const H=S.hh,ins=H&&H.install,ev=H&&H.care&&H.care[0],p=H&&H.
  const d1=mdx(p&&p.created_at),d2=mdx(H&&H.acceptance&&H.acceptance.when)||mdx(ins&&ins.label);
  const B=(go,t,g)=>`<button class="btn${g?' ghost':''}" data-go="${go}">${t}</button>`;
  let h,l,bt;
- if(J()){/* S70 12/15：③ 後關心＝產品售後（保固、保養、報修）；夜間關懷移到擴展期 */const RQ=(H.requests||[]).filter(r=>!/完成|結案|已處理|取消/.test(r.status||'')),RM=(H.reminders||[]).filter(r=>r.status==='待處理'),wn=(H.devices||[]).filter(d=>d.home==='parents'&&d.warn).length;h=RQ.length?EN()+'家：'+RQ.length+' 件報修處理中':wn?EN()+'家：'+wn+' 項設備要處理':EN()+'家的設備都正常';l=[RQ[0]&&esc(RQ[0].title||RQ[0].item||RQ[0].kind||'報修')+'處理中',RM[0]&&'提醒：'+esc(RM[0].title||RM[0].text||'')].filter(Boolean).join('｜')||'保固到期、保養清洗都在家電檔案';bt=B('mysvc','我的服務',1)+B('hf','家電檔案',1)}
+ if(J()){/* S70 12/15：③ 後關心＝產品售後（保固、保養、報修）；夜間關懷移到擴展期 */const RQ=(H.requests||[]).filter(r=>!/完成|結案|已處理|取消/.test(r.status||'')),RM=(H.reminders||[]).filter(r=>r.status==='待處理'),wn=(H.devices||[]).filter(d=>d.home==='parents'&&d.warn).length;h=RQ.length?EN()+'家：'+RQ.length+' 件報修處理中':wn?EN()+'家：'+wn+' 項設備要處理':EN()+'家的設備都正常';l=[RQ[0]&&esc(RQ[0].kind||'報修')+'處理中',RM[0]&&'提醒：'+esc([RM[0].device,RM[0].kind].filter(Boolean).join(' ')||RM[0].reason||'保養')].filter(Boolean).join('｜')||'保固到期、保養清洗都在家電檔案';bt=B('mysvc','我的服務',1)+B('hf','家電檔案',1)}
  else if(S.ph>=3){const w=ins&&ins.status==='待驗收';h=w?'師傅已完工，請驗收':ins&&ins.slot?'到府安裝：'+esc(mdx(ins.label)):'已確認方案';l=ins&&ins.slot?esc(ins.label)+(ins.assignee?'｜'+esc(ins.assignee):''):'門市排定到府時間後會通知您';bt=B('ip',w?'去驗收':'看安裝進度')}
  else if(S.ph===2){h='門市店員方案已送達';l='請確認方案內容與費用；長輩本人同意才成交';bt=B('pl','看方案')}
  else if(S.booked){h='門市諮詢已預約';l=esc(S.booked.slot+'｜'+S.booked.store);bt=B('b3','看分析結果')}
