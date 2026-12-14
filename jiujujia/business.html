@@ -46,7 +46,7 @@ footer{color:var(--mu);font-size:12.5px;padding:0 20px 20px}
 <footer>揪居家｜團隊 五子登科｜InnoConnect+ 2026 全國電子提案。延伸期示範畫面；客戶、據點、設備與日期皆為虛構示意。</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="people.js?v=20261207a"></script><script src="backend.js?v=20261214rv"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214kb"></script><script src="store3.js?v=20261213s59"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261214s63"></script><script src="store3.js?v=20261213s59"></script>
 <script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <script>
 (function(){
@@ -65,7 +65,7 @@ function render(){
  const d=T[k],p=PH();
   $('who').innerHTML=`客戶類型：<b style="font-size:inherit;color:var(--r)">${d.n}</b>｜${d.c}｜只看自己的據點<span style="color:var(--mu)">（同一版型也服務住宿機構、租屋代管與社宅、民宿、小店）</span>`;
  $('ban').innerHTML=p>=2?'<b style="color:var(--r)">延伸期已開放</b>：揪夥伴商用版提供家電檔案、保養、換新三層服務；不含長輩關懷異常通知（機構已有照服員與緊急呼叫系統）。'
-  :`<b>延伸期開放｜示範預覽</b>：目前營運階段為${['試點期','擴展期'][p]}；單店約 194 戶以上（決策點三）才開放商用版。可在企業管理端「營運階段」切換示範。`;
+  :`<b>延伸期開放｜示範預覽</b>：目前營運階段為${['試點期','擴展期'][p]}；單店約 140 戶打平〔試算〕（決策點三）才開放商用版。可在企業管理端「營運階段」切換示範。`;
  const due=d.sp.filter(x=>x[3]==='am').length,fix=d.sp.filter(x=>x[3]==='rd').length;
  $('desk').innerHTML=`<div class="kpis"><div class="kpi"><div class="l">空間</div><div class="n">${new Set(d.sp.map(x=>x[0])).size}</div></div><div class="kpi"><div class="l">設備</div><div class="n">${d.sp.length}</div></div><div class="kpi"><div class="l">保養到期</div><div class="n" style="color:#9a6a12">${due}</div></div><div class="kpi"><div class="l">待修</div><div class="n" style="color:var(--r)">${fix}</div></div></div>
  <div class="panel"><div class="ph">多空間設備總覽 <small>依空間列出設備、保養到期與待修</small></div><div style="overflow-x:auto"><table><thead><tr><th>空間</th><th>設備</th><th>狀態</th><th>說明</th></tr></thead><tbody>${d.sp.map(([s,dv,t,c])=>`<tr><td>${s}</td><td>${dv}</td><td><span class="badge ${B[c][1]}">${B[c][0]}</span></td><td>${t}</td></tr>`).join('')}</tbody></table></div>
