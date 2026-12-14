@@ -15,7 +15,7 @@
   - 門市店員：`activity_roster(場次)` 看暱稱／年齡／過敏、`activity_checkin(報到碼)` 報到、可發券與核銷自己門市的家（含自己門市活動報名的券）。
   - 總部：`activity_kpi(起, 迄)` 只回統計（報名、抽中、候補、報到、滿意度、發券、用券、成交）；有門市的總部帳號只看該門市。
   - 抽籤（報名→抽中）還沒有函式，前端串接時一起做。
-- **第二批待建**：以租代買（plans.pay_mode／months／monthly_rent）與 households.home。`stage2-s63-rent` 在 GitHub 找不到，推上來後對照欄位名再建；它合併進 main 後 line-webhook 也要重新部署。
+- **第二批已建**（migration `20261214_jjj_plans_rent`）：plans 加 pay_mode、months、monthly_rent、home，名稱與值照 #168（stage2-s63-rent）。#168 合併進 main 後 line-webhook 要重新部署；#168 與 #167 改到同一題題庫，後合併的要解衝突。
 - Supabase 連接器要用擁有 KY0126's Project 的帳號；另一個帳號只看得到 45th_IMCAP_Wedding，不要部署到那裡。
 
 ## 0-S57. 12/14 清晨進度（先看這段，再看 0-S56）

@@ -14,8 +14,9 @@
 | 5 | 合併後再部署 line-webhook 第 7 版（只換 kb.json） | ⬜ 等「合併」 |
 | 6 | 雲端表第一批 migration 20261214_jjj_coupons_activity（repo：supabase/migrations/20261214100000_jjj_coupons_activity.sql）：coupons、activity_sessions、activity_regs＋函式 activity_roster／activity_checkin／activity_taken／activity_kpi；無示範資料（R15）；/live 前端未改 | ✅ |
 | 7 | get_advisors：新物件只有預期中的提醒（6 個 SECURITY DEFINER 函式可由登入者呼叫，函式內自己檢查門市；8 個新索引尚未使用；專案既有「允許匿名登入」提醒同樣套到 3 張新表） | ✅ |
-| 8 | 第二批：plans 的 pay_mode／months／monthly_rent、households.home（是否租屋） | ⬜ 等 stage2-s63-rent 推上 GitHub（12/14 10:20 查無此分支），對照欄位名後再建 |
-- 權限決定（使用者「照建議」）：門市店員現場名單只給暱稱、年齡、過敏，不給身高與報名者帳號；總部只看 activity_kpi 統計；home 放 households。
+| 8 | 第二批 migration 20261214_jjj_plans_rent：plans 加 pay_mode（once／rent）、months、monthly_rent、home（自有／租屋，房東同意鑽孔／租屋，不能鑽孔）；照 #168 分支放在 plans | ✅ 11:05 |
+| 9 | #168（S63）與 #167 改到同一題題庫與同兩個 e2e 測試，先合併的那個之後，另一個要解衝突 | ⬜ 等使用者決定順序 |
+- 權限決定（使用者「照建議」）：門市店員現場名單只給暱稱、年齡、過敏，不給身高與報名者帳號；總部只看 activity_kpi 統計；home 原建議放 households，#168 分支放在 plans，照分支。
 - 另發現（未處理，屬 12/14 清晨待決定 ④）：題庫「有什麼優惠？」仍寫「選揪全家首年設定費減免、年繳只付 10 個月」。
 
 
