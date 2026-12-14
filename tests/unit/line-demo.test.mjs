@@ -11,10 +11,10 @@ import { src } from './_load.mjs';
 const DEMO = 'https://ky0126.github.io/Innovation-Design/jiujujia/app.html?demo=1';
 const TILES = ['居家診斷', '長輩關懷', '安裝進度', '揪心願', '預約門市', '揪問 AI', '門市型錄', '查詢門市', '線上購物', '折價券', 'App 下載', '會員綁定'];
 
-async function load() {
+async function load(faqStub) {
   let s = src('supabase/functions/line-webhook/index.ts');
   s = s.replace(/^import \{ createClient \} from "npm:[^"]+";$/m, 'const createClient = () => null;')
-    .replace(/^import \{ FAQ, match \} from "\.\/faq\.ts";$/m, 'const FAQ: any[] = []; const match = (_t: string) => ({ f: null, near: [] as string[] });')
+    .replace(/^import \{ FAQ, match, plain \} from "\.\/faq\.ts";$/m, (faqStub || 'const FAQ: any[] = []; const match = (_t: string) => ({ f: null, near: [] as string[] });') + ' const plain = (s: string) => String(s || "").replace(/[⟦⟧]/g, "");')
     .replace(/Deno\.serve\([\s\S]*$/, '')
     + '\nexport { tile, answer, handoff };\n';
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lw-')), 'index.ts');
@@ -76,4 +76,54 @@ test('登入過實用版但沒有長輩家的 LINE 帳號，也回 Demo 的卡�
   }
   assert.match(JSON.stringify((await answer(sb2, 'Uxxx', '安裝進度')).msgs), /示範｜林媽媽家/);
   assert.match(JSON.stringify((await answer(sb2, 'Uxxx', '會員綁定')).msgs), /打開綁定頁/);
+});
+
+// ── S66 LINE 回覆卡：標題粗體、重點紅字粗體；標籤與一般內文維持 #555555，不用灰字 ──
+const bodyTexts = (m) => m[0].contents.body.contents;
+const spansOf = (m) => bodyTexts(m).flatMap((t) => t.contents || []);
+test('S66 門市型錄：價格、免收、不收月費是紅字粗體 span，以租代買與揪全家那兩行維持一般色', async () => {
+  const { tile } = await load();
+  const m = await tile(sb, '門市型錄', null), sp = spansOf(m);
+  for (const t of ['3,399 元', '5,299 元', '6,799 元', '免收', '不收月費']) assert.ok(sp.some((x) => x.text === t && x.color === '#C8003A' && x.weight === 'bold'), t);
+  assert.equal(bodyTexts(m)[0].weight, 'bold'); // 標題粗體
+  const lines = bodyTexts(m).slice(1);
+  for (const l of lines.filter((x) => /以租代買|揪全家|正式金額/.test(x.text))) assert.ok(!l.contents, l.text);
+});
+test('S66 安裝進度（未綁定）：「一次付清 9,399 元，不收月費」整段紅字粗體，其餘一般色', async () => {
+  const { tile } = await load();
+  const sp = spansOf(await tile(sb, '安裝進度', null));
+  assert.ok(sp.some((x) => x.text === '一次付清 9,399 元，不收月費' && x.color === '#C8003A' && x.weight === 'bold'));
+  assert.ok(sp.filter((x) => x.color !== '#C8003A').every((x) => x.color === '#555555'));
+});
+test('S66 本文沒有灰字 #8C959F（只有頁尾署名維持原樣）', async () => {
+  const { tile } = await load();
+  for (const k of ['安裝進度', '門市型錄']) {
+    const m = await tile(sb, k, null);
+    assert.ok(!JSON.stringify(m[0].contents.body).includes('#8C959F'), k);
+    assert.ok(JSON.stringify(m[0].contents.footer).includes('揪居家｜五子登科'), k);
+    assert.ok(!JSON.stringify(m).includes('⟦') && !JSON.stringify(m).includes('⟧'), k + ' 不可殘留標記');
+  }
+});
+test('S66 沒有按鈕的常見問題改用 Flex 卡片（標題粗體、揪揪署名、altText 無標記、快速回覆保留）', async () => {
+  const stub = 'const FAQ: any[] = [{ cat: "c", q: "設定費怎麼算？", a: "組合包⟦免收⟧。", k: [] }, { cat: "c", q: "別題", a: "x", k: [] }]; const match = (_t: string) => ({ f: FAQ[0], near: [] as string[] });';
+  const { answer } = await load(stub);
+  const r = await answer(sb, 'U1', '設定費怎麼算？');
+  const m = r.msgs[0];
+  assert.equal(m.type, 'flex');
+  assert.equal(m.sender.name, '揪揪｜AI 顧問');
+  assert.equal(m.altText, '設定費怎麼算？');
+  assert.ok(m.quickReply.items.length >= 2);
+  assert.equal(bodyTexts(r.msgs)[0].weight, 'bold');
+  assert.ok(spansOf(r.msgs).some((x) => x.text === '免收' && x.color === '#C8003A' && x.weight === 'bold'));
+  assert.ok(!m.contents.footer.contents.some((c) => c.type === 'button'));
+});
+test('S66 App 揪揪題庫（jiujiu-kb.js）沒有 ⟦ ⟧ 標記；LINE 的 kb.json 保留標記', () => {
+  assert.ok(!/[⟦⟧]/.test(src('jiujujia/jiujiu-kb.js')));
+  assert.ok(/⟦免收⟧/.test(src('supabase/functions/line-webhook/kb.json')));
+});
+test('S66 LINE 回覆（含新的 FAQ 卡片）不出現「全國電子」（C8）', async () => {
+  const stub = 'const FAQ: any[] = [{ cat: "c", q: "問", a: "答⟦重點⟧", k: [] }]; const match = (_t: string) => ({ f: FAQ[0], near: [] as string[] });';
+  const { answer, tile } = await load(stub);
+  assert.ok(!/全國電子/.test(JSON.stringify((await answer(sb, 'U1', '問')).msgs)));
+  for (const k of TILES) assert.ok(!/全國電子/.test(JSON.stringify(await tile(sb, k, null))), k);
 });

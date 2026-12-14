@@ -1,7 +1,9 @@
 import KB from "./kb.json" with { type: "json" };
 // 揪居家 LINE 小幫手的常見問題：題庫與 App 揪揪共用（kb.json）；LINE 只用 ch 為 both／line 的題目，不寫全國電子
 // k：同義詞（比對前會去掉空白與標點）；link：「#jjj」這類代表實用版頁面
-export const norm = (s: string) => String(s || "").toLowerCase().replace(/[\s？?！!。，,、．.「」『』（）()~～:：;；"'”“]/g, "");
+// 12/14 S66：回答裡的 ⟦…⟧ 是紅字重點標記，比對前先拿掉，比對結果不變
+export const plain = (s: string) => String(s || "").replace(/[⟦⟧]/g, "");
+export const norm = (s: string) => plain(s).toLowerCase().replace(/[\s？?！!。，,、．.「」『』（）()~～:：;；"'”“]/g, "");
 type F = { cat: string; q: string; a: string; k: string[]; link?: string; linkLabel?: string };
 // 12/07 揪揪大腦合一：題庫改讀 kb.json（由 jiujujia/jiujiu-kb.json 經 tools/kb-sync.mjs 產生，與 App 揪揪同一份）
 const raw: [string, string, string, string, string?, string?][] = (KB as { cat: string; q: string; a: string; k: string; link?: string; linkLabel?: string }[]).map((x) => [x.cat, x.q, x.a, x.k, x.link, x.linkLabel]);

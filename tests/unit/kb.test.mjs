@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import { src, loadBrowserScript } from './_load.mjs';
 
 const KB = JSON.parse(src('jiujujia/jiujiu-kb.json'));
+// 12/14 S66：⟦…⟧ 是 LINE 紅字重點標記，App 的題庫拿掉標記
+const strip = (s) => String(s).replace(/[⟦⟧]/g, '');
+const KBAPP = KB.map((x) => ({ ...x, a: strip(x.a) }));
 
 test('揪揪大腦只有一份：App 與 LINE 的題庫都和 jiujiu-kb.json 一致（改完要跑 node tools/kb-sync.mjs）', () => {
-  assert.equal(JSON.stringify(loadBrowserScript('jiujujia/jiujiu-kb.js').JJJKB), JSON.stringify(KB));
+  assert.equal(JSON.stringify(loadBrowserScript('jiujujia/jiujiu-kb.js').JJJKB), JSON.stringify(KBAPP));
   assert.deepEqual(JSON.parse(src('supabase/functions/line-webhook/kb.json')), KB.filter((x) => x.ch !== 'app'));
 });
 
