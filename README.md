@@ -44,7 +44,7 @@ Innovation-Design/
 │   ├── admin.html            企業管理端（總部與門市主管：預約與派工、AI 推薦人力、服務地圖、校園大使）
 │   ├── consultant.html       門市店員電腦版（案件、整合報價、工作包與排程）
 │   ├── backend.js            瀏覽器內模擬後端（資料存在 localStorage）
-│   ├── guide.js              31 步導覽
+│   ├── guide.js              選功能導覽（6 條流程、30 步）
 │   ├── manifest.webmanifest、icon-192.png、icon-512.png   加入主畫面用
 │   ├── ar/                   AR 掃描（場勘）示意圖
 │   ├── home/                 App 首頁仿全國電子 App 的畫面素材
@@ -59,4 +59,4 @@ Innovation-Design/
 
 ## 端到端測試
 
-`e2e/` 資料夾是 Playwright 端到端測試，涵蓋 App 與企業管理端入口、登入分流、31 步導覽與資料串接。執行方式見 [e2e/README.md](e2e/README.md)。
+`e2e/` 資料夾是 Playwright 端到端測試，涵蓋 App 與企業管理端入口、登入分流、選功能導覽與資料串接。執行方式見 [e2e/README.md](e2e/README.md)。

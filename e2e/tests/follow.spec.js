@@ -1,75 +1,42 @@
 const { test } = require('playwright/test');
-const { expect } = require('./helpers');
-// 完整版導覽（jjj_g_tour=full）跟著畫面走：A 自己點也算完成／B 畫面對得上就跟上／C 沒涵蓋的畫面給提示／D 返回不自動倒退
-const h2 = page => page.locator('#jg h2').first();
-const note = page => page.locator('#jg .jgn').first();
-async function startFamily(page) {
-  await page.goto('/consumer.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); }); await page.goto('/consumer.html');
-  await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 });
-  await page.click('#jg [data-t="login"]');
-  await expect(h2(page)).toHaveText('首頁就有揪居家入口', { timeout: 15_000 });
-  await expect(page.locator('#jg [data-t="next"]')).toBeEnabled();
-}
-test('A 自己點了「幫我點」要點的按鈕 → 自動前往下一步', async ({ page }) => {
-  await startFamily(page);
-  const sel = await page.evaluate(() => JJJGUIDE.steps[0].act.click);
-  await page.locator(sel).filter({ visible: true }).first().click();
-  await expect(h2(page)).toHaveText('AR 量測', { timeout: 10_000 });
-  await expect(note(page)).toContainText('已完成第 1 步，自動前往第 2 步');
+const { expect, fresh, tapDemo } = require('./helpers');
+// S67：導覽進行中遮罩擋住頁面（點畫面任一處＝下一步，不會點到頁面按鈕）；關掉後從「導覽與展示」再打開；換畫面、重新整理後接續同一步
+// （取代舊版「跟著畫面走」：舊版不加遮罩、使用者可邊導覽邊操作，S67 改成點畫面就前進）
+const st = page => page.evaluate(() => JJJGUIDE.state());
+async function step(page, i) { await expect.poll(async () => { const s = await st(page).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.step === i; }, { timeout: 30_000 }).toBeTruthy(); await page.waitForTimeout(300); }
+test('點畫面上的按鈕位置只會到下一步，頁面本身不會換畫面', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
+  await page.evaluate(() => JJJGUIDE.start()); await page.click('#jgRoot [data-flow="shop"]');
+  await step(page, 0);
+  const stack0 = await page.evaluate(() => JJJ.S.stack.join('>'));
+  const r = await page.locator('#view [data-nav="m1"]').boundingBox();
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); // 底部「會員中心」的位置
+  await step(page, 1);
+  expect(await page.evaluate(() => JJJ.S.stack.join('>')), '頁面沒有跳到會員中心').not.toContain('m1');
+  expect(stack0).toBe('home>news');
+  expect(errs).toEqual([]);
 });
-test('B 直接走到某一步專屬的畫面 → 卡片跟上', async ({ page }) => {
-  await startFamily(page);
-  await page.evaluate(() => JJJ.go('ar'));
-  await expect(h2(page)).toHaveText('AR 量測', { timeout: 10_000 });
-  await expect(note(page)).toContainText('你從第 1 步跳到第 2 步');
-});
-test('C 走到導覽沒介紹的畫面 → 提示，不跳；按「帶我回」回到原畫面', async ({ page }) => {
-  await startFamily(page);
-  await page.evaluate(() => JJJ.go('fam'));
-  await expect(page.locator('#jg')).toContainText('這個畫面不在導覽裡', { timeout: 10_000 });
-  await expect(page.locator('#jg')).toContainText('你目前在：家人');
-  await expect(page.locator('#jg .hd b')).toHaveText(/^導覽 1／\d+$/);
-  await page.click('#jg [data-t="back"]');
-  await expect(page.locator('#jg')).not.toContainText('這個畫面不在導覽裡');
-  expect(await page.evaluate(() => JJJ.S.stack.at(-1))).toBe('home');
-  await expect(h2(page)).toHaveText('首頁就有揪居家入口');
-});
-test('C 「先收合導覽」→ 面板收起，按「繼續導覽」接著同一步', async ({ page }) => {
-  await startFamily(page);
-  await page.evaluate(() => JJJ.go('fam'));
-  await expect(page.locator('#jg [data-t="fold"]')).toBeVisible({ timeout: 10_000 });
-  await page.click('#jg [data-t="fold"]');
-  await expect(page.locator('#jg')).toBeHidden();
-  if (await page.locator('#webDemo .wdm').isVisible()) await page.click('#webDemo .wdm');
-  await expect(page.locator('#jgOpen')).toHaveText('繼續導覽');
-  await page.evaluate(() => JJJ.go('home'));
+test('關掉後從「導覽與展示」的「開啟導覽」再打開，回到選功能；重新整理會接續同一步', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await fresh(page);
+  await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
+  await page.evaluate(() => JJJGUIDE.start()); await page.click('#jgRoot [data-flow="shop"]');
+  await step(page, 0); await page.keyboard.press('ArrowRight'); await step(page, 1);
+  await page.reload(); await step(page, 1);
+  await expect(page.locator('#jgB .jg-h span')).toHaveText('購物與會員優惠　2／5');
+  await page.click('#jgX');
+  await expect(page.locator('#jgRoot')).toBeHidden();
   if (!(await page.locator('#jgOpen').isVisible()) && await page.locator('#webDemo .wdm').isVisible()) await page.click('#webDemo .wdm');
-  await page.click('#jgOpen');
-  await expect(h2(page)).toHaveText('首頁就有揪居家入口');
+  if (await page.locator('#jgOpen').isVisible()) await page.click('#jgOpen'); else await page.click('#endsGuide');
+  await expect(page.locator('#jgC .jg-cd')).toHaveCount(3);
 });
-test('D 按返回回到前一步的畫面 → 卡片不倒退，提示按「上一步」', async ({ page }) => {
-  await startFamily(page);
-  await page.click('#jg [data-t="next"]');
-  await expect(h2(page)).toHaveText('AR 量測', { timeout: 10_000 });
-  await expect(page.locator('#jg [data-t="next"]')).toBeEnabled();
-  await page.locator('#view [data-a="back"]').filter({ visible: true }).first().click();
-  await expect(page.locator('#jg')).toContainText('你回到上一個畫面', { timeout: 10_000 });
-  await expect(h2(page)).toHaveText('AR 量測');
-  await expect(page.locator('#jg')).toHaveClass(/nd/);
-});
-test('企業管理端：點側欄跳到後面的分頁 → 卡片跟上；點導覽沒介紹的分頁 → 提示', async ({ page }) => {
-  await page.goto('/jiujujia/admin.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_tour', 'full'); }); await page.goto('/jiujujia/admin.html');
-  await expect(page.locator('#jg [data-t="login"]')).toBeVisible({ timeout: 10_000 });
-  await page.click('#jg [data-t="login"]');
-  await expect(h2(page)).toHaveText('企業管理端｜即時總覽', { timeout: 15_000 });
-  await expect(page.locator('#jg [data-t="next"]')).toBeEnabled();
-  // 分身分導覽：總部這一套 7 步，編號從這一套的第 1 步算起
-  await page.click('#nav [data-tab="wl"]');
-  await expect(h2(page)).toHaveText('揪心願', { timeout: 10_000 });
-  const ad = await page.evaluate(() => JJJGUIDE.steps.filter(s => s.end === 'admin')), wl = ad.findIndex(s => s.nav && s.nav.tab === 'wl') + 1;
-  await expect(note(page)).toContainText(`你從第 1 步跳到第 ${wl} 步`);
-  await expect(page.locator('#jg [data-t="next"]')).toBeEnabled();
-  const other = await page.evaluate(() => { const used = new Set(JJJGUIDE.steps.filter(s => s.end === 'admin' && s.nav).map(s => s.nav.tab)); return [...document.querySelectorAll('#nav [data-tab]')].map(b => b.dataset.tab).find(t => !used.has(t)); });
-  await page.click(`#nav [data-tab="${other}"]`);
-  await expect(page.locator('#jg')).toContainText('這個畫面不在導覽裡', { timeout: 10_000 });
+test('企業管理端：沒登入時選「營運總覽」，先用總部示範帳號登入再開始', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/jiujujia/admin.html'); await page.evaluate(() => localStorage.clear()); await page.goto('/jiujujia/admin.html');
+  await expect(page.locator('#jgC .jg-cd')).toHaveCount(1, { timeout: 15_000 });
+  await page.click('#jgRoot [data-flow="hq"]');
+  await step(page, 0);
+  await expect(page.locator('#jgB .jg-h span')).toHaveText('營運總覽　1／4');
 });
