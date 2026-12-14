@@ -101,7 +101,7 @@
     const row = (n, on) => on ? `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ok" style="flex:none">已包含</span></div>` : '';
     const one = n => { const o = ONE[n]; return o ? `<div class="planOne"><span><b>${esc(n)}</b><small>${esc(o[1])}</small></span><button ${o[3]}>${esc(o[2])}</button></div>` : ''; };
     const L2 = later.filter(n => ONE[n]), L3 = later.filter(n => !ONE[n]);
-    wrap.outerHTML = `<div class="planInc" style="margin-top:8px"><div class="planH">方案已包含</div>${inc.map(n => row(n, 1)).join('')}${L3.map(n => `<div class="row"><span>${esc(n)}</span><span class="rtag">擴展期開放</span></div>`).join('')}${L2.length ? `<div class="planH" style="margin-top:12px">單次使用（不在月費內）</div>${L2.map(one).join('')}` : ''}</div>`;
+    wrap.outerHTML = `<div class="planInc" style="margin-top:8px"><div class="planH">方案已包含</div>${inc.map(n => row(n, 1)).join('')}${L3.map(n => `<div class="row"><span>${esc(n)}</span><span class="rtag">擴展期開放</span></div>`).join('')}${L2.length ? `<div class="planH" style="margin-top:12px">單次使用（不在組合包內）</div>${L2.map(one).join('')}` : ''}</div>`;
   }
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
     if (v !== 'pl') return; planList(view); const p = S.hh && S.hh.plan; if (!p || p.status === '待確認') return;
