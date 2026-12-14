@@ -20,7 +20,7 @@ main = `cbe93bb`，已包含 S57～S64 全部（PR #165、#166、#168 已合併�
 
 ### 1-1. 12/14 19:00 補充（先看這段）
 - **main＝`da05c72`**：#171（S66 LINE 回覆卡紅字）、#172（S67 圖文選單）已合併（使用者 18:51「繼續並合併」，CI 全綠）。
-- **LINE 線上仍是第 7 版**：下一步部署 line-webhook 第 8 版＋line-richmenu-setup，重建選單（C9，等使用者同意），verify 讀回，使用者 LINE 驗收。選單圖 tab_jjj_v2.jpg、tab_deals_v2.jpg 在 `line-assets`。
+- **LINE 第 8 版已上線（19:05，使用者 18:56「部署」）**：line-webhook 第 8 版＝main `da05c72`（GET 回 ok）；line-richmenu-setup 部署後用 Supabase secrets 換短效 token 重建兩頁選單，verify：wzdk-tab-jjj、wzdk-tab-deals 各 8 個區、別名都在、預設＝tab-jjj。重建後函式改 verify_jwt=true（第 7 版，匿名呼叫回 401）；之後要重建選單：先以 verify_jwt=false 重新部署、呼叫一次、再改回 true。**等使用者 LINE 驗收新選單與紅字卡片。**
 - **分支整理完成**：只剩 main、line-assets、lab-ar-wall-1212、archive/2026-12-14、docs-1214d（本 PR）。15 個未合併舊分支的最後 commit 收在 `archive/2026-12-14`；異業合作地圖、設計思考紀錄在交接 repo `10_計畫書/18_參考資料_舊分支封存/`；#134 已關。建議使用者在 repo Settings 開「Automatically delete head branches」。
 - **計畫書**：財務定案「甲＋C」（每店每月約 53～76 組）；S65 https://claude.ai/artifact/X92HbdDFWB1WZkzr4Eyy6d **等「照這樣改」**，之後建 Word＋PDF（交接 repo）、改原型投資效益模型（開 PR）。
 
