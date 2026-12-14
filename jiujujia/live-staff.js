@@ -74,7 +74,7 @@
     function defaultPins(sel, o = {}) {
       const L = [], F = (id, pkg, k, lb, x, y, room) => L.push({ id, pkg, k, label: lb, x, y, room, st: 'plan' });
       if (sel.night) { F('L1', 'B', 'light', '感應小夜燈｜床邊', 3.08, 1, '臥室'); F('L2', 'B', 'light', '感應小夜燈｜走道', 4.2, 3.66, '走道'); F('L3', 'B', 'light', '感應小夜燈｜浴室門口', 5.3, 3.25, '浴室');
-        F('D1', 'A', 'door', 'WiZ 動作感應器｜浴室門口', 4.75, 3.5, '浴室'); F('D2', 'A', 'door', '門窗感測器｜大門', 8.1, 8, '玄關'); F('BT', 'A', 'btn', 'KINYO 床邊呼叫鈴｜浴室', 5.8, 1, '浴室'); F('GW', 'A', 'gw', 'WiZ 全彩球泡｜客廳', 6.5, 6, '客廳'); }
+        F('D1', 'A', 'door', 'WiZ 動作感應器｜浴室門口', 4.75, 3.5, '浴室'); F('D2', 'A', 'door', 'WiZ 動作感應器｜大門', 8.1, 8, '玄關'); F('BT', 'A', 'btn', 'KINYO 床邊呼叫鈴｜浴室', 5.8, 1, '浴室'); F('GW', 'A', 'gw', 'WiZ 全彩球泡｜客廳', 6.5, 6, '客廳'); }
       if (sel.morning) { F('M1', 'A', 'motion', 'WiZ 動作感應器｜客廳', 5.4, 6.4, '客廳'); F('D3', 'A', 'door', 'WiZ 動作感應器｜臥室門口', 2, 3.5, '臥室'); }
       if (o.threshold != null && o.threshold > 0.5) F('N1', 'B', 'strip', `門檻提示燈條｜浴室門檻 ${o.threshold} cm`, 5.15, 3.5, '浴室');
       return L;

@@ -51,6 +51,14 @@ test('每個按鈕開對應的頁（深層連結）', async () => {
   for (const [k, v] of Object.entries(want)) assert.ok(uris(await tile(sb, k, null)).some((u) => u.endsWith('&to=' + v)), `${k} 應開 ${v}`);
 });
 
+test('門市型錄：組合包可以租代買，揪全家改一次付清 11,499 元，不再寫每月 699／899 元（S63）', async () => {
+  const { tile } = await load();
+  const m = flat(await tile(sb, '門市型錄', null));
+  assert.match(m, /24 期 0 利率以租代買.*149／229／289/);
+  assert.match(m, /揪全家.*11,499 元.*479 元 × 24 期/);
+  assert.ok(!/699 元|899 元/.test(m));
+});
+
 test('LINE 看得到的回覆不出現「全國電子」（C8）', async () => {
   const { tile, handoff } = await load();
   for (const k of TILES) assert.ok(!/全國電子/.test(flat(await tile(sb, k, null))), k);

@@ -21,7 +21,7 @@ test('S30 揪問 AI：版面四塊與送出回答', async ({ page }, info) => {
   expect(vis).toBeLessThanOrEqual(3);
   expect(vis).toBeGreaterThan(0);
   await page.fill('#aiQ', '揪全家多少錢？'); await page.press('#aiQ', 'Enter');
-  await expect(page.locator('.aim').last()).toContainText('待重算'); // 12/14：擴展期揪全家價格待重算，問答不寫月費金額
+  await expect(page.locator('.aim').last()).toContainText('11,499'); // S63：揪全家改一次付清 $11,499
   await page.click('.aireal');
   await expect(page.locator('.aim').last()).toContainText('0800-021-921');
   expect(errs).toEqual([]);

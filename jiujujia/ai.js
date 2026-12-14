@@ -43,7 +43,7 @@
     }
     if (has(q, '我家', '我的方案', '我們家') && has(q, '方案', '月費')) {
       const c = await api('/catalog'), p = id => (c.items.find(x => x.id === id) || {}).monthly, o = id => '$' + ((c.items.find(x => x.id === id) || {}).one || 0).toLocaleString('en-US');
-      return { t: `揪夜安改為一次付清的組合包，不收月費：夜燈組 ${o('night_b1')}、夜燈＋防滑組 ${o('night_b2')}、夜燈＋防滑＋扶手組 ${o('night_b3')}；擴展期加購揪食光 +${p('food')}、揪團聚 +${p('tv')}、揪清爽 +${p('wash')}；四個場域都要改用揪全家 ${fmt(p('all'))}／月。月付不綁約，家庭方案不依人數加價。${H.plan ? `你家目前是「${esc(J.planName ? J.planName(H.plan.plan) : H.plan.plan)}」。` : ''}`, a: [['全家場域方案', 'x24'], ['專屬居家方案', 'pl']] };
+      return { t: `揪夜安改為一次付清的組合包，不收月費：夜燈組 ${o('night_b1')}、夜燈＋防滑組 ${o('night_b2')}、夜燈＋防滑＋扶手組 ${o('night_b3')}；擴展期加購揪食光 +${p('food')}、揪團聚 +${p('tv')}、揪清爽 +${p('wash')}；四個場域都要改用揪全家全屋套餐，一次付清 ${o('all')}（或每月 $${(c.items.find(x => x.id === 'all') || {}).rent || 479} × 24 期）。每個組合包也可以 24 期 0 利率以租代買，家庭方案不依人數加價。${H.plan ? `你家目前是「${esc(J.planName ? J.planName(H.plan.plan) : H.plan.plan)}」。` : ''}`, a: [['全家場域方案', 'x24'], ['專屬居家方案', 'pl']] };
     }
     if (has(q, '訂單', '加購', '訂閱')) { const o = (await api('/home/orders')).orders; return { t: o.length ? `你有 ${o.length} 筆訂單，最新一筆「${esc(o[0].items.map(i => i.n).join('、'))}」：<b>${esc(o[0].status)}</b>。` : '目前沒有訂單。', a: [['全部訂單', 'ords'], ['全部服務', 'x0']] }; }
     if (has(q, '預約', '門市', '店員', '到府', '安裝')) {
