@@ -35,6 +35,7 @@
     for (const [c, t] of COLS) if (!have.has(c)) w.exec(`ALTER TABLE coupons ADD COLUMN ${c} ${t}`);
     if (!has('activity_sessions')) w.exec(SQL);
     if (!one('SELECT 1 AS x FROM activity_sessions LIMIT 1')) seedKid();
+    migrateKpi();
     if (!one("SELECT 1 AS x FROM config WHERE key='s57_cpn_seed'")) seedCpn();
     // S59：試點不收月費，舊示範資料的「揪夜安月費首月免費」改成組合包折價券
     run("UPDATE coupons SET scope='揪夜安組合包', tag='揪夜安新客', where_txt='App 預約適用', face='$100', title='揪夜安組合包折 $100', amount=100 WHERE code='c4' AND scope='揪夜安月費'");
@@ -102,7 +103,7 @@
 CREATE TABLE IF NOT EXISTS activity_regs (
   id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, household_id INTEGER, user_id INTEGER, role TEXT NOT NULL,
   child_nick TEXT, child_age INTEGER, child_height INTEGER, allergy TEXT, status TEXT NOT NULL DEFAULT '報名',
-  checkin_code TEXT, created_at TEXT NOT NULL, checked_in_at TEXT, paid_at TEXT, diag_at TEXT, demo INTEGER NOT NULL DEFAULT 0
+  checkin_code TEXT, created_at TEXT NOT NULL, checked_in_at TEXT, paid_at TEXT, diag_at TEXT, demo INTEGER NOT NULL DEFAULT 0, survey INTEGER
 );`;
   const TITLE = '冬季親子活動｜一日小師傅';
   const ROLES = ['小小點燈師', '小小防滑檢查員'];
@@ -110,24 +111,48 @@ CREATE TABLE IF NOT EXISTS activity_regs (
   // 8 場、每場 12 組（共 96 組）；示範報名數讓「剩 N 組」「已額滿，可候補」與總部活動成效都有數字（示範資料）
   const SES = [[MZ, '2027-01-09 10:00', 9, 5], [MZ, '2027-01-09 14:00', 7, 4], [CQ, '2027-01-10 10:00', 10, 6], [MZ, '2027-01-16 10:00', 15, 0],
     [CQ, '2027-01-17 10:00', 8, 0], [MZ, '2027-01-23 10:00', 6, 0], [CQ, '2027-01-23 14:00', 5, 0], [MZ, '2027-01-24 10:00', 4, 0]];
-  const LET = 'ABCDEFGH';
-  function seedKid() {
-    SES.forEach(([st, at, n, ck], i) => {
+  const LET = 'ABCDEFGHIJK';
+  const SEASON0 = '2027-01-01'; // 本季＝2027 Q1 起的場次；之前的場次是上季（2026 Q4）
+  // 上季（2026 Q4）示範場次：id 9～11，讓總部「上一季」有資料；家人報名與門市報到只看本季場次
+  const PREV = [[MZ, '2026-10-17 10:00', 11, 10], [CQ, '2026-11-14 10:00', 10, 9], [MZ, '2026-12-05 14:00', 12, 11]];
+  const SURV = [5, 5, 4, 5, 5, 4, 5, 3, 5, 5];
+  const BUNDLES = ['basic', 'two', 'b3'], BP = { basic: 3399, two: 5299, b3: 6799 };
+  function seedKid() { seedList(SES, 0); }
+  function seedList(L, off) {
+    L.forEach(([st, at, n, ck], i0) => {
+      const i = i0 + off;
       const end = at.slice(0, 11) + p2(+at.slice(11, 13)) + ':40';
       run('INSERT INTO activity_sessions(id,title,store,starts_at,ends_at,capacity) VALUES(?,?,?,?,?,?)', [i + 1, TITLE, st, at, end, 12]);
       for (let k = 0; k < n; k++) {
         const status = k >= 12 ? '候補' : k < ck ? '已報到' : '抽中', code = LET[i] + p2(k + 1);
         const cin = status === '已報到' ? at.slice(0, 10) + ' ' + at.slice(11, 13) + ':0' + (k % 9) + ':00' : null;
         run('INSERT INTO activity_regs(session_id,role,status,checkin_code,created_at,checked_in_at,paid_at,diag_at,demo) VALUES(?,?,?,?,?,?,?,?,1)',
-          [i + 1, ROLES[k % 2], status, code, '2026-12-1' + (k % 5) + ' 20:00:00', cin, status === '候補' ? null : '2027-01-05 12:00:00', cin && k % 3 === 0 ? addD(at, 6 + k) : null]);
+          [i + 1, ROLES[k % 2], status, code, (off ? addD(at, -14) : '2026-12-1' + (k % 5)) + ' 20:00:00', cin, status === '候補' ? null : (off ? addD(at, -7) : '2027-01-05') + ' 12:00:00', cin && k % 3 === 0 ? addD(at, 6 + k) : null]);
         if (cin) {
-          const rid = one('SELECT last_insert_rowid() AS id').id, used = k % 4 === 1;
+          const rid = one('SELECT last_insert_rowid() AS id').id, used = k % 4 === 1 || (off && k % 3 === 2);
+          run('UPDATE activity_regs SET survey=? WHERE id=?', [(rid % 7 === 0) ? null : SURV[rid % 10], rid]);
           run(`INSERT INTO coupons(user_id,household_id,code,kind,scope,tag,where_txt,face,title,note,amount,source,issued_at,expires_at,used_at,status,at,reg_id)
             VALUES(0,NULL,?,'auto',?,'親子活動','App 預約時自動套用','$399','揪夜安組合包折價券','示範資料',?,'親子活動',?,?,?,?,?,?)`,
             ['k' + rid, KID.scope, KID.gift, cin, addD(cin, KID.days), used ? addD(cin, 12) + ' 15:00:00' : null, used ? '已使用' : '可使用', cin, rid]);
+          if (used) run('UPDATE coupons SET used_booking_id=? WHERE reg_id=?', ['demo:' + BUNDLES[rid % 3], rid]);
         }
       }
     });
+  }
+  // 舊示範資料補欄位與資料：滿意度（活動後問卷 1～5 星）、已用券的成交方案、上季場次（只補一次）
+  function migrateKpi() {
+    const w = W();
+    if (!all('PRAGMA table_info(activity_regs)').some(c => c.name === 'survey')) w.exec('ALTER TABLE activity_regs ADD COLUMN survey INTEGER');
+    if (!one("SELECT 1 AS x FROM config WHERE key='s62_kpi_seed'")) {
+      for (const r of all("SELECT id FROM activity_regs WHERE demo=1 AND status='已報到' AND survey IS NULL")) if (r.id % 7) run('UPDATE activity_regs SET survey=? WHERE id=?', [SURV[r.id % 10], r.id]);
+      for (const c of all("SELECT id, reg_id FROM coupons WHERE source='親子活動' AND user_id=0 AND used_at IS NOT NULL AND used_booking_id IS NULL")) run('UPDATE coupons SET used_booking_id=? WHERE id=?', ['demo:' + BUNDLES[c.reg_id % 3], c.id]);
+      if (!one('SELECT 1 AS x FROM activity_sessions WHERE starts_at<?', [SEASON0])) {
+        const m = one('SELECT MAX(id) AS m FROM activity_sessions').m || 0;
+        if (m === 8) seedList(PREV, 8);
+      }
+      run("INSERT OR REPLACE INTO config(key,value,updated_at) VALUES('s62_kpi_seed','1',datetime('now','localtime'))");
+      persist();
+    }
   }
   const ACTIVE = "('報名','抽中','已報到')";
   const used = sid => one(`SELECT COUNT(*) AS n FROM activity_regs WHERE session_id=? AND status IN ${ACTIVE}`, [sid]).n;
@@ -138,26 +163,39 @@ CREATE TABLE IF NOT EXISTS activity_regs (
   const mineReg = (u, id) => { const r = one('SELECT * FROM activity_regs WHERE id=?', [id]); if (!r) return null; const H = myHids(u); return r.user_id === u.id || (r.household_id && H.includes(r.household_id)) ? r : null; };
   const nextCode = sid => { const n = one('SELECT COUNT(*) AS n FROM activity_regs WHERE session_id=?', [sid]).n; return LET[(sid - 1) % LET.length] + p2(n + 1); };
 
-  // 總部活動成效：場次、報名／名額、報到率、30 天內居家診斷、活動折價券使用、公益金額（報到人數 × 100）
-  function kpi(store) {
-    const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at').filter(s => !store || s.store === store);
+  // 總部活動成效：場次、報名組數（正取＋候補／名額）、報到率、30 天內居家診斷、活動折價券使用、公益金額（報到組數 × 100）
+  // season：cur＝本季（2027 Q1）、prev＝上一季（2026 Q4）。滿意度＝活動後問卷 1～5 星平均；帶動成交＝活動券 90 天內用在揪夜安組合包報價的組數與金額（由 coupons、plans 即時算）
+  const planCode = c => {
+    const b = String(c.used_booking_id || ''), m = b.match(/^demo:(\w+)$/); if (m) return m[1];
+    const q = b.match(/^(?:quote|plan):(\d+)/); if (!q) return null;
+    const pl = one('SELECT plan_code FROM plans WHERE household_id=? ORDER BY id DESC LIMIT 1', [+q[1]]); return pl ? pl.plan_code : null;
+  };
+  function kpi(store, season) {
+    const prev = season === 'prev';
+    const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at').filter(s => (!store || s.store === store) && (prev ? s.starts_at < SEASON0 : s.starts_at >= SEASON0));
     const rows = SS.map(s => {
       const R = all('SELECT * FROM activity_regs WHERE session_id=?', [s.id]);
-      const act = R.filter(r => r.status !== '已取消' && r.status !== '未抽中'), ck = R.filter(r => r.status === '已報到');
+      const act = R.filter(r => r.status !== '已取消' && r.status !== '未抽中' && r.status !== '候補'), wait = R.filter(r => r.status === '候補'), ck = R.filter(r => r.status === '已報到');
       const diag = ck.filter(r => {
         if (r.diag_at) return r.diag_at <= addD(r.checked_in_at, 30);
         if (!r.household_id) return false;
         return !!one('SELECT 1 AS x FROM assessments WHERE household_id=? AND created_at>=? AND created_at<=? LIMIT 1', [r.household_id, r.checked_in_at, addD(r.checked_in_at, 30) + ' 23:59:59']);
       }).length;
-      const C = ck.length ? all(`SELECT * FROM coupons WHERE reg_id IN (${ck.map(() => '?').join(',')})`, ck.map(r => r.id)).map(c => view(c)) : [];
+      const CR = ck.length ? all(`SELECT * FROM coupons WHERE reg_id IN (${ck.map(() => '?').join(',')})`, ck.map(r => r.id)) : [];
+      const C = CR.map(c => view(c));
+      const deal = CR.filter(c => c.used_at && String(c.used_at).slice(0, 10) <= addD(c.issued_at || c.at, KID.days)).map(planCode).filter(x => BP[x]);
+      const sv = ck.map(r => r.survey).filter(x => x >= 1 && x <= 5);
       const v = sesView(s);
-      return { id: s.id, label: v.label, store: v.store_short, regs: act.length, capacity: s.capacity, lit: act.filter(r => r.role === ROLES[0]).length, chk: act.filter(r => r.role === ROLES[1]).length,
-        picked: R.filter(r => r.status === '抽中' || r.status === '已報到').length, checked: ck.length, diag, cp_issued: C.length, cp_used: C.filter(c => c.status === '已使用').length };
+      return { id: s.id, label: v.label, store: v.store_short, regs: act.length, wait: wait.length, capacity: s.capacity, lit: act.filter(r => r.role === ROLES[0]).length, chk: act.filter(r => r.role === ROLES[1]).length,
+        picked: R.filter(r => r.status === '抽中' || r.status === '已報到').length, checked: ck.length, diag, cp_issued: C.length, cp_used: C.filter(c => c.status === '已使用').length,
+        sv_n: sv.length, sv_sum: sv.reduce((a, b) => a + b, 0), sv_avg: sv.length ? Math.round(sv.reduce((a, b) => a + b, 0) / sv.length * 10) / 10 : null,
+        deal: deal.length, deal_amt: deal.reduce((a, c) => a + BP[c], 0) };
     });
-    const sum = k => rows.reduce((a, r) => a + r[k], 0), pk = sum('picked'), ck = sum('checked'), ci = sum('cp_issued');
-    return { title: TITLE, period: '2027/01/09～01/24', sessions: rows.length, regs: sum('regs'), capacity: sum('capacity'), checked: ck, picked: pk,
+    const sum = k => rows.reduce((a, r) => a + r[k], 0), pk = sum('picked'), ck = sum('checked'), ci = sum('cp_issued'), sn = sum('sv_n');
+    return { title: TITLE, season: prev ? 'prev' : 'cur', period: prev ? '2026/10/17～12/05' : '2027/01/09～01/24', sessions: rows.length, regs: sum('regs'), wait: sum('wait'), capacity: sum('capacity'), checked: ck, picked: pk,
       rate: pk ? Math.round(ck / pk * 100) : 0, diag: sum('diag'), diag_rate: ck ? Math.round(sum('diag') / ck * 100) : 0,
-      cp_used: sum('cp_used'), cp_issued: ci, cp_rate: ci ? Math.round(sum('cp_used') / ci * 100) : 0, donate: ck * KID.donate, rows };
+      cp_used: sum('cp_used'), cp_issued: ci, cp_rate: ci ? Math.round(sum('cp_used') / ci * 100) : 0, donate: ck * KID.donate,
+      sv_n: sn, sv_avg: sn ? Math.round(sum('sv_sum') / sn * 10) / 10 : null, deal: sum('deal'), deal_amt: sum('deal_amt'), rows };
   }
 
   // ---------- 路由 ----------
@@ -204,7 +242,7 @@ CREATE TABLE IF NOT EXISTS activity_regs (
 
     // 家人：活動場次與自己的報名
     ['GET', /^\/api\/kid$/, ['family'], F((u) => {
-      const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at');
+      const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at').filter(s => s.starts_at >= SEASON0);
       const H = myHids(u), M = all(`SELECT * FROM activity_regs WHERE user_id=?${H.length ? ` OR household_id IN (${H.map(() => '?').join(',')})` : ''} ORDER BY id DESC`, [u.id, ...H]);
       const sid = id => SS.find(s => s.id === id);
       const C = couponsOf(u).filter(c => c.source === '親子活動');
@@ -241,7 +279,7 @@ CREATE TABLE IF NOT EXISTS activity_regs (
     })],
     // 門市店員：本門市場次與報名（只顯示報到需要的欄位）
     ['GET', /^\/api\/advisor\/kid$/, ['advisor', 'hq'], F((u) => {
-      const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at').filter(s => storeOk(u, s.store));
+      const SS = all('SELECT * FROM activity_sessions ORDER BY starts_at').filter(s => storeOk(u, s.store) && s.starts_at >= SEASON0);
       const regs = SS.length ? all(`SELECT r.*, u.name AS adult FROM activity_regs r LEFT JOIN users u ON u.id=r.user_id WHERE r.session_id IN (${SS.map(() => '?').join(',')}) AND r.status IN ('抽中','已報到') ORDER BY r.session_id, r.checkin_code`, SS.map(s => s.id)) : [];
       return J({ sessions: SS.map(sesView), regs: regs.map(r => ({ id: r.id, session_id: r.session_id, code: r.checkin_code, role: r.role, child_nick: r.demo ? '示範' : r.child_nick, adult: r.demo ? '示範家庭' : (r.adult || ''), allergy: r.demo ? '' : r.allergy, status: r.status, checked_in_at: r.checked_in_at, demo: !!r.demo })) });
     })],
@@ -268,7 +306,7 @@ CREATE TABLE IF NOT EXISTS activity_regs (
     // 總部：活動成效（即時計算，不含小朋友個資）
     ['GET', /^\/api\/admin\/kid-kpi$/, ['hq'], F((u, m, b, q) => {
       const want = q && q.get('store') ? q.get('store') : null, st = u.store || want;
-      return J(Object.assign(kpi(st), { stores: [...new Set(all('SELECT store FROM activity_sessions').map(r => r.store))].map(s => ({ store: s, short: short(s) })), store: st }));
+      return J(Object.assign(kpi(st, q && q.get('season')), { stores: [...new Set(all('SELECT store FROM activity_sessions').map(r => r.store))].map(s => ({ store: s, short: short(s) })), store: st }));
     })],
   ];
   S.add('activity_sessions', SQL, R, () => { prepped = null; prep(); });
