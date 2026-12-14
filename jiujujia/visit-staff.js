@@ -46,7 +46,7 @@
       <b>到店想看（逐項勾已備好）</b>${it.length ? it.map(k => `<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEE8E6"><input type="checkbox" data-vst="rd|${k}" ${(v.ready || {})[k] ? 'checked' : ''} style="width:20px;height:20px"><span style="flex:1">${esc(PD[k][0])} ${PD[k][1]}</span><span class="mu">${esc(PD[k][2])}</span></label>`).join('') : '<div class="mu" style="padding:8px 0">客人沒有選到店想看的商品</div>'}
       ${y.length ? `<div style="background:#FBF0D9;border-radius:10px;padding:10px 12px;margin-top:14px"><b>到店要回答（揪揪答不了）</b>${y.map(q => `<div style="margin-top:6px">${esc(q)}</div>`).join('')}<div class="mu" style="margin-top:6px">回答後可以把答案加進常見問題（店長審核）</div></div>` : ''}
       ${g.length ? `<div style="margin-top:14px"><b>揪揪已回答（不用再解釋）</b>${g.map(q => `<div class="mu" style="margin-top:4px">${esc(q)}</div>`).join('')}</div>` : ''}
-      <div style="margin-top:14px"><b>列入揪心願</b><div class="mu" style="margin-top:4px">起床通知感測器</div></div>
+      <div style="margin-top:14px"><b>列入揪心願</b><div class="mu" style="margin-top:4px">WiZ 動作感應器</div></div>
       <div style="display:flex;gap:8px;margin-top:14px">${bt('ready', '商品都備好了', 'pri')}${bt('list', '回預約與來客')}</div></div></div>`;
   }
   function faq() {

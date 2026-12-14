@@ -24,8 +24,8 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   const sum = await page.evaluate(() => { const B = window.JJJSHOP.BY; return B.light.price * 2 + B.strip.price + B.mat.price; });
   await expect(page.locator('.v5bar')).toContainText('$' + sum.toLocaleString());
   // 計價說明收合
-  await expect(page.locator('#view')).not.toContainText('計價方式：設備與長輩關懷月費');
-  await page.click('[data-v5fine]'); await expect(page.locator('#view')).toContainText('計價方式：設備與長輩關懷月費');
+  await expect(page.locator('#view')).not.toContainText('計價方式：組合包一次付清（不收月費）');
+  await page.click('[data-v5fine]'); await expect(page.locator('#view')).toContainText('計價方式：組合包一次付清（不收月費）');
   // 全屋改善前後：這個家的公版效果圖（公版 A）與擺擺看的位置
   const src = await page.locator('#cmp_v5c .cmpw > img').getAttribute('src');
   expect(src).toMatch(/home\/s15\/A\d\.jpg$/);

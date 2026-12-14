@@ -40,7 +40,7 @@ test('官方帳號 12 個按鈕：連結都開 Demo（可帶 &to= 頁面）、�
 
 test('安裝進度回標「示範」的林媽媽家；會員綁定說明 Demo 6 碼；找真人註明示範期間不會轉門市', async () => {
   const { tile, handoff } = await load();
-  assert.match(flat(await tile(sb, '安裝進度', null)), /示範｜林媽媽家的安裝進度.*9,400/);
+  assert.match(flat(await tile(sb, '安裝進度', null)), /示範｜林媽媽家的安裝進度.*9,399.*不收月費/);
   assert.match(flat(await tile(sb, '會員綁定', null)), /打開綁定頁.*to=lineo/);
   assert.match(flat(await handoff(sb, null, 'x')), /示範期間不會真的轉給門市/);
 });
