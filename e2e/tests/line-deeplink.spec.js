@@ -2,7 +2,7 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
-const T = { b1: '居家評估', ch: '長輩關懷', svp: '服務進度', wall: '大家的心願', b4: '預約門市', shop: '線上購物', lineo: '揪居家｜五子登科', m2: '揪居家' };
+const T = { b1: '居家評估', ch: '長輩關懷', svp: '服務進度', wall: '揪心願', b4: '預約門市', shop: '線上購物', lineo: '揪居家｜五子登科', m2: '揪居家' };
 for (const [k, t] of Object.entries(T)) {
   test(`LINE 深層連結 to=${k}：登入陳小姐後停在對應頁`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
@@ -24,7 +24,7 @@ test('LINE 深層連結：不在白名單的 to= 不理會，照常回首頁', a
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html?demo=1&to=admin');
   await tapDemo(page, '[data-demo="chen@example.com"]');
-  await expect(page.locator('#view')).toContainText('居家知識');
+  await expect(page.locator('#view')).toContainText('分享好生活');
   await expect(page.locator('#view .top .back')).toHaveCount(0);
   expect(errs).toEqual([]);
 });

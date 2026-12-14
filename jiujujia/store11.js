@@ -47,9 +47,9 @@
     const z = one('SELECT address, phone FROM households WHERE id=?', [Z]) || {}, l = one('SELECT address, phone FROM households WHERE id=?', [L]) || {};
     if (!l.address && z.address) upd('households', L, 'address', z.address);
     if (!l.phone && z.phone) upd('households', L, 'phone', z.phone);
-    // 施工前報價已送出、長輩確認（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
+    // 施工前報價已送出、長輩確認（S59：組合包一次付清、不收月費、設定費免收）（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
     if (has('quotes') && !one('SELECT id FROM quotes WHERE household_id=?', [L]))
-      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9400, 0, JSON.stringify(['揪夜安安裝包＋設定費 NT$5,900', '走道｜感應夜燈 NT$900', '浴室｜斜坡墊＋止滑地墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800', '長輩關懷月費 NT$299／月']), '長輩已確認', '2026-12-01 19:30']);
+      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9399, 0, JSON.stringify(['揪夜安組合包｜夜燈＋防滑＋扶手組（設定費免收）NT$6,799', '浴室｜斜坡墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800']), '長輩已確認', '2026-12-01 19:30']);
     // 12/08 S44：師傅到府複量（手機 AR 量 92 cm，師傅捲尺複量 93 cm），給試點指標「AR 與複量誤差」用
     doc(L, 'recheck', () => ({ corridor_cm: 93, threshold_cm: 2, bed_bath_m: 5, os: 'iPhone', by: '陳師傅', at: addD(-1).slice(0, 10) }));
     upd('households', L, 'phase', 3); upd('households', L, 'updated_at', now());
@@ -75,12 +75,12 @@
     ev('2026-12-03 21:05:00', 'dev', '浴室門感測器離線', '設備處理', [['21:05', '感測器最後一次回傳'], ['21:35', '離線 30 分鐘，通知陳小姐與民族店'], ['隔天', '吳師傅到府更換電池']], 1);
     upd('households', L, 'updated_at', now());
   }
-  // 半年後：後關心＝售後。除濕機走「不記得在哪裡買」報修（依序號查原廠保固、民族店代送原廠）；冷氣年度清洗（系統主動提醒）；夜燈半年健檢（遠端檢查）
+  // 半年後：後關心＝售後。除濕機走「不記得在哪裡買」報修（依序號查原廠保固、民族店代為送修）；冷氣年度清洗（系統主動提醒）；夜燈半年健檢（遠端檢查）
   const SVC = [
     { id: 'D180-fix', no: 'F-20270606-01', home: 'parents', kind: 'fix', ty: 'fix', title: '除濕機｜不除濕', st: 1, p: 4, created: '2027/06/06', date: '2027/06/08 上午', store: '高雄民族店', where: 'unk', serial: '序號查詢', warranty: '原廠保固到 2027-08，保固內',
-      track: ['已受理', '送原廠', '維修中', '已完成'], tk: 2, tech: '王小明（代送原廠）', pref: 'any', demo: 1,
+      track: ['已受理', '送修', '維修中', '已完成'], tk: 2, tech: '王小明（代為送修）', pref: 'any', demo: 1,
       desc: '陳小姐不記得在哪裡買；拍機身序號貼紙，依序號查到原廠保固到 2027-08，保固內', consent: { at: '2027-06-06T20:10:00', terms: '2026/11/30', elder: true } },
-    { id: 'D180-ac', no: 'C-20270610-01', home: 'parents', kind: 'ac', ty: 'care', title: '客廳冷氣｜年度清洗保養', st: 0, p: 1, created: '2027/06/02', date: '2027/06/20 09:00', store: '全國修繕工坊', tech: '全國修繕工坊', pref: 'any', demo: 1,
+    { id: 'D180-ac', no: 'C-20270610-01', home: 'parents', kind: 'ac', ty: 'care', title: '客廳冷氣｜年度清洗保養', st: 0, p: 1, created: '2027/06/02', date: '2027/06/20 09:00', store: '建工二門市', tech: '師傅', pref: 'any', demo: 1,
       track: ['已預約', '到府清洗', '已完成'], tk: 0, desc: '系統依使用 11 年主動提醒，陳小姐一鍵預約', consent: { at: '2027-06-02T21:00:00', terms: '2026/11/30', elder: true } },
     { id: 'D180-chk', no: 'S-20270601-01', home: 'parents', kind: 'svc', ty: 'ins', title: '揪夜安感應夜燈｜半年健檢', st: 6, p: 10, done: true, created: '2027/06/01', date: '2027/06/01 遠端', store: '高雄民族店', tech: '遠端檢查', pref: 'any', demo: 1,
       track: ['排定健檢', '遠端檢查', '已完成'], tk: 2, desc: '遠端檢查電量與靈敏度正常；異常才派師傅', consent: { at: '2027-06-01T09:00:00', terms: '2026/11/30', elder: true } },
@@ -89,7 +89,7 @@
     const { L } = ids;
     doc(L, 'jjj_rb', D => { D.orders = (D.orders || []).filter(o => !/^D180-/.test(o.id)).concat(SVC.map(o => Object.assign({}, o))); return D; });
     if (has('reminders')) {
-      ins('reminders', ['household_id', 'device', 'kind', 'reason', 'due', 'status', 'created_at'], [L, '客廳冷氣', '年度清洗保養', '使用 11 年，系統主動提醒；已預約全國修繕工坊到府', '2027-06-20', '已預約', now()]);
+      ins('reminders', ['household_id', 'device', 'kind', 'reason', 'due', 'status', 'created_at'], [L, '客廳冷氣', '年度清洗保養', '使用 11 年，系統主動提醒；已預約師傅到府', '2027-06-20', '已預約', now()]);
       ins('reminders', ['household_id', 'device', 'kind', 'reason', 'due', 'status', 'created_at'], [L, '揪夜安感應夜燈', '半年健檢', '遠端檢查電量與靈敏度正常；異常才派師傅', '2027-06-01', '已完成', now()]);
     }
     upd('households', L, 'updated_at', now());
@@ -125,8 +125,18 @@
     if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
       if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
       // 第 1 天：林媽媽家還沒建立預約，門市端照 S28 示範新案件（今天 10:30 門市諮詢）列出，不寫進家人資料
-      if (!d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
+      const qs0 = new URL(url, location.href).searchParams, includeArchived = qs0.get('include_archived') === '1', archivedL = one("SELECT archived FROM case_lifecycle WHERE household_id=? AND archived=1", [ids.L]);
+      if (!includeArchived && archivedL) d.cases = d.cases.filter(c => c.hid !== ids.L);
+      if (!archivedL && !d.cases.some(c => c.hid === ids.L)) { const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}; d.cases.unshift({ hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, assessed: true, demo: 1 }); }
       d.cases.forEach(c => { if (c.hid === ids.L) c.demo_note = note; });
+      if (d.meta) {
+        const qs = new URL(url, location.href).searchParams;
+        const text = String(qs.get('q') || '').trim().toLowerCase(), status = String(qs.get('status') || qs.get('stage') || '').trim();
+        d.cases = d.cases.filter(c => (!status || c.stage === status) && (!text || [c.household, c.owner, c.elder_note, c.next, c.store].some(v => String(v || '').toLowerCase().includes(text))));
+        const size = Math.max(1, Number.parseInt(d.meta.page_size, 10) || d.cases.length || 1), page = Math.max(1, Number.parseInt(d.meta.page, 10) || 1);
+        d.meta.total = d.cases.length; d.meta.total_pages = Math.max(1, Math.ceil(d.meta.total / size));
+        d.cases = d.cases.slice((Math.min(page, d.meta.total_pages) - 1) * size, Math.min(page, d.meta.total_pages) * size);
+      }
     });
     if (/\/api\/svc\/care-due(\?|$)/.test(url)) return patch(r, d => { if (Array.isArray(d.items)) d.items = d.items.filter(x => x.hid !== ids.Z); });
     return r;

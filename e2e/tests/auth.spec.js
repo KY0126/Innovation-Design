@@ -51,7 +51,7 @@ test.describe('放錯入口會被擋下', () => {
 });
 // 3. 一鍵登入：同一個 App 依身分進到各自首頁；電腦版兩個入口
 test.describe('一鍵示範登入', () => {
-  for (const [who, email, text] of [['家庭｜陳小姐', 'chen@example.com', '居家知識'], ['門市店員｜王小明（手機）', 'advisor@example.com', '今日行程'], ['師傅｜吳師傅', 'tech@example.com', '今日工單']]) {
+  for (const [who, email, text] of [['家庭｜陳小姐', 'chen@example.com', '分享好生活'], ['門市店員｜王小明（手機）', 'advisor@example.com', '今日行程'], ['師傅｜吳師傅', 'tech@example.com', '今日工單']]) {
     test(`揪居家 App：${who}`, async ({ page }) => {
       const errs = await fresh(page); await page.goto('/jiujujia/app.html');
       await tapDemo(page, `[data-demo="${email}"]`);

@@ -12,10 +12,10 @@
   const B = 'home/s15/';
   const VW = {"C0":{"img":"C0.jpg","w":1200,"h":896,"H":[45.107477,-37.445111,520.0,32.48561,39.059656,48.0,-0.005213,0.001848],"drop":10},"C1":{"img":"C1.jpg","w":1024,"h":1024,"H":[-43.085763,-49.923766,965.0,38.233276,-36.024395,395.0,-0.012864,0.001239],"drop":10},"C2":{"img":"C2.jpg","w":1024,"h":1024,"H":[-44.825026,51.383365,560.0,-30.068763,-38.197206,855.0,0.010492,0.009746],"drop":10},"C3":{"img":"C3.jpg","w":1024,"h":1024,"H":[48.167155,45.453232,35.0,-36.246334,40.687941,470.0,0.008798,-0.006128],"drop":10},"A0":{"img":"A0.jpg","w":960,"h":800,"H":[42.392377,-39.21377,425.0,29.22955,36.482761,35.0,-0.013704,-0.001405],"drop":60},"A1":{"img":"A1.jpg","w":1014,"h":1005,"H":[50.528404,48.387836,25.0,-44.724436,38.68911,470.0,-0.008402,0.000849],"drop":60},"A2":{"img":"A2.jpg","w":1014,"h":1024,"H":[-53.016569,48.039235,501.0,-41.443183,-46.801652,851.0,-0.00069,-0.008635],"drop":40},"A3":{"img":"A3.jpg","w":1024,"h":1024,"H":[-61.227522,-43.862251,977.0,30.226701,-32.590501,469.0,-0.018493,0.014021],"drop":40}};
   const SKUS = ['light', 'strip', 'rail', 'mat'];
-  const NAME = { light: '感應夜燈', strip: '門檻提示燈條', rail: '起身扶手', mat: '止滑地墊' };
-  const SHORT = { light: '感應夜燈', strip: '門檻燈條', rail: '起身扶手', mat: '止滑地墊' }; // 商品列用四個字，避免大字時換行
-  const FULL = { light: '感應夜燈（背膠免鑽孔）', strip: '門檻提示燈條', rail: '起身扶手（含師傅安裝）', mat: '止滑地墊' };
-  const PDEF = { light: 339, strip: 599, rail: 1499, mat: 139 }; // 12/07 官網實品價（扶手含安裝 800）
+  const NAME = { light: 'IRIS 感應夜燈', strip: 'WiZ 全彩燈帶 2 米', rail: '起身扶手', mat: '止滑地墊' };
+  const SHORT = { light: '感應夜燈', strip: 'WiZ 燈帶', rail: '起身扶手', mat: '止滑地墊' }; // 商品列用四個字，避免大字時換行
+  const FULL = { light: 'IRIS LED 造型感應燈（電池式）', strip: 'PHILIPS WiZ 全彩燈帶 2 米', rail: '起身扶手（含師傅安裝）', mat: '止滑地墊' };
+  const PDEF = { light: 597, strip: 1990, rail: 1499, mat: 139 }; // 12/07 官網實品價（扶手含安裝 800）
   const SH = () => window.JJJSHOP || { BY: {} };
   const price = k => { const p = SH().BY[k]; return p && p.price ? p.price : PDEF[k]; };
   // 商品實際尺寸（mm，R10）。12/06 使用者「數字照建議」：依市售同類商品規格（夜燈 120×43×17 mm、30 cm 感應燈條、起身扶手高約 80 cm、60×40 cm 止滑墊），正式上架時換成實際商品規格
@@ -98,10 +98,14 @@
       <div class="bbmap" data-bb="map"><div class="bbstage" data-bb="stage"></div><div class="bbchips" data-bb="chips"></div>
         <div class="bbcoach" data-bb="coach">按住商品拖曳・兩指縮放</div>
         <button type="button" class="bbpill" data-bbz="1" hidden style="position:absolute;right:10px;top:10px"></button>
-        <div class="bbctl"><button type="button" class="bbpill" data-bbx="cmp">看裝好的樣子</button><button type="button" class="bbpill dk" data-bbx="rot"><span data-bb="dots"></span> 換角度</button></div></div>
+        <div class="bbctl"><button type="button" class="bbpill dk" data-bbx="rot"><span data-bb="dots"></span> 換角度</button></div></div>
+      <div class="s54cap">${window.JJJS54 ? window.JJJS54.CAP : ''}</div>
+      ${window.JJJS54 ? window.JJJS54.head(esc(nm) + '｜擺擺看', '把商品放進家裡看看', '') : ''}
       <div class="bbsheet" data-bb="sheet"></div>
+      <div data-bb="acc"></div>
       ${t.close ? closeHTML() : ''}
-      <p class="bbnote">效果圖為 AI 生成的公版${s.tpl}示意，燈號是試算；正式結果以居家安全檢核為準。</p></div></div>`;
+      <p class="bbnote">效果圖為 AI 生成的公版${s.tpl}示意，燈號是試算；正式結果以居家安全檢核為準。</p>
+      <div class="s54bar two" data-s54bar="1"><button type="button" class="btn ghost" data-bbx="cmp">看裝好的樣子</button><button type="button" class="btn" data-bbx="savehome">存到我家</button></div></div></div>`;
   };
   J.LOAD = J.LOAD || {};
   J.LOAD.bb = async () => { await load(); };
@@ -156,11 +160,13 @@
     if (s.cmp) h += `<div class="bbbef" style="clip-path:inset(0 ${(1 - s.cp) * 100}% 0 0)"><div class="bblay" style="width:${v.w}px;height:${v.h}px">${layer(v, [], ini, false)}</div></div>`;
     st.innerHTML = h;
     const n = { r: 0, y: 0, g: 0 }; Object.keys(t.rooms).forEach(r => n[stt[r] || 'g']++);
-    $('sum').innerHTML = `<b>試算</b>　<i style="color:${COL.r}">●</i> 紅 ${n.r}　<i style="color:${COL.y}">●</i> 黃 ${n.y}　<i style="color:${COL.g}">●</i> 綠 ${n.g}`;
+    $('sum').innerHTML = `目前試算：需處理 ${n.r}、建議處理 ${n.y}、良好 ${n.g}`;
     $('dots').innerHTML = t.order.map((_, i) => i === s.v ? '●' : '<span style="opacity:.35">●</span>').join('');
     const zb = R.querySelector('[data-bbz]'); zb.hidden = s.zoom < 1.05; zb.textContent = s.zoom.toFixed(1) + ' 倍｜全部'; const co = $('coach'); if (co) co.style.top = s.zoom < 1.05 ? '10px' : '52px';
     R.querySelectorAll('[data-bbn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.bbn === '1') === s.night)));
     R.querySelector('[data-bbx="cmp"]').classList.toggle('dk', !!s.cmp);
+    const ac = $('acc'); if (ac && window.JJJS54) { const K = window.JJJS54, on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; }); const ks = Object.keys(on);
+      ac.innerHTML = K.acc([['bb_items', '已放進去的商品', `${s.pins.length} 件`, ks.length ? ks.map(k => `<div class="rw"><span>${FULL[k]}</span><span>${on[k]} 件</span></div>`).join('') : '還沒有放商品，點上面的商品就會放進家裡。'], ['bb_flow', '服務流程', '', K.flow()], ['bb_faq', '常見問題', '', K.faq()]]); }
     const mw = $('map'); mw.querySelectorAll('.bbcmpl,.bbcmph,.bbcmpt,.bbtip').forEach(e => e.remove());
     if (s.cmp) { const x = s.cp * mw.clientWidth; mw.insertAdjacentHTML('beforeend', `<div class="bbcmpl" style="left:${x}px"></div><div class="bbcmph" style="left:${x}px">‹ ›</div><span class="bbcmpt" style="left:10px;background:#2B2A2E">裝好前</span><span class="bbcmpt" style="right:10px;background:#D4003C">${s.pins.length ? '裝好後' : '裝好後（揪揪建議）'}</span>`); }
     let ch = '';
@@ -242,6 +248,7 @@
       const t = e.target.closest('[data-bbn],[data-bbx],[data-bbz],[data-bbadd],[data-bbs],[data-bbw],[data-bbst]'); if (!t) return; const d = t.dataset;
       if (d.bbn) { s.night = d.bbn === '1'; draw(); if (s.night && !s.pins.some(p => p.k === 'light' || p.k === 'strip')) toast('還沒放夜燈：整條路都是暗的'); }
       else if (d.bbz) { s.zoom = 1; s.tx = s.ty = 0; draw(); }
+      else if (d.bbx === 'savehome') { if (!s.rw) toast('家人成員只能看，不能改長輩家的擺放'); else { save(); toast('已存到' + (J.homeName ? J.homeName() : '長輩家')); } }
       else if (d.bbx === 'rot') { s.v = (s.v + 1) % 4; s.zoom = 1; s.tx = s.ty = 0; frameFocus(); const st = $('stage'); st.style.opacity = .2; setTimeout(() => { draw(); st.style.opacity = 1; }, 120); }
       else if (d.bbx === 'cmp') { if (TP().close) XO.open(false); else { s.cmp = !s.cmp; s.cp = .5; s.sel = null; s.walk = null; draw(); if (s.cmp) toast(s.pins.length ? '左右拖曳比較：左邊是裝好前' : '還沒放商品，右邊先用揪揪建議的 4 件'); } }
       else if (d.bbx === 'walk') { if (TP().close) XO.open(true); else if (s.walk) { s.walk = null; draw(); } else { s.walk = { d: 0, pause: false, t: performance.now() }; s.sel = null; s.cmp = false; walkTick(); } }

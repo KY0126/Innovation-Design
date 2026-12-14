@@ -39,7 +39,7 @@
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push(v => { if (v === 'eldh' && window.JJJFS.isElder() && ELD() && !S.eldFresh) { S.eldFresh = true; loadEld().then(() => { render(); S.eldFresh = false; }); } });
 
   // ---------- ② 師傅：揪居家 App 預約 ----------
-  const TA = { 到府前準備: ['go', '出發'], 預約確認: ['go', '出發'], 原廠報價確認: ['go', '出發'], 師傅出發: ['arrive', '我到了'], 到場報到: ['arrive', '我到了'], 身分核對: ['start', '開始施工'], 施工進行: ['done', '完工，請長輩驗收'], 現場追加確認: ['done', '完工，請長輩驗收'], 維修進行: ['done', '完工'] };
+  const TA = { 到府前準備: ['go', '出發'], 預約確認: ['go', '出發'], 維修報價確認: ['go', '出發'], 師傅出發: ['arrive', '我到了'], 到場報到: ['arrive', '我到了'], 身分核對: ['start', '開始施工'], 施工進行: ['done', '完工，請長輩驗收'], 現場追加確認: ['done', '完工，請長輩驗收'], 維修進行: ['done', '完工'] };
   async function loadTs() { try { S.tsvc = (await api('/tech/svc')).orders; } catch (e) { S.tsvc = []; } }
   const tcard = o => { const a = TA[o.now]; return `<div class="card" data-tsvc="${esc(o.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.type)}　${esc(o.household)}</b><span class="tag ${o.done ? 'ok' : ''}">${esc(o.done ? '已完工' : o.now)}</span></div>
     <div class="muted">${esc(o.title)}${o.date ? '｜' + esc(o.date) : ''}｜${esc(o.address || '地址出發當天顯示')}</div>

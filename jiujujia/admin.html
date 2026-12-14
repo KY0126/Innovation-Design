@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
-<script src="backend.js?v=20261208m"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261205p"></script><script src="jiujiu-kb.js?v=20261207a"></script><script src="store3.js?v=20261208a"></script><script src="store4.js?v=20261208s"></script><script src="store5.js?v=20261205d"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261208h"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="backend.js?v=20261214rv"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214rv"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214rv"></script><script src="shop.js?v=20261214all"></script><script src="shelf.js?v=20261214b"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -504,7 +504,7 @@ const DEFAULT_TAB='live';
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P=[
- {k:'fee',n:'平均關懷月費（基本 299／安心 449）',u:'元',min:249,max:449,st:10,src:'我方定價'},
+ {k:'fee',n:'平均關懷月費（擴展期方案，價格待重算）',u:'元',min:249,max:449,st:10,src:'我方定價'},
  {k:'conv',n:'診斷轉為訂閱',u:'%',min:5,max:60,st:1,src:'待問卷'},
  {k:'ret',n:'三個月續訂率',u:'%',min:50,max:98,st:1,src:'待問卷'},
  {k:'diag',n:'每月診斷需求',u:'戶',min:20,max:200,st:5,src:'待企業資料'},
@@ -748,12 +748,12 @@ const CAT=[['exist','既有商品可滿足'],['tpl','新增情境模板'],['sku'
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)};
 const V={
 phase:()=>{const P=PH(),N=['試點期','擴展期','延伸期'];
- const F=[['家庭端方案','揪夜安（基本 299／安心 449）','＋揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699','＋育兒與寵物模式'],['家電服務','家電檔案（免費）','＋家電保養、換新建議、以租代買','＋新家與老宅翻修 AR 配置'],['長輩關懷','先問長輩本人、依序通知','＋長輩關懷 2.0（既有家電接入）、進階影像版（長輩同意）','—'],['異業合作','長照轉介 1966、社區集客','＋產險、居家清潔、主廚與營養師、租賃公司','＋建商；學校規劃洽談'],['內容與集客','Digital City 社區健檢日','＋節氣食譜、節氣共煮、校園大使短影音','—'],['新客群','—','新婚與搬家家庭','育兒與寵物家庭；揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）']];
+ const F=[['家庭端方案','揪夜安組合包（一次付清 $3,399／$5,299／$6,799）','＋揪食光 +200、揪團聚 +150、揪清爽 +100、揪全家 699','＋育兒與寵物模式'],['家電服務','家電檔案（免費）','＋家電保養、換新建議、以租代買','＋新家與老宅翻修 AR 配置'],['長輩關懷','先問長輩本人、依序通知','＋長輩關懷 2.0（既有家電接入）、進階影像版（長輩同意）','—'],['異業合作','長照轉介 1966、社區集客','＋產險、居家清潔、主廚與營養師、租賃公司','＋建商；學校規劃洽談'],['內容與集客','Digital City 社區健檢日','＋節氣食譜、節氣共煮、校園大使短影音','—'],['新客群','—','新婚與搬家家庭','育兒與寵物家庭；揪夥伴商用版（日照據點、住宿機構、租屋代管、民宿、小店）']];
  return `<div class="panel pb" ><b>營運階段開關</b><div class="c-mu" style="font-size:13.5px;margin-top:6px;line-height:1.7">同一套系統依階段開放功能；家庭端與門市店員端會依目前階段顯示「可訂」或「擴展期開放」。此開關為示範用，正式版依決策點由總部切換。</div>
  <div class="seg" role="group" aria-label="營運階段" style="margin-top:12px">${N.map((n,i)=>`<button data-ph="${n}" aria-pressed="${P===i}">${n}</button>`).join('')}</div><div class="c-mu" style="font-size:13px;margin-top:12px;line-height:1.8">分享給評審或組員時，用下列連結打開就會直接進入「${N[P]}」（切換會存進資料庫 config 表；原型的資料庫在各自的瀏覽器裡）：<br>${[['app.html','揪居家 App'],['consultant.html','門市店員（電腦版）'],['business.html','揪夥伴商用版']].map(([pg,t])=>`<a href="${window.JJJPHASE_LINK?JJJPHASE_LINK(pg,P):pg}" target="_blank" rel="noopener" data-plink="${pg}">${t}</a>`).join('　｜　')}</div></div>
  <div class="panel"><div class="ph">各階段開放的功能 <small>目前：${N[P]}</small></div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>項目</th>${N.map((n,i)=>`<th${i===P?' style="color:#D4003C"':''}>${n}${i===P?'（目前）':''}</th>`).join('')}</tr></thead><tbody>${F.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td${i>P?' class="c-mu"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
  <div class="grid2"><div class="panel pb"><b>◆二 試點期 → 擴展期（約第 6 月）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 8px">四項同時達標才切換</div><div class="kv"><span>三個月續訂率</span><b>≥ 85%</b></div><div class="kv"><span>診斷轉訂閱率</span><b>≥ 18%</b></div><div class="kv"><span>師傅負荷</span><b>≤ 80%</b></div><div class="kv"><span>誤報率</span><b>≤ 10%</b></div></div>
- <div class="panel pb"><b>◆三 擴展期 → 延伸期（約第 15 月）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 8px">單店訂閱達損益兩平才切換</div><div class="kv"><span>單店訂閱戶數</span><b>≥ 約 194 戶</b></div><div class="kv"><span>超過 260 戶</span><b>加 0.5 位門市店員</b></div>
+ <div class="panel pb"><b>◆三 擴展期 → 延伸期（約第 15 月）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 8px">單店訂閱達損益兩平才切換</div><div class="kv"><span>單店訂閱戶數</span><b>≥ 約 194 戶〔待重算〕</b></div><div class="kv"><span>超過 260 戶</span><b>加 0.5 位門市店員</b></div>
  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="b" style="text-decoration:none;color:inherit" href="app.html" target="_blank" rel="noopener">開啟揪居家 App</a><a class="b" style="text-decoration:none;color:inherit" href="business.html" target="_blank" rel="noopener">開啟揪夥伴商用版</a></div></div></div>`},
 biz:()=>{const P=PH(),N=['試點期','擴展期','延伸期'];
  const L=[['長照轉介 1966','公部門','轉介扶手與無障礙補助','臥室到浴室',0],['Digital City 社區健檢日','社區','健檢日集客、居家安全講座','全部',0],['產險公司','產險','延保搭居家意外險','全部',1],['居家清潔業者','清潔','冷氣清洗搭居家打掃','客廳、臥室',1],['主廚與營養師','內容','節氣食譜、節氣共煮示範','廚房',1],['租賃公司','租賃','以租代買、舊機回收','全部',1],['建商','建商','新成屋交屋即配好全屋家電','全屋',2],['輔英科大、樹德科大','學校','規劃洽談','—',2]];
@@ -833,14 +833,14 @@ kb:()=>{const m=month,base=[48,22,18,12];const T=[['夜間動線照明','v1.4',0
   <tr><td>民族店｜王小明</td><td>新款插座實測可相容</td><td><span class="badge c-am">待處理</span></td><td><button class="b pri" data-a="upd">更新規則</button></td></tr>
   <tr><td>師傅｜吳師傅</td><td>插座位置不同，改用電池型夜燈</td><td><span class="badge c-ok">已併入 v1.4</span></td><td></td></tr>
   <tr><td>師傅｜林師傅</td><td>推拉門需不同固定方式</td><td><span class="badge c-ok">已併入 v1.3</span></td><td></td></tr></tbody></table></div></div></div>
- <div class="panel"><div class="ph">居安規劃認證進度 ${info('四門課：情境模板與相容性、長輩溝通與陪同模式、隱私與同意、異常處理流程；掛在既有教育訓練系統（示意）。')}</div><div class="pb">
+ <div class="panel"><div class="ph">居安規劃認證進度 ${info('五門必修：情境模板與相容性、長輩溝通與陪同模式、隱私與同意、異常處理流程、跌倒風險辨識評估表與 AR 量測；掛在既有教育訓練系統（示意）。')}</div><div class="pb">
   ${cert.map(([st,d,t])=>`<div class="kv"><span>${st}</span><span style="display:flex;align-items:center;gap:10px;width:55%"><span class="bar" style="flex:1;margin:0"><i style="width:${d/t*100}%;background:${d<t?'#E0A030':'#A3002E'}"></i></span><b style="width:70px;text-align:right">${d}／${t} 人</b></span></div>`).join('')}
   <div class="kv"><span>課程完訓率</span><span>情境模板 100%｜長輩溝通 83%｜隱私與同意 100%｜異常處理 67%</span></div></div></div>`},
 dispatch:()=>{const rows=storeRowsF();const techs=[['吳師傅','民族店',[[9,11,'安裝｜林媽媽家','i'],[11.5,12.5,'到府場勘｜楊先生家（浴室門檻）','s'],[13.5,14.5,'健檢｜林媽媽家','p'],[16,16.5,'設備問題｜陳先生家','d']]],['陳師傅','民族店｜夜間照明',[[9,10,'夜燈＋門檻燈條｜林媽媽家','c']]],['林師傅','民族店',[[9,10.5,'安裝｜李先生家','i'],[11,12,'健檢｜黃女士家','p'],[14,15,'更換電池｜王先生家','d']]],['蔡師傅','澄清店',[[10,12,'安裝｜周女士家','i'],[13,14,'夜燈調整｜何先生家','f'],[15,16,'健檢｜吳先生家','p']]],['黃師傅','三民中華店',[[9,11,'安裝｜蔡女士家','i'],[13,14,'設備問題｜許先生家','d'],[14.5,16.5,'安裝｜鄭先生家','i']]]];
  const col={i:'#D4003C',c:'#A3002E',p:'#A3002E',d:'#E0A030',r:'#A3002E',f:'#E8577A',s:'#9A9893'};const X=h=>130+(h-9)*70;
  const gantt=`<svg viewBox="0 0 780 ${30+techs.length*34}" width="100%" role="img" aria-label="師傅一日時間軸" class="gantt">${Array.from({length:10},(_,k)=>`<line x1="${X(9+k)}" x2="${X(9+k)}" y1="18" y2="${18+techs.length*34}" stroke="var(--line)"/><text x="${X(9+k)}" y="12" font-size="11.5" text-anchor="middle" fill="var(--muted)">${9+k}:00</text>`).join('')}
   <line x1="${X(10.5)}" x2="${X(10.5)}" y1="46" y2="58" stroke="#A3002E" stroke-dasharray="2 2"/>${techs.map(([n,st,js],r)=>`<text x="4" y="${38+r*34}" font-size="12.5" fill="var(--ink)">${n}</text><text x="4" y="${50+r*34}" font-size="11" fill="var(--muted)">${st}</text>${js.map(([a,b,t,k])=>`<g class="gb" tabindex="0" data-tip="${t}<br><small>${n}｜${st}｜${String(Math.floor(a)).padStart(2,'0')}:${a%1?'30':'00'}–${String(Math.floor(b)).padStart(2,'0')}:${b%1?'30':'00'}</small>"><rect x="${X(a)}" y="${24+r*34}" width="${(b-a)*70-3}" height="22" rx="3" fill="${col[k]}" opacity=".9"/><text x="${X(a)+4}" y="${39+r*34}" font-size="10" fill="#fff">${(()=>{const w=(b-a)*70-10,f=9.5;return t.length*f>w?t.slice(0,Math.max(2,Math.floor(w/f)-1))+'…':t})()}</text></g>`).join('')}`).join('')}</svg>`;
- const pend=[['林媽媽家（民族店）','夜間動線照明＋門檻提示燈條','兩位師傅同日上午合併到府','m1'],['李先生家（民族店）','晨起平安確認','可排入林師傅週四下午','m2'],['周女士家（澄清店）','夜間動線照明','澄清店師傅負荷高，建議由民族店支援','m3'],['王先生家（民族店）','更換電池｜浴室門感測器','電量 12%，家人已在 App 一鍵預約','m4'],['趙女士家（三民中華店）','設備問題｜閘道器離線','已帶入家電檔案的序號與保固；由原門市店員接手','m5'],['黃先生家（民族店）','到府複量｜床邊插座','AR 量測看不到床後插座；複量結果寫回方案圖面','m6']];
+ const pend=[['林媽媽家（民族店）','夜間動線照明＋門檻提示燈條','兩位師傅同日上午合併到府','m1'],['李先生家（民族店）','晨起平安確認','可排入林師傅週四下午','m2'],['周女士家（澄清店）','夜間動線照明','澄清店師傅負荷高，建議由民族店支援','m3'],['王先生家（民族店）','更換電池｜WiZ 動作感應器','電量 12%，家人已在 App 一鍵預約','m4'],['趙女士家（三民中華店）','設備問題｜WiZ 球泡離線','已帶入家電檔案的序號與保固；由原門市店員接手','m5'],['黃先生家（民族店）','到府複量｜床邊插座','AR 量測看不到床後插座；複量結果寫回方案圖面','m6']];
  return `${fbar()}<div class="grid4">
  <div class="panel pb kpi"><div class="l">待派工方案</div><div class="n">${pend.filter(p=>!asg[p[3]]).length} 件</div><div class="d">今日新增 2</div></div>
  <div class="panel pb kpi"><div class="l">本週工單</div><div class="n">${Math.round(rows.reduce((a,r)=>a+r.o.inst+r.o.subs/12+r.o.subs*0.02,0)/4.3)} 張</div><div class="d">合併到府約 20%</div></div>
@@ -858,7 +858,7 @@ vendor:()=>`<div class="panel"><div class="ph">廠商作業系統後台｜揪居
   <div class="kv"><span>主題</span><b>可調光感應夜燈組（由揪居家家庭提案）</b></div>
   <div class="kv"><span>需求摘要</span><span>長輩夜間起床不用摸黑找開關</span></div>
   <div class="kv"><span>首批數量</span><b>60 組（成團數，預購 41／60）</b></div>
-  <div class="kv"><span>規格要求</span><span style="text-align:right">感應夜燈 ×3、三段亮度、可與現有閘道器連線</span></div>
+  <div class="kv"><span>規格要求</span><span style="text-align:right">感應夜燈 ×3、三段亮度、可與現有 WiZ 設備連線</span></div>
   <div class="kv"><span>希望交期</span><b>預購達標後 30 天內</b></div>
   <div class="kv"><span>資料範圍</span><span class="c-mu">僅提供彙總需求，不含任何家庭或長輩資料</span></div></div>
  <div><div class="f"><label>單組報價（未稅）</label><input class="fld" style="text-align:right" value="NT$ 1,180"></div>
@@ -914,15 +914,15 @@ vc:()=>{const f=FM,r=fmRun(f),c=fmC(f.mix),be=Math.round(49400/c),be2=Math.round
  const sl=(k,n,mi,ma,st,u)=>`<div class="p"><div class="t"><label for="fm-${k}">${n}</label><b>${f[k]} ${u}</b></div><input type="range" id="fm-${k}" data-fm="${k}" min="${mi}" max="${ma}" step="${st}" value="${f[k]}"></div>`;
  const ok=x=>x?`第 ${x} 月`:'36 個月內未達';
  return `<div class="panel pb" ><b>單店財務模擬（與決選構想計畫書同一套模型）</b><div class="c-mu" style="font-size:13.5px;margin-top:6px;line-height:1.7">每店每月固定與半固定成本 49,400 元；每戶每月貢獻 = 平均月費 − 年繳折扣 − 變動成本 + 加購毛利。訂閱超過 260 戶加 0.5 位門市店員（+29,700 元）。拖動下方參數即可看回本時點；團隊推估，非預測，待全國電子提供實際成本後更新。</div></div>
- <div class="grid2"><div class="panel pb">${sl('n','每月淨新增訂閱',5,40,1,'戶')}${sl('mix','安心方案（449）占比',0,100,10,'%')}${sl('churn','年流失率',5,40,1,'%')}
+ <div class="grid2"><div class="panel pb">${sl('n','每月淨新增訂閱',5,40,1,'戶')}${sl('mix','擴展期進階方案占比',0,100,10,'%')}${sl('churn','年流失率',5,40,1,'%')}
   <button class="b" data-a="fmReset" style="margin-top:6px">回到計畫書基準（20 戶／60%／15%）</button></div>
   <div class="panel pb"><div class="kv"><span>每戶每月貢獻</span><b>${Math.round(c)} 元</b></div><div class="kv"><span>損益兩平戶數</span><b>${be} 戶（加店員後 ${be2} 戶）</b></div><div class="kv"><span>單月轉正</span><b>${ok(r.pos)}</b></div><div class="kv"><span>累積回本</span><b style="color:#D4003C">${ok(r.pay)}</b></div><div class="kv"><span>最多先墊</span><b>${wan(r.min)}</b></div><div class="kv"><span>第 36 月累積損益</span><b class="${r.cum[35]>=0?'up':'dn'}">${wan(r.cum[35])}</b></div><div class="kv"><span>第 36 月訂閱戶</span><b>${Math.round(r.h[35])} 戶</b></div></div></div>
  <div class="panel"><div class="ph">累積損益（萬元）× 月</div><div class="pb"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:900px;display:block;margin:0 auto" font-family="inherit"><line x1="${x0}" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#bbb" stroke-dasharray="3 3"/>${[1,12,24,36].map(m=>`<text x="${X(m)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#888">${m}</text>`).join('')}${[Math.ceil(mn/20)*20,0,Math.floor(mx/20)*20].map(v2=>`<text x="${x0-6}" y="${Y(v2)+4}" font-size="11" text-anchor="end" fill="#888">${v2}</text>`).join('')}<polyline points="${arr.map((v2,i)=>`${X(i+1)},${Y(v2)}`).join(' ')}" fill="none" stroke="#D4003C" stroke-width="2.4"/>${mk(r.pos,'單月轉正','#3D3A40')}${mk(r.pay,'回本','#D4003C')}</svg></div></div>
  <div class="grid2"><div class="panel"><div class="ph">敏感度：每月淨新增 × 回本時點</div><div class="pb"><table><thead><tr><th>每月淨新增</th><th>單月轉正</th><th>累積回本</th><th>最多先墊</th></tr></thead><tbody>${sens.map(([n,x])=>`<tr${n===f.n?' style="background:var(--head)"':''}><td>${n} 戶</td><td>${ok(x.pos)}</td><td>${x.pay?'第 '+x.pay+' 月':'超過 120 月'}</td><td>${wan(x.min)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><div class="ph">方案組合 × 損益兩平戶數</div><div class="pb"><table><thead><tr><th>安心占比</th><th>每戶貢獻</th><th>兩平戶數</th></tr></thead><tbody>${[40,60,80].map(m=>`<tr${m===f.mix?' style="background:var(--head)"':''}><td>${m}%</td><td>${Math.round(fmC(m))} 元</td><td>${Math.round(49400/fmC(m))} 戶</td></tr>`).join('')}</tbody></table></div></div></div>
- <div class="grid2"><div class="panel pb"><b>規模示意（非預估）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">以平均月費 389 元（基本 299 四成、安心 449 六成）、月繳計算，若 80 家 Digital City 每店平均有 200 戶訂閱：</div>
+ <div class="grid2"><div class="panel pb"><b>規模示意（非預估）</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">以平均月費 389 元（擴展期方案示範值，價格待重算）、月繳計算，若 80 家 Digital City 每店平均有 200 戶訂閱：</div>
   <div class="kv"><span>訂閱戶數</span><b>16,000 戶</b></div><div class="kv"><span>每月經常性營收</span><b>約 622 萬元</b></div><div class="kv"><span>每年經常性營收</span><b>約 7,469 萬元</b></div></div>
- <div class="panel pb"><b>三個決策點</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">◆一 第 2 月：整合測試、個資檢查、試裝 3 戶一次驗收通過才接案<br>◆二 第 6 月：以下四項同時達標才進入擴展期<br>◆三 約第 15 月：單店約 194 戶以上才進入延伸期</div>
+ <div class="panel pb"><b>三個決策點</b><div class="c-mu" style="font-size:13.5px;margin:6px 0 10px">◆一 第 2 月：整合測試、個資檢查、試裝 3 戶一次驗收通過才接案<br>◆二 第 6 月：以下四項同時達標才進入擴展期<br>◆三 約第 15 月：單店約 194 戶以上〔待重算〕才進入延伸期</div>
   <div class="kv"><span>三個月續訂率</span><b>≥ 85%</b></div><div class="kv"><span>診斷轉訂閱率</span><b>≥ 18%</b></div><div class="kv"><span>師傅負荷</span><b>≤ 80%</b></div><div class="kv"><span>誤報率</span><b>≤ 10%</b></div></div></div>`},
 sys:()=>{const rows=storeRows();const S3=k=>Math.round(rows.reduce((a,r)=>a+r.o[k],0));const ev=S3('ev'),inst=S3('inst'),subs=S3('subs');
  const D=ev*30+inst*7+subs*2+S3('wishes')+ 420,I=ev+12+S3('res'),K=10,Wd=inst+3;
@@ -1001,7 +1001,7 @@ kpi:()=>{const rows=storeRowsF();const m=month;const ser=f=>Array.from({length:m
   <tr><td>知識管理系統 KMS</td><td>情境模板與規則版本、第一線回報、認證課程</td><td>情境模板與規則</td></tr>
   <tr><td>知識工作系統 KWS</td><td>門市店員提案工具、AI 建議與說明話術、居家場景預演</td><td>可點選原型（門市店員端）</td></tr></tbody></table></div></div>
  <div class="panel"><div class="ph">場域方案、訂閱線與揪夥伴 <small>四層＝服務深度｜場域＝商品範圍</small></div><div style="overflow-x:auto"><table><thead><tr><th>場域方案</th><th>範圍</th><th>階段</th><th>關懷月費</th><th>主要合作夥伴</th></tr></thead><tbody>
-  <tr><td><b style="font-weight:500">揪夜安</b> <span class="badge c-rd">主推</span></td><td>臥室到浴室</td><td>試點期（只做此場域）</td><td>基本 299／安心 449 元</td><td>防災、保險（延保＋居家意外險）、無障礙改造</td></tr>
+  <tr><td><b style="font-weight:500">揪夜安</b> <span class="badge c-rd">主推</span></td><td>臥室到浴室</td><td>試點期（只做此場域）</td><td>組合包一次付清：夜燈組 $3,399、夜燈＋防滑組 $5,299、夜燈＋防滑＋扶手組 $6,799（不收月費）</td><td>防災、保險（延保＋居家意外險）、無障礙改造</td></tr>
   <tr><td><b style="font-weight:500">揪食光</b></td><td>廚房</td><td>擴展期</td><td>加購 +200 元</td><td>主廚節氣食譜、新開業餐廳開店廚房整包</td></tr>
   <tr><td><b style="font-weight:500">揪團聚</b></td><td>客廳</td><td>擴展期</td><td>加購 +150 元</td><td>運動教練、日照中心影音整包</td></tr>
   <tr><td><b style="font-weight:500">揪清爽</b></td><td>洗衣陽台</td><td>擴展期</td><td>加購 +100 元</td><td>收納、清潔業者；自助洗衣店整包；包租代管退租清潔</td></tr>
@@ -1184,7 +1184,8 @@ function stBadge(s){const c={'待指派':'c-rd','待排程':'c-rd','待確認':'
 function lightsTxt(a){if(!a)return '<span class="c-mu">未診斷</span>';const L=a.lights.filter(x=>x[1]==='r'||x[1]==='y');return L.length?L.map(x=>`<span class="lt ${x[1]}"></span>${esc(x[0])}`).join(' '):'<span class="c-ok">無明顯風險</span>'}
 async function loadLive(tab){
  if(tab==='pkp'){LD.pkp=await api('/pk-prices');return}
- if(tab==='ref'){LD.ref=await api('/admin/ref');return}
+ if(tab==='kidkpi'){LD.kid=await api('/admin/kid-kpi'+(LD.kst?'?store='+encodeURIComponent(LD.kst):''));return}
+ if(tab==='ref'){LD.ref=await api('/admin/ref');LD.cpu=await api('/admin/coupons').catch(()=>null);return}
  if(tab==='appr'){LD.appr=ME&&ME.role==='hq'?await api('/admin/approvals'):{rules:null,items:[]};return}
  if(tab==='svc'){const [o,f]=await Promise.all([api('/svc/orders'),api('/admin/family-docs')]);LD.svc=o;LD.fdocs=f;LD.fin=(ME&&ME.role==='hq'&&!ME.store)?await api('/admin/fin').catch(()=>null):null;return}
  if(tab==='live'){const [o,w]=await Promise.all([api('/admin/overview'),api('/admin/workorders')]);LD.ov=o;LD.wo=w.orders}
@@ -1216,7 +1217,7 @@ Object.assign(V,{
 wo:()=>{const O=LD.wo;if(!O)return LOADING;const PKC={A:'#D4003C',B:'#A3002E',S:'#D4003C'};
  return `<div class="panel"><div class="ph">工單 <small>工作包、檢核清單、照片與狀態紀錄｜排程請到「預約與派工」</small></div><div class="pb">${O.length?O.map(o=>{const st=o.steps||{},nA=Object.keys(st).length;return `<details class="job" ${o.status==='進行中'||(o.slot||'').slice(0,10)===(LD.ov&&LD.ov.today)?'open':''} style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(o.household)}</b>｜${esc(o.kind)} <span class="c-mu">${esc(o.code)}｜${esc(o.label)}</span></span><span>${(o.packages||[]).map(k=>`<span class="badge" style="background:${k.status==='已完成'?'#FAE0E8':'#FAE0E8'};color:${k.status==='已完成'?'#A3002E':PKC[k.code]}">${k.code} ${esc(k.status)}</span>`).join(' ')} ${stBadge(o.status)}</span></summary>
   <div class="grid2" style="margin-top:8px"><div>
-   ${(o.packages||[]).map(k=>{const names=k.code==='A'?['量測動線','施工前照片','閘道器連線','門窗感測器','緊急按鈕','掃描序號','長輩按我很好','測試通知','完工照片','包材回收','一對一教學']:(k.step_names||[]);const done=k.code==='A'?['m','ph0','g','s','b','scan','fine','test','ph1','rc','teach'].map(x=>!!st[x]):names.map((_,i)=>!!(k.steps||{})[i]);
+   ${(o.packages||[]).map(k=>{const names=k.code==='A'?['量測動線','施工前照片','WiZ 球泡連 Wi‑Fi','WiZ 動作感應器','KINYO 呼叫鈴','掃描序號','長輩按我很好','測試通知','完工照片','包材回收','一對一教學']:(k.step_names||[]);const done=k.code==='A'?['m','ph0','g','s','b','scan','fine','test','ph1','rc','teach'].map(x=>!!st[x]):names.map((_,i)=>!!(k.steps||{})[i]);
     return `<div style="margin-bottom:8px"><b style="color:${PKC[k.code]}">${k.code}｜${esc(k.name)}</b> <span class="c-mu">${esc(k.team)}${k.assignee?'｜'+esc(k.assignee):''}${k.prereq?'｜前置 '+k.prereq:''}</span><div style="font-size:12.5px;margin-top:4px;columns:2">${names.map((n,i)=>`<div><span class="ck2 ${done[i]?'on':''}">${done[i]?'✓':''}</span>${esc(n)}</div>`).join('')}</div></div>`}).join('')||'<span class="c-mu">無工作包</span>'}
    <div class="c-mu" style="margin:6px 0 4px">現場照片（只拍設備位置，不含人像）</div>${['施工前','安裝位置','完工後'].map((n,i)=>`<span class="wo-ph">${(i===0&&(st.ph0))||(i===2&&st.ph1)||(i===1&&nA>4)?'📷 '+n:n+'<br>尚未上傳'}</span>`).join('')}</div>
    <div>${(o.diffs||[]).length?`<div style="margin-bottom:8px"><b>差異回報</b>${o.diffs.map(d=>`<div class="kv"><span>${esc(d.text)}<span class="c-mu" style="display:block">${esc(d.when)}｜${esc(d.by_name||'')}｜${esc(d.level)}</span></span>${stBadge(d.status==='待審核'?'待分類':d.status==='已核准'?'已完成':'已取消').replace(/>[^<]+</,'>'+esc(d.status)+(d.new_ver?' v'+d.new_ver:'')+'<')}</div>`).join('')}</div>`:''}
@@ -1360,6 +1361,10 @@ TABS.splice(TABS.findIndex(t=>t[0]==='bk')+1,0,['svc','服務單與同意',0]);G
 if(true){TABS.splice(TABS.findIndex(t=>t[0]==='svc')+1,0,['appr','主管核准',0]);GROUPS[0][1].splice(GROUPS[0][1].indexOf('svc')+1,0,'appr');LIVE.push('appr')}
 TABS.splice(TABS.findIndex(t=>t[0]==='kpi')+1,0,['pkp','服務包價格',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('kpi')+1,0,'pkp');LIVE.push('pkp');
 TABS.splice(TABS.findIndex(t=>t[0]==='pkp')+1,0,['ref','推薦碼',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('pkp')+1,0,'ref');LIVE.push('ref');
+// ===== S61 冬季親子活動（12/13 使用者確認示意 S61 v3 ④⑤）：活動成效即時計算（store12.js）、夥伴費率表（公開版，金額待議定） =====
+TABS.splice(TABS.findIndex(t=>t[0]==='ref')+1,0,['kidkpi','活動成效',0],['ptier','夥伴費率表',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ref')+1,0,'kidkpi','ptier');LIVE.push('kidkpi');
+// ===== 12/14 店頭商品卡列印（shelf.js）：門市貼在展示架的商品小卡，QR 連到 app.html#p=sku&s=門市 =====
+TABS.splice(TABS.findIndex(t=>t[0]==='ptier')+1,0,['shelf','店頭商品卡列印',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ptier')+1,0,'shelf');if(window.JJJSHELF)JJJSHELF.rerender=hqRender;V.shelf=()=>window.JJJSHELF?JJJSHELF.view():'<div class="panel pb c-mu">載入中…</div>';
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
@@ -1402,17 +1407,31 @@ V.pkp=()=>{const D=LD.pkp;if(!D)return '<div class="panel pb c-mu">載入中…<
  ${G.map(([g,L])=>`<div style="font-weight:700;margin:10px 0 6px">${g}</div><table class="wide"><thead><tr><th>項目</th><th style="width:180px">價格（元）</th><th style="width:160px">參考預設</th></tr></thead><tbody>${L.map(([k,n])=>`<tr><td>${n}</td><td>${ed?`<input data-pkp="${k}" inputmode="numeric" value="${P[k]}" style="height:32px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:140px;text-align:right">`:'$'+Number(P[k]).toLocaleString()}</td><td class="c-mu" style="text-align:right">$${Number(Df[k]).toLocaleString()}</td></tr>`).join('')}</tbody></table>`).join('')}
  ${ed?'<div style="margin-top:12px"><button class="b" data-pkpsave="1">儲存價格</button></div>':''}
  <div class="c-mu" style="margin-top:10px;font-size:13px">參考預設依同業行情：扶手安裝每支 600～1,000 元（PRO360 行情）、基本出工費 750 元（特力屋）、居家安全方案設定費 500～4,000 元（中華電信）。</div></div></div>`};
+V.kidkpi=()=>{const D=LD.kid;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const $=n=>'$'+Number(n||0).toLocaleString(),one=!!(ME&&ME.store);
+ const K=[['場次',D.sessions+' 場'],['報名組數／名額',D.regs+'／'+D.capacity],['報到率',D.rate+'%'],['活動後 30 天內做居家診斷',D.diag+' 組｜'+D.diag_rate+'%'],['活動折價券使用',D.cp_used+' 張｜'+D.cp_rate+'%'],['捐出公益金額',$(D.donate)]];
+ return `<div class="panel" style="margin-bottom:10px"><div class="pb"><div style="font-size:18px;font-weight:700">活動成效｜冬季親子活動 一日小師傅</div><div class="c-mu" style="font-size:13px;margin-top:2px">${esc(D.period)}｜高雄試點 ${D.stores.length} 店｜示範資料，正式上線後自動統計</div>
+ ${one?'':`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${[['','全部門市']].concat(D.stores.map(x=>[x.store,x.short])).map(([k,n])=>`<button class="b" data-kst="${esc(k)}" aria-pressed="${(LD.kst||'')===k}">${esc(n)}</button>`).join('')}</div>`}</div></div>
+ <div class="kpis" data-kidkpi="1" style="grid-template-columns:repeat(6,minmax(0,1fr))">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v" style="font-size:20px;font-weight:700;white-space:nowrap">${v}</div></div>`).join('')}</div>
+ <div class="panel">${LIVEH('各場次','')}<div class="pb"><table class="wide" data-kidrows="1"><thead><tr><th>場次</th><th>門市</th><th>角色（點燈師／檢查員）</th><th>報名／名額</th><th>報到</th><th>帶動居家診斷</th><th>活動折價券使用</th><th>合作夥伴提供</th></tr></thead><tbody>${D.rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.store)}</td><td>${r.lit}／${r.chk}</td><td>${r.regs}／${r.capacity}</td><td>${r.checked}／${r.picked}</td><td>${r.diag} 組</td><td>${r.cp_used}／${r.cp_issued} 張</td><td>${r.checked?`點心 ${r.checked} 份、收藏模型 ${r.checked} 個`:'—'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="panel" style="margin-top:10px"><div class="pb" style="line-height:1.7"><b>怎麼算</b>　<span class="c-mu">報到率＝報到組數÷抽中組數；帶動居家診斷＝活動後 30 天內，同一個會員完成免費居家診斷；活動折價券使用＝活動送的 $399 折價券已用掉的張數÷已發張數；捐出公益金額＝報到組數（每位小朋友）× $100。只統計有同意活動條款的會員，不顯示小朋友個資。</span></div></div>`};
+V.ptier=()=>{const T=[['① 聯盟夥伴',[['入盟費','不收'],['怎麼付','成交才付銷售分潤〔％待議定〕'],['得到什麼','商品進揪居家方案與線上購物'],['合約','不綁約，可隨時退出']]],['② 場域示範夥伴',[['費用','建置費＋年度營運費〔待議定〕'],['怎麼付','營運費按月攤付'],['得到什麼','門市示範區與親子活動用你的商品'],['名額','每場域每品類一家，年約']]],['③ 單季活動贊助',[['費用','單季贊助金〔待議定〕'],['怎麼付','可用成品或點心折抵'],['得到什麼','當季親子活動的成品與點心掛名'],['合約','一季一約']]]];
+ return `<div class="panel" style="margin-bottom:10px"><div class="pb"><div style="font-size:18px;font-weight:700">揪居家聯盟｜夥伴費率表</div><div class="c-mu" style="font-size:13px;margin-top:2px">三層可以同時參加；費率對所有夥伴公開、一樣</div></div></div>
+ <div data-ptier="1" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${T.map(([h,L])=>`<div class="panel" data-tier style="border-top:4px solid #D4003C"><div class="pb"><div style="font-weight:700;font-size:16px;margin-bottom:6px">${h}</div>${L.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-top:1px solid var(--line)"><span class="c-mu">${k}</span><span style="text-align:right">${v}</span></div>`).join('')}</div></div>`).join('')}</div>
+ <div class="panel" style="margin-top:12px"><div class="pb" style="line-height:1.8;font-size:14px"><b style="color:#8A1C2B">付費買不到</b>　年度好物大賞的分數、App 推薦排序、店員報價建議。<br><b>對夥伴的承諾</b>　費率表公開、沒有罰款、不要求最惠價格；顧客評價不達標才退出；長輩關懷資料不給任何夥伴。</div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kst]');if(!b)return;LD.kst=b.dataset.kst||null;liveRender()});
 // ===== 推薦碼（stage2-referral，12/04）：總部設定折價券金額與每人上限，看推薦紀錄（store5.js） =====
 V.ref=()=>{const D=LD.ref;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const R=D.rules,Df=D.defaults,ed=D.edit&&ME&&ME.role==='hq'&&!ME.store,$=n=>'$'+Number(n||0).toLocaleString();
  const bd=s=>`<span class="badge ${s==='已發券'?'c-ok':s==='已評估'?'c-bl':'c-am'}">${esc(s)}</span>`;
  const K=[['推薦筆數',D.items.length],['已完成居家評估',D.items.filter(x=>x.stage==='已發券'||x.stage==='已評估').length],['已發折價券',D.coupons+' 張'],['折價券總額',$(D.total)]];
+ const CU=LD.cpu;if(CU)K.push(['折價券已使用',CU.all.used+'／'+CU.all.issued+' 張']);
  const inp=(k,l)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${l}${ed?`<input data-refr="${k}" inputmode="numeric" value="${R[k]}" style="height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 10px;width:160px;text-align:right">`:`<b style="font-size:15px">${U(k,R[k])}</b>`}<span class="c-mu" style="font-size:12px">參考預設 ${U(k,Df[k])}</span></label>`,U=(k,v)=>k==='amount'?$(v):v+({cap:' 人',days:' 天'}[k]||' 點');
  return `<div class="kpis">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
  <div class="panel">${LIVEH('推薦規則',ed?'總部設定，家人 App「我的推薦碼」同步顯示':'由總部設定；門市主管只能查看')}<div class="pb"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">${inp('amount','揪夜安加裝包折價券（雙方各得，元）')}${inp('cap','每人最多推薦幾位得券')}${inp('days','折價券效期（發券起幾天）')}${inp('bonus_assess','加碼送點：完成居家評估')}${inp('bonus_install','加碼送點：完成安裝')}${ed?'<button class="b" data-refsave="1">儲存規則</button>':''}</div>
  <div class="c-mu" style="margin-top:8px;font-size:13px">好友輸入推薦碼並完成第一次居家評估才發券；超過上限的推薦只發給好友。校園大使推薦碼（WZU-）只發給好友，校園大使記在成果裡。改了金額只影響之後發的券。折價券到期前 30 天、7 天用 LINE 提醒。加碼送點加在全國電子會員點數，揪居家不另做點數制。</div></div></div>
+ ${CU?`<div class="panel" data-cpusage="1">${LIVEH('折價券使用','家人 App「我的折價券」三種用法；推薦好友券、周邊好禮、會員券、親子活動券都算')}<div class="pb"><table class="wide"><thead><tr><th>用法</th><th>已發</th><th>已使用</th></tr></thead><tbody>${[['到門市出示','store'],['App 預約時自動套用','auto'],['門市報價時折抵','quote']].map(([n,k])=>`<tr><td>${n}</td><td>${CU[k].issued} 張</td><td>${CU[k].used} 張</td></tr>`).join('')}</tbody></table></div></div>`:''}
  <div class="panel">${LIVEH('推薦紀錄','')}<div class="pb">${D.items.length?`<table class="wide"><thead><tr><th>輸入日</th><th>推薦人</th><th>推薦碼</th><th>好友</th><th>門市</th><th>進度</th><th>推薦人得券</th></tr></thead><tbody>${D.items.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.referrer)}</td><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(SHORT(x.store))}</td><td>${bd(x.stage)}</td><td>${x.mine?'是':x.capped?'已達上限':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="c-mu">還沒有推薦紀錄。</div>'}</div></div>`};
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-refsave]'))return;const body={};document.querySelectorAll('[data-refr]').forEach(i=>{body[i.dataset.refr]=i.value.trim()});try{await api('/admin/ref-rules',{method:'PUT',body});toast('推薦規則已儲存，家人 App 同步顯示');liveRender()}catch(er){toast(er.message)}});
-addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp'||cur==='ref')&&ME)setTimeout(()=>liveRender(),90)});
+addEventListener('storage',e=>{if(e.key==='jjj_web_db_v7'&&(cur==='svc'||cur==='appr'||cur==='pkp'||cur==='ref'||cur==='kidkpi')&&ME)setTimeout(()=>liveRender(),90)});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-pkpsave]'))return;const body={};document.querySelectorAll('[data-pkp]').forEach(i=>{body[i.dataset.pkp]=i.value.trim()});try{await api('/admin/pk-prices',{method:'PUT',body});toast('服務包價格已儲存，各端同步顯示');liveRender()}catch(er){toast(er.message)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(b){const [id,d]=b.dataset.apr.split('|'),n=document.querySelector(`[data-aprn="${id}"]`);try{await api('/admin/approvals/'+id,{method:'POST',body:{decision:d,note:n?n.value.trim():''}});toast(d==='ok'?'已核准，家人會收到通知':'已退回，店員會看到原因');liveRender()}catch(er){toast(er.message)}return}
  if(e.target.closest('[data-aprsave]')){const body={};document.querySelectorAll('[data-aprr]').forEach(i=>{body[i.dataset.aprr]=i.value.trim()});try{await api('/admin/approval-rules',{method:'PUT',body});toast('核准規則已儲存');liveRender()}catch(er){toast(er.message)}}});
@@ -1454,7 +1473,7 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.gb');if(g){const r=g.getBoundingClientRect();show(g,r.left,r.bottom)}});
 document.addEventListener('focusout',()=>{if(!pinned)hide()});
 addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261208r1"></script><script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261214h"></script><script src="s50d.js?v=20261213d"></script><script>
 // 12/06 S19：手機版選單抽屜＋表格轉卡片（每格加上欄名）
 (function(){const B=document.body,btn=document.getElementById('navBtn');const set=o=>{B.classList.toggle('navon',o);btn&&btn.setAttribute('aria-expanded',o)};
  btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));

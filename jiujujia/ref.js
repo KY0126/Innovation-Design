@@ -18,7 +18,12 @@
 .rfcp .m{padding:8px 14px 12px}.rfcp .m b{display:block;font-size:22px;font-weight:900;color:#2B2B29}.rfcp .m small{font-size:13px;color:#555}
 .rfcp .f{border-top:1.5px dashed #DDD8D4;font-size:12px;color:#888;padding:8px 14px 10px}
 .rfstp{position:absolute;right:10px;top:-10px;transform:rotate(-12deg);mix-blend-mode:multiply;opacity:.92}
-.rfexp{display:block;margin-top:2px}.rfexp.soon{color:#B00030;font-weight:700}
+.rfexp.soon{color:#B00030;font-weight:700}
+.rfcp .h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#6B6560;font-weight:700}.rfcp .h .wh{font-weight:400}
+.rfcp .m{display:flex;justify-content:space-between;align-items:center;gap:10px}.rfcp .m small{display:block}.rfcp .m small.nt{color:#777;font-size:12.5px;margin-top:2px}
+.rfcp .ub{flex:none;border:1.5px solid #222;background:#fff;border-radius:20px;padding:6px 16px;font:inherit;font-size:14px;font-weight:700;color:#222;cursor:pointer}
+.rfq{flex:none;font-size:12.5px;color:#6B6560;text-align:right;line-height:1.4}
+.rfsec{padding:18px 4px 0}.rfsec b{display:block;font-size:15px}.rfsec small{display:block;font-size:12.5px;color:#777;margin-top:2px}
 .rfnote{font-size:12px;color:#888;text-align:center;margin-top:14px}
 .rfbt{display:flex;gap:8px;padding:0 14px 12px}.rfbt button{flex:1;border-radius:22px;padding:9px 8px;font-weight:700;font-size:.86em;border:1.5px solid var(--brand);color:var(--brand);background:#fff}.rfbt button.ln{background:#06C755;border-color:#06C755;color:#fff}
 .rfst{display:flex;gap:10px;align-items:flex-start;padding:7px 0}.rfst i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:.78em;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -64,38 +69,44 @@
         <div class="rfst"><i>1</i><span>把推薦碼傳給想顧好爸媽家的朋友</span></div>
         <div class="rfst"><i>2</i><span>朋友輸入推薦碼，再預約居家評估</span></div>
         <div class="rfst"><i>3</i><span>朋友完成第一次居家評估，你們各得一張 ${$(R.amount)} 折價券</span></div></div>
-      <div class="glist"><button class="gi" data-go="cpn"><span><b>我的折價券</b>${dot(nUse(C))}<span class="muted" style="display:block;font-size:.85em">在會員中心「折價券」也看得到</span></span><span class="chev">›</span></button>
+      <div class="glist"><button class="gi" data-go="cpn"><span><b>我的折價券</b>${dot(S.cpns ? S.cpns.usable : nUse(C))}<span class="muted" style="display:block;font-size:.85em">在會員中心「折價券」也看得到</span></span><span class="chev">›</span></button>
         <button class="gi" data-ref="in" aria-expanded="${!!S.refIn}"><span><b>我有推薦碼</b><span class="muted" style="display:block;font-size:.85em">${inSub}</span></span><span class="chev">${S.refIn ? '⌃' : '›'}</span></button></div>
       ${S.refIn ? enter : ''}
       <div class="sec">推薦紀錄｜${rec.length} 位</div><div class="glist">${rec.length ? rec.map(r => `<div class="gi rfrec" style="cursor:default"><span><b>${esc(r.name)}</b><span class="muted" style="display:block;font-size:.85em">${esc(r.at)} 輸入${r.capped ? '｜已達上限，這位只發給好友' : ''}</span></span><span class="tag ${TG[r.stage] || ''}">${esc(r.stage)}</span></div>`).join('') : '<div class="gi muted" style="cursor:default">還沒有好友輸入你的推薦碼</div>'}</div>
       <p class="muted pad" style="font-size:.8em">同一個家庭的家人不能互相推薦；推薦碼只能輸入一次。</p></div>`;
   };
 
-  // ---------- 折價券（12/05 定稿 F_S01_2／F_S01_3：可使用／票券紀錄、紅色長方印章） ----------
+  // ---------- 我的折價券（S57 C 案，12/13 使用者確認）：一頁、可使用／票券紀錄；可使用依用法分三段，不用點篩選 ----------
+  // 資料：/api/home/coupons（store12.js）；推薦好友券、周邊好禮、會員券、親子活動券都在同一張表
   let inkN = 0;
   const stamp = t => { const id = 'rfInk' + (++inkN); return `<svg class="rfstp" role="img" aria-label="${t}印章" width="96" height="62" viewBox="0 0 96 62"><defs><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="${inkN}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter></defs><g filter="url(#${id})"><rect x="3" y="3" width="90" height="56" rx="5" fill="none" stroke="#B3261E" stroke-width="4"/><rect x="9" y="9" width="78" height="44" rx="2" fill="none" stroke="#B3261E" stroke-width="1.4"/><text x="48" y="39" text-anchor="middle" font-family="'Noto Serif TC',serif" font-weight="900" font-size="22" letter-spacing="2" fill="#B3261E">${t}</text></g></svg>`; };
-  const day = a => String(a || '').slice(0, 10).replace(/-/g, '/');
-  const cpCard = (c, used) => `<div class="rfcp${used ? ' used' : ''}" data-cpn="${used ? 'rec' : 'use'}"><div class="h">${used ? '' : '<span class="pill">推薦好友</span>'}</div><div class="m"><b>${$(c.amount)}</b><small>${esc(c.title)}</small></div>
-      <div class="f">${used ? esc(c.note) : `${esc(c.source || '')}｜${day(c.at)} 領取<span class="rfexp${c.left <= 30 ? ' soon' : ''}" data-cpnexp>到期 ${esc(c.expires || '')}｜還剩 ${c.left} 天</span>`}</div>${stamp(used ? c.stamp : '已領取')}</div>`;
+  const SEC = [['store', '到門市出示', '結帳時打開這張券，店員掃碼'], ['auto', 'App 預約時自動套用', '預約修繕、訂揪夜安時，系統幫你選最划算的一張'], ['quote', '門市報價時折抵', '店員送報價時直接扣掉，你不用做什麼']];
+  const goOf = c => c.scope === '施工費' ? 'rb' : 'b4';
+  const act = c => c.kind === 'store' ? `<button class="ub" data-k4cx="${esc(c.code)}">出示</button>` : c.kind === 'auto' ? `<button class="ub" data-go="${goOf(c)}">去預約</button>` : '<span class="rfq">報價時<br>店員折抵</span>';
+  const cpCard = (c, rec) => `<div class="rfcp${rec ? ' used' : ''}" data-cpn="${rec ? 'rec' : 'use'}" data-cpcode="${esc(c.code)}"><div class="h"><span class="tg">${esc(c.tag)}</span><span class="wh">${esc(c.where)}</span></div>
+      <div class="m"><span><b>${esc(c.face)}</b><small>${esc(c.title)}</small>${c.note ? `<small class="nt">${esc(c.note)}</small>` : ''}</span>${rec ? '' : act(c)}</div>
+      <div class="f">${rec ? esc(c.used_note || (c.status === '已過期' ? '有效期限：' + c.expires + '止｜已過期' : c.source)) : `<span data-cpnexp>有效期限：${esc(c.expires)}止${c.left != null && (c.kind === 'quote' || c.left <= 30) ? `<span class="rfexp${c.left <= 30 ? ' soon' : ''}">｜還剩 ${c.left} 天</span>` : ''}</span>`}</div>${rec ? stamp(c.status) : ''}</div>`;
   V.cpn = () => {
-    const D = S.ref, tab = S.cpnT || 'use';
-    const tabs = `<div class="rftb" role="tablist">${[['use', '可使用'], ['rec', '票券紀錄']].map(([k, n]) => `<button role="tab" data-cpnt="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</div>`;
-    if (!D) return `${J.hdr('折價券')}${tabs}<div class="scroll"><div class="card muted" style="margin-top:12px">載入中…</div></div>`;
-    const U = D.coupons.filter(c => c.status === '可使用');
-    const O = D.coupons.filter(c => c.status !== '可使用').map(c => ({ amount: c.amount, title: c.title, stamp: c.status, note: (c.source || '') + '｜' + (c.status === '已過期' ? c.expires + ' 到期' : day(c.at)) }));
-    // 示意：階段 3 接上門市報價核銷後才會有真的「已使用」；「已過期」依效期（發券起 D.rules.days 天）自動移過來
-    const SAMPLE = [{ amount: D.rules.amount, title: '揪夜安加裝包折價券', stamp: '已使用', note: '高雄民族店報價折抵｜示意' }];
+    const D = S.cpns, tab = S.cpnT || 'use';
+    const U = D ? D.coupons.filter(c => c.status === '可使用') : [];
+    const tabs = `<div class="rftb" role="tablist">${[['use', '可使用' + (D ? ' ' + U.length : '')], ['rec', '票券紀錄']].map(([k, n]) => `<button role="tab" data-cpnt="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</div>`;
+    if (!D) return `${J.hdr('我的折價券')}${tabs}<div class="scroll"><div class="card muted" style="margin-top:12px">載入中…</div></div>`;
+    const O = D.coupons.filter(c => c.status !== '可使用').reverse();
     const body = tab === 'use'
-      ? (U.length ? U.map(c => cpCard(c)).join('') : '<div class="card muted" style="margin:14px 0 0">還沒有可使用的折價券；推薦好友完成居家評估就會得到</div>') + `<div class="rfnote">效期發券起 ${D.rules.days || 180} 天，到期前 30 天、7 天用 LINE 提醒；用掉或過期的券會移到「票券紀錄」</div>`
-      : O.concat(SAMPLE).map(c => cpCard(c, true)).join('') + '<div class="rfnote">示意資料：階段 3 接上門市報價核銷後才會出現「已使用」</div>';
-    return `${J.hdr('折價券')}${tabs}<div class="scroll"><div class="rfcpw">${body}</div></div>`;
+      ? SEC.map(([k, t, sub]) => { const L = U.filter(c => c.kind === k); return L.length ? `<div class="rfsec" data-cpsec="${k}"><b>${t}</b><small>${sub}</small></div>${L.map(c => cpCard(c)).join('')}` : ''; }).join('') || '<div class="card muted" style="margin:14px 0 0">還沒有可使用的折價券；推薦好友完成居家評估就會得到</div>'
+      : O.length ? O.map(c => cpCard(c, true)).join('') : '<div class="card muted" style="margin:14px 0 0">還沒有用過或過期的折價券</div>';
+    const note = tab === 'use' ? `推薦好友折價券效期發券起 ${D.ref_days || 180} 天，到期前 30 天、7 天用 LINE 提醒。結帳或門市報價時用；同一類每筆最多用一張；用掉或過期的移到「票券紀錄」` : '用掉、領取或過期的折價券留在這裡';
+    return `${J.hdr('我的折價券')}${tabs}<div class="scroll"><div class="rfcpw">${body}<div class="rfnote">${note}</div></div></div>`;
   };
-  J.LOAD.cpn = async () => { S.ref = await api('/ref/me'); };
-  // 會員中心「會員折價券」與「折價券」圖示接推薦券張數
+  J.LOAD.cpn = async () => { try { S.ref = await api('/ref/me'); } catch (e) { } S.cpns = await api('/home/coupons'); }; // /ref/me 先結算推薦券（store5.js settle）
+  J.LOAD.zcp = J.LOAD.cpn;
+  // 會員中心「折價券」圖示、我的推薦碼「我的折價券」接可使用張數（全部折價券）
   const LM1 = J.LOAD.m1;
-  J.LOAD.m1 = async () => { if (LM1) await LM1(); try { S.ref = await api('/ref/me'); } catch (e) { } };
-  J.cpnCount = () => (S.ref ? nUse(S.ref.coupons) : null);
-  J.LOAD.ref = async () => { S.ref = await api('/ref/me'); };
+  J.LOAD.m1 = async () => { if (LM1) await LM1(); try { S.ref = await api('/ref/me'); S.cpns = await api('/home/coupons'); } catch (e) { } };
+  J.cpnCount = () => (S.cpns ? S.cpns.usable : null);
+  J.cpnAuto = scopes => { const L = S.cpns ? S.cpns.coupons : []; return L.filter(c => c.kind === 'auto' && c.status === '可使用' && (!scopes || scopes.includes(c.scope))).sort((a, b) => b.amount - a.amount || a.id - b.id)[0] || null; };
+  J.cpnGet = code => (S.cpns ? S.cpns.coupons.find(c => c.code === code) : null);
+  J.LOAD.ref = async () => { S.ref = await api('/ref/me'); S.cpns = await api('/home/coupons'); };
 
   // ---------- 保固補貼紀錄 ----------
   const SUBST = ['家人申請', '門市轉介 1966', '照管專員評估', '核定結果'];
@@ -123,7 +134,8 @@
       : `<div class="card"><div class="sbimg" style="margin:0;padding:0"><img src="pk/p_rail.jpg" alt="床邊扶手"><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>長照居家無障礙改善補助</b>${n === 4 ? `<span class="tag ${d.ok === '已核准' ? 'ok' : ''}">${esc(d.ok)}</span>` : n ? '<span class="tag">申請中</span>' : ''}</div>
         <div class="muted" style="font-size:.86em;margin-top:4px">扶手、斜坡、止滑等改善；長輩符合長照需要等級（2～8 級）可申請，由 1966 長照專線受理</div></div></div>
         ${n ? `${ring(n, d.ok === '不符資格')}<div style="font-size:.92em;margin-top:12px">${esc(res)}</div>` : '<button class="btn" data-sub="req" style="margin-top:10px">請門市協助轉介 1966</button>'}
-        <div class="muted" style="font-size:.8em;margin-top:8px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div></div>`;
+        <div class="muted" style="font-size:.8em;margin-top:8px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div>
+        <div class="muted" style="font-size:.8em;margin-top:4px" data-sub1966="1">擴展期：全國電子成為特約單位後只付差額（規劃洽談）</div></div>`;
     return `${J.hdr('保固補貼紀錄')}${bar}<div class="scroll">
       <div class="sec">保固</div>${care}
       <div class="glist">${dev.length ? dev.map(row).join('') : '<div class="gi muted" style="cursor:default">家電檔案還沒有資料</div>'}<button class="gi" data-go="wty"><span><b>看全部保固與線上報修</b><span class="muted" style="display:block;font-size:.85em">只列${esc(hn)}的家電，共 ${all.length} 項</span></span><span class="chev">›</span></button></div>

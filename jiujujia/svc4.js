@@ -44,7 +44,7 @@
 .s4sub .sv{outline:2px solid var(--brand);outline-offset:1px}
 .s4now p{font-size:.84em;color:var(--muted);margin:6px 0 0}
 .s4back{display:flex;justify-content:space-between;align-items:center;margin:8px 20px 0;background:#FFF8E6;color:#8A5A00;border-radius:10px;padding:7px 12px;font-size:.84em}.s4back button{border:0;background:none;color:var(--brand);font:inherit;cursor:pointer}
-.s4pane{margin:8px 20px 0;border-radius:14px;overflow:auto;border:1px solid #E5E2DF;background:var(--bg);max-height:440px;position:relative}
+.s4pane{margin:8px 6px 0;position:relative}.s4src{margin:0 14px 2px;font-size:.82em;color:var(--muted)}
 .s4pane .who{position:sticky;float:right;top:8px;margin:8px 8px -30px 0;z-index:5;background:rgba(29,36,51,.82);color:#fff;font-size:.72em;border-radius:10px;padding:2px 8px}
 .s4pane .scroll{overflow:visible;flex:none;padding-bottom:10px}.s4pane .trkWrap{height:230px;min-height:0}.s4pane nav.nav{display:none}
 .s4mini{display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 14px;font-size:.92em;border-bottom:1px solid var(--line)}.s4mini span{color:var(--muted)}.s4mini b{flex:1;text-align:center;margin-right:40px}
@@ -85,6 +85,7 @@
 .s28strip{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:4px;scrollbar-width:none}
 .s28d{flex:none;width:46px;border:1px solid #E3E3E3;border-radius:10px;text-align:center;padding:6px 0 5px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
 .s28d small{display:block;font-size:.72em;color:var(--muted)}.s28d b{display:block;font-size:1.05em}.s28d i{display:block;width:6px;height:6px;border-radius:50%;background:var(--brand);margin:3px auto 0}
+.s28d em{display:block;font-style:normal;font-size:.68em;color:var(--muted);margin-top:2px}.s28d[aria-pressed="true"] em{color:#FAD5DD}.s28d.off em{color:#BBB}.s28d i{display:none}.s28rec.none{border-color:#E3E3E3;background:#fff}.s28rec .pk{font:inherit;border:0;background:none;color:var(--brand);font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}
 .s28d.off{background:#F2F2F2;color:#BBB;border-color:#EEE;cursor:default}.s28d.off small{color:#CCC}.s28d.off i{background:transparent}.s28d.few i{background:#E8A33D}
 .s28d[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}.s28d[aria-pressed="true"] small{color:#FAD5DD}.s28d[aria-pressed="true"] i{background:#fff}
 .s28lg{display:flex;gap:12px;font-size:.76em;color:var(--muted);margin-top:8px}.s28lg span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle;background:var(--brand)}.s28lg .f:before{background:#E8A33D}.s28lg .x:before{background:#CCC}
@@ -104,42 +105,72 @@
   const T2 = ['09:00–11:00', '11:00–13:00', '14:00–16:00', '16:00–18:00'];
   const st28 = k => { S.s28 = S.s28 || {}; return S.s28[k] || (S.s28[k] = {}); };
   const dayOff = d => { const n = Math.round((d - day0()) / 864e5); return n < 2 || d.getDay() === 0 || d.getDay() === 6; };
-  const dayFew = d => d.getDate() % 4 === 0;
+  // D1（12/12）：忙碌度分三級，規則放這一處。到府＝師傅排程（已派工單數÷出勤師傅數）；到店＝門市監視器即時人數；示範用固定規則算
+  const LV_HOME = ['較空', '普通', '較忙'];
+  const DAYLV = [2, 0, 1, 0, 1, 0], SLP = [1, 0, 2, 1];
+  const dayLv = d => { const n = Math.round((d - day0()) / 864e5); if (n === 0 && localStorage.getItem('jjj_store_busy') === '1') return 2; /* 店員按「現在很忙」 */ return n >= 0 && n < DAYLV.length ? DAYLV[n] : (d.getDate() * 5 + d.getMonth()) % 3; };
+  const lvLab = o => o.levels || LV_HOME;
   const slotSt = (d, i) => { const h = (d.getDate() * 7 + i * 3 + d.getMonth()) % 9; return h === 0 ? { full: true } : { left: 1 + (h % 3) }; };
-  // 依模式產生某一天的時段：[{id, t, sub, full}]
+  // 依模式產生某一天的時段：[{id, t, sub, full, lv}]
   function slotsOf(o, d) {
-    if (o.list) return o.list.filter(x => x.d === iso(d)).map(x => ({ id: x.id, t: x.t, sub: x.full ? '額滿' : '可預約', full: x.full }));
+    const lb = lvLab(o);
+    if (o.list) return o.list.filter(x => x.d === iso(d)).map((x, i) => { const lv = (dayLv(d) + SLP[i % 4]) % 3; return { id: x.id, t: x.t, sub: x.full ? '額滿' : lb[lv], full: x.full, lv }; });
     if (dayOff(d)) return [];
-    return T2.map((t, i) => { const s = slotSt(d, i); return { id: t, t, sub: s.full ? '額滿' : '剩 ' + s.left + ' 組', full: s.full }; });
+    return T2.map((t, i) => { const s = slotSt(d, i), lv = (dayLv(d) + SLP[i % 4]) % 3; return { id: t, t, sub: s.full ? '額滿' : '剩 ' + s.left + ' 組｜' + lb[lv], full: s.full, lv }; });
   }
-  const dayState = (o, d) => { const L = slotsOf(o, d); if (!L.length || L.every(x => x.full)) return 'off'; return o.list ? '' : dayFew(d) ? 'few' : ''; };
+  // 日期格：休（沒有時段）、額滿、或當天忙碌度
+  function dayInfo(o, d) {
+    const L = slotsOf(o, d); if (!L.length) return { k: 'off', lab: '休' }; const A = L.filter(x => !x.full); if (!A.length) return { k: 'off', lab: '額滿' };
+    const lv = dayLv(d); return { k: lv === 2 ? 'few' : '', lab: lvLab(o)[lv] };
+  }
+  const dayState = (o, d) => dayInfo(o, d).k;
   function recOf(o) {
     if (o.fixed && fromIso(o.fixed.d) > day0()) return o.fixed; // 門市排定已過期就改推最快可到府
-    for (let i = 0; i < 45; i++) { const d = new Date(day0().getTime() + i * 864e5), L = slotsOf(o, d).filter(x => !x.full); if (L.length) return { d: iso(d), t: L[0].t, id: L[0].id }; }
-    return null;
+    let first = null;
+    for (let i = 0; i < 45; i++) { const d = new Date(day0().getTime() + i * 864e5), L = slotsOf(o, d).filter(x => !x.full); if (!L.length) continue;
+      if (!first) first = { d: iso(d), t: L[0].t, id: L[0].id };
+      const g = L.find(x => x.lv === 0); if (g && i < 10) return { d: iso(d), t: g.t, id: g.id }; } // 先挑最不忙的時段
+    return first;
   }
-  // 目前選定：{d, t, id}；沒選過就用推薦
-  function pick(o) { const s = st28(o.key); if (o.list) { const x = o.list.find(y => y.id === S.slot); return x ? { d: x.d, t: x.t, id: x.id } : null; } return s.t ? s : recOf(o); }
+  // 過期的選擇清掉：日期早於日期列第一天、或時段已額滿／不存在（每次畫之前先檢查）
+  function clean(o, s) {
+    const start = day0().getTime() + (o.list ? 0 : 1) * 864e5;
+    if (s.d && fromIso(s.d).getTime() < start) { s.d = s.t = s.id = null; s.none = false; }
+    if (!o.list && s.t && !(s.d && slotsOf(o, fromIso(s.d)).some(x => x.t === s.t && !x.full))) { s.t = s.id = null; }
+    if (o.list && S.slot && !o.list.some(y => y.id === S.slot && !y.full)) S.slot = null;
+  }
+  // 目前選定：{d, t, id}；沒動過就用推薦；換了日期（none）就是沒選
+  function pick(o) { const s = st28(o.key); if (o.list) { const x = o.list.find(y => y.id === S.slot); return x ? { d: x.d, t: x.t, id: x.id } : null; } return s.t ? s : s.none ? null : recOf(o); }
   const fmt28 = p => p ? mdw(fromIso(p.d)) + p.t : '';
-  J.s28val = (key, o) => { const s = (S.s28 || {})[key]; if (s && s.t) return fmt28(s); return o ? fmt28(recOf(Object.assign({ key }, o))) : ''; };
+  J.s28val = (key, o) => { const s = (S.s28 || {})[key]; if (s && s.t) return fmt28(s); if (s && s.none) return ''; return o ? fmt28(recOf(Object.assign({ key }, o))) : ''; };
   J.s28 = function (o) {
-    if (o.fixed && !(fromIso(o.fixed.d) > day0())) o = Object.assign({}, o, { fixed: null, recLab: '最快可到府' });
-    const s = st28(o.key), rec = recOf(o), p = pick(o), selD = s.d || (p && p.d) || (rec && rec.d) || iso(day0());
-    const days = []; for (let i = 0; i < 14; i++) days.push(new Date(day0().getTime() + (i + (o.list ? 0 : 1)) * 864e5));
+    if (o.fixed && !(fromIso(o.fixed.d) > day0())) o = Object.assign({}, o, { fixed: null, recLab: '系統建議' });
+    const s = st28(o.key); clean(o, s);
+    const rec = recOf(o);
+    if (o.list && !s.none && !S.slot && rec) S.slot = rec.id; // 到店預設放系統建議（已選），換日期才清掉
+    const p = pick(o), selD = s.d || (p && p.d) || (rec && rec.d) || iso(day0()), n0 = o.list ? 0 : 1, lb = lvLab(o);
+    let cnt = 14; const k = Math.round((fromIso(selD) - day0()) / 864e5) - n0 + 1; if (k > cnt) cnt = k + 2; // 月曆選到第 14 天以後，日期列跟著拉長
+    const days = []; for (let i = 0; i < cnt; i++) days.push(new Date(day0().getTime() + (i + n0) * 864e5));
     const L = slotsOf(o, fromIso(selD));
     const tb = x => o.list ? `data-slot="${esc(x.id)}"` : `data-s28="${o.key}|t|${esc(selD)}|${esc(x.t)}"`;
     const recOn = !!(p && rec && p.d === rec.d && p.t === rec.t);
     const warn = typeof o.warn === 'function' ? o.warn(p) : o.warn;
+    const pS = p ? slotsOf(o, fromIso(p.d)).find(x => x.t === p.t) : null;
+    const recS = rec ? slotsOf(o, fromIso(rec.d)).find(x => x.t === rec.t) : null;
+    // 上方一張卡：已選（預設是系統建議）；換日期後顯示「請選時段」，不另放已選摘要列
+    const top = !rec ? '<div class="muted">近期沒有可預約的時段</div>'
+      : p ? `<div class="s28rec" data-s28card="1" aria-pressed="${recOn}"><span><small>${recOn ? '已選｜' + esc(o.recLab || '系統建議') : '已選'}</small><b>${fmt28(p)}</b><small>${recOn ? esc(o.recSub || (pS && !pS.full ? lb[pS.lv] : '')) : esc(pS ? pS.sub : '')}</small></span><button class="pk" data-s28="${o.key}|${recOn ? 'clr' : 'rec'}">${recOn ? '換一個' : '改回建議'}</button></div>`
+      : `<div class="s28rec none" data-s28card="1" aria-pressed="false"><span><small>尚未選時段</small><b>請選 ${mdw(fromIso(selD))} 的時段</b><small>建議：${fmt28(rec)}${recS && !recS.full ? '｜' + esc(recS.sub) : ''}</small></span><button class="pk" data-s28="${o.key}|rec">選建議</button></div>`;
     return `<div class="card s28" data-s28box="${o.key}"><div class="lab">${esc(o.title)}</div>
-      ${rec ? `<button class="s28rec" ${o.list ? `data-slot="${esc(rec.id)}"` : `data-s28="${o.key}|rec"`} aria-pressed="${recOn}"><span><small>${esc(o.recLab || '最快可到府')}</small><b>${fmt28(rec)}</b><small>${esc(o.recSub || '')}</small></span><span class="pk">${recOn ? '已選' : '選這個'}</span></button>` : '<div class="muted">近期沒有可預約的時段</div>'}
+      ${top}
       <div class="lab" style="margin-top:14px"><span>或選其他時間</span><button data-s28="${o.key}|cal">看月曆 ›</button></div>
-      <div class="s28strip" role="listbox" aria-label="日期">${days.map(d => { const k = dayState(o, d); return `<button class="s28d ${k}" data-s28="${o.key}|d|${iso(d)}" aria-pressed="${iso(d) === selD}" ${k === 'off' ? 'aria-disabled="true"' : ''} aria-label="${mdw(d)}${k === 'off' ? '，額滿或休息' : ''}"><small>${WK[d.getDay()]}</small><b>${d.getDate()}</b><i></i></button>`; }).join('')}</div>
-      <div class="s28lg"><span>有空</span><span class="f">快滿</span><span class="x">額滿／休息</span></div>
-      <div class="s28sl">${L.length ? L.map(x => `<button ${tb(x)} aria-pressed="${!!(p && p.d === selD && p.t === x.t)}" ${x.full ? 'disabled' : ''}>${esc(x.t)}<small>${rec && rec.d === selD && rec.t === x.t ? esc(o.recLab || '最快可到府') : esc(x.sub)}</small></button>`).join('') : '<div class="muted" style="grid-column:1/3;font-size:.88em">這天額滿或休息，請選其他日期</div>'}</div>
+      <div class="s28strip" role="listbox" aria-label="日期">${days.map(d => { const di = dayInfo(o, d); return `<button class="s28d ${di.k === 'few' ? 'few' : di.k}" data-s28="${o.key}|d|${iso(d)}" aria-pressed="${iso(d) === selD}" ${di.k === 'off' ? 'aria-disabled="true"' : ''} aria-label="${mdw(d)}，${di.lab}"><small>${WK[d.getDay()]}</small><b>${d.getDate()}</b><em>${di.lab}</em></button>`; }).join('')}</div>
+      <div class="muted" style="margin:10px 0 0;font-size:.86em">${mdw(fromIso(selD))}可預約的時段</div>
+      <div class="s28sl">${L.length ? L.map(x => `<button ${tb(x)} aria-pressed="${!!(p && p.d === selD && p.t === x.t)}" ${x.full ? 'disabled' : ''}>${esc(x.t)}<small>${esc(x.sub)}${!o.list && rec && rec.d === selD && rec.t === x.t ? '｜建議' : ''}</small></button>`).join('') : '<div class="muted" style="grid-column:1/3;font-size:.88em">這天額滿或休息，請選其他日期</div>'}</div>
       ${warn ? `<div class="s28warn">${warn}</div>` : ''}${o.note ? `<div class="muted" style="font-size:.82em;margin-top:8px">${o.note}</div>` : ''}${s.cal ? cal(o, selD) : ''}</div>`;
   };
   function cal(o, selD) {
-    const s = st28(o.key), base = day0(), m0 = new Date(base.getFullYear(), base.getMonth() + (s.m || 0), 1), last = new Date(base.getTime() + 45 * 864e5);
+    const s = st28(o.key), base = day0(), m0 = new Date(base.getFullYear(), base.getMonth() + (s.m || 0), 1), last = new Date(base.getTime() + 45 * 864e5), lb = lvLab(o);
     const lead = m0.getDay(), n = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), C = [];
     for (let i = 0; i < lead; i++) C.push('<span></span>');
     for (let i = 1; i <= n; i++) { const d = new Date(m0.getFullYear(), m0.getMonth(), i); if (d <= base || d > last) { C.push(`<span class="c">${i}</span>`); continue; }
@@ -147,7 +178,7 @@
     return `<div class="rbBg" data-s28="${o.key}|calx"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="月曆"><div class="grab"></div>
       <div class="s28mh"><button data-s28="${o.key}|m|-1" ${(s.m || 0) <= 0 ? 'disabled' : ''} aria-label="上個月">‹</button><span>${m0.getFullYear()} 年 ${m0.getMonth() + 1} 月</span><button data-s28="${o.key}|m|1" ${(s.m || 0) >= 1 ? 'disabled' : ''} aria-label="下個月">›</button></div>
       <div class="s28cal">${[...WK].map(w => `<span class="w">${w}</span>`).join('')}${C.join('')}</div>
-      <div class="s28lg" style="justify-content:center"><span>有空</span><span class="f">快滿</span><span class="x">額滿／休息</span></div>
+      <div class="s28lg" style="justify-content:center"><span>${lb[0]}、${lb[1]}</span><span class="f">${lb[2]}</span><span class="x">額滿／休息</span></div>
       <button class="btn ghost" style="margin-top:12px" data-s28="${o.key}|calx">關閉</button></div></div>`;
   }
   document.addEventListener('click', e => {
@@ -157,10 +188,15 @@
     if (a === 'cal') { s.cal = true; return keep(); }
     if (a === 'm') { s.m = Math.max(0, Math.min(1, (s.m || 0) + Number(v))); return keep(); }
     if (t.getAttribute('aria-disabled') === 'true') return;
-    if (a === 'rec') { const o = REG[k]; const r = o && recOf(o); if (r) Object.assign(s, { d: r.d, t: r.t, id: r.id }); return keep(); }
-    if (a === 'd' || a === 'cd') { s.d = v; if (s.t && !(REG[k] && slotsOf(REG[k], fromIso(v)).some(x => x.t === s.t && !x.full))) s.t = null; if (a === 'cd') s.cal = false; if (REG[k] && REG[k].list) { const x = REG[k].list.find(y => y.d === v && !y.full); S.slot = x ? x.id : null; } return keep(); }
-    if (a === 't') { Object.assign(s, { d: v, t: w, id: w }); return keep(); }
+    // 換一個：清掉目前選的，留在同一天，上方卡片改顯示「請選時段」
+    if (a === 'clr') { s.t = s.id = null; s.none = true; if (REG[k] && REG[k].list) S.slot = null; return keep(); }
+    if (a === 'rec') { const o = REG[k]; const r = o && recOf(o); if (r) { Object.assign(s, { d: r.d, t: r.t, id: r.id, none: false }); if (o.list) S.slot = r.id; } return keep(); }
+    // 換日期一律清掉原本的時段（不自動代選、不沿用同一時間），要客人自己點
+    if (a === 'd' || a === 'cd') { s.d = v; s.t = s.id = null; s.none = true; if (a === 'cd') s.cal = false; if (REG[k] && REG[k].list) S.slot = null; return keep(); }
+    if (a === 't') { Object.assign(s, { d: v, t: w, id: w, none: false }); return keep(); }
   });
+  // 日期列自動捲到選的那天（月曆選的日子在列上看得到）
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => { (view || document).querySelectorAll('.s28strip').forEach(st => { const b = st.querySelector('[aria-pressed="true"]'); if (b) st.scrollLeft = Math.max(0, b.offsetLeft - st.offsetLeft - (st.clientWidth - b.offsetWidth) / 2); }); });
   // 每次畫 S28 時登記設定，點擊時才知道規則
   const REG = {};
   const s28 = o => { REG[o.key] = o; return J.s28(o); };
@@ -169,8 +205,8 @@
   // ================= 服務進度 4 段 =================
   const STG = ['預約', '到府', '施工', '完工'];
   const SUB_STD = [['預約確認', '到府前準備'], ['師傅出發', '到場報到', '身分核對'], ['施工進行', '現場追加確認'], ['完工驗收', '完工付款', '建檔保固']];
-  const SUB_FIX = [['報修受理', '原廠報價確認'], ['師傅出發', '到場報到'], ['維修進行'], ['完工付款', '建檔保固']];
-  const ICON = { 預約確認: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 14l2 2 4-4', 報修受理: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 15h6', 到府前準備: 'M8 4h8v3H8zM6 6H5v15h14V6h-1M8 12h8M8 16h5', 師傅出發: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z', 到場報到: 'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z', 身分核對: 'M4 6h16v12H4zM9 13a2 2 0 100-4 2 2 0 000 4zM6 16c1-2 5-2 6 0M14 10h4M14 13h3', 施工進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 維修進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 現場追加確認: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v8M8 12h8', 原廠報價確認: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3', 完工驗收: 'M12 11a3 3 0 100-6 3 3 0 000 6zM6 20c0-4 3-6 6-6s6 2 6 6', 完工付款: 'M3 7h18v12H3zM3 11h18M16 15h2', 建檔保固: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
+  const SUB_FIX = [['報修受理', '維修報價確認'], ['師傅出發', '到場報到'], ['維修進行'], ['完工付款', '建檔保固']];
+  const ICON = { 預約確認: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 14l2 2 4-4', 報修受理: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M9 15h6', 到府前準備: 'M8 4h8v3H8zM6 6H5v15h14V6h-1M8 12h8M8 16h5', 師傅出發: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z', 到場報到: 'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z', 身分核對: 'M4 6h16v12H4zM9 13a2 2 0 100-4 2 2 0 000 4zM6 16c1-2 5-2 6 0M14 10h4M14 13h3', 施工進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 維修進行: 'M14 6a4 4 0 00-5 5l-5 5 3 3 5-5a4 4 0 005-5l-2 2-3-1-1-3z', 現場追加確認: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v8M8 12h8', 維修報價確認: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3', 完工驗收: 'M12 11a3 3 0 100-6 3 3 0 000 6zM6 20c0-4 3-6 6-6s6 2 6 6', 完工付款: 'M3 7h18v12H3zM3 11h18M16 15h2', 建檔保固: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
   const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n] || ICON.施工進行}"/></svg>`;
   function rec(id) { if (id === 'jy') return ldk(RW)[jyKey()] || {}; return (ldk(RB).orders || []).find(o => o.id === id) || null; }
   function upd(id, patch) {
@@ -201,14 +237,14 @@
     const k = kind(id), r = rec(id) || {}, T = tech();
     const D = {
       預約確認: [k === 'jy' ? '工作包帶入，不必重新丈量；確認內容後送出' : '確認項目、地點與到府時間後送出', '子女畫面', ''],
-      報修受理: ['已收到報修，原廠會依你選的時間電話確認', '子女畫面', ''],
-      原廠報價確認: ['原廠已檢測並報價，同意後才開始維修', '子女畫面', ''],
+      報修受理: ['已收到報修，師傅會依你選的時間電話確認', '子女畫面', ''],
+      維修報價確認: ['師傅已檢測並報價，同意後才開始維修', '子女畫面', ''],
       到府前準備: ['填好停車、電梯、長輩在家時段，師傅出發前會看到', '子女畫面', ''],
       師傅出發: [T + '已出發，約 12 分鐘到', '子女畫面', '師傅出發'],
       到場報到: [T + '已在 100 公尺內打卡，等候開門', '師傅手機同步', '師傅到樓下'],
       身分核對: [EN() + '看大字 4 碼，開門後告訴師傅', '長輩畫面', '師傅到樓下、打卡碼已傳給長輩'],
       施工進行: ['依施工步驟逐項完成', '師傅進度同步', '本人開門、開始施工'],
-      維修進行: ['原廠師傅依報價更換零件', '師傅進度同步', '本人開門、開始維修'],
+      維修進行: ['師傅依報價更換零件', '師傅進度同步', '本人開門、開始維修'],
       現場追加確認: [T + '回報現場差異，門市店員已核准，請你決定', '子女畫面', '現場有追加，等你確認'],
       完工驗收: ['一起走一次夜間動線，長輩逐區驗收並按「我很好」', '長輩畫面', '完工、請長輩驗收'],
       完工付款: ['有追加費用時在這裡付款；也可以現場付給師傅（現金）', '子女畫面', '完工'],
@@ -216,7 +252,7 @@
     };
     return D[n] || ['', '子女畫面', ''];
   };
-  function warrantyTo(id) { const r = rec(id) || {}, o = ins(); const t = id === 'jy' ? (o.completed_at ? new Date(o.completed_at) : new Date()) : new Date(r.doneAt || Date.now()); const w = new Date(t.getTime()); w.setMonth(w.getMonth() + 3); return w.getFullYear() + '/' + String(w.getMonth() + 1).padStart(2, '0') + '/' + String(w.getDate()).padStart(2, '0'); }
+  function warrantyTo(id) { const r = rec(id) || {}, o = ins(); const t = id === 'jy' ? (o.completed_at ? new Date(o.completed_at) : new Date()) : new Date(r.doneAt || Date.now()); const w = new Date(t.getTime()); w.setMonth(w.getMonth() + 12); return w.getFullYear() + '/' + String(w.getMonth() + 1).padStart(2, '0') + '/' + String(w.getDate()).padStart(2, '0'); }
 
   // ---------- 嵌入既有畫面：拿掉上方列，換成小標題 ----------
   function emb(v, title, pre) {
@@ -225,9 +261,9 @@
     let h = ''; try { h = V[v](); } catch (e) { h = '<div class="s4c">畫面載入失敗</div>'; }
     S.s4emb = save;
     h = h.replace(/^\s*<div class="top">[\s\S]*?<\/div>/, '');
-    return `<div class="s4mini"><span>‹ 返回</span><b>${esc(title)}</b></div>${h}`;
+    return h; // 12/13：拿掉內嵌的「‹ 返回」標題列，內容直接接在步驟說明下面
   }
-  const mini = t => `<div class="s4mini"><span>‹ 返回</span><b>${esc(t)}</b></div>`;
+  const mini = () => ''; // 12/13：不再畫小手機標題列
   const kv = (a, b) => `<div class="s4kv"><span>${a}</span><span>${b}</span></div>`;
 
   // ---------- 新畫面 1：到府前準備 ----------
@@ -238,7 +274,7 @@
       ${PREP.map(([k, n, L]) => `<div class="s4kv"><span>${n}</span>${live ? `<button data-s4prep="${id}|${k}">${esc(L[v[k] || 0])}</button>` : `<span>${esc(L[v[k] || 0])}</span>`}</div>`).join('')}</div>`;
   }
   // ---------- 新畫面 2：現場追加確認 ----------
-  function baseFee(id) { const r = rec(id) || {}, p = S.hh && S.hh.plan; if (id === 'jy') return { n: '揪夜安方案（已付）', v: (p && p.one_time) || 5900, paid: true }; if (r.kind === 'fix') return { n: '原廠維修報價', v: 2800, paid: false }; return { n: '原本預估施工費', v: r.total || 0, paid: false }; }
+  function baseFee(id) { const r = rec(id) || {}, p = S.hh && S.hh.plan; if (id === 'jy') return { n: '揪夜安方案（已付）', v: (p && p.one_time) || 5900, paid: true }; if (r.kind === 'fix') return { n: '維修報價', v: 2800, paid: false }; return { n: '原本預估施工費', v: r.total || 0, paid: false }; }
   const ADD = { n: '多向性扶手 ×1', v: 800 };
   function add(id, live) {
     const r = rec(id) || {}, b = baseFee(id), when = r.addAt ? new Date(r.addAt) : null;
@@ -249,22 +285,22 @@
       ${r.add ? `<div class="s4c" style="text-align:center"><b>${r.add === 'yes' ? '你已同意追加' : '這次先不要，照原工作包施工'}</b>${when ? `<div class="s4m">${md(when)} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}</div>` : ''}</div>`
         : live ? `<div class="pad"><button class="btn" data-s4="${id}|addYes">同意追加</button><button class="btn ghost" data-s4="${id}|addNo">這次先不要，照原工作包施工</button><div class="s4m" style="text-align:center;margin-top:6px">長輩在現場時，也可以由長輩在師傅手機上按同意</div></div>` : ''}`;
   }
-  // ---------- 新畫面 3：原廠報價確認 ----------
+  // ---------- 新畫面 3：維修報價確認 ----------
   function quote(id, live) {
     const r = rec(id) || {}, nm = String(r.title || '洗衣機｜異音').split('｜'), q = r.quote;
-    const M = ['已受理', '原廠檢測', '報價待確認', '維修中', '完工'], c = q ? 3 : 2;
-    return `${mini('原廠報價')}<div class="s4c" style="margin-top:12px"><div class="s4mst">${M.map((n, i) => `<div class="${i < c ? 'dn' : i === c ? 'cu' : ''}"><i>${i + 1}</i>${n}</div>`).join('')}</div></div>
-      <div class="s4c"><h3>${esc(nm[0])}｜${EN()}家</h3><div class="s4m">使用 13 年・原廠保固已過期</div>${kv('報修原因', esc(r.desc || nm[1] || '—'))}${kv('檢測結果', '避震吊桿磨損（示範）')}${kv('希望檢測時間', esc(r.date || '—'))}${kv('維修單位', '原廠服務站')}</div>
-      <div class="s4c"><h3>報價</h3>${kv('更換零件', '避震吊桿 ×4')}${kv('工資', '含在報價內')}<div class="s4tot"><b>合計</b><span>$2,800</span></div><div class="s4m" style="margin-top:8px">報價由原廠提供；維修後零件保固依原廠規定。金額為示範。</div></div>
+    const M = ['已受理', '師傅檢測', '報價待確認', '維修中', '完工'], c = q ? 3 : 2;
+    return `${mini('維修報價')}<div class="s4c" style="margin-top:12px"><div class="s4mst">${M.map((n, i) => `<div class="${i < c ? 'dn' : i === c ? 'cu' : ''}"><i>${i + 1}</i>${n}</div>`).join('')}</div></div>
+      <div class="s4c"><h3>${esc(nm[0])}｜${EN()}家</h3><div class="s4m">使用 13 年・原廠保固已過期</div>${kv('報修原因', esc(r.desc || nm[1] || '—'))}${kv('檢測結果', '避震吊桿磨損（示範）')}${kv('希望檢測時間', esc(r.date || '—'))}${kv('維修單位', '師傅')}</div>
+      <div class="s4c"><h3>報價</h3>${kv('更換零件', '避震吊桿 ×4')}${kv('工資', '含在報價內')}<div class="s4tot"><b>合計</b><span>$2,800</span></div><div class="s4m" style="margin-top:8px">報價由師傅提供；維修後零件保固依原廠規定。金額為示範。</div></div>
       <div class="s4c" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>使用 13 年，也可以比較換新</b><div class="s4m">把維修費和新機價格放在一起看</div></div><button class="rbLk" style="border:0;background:none;color:var(--brand);font:inherit;cursor:pointer;flex:none" data-go="x27">看換新建議 ›</button></div>
-      ${q ? `<div class="s4c" style="text-align:center"><b>${q === 'yes' ? '你已同意維修' : '這次先不修'}</b></div>` : live ? `<div class="pad"><button class="btn" data-s4="${id}|quoteYes">同意維修</button><button class="btn ghost" data-s4="${id}|quoteNo">這次先不修</button><div class="s4m" style="text-align:center;margin-top:6px">不修的話，是否收檢測費依原廠公告；回覆前不會開始維修</div></div>` : ''}`;
+      ${q ? `<div class="s4c" style="text-align:center"><b>${q === 'yes' ? '你已同意維修' : '這次先不修'}</b></div>` : live ? `<div class="pad"><button class="btn" data-s4="${id}|quoteYes">同意維修</button><button class="btn ghost" data-s4="${id}|quoteNo">這次先不修</button><div class="s4m" style="text-align:center;margin-top:6px">不修的話，是否收檢測費依門市公告；回覆前不會開始維修</div></div>` : ''}`;
   }
   // ---------- 新畫面 4：完工付款（第 5 版） ----------
   const INV = [['member', '會員載具', '全國電子會員，自動對獎（預設）'], ['phone', '手機條碼', '斜線開頭共 8 碼，可記住下次自動帶入'], ['tax', '統一編號', '公司報帳用'], ['donate', '捐贈發票', '輸入愛心碼']];
   function payRows(id) {
     const r = rec(id) || {}, b = baseFee(id), L = [];
     if (id === 'jy') { const p = S.hh && S.hh.plan, pd = p && p.confirmed_at ? J.mdx(p.confirmed_at) : ''; L.push({ k: 'fee', n: '施工費（揪夜安方案）', v: b.v, paid: true, pd: (pd || '') + ' 已付', det: [['揪夜安一次費用', $n(b.v)], ['付款方式', '確認方案時已付']] }); }
-    else if (r.kind === 'fix') L.push({ k: 'fee', n: '原廠維修費', v: 2800, det: [['避震吊桿 ×4（含工資）', '$2,800']], note: '原廠報價，你已同意' });
+    else if (r.kind === 'fix') L.push({ k: 'fee', n: '維修費', v: 2800, det: [['避震吊桿 ×4（含工資）', '$2,800']], note: '維修報價，你已同意' });
     else L.push({ k: 'fee', n: '施工費', v: r.total || 0, det: (r.lines || []).map(([n, q]) => [n + ' ×' + q, '']).concat([['小計', $n(r.total || 0)]]) });
     if (r.add === 'yes') L.push({ k: 'add', n: '現場追加（已同意）', v: ADD.v, det: [[ADD.n.replace(' ×1', '') + ' ×1（工資）', $n(ADD.v)], ['材料', '自備']], note: '門市店員王小明核准、你已同意' });
     return L;
@@ -294,10 +330,10 @@
   // ---------- 師傅端、長輩端畫面（同步顯示） ----------
   function techIn() { const o = ins(); return `${mini('打卡上班')}<div class="s4c" style="margin-top:12px"><b>${EN()}家</b><div class="s4m">${esc(o.label || '')}</div><div style="color:#3B6D11;margin-top:4px">雷達：距離 18 公尺，在範圍內（示範）</div></div>
     <div class="rwRadar" style="pointer-events:none"><i></i><i></i><button tabindex="-1">打卡上班</button></div><div style="text-align:center;padding-bottom:12px"><b>到了，按一下</b><div class="s4m">在長輩家 100 公尺內才按得下去</div></div>`; }
-  function elderCode(id) { const r = rec('jy'), c = (r.code || '4827').split(''); return `${mini('師傅到了')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>全國電子 ${esc(tech())}</b><div class="s4m">已到樓下，正在等您開門<br>全國修繕工坊｜開門前對照照片</div></div></div></div>
+  function elderCode(id) { const r = rec('jy'), c = (r.code || '4827').split(''); return `${mini('師傅到了')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>全國電子 ${esc(tech())}</b><div class="s4m">已到樓下，正在等您開門<br>師傅｜開門前對照照片</div></div></div></div>
     <div style="text-align:center;margin-top:14px"><b style="color:var(--brand)">開門後，把這組號碼告訴師傅</b><div class="rwCode">${c.map(x => `<span>${esc(x)}</span>`).join('')}</div><div class="s4m">5 分鐘內有效，只能用一次</div></div><div style="height:10px"></div>`; }
   function work(id, cur) {
-    const k = kind(id), L = k === 'fix' ? [['確認故障位置', '對照報修描述'], ['更換避震吊桿 ×4', '依原廠報價'], ['試運轉', '脫水測試'], ['清潔現場', '舊零件帶走']]
+    const k = kind(id), L = k === 'fix' ? [['確認故障位置', '對照報修描述'], ['更換避震吊桿 ×4', '依維修報價'], ['試運轉', '脫水測試'], ['清潔現場', '舊零件帶走']]
       : [['量測動線寬度與門檻', '床邊到浴室門口的走道寬度、浴室門檻高度'], ['拍攝施工前照片', '只拍設備位置，不拍人'], ['安裝床邊、走道感應夜燈', '背膠、不鑽孔'], ['浴室門口門檻燈條', '黏貼於門檻'], ['請長輩按一次「我很好」', '確認長輩知道怎麼結束詢問']];
     const d = cur ? 2 : L.length;
     return `${mini(k === 'fix' ? '維修步驟' : '安裝步驟')}<div class="s4c" style="margin-top:12px"><div class="s4m">${EN()}家｜已完成 ${d}／${L.length}</div>${L.map(([a, b], i) => `<div class="s4task ${i < d ? 'dn' : i === d ? 'cu' : ''}"><i></i><span>${i === d ? '<b style="color:var(--brand);font-size:.85em">現在做這一步</b><br>' : ''}${esc(a)}<small>${esc(b)}</small></span></div>`).join('')}</div>`;
@@ -316,7 +352,7 @@
     switch (n) {
       case '預約確認': return k === 'jy' ? emb('rwb', '揪夜安｜確認送出') : summary(id);
       case '報修受理': return summary(id);
-      case '原廠報價確認': return quote(id, live);
+      case '維修報價確認': return quote(id, live);
       case '到府前準備': return prep(id, live);
       case '師傅出發': return emb('trk', '師傅即時位置');
       case '到場報到': return techIn();
@@ -335,8 +371,8 @@
   function header(id) {
     const k = kind(id), r = rec(id) || {}, o = ins();
     const t = k === 'jy' ? '揪夜安｜' + EN() + '家' : k === 'fix' ? '家電維修｜' + esc(String(r.title || '').split('｜')[0]) : esc(r.title || '修繕與安裝');
-    const info = k === 'jy' ? esc(r.slotText || o.label || '等待門市排定到府時間') + '｜' + esc(tech()) : k === 'fix' ? '原廠檢測' + (r.date ? '｜' + esc(r.date) : '') + '｜' + EN() + '家' : esc(r.date || '時間待確認') + '｜' + EN() + '家';
-    return { t, info, tag: k === 'fix' ? '原廠' : '全國修繕工坊' };
+    const info = k === 'jy' ? esc(r.slotText || o.label || '等待門市排定到府時間') + '｜' + esc(tech()) : k === 'fix' ? '師傅檢測' + (r.date ? '｜' + esc(r.date) : '') + '｜' + EN() + '家' : esc(r.date || '時間待確認') + '｜' + EN() + '家';
+    return { t, info, tag: k === 'fix' ? '師傅' : '師傅' };
   }
   const bar = (id, sm) => { const k = kind(id), p = pos(id), F = flat(k), cs = p >= F.length ? 4 : F[p].s; const w = sm ? 0 : 0;
     return `<ol class="s4bar${sm ? ' sm' : ''}" aria-label="服務進度 4 段"><span class="fill" style="width:calc((100% - ${sm ? 40 : 46}px) * ${Math.min(cs, 3) / 3})"></span>${STG.map((n, i) => `<li class="${i < cs ? 'dn' : i === cs ? 'cu' : ''}"${i === cs ? ' aria-current="step"' : ''}><i>${i + 1}</i>${n}</li>`).join('')}</ol>`; };
@@ -355,7 +391,7 @@
     return `<div class="s4" data-s4id="${id}"><div class="s4hd"><div class="t"><span>${h.t}</span><span class="tag">${p >= n ? '已完工' : h.tag}</span></div><div class="s"><span>${h.info}</span>${canRes ? `<button data-s4="${id}|res">改期</button>` : ''}</div>${bar(id)}</div>
       <div class="s4now"><h4><span>${cur.s + 1}</span> ${STG[cur.s]}｜${cur.n}</h4><div class="s4sub" role="group" aria-label="${STG[cur.s]}的小步驟">${chips}</div><p>${desc}</p></div>
       ${v !== Math.min(p, n - 1) ? `<div class="s4back"><span>這是當時的畫面</span><button data-s4v="${id}|${Math.min(p, n - 1)}">回到目前進度 ›</button></div>` : ''}
-      <div class="s4pane" data-emb="${cur.n === '師傅出發' ? 'trk' : ''}"><span class="who">${who}</span>${paneOf(id, cur.n, live)}</div>
+      <div class="s4pane" data-emb="${cur.n === '師傅出發' ? 'trk' : ''}">${who === '師傅進度同步' ? '<div class="s4src">師傅回報</div>' : ''}${paneOf(id, cur.n, live)}</div>
       ${fam && (v < p || live) ? `<div class="s4fam"><span>✓ 已同步通知家人：${fam}</span>${k === 'jy' ? '<button data-go="rwl">看訊息 ›</button>' : ''}</div>` : ''}
       ${act[0] ? `<div class="s4act"><button class="btn" data-s4="${id}|${act[1]}">${act[0]}</button></div>` : ''}
       ${demo ? `<div class="s4act"><button class="btn ghost" data-s4="${id}|adv">示範：推進到下一步</button></div>` : ''}
@@ -378,7 +414,7 @@
     if ((v !== 'hc' && v !== 'm2') || !S.s4mt) return;
     const nm = S.s4mt, d = document.createElement('div');
     d.innerHTML = `<div class="rbBg" data-s4mtx="1"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="預約保養"><div class="grab"></div><b style="display:block;font-size:1.05em">預約保養</b><div class="s4m">${esc(nm)}｜${EN()}家｜年度保養</div>
-      ${s28({ key: 'mt', title: '希望保養的時間', recLab: '最快可到府', recSub: '建工二門市｜全國修繕工坊', warn: p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家') })}
+      ${s28({ key: 'mt', title: '希望保養的時間', recLab: '最快可到府', recSub: '建工二門市｜師傅', warn: p => EN() + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家') })}
       <button class="btn" data-s4mtok="${esc(nm)}">確認保養預約</button><button class="btn ghost" data-s4mtx="1">取消</button></div></div>`;
     view.appendChild(d.firstElementChild);
   });
@@ -407,7 +443,7 @@
       if (nm === '師傅出發') lineMsg(tech() + '出發了，約 12 分鐘到');
       if (nm === '身分核對' && !r.code) { upd('jy', { radar: r.radar || Date.now(), code: '4827', codeAt: Date.now() }); lineMsg(tech() + '已到樓下，打卡碼已傳給長輩（家裡電話也會念）'); }
       if (nm === '施工進行' && !r.in) { upd('jy', { in: Date.now() }); lineMsg('師傅已到，確認是本人：' + tech() + '開始施工'); }
-    } else if (q >= idxOf(kind(id), '建檔保固')) { const r = rec(id); if (!r.doneAt) { const w = new Date(); w.setMonth(w.getMonth() + 3); upd(id, { doneAt: Date.now(), warrantyTo: w.getFullYear() + '/' + String(w.getMonth() + 1).padStart(2, '0') + '/' + String(w.getDate()).padStart(2, '0') }); } }
+    } else if (q >= idxOf(kind(id), '建檔保固')) { const r = rec(id); if (!r.doneAt) { const w = new Date(); w.setMonth(w.getMonth() + 12); upd(id, { doneAt: Date.now(), warrantyTo: w.getFullYear() + '/' + String(w.getMonth() + 1).padStart(2, '0') + '/' + String(w.getDate()).padStart(2, '0') }); } }
   }
   document.addEventListener('click', e => {
     const pv = e.target.closest('[data-s4prep]');
@@ -421,12 +457,12 @@
     if (a === 'shx' || a === 'invx') { if (e.target !== t) return; S.s4sh = null; return keep(); }
     if (a === 'op') { S.s4open = S.s4open || {}; S.s4open[id] = S.s4open[id] === +x ? -1 : +x; return keep(); }
     if (a === 'adv') { next(id, p0 + 1); toast('示範：已推進到「' + ((flat(kind(id))[pos(id)] || {}).n || '全部完成') + '」'); return keep(); }
-    if (a === 'book') { if (id === 'jy') { const txt = J.s28val('rwb', REG.rwb) || ins().label || ''; upd('jy', { booked: Date.now(), slotText: txt }); lineMsg('已預約全國修繕工坊：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給全國修繕工坊'); } next(id, p0 + 1); return keep(); }
+    if (a === 'book') { if (id === 'jy') { const txt = J.s28val('rwb', REG.rwb) || ins().label || ''; upd('jy', { booked: Date.now(), slotText: txt }); lineMsg('已預約師傅到府：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給師傅'); } next(id, p0 + 1); return keep(); }
     if (a === 'prep') { upd(id, { prep: Date.now() }); next(id, p0 + 1); toast('已送出：師傅出發前會看到到府前準備'); return keep(); }
     if (a === 'call') return toast('示範：由門市轉接師傅，不顯示師傅手機');
     if (a === 'hf') { if (id === 'jy') upd('jy', { s4end: true }); else setPos(id, N(id)); return go('hf'); }
     if (a === 'addYes' || a === 'addNo') { upd(id, { add: a === 'addYes' ? 'yes' : 'no', addAt: Date.now() }); if (id === 'jy') lineMsg(a === 'addYes' ? '你已同意現場追加：' + ADD.n + ' ' + $n(ADD.v) : '這次不追加，照原工作包施工'); next(id, idxOf(kind(id), '完工驗收')); toast(a === 'addYes' ? '已同意追加，師傅會接著施工' : '已回覆：照原工作包施工'); return keep(); }
-    if (a === 'quoteYes' || a === 'quoteNo') { upd(id, { quote: a === 'quoteYes' ? 'yes' : 'no' }); if (a === 'quoteYes') { next(id, p0 + 1); toast('已同意維修，原廠會聯繫到府時間'); } else toast('已回覆這次先不修'); return keep(); }
+    if (a === 'quoteYes' || a === 'quoteNo') { upd(id, { quote: a === 'quoteYes' ? 'yes' : 'no' }); if (a === 'quoteYes') { next(id, p0 + 1); toast('已同意維修，師傅會聯繫到府時間'); } else toast('已回覆這次先不修'); return keep(); }
     if (a === 'px') { const ex = Object.assign({}, r.payx || {}); ex[x] = !ex[x]; upd(id, { payx: ex }); return keep(); }
     if (a === 'pm') { upd(id, { paym: x }); return keep(); }
     if (a === 'inv') { S.s4sh = { id, t: 'inv' }; upd(id, { invd: r.inv || 'member' }); return keep(); }

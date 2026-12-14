@@ -10,8 +10,8 @@
   const elder = () => (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩';
   const img = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
   const devs = () => ((S.hh && S.hh.devices) || []).filter(d => d.home === (mine() ? 'mine' : 'parents') && d.source !== '到府安裝');
-  // 12/05 決定事項 3：價格集中在這裡；揪夜安月費依 R7 基本方案 299（安心 449）、標準安裝包（服務包價格以總部設定為準）、冷氣清洗
-  const FEE = window.JJJFEE = window.JJJFEE || { night: 299, std: 2500, acClean: 2500, note: '基本方案（R7）' };
+  // 12/05 決定事項 3：價格集中在這裡；S59 起揪夜安為組合包一次付清（夜燈組 3,399）、冷氣清洗
+  const FEE = window.JJJFEE = window.JJJFEE || { night: 3399, std: 2500, acClean: 2500, note: '示範資料；揪夜安改為一次付清的組合包（夜燈組），不收月費' };
   const $n = n => '$' + Number(n).toLocaleString('en-US');
   const sw = (on, at) => `<button class="mbsw" role="switch" aria-checked="${!!on}" ${at}><i></i></button>`;
 
@@ -169,7 +169,7 @@
   };
 
   // ---------- 電子發票（F_S04_5）：依目前的家；發票／手機條碼分頁（載具是個人的，不分家） ----------
-  const INV = { parents: [['pk/p_nightlight.jpg', '揪夜安標準安裝包', '12/08｜高雄民族店', FEE.std, '未開獎', 'std'], ['pk/p_nightlight.jpg', '揪夜安月費（12 月）', '12/01｜自動扣款', FEE.night, '未開獎', 'mon'], ['ac', '客廳冷氣清洗保養', '11/20｜門市代約', FEE.acClean, '未中獎', 'care']],
+  const INV = { parents: [['pk/p_nightlight.jpg', '揪夜安組合包（夜燈組）', '12/08｜高雄民族店', FEE.night, '未開獎', 'std'], ['ac', '客廳冷氣清洗保養', '11/20｜門市代約', FEE.acClean, '未中獎', 'care']],
     mine: [['ac', '冷氣清洗保養', '11/05｜門市代約', FEE.acClean, '未中獎', 'care']] };
   V.einv = () => {
     const t = S.invT || 'inv', k = mine() ? 'mine' : 'parents', L = INV[k], tot = L.reduce((a, x) => a + x[3], 0), part = c => L.filter(x => x[5] === c).reduce((a, x) => a + x[3], 0);
@@ -182,10 +182,10 @@
     return `${J.hdr('電子發票')}${bar()}${seg}<div class="scroll">
       <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 16px 8px"><span class="muted" style="font-size:.87em">上一期</span><b style="font-size:1.12em">115 年 11–12 月</b><span style="font-size:.87em;color:#C9C3BF">下一期</span></div>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-end"><span><span class="muted" style="font-size:.87em">${esc(hn())}這期花費</span><b style="display:block;font-size:30px;line-height:1.2" data-invtot>${$n(tot)}</b></span><span class="muted" style="text-align:right;font-size:.87em">${L.length} 張發票<span style="display:block">1/25 開獎後自動對獎</span></span></div>
-        ${k === 'parents' ? `<div class="mbbar"><span style="flex:${part('std')};background:#D6003A"></span><span style="flex:${Math.max(part('mon'), 150)};background:#F08AA5"></span><span style="flex:${part('care')};background:#F3C9D3"></span></div><div class="muted" style="display:flex;gap:12px;font-size:12px;margin-top:6px"><span>安裝 ${$n(part('std'))}</span><span>月費 ${$n(part('mon'))}</span><span>保養 ${$n(part('care'))}</span></div>` : ''}</div>
+        ${k === 'parents' ? `<div class="mbbar"><span style="flex:${part('std')};background:#D6003A"></span><span style="flex:${part('care')};background:#F3C9D3"></span></div><div class="muted" style="display:flex;gap:12px;font-size:12px;margin-top:6px"><span>安裝 ${$n(part('std'))}</span><span>保養 ${$n(part('care'))}</span></div>` : ''}</div>
       <div class="card" style="padding:2px 14px" data-invlist="${k}">${L.map(([im, n, d, a, r]) => `<div class="mbinv"><img src="${im === 'ac' ? img('冷氣') : im}" alt=""><span style="flex:1;min-width:0"><b>${n}</b><span class="muted" style="display:block;font-size:12px">${d}</span></span><span style="text-align:right"><b>${$n(a)}</b><span class="muted" style="display:block;font-size:11px">${r}</span></span></div>`).join('')}</div>
       ${k === 'parents' ? `<div class="card"><div style="display:flex;align-items:center;gap:12px"><span style="display:flex"><img src="home/av/chen.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff"><img src="home/av/boss.png" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff;margin-left:-10px"></span><span style="flex:1"><b>兄弟姊妹分攤</b><span class="muted" style="display:block;font-size:12px">這期每人 ${$n(Math.round(tot / 2))}｜陳先生還沒確認</span></span><button data-invsh="1" style="background:#06C755;color:#fff;border:0;border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;margin:0;min-height:0">LINE 傳明細</button></div></div>` : ''}
-      <p class="muted pad" style="font-size:.8em">只列${esc(hn())}的發票；${mine() ? '長輩家的發票切到「' + esc(J.homeInfo ? J.homeInfo('parents').name : '長輩家') + '」看' : '我家的發票切到「我家」看'}。揪夜安月費 ${$n(FEE.night)}、標準安裝包 ${$n(FEE.std)}、冷氣清洗 ${$n(FEE.acClean)} 為${FEE.note}。</p></div>`;
+      <p class="muted pad" style="font-size:.8em">只列${esc(hn())}的發票；${mine() ? '長輩家的發票切到「' + esc(J.homeInfo ? J.homeInfo('parents').name : '長輩家') + '」看' : '我家的發票切到「我家」看'}。揪夜安組合包 ${$n(FEE.night)}、冷氣清洗 ${$n(FEE.acClean)} 為${FEE.note}。</p></div>`;
   };
 
   // ---------- 會員點數（F_S04_6；12/05 決定事項 2）：不另做點數制，沿用全國電子會員點數；揪居家只在完成居家評估、完成安裝加碼送點 ----------

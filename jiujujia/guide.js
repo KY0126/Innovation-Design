@@ -56,7 +56,7 @@
       why: '先讓家人看懂「是哪個空間」，再讓門市店員與師傅看清楚設備位置；需求寫在商品前面，家人知道為什麼買。',
       flow: ['App｜家庭', '門市店員（電腦版）・方案圖面', 'App｜師傅・施工圖'] }),
     F({ ch: 0, mode: 'short', t: '交給門市店員：預約門市諮詢', nav: ['home', 'b4'],
-      items: [['~選擇門市', '選門市與時段，<b>長輩本人到店確認</b>'], ['~你的門市店員', '先認識<b>你的門市店員</b>：認證與主打技'], ['~自動帶給門市店員', 'AR 量測與診斷結果<b>自動帶給店員</b>，到店不用再講一次']],
+      items: [['[data-s28box="b4"]', '選到店時間，人少的時段優先；<b>長輩本人到店確認</b>'], ['.vs .bar .btn', '確認預約後，<b>你的門市店員</b>接手；AR 量測與診斷結果自動帶給店員']],
       why: '家人只要面對一位門市店員；報價、施工師傅與安裝由門市整合，長輩本人同意才成交。',
       flow: ['App｜家庭', '門市店員（電腦版）・新進案件', '企業管理端｜預約與派工'], last: '接下來換成李小姐（App｜家庭），看已經裝好揪夜安的家庭。' }),
     F({ ch: 0, mode: 'full', t: '看結果：先講結論', nav: ['home', 'b3', 'optA'],
@@ -80,7 +80,7 @@
       why: '家人只要面對一位門市店員，不必自己分別聯絡水電、施工師傅與門市。',
       flow: ['App｜家庭'], act: { click: '[data-v5toC]', label: '幫我打開' } }),
     F({ ch: 0, mode: 'full', t: '請門市店員報價', nav: ['home', 'b3', 'optA', 'optC'],
-      items: [['~全屋改善前後@.card', '<b>全屋改善前後</b>：六個空間全部綠燈（預估）'], ['.v5top', '<b>預估合計</b>：可以直接買的寫售價，要到府丈量的寫區間'], ['[data-v5handoff]', '<b>請門市店員確認並報價</b>']],
+      items: [['~全屋改善前後@.card', '<b>全屋改善前後</b>：六個空間全部綠燈（預估）'], ['[data-s54spec]', '<b>價格與服務規格</b>：可以直接買的寫售價，要到府丈量的寫區間；施工時間、保固一看就懂'], ['[data-v5handoff]', '<b>請門市店員確認並報價</b>']],
       why: '可以直接買的寫售價，到府丈量的寫區間；送出後由門市店員到府丈量、給正式報價單，長輩本人到門市同意才成交。',
       flow: ['App｜家庭', '門市店員（電腦版）・新進案件', '企業管理端｜預約與派工'], act: { click: '[data-v5handoff]', label: '幫我送出 ③' } }),
     F({ ch: 0, mode: 'full', t: '儲存或分享給家人',
@@ -147,8 +147,9 @@
       items: [['~異常時的通知順序@.card', '<b>先問長輩</b>，沒回應才依序通知家人'], ['~夜間浴室停留較久@.card', '每一次異常都留下<b>紀錄</b>']],
       why: '臥室到浴室不裝鏡頭，只用感測器。先問本人，尊重長輩，也減少誤報。',
       flow: ['App｜家庭', '企業管理端｜關懷紀錄'] }),
-    L({ ch: 2, mode: 'full', t: '揪心願：大家的心願', nav: ['home', 'm2', 'wall'], home: 'parents',
-      items: [['~可調光感應夜燈@.card', '同場域家庭的心願，整理成<b>主題</b>'], ['~我也需要', '別家也需要，就按<b>我也需要</b>']],
+    L({ ch: 2, mode: 'full', t: '揪心願：從社群看板進入', nav: ['home', 'cm'], home: 'parents',
+      pre: async () => { const b = document.querySelector('#view [data-s54b="csub|boards"]'); if (b) b.click(); },
+      items: [['.s54bwish', '揪心願只有<b>一個入口</b>：社群的看板頂端，進去看同場域家庭的心願，別家也需要就按<b>我也需要</b>']],
       why: '達到門檻後由總部評估、再開放預購，先有訂單才進貨，門市不必壓庫存。',
       flow: ['App｜家庭', '企業管理端｜揪心願彙整'], last: '最後到企業管理端（電腦版），看總部怎麼看這些資料。' }),
     M({ ch: 3, t: '企業管理端｜即時總覽', nav: { tab: 'live' },
@@ -216,7 +217,7 @@
       items: [['~居家安全摘要@.card', '只分享<b>摘要</b>，不含地址與作息'], ['~好，週末一起帶林媽媽去門市看看', '哥哥<b>陳先生</b>回覆，週末一起帶林媽媽去門市']] }),
     F({ ch: 2, day: '1', ...H, t: '預約高雄民族店', nav: ['home', 'b4'],
       say: '陳小姐幫林媽媽預約住家附近的民族店，量測與診斷結果自動帶給店員。',
-      items: [['[data-store="Digital City 高雄民族店"]', '選林媽媽家附近的<b>民族店</b>'], ['.acard', '門市店員<b>王小明</b>接手']],
+      items: [['[data-s28box="b4"]', '選到民族店的<b>時間</b>，人少的時段優先'], ['.vs .bar .btn', '確認預約後，門市店員<b>王小明</b>接手']],
       last: '接下來輪到門市王小明（企業管理端電腦版）。' }),
     A({ ch: 3, day: '1', t: '王小明打開林媽媽家', nav: { view: 'wb' },
       say: '王小明在門市電腦打開今天的新案件，先讀懂揪揪評估。',
@@ -240,15 +241,15 @@
       items: [['#view .glist', '進入<b>通知設定</b>查看判斷時間與通知順序'], ['#view .sxt', '依<b>事件分類</b>查看關懷紀錄']] }),
     F({ ch: 5, day: '180', ...H, t: '除濕機報修：不記得在哪裡買', nav: ['home', 'mysvc'], pre: J => { J.S.msT2 = 'fix'; J.S.msS = 'all'; J.render(); },
       say: '半年後除濕機不除濕，陳小姐不記得在哪裡買，拍序號就能報修。',
-      items: [['~不記得在哪裡買，依序號查保固', '拍<b>序號</b>查到原廠保固，保固內'], ['~王小明在民族店受理', '王小明在民族店受理，<b>代送原廠</b>']] }),
+      items: [['~不記得在哪裡買，依序號查保固', '拍<b>序號</b>查到原廠保固，保固內'], ['~王小明在民族店受理', '王小明在民族店受理，<b>代為送修</b>']] }),
     F({ ch: 5, day: '180', ...H, t: '冷氣清洗與夜燈健檢', nav: ['home', 'mysvc'], pre: J => { J.S.msT2 = 'care'; J.S.msS = 'all'; J.render(); },
       say: '冷氣用了 11 年，系統主動提醒清洗；揪夜安夜燈每半年遠端健檢。',
-      items: [['~系統依使用 11 年主動提醒，陳小姐一鍵預約', '系統主動提醒，陳小姐<b>一鍵預約清洗</b>'], ['[data-h2t="ins"]', '夜燈<b>半年健檢</b>：遠端檢查正常，異常才派師傅']],
+      items: [['~系統依使用 11 年主動提醒，陳小姐一鍵預約', '系統主動提醒，陳小姐<b>一鍵預約清洗</b>'], ['[data-h2t="rep"]', '維修與安裝裡的夜燈<b>半年健檢</b>：遠端檢查正常，異常才派師傅']],
       last: '接下來：林媽媽的一句話變成揪心願。' }),
-    F({ ch: 6, day: '180', ...H, t: '林媽媽的一句話變成揪心願', nav: ['home', 'm2', 'wl2'],
-      pre: async () => { const c = await waitFor(() => [...document.querySelectorAll('#view .wcard')].find(e => e.innerText.includes('床邊大按鍵開關'))); if (c) { c.click(); await wait(1200); } },
-      say: '林媽媽說：「床邊想要伸手就按得到的大按鍵。」陳小姐許下心願「床邊大按鍵開關」。',
-      items: [['~床邊伸手就按得到的大按鍵', '陳小姐把林媽媽的話寫成<b>揪心願</b>'], ['~戶也需要｜第', '其他家庭按<b>我也需要</b>，累積到 100 戶進入審查']],
+    F({ ch: 6, day: '180', ...H, t: '林媽媽的一句話變成揪心願', nav: ['home', 'cm'], home: 'parents',
+      pre: async () => { const b = document.querySelector('#view [data-s54b="csub|boards"]'); if (b) b.click(); await waitFor(() => document.querySelector('#view .s54bwish')); const w = document.querySelector('#view .s54bwish'); if (w) w.click(); await waitFor(() => document.querySelector('#view .s54cwc')); const k = [...document.querySelectorAll('#view .s54cwc')].find(c => /床邊大按鍵開關/.test(c.textContent)); if (k) k.scrollIntoView({ block: 'center' }); await wait(600); },
+      say: '林媽媽說：「床邊想要伸手就按得到的大按鍵。」陳小姐把這句話寫成心願，放進社群的揪心願，同場域的家庭看得到。',
+      items: [['~床邊大按鍵開關@.s54cwc', '林媽媽的話變成<b>揪心願「床邊大按鍵開關」</b>，進度條看累積幾戶'], ['.s54cwc .s54cred', '其他家庭按<b>我也需要</b>，累積到 100 戶進入審查']],
       last: '接下來輪到總部張經理（企業管理端電腦版）。' }),
     M({ ch: 6, day: '180', t: '總部選品、上市追蹤', nav: { tab: 'wl' },
       say: '張經理看到心願累積的戶數，通過審查才選品、開放預購。',
@@ -444,7 +445,7 @@ body.jgSheet #webDemo{display:none!important}
     const box = document.createElement('div'); box.className = 'wdx'; const cap = document.createElement('small'); cap.textContent = '瀏覽器展示版'; box.appendChild(cap);
     [...d.childNodes].forEach(k => { if (k.nodeType === 1) box.appendChild(k); else k.remove(); });
     const m = document.createElement('button'); m.type = 'button'; m.className = 'wdm'; m.textContent = '導覽與展示'; m.setAttribute('aria-expanded', 'false');
-    m.onclick = () => { const o = d.classList.toggle('open'); m.setAttribute('aria-expanded', String(o)); };
+    m.onclick = () => { const o = d.classList.toggle('open'); m.setAttribute('aria-expanded', String(o)); placeDemo(); };
     d.appendChild(box); d.appendChild(m); return d; }
   function openBtn(show) { let b = document.getElementById('jgOpen'); if (!show) { if (b) b.remove(); return; } const d = mergeDemo(); if (!b) { b = document.createElement('button'); b.id = 'jgOpen'; b.textContent = '開啟導覽'; b.onclick = () => { if (d) { d.classList.remove('open'); const m = d.querySelector('.wdm'); if (m) m.setAttribute('aria-expanded', 'false'); } if (stepI() != null && !LS.get(OFF)) { folded = false; openBtn(false); show(); } else start(); }; if (d) { const x = d.querySelector('.wdx'); x.insertBefore(b, x.children[1] || null); } else document.body.appendChild(b); } b.textContent = stepI() != null && !LS.get(OFF) ? '繼續導覽' : '開啟導覽'; if (!d) b.style.bottom = demoLift(16) + 'px'; }
   function relayout() { if (window.JJJFRAME && window.JJJFRAME.lay) window.JJJFRAME.lay(); place(); }
@@ -520,12 +521,13 @@ body.jgSheet #webDemo{display:none!important}
     const v = PAGE === 'app' && document.getElementById('view'), vb = v && v.getBoundingClientRect().bottom;
     const nv = v && [...v.querySelectorAll('nav.nav')].find(n => { const r = n.getBoundingClientRect(); return r.height && Math.abs(r.bottom - vb) < 4; });
     const want = nv ? Math.max(10, Math.round(innerHeight - nv.getBoundingClientRect().top) + 6) + 'px' : '10px';
-    if (d.style.bottom !== want) d.style.bottom = want;
+    if (mini) { const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0; d.style.position = 'absolute'; d.style.bottom = 'auto'; d.style.top = (scrollY + vt + vh - parseFloat(want) - d.offsetHeight) + 'px'; d.style.right = '10px'; }
+    if (!mini && d.style.bottom !== want) d.style.bottom = want;
   }
   function navLift(base) { const v = PAGE === 'app' && document.getElementById('view'); if (!v) return base; const vb = v.getBoundingClientRect().bottom; const nv = [...v.querySelectorAll('nav.nav')].find(n => { const r = n.getBoundingClientRect(); return r.height && Math.abs(r.bottom - vb) < 4; }); return nv ? Math.max(base, Math.round(innerHeight - nv.getBoundingClientRect().top) + 6) : base; }
   function demoLift(base) { placeDemo(); const d = document.getElementById('webDemo'); if (!d) return base; const r = d.getBoundingClientRect(); if (!r.height) return base; return Math.max(base, Math.round(innerHeight - r.top) + 8); }
   function setBoxes(items) { boxes.forEach((b, k) => { b.dataset.sel = items[k] ? items[k][0] : ''; }); place(); }
-  function scrollFirst() { const b = boxes[0]; const el = b && b.dataset.sel && find(b.dataset.sel); if (!el) return; const r = el.getBoundingClientRect(), c = clipRect(); if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: panel && panel.classList.contains('sheet') ? 'start' : 'center' }); place(); }
+  function scrollFirst() { if (panel && panel.classList.contains('sheet') && mini) return; const b = boxes[0]; const el = b && b.dataset.sel && find(b.dataset.sel); if (!el) return; const r = el.getBoundingClientRect(), c = clipRect(); if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: panel && panel.classList.contains('sheet') ? 'start' : 'center' }); place(); }
   function place() {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
@@ -536,7 +538,7 @@ body.jgSheet #webDemo{display:none!important}
         const B = document.body.classList;
         if (PAGE === 'app' && F && F.side) { panel.classList.remove('sheet'); panel.style.removeProperty('bottom'); Object.assign(panel.style, { left: F.gx + 'px', top: F.top + 'px', width: F.gw + 'px', height: F.h + 'px', right: 'auto', bottom: 'auto' }); B.remove('jgDock', 'jgSheet'); }
         else if (PAGE !== 'app' && innerWidth >= 900) { const w = innerWidth >= 1180 ? 388 : 330; panel.classList.remove('sheet'); Object.assign(panel.style, { left: 'auto', right: '16px', top: '16px', bottom: 'auto', maxHeight: (innerHeight - 16 - demoLift(16)) + 'px', width: w + 'px', height: 'auto' }); document.body.style.setProperty('--jgm', w + 32 + 'px'); B.add('jgDock'); B.remove('jgSheet'); }
-        else { panel.classList.add('sheet'); B.toggle('jgMin', mini); Object.assign(panel.style, { height: 'auto' }); panel.style.setProperty('bottom', navLift(8) + 'px', 'important'); B.remove('jgDock'); B.add('jgSheet'); }
+        else { panel.classList.add('sheet'); B.toggle('jgMin', mini); if (mini && scrollY) window.scrollTo(0, 0); Object.assign(panel.style, { left: '8px', right: '8px', top: 'auto', width: 'auto', maxWidth: 'calc(100vw - 16px)', height: 'auto' }); if (mini) { panel.style.position = 'absolute'; panel.style.bottom = 'auto'; const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0; panel.style.top = (scrollY + vt + vh - panel.offsetHeight - 8) + 'px'; } else { panel.style.position = 'fixed'; panel.style.setProperty('bottom', navLift(8) + 'px', 'important'); } B.remove('jgDock'); B.add('jgSheet'); }
       }
       const c = clipRect();
       boxes.forEach((b, k) => {

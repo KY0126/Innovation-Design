@@ -59,7 +59,7 @@ test('主線：地圖點浴室 → 選項目 → 加購比較 → 地點與需�
   await page.click('[data-rb=home]');
   // 12/03 定稿確認版 4：預約紀錄改到「我的服務 › 修繕安裝」
   await page.evaluate(() => window.JJJAPP.go('mysvc'));
-  await page.click('[data-h2t="ins"]');
+  await page.click('[data-h2t="rep"]'); // D10：修繕安裝併入「維修與安裝」
   await expect(page.locator('#view .h2g', { hasText: '已結案' })).toBeVisible();
   expect(errs).toEqual([]);
 });
@@ -84,26 +84,26 @@ test('入口：推廣卡 5 秒自動關閉、今天不再顯示；換到非試�
   expect(errs).toEqual([]);
 });
 
-test('預約師傅到府 5 步：三種同版型；清單裡沒有這台→問門市→店員回覆→繼續預約從第 4 步', async ({ page }) => {
+test('預約師傅到府 5 步：兩種入口（維修與安裝、保養清洗）；清單裡沒有這台→問門市→店員回覆→繼續預約從第 4 步', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = true; A.S.home = 'parents'; A.go('rb'); });
   await expect(page.locator('.top h1')).toHaveText('預約師傅到府');
-  await expect(page.locator('.pcb')).toHaveCount(3);
+  await expect(page.locator('.pcb')).toHaveCount(2);
   // 家電維修（全國電子購買）：第 3 步紅底白字直接通過
-  await page.click('[data-bkgo=fix]');
-  await expect(page.locator('.bk .stp div')).toHaveText([/選家電/, /怎麼了/, /確認/, /到府時間/, /確認送出/]);
+  await page.click('[data-bkgo=rep]');
+  await expect(page.locator('.bk .stp div')).toHaveText([/選對象/, /怎麼了/, /確認/, /到府時間/, /送出/]);
   await expect(page.locator('[data-bk=next]')).toHaveAttribute('aria-disabled', 'true');
   await page.locator('[data-bkdev]').filter({ hasText: '洗衣機' }).click();
   await page.click('[data-bk=next]'); await page.click('[data-bksym="異音"]'); await page.click('[data-bk=next]');
-  await expect(page.locator('.bk .pass')).toHaveText('全國電子購買｜可直接預約');
-  await page.click('[data-bk=next]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
+  await expect(page.locator('#view')).toContainText('到府檢測後先報價，你同意才維修');
+  await page.click('[data-bk=next]'); await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk=next]');
   await expect(page.locator('[data-consent] li')).toHaveCount(3);
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
   await expect(page.locator('.bk .big')).toHaveText('報修已送出');
   await expect(page.locator('#view')).toContainText(/F-\d{8}-\d{2}｜已受理/);
   // 清單裡沒有這台 → 送給店員確認 → 等待頁
   await page.evaluate(() => window.JJJAPP.go('rb'));
-  await page.click('[data-bkgo=fix]'); await page.click('[data-bk=oth]');
+  await page.click('[data-bkgo=rep]'); await page.click('[data-bk=oth]');
   await page.click('[data-bkoth="cat|洗衣機"]'); await page.click('[data-bkoth="brand|丁品牌"]');
   await expect(page.locator('[data-bk=next]')).toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-bkck=ack]'); await page.click('[data-bk=next]');
@@ -116,12 +116,12 @@ test('預約師傅到府 5 步：三種同版型；清單裡沒有這台→問�
   await page.click('[data-bkres]');
   await expect(page.locator('.bk .stp div.on')).toHaveCount(4);
   await expect(page.locator('#view')).toContainText('希望到府的時間');
-  // 修繕安裝：改造工程要場勘，第 4 步變成選場勘時間
+  // 維修與安裝：冷氣移機要場勘，確認頁寫場勘，按鈕變成選場勘時間
   await page.evaluate(() => window.JJJAPP.go('rb'));
-  await page.click('[data-bkgo=ins]'); await page.click('[data-bkitem=reno]'); await page.click('[data-bk=next]');
-  await page.click('[data-bksym="安裝新的"]'); await page.click('[data-bk=next]');
-  await expect(page.locator('#view')).toContainText('需要到府場勘');
-  await expect(page.locator('.bk .stp')).toContainText('場勘時間');
+  await page.click('[data-bkgo=rep]'); await page.locator('[data-bkdev]').filter({ hasText: '冷氣' }).first().click(); await page.click('[data-bk=next]');
+  await page.click('[data-bksym="移機"]'); await page.click('[data-bk=next]');
+  await expect(page.locator('#view')).toContainText('移機要先場勘');
+  await expect(page.locator('[data-bk=next]')).toContainText('選場勘時間');
   // 保養清洗：費用照價目表
   await page.evaluate(() => window.JJJAPP.go('rb'));
   await page.click('[data-bkgo=care]'); await page.locator('[data-bkdev]').filter({ hasText: '冷氣' }).first().click();

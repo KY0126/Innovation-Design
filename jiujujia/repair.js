@@ -1,6 +1,6 @@
 // 揪居家｜全國修繕工坊接入（示範版）
 // ① 工作包帶入修繕工坊預約 ② 師傅卡標示修繕工坊 ③ 雷達打卡上班 ④ 長輩給 4 碼打卡碼 ⑤ 師傅輸入才開工
-// ⑥ LINE 通知家人（示意） ⑦ 完工報告主動顯示修繕工坊施工紀錄 ⑧ 家電檔案顯示保固到期、接月費
+// ⑥ LINE 通知家人（示意） ⑦ 完工報告主動顯示師傅施工紀錄 ⑧ 家電檔案顯示保固到期、接揪夜安安心會員（擴展期）
 // 進門與完工時間只在背景記錄（給門市與總部看工時），不顯示給家人與師傅。資料存在瀏覽器（示範）。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -81,13 +81,13 @@
     const pickCard = J.s28reg ? (r.booked ? `<div class="card"><b>到府時段</b><div style="margin-top:6px">${esc(r.slotText || o.label || '門市排定的時段')}</div><div class="rs" style="margin-top:6px">師傅出發前可以在「服務進度」改期，免費。</div></div>`
       : J.s28reg({ key: 'rwb', title: '選到府時段', recLab: '門市排定', recSub: '與送裝合併到府', fixed: fx, warn: p => esc((S.ctx && S.ctx.elder) || '長輩') + '在家時段：上午都在；' + (p && p.t < '12' ? '這個時段 ✓ 長輩在家' : '這個時段 ⚠ 請確認有人在家'), note: '與送裝合併到府；AR 判斷不了的地方，才另派師傅場勘。' })) : '';
     return `${hdr('預約修繕')}<div class="scroll" style="padding-top:12px">
-    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">全國修繕工坊｜施工保固 1 年</div></div>
+    <div class="card"><span class="rwTag ok">由揪居家帶入</span><span class="rwTag">門市店員已審核</span><b style="display:block;margin-top:6px">${esc((H.household && H.household.name) || '長輩家')}｜揪夜安</b><div class="muted" style="font-size:.88em">師傅施工｜施工保固 1 年</div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">工作包（不必重新丈量）</div>${rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
     ${pickCard}
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">到府前準備</div>
       <div class="row"><span>停車</span><span>大樓地下室（示範）</span></div><div class="row"><span>電梯</span><span>有</span></div><div class="row"><span>長輩在家</span><span>上午都在</span></div></div>
-    <div class="pad">${r.booked ? '<div class="card" style="text-align:center"><b>已交給全國修繕工坊</b></div>' : S.s4emb ? '' : '<button class="btn" data-a="rwBook">確認預約</button>'}
-    <div class="rs" style="margin-top:8px">施工由全國修繕工坊排施工師傅；師傅出發、到府、完工都會用 LINE 通知你。</div></div></div>`;
+    <div class="pad">${r.booked ? '<div class="card" style="text-align:center"><b>已交給師傅</b></div>' : S.s4emb ? '' : '<button class="btn" data-a="rwBook">確認預約</button>'}
+    <div class="rs" style="margin-top:8px">施工由師傅排定；師傅出發、到府、完工都會用 LINE 通知你。</div></div></div>`;
   };
 
   // ---------- ④ 長輩／家人：打卡碼 ----------
@@ -96,7 +96,7 @@
     if (!r.code || r.in) return `${hdr('師傅到了')}<div class="scroll"><div class="card" style="margin-top:12px">${r.in ? '<b>✓ 師傅已進門，確認是本人</b>' : '師傅還沒到，到樓下時這裡會出現打卡碼。'}</div></div>`;
     return `${hdr('師傅到了')}<div class="scroll rwWhite" style="padding-top:12px">
     <div class="card trkTech" style="display:flex;gap:12px;align-items:center"><img src="map/real/icons/av_go.png" alt="" style="width:52px;height:62px">
-      <div style="flex:1"><b>全國電子 ${esc(n)}</b><div class="muted" style="font-size:.88em">已到樓下，正在等您開門</div><div class="muted" style="font-size:.85em">全國修繕工坊｜開門前對照照片</div><span class="rwTag ok" style="margin-top:4px">已通知家人</span></div></div>
+      <div style="flex:1"><b>全國電子 ${esc(n)}</b><div class="muted" style="font-size:.88em">已到樓下，正在等您開門</div><div class="muted" style="font-size:.85em">師傅｜開門前對照照片</div><span class="rwTag ok" style="margin-top:4px">已通知家人</span></div></div>
     <div style="text-align:center;margin-top:18px"><b style="color:#C42D5A;font-size:1.15em">開門後，把這組號碼告訴師傅</b>
       <div class="rwCode" aria-label="打卡碼 ${r.code.split('').join(' ')}">${r.code.split('').map(c => `<span>${c}</span>`).join('')}</div>
       <div class="muted" style="font-size:.88em">5 分鐘內有效，只能用一次<br>家裡電話也會念兩次這組號碼</div></div>
@@ -131,7 +131,7 @@
   };
   const rwlS = () => S.rwl || (S.rwl = { open: true, tab: 0, chat: [] });
   const RWL_CARDS = [
-    { c: '', h: '方案好了｜林媽媽家', kv: [['一次費用', 'NT$5,900'], ['每月', 'NT$299']], b: [['看報價', ''], ['問門市', '']] },
+    { c: '', h: '方案好了｜林媽媽家', kv: [['組合價', 'NT$3,399'], ['每月', '不收月費']], b: [['看報價', ''], ['問門市', '']] },
     { c: 'bl', h: '昨晚還好嗎', kv: [['林媽媽', '02:14 進浴室'], ['已確認', '我很好']], b: [['看關懷紀錄', '']] },
     { c: 'rd', h: '請關心一下', kv: [['林媽媽', '02:14 進浴室'], ['狀況', '超過 30 分鐘未回應']], b: [['打給林媽媽', ''], ['請王阿姨去看看', '']] },
     { c: 'am', h: '施工完成', kv: [['項目', '揪夜安標準安裝包'], ['施工保固', '到 2027/12/09']], b: [['看完工報告', 'rwr'], ['評價這次服務', '']] }];
@@ -172,12 +172,12 @@
     return `${hdr('完工報告')}<div class="scroll" style="padding-top:12px">
     <div class="card"><b>擺擺看模擬 vs 完工照片</b><div class="rwPics"><figure><img src="repair/before.jpg" alt="改善前：夜間走道很暗"><figcaption>改善前</figcaption></figure><figure><img src="repair/after.jpg" alt="改善後：夜燈與門檻燈條亮起"><figcaption>完工</figcaption></figure></div>
       <div class="rs" style="margin-top:6px">照片為示意（AI 生成）；正式版為師傅完工實拍。</div><div style="color:#3B6D11;margin-top:4px"><b>長輩實際走一次：一次通過</b></div></div>
-    <div class="card" style="padding:4px 14px"><div style="margin:8px 0 2px"><span class="rwTag ok">修繕工坊施工紀錄</span><span class="rwTag am">原本要開口才看得到</span></div>
+    <div class="card" style="padding:4px 14px"><div style="margin:8px 0 2px"><span class="rwTag ok">師傅施工紀錄</span><span class="rwTag am">原本要開口才看得到</span></div>
       <div class="row"><span>師傅</span><span>${esc(techOf(o))}｜T-0318</span></div><div class="row"><span>施工日期</span><span>${md(done)}</span></div>
       ${jobItems().map(x => `<div class="row"><span>${esc(x.split(' ×')[0])}</span><span>×${esc(x.split(' ×')[1] || '1')}</span></div>`).join('')}
       <div class="row"><span>更換配件</span><span style="text-align:right">${esc(o.diff ? '依現場回報：' + o.diff : '無')}</span></div></div>
     <div class="card" style="padding:4px 14px"><div class="sec" style="margin:8px 0 0">保固</div><div class="row"><span>施工保固</span><span>1 年｜到 ${until.getFullYear()}/${md(until)}</span></div><div class="row"><span>商品保固</span><span>已寫進家電檔案</span></div>
-      <div class="rs" style="margin:4px 0 8px;color:#C42D5A">${md(remind)} 提醒：保固到期前，由揪居家月費接手</div></div>
+      <div class="rs" style="margin:4px 0 8px;color:#C42D5A">${md(remind)} 提醒：保固到期前，可由揪夜安安心會員（擴展期）接手</div></div>
     <div class="card"><b>給${esc(techOf(o))}評分</b><div class="rwStar" role="group" aria-label="評分">${[1, 2, 3, 4, 5].map(i => `<button data-a="rwStar" data-i="${i}" class="${i <= st ? 'on' : ''}" aria-label="${i} 顆星" aria-pressed="${i <= st}">★</button>`).join('')}</div></div>
     <div class="pad"><button class="btn" data-a="rwShare">分享給家人（LINE）</button></div></div>`;
   };
@@ -211,22 +211,22 @@
       if (r.code && !r.in) add(`<button class="card" data-go="rwc" style="display:block;width:calc(100% - 40px);text-align:left;border:2px solid #C42D5A"><b style="color:#C42D5A">師傅到了：打卡碼 ${esc(r.code)}</b><div class="muted" style="font-size:.88em">開門後把號碼告訴師傅｜點這裡看大字</div></button>`);
     }
     if (v === 'ip') {
-      add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>全國修繕工坊</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給修繕工坊｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);
+      add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>師傅</b><div class="muted" style="font-size:.88em">${r.booked ? '已交給師傅｜工作包已帶入' : '工作包已帶入，不必重新丈量'}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwb">${r.booked ? '查看' : '預約'}</button></div>`);
       if ((r.msgs || []).length) add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>LINE 通知家人</b><div class="muted" style="font-size:.88em">${esc(r.msgs[r.msgs.length - 1].text.slice(0, 22))}…</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwl">看訊息</button></div>`);
       if (o.status === '已完成') {
         const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setFullYear(until.getFullYear() + 1);
-        add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><span class="rwTag ok">修繕工坊施工紀錄</span><div style="margin-top:4px"><b>${esc(techOf(o))}｜${md(done)} 完工</b></div><div class="muted" style="font-size:.88em">施工保固 1 年｜到 ${until.getFullYear()}/${md(until)}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwr">完工報告</button></div>`);
+        add(`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><span class="rwTag ok">師傅施工紀錄</span><div style="margin-top:4px"><b>${esc(techOf(o))}｜${md(done)} 完工</b></div><div class="muted" style="font-size:.88em">施工保固 1 年｜到 ${until.getFullYear()}/${md(until)}</div></div><button class="btn ghost" style="margin:0;width:auto" data-go="rwr">完工報告</button></div>`);
       }
     }
     if (v === 'hf' && o.status === '已完成') {
       const done = o.completed_at ? new Date(o.completed_at) : new Date(), until = new Date(done.getTime()); until.setFullYear(until.getFullYear() + 1);
       const H = S.hh || {}, p = H.plan, m = (H.assessment && H.assessment.measures) || {};
-      const tl = [[md(done), '修繕工坊施工｜' + techOf(o), jobItems().map(x => x.split(' ×')[0]).join('、'), 'rwr'],
+      const tl = [[md(done), '師傅施工｜' + techOf(o), jobItems().map(x => x.split(' ×')[0]).join('、'), 'rwr'],
         ['', '門市店員審核報價', p && p.version ? 'v' + p.version + '｜長輩已同意' : '長輩已同意', ''],
         ['', '擺擺看', '改善前後已存', ''],
         ['', 'AR 量測', (m.corridor_cm ? '走道 ' + m.corridor_cm + ' cm' : '') + (m.threshold_cm != null ? '、門檻 ' + m.threshold_cm + ' cm' : ''), '']];
       const first = document.createElement('div'); sc.prepend(first);
-      const el = add(`<div class="card"><div class="muted" style="font-size:.88em">下一件事</div><b>施工保固 ${until.getFullYear()}/${md(until)} 到期</b><div class="muted" style="font-size:.88em">接手方案：揪夜安月費（含年度到府健檢）</div></div>`, first); first.remove();
+      const el = add(`<div class="card"><div class="muted" style="font-size:.88em">下一件事</div><b>施工保固 ${until.getFullYear()}/${md(until)} 到期</b><div class="muted" style="font-size:.88em">接手方案：揪夜安安心會員（擴展期）</div></div>`, first); first.remove();
       add(`<div class="card"><b>服務紀錄</b><div class="rwTL">${tl.map(([d, t, sub, g], i) => `<div class="${i === 0 ? 'on' : ''}"><i></i><div style="flex:1">${d ? `<div class="muted" style="font-size:.8em">${d}</div>` : ''}<b style="font-size:.95em">${esc(t)}</b><div class="muted" style="font-size:.85em">${esc(sub || '')}</div></div>${g ? `<button class="btn ghost" style="margin:0;width:auto;align-self:center" data-go="${g}">查看</button>` : ''}</div>`).join('')}</div></div>`, el);
     }
   });
@@ -246,7 +246,7 @@
     const a = b.dataset.a;
     if (a === 'rwStar') { put(kOf(ins()), { star: +b.dataset.i }); toast('謝謝評分，會給門市排班參考'); return J.render(); }
     if (a === 'rwShare') return toast('示範：正式版會把完工報告用 LINE 傳給長輩指定的家人');
-    if (a === 'rwBook') { const k = kOf(ins()), txt = (J.s28val && J.s28val('rwb')) || ins().label || ''; put(k, { booked: Date.now(), slotText: txt }); msg(k, '已預約全國修繕工坊：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
+    if (a === 'rwBook') { const k = kOf(ins()), txt = (J.s28val && J.s28val('rwb')) || ins().label || ''; put(k, { booked: Date.now(), slotText: txt }); msg(k, '已預約師傅到府：' + txt + '；工作包已帶入，師傅出發時會再通知你'); toast('已交給全國修繕工坊'); return J.render(); }
     const o = S.order; if (!o) return; const k = kOf(o);
     if (a === 'rwRadar') {
       const code = String(Math.floor(1000 + Math.random() * 9000));

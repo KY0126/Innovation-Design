@@ -12,17 +12,16 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   await expect(page.locator('.bbfull')).toHaveText('看預估清單');
   await page.click('.bbfull'); await page.waitForTimeout(1200);
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('optC');
-  await expect(page.locator('.v5top')).toContainText('預估合計');
-  await expect(page.locator('.v5top')).toContainText('從擺擺看帶入 4 件');
+  await expect(page.locator('.v5top')).toHaveCount(0); // 包含項目不再放第二個合計
   const est = page.locator('.v5est');
+  await expect(est).toContainText('從擺擺看帶入 4 件'); // 只留這一行小字，不放第二個合計
   await expect(est).toContainText('可以直接買');
-  await expect(est).toContainText('感應夜燈');
+  await expect(est).toContainText('IRIS LED 造型感應燈');
   await expect(est).toContainText('裝在走道｜2 個');
   await expect(est.locator('.v5src')).toHaveCount(0); // 來源標籤拿掉
   await expect(est.locator('img')).toHaveCount(3);     // 每列商品圖
   // 合計＝線上購物售價加總
   const sum = await page.evaluate(() => { const B = window.JJJSHOP.BY; return B.light.price * 2 + B.strip.price + B.mat.price; });
-  await expect(page.locator('.v5tb')).toContainText('$' + sum.toLocaleString());
   await expect(page.locator('.v5bar')).toContainText('$' + sum.toLocaleString());
   // 計價說明收合
   await expect(page.locator('#view')).not.toContainText('計價方式：設備與長輩關懷月費');
@@ -45,7 +44,7 @@ test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺�
   await page.click('[data-v5handoff]'); await page.waitForTimeout(1000);
   const h = await page.evaluate(() => window.JJJ.api('/home/handoffs'));
   const items = h.handoffs[0].items;
-  expect(items.filter(x => x.type === '售價').map(x => x.name).join('|')).toContain('感應夜燈');
+  expect(items.filter(x => x.type === '售價').map(x => x.name).join('|')).toContain('IRIS LED 造型感應燈');
   expect(items.some(x => x.type === '到府丈量後報價' && x.name === '斜坡墊')).toBe(true);
   expect(errs).toEqual([]);
 });
@@ -60,7 +59,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await expect(page.locator('#bb15 svg text', { hasText: '實際 8 公分' })).toHaveCount(1);
   const reqs = []; page.on('request', r => { if (r.method() !== 'GET') reqs.push(r.url()); });
   await page.click('[data-bbs="photo"]'); await page.waitForTimeout(500);
-  await expect(page.locator('#view .top h1')).toContainText('放進自家照片｜感應夜燈');
+  await expect(page.locator('#view .top h1')).toContainText('放進自家照片｜IRIS 感應夜燈');
   await expect(page.locator('.phst .cu')).toHaveText('1');
   await page.click('[data-ph="demo"]'); await page.waitForTimeout(600);
   await expect(page.locator('[data-ph="next"]')).toBeDisabled();

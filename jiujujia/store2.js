@@ -68,9 +68,15 @@ CREATE TABLE IF NOT EXISTS notifications (
       const d = new Date(), mon = (q && q.get('m')) || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       return J(summary(hid, mon));
     }],
-    // 門市店員：案件依狀態分區
-    ['GET', /^\/api\/advisor\/cases$/, ['advisor', 'hq'], (u) => J({ cases: cases(storeOf(u)) })],
-    ['GET', /^\/api\/advisor\/cases\/(\d+)$/, ['advisor', 'hq'], (u, m) => { const c = cases(storeOf(u)).find(x => x.hid === +m[1]); return c ? J({ case: caseDetail(c) }) : ERR('找不到案件', 404); }],
+    // 門市店員：案件依狀態分區；q／status／sort_by／sort_order／page／page_size 供列表與後台共用
+    ['GET', /^\/api\/advisor\/cases$/, ['advisor', 'hq'], (u, m, b, q) => {
+      const includeArchived = q && q.get('include_archived') === '1';
+      const raw = cases(storeOf(u)).filter(c => includeArchived || !one('SELECT archived FROM case_lifecycle WHERE household_id=? AND archived=1', [c.hid]));
+      const r = queryCases(raw, q);
+      const items = r.items.length <= r.meta.page_size ? r.items : r.items.filter((_, i) => i < r.meta.page_size);
+      return J({ cases: items, meta: { ...r.meta, include_archived: includeArchived } });
+    }],
+    ['GET', /^\/api\/advisor\/cases\/(\d+)$/, ['advisor', 'hq'], (u, m) => { const c = cases(storeOf(u)).find(x => x.hid === +m[1]); return c ? J({ case: caseDetail(c), lifecycle: one('SELECT household_id,archived,status,reason,updated_by,updated_at FROM case_lifecycle WHERE household_id=?', [+m[1]]) }) : ERR('找不到案件', 404); }],
   ]);
 
   function summary(hid, mon) {
@@ -94,6 +100,32 @@ CREATE TABLE IF NOT EXISTS notifications (
 
   const fmtSlot = t => String(t || '').replace('T', ' ').slice(5, 16).replace('-', '/');
   const STAGES = ['待問診', '待報價', '待長輩確認', '施工中', '售後'];
+  function queryCases(list, q) {
+    const text = String(q && (q.get('q') || '') || '').trim().toLowerCase();
+    const status = String(q && (q.get('status') || q.get('stage') || '') || '').trim();
+    const sortBy = ['stage', 'household', 'owner', 'care', 'req', 'next'].includes(String(q && q.get('sort_by') || '')) ? String(q.get('sort_by')) : 'stage';
+    const sortOrder = String(q && q.get('sort_order') || '').toLowerCase() === 'desc' ? 'desc' : 'asc';
+    const pageSize = Math.max(1, Math.min(100, Number.parseInt(q && q.get('page_size') || '50', 10) || 50));
+    const page = Math.max(1, Number.parseInt(q && q.get('page') || '1', 10) || 1);
+    const filtered = list.filter(c => {
+      if (status && c.stage !== status) return false;
+      if (!text) return true;
+      return [c.household, c.owner, c.elder_note, c.next, c.store].some(v => String(v || '').toLowerCase().includes(text));
+    });
+    const value = c => sortBy === 'stage' ? STAGES.indexOf(c.stage) : sortBy === 'care' || sortBy === 'req' ? Number(c[sortBy] || 0) : String(c[sortBy] || '').toLowerCase();
+    const dir = sortOrder === 'desc' ? -1 : 1;
+    const sorted = filtered.slice().sort((a, b) => {
+      const av = value(a), bv = value(b);
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return Number(a.hid) - Number(b.hid);
+    });
+    const total = sorted.length, totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages), start = (safePage - 1) * pageSize;
+    const items = [];
+    for (let i = start; i < Math.min(start + pageSize, sorted.length); i += 1) items.push(sorted[i]);
+    return { items, meta: { q: text, status, sort_by: sortBy, sort_order: sortOrder, page: safePage, page_size: pageSize, total, total_pages: totalPages } };
+  }
   function cases(store) {
     const H = all('SELECT h.id, h.elder_name, h.elder_note, h.store, h.address, h.phase, u.name AS owner FROM households h JOIN users u ON u.id=h.owner_id' + (store ? ' WHERE h.store=?' : ''), store ? [store] : []);
     const out = [];
@@ -128,12 +160,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   // ===================== 工作包 4｜擴展期家庭 =====================
   // 價目由這裡統一給（家庭端、門市店員、總部讀同一份）；phase：0 試點、1 擴展、2 延伸
   const CATALOG = [
-    { id: 'night_basic', n: '揪夜安｜基本方案', field: 'night', monthly: 299, one: 0, phase: 0, g: '方案' },
-    { id: 'night_plus', n: '揪夜安｜安心方案', field: 'night', monthly: 449, one: 0, phase: 0, g: '方案' },
+    // S59：揪夜安改三個一次付清的組合包（不收月費）；價格與 scen.js、shop.js 同一批官網商品（2026-12-13）
+    { id: 'night_b1', n: '揪夜安組合包｜夜燈組', field: 'night', monthly: 0, one: 3399, phase: 0, g: '方案', note: '感應夜燈 ×3＋關懷設備；師傅到府設定費免收' },
+    { id: 'night_b2', n: '揪夜安組合包｜夜燈＋防滑組', field: 'night', monthly: 0, one: 5299, phase: 0, g: '方案', note: '夜燈組＋WiZ 燈帶 2 米、浴室止滑墊；師傅到府設定費免收' },
+    { id: 'night_b3', n: '揪夜安組合包｜夜燈＋防滑＋扶手組', field: 'night', monthly: 0, one: 6799, phase: 0, g: '方案', note: '夜燈＋防滑組＋浴室扶手（含師傅安裝）；師傅到府設定費免收' },
     { id: 'food', n: '揪食光｜廚房', field: 'food', monthly: 200, one: 0, phase: 1, g: '場域加購' },
     { id: 'tv', n: '揪團聚｜客廳', field: 'tv', monthly: 150, one: 0, phase: 1, g: '場域加購' },
     { id: 'wash', n: '揪清爽｜洗衣陽台', field: 'wash', monthly: 100, one: 0, phase: 1, g: '場域加購' },
-    { id: 'all', n: '揪全家｜全屋方案', field: 'all', monthly: 699, one: 0, phase: 1, g: '方案', note: '四個場域一起顧，比分開訂每月省 200 元；首年設定費減免' },
+    { id: 'all', n: '揪全家｜全屋套餐', field: 'all', monthly: 699, one: 0, phase: 1, g: '方案', note: '四個場域一起顧，比分開訂每月省 200 元；首年設定費減免' },
     { id: 'rent_washer_36', n: '以租代買｜洗脫烘洗衣機 36 期', monthly: 890, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'rent_washer_60', n: '以租代買｜洗脫烘洗衣機 60 期', monthly: 590, one: 0, phase: 1, g: '以租代買', note: '免押金；含安裝、每年清洗、耗材與保固；期滿歸您' },
     { id: 'ins', n: '延保搭居家意外險', monthly: 99, one: 0, phase: 1, g: '異業加購', note: '合作產險；保費計算不使用長輩關懷資料' },
@@ -377,4 +411,52 @@ CREATE TABLE IF NOT EXISTS biz_repairs (id INTEGER PRIMARY KEY, site_id INTEGER 
   metric({ g: '延伸期與商用', k: 'biz_rep', l: '商用客戶報修與保養', u: '件', src: 'biz_repairs', f: () => n1('SELECT COUNT(*) AS n FROM biz_repairs') });
   metric({ g: '延伸期與商用', k: 'biz_open', l: '商用待派工', u: '件', src: 'biz_repairs', f: () => n1("SELECT COUNT(*) AS n FROM biz_repairs WHERE status='待派工'") });
   S.cases = cases; S.summary = summary; S.now = now; S.lastId = lastId;
+  // ===================== S59｜補正打包後端的揪夜安舊常數（backend.js 是打包檔，不手改） =====================
+  // 1. 組合包第三款 b3＝夜燈＋防滑＋扶手組 $6,799：後端只認 basic／two，收到 b3 會存成 basic，這裡寫回 b3。
+  //    adv 仍是「揪全家｜全屋套餐」（擴展期），不是組合包。
+  // 2. 關懷設備改成 WiZ 動作感應器 PW007、WiZ 全彩球泡 PW004、KINYO 床邊呼叫鈴 DB-371（不需閘道器）。
+  //    D2「門窗感測器｜大門」先保留：完整版導覽第 22 步（大門鋁框背膠）用到，要改導覽另案確認。
+  const B3 = { n: '揪夜安組合包｜夜燈＋防滑＋扶手組', one: 6799 };
+  const CARE_D = '感應夜燈 3、WiZ 動作感應器 1、WiZ 全彩球泡 1、KINYO 床邊呼叫鈴 1';
+  const DEV_MAP = { '閘道器': 'WiZ 全彩球泡', '門窗感測器': 'WiZ 動作感應器', '浴室緊急按鈕': 'KINYO 床邊呼叫鈴' };
+  const PIN_MAP = { D1: ['door', 'WiZ 動作感應器｜浴室門口'], BT: ['btn', 'KINYO 床邊呼叫鈴｜浴室'], GW: ['gw', 'WiZ 全彩球泡｜客廳'] };
+  function fixCare() {
+    try {
+      let dirty = 0;
+      for (const [o, n] of Object.entries(DEV_MAP)) {
+        const r = one("SELECT COUNT(*) AS n FROM devices WHERE source='到府安裝' AND name=?", [o]);
+        if (r && r.n) { run("UPDATE devices SET name=?, qty=1 WHERE source='到府安裝' AND name=?", [n, o]); dirty = 1; }
+      }
+      for (const v of all("SELECT id, pins FROM plan_versions WHERE pins LIKE '%閘道器%' OR pins LIKE '%門窗感測器｜浴室門%' OR pins LIKE '%浴室緊急按鈕%'")) {
+        const P = parse(v.pins); if (!Array.isArray(P)) continue;
+        const Q = P.map(x => PIN_MAP[x.id] && x.k === PIN_MAP[x.id][0] ? { ...x, label: PIN_MAP[x.id][1] } : x);
+        run('UPDATE plan_versions SET pins=? WHERE id=?', [JSON.stringify(Q), v.id]); dirty = 1;
+      }
+      if (dirty) persist();
+    } catch (e) { }
+  }
+  S.start().then(fixCare);
+  const fC = window.fetch;
+  const patchJ = async (r, fn) => { try { const d = await r.clone().json(); fn(d); return new Response(JSON.stringify(d), { status: r.status, headers: { 'Content-Type': 'application/json' } }); } catch (e) { return r; } };
+  window.fetch = async (u, o = {}) => {
+    const url = typeof u === 'string' ? u : (u && u.url) || '';
+    const method = (o.method || 'GET').toUpperCase();
+    const r = await fC(u, o);
+    if (!/\/api\//.test(url) || !r.ok) return r;
+    if (method === 'GET' && /\/api\/config(\?|$)/.test(url)) return patchJ(r, d => {
+      if (d.plans && !d.plans.b3) d.plans.b3 = { n: B3.n, m: 0, one: B3.one };
+      if (Array.isArray(d.catalog)) d.catalog = d.catalog.map(c => c.id === 'night' ? { ...c, d: CARE_D } : c);
+      if (d.install_devices && d.install_devices.night) d.install_devices.night = [['WiZ 動作感應器', 1], ['WiZ 全彩球泡', 1], ['感應小夜燈', 3], ['KINYO 床邊呼叫鈴', 1]];
+    });
+    if (method === 'GET') return r;
+    let body = null; try { body = o.body ? JSON.parse(o.body) : null; } catch (e) { }
+    if (method === 'POST' && /\/api\/advisor\/plans(\?|$)/.test(url) && body && body.plan === 'b3') {
+      const pl = one("SELECT id FROM plans WHERE household_id=? ORDER BY id DESC LIMIT 1", [+body.household_id]);
+      if (pl) { run("UPDATE plans SET plan_code='b3', one_time=?, monthly=0 WHERE id=?", [B3.one, pl.id]); persist(); }
+      fixCare();
+      return patchJ(r, d => { if (d.totals && d.totals.guard) Object.assign(d.totals, { one: B3.one, setup: 0, m: 0, y: 0 }); });
+    }
+    fixCare();
+    return r;
+  };
 })();

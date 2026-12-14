@@ -21,3 +21,46 @@ export function buildAC(THREE, size = [82, 30, 24]) {
   g.userData.size = size;
   return g;
 }
+
+// ---------- AR 放現場「白牆也能放」的純數學（S54 E1 第三版；單位公尺，點用 {x,y,z}，不依賴 three.js，好測試） ----------
+// 牆腳點 B、牆面朝向 N（水平、指向使用者）、沿牆水平方向 SD；冷氣中心沿牆位置 x、離地 bottom（機身下緣）。
+export const ARW = {
+  GAP: 0.10,        // 上方留空預設 10 cm（示意值，依機型說明書）
+  MIN_GAP: 0.05,    // 上方留空最少 5 cm（示意值，依機型說明書）
+  MIN_FLOOR: 1.0,   // 離地最低 1 m（不讓冷氣拖到床頭以下）
+  // 牆腳往上的垂直尺，和畫面中心視線最接近的高度（相對牆腳，公尺）；視線幾乎垂直時回傳 fallback
+  rulerHeight(cam, dir, B, fallback) {
+    const b = dir.y, d = cam.y - B.y, e = dir.x * (cam.x - B.x) + dir.y * d + dir.z * (cam.z - B.z), den = 1 - b * b;
+    const h = den > 1e-4 ? (d - b * e) / den : fallback;
+    return Math.max(0.3, Math.min(4.5, h));
+  },
+  // 牆面朝向（水平、指向使用者）與沿牆方向（UP × N）
+  wallBasis(B, cam) {
+    let nx = cam.x - B.x, nz = cam.z - B.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+    return { N: { x: nx, y: 0, z: nz }, SD: { x: nz, y: 0, z: -nx } };
+  },
+  // 旁邊牆腳點 p 在沿牆方向上的位置（牆角）；離牆腳太近（小於半個機身＋5 cm）回傳 null
+  cornerT(B, SD, p, W) {
+    const t = (p.x - B.x) * SD.x + (p.z - B.z) * SD.z;
+    return Math.abs(t) < W / 2 + 0.05 ? null : t;
+  },
+  // 冷氣側邊到牆角的距離（沒點牆角回傳 null）
+  distCorner(x, cornerT, W) {
+    if (cornerT == null) return null;
+    return cornerT >= 0 ? cornerT - (x + W / 2) : (x - W / 2) - cornerT;
+  },
+  // 左右不能超過牆角：回傳修正後的 x 與是否被擋住
+  clampX(x, cornerT, W) {
+    if (cornerT == null) return { x, hit: false };
+    if (cornerT >= 0 && x + W / 2 > cornerT) return { x: cornerT - W / 2, hit: true };
+    if (cornerT < 0 && x - W / 2 < cornerT) return { x: cornerT + W / 2, hit: true };
+    return { x, hit: false };
+  },
+  // 上下：上方留空至少 MIN_GAP，離地至少 MIN_FLOOR；atTop＝已頂到最小留空
+  clampBottom(want, ceilH, H) {
+    const maxB = ceilH - this.MIN_GAP - H;
+    return { bottom: Math.max(this.MIN_FLOOR, Math.min(maxB, want)), atTop: want >= maxB - 0.002 };
+  },
+  startBottom(ceilH, H) { return ceilH - this.GAP - H; },
+  gap(ceilH, bottom, H) { return ceilH - bottom - H; },
+};

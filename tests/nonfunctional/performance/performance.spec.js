@@ -11,7 +11,7 @@ test('App 開啟到出現登入按鈕 ≦ 4 秒', async ({ page }) => {
 
 test('拼出來看效果，照片模式夜間圖第一次算好 ≦ 6 秒', async ({ page }) => {
   await fresh(page); await login(page, 'li@example.com');
-  await app(page, "A=>{localStorage.setItem('jjj_home0',JSON.stringify({tpl:'A',who:['長輩獨居'],age:'75–84'}));A.S.stack=['home','m2','rec'];A.S.recT='wish';A.render()}");
+  await app(page, "A=>{localStorage.setItem('jjj_home0',JSON.stringify({tpl:'A',who:['長輩獨居'],age:'75–84'}));A.S.stack=['home'];A.go('wall')}");
   await page.click('[data-wcreate]'); await page.fill('[data-wst="hope"]', '效能測試'); await app(page, "A=>{Object.assign(A.S.wn.story,{stuck:'晚上看不清楚',freq:'每天',types:['防跌照明']});A.render()}"); await page.click('[data-wnext="1"]');
   await app(page, "A=>{A.S.wn.build=[{slot:0,part:'light',x:1200,y:1500}];A.render()}");
   const t0 = Date.now(); await page.click('[data-k4ph="view"]');

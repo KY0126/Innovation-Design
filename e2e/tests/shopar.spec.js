@@ -69,3 +69,37 @@ test('手動輸入：每格有半遮罩「怎麼量」3 步；結果擺進公版
   expect(m.ac_hi36.how).toBe('手動'); expect(m.ac_hi36.wall).toBe(320);
   expect(errs).toEqual([]);
 });
+
+// 12/12 E1「白牆也能放」第三版：WebXR 本身無法在無頭瀏覽器跑，這裡測疊層建得出來、退路與不支援時的拍照擺放
+const XRMOCK = (mode) => { const xr = { isSessionSupported: async () => true, requestSession: mode === 'reject' ? async () => { throw new Error('no ar'); } : () => new Promise(() => {}) }; Object.defineProperty(navigator, 'xr', { value: xr, configurable: true }); };
+
+test('AR 放現場（開相機 AR）：疊層先找地面、再點牆腳；有「整面牆腳都被擋住？」三個退路', async ({ page }) => {
+  await page.addInitScript(XRMOCK, 'pending');
+  const errs = await login(page, '0912000002');
+  await toAC(page);
+  await page.click('.esarb [data-es="ar"]');
+  await expect(page.locator('[data-ea="xr"]')).toBeEnabled();
+  await page.click('[data-ea="xr"]');
+  const ov = page.locator('.xrov2');
+  await expect(ov).toHaveCount(1);
+  await expect(ov.locator('#eaxT')).toContainText('先往下照地面');
+  await expect(ov.locator('#eaxF')).toHaveText('地面：還在找');
+  await expect(ov.locator('#eaxN')).toHaveText('下一步：點牆腳');
+  await expect(ov.locator('#eaxS')).toBeDisabled();
+  await expect(ov.locator('#eaxX')).toHaveText('取消');
+  await expect(ov).not.toContainText('找平面');
+  await expect(ov.locator('#eaxB')).toHaveText('整面牆腳都被擋住？'); // 按鈕的動作要有真實 WebXR 工作階段才會綁上，這裡只確認三個退路都在
+  for (const t of ['改用拍照擺放', '自己輸入天花板高度', '回去點牆腳']) await expect(ov.locator('#eaxSH button', { hasText: t })).toHaveCount(1);
+  expect(errs).toEqual([]);
+});
+
+test('AR 放現場：開相機 AR 開不起來時退回拍照擺放，不卡住', async ({ page }) => {
+  await page.addInitScript(XRMOCK, 'reject');
+  const errs = await login(page, '0912000002');
+  await toAC(page);
+  await page.click('.esarb [data-es="ar"]');
+  await page.click('[data-ea="xr"]');
+  await expect(page.locator('.xrov2')).toHaveCount(0);
+  await expect(page.locator('h1', { hasText: '拍照擺放' })).toBeVisible();
+  expect(errs).toEqual([]);
+});

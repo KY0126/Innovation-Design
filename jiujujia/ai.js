@@ -12,9 +12,16 @@
   function after(v, view) {
     if (v === 'm2' || v === 'a1') hidden = false; // 回到揪居家主頁（店員：今日行程）才再出現
     if (!roleOK() || hidden || HIDE.includes(v) || /^t/.test(v) && S.me.role !== 'family') return;
-    const navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
-    view.insertAdjacentHTML('beforeend', `<div class="aifab" style="bottom:${navH + 10}px"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
-    const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = '128px';
+    let navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
+    // S54：頁面有固定底欄時，揪揪圓鈕放在底欄上方，不蓋住按鈕
+    const bar = view.querySelector('.s54bar,.v5bar,.bbbar2,.eaab,.c9ar .bot');
+    if (bar) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); if (bb.height && bb.top < vb.bottom) navH = Math.max(navH, Math.round(vb.bottom - bb.top)); }
+    // 方案頁（.v5bar）的底欄上方緊接「居家改善／清洗／安裝」切換鈕，圓鈕改放底欄下方、導覽上方的空檔（靠左，右側是展示版標籤），不蓋住切換鈕
+    const under = bar && (bar.classList.contains('v5bar') || bar.classList.contains('s54bar')) && view.querySelector('nav.nav');
+    let pos = `bottom:${navH + 10}px`;
+    if (under) { const vb = view.getBoundingClientRect(), nt = view.querySelector('nav.nav').getBoundingClientRect().top; pos = `bottom:${Math.round(vb.bottom - nt) + 6}px;left:12px;right:auto`; }
+    view.insertAdjacentHTML('beforeend', `<div class="aifab" style="${pos}"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
+    const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = bar ? '16px' : '128px'; // 有固定底欄時不另留空白，底欄才會貼在導覽上方
   }
 
   // ---------- 回答 ----------
@@ -35,8 +42,8 @@
         : { t: '家電目前都正常。年度健檢時間到了會主動提醒。', a: [['家電檔案', 'hf']] };
     }
     if (has(q, '我家', '我的方案', '我們家') && has(q, '方案', '月費')) {
-      const c = await api('/catalog'), p = id => (c.items.find(x => x.id === id) || {}).monthly;
-      return { t: `揪夜安基本 ${fmt(p('night_basic'))}、安心 ${fmt(p('night_plus'))}／月；加購揪食光 +${p('food')}、揪團聚 +${p('tv')}、揪清爽 +${p('wash')}；四個場域都要改用揪全家 ${fmt(p('all'))}／月。月付不綁約，家庭方案不依人數加價。${H.plan ? `你家目前是「${esc(J.planName ? J.planName(H.plan.plan) : H.plan.plan)}」。` : ''}`, a: [['全家場域方案', 'x24'], ['專屬居家方案', 'pl']] };
+      const c = await api('/catalog'), p = id => (c.items.find(x => x.id === id) || {}).monthly, o = id => '$' + ((c.items.find(x => x.id === id) || {}).one || 0).toLocaleString('en-US');
+      return { t: `揪夜安改為一次付清的組合包，不收月費：夜燈組 ${o('night_b1')}、夜燈＋防滑組 ${o('night_b2')}、夜燈＋防滑＋扶手組 ${o('night_b3')}；擴展期加購揪食光 +${p('food')}、揪團聚 +${p('tv')}、揪清爽 +${p('wash')}；四個場域都要改用揪全家 ${fmt(p('all'))}／月。月付不綁約，家庭方案不依人數加價。${H.plan ? `你家目前是「${esc(J.planName ? J.planName(H.plan.plan) : H.plan.plan)}」。` : ''}`, a: [['全家場域方案', 'x24'], ['專屬居家方案', 'pl']] };
     }
     if (has(q, '訂單', '加購', '訂閱')) { const o = (await api('/home/orders')).orders; return { t: o.length ? `你有 ${o.length} 筆訂單，最新一筆「${esc(o[0].items.map(i => i.n).join('、'))}」：<b>${esc(o[0].status)}</b>。` : '目前沒有訂單。', a: [['全部訂單', 'ords'], ['全部服務', 'x0']] }; }
     if (has(q, '預約', '門市', '店員', '到府', '安裝')) {
@@ -58,7 +65,7 @@
     return null;
   }
 
-  const SUG = { family: ['媽媽昨晚還好嗎？', '我的保固哪些到期？', '我的報修進度', '這個月的摘要'], advisor: ['今天有幾件？', '門市待辦', '黃先生家進度'] };
+  const SUG = { family: ['查剩餘保固', '預估施工時間', '媽媽昨晚還好嗎？', '我的報修進度', '這個月的摘要'], advisor: ['今天有幾件？', '門市待辦', '黃先生家進度'] };
   const STORE_KW = ['揪居家', '長輩', '媽', '爸', '方案', '安裝', '關懷', '心願', 'AR', '量測', '設備', '夜燈', '店員', '到府'];
   async function loadFaq() { if (!S.faq) S.faq = (await api('/faq')).faq; return S.faq; }
   const src = f => `<div class="aisrc">依據：常見問題｜${esc(f.cat)}｜${esc(f.source || '')}${f.url ? `｜<a href="${esc(f.url)}" target="_blank" rel="noopener">來源</a>` : ''}｜${esc(String(f.updated_at || '').slice(0, 10))} 更新</div>`;
@@ -69,17 +76,29 @@
       <button class="ainote" data-ainote="1" aria-expanded="${!!S.aiNote}">ⓘ 對話保存 90 天；不要輸入密碼和卡號<span>${S.aiNote ? '收起' : '詳細'}</span></button>
       ${S.aiNote ? '<div class="ainote2">・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」</div>' : ''}
       <div class="scroll aichat" id="aiS">
-      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
-      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}｜AI 顧問</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
+      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}${m.tier ? `<span class="tag aitr aitr-${m.tier}">${TIER[m.tier]}</span>` : ''}</div><div>${m.t}</div>${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
+      ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
       <div class="aibar"><div class="aichips" aria-label="建議問題">${chips}</div><div class="aidis">回答依你的資料整理並標出處；不構成醫療判斷</div>
       <form class="aif" id="aiForm"><input id="aiQ" class="fld" placeholder="輸入問題" autocomplete="off" aria-label="輸入問題"><button class="btn" type="submit" style="margin:0;width:auto;padding:0 18px">送出</button></form></div>`;
   };
+  // S50 回答分級（新莊店回饋＋社群規範共用）：g＝依資料直接回答、y＝需門市店員確認、r＝不回答，請找真人
+  const TIER = { g: '直接回答', y: '需店員確認', r: '請找真人' };
+  const RISK_KW = ['電線', '插座', '開關箱', '配線', '220', '瓦斯', '打孔', '承重'];
+  function tierRule(q) {
+    if (RISK_KW.some(k => q.includes(k)) && has(q, '自己', '換', '改', '拆', 'DIY', '可以')) return { t: '請不要自己改電線、插座或瓦斯管線。用電設備的裝設維修要由登記的電器承裝業與合格人員施作；可以預約師傅到府評估。', a: [['預約師傅到府', 'rb']], tier: 'r' };
+    if (has(q, '資格', '符合', '能不能申請', '核准') && has(q, '長照', '1966', '補助')) return { t: '長照資格由照管專員到府評估決定，我不能幫你判斷。可以先用「1966 申請準備卡」整理資料，再由家人撥 1966。', a: [['1966 申請準備卡', 'ltc']], tier: 'r' };
+    if (has(q, '報價', '估價', '打折', '算便宜') || (has(q, '多少錢') && has(q, '我家', '我媽', '我爸', '我們家'))) return { t: '你家的報價要由門市店員依現場狀況確認；公開定價我可以先說明，個別報價幫你轉給門市店員。', hand: 'store', tier: 'y' };
+    if (q === '預估施工時間' || has(q, '要裝多久', '施工多久', '施工時間')) return { t: '揪夜安標準安裝包約 2 小時；加裝包每項約 30～60 分鐘。實際時間以門市排程與師傅到府覆核為準。', tier: 'g' };
+    return null;
+  }
   async function ask(q, faqId) {
     q = String(q || '').trim(); if (!q || S.aiBusy) return;
+    if (q === '查剩餘保固') q = '我的保固哪些到期？';
     (S.aiLog || []).push({ me: 1, t: q }); S.aiBusy = true; render(); scroll();
     let r = null, f = null;
     try {
       if (has(q, '119', '跌倒', '緊急', '昏倒', '救護', '沒有呼吸')) r = { t: `如果可能有危險，請<b>立刻撥打 119</b>。揪居家不取代緊急救護；門市負責事前設定與事後關心，不參與緊急處理。` };
+      else if ((r = tierRule(q))) { }
       else {
         // 有「我、媽、爸、今天」這類字先查個人資料，否則先比對常見問題
         const mine = S.me.role === 'advisor' || /我|媽|爸|昨晚|今天|這個月|本月/.test(q);
@@ -89,9 +108,10 @@
       }
     } catch (e) { r = { t: '資料讀取失敗，請稍後再試。' }; }
     const hand = STORE_KW.some(k => q.includes(k)) ? 'store' : 'cs';
-    if (!r) r = { t: '這題我找不到依據，不想亂答。要幫你轉給真人嗎？', hand };
+    if (!r) r = { t: '這題我找不到依據，不想亂答。要幫你轉給真人嗎？', hand, tier: 'y' };
+    if (!r.tier) r.tier = /119/.test(r.t) ? 'r' : 'g';
     let logId = null; try { logId = (await api('/faq/log', { method: 'POST', body: { q, faq_id: r.f ? r.f.id : null, handed: 0 } })).id; } catch (e) {}
-    S.aiLog.push({ me: 0, t: r.t, a: r.a, f: r.f, hand: r.hand, log: logId, q }); S.aiBusy = false;
+    S.aiLog.push({ me: 0, t: r.t, a: r.a, f: r.f, hand: r.hand, log: logId, q, tier: r.tier }); S.aiBusy = false;
     if (J.S.stack[J.S.stack.length - 1] === 'ai') { render(); scroll(); }
   }
   function scroll() { const L = document.querySelectorAll('#aiS .aim'); if (L.length > 1) L[L.length - 1].scrollIntoView({ block: 'start' }); }

@@ -30,18 +30,19 @@ test('已結案可以評價（師傅看不到是誰評的）；方案區域圖�
   await expect(page.locator('.zn.up')).toHaveText('廚房');
   await expect(page.locator('.zmap.dim')).toHaveCount(1);
   await expect(page.locator('.pad3')).toContainText('揪食光');
-  // 還在開發中的功能統一半遮罩＋「功能擴展中，敬請期待」
-  await expect(page.locator('.pad3.xp .xpl')).toHaveText('功能擴展中，敬請期待');
+  // S58 第 5 版：未開放的整個變灰階（.dv），不再蓋遮罩、不寫「功能擴展中」
+  await expect(page.locator('.pad3.xp.dv')).toHaveCount(1);
+  await expect(page.locator('.pad3.xp .xpl')).toHaveCount(0);
   await page.click('[data-zone=浴室]');
-  await expect(page.locator('.pad3 .oldn')).toHaveText('$299');
+  await expect(page.locator('.pad3 .oldn')).toHaveText('$3,399');
   await page.click('[data-go=upq]');
-  await expect(page.locator('.qt')).toContainText('$449');
+  await expect(page.locator('.qt')).toContainText('$5,299');
   await expect(page.locator('[data-up=send]')).toHaveAttribute('aria-disabled', 'true');
   await page.click('[data-up=ck]'); await page.click('[data-up=send]');
   await page.click('[data-zonemap] [data-go=upel]');
   await expect(page.locator('.eld .big')).toHaveText('方案升級申請');
   await page.click('[data-up=yes]');
-  await expect(page.locator('[data-zonemap]')).toContainText('下期起每月 $449');
+  await expect(page.locator('[data-zonemap]')).toContainText('已同意，補差額 $1,900');
   expect(errs).toEqual([]);
 });
 
@@ -116,7 +117,7 @@ test('師傅已指派：門市依距離、時段、資格派工，可看師傅�
   await go(page, ['home', 'rb']); await page.click('[data-bkgo=care]');
   await page.locator('[data-bkdev]').first().click(); await page.click('[data-bk=next]');
   await page.locator('[data-bksym]').first().click(); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
-  await page.click('[data-bktech=last]'); await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk=next]');
+  await page.click('[data-bktech=last]'); await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk=next]');
   await expect(page.locator('#view')).toContainText('指定吳師傅');
   expect(errs).toEqual([]);
 });

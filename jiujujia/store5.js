@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS coupons (
       if (!assessed(r.referee_id)) continue;
       const t = now(), give = r.rrole === 'family' && (one('SELECT COUNT(*) AS n FROM referrals WHERE referrer_id=? AND to_referrer=1', [r.referrer_id]).n < R.cap);
       run('INSERT INTO coupons(user_id,title,amount,source,ref_id,at) VALUES(?,?,?,?,?,?)', [r.referee_id, TITLE, R.amount, '輸入' + mask(r.rname) + '的推薦碼', r.id, t]);
-      note(r.referee_id, '你得到一張 $' + R.amount + ' ' + TITLE, '完成居家評估，推薦碼的優惠已放進「我的推薦碼」');
+      note(r.referee_id, '你得到一張 $' + R.amount + ' ' + TITLE, '完成居家評估，折價券已放進「我的折價券」');
       if (give) { run('INSERT INTO coupons(user_id,title,amount,source,ref_id,at) VALUES(?,?,?,?,?,?)', [r.referrer_id, TITLE, R.amount, '推薦好友 ' + mask(r.referee_name), r.id, t]); note(r.referrer_id, '好友完成居家評估，你得到一張 $' + R.amount + ' 折價券', ''); }
       run('UPDATE referrals SET issued_at=?, to_referrer=? WHERE id=?', [t, give ? 1 : 0, r.id]); changed = true;
     }
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS coupons (
     ['GET', /^\/api\/admin\/ref$/, ['hq'], (u) => {
       settle();
       const L = all('SELECT r.*, a.name AS referrer, a.role AS rrole FROM referrals r JOIN users a ON a.id=r.referrer_id ORDER BY r.id DESC').map(r => { const h = hhOf(r.referee_id || r.referrer_id), st = h ? (one('SELECT store FROM households WHERE id=?', [h]) || {}).store : null; return { ...rec(r), code: r.code, referrer: r.rrole === 'ambassador' ? '校園大使 ' + r.referrer : r.referrer, store: st || '' }; }).filter(x => !u.store || x.store === u.store);
-      const n = one('SELECT COUNT(*) AS n, COALESCE(SUM(amount),0) AS s FROM coupons');
+      const n = one('SELECT COUNT(*) AS n, COALESCE(SUM(amount),0) AS s FROM coupons WHERE ref_id IS NOT NULL'); // S57：coupons 也存其他折價券，這裡只算推薦好友券
       return J({ rules: rules(), defaults: RULE0, items: L, coupons: n.n, total: n.s, edit: !u.store });
     }],
     ['PUT', /^\/api\/admin\/ref-rules$/, ['hq'], (u, m, b) => {

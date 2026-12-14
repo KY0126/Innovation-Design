@@ -25,7 +25,8 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
   await expect(page.locator('#view .gi.rfrec', { hasText: '黃○○' })).toContainText('已發券');
   await expect(page.locator('#view .gi.rfrec', { hasText: '王○○' })).toContainText('已預約');
   // 12/05 定稿：拿掉「已得 N 張」，我的折價券列標題後面紅底白字圓圈
-  await expect(page.locator('#view [data-cpn-n]')).toHaveText('2');
+  // S57：圓圈算全部可使用的折價券（推薦好友 2 張＋示範券 3 張）
+  await expect(page.locator('#view [data-cpn-n]')).toHaveText('5');
   await expect(page.locator('#view .tk .tb')).toHaveCount(0);
   await page.click('[data-ref=in]');
 
@@ -49,7 +50,7 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
   // 完成居家評估（示範：直接寫一筆評估）→ 雙方各得一張
   await page.evaluate(() => { globalThis.__DBW.prepare("INSERT INTO assessments(household_id,user_id,answers,measures,lights,rec) VALUES(1,6,'{}','{}','[]','{}')").run(); });
   await page.evaluate(async () => { await window.JJJ.LOAD.ref(); window.JJJ.render(); });
-  await expect(page.locator('#view [data-cpn-n]')).toHaveText('3');
+  await expect(page.locator('#view [data-cpn-n]')).toHaveText('6');
   await page.click('[data-go=cpn]');
   await expect(page.locator('#view .rfcp', { hasText: '輸入李○○的推薦碼' })).toContainText('$300');
   await fam(page, 'li@example.com'); await m1(page, '我的推薦碼');
@@ -96,7 +97,7 @@ test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門�
   await m1(page, '保固補貼紀錄');
   await expect(page.locator('#view h1')).toHaveText('保固補貼紀錄');
   await expect(page.locator('#view')).toContainText('設備保固 5 年、施工保固 1 年');
-  await expect(page.locator('#view .xpb .xpl')).toHaveText('功能擴展中，敬請期待'); // 12/06 S20 模板
+  await expect(page.locator('#view .xpb.dv')).toContainText('合作企業的福委會補助員工爸媽家的揪夜安'); await expect(page.locator('#view .xpb .xpl')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '未開放（1）' })).toHaveCount(1); // 12/06 S20 模板；S58 第 5 版
   // 12/05 定稿：跟著目前的家，保固列有商品圖，只列林媽媽家的家電
   await expect(page.locator('#view [data-homebar="parents"]')).toContainText('林媽媽家');
   await expect(page.locator('#view .sbdv img')).toHaveCount(4);

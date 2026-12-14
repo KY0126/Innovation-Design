@@ -10,10 +10,10 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   test.skip(!code, '示範家庭尚未排定安裝');
   await page.evaluate(c => localStorage.setItem('jjj_rw', JSON.stringify({ [c]: { radar: Date.now(), code: '4827', codeAt: Date.now(), msgs: [{ t: Date.now(), text: '吳師傅已到樓下，打卡碼已傳給長輩' }] } })), code);
   await page.evaluate(() => window.JJJ.go('ip')); await page.waitForTimeout(800);
-  await expect(page.locator('#view')).toContainText('全國修繕工坊');
+  await expect(page.locator('#view')).toContainText('師傅');
   await expect(page.locator('#view')).toContainText('打卡碼 4827');
   const done = await page.evaluate(() => window.JJJ.S.hh.install.status === '已完成');
-  if (done) { await expect(page.locator('#view')).toContainText('修繕工坊施工紀錄'); await expect(page.locator('#view')).toContainText('施工保固'); }
+  if (done) { await expect(page.locator('#view')).toContainText('師傅施工紀錄'); await expect(page.locator('#view')).toContainText('施工保固'); }
   await page.click('#view [data-go="rwc"]'); await page.waitForTimeout(500);
   await expect(page.locator('#view .rwCode span')).toHaveCount(4);
   await page.locator('#view').screenshot({ path: 'test-results/repair-3-elder.png' });
@@ -47,10 +47,10 @@ test('家庭：安裝進度看得到修繕工坊、打卡碼大字、施工紀�
   await expect(page.locator('#view nav.nav')).toHaveCount(0);
   await page.evaluate(() => window.JJJ.go('trk')); await page.waitForTimeout(600);
   await expect(page.locator('#view nav.nav')).toHaveCount(1);
-  await expect(page.locator('#view')).toContainText('全國修繕工坊');
+  await expect(page.locator('#view')).toContainText('師傅');
   // 完工報告：施工紀錄、保固、評分
   await page.evaluate(() => { const o = window.JJJ.S.hh.install; o.status = '已完成'; o.completed_at = new Date().toISOString(); window.JJJ.go('rwr'); }); await page.waitForTimeout(500);
-  await expect(page.locator('#view')).toContainText('修繕工坊施工紀錄');
+  await expect(page.locator('#view')).toContainText('師傅施工紀錄');
   await expect(page.locator('#view')).toContainText('施工保固');
   await page.click('#view [data-a="rwStar"][data-i="5"]'); await expect(page.locator('#view [data-a="rwStar"].on')).toHaveCount(5);
   await page.evaluate(() => window.JJJ.go('hf')); await page.waitForTimeout(500);

@@ -48,7 +48,7 @@
   const lights = () => { const a = J.S.hh && J.S.hh.assessment; return (a && a.lights) || [['臥室', 'g', '無明顯風險'], ['走道', 'r', '夜間偏暗、路上有門檻'], ['浴室', 'y', '門檻約 2 cm，建議斜角處理'], ['廚房', 'g', '無明顯風險'], ['客廳', 'g', '無明顯風險'], ['門口', 'g', '無明顯風險']]; };
   const go = v => { const st = J.S.stack; const i = st.indexOf('optA'); J.S.stack = (i >= 0 ? st.slice(0, i + 1) : st.concat('optA')).concat(v === 'optA' ? [] : [v]); J.render(); };
 
-  const CSS = `<style>.v5top .v5tl{font-size:15px;color:#55504B;font-weight:700}.v5tb{font-size:34px;font-weight:900;line-height:1.2;margin-top:2px}.v5tb small{font-size:18px}.v5tm{font-size:15px;color:#2B2B29;font-weight:700;margin-top:2px}.v5tm span{font-weight:400;color:#77716D;font-size:13px}.v5tc{font-size:15px;color:#55504B;margin-top:8px}.v5tg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding-top:10px;border-top:1px solid #EEEAE6;font-size:14.5px;font-weight:700;color:#55504B}.v5tf{font-size:13.5px;color:#77716D;margin-top:8px}.v5ri{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEEAE6}.v5ri img,.v5ph{width:52px;height:52px;border-radius:10px;background:#F4F2F0;object-fit:contain;flex:none}.v5ph{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#8A847F}.v5rt{flex:1;min-width:0}.v5rt b{font-size:16px;display:block}.v5rt small{font-size:14px;color:#77716D}.v5rp{text-align:right}.v5rp b{font-size:16px;display:block}.v5rp small{font-size:12.5px;color:#77716D}.v5rs{border-bottom:0;justify-content:space-between;font-weight:700;font-size:16px}.v5nt{font-size:14px;color:#55504B;background:#F7F5F3;border-radius:10px;padding:10px 12px;margin:10px 0 4px;line-height:1.6}.v5est .v5eh{font-size:17px;font-weight:800;margin:2px 0 2px;color:#2B2B29}.v5er{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEEAE6;font-size:15px}.v5er small{display:block;font-size:13.5px;color:#77716D;margin-top:2px}.v5er.v5sum{border-bottom:0;font-weight:700}.v5rng{color:#A06A00;font-size:14px}.v5src{display:inline-block;border:1px solid;border-radius:999px;font-size:12px;padding:0 7px;margin-left:4px;line-height:1.6}.v5lk{display:block;width:100%;min-height:44px;border:0;background:none;color:#2F6FB0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:0}.v5ei{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid #EEEAE6;font-size:20px}.v5ei span{grid-column:1;font-size:17px;color:#55504B}.v5ei em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:20px}.v5et{border-bottom:0}.v5bar{position:sticky;bottom:-16px;margin-bottom:-16px;padding-bottom:28px!important;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:8px}
+  const CSS = `<style>.v5top .v5tl{font-size:15px;color:#55504B;font-weight:700}.v5tb{font-size:34px;font-weight:900;line-height:1.2;margin-top:2px}.v5tb small{font-size:18px}.v5tm{font-size:15px;color:#2B2B29;font-weight:700;margin-top:2px}.v5tm span{font-weight:400;color:#77716D;font-size:13px}.v5tc{font-size:15px;color:#55504B;margin-top:8px}.v5tg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding-top:10px;border-top:1px solid #EEEAE6;font-size:14.5px;font-weight:700;color:#55504B}.v5tf{font-size:13.5px;color:#77716D;margin-top:8px}.v5ri{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEEAE6}.v5ri img,.v5ph{width:52px;height:52px;border-radius:10px;background:#F4F2F0;object-fit:contain;flex:none}.v5ph{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#8A847F}.v5rt{flex:1;min-width:0}.v5rt b{font-size:16px;display:block}.v5rt small{font-size:14px;color:#77716D}.v5rp{text-align:right}.v5rp b{font-size:16px;display:block}.v5rp small{font-size:12.5px;color:#77716D}.v5rs{border-bottom:0;justify-content:space-between;font-weight:700;font-size:16px}.v5nt{font-size:14px;color:#55504B;background:#F7F5F3;border-radius:10px;padding:10px 12px;margin:10px 0 4px;line-height:1.6}.v5est .v5eh{font-size:17px;font-weight:800;margin:2px 0 2px;color:#2B2B29}.v5er{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEEAE6;font-size:15px}.v5er small{display:block;font-size:13.5px;color:#77716D;margin-top:2px}.v5er.v5sum{border-bottom:0;font-weight:700}.v5rng{color:#A06A00;font-size:14px}.v5src{display:inline-block;border:1px solid;border-radius:999px;font-size:12px;padding:0 7px;margin-left:4px;line-height:1.6}.v5lk{display:block;width:100%;min-height:44px;border:0;background:none;color:#2F6FB0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:0}.v5ei{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid #EEEAE6;font-size:20px}.v5ei span{grid-column:1;font-size:17px;color:#55504B}.v5ei em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:20px}.v5et{border-bottom:0}.v5bar{position:sticky;bottom:-16px;margin-bottom:-16px;padding-bottom:28px!important;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:8px;box-shadow:0 60px 0 0 var(--card,#fff)}
   .v5bar .r{display:flex;justify-content:space-between;align-items:baseline;font-size:.92em;margin-bottom:8px}
   .v5o{display:block;width:calc(100% - 40px);margin:8px 20px;cursor:pointer}.v5o.on{border:2px solid var(--brand)}
   .v5o .rd{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);vertical-align:-3px;margin-right:8px}.v5o.on .rd{border:5px solid var(--brand)}
@@ -101,14 +101,13 @@
   J.V.optA = function () {
     const L = lights(), red = L.filter(x => x[1] === 'r').length, yel = L.filter(x => x[1] === 'y').length, grn = L.length - red - yel;
     const need = Object.keys(SP), done = need.filter(k => ST.ok[k]);
-    return `${CSS}${J.hdr('林媽媽家｜居家安全檢核')}<div class="scroll" style="padding-top:10px">
-      <div class="card"><div class="muted" style="font-size:.88em">全國電子 AI 顧問揪揪評估</div><div style="font-size:1.45em;font-weight:900;margin:2px 0"><span style="color:var(--brand)">${red + yel}</span> 個地方建議處理</div>
-        <div class="muted" style="font-size:.88em"><span style="color:${LC.r[1]}">●</span> 紅燈 ${red}　<span style="color:${LC.y[1]}">●</span> 黃燈 ${yel}　<span style="color:${LC.g[1]}">●</span> 綠燈 ${grn}</div></div>
-      ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '居家安全地圖' }) : ''}
-      <div class="card" style="padding:4px 14px">
-        ${need.map(k => { const s = SP[k], o = ST.ok[k] ? cur(k) : null; return `<button class="v5sp" data-v5go="${k}"><span class="v5dot" style="background:${LC[s.l][1]}"></span><span style="flex:1"><b>${s.n}</b><div class="muted" style="font-size:.86em">${o ? '已選：' + e(o.n) + ' → <span style="color:' + LC[o.r][1] + '">' + LC[o.r][0] + '</span>' : e(s.why) + (s.more ? '、' + e(s.more) : '')}</div></span><span class="muted">›</span></button>`; }).join('')}
-        <div class="v5sp" style="cursor:default"><span class="v5dot" style="background:${LC.g[1]}"></span><span style="flex:1"><b>其他 ${grn} 個空間</b><div class="muted" style="font-size:.86em">沒有明顯風險</div></span></div></div>
-      <div class="muted" style="font-size:.8em;padding:0 16px">燈號依《建築物無障礙設施設計規範》判斷，只協助排序、不取代專業評估。</div>
+    const K = window.JJJS54, ST_ = k => K.STAT[SP[k].l];
+    return `${CSS}${J.hdr('居家安全檢核')}<div class="scroll" style="padding-top:10px">
+      ${J.cmpPlan ? J.cmpPlan('v5a', { L, pins: J.DPINS({ night: 1 }, 2), path: true, title: '居家安全地圖', cap: K.CAP }) : ''}
+      ${K.head('林媽媽家｜居家安全檢核', `${red + yel} 個地方建議處理`, `揪揪依評估答案整理：需處理 ${red}、建議處理 ${yel}、良好 ${grn}`)}
+      ${K.acc([['zones', '各區狀況', '', `${need.map(k => { const s = SP[k], o = ST.ok[k] ? cur(k) : null; return `<button class="v5sp" data-v5go="${k}"><span style="flex:1"><b>${s.n}</b><div class="muted" style="font-size:.86em">${o ? '已選：' + e(o.n) + '｜改善後：' + LC[o.r][0] : e(s.why) + (s.more ? '、' + e(s.more) : '')}</div></span><span class="muted">${ST_(k)} ›</span></button>`; }).join('')}
+        <div class="v5sp" style="cursor:default"><span style="flex:1"><b>其他 ${grn} 個空間</b><div class="muted" style="font-size:.86em">沒有明顯風險</div></span><span class="muted">良好</span></div>`, 1], ['flow', '服務流程', '', K.flow()], ['faq', '常見問題', '', K.faq()]])}
+      <div class="muted" style="font-size:.8em;padding:12px 16px 0">燈號依《建築物無障礙設施設計規範》判斷，只協助排序、不取代專業評估。</div>
       <div class="v5bar"><div class="r"><span class="muted">${done.length ? '已選 ' + done.length + '／' + need.length + ' 個空間' : '尚未選擇改善方式'}</span></div>
         <button class="btn" data-v5toC ${done.length ? '' : 'style="opacity:.45"'}>${done.length === need.length ? '交給門市店員' : '選好後請門市店員報價'}</button></div></div>`;
   };
@@ -118,18 +117,20 @@
     const sp = ST.sp, S0 = SP[sp], o = cur(sp);
     const main = S0.opts.filter(x => !x.more), more = S0.opts.filter(x => x.more);
     const pins = J.DPINS({ night: 1 }, sp === 'bath' && o.ramp ? 0 : 2);
+    const K = window.JJJS54;
     return `${CSS}${J.hdr(S0.n)}<div class="scroll" style="padding-top:0">
       <div class="card" style="padding:0;overflow:hidden;margin-top:10px"><div style="display:flex;justify-content:center;padding:8px"><span class="seg" style="width:200px"><button data-v5view="ar" aria-pressed="${ST.view === 'ar'}">實景</button><button data-v5view="3d" aria-pressed="${ST.view === '3d'}">3D 居家模型</button></span></div>
         ${ST.view === 'ar' ? scene(sp, o, ST.pct) : ''}</div>
-      ${ST.view === '3d' && J.cmpPlan ? J.cmpPlan('v5b', { L: lights(), pins, path: true, title: '3D 居家模型：夜燈亮起的範圍' }) : ''}
-      <div class="pad"><b style="color:${LC[S0.l][1]}">● ${LC[S0.l][0]}</b>・<b>${e(S0.why)}</b><div class="muted" style="font-size:.88em">${e(S0.risk)}</div></div>
+      ${ST.view === '3d' && J.cmpPlan ? J.cmpPlan('v5b', { L: lights(), pins, path: true, title: '3D 居家模型：夜燈亮起的範圍', cap: K.CAP }) : '<div class="s54cap">' + K.CAP + '</div>'}
+      ${K.head('林媽媽家｜' + e(S0.n), e(S0.why) + '，' + K.STAT[S0.l], e(S0.risk))}<div data-s54exp="1"></div>
       <div class="pad" style="padding-top:0;padding-bottom:0"><span class="seg">${[['fast', '最快轉綠'], ['cheap', '最省錢'], ['nodrill', '不鑽孔']].map(([k, n]) => `<button data-v5combo="${k}" aria-pressed="${ST.combo === k}">${n}</button>`).join('')}</span></div>
       ${main.map(x => optRow(sp, x)).join('')}
       ${ST.more ? more.map(x => optRow(sp, x)).join('') : `<div class="pad" style="padding-top:0;text-align:center"><button class="muted" data-v5more style="text-decoration:underline">更多選擇：免費調整${sp === 'bath' ? '、浴室門' : ''}、不處理</button></div>`}
       ${sp === 'hall' && /全國|簡易/.test(o.t) ? mountCard() : ''}
       ${J.openBB ? `<div class="pad" style="padding-top:0"><button class="btn ghost" data-v5bb style="width:100%">到擺擺看調整位置</button><div class="muted" style="font-size:.8em;margin-top:4px;text-align:center">把建議商品放進${e(S0.n)}，拖到想要的位置、看裝好的樣子</div></div>` : ''}
-      <div class="muted" style="font-size:.8em;padding:0 16px">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
-      <div class="v5bar"><div class="r"><span>${e(S0.n)} <span style="color:${LC[S0.l][1]}">${LC[S0.l][0]}</span> → <b style="color:${LC[o.r][1]}">${LC[o.r][0]}</b></span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
+      ${K.acc([['o_inc', '這個方式包含', '', `<div class="g">${e(o.t)}</div>${e(o.n)}<div class="rw"><span>${e(o.d)}｜${e(o.by)}</span><span>${o.lv ? PR[o.lv] : '免費'}</span></div>`], ['o_exc', '不包含與加價條件', '', '泥作、木作、油漆、隔間與電路重拉不包含。需改電線或打孔 +300 起，先報價經你同意才施工。'], ['o_flow', '服務流程', '', K.flow()], ['o_faq', '常見問題', '', K.faq()]])}
+      <div class="muted" style="font-size:.8em;padding:12px 16px 0">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
+      <div class="v5bar"><div class="r"><span>${e(S0.n)}｜改善後：${LC[o.r][0]}</span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
         <button class="btn" data-v5ok>確定這個方式</button></div></div>`;
   };
 
@@ -174,20 +175,20 @@
   const maxOf = L => L.est.every(x => RANGE[x.n]) ? '$' + nf(L.sum + L.est.reduce((a, x) => a + RANGE[x.n][1], 0)) : RNG;
   const pimgOf = sku => { const p = SHOPN(sku); return (p && p.img) || 'home/s15/cut_' + sku + '.png'; };
   const WHY = { 斜坡墊: '依門檻高度計價', '止滑卡扣地板': '依走道坪數計價', '木作斜坡＋地面止滑': '依門檻高度與坪數計價', '打除門檻、換止滑磚': '依浴室坪數計價' };
-  function estCard(L, tail) {
+  function estCard(L, tail, listOnly) {
     const nBB = bbPins().length;
     const top = `<div class="card v5top"><div class="v5tl">預估合計</div><div class="v5tb">$${nf(L.sum)}${L.est.length ? '<small> 起</small>' : ''}</div>
       ${L.est.length ? `<div class="v5tm">最多約 ${maxOf(L)}${maxOf(L) === RNG ? '<span>（區間待提供）</span>' : ''}</div>` : ''}
       <div class="v5tc">可以直接買 ${L.F.length} 項｜到府丈量後報價 ${L.est.length} 項</div>
       ${tail || ''}${nBB ? `<div class="v5tf">從擺擺看帶入 ${nBB} 件</div>` : ''}</div>`;
     const row = (img, n, sub, right, rsub) => `<div class="v5ri">${img}<div class="v5rt"><b>${n}</b><small>${sub}</small></div><div class="v5rp"><b>${right}</b>${rsub ? `<small>${rsub}</small>` : ''}</div></div>`;
-    const list = `<div class="card v5est"><div class="v5eh">可以直接買</div>
+    const list = `<div class="card v5est">${nBB ? `<div class="v5tf" style="margin:0 0 6px">從擺擺看帶入 ${nBB} 件</div>` : ''}<div class="v5eh">可以直接買</div>
       ${L.F.map(f => row(`<img src="${pimgOf(f.sku)}" alt="">`, e(f.n.replace(/（.*$/, '')), `裝在${e(f.room)}${f.q > 1 ? `｜${f.q} 個` : ''}`, '$' + nf(f.price * f.q), f.q > 1 ? `單價 $${nf(f.price)}` : '')).join('') || '<div class="muted" style="font-size:15px;padding:10px 0">還沒有可以直接買的商品</div>'}
       <div class="v5ri v5rs"><span>售價合計</span><b>$${nf(L.sum)}</b></div>
       ${L.est.length ? `<div class="v5eh" style="margin-top:18px">到府丈量後報價</div>${L.est.map(x => row(`<span class="v5ph">丈量</span>`, e(x.n), `裝在${e(x.room)}｜${WHY[x.n] || '依現場尺寸計價'}`, rngOf(x.n), RANGE[x.n] ? '' : '區間待提供')).join('')}
       <div class="v5nt">門市店員到府丈量後，給你正式報價單；長輩本人同意才成交。</div>` : ''}
       <button class="v5lk" data-v5bbedit>到擺擺看調整位置 ›</button></div>`;
-    return top + list;
+    return listOnly ? list : top + list;
   }
   // 給長輩看的確認卡：大字、只列裝什麼、裝在哪、多少錢（R1 長輩本人同意才成交）
   J.V.v5elder = function () {
@@ -208,16 +209,19 @@
     const all = picks.concat(extra), lv = Math.max(...all.map(([, o]) => o.lv)), est = all.some(([, o]) => o.est);
     const allGreen = picks.every(([, o]) => o.r === 'g');
     const sel = J.S.hh && J.S.hh.plan ? J.S.hh.plan.sel : { night: 1 }, L = estList();
-    return `${CSS}${J.hdr('改善方案｜林媽媽家')}<div class="scroll" style="padding-top:10px">
-      ${J.cmpPlan ? J.cmpPlan('v5c', { L: lights(), pins: J.DPINS(sel && sel.night ? sel : { night: 1 }, picks.find(([k]) => k === 'bath')[1].ramp ? 0 : 2), path: true, title: '全屋改善前後（示意）' }) : ''}
-      ${estCard(L, `<div class="v5tg"><span style="color:${allGreen ? LC.g[1] : LC.y[1]}">● 六個空間${allGreen ? '全部綠燈（預估）' : '仍有待處理'}</span><span>安裝方式：${e(MOUNT[ST.mount].n)}</span></div>`)}
+    const K = window.JJJS54, mx = maxOf(L);
+    return `${CSS}${J.hdr('改善方案')}<div class="scroll" style="padding-top:10px">
+      ${J.cmpPlan ? J.cmpPlan('v5c', { L: lights(), pins: J.DPINS(sel && sel.night ? sel : { night: 1 }, picks.find(([k]) => k === 'bath')[1].ramp ? 0 : 2), path: true, title: '全屋改善前後（示意）', cap: K.CAP }) : ''}
+      ${K.head('林媽媽家｜六個空間', `六個空間預估${allGreen ? '全部改善到良好' : '仍有待處理'}`, `可以直接買 ${L.F.length} 項${L.est.length ? `，到府丈量後報價 ${L.est.length} 項` : ''}。`)}
+      ${K.spec()}
+      ${K.acc([['c_inc', '包含項目', `可直接買 ${L.F.length} 項${L.est.length ? `、丈量後報價 ${L.est.length} 項` : ''}`, estCard(L, `<div class="v5tg"><span>安裝方式：${e(MOUNT[ST.mount].n)}</span></div>`, true)], ['c_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需改電線或打孔 +300 起，先報價經你同意才施工。'], ['c_flow', '服務流程', '', K.flow()], ['c_faq', '常見問題', '', K.faq()], ['c_after', '售後合計', '延保、回收、健檢', '設備保固 5 年、施工 1 年；舊機回收廢四機一對一免費；延長保固與年度健檢可加購。']])}
       <div class="card" style="padding:4px 14px"><button class="v5lk" data-v5fine style="text-align:left">計價與保固說明 ${MORE_FINE ? '︿' : '›'}</button>${MORE_FINE ? `<div style="padding-bottom:10px"><div class="muted" style="font-size:14px;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>
         <div class="muted" style="font-size:14px;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>` : ''}</div>
       <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '施工師傅先、安裝師傅後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
         <button class="btn ghost" data-v5elder style="width:100%;min-height:48px;margin-top:10px;font-size:16px">給長輩看的確認卡</button>
         <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。師傅施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>
       <div class="muted" style="font-size:.8em;padding:0 16px">燈號只協助排序、不取代專業評估；對比為示意、不是施工圖。</div>
-      <div class="v5bar"><div class="r"><span>預估合計${L.est.length ? `<small style="display:block;font-size:12.5px;color:#77716D">最多約 ${RNG}</small>` : ''}</span><b style="font-size:20px">$${nf(L.sum)}${L.est.length ? '<small style="font-size:14px"> 起</small>' : ''}</b></div>
+      <div class="v5bar"><div class="r"><span>預估合計${L.est.length ? `<small style="display:block;font-size:12.5px;color:#77716D">最多約 ${mx}</small>` : ''}</span><b style="font-size:20px">$${nf(L.sum)}${L.est.length ? '<small style="font-size:14px"> 起</small>' : ''}</b></div>
         <button class="btn" data-v5handoff>請門市店員確認並報價</button></div></div>`;
   };
   if (J.TIP) { J.TIP.optA = '先看哪裡要處理：點走道或浴室，一次只看一個空間。'; J.TIP.opt = '拖曳前後對比，選一種改善方式，按「確定這個方式」。'; J.TIP.optC = '確認清單與進度，交給門市店員整合成一張報價。'; }

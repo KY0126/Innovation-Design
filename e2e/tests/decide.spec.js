@@ -20,7 +20,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
     globalThis.__DBW.prepare("INSERT INTO coupons(user_id,title,amount,source,at) VALUES(?,?,?,?,?)").run(u, '揪夜安加裝包折價券', 300, '推薦好友 張○○', d(200));
   }, uid);
   await go(page, 'cpn');
-  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(3);
+  await expect(page.locator('.rfcp[data-cpn="use"]')).toHaveCount(6); // S57：含示範券 3 張
   await expect(page.locator('.rfcp[data-cpn="use"]', { hasText: '林○○' }).locator('[data-cpnexp]')).toContainText(/還剩 (19|20|21) 天/);
   await expect(page.locator('.rfcp[data-cpn="use"]', { hasText: '周○○' }).locator('[data-cpnexp]')).toContainText(/還剩 1[78][0-9] 天/);
   await expect(page.locator('#view')).toContainText('效期發券起 180 天，到期前 30 天、7 天用 LINE 提醒');
@@ -31,7 +31,7 @@ test('1 折價券效期 180 天：到期日與還剩幾天、過期進票券紀�
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（30 天前）');
   await expect(page.locator('[data-lnlist]')).toContainText('折價券快到期（7 天前）');
   await go(page, 'm1', 'm1'); await page.evaluate(() => { window.JJJAPP.S.stack = []; window.JJJ.go('m1'); });
-  await expect(page.locator('#view button.card[data-go="cpn"]')).toContainText('3 張');
+  await expect(page.locator('#view .qi[data-go="cpn"] .rfn')).toHaveText('6');
   expect(errs).toEqual([]);
 });
 
@@ -55,15 +55,15 @@ test('2 會員點數沿用全國電子點數，揪居家加碼送點；總部改
 
 test('3／8 月費 $299（R7 基本方案）集中一個常數：電子發票、完整方案頁；完整方案頁有設備保固 5 年；全站沒有 [月費]／[金額] 佔位', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'li@example.com');
-  expect(await page.evaluate(() => window.JJJFEE.night)).toBe(299);
+  expect(await page.evaluate(() => window.JJJFEE.night)).toBe(3399); // S59：組合包一次付清（夜燈組 $3,399），不收月費
   await go(page, 'einv');
-  await expect(page.locator('[data-invlist]')).toContainText('$299');
+  await expect(page.locator('[data-invlist]')).toContainText('$3,399');
   await expect(page.locator('[data-invlist]')).toContainText('$2,500');
-  await expect(page.locator('[data-invtot]')).toHaveText('$5,299');
+  await expect(page.locator('[data-invtot]')).toHaveText('$5,899');
   await expect(page.locator('#view')).not.toContainText('[金額]');
   await page.evaluate(() => { window.JJJAPP.S.home = 'parents'; window.JJJAPP.S.stack = ['home', 'b3']; window.JJJ.go('b3full'); });
   const fee = page.locator('[data-d5fee]');
-  await expect(fee).toContainText('$299／月'); await expect(fee).toContainText('安心方案 $449');
+  await expect(fee).toContainText('$3,399 起'); await expect(fee).toContainText('不收月費');
   await expect(fee.locator('.d5r', { hasText: '設備保固' })).toContainText('5 年');
   await expect(fee.locator('.d5r', { hasText: '施工保固' })).toContainText('完工起 1 年');
   expect(errs).toEqual([]);
@@ -77,7 +77,7 @@ test('5 我家的預約：共用同一條預約，帶入我家的家電、地址
   await expect(page.locator('#view .sel')).toContainText('我家');
   await expect(page.locator('#view')).not.toContainText('林媽媽家');
   for (let i = 0; i < 2; i++) await page.click('[data-bk="next"]');
-  await page.locator('[data-bkslot]').first().click(); await page.click('[data-bk="next"]');
+  await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk="next"]');
   await expect(page.locator('#view .sm', { hasText: '聯絡與地址' })).toContainText('陳小姐（你）');
   await expect(page.locator('#view .sm', { hasText: '聯絡與地址' })).toContainText('民族一路');
   await expect(page.locator('[data-bkck="elder"]')).toHaveCount(0);
@@ -105,7 +105,7 @@ test('6 居家評估紀錄：家的首頁一張卡，未送出可直接開送出
   await card.locator('[data-d5r="send"]').click();
   await expect(page.locator('[data-d5sheet="send"]')).toBeVisible();
   await page.click('[data-d5="sendGo"]');
-  await expect(page.locator('.top h1')).toHaveText('預約門市');
+  await expect(page.locator('.top h1')).toHaveText('預約門市｜選時間');
   await page.evaluate(() => { window.JJJAPP.S.stack = ['home']; window.JJJ.go('m2'); });
   await expect(page.locator('[data-d5reccard="parents"] [data-d5recst]')).toHaveText('已送出');
   await expect(page.locator('[data-d5reccard="parents"] [data-d5r="send"]')).toHaveCount(0);

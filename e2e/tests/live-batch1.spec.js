@@ -103,7 +103,7 @@ test('實用版第 1 批：訂單（目錄價格以 Demo 目錄為準）、取�
   const M = familyDB({ extra: { devices: [{ id: 51, household_id: 7, home: 'parents', name: '冷氣', warranty: '已過保', source: '自有' }] } });
   await loginToApp(page, M);
   const cat = (await api(page, '/catalog')).body;
-  const paid = cat.items.find((x) => x.monthly > 0 && x.phase <= cat.phase && x.id !== 'cam');
+  const paid = cat.items.find((x) => (x.monthly > 0 || x.one > 0) && x.phase <= cat.phase && x.id !== 'cam');
   expect((await api(page, '/home/orders', { method: 'POST', body: { items: [paid.id] } })).body.error).toBe('請選擇付款方式');
   const o = (await api(page, '/home/orders', { method: 'POST', body: { items: [paid.id], pay: cat.pay[0], monthly: 1 } })).body;
   expect(o).toMatchObject({ monthly: paid.monthly, one_time: paid.one, code: expect.stringMatching(/^OD-/) });

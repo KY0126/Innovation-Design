@@ -19,11 +19,16 @@
     { sku: 'tv_he43', n: '禾聯 43型 4K QLED Google TV HX-43QM370F', cat: 'tv', img: A + '05.jpg', price: 11490, was: 18900 },
     { sku: 'dh_nwt6', n: 'NWT 威技 一級能效 6L 除濕機', cat: 'dehum', img: A + '06.jpg', price: 3588, was: 4890 },
     // 揪居家原型商品（與 store3.js 線上購物商品同價）
-    { sku: 'light', n: '感應夜燈（背膠免鑽孔）', cat: 'care', img: A + '07.jpg', price: 339, on: '米家感應夜燈2 藍牙版', no: '2119601' }, // 12/07 改官網實品（全國電子官網 12/04 掃描）
-    { sku: 'strip', n: '門檻提示燈條', cat: 'care', img: A + '09.jpg', price: 599, on: 'PHILIPS WiZ 全彩延伸燈帶 PW002', no: '2121308' },
+    { sku: 'light', n: 'IRIS LED 造型感應燈（電池式）', cat: 'care', img: 'pk/elife/x35d_感應燈_BSL-SMSP_v1.jpg', price: 597, on: 'IRIS LED 造型感應燈 BSL-SMSP', no: '2165872', ft: '人體感應自動亮燈｜高亮、低亮兩段調光｜乾電池供電，免插電、免配線' }, // 12/13 官網價
+    { sku: 'strip', n: 'PHILIPS WiZ 全彩燈帶 2 米', cat: 'care', img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', price: 1990, on: 'PHILIPS WiZ 全彩燈帶 2 米 PW001', no: '2121313', ft: '全彩 1600 萬色｜可自由剪裁｜Wi‑Fi＋藍牙連線' },
+    { sku: 'wizsensor', n: 'PHILIPS WiZ 動作感應器', cat: 'care', img: 'pk/elife/x35d_動作感應器_PW007_v1.jpg', price: 999, on: 'PHILIPS WiZ 動作感應器 PW007', no: '2121312', ft: '有人走過自動開燈、人走即暗｜探測距離 3 米｜2 顆鹼性電池' },
+    { sku: 'wizbulb', n: '飛利浦照明 WiZ 全彩球泡', cat: 'care', img: 'pk/elife/x35d_球泡_PW004_v1.jpg', price: 799, on: '飛利浦照明 WiZ 全彩球泡 PW004', no: '2121357', ft: 'Wi‑Fi 直連免網關｜App 調色 1600 萬色｜806 流明、7.5W' },
+    { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
+    { sku: 'heater', n: 'Panasonic 30 型浴室暖風機', cat: 'care', img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', price: 11650, on: 'Panasonic 30 型浴室暖風機 FV-30BD1R', no: '2161111', inst: 1, volts: [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']] },
+    { sku: 'ceiling', n: '舞光 30W 雲朵吸頂燈（含師傅安裝）', cat: 'care', img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', price: 1910, item: 1110, fee: 800, inst: 1, on: '舞光 30W 雲朵吸頂燈 D-CEN30WR2', no: '2155346', ft: '通過 CNS 認證｜無藍光危害｜高光效 100LM/W' }, // 吸頂燈 1,110＋師傅安裝 800；第二盞起安裝 600
     { sku: 'btn', n: '床邊大按鍵開關', cat: 'care', img: A + '10.jpg', price: 490 },
-    { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310' },
-    { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 1499, item: 699, fee: 800, inst: 1, on: '手易坊 抗菌防滑超荷重扶手 52cm', no: '2162587' }, // 扶手 699＋師傅安裝 800（12/07 使用者選甲）
+    { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310', ft: 'SGS 無毒認證｜可自然分解｜親膚' },
+    { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 1499, item: 699, fee: 800, inst: 1, on: '手易坊 抗菌防滑超荷重扶手 52cm', no: '2162587', ft: '耐腐蝕、耐重｜抗菌表層｜防滑握持' }, // 扶手 699＋師傅安裝 800（12/07 使用者選甲）
     { sku: 'gas', n: '瓦斯偵測器', cat: 'care', img: A + '11.jpg', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', cat: 'care', img: A + '11.jpg', price: 690 },
     { sku: 'plug', n: '智慧插座', cat: 'care', img: A + '12.jpg', price: 590 },
@@ -159,6 +164,7 @@
 .esarb .m{border-color:#D4003C;color:#D4003C;background:#FFF5F7}
 .espd{background:#fff;padding:10px 12px}.espd .br{font-size:.78em;color:#888}.espd h2{font-size:1.05em;line-height:1.4;margin:4px 0}.espd .tgs span{display:inline-block;font-size:.75em;background:#F2F0EE;border-radius:6px;padding:1px 6px;margin:0 4px 4px 0}
 .espr{display:flex;align-items:baseline;gap:8px;margin-top:4px}.espr s{color:#999;font-size:.85em}.espr b{color:#D4003C;font-size:1.45em}.espr small{font-size:.72em;color:#888}
+.esvolt{display:inline-flex;border:1px solid #D6D0CA;border-radius:8px;overflow:hidden;margin:8px 0 4px}.esvolt button{border:0;background:#fff;padding:4px 14px;font-size:.88em}.esvolt button[aria-pressed=true]{background:#D4003C;color:#fff}.esft{font-size:.84em;color:#555;line-height:1.5;margin-top:6px}
 .esks{display:flex;gap:6px;margin-top:8px}.esks div{flex:1;border:1px solid #eee;border-radius:8px;padding:6px;text-align:center;font-size:.75em;color:#666}.esks b{display:block;font-size:1.15em;color:#222}
 .espt{display:inline-block;font-size:.72em;color:#fff;background:#1D2433;border-radius:6px;padding:1px 6px}.esev{display:inline-block;font-size:.76em;color:#2E7D4F;background:#EEF8F1;border-radius:6px;padding:2px 7px;margin-top:6px}
 .esfit{margin:10px 20px 0;background:#fff;border-radius:12px;padding:12px;border:1.5px solid #D4003C}.esfit h4{font-size:1em}.esfit .rs2{display:flex;gap:10px;align-items:center;margin-top:8px;background:#FFF8E6;border-radius:10px;padding:8px}.esfit .rs2 b{color:#8A5A00;white-space:nowrap}.esfit .rs2 span{font-size:.82em;line-height:1.5}
@@ -287,7 +293,7 @@
     if (p.cat === 'ac') body += `<div class="esarb"><button data-es="3d" class="${S.es3d ? 'on' : ''}" aria-pressed="${!!S.es3d}">${S.es3d ? '看照片' : '3D 看看'}</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家看看</button></div>`;
     body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : p.on ? `<div class="br">官網：${esc(p.on)}｜商品貨號 ${p.no}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${p.cat !== 'care' ? '<small>12/02 官網價</small>' : ''}</div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
-      ${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
+      ${p.volts ? `<div class="esvolt" data-esvoltbox="1">${p.volts.map((v, i) => `<button type="button" data-esvolt="${i}" aria-pressed="${(S.esvolt | 0) === i}">${v[0]}</button>`).join('')}</div><div class="esft">${p.volts[S.esvolt | 0][1]}｜商品編號 ${p.volts[S.esvolt | 0][2]}｜${p.volts[S.esvolt | 0][3]}（兩種電壓同價）</div>` : p.ft ? `<div class="esft">${p.ft}</div>` : ''}${p.sku === 'ceiling' ? '<div class="esft">吸頂燈 $1,110＋師傅安裝 $800；第二盞起安裝 $600</div>' : ''}${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
     let foot = `<div class="esab"><button class="a" data-esadd="${p.sku}">加入購物車</button><button class="b" data-esbuy="${p.sku}">直接購買</button></div>`;
     if (f) body += `<div class="esfit" id="esFit"><h4>放進我家看看｜${EN()}家 臥室</h4><div class="mp"><div>臥室大小<b>${ROOM} 坪</b>AR 量測</div><div>這台適合<b>${p.fit[0]}～${p.fit[1]} 坪</b>${p.kw}kW</div></div>
       <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}<button class="a" data-es="ar">AR 放現場看看</button></div><div class="nt">依房間尺寸估算，最後以師傅到府確認為準</div></div>`;
@@ -304,7 +310,7 @@
       <svg class="mm" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice"><g stroke="#fff" stroke-width="2" fill="none" style="filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))"><path d="M39 175v-12h12M178 163h12v12M39 217v12h12M178 229h12v-12"/><path d="M46 242h137M46 237v10M183 237v10"/><path d="M200 152v17M195 152h10M195 169h10"/><path d="M214 223v160M209 223h10M209 383h10" stroke-dasharray="5 4"/><path d="M214 383v122M209 505h10" stroke-dasharray="5 4"/></g></svg>
       <div class="info"><b>AR 量測（估算）</b>｜臥室 ${ROOM} 坪｜機身 ${(p.size || [82, 30, 24]).join('×')} cm<br><span class="w">出風口在床頭正上方</span>：建議風向朝上或朝牆，不直吹睡覺的人</div>
       <div class="alb" style="left:76px;top:250px">機身寬 ${(p.size || [82])[0]} cm</div><div class="alb" style="left:226px;top:150px">上方留空 15 cm</div><div class="alb" style="left:226px;top:292px">距床頭 1.0 m</div><div class="alb" style="left:226px;top:436px">離地 1.8 m</div>
-      <div class="nt">${saved ? '已存到我家：擺擺看「我想買的」裡看得到' : `存到我家後，會帶進擺擺看「${EN()}家 臥室」，並蓋 1 章`}</div>
+      <div class="nt">${saved ? '已存到我家：擺擺看「我想買的」裡看得到' : `存到我家後，會帶進擺擺看「${EN()}家 臥室」`}</div>
       <div class="bt"><button class="x" data-es="rear">重新擺</button><button class="s" data-es="save" ${saved ? 'disabled' : ''}>${saved ? '已存到我家' : '存到我家'}</button></div></div>`;
   };
 
@@ -367,9 +373,10 @@
     // 其他頁面的「加入購物車」也進同一個購物車（訪客購物車存瀏覽器；登入後用新的下單 API）
     const ac = e.target.closest('[data-addcart]');
     if (ac) { e.stopPropagation(); e.preventDefault(); const [sku, src] = ac.dataset.addcart.split('|'); addItems([{ sku, qty: 1 }], src); S.esc = { step: 0 }; S.stack.push('escart'); render(); toast('已加入購物車'); return; }
-    const t = e.target.closest('[data-es],[data-esp],[data-escat],[data-esf],[data-esz],[data-esn],[data-esadd],[data-esbuy],[data-esacc],[data-esq],[data-esup],[data-esslot],[data-esnext],[data-espay],[data-esdone]');
+    const t = e.target.closest('[data-es],[data-esp],[data-escat],[data-esf],[data-esz],[data-esn],[data-esadd],[data-esbuy],[data-esacc],[data-esq],[data-esup],[data-esslot],[data-esnext],[data-espay],[data-esdone],[data-esvolt]');
     if (!t || t.disabled) return; e.stopPropagation(); const d = t.dataset;
-    if (d.esp) { S.esp = d.esp; S.esacc = {}; S.es3d = false; if (d.esz) S.esz = true; else if (!inNight(d.esp)) S.esz = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); if (d.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start' }); }, 30); return; }
+    if (d.esvolt != null) { S.esvolt = +d.esvolt; keep(); return; }
+    if (d.esp) { S.esp = d.esp; S.esvolt = 0; S.esacc = {}; S.es3d = false; if (d.esz) S.esz = true; else if (!inNight(d.esp)) S.esz = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); if (d.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start' }); }, 30); return; }
     if (d.escat) { go('escat'); return; }
     if (d.esf) { const [k, v] = d.esf.split('|'), f = S.esf; if (k === 'g1') f.g1 = !f.g1; else f[k] = f[k] === v ? '' : v; keep(); return; }
     if (d.esz !== undefined) { S.esz = d.esz === '1'; keep(); if (S.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); return; }
@@ -407,8 +414,7 @@
     if (a === 'rear') { toast('移動手機對準牆面，重新偵測'); return; }
     if (a === 'save') {
       const p = BY[S.esp] || BY.ac_hi36, H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
-      const st = LS('jjj_stamp') || { n: 4, got: {} }; st.n = (st.n || 0) + 1; LS('jjj_stamp', st);
-      toast('已存到我家，並蓋 1 章'); render(); return;
+      toast('已存到我家'); render(); return;
     }
   }, true);
   document.addEventListener('input', (e) => { const t = e.target.closest('[data-esfm]'); if (t && S.esc && S.esc.f) S.esc.f[t.dataset.esfm] = t.value; }, true);

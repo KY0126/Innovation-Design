@@ -36,7 +36,7 @@ test('商用客戶：一鍵報修存資料庫 → 總部派工 → 客戶端看�
   // 12/06 S19：App 示範帳號的王主任改成「功能擴展中」不能登入；商用版改從 business.html 自己的登入進
   await page.goto('/jiujujia/app.html');
   await page.click('[data-a="demoSheet"]');
-  await expect(page.locator('.demo-sheet .dacc.soon')).toContainText('功能擴展中，敬請期待');
+  await expect(page.locator('.demo-sheet .dacc.soon')).toContainText('未開放'); // S58 第 5 版
   await expect(page.locator('[data-demo="biz@example.com"]')).toHaveCount(0);
   await page.goto('/jiujujia/business.html'); await page.waitForTimeout(1500);
   await page.click('[data-bz="login"]'); await page.waitForTimeout(1500);

@@ -1,11 +1,173 @@
-# 揪居家｜最新交接（2026/12/08 08:55）
+# 揪居家｜最新交接（2026/12/14 清晨）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
 
 ---
 
-## 0. 下一個視窗先做這個（12/08 13:05 更新）
+
+## 0-S57. 12/14 清晨進度（先看這段，再看 0-S56）
+
+- S60 最新／首頁、S59 組合包、S58 遮罩第 5 版、S57 折價券、S61 親子活動、商品卡 QR 兩缺口：全部實作完成，合在 stage2-1214-all，PR 到 main（CI 綠燈自動合併，使用者已同意）。
+- 模擬後端新表：coupons（擴欄）、activity_sessions、activity_regs（jiujujia/store12.js）；方案代碼 b3＝夜燈＋防滑＋扶手組 $6,799，由 store2.js 補正層處理（backend.js 打包檔不手改）。
+- 測試：npm run check 32 過；desktop Playwright 全套約 296 過、0 不過（ar／live-measure 需把 headless shell 指到 google-chrome 才跑得起來，屬環境問題）。
+- 等使用者決定的 6 件見 STATUS「12/14 清晨」段。
+
+## 0-S56. 12/13 晚間進度（先看這段，再看 0-S55）
+
+- 預覽版 preview-1208 = 0c395fb（stage2-s54-all 4f62e50 併入）：https://raw.githack.com/KY0126/Innovation-Design/0c395fb/jiujujia/app.html；main 未動，等使用者說「合併」（送件 12/16 中午）。
+- 已做完並併入預覽版：
+  - 揪居家周邊好禮（原集章；分支 stage2-s56-gift 64a759e）：最新 › 當期活動 › 全部活動／登記抽的活動卡（封面 A `jiujujia/home/gift/gift_cover_A_v1.jpg`）、活動詳情（分類 全部／積木／絨毛玩偶／居家織品、輪播 1／7、任務進度圓圈 3／6／10、下一步可以做、全部任務 11 項、活動辦法、固定底欄「登記抽獎」）；為你推薦拿掉集章分頁；兌換不減少完成項數；J.giftToast 只做 helper 未掛流程。券制（COUP、zcp、cpn）刻意沒動，等 S57。
+  - 全國電子年度好物大賞（分支 stage2-s56-award）：取代 B12，三分頁（網友票選組／達人評選組／得獎名單）、四場域卡無進度、揪夜安投票頁 V.awardz、達人評選加長輩友善與師傅獎、當期活動 › 全部活動入口。擴展期三場域沿用 xp.js 遮罩（S58 實作時改）。
+  - 測試：npm run check 27／27；desktop Playwright 相關 13 組 62 passed。
+- 已定稿、等實作（順序）：① S59 原型（方案頁改組合包價格、x24／x26 拿掉 449、1966 加特約一行）② S58 遮罩第 5 版（照選擇格局公版：已開放／虛線／未開放（N）灰階 45%，單卡、單鈕、本月對帳清單列、家電狀態靠右、填表小鈕隱藏）③ S57 優惠券合一（C 案：依用法分三段、預約頁自動套用）。示意圖與腳本在 /home/claude/mock-mask、/home/claude/mock-coupon（工作區，非 repo）。
+- 已套用到文件（ac9bf9d）：S59 商業模式定案（STATUS「12/13 商業模式定案」、R7、J5；修改稿在 docs/修改稿/）。
+- 計畫書：交接 repo `10_計畫書/11_決選構想計畫書_v2`（19 頁）頁碼對照：月費 p2、p4、p7、p10～p11、p13～p15；損益 p11～p12；夥伴 p10、p11、p13、p15、p16；長照 1966 p2、p4、p6、p14、p15、p17；無 ESG 段。舊價 $390／$2,800 在 v2 找不到（結案）。待使用者決定：試點組合包是否沿用 12/03「揪一盞 4,300／揪一路 5,900／揪到底 9,900」；兩份未合併 v2 修改稿以本視窗版為底。
+- 其他已討論定案（細節見 STATUS 12/13 段）：商品卡 QR 補兩缺口（未登入也能看小卡、總部後台加店頭商品卡列印）；親子活動學齡前版；聯盟三層收費。
+
+## 0-S55. 12/13 中午進度（先看這段，再看 0-S54）
+
+**一句話：6 件待決定已全部定案；B14、x35d 官網商品圖已實作並併進 `stage2-s54-all`（8b8abc7）；第 5、6 件在 `stage2-s54-fix`（4deba71）等併入。還沒併進 `preview-1208`，main 未動。**
+
+- 使用者 12/13 決定：
+  1. A5 p3d：不做。
+  2. x35d 品牌名：**保留品牌**，加全國電子官網商品圖（使用者提供 5 張，存 `jiujujia/pk/elife/`，登記在同資料夾 `圖片清單.md`）＋「型號｜商品編號」：FV-30BD1R 2161111、D-CEN30WR2 2155346、5132-93 2162587、P5600 2117310、PW002 2121308。
+  3. x35d 底欄上方加一行固定「還沒評估過爸媽家？先做免費居家診斷」（data-go=b1）；不補「看月費方案」。另：x35d 與 optC 標題下的重複價格刪除，只留白底底欄（使用者「照這樣改」）。
+  4. 服務流程、常見問題：獨立審查對照領域鐵律與 PRD 後校正（審查進行中）。
+  5. 店員「＋1」＝現場被問按一下，加小字；說明「被問＝線上自動＋現場＋1」。
+  6. 預約完成頁「原廠 1～2 個工作天內」改「師傅」。
+- 揪問 AI 圓鈕：有 `.s54bar` 或 `.v5bar` 的頁放底欄下方左側；底欄下方空檔補白（`box-shadow:0 60px 0 0 #fff`）。bb、par、esar 圓鈕仍會蓋內容（S54 前就如此，待使用者試用時決定）。
+- 待使用者決定：家電維修流程（svc4、booking、store4/11、fs-app、plan3、appl NX）裡的「原廠」字樣要不要改。
+- 分支：`stage2-s54-b14`（a97dad3）、`stage2-s54-x35d`（b2e0727）已併入 `stage2-s54-all`；`stage2-s54-fix`（4deba71，從 s54-all 開）待併。
+- 下一步：全套 e2e（背景）＋獨立審查（背景）結果出來，修必改項，併 `stage2-s54-fix`，再併進 `preview-1208`，給預覽網址。
+- B14 的「推薦」分頁原本的標語「揪居家，讓家更有電」已不見（推薦直接顯示 x0 內容），使用者若要可加回。
+
+## 0-S54. 12/13 示意總表 2 全部換進原型（先看這段，換帳號接手）
+
+**一句話：示意總表 2 的 A、B、C1、D1、D9、D10、E1 都已實作，合在整合分支 `stage2-s54-all`（ab5e505），全套測試除已知 9 項 AR 相機測試外全過。還沒併進 `preview-1208`，main 未動。**
+
+### 分支（都在 GitHub，接手直接 fetch）
+| 分支 | 內容 | 基底 |
+|---|---|---|
+| `preview-1208` | 12/12 21:50 已快轉到 S52（含 S50、S51、S52 與文件） | — |
+| `stage2-s54-a` | A1～A10：S53 方案頁正式版型（x35d、optA、opt、optC、bb、par、esar）、#228 揪問名字與「直接回答」、A10 門市電腦佇列；新檔 `jiujujia/s54.js` | preview-1208 |
+| `stage2-s54-b` | B1～B13：最新四分頁、社群、看板、貼文、依空間逛＋賣場評價、品牌頁、個人頁與成就、頭貼、揪心願、年度好家電、循環經濟；新檔 `s54b.js`、`s54c.js` | s54-a |
+| `stage2-s54-e` | E1：開相機 AR 白牆流程（找地面、點牆腳、旁邊牆腳、量天花板、沿牆拖曳、數字連動）；改 `shopar.js`、`acmodel.js`（純數學 `ARW`） | s54-a |
+| `stage2-s54-booking` | C1 會員中心、D1 共用日曆缺陷 1～7、D9 預約門市 15 步（新檔 `visit.js`、`visit-staff.js`）、D10 維修與安裝合併 | preview-1208 |
+| **`stage2-s54-all`** | 上面四個合在一起（衝突已解：四個 HTML 的 script 版本號取聯集、`s50.js` 兩邊刪的段落一起刪、預約批測試改名 `e2e/tests/s54booking.spec.js`） | preview-1208 |
+| `lab-ar-wall-1212` | AR 白牆實測頁 `jiujujia/lab/ar-wall.html`（給使用者 Android 實測，不連原型） | main |
+
+### 測試
+- 各批：`npm run check` 都過；A 批 e2e 285 過；預約批 244 過；B 批 269 過（修 1 項後相關 14 項重跑過）；E 批 shopar 5 項過、單元 27 項過。
+- 已知、非本次造成：`live-batch1.spec.js:173`（2D／3D 示意格局）原本就失敗；AR 拍照量測 9 項本機缺 chromium 1194 跑不起來，要靠 CI。
+- 整合分支全套：12/13 已跑完（commit ab5e505）：`npm run check` 過（單元 27/27）；e2e 桌面＋手機 311 項，300 過、2 略過、9 失敗＝已知 AR 相機測試（ar.spec 4、live-measure.spec 5，本機開不了相機）；live-batch1:173 這次通過；L2、L4～L8 共 12 項全過。合併造成的失敗 0。唯一修正：`ai.js` 方案頁（optA／opt／optC）揪揪圓鈕改放底欄下方左側，不再蓋住「居家改善／清洗／安裝」。截圖在對話工作區，不進 repo。
+- 本機跑 e2e：Playwright 1.56 要 chromium 1194，機器只有 google-chrome；用暫存設定檔指定 `/usr/bin/google-chrome` 與埠號，不要提交。整套桌面約 30 分鐘，worker 開 2 個以下避免逾時。`--project` 加過濾字時避開路徑裡會出現的字（如 home）。
+
+### 等使用者決定（接手先問，使用者說會回覆）
+1. A5 p3d 感應夜燈 3D 頁（S40 已刪）：建議「不做」。
+2. x35d 包含項目的品牌名（Panasonic、舞光）：建議方案頁改「品類＋規格」，商品頁保留官網名（R13）。
+3. x35d 底欄改單一「請門市店員報價」後，「免費居家診斷」「看月費方案」兩顆不見：建議只補「免費居家診斷」為底欄上方一行文字連結。
+4. 方案頁服務流程（5 步）與常見問題（3 題）是子 agent 自寫：建議預覽時看；併 preview 前先對照領域鐵律與 PRD 校正時數、保固、價格。
+5. 店員端常見問題「＋1」：建議＝店員記錄現場被問一次（線上次數系統自動算），旁加小字「現場被問時按一下」。
+6. 服務進度頁仍有「原廠 1～2 個工作天內來電」：建議改「師傅」（D10 畫面不出現原廠、修繕工坊；G10）。
+7. 揪心願入口與三個分頁（示意 B14，畫布「B 今晚定案」頁最下面；**12/13 10:26 使用者回「照這樣改」，已定案，接手直接實作**）：
+   - 入口：只留社群「看板」最上面的揪心願入口卡，一律先開「家庭 › 我家出題」。拿掉首頁「為你推薦」的揪心願分頁（分頁剩「推薦｜集章」，「推薦」直接放全部服務 x0 的內容，不再多點一層）；拿掉揪居家首頁的「揪心願」格與 mw 頁（我家許過的願），「我家許過的願」併到「我家出題」最上面；mw 頁兩顆鈕拿掉。計畫書圖、Demo 影片、導覽「揪心願」章要改成從社群看板進。
+   - 家庭、公益、企業三個分頁同一套版型（B11）：一句說明＋規則｜展開、一排狀態篩選附數量、白卡（狀態章、# 標籤、整排按鈕）、底部主按鈕＋揪揪。分頁下的「試點 1 個專案」「擴展期」小字都拿掉。
+   - 公益：只放全國電子真實做過的合作（不放虛構與永齡）——① 華山基金會「一點心意，電亮溫暖」社區送暖（2025/10/1～11/15，物資送門市、華山志工送長輩家；全國電子多年關懷超過 1,000 位長輩）② 花蓮光復鄉加碼送暖（華山光復站）③ 全國電子 × 恆隆行（Dyson）× 勵馨基金會「全國傳愛馨，戴舊來換新」，每賣一台 Dyson 新主機捐 200 元給勵馨（使用者 12/13 決定寫出名稱）。狀態皆「已完成」、按鈕「看活動成果」；底部「機構發起公益專案」。
+   - 企業：拿掉擴展期與原型虛構兩張，改放全國電子真實企業合作——① 全國電子 × PHILIPS 行動電源 7 折舊換新（2026/8/17～9/30）② 全國電子 × 寶元智造 家具 × 3C 複合通路（2026，只查到標題，不加細節）③ 三麗鷗聯名概念店、引進正官庄。篩選「汰舊換新／新品引進」；按鈕「看合作內容」；底部「企業合作提案」（wcorp）。員工家庭福利查無實例，篩選已拿掉。
+   - 規則：真實合作案例直接寫品牌與機構名（使用者 12/13 決定，R13 的「不指名品牌」只用在我們自己的提案）。來源：TVBS、蕃薯藤、時報資訊、三立新聞、聯合新聞網、全國電子公司介紹。
+   - 連動：`s54c.js`（預設分頁、我家許過的願、公益與企業卡資料）、`b4.js` 為你推薦分頁、`app.html` mw 入口、`guide.js`「揪心願」章、B11 與原型公益卡（原「冬天洗澡」卡換掉）。
+- 使用者若回「照建議」就照上面做。另告知過、不用馬上決定：B3 與 B11 內容重疊（B3 做成看板分類＋揪心願入口卡）；B10 頭貼由 `home/jiu_family.png` 裁出 20 款，正式版需重新輸出；B7「年度好家電」標籤 Demo 要按「模擬公布結果」才出現。
+
+### 接下來的步驟（流程卡同步在 STATUS「進行中｜示意總表 2 全部換進原型」）
+1. 照使用者 6 項決定在 `stage2-s54-all` 補改（等級 2，Sonnet）。
+2. 另派沒參與的 independent-reviewer（Opus）審查：用語、品牌、G16 箭頭、G21 進度圈、價格一致。
+3. 併進 `preview-1208`，給預覽網址：`https://raw.githack.com/KY0126/Innovation-Design/<commit>/jiujujia/app.html`（綁 commit 避免快取）。
+4. 使用者試用後說「合併」才開 PR 併 main（C3）；12/16 中午送件，最晚 12/15 要定。
+5. E1 要使用者用 Android 實測：實測頁 `https://raw.githack.com/KY0126/Innovation-Design/b09cd1adb289fbea395f7b2d8ded995fba4f7dfb/jiujujia/lab/ar-wall.html`，原型裡是 線上購物 › 冷氣 › AR 放現場 › 開相機 AR。
+
+### 示意與規則
+- 畫布「揪居家｜示意總表 2（待一起實作）」https://claude.ai/artifact/SY6JGM92U2SDbCFwNYTfbY 屬於原帳號，另一個帳號打不開；要看的話請使用者在原帳號分享。實作已完成，接手主要看分支程式與本段。
+- 新規則：G21 補充「所有有步驟的畫面與示意圖一律用進度圈」；D10 空間不用「#」、畫面不出現「原廠」「修繕工坊」；E1 上方留空預設 10 cm、最少 5 cm（示意值，依機型說明書）。
+- 待一起做、還沒畫：總部試點數字報表（D9 未畫）；iPhone 的拍照擺放（E1 另畫）。
+
+## 0-S52. 12/11 六項 UIUX
+- 分支 `stage2-s52-uiux`（疊在 S51 上），PR 等使用者說「合併」。細節見 STATUS「12/11 S52」；主要改 `jiujujia/s50.js`（pvCard、t3Stepper、社群看板、V.chat、u0 關卡）、`v5.js`（箭頭）、`app.html`／`consultant.html`／`admin.html`（五門必修）。
+
+## 0-S51. 12/11 門市代填評估
+- 分支 `stage2-s51-store-assess` 併進 `preview-1208`；main 未動。代填從家人手機搬到門市店員端（`s50.js` 的 `V.acr` 四步、`V.acrv` 家人端），細節見 STATUS「12/11 S51」。
+- 新印樣已更新 #7 與代客建檔相關畫面；等使用者回「定稿」才合併 main。
+
+## 0-S50. 12/11 新莊店回饋修改（先看這段）
+
+- 分支 `stage2-s50-xinzhuang-1211` 已合併進 `preview-1208`（使用者 12/11 同意放 preview 並合併）；**main 未動**。
+- 內容：新莊店訪談回饋的第一批（優先）＋第二批（含 1966 申請準備卡、揪居家社群、代客建檔、集章核銷）。細節見 `docs/STATUS.md` 的「12/11 S50」。
+- 程式：手機 `jiujujia/s50.js`（用 `JJJHOOKS` 插卡片、8 個新畫面 acr／astamp／apq／ltc／cm／cmp／cmw／xreg）；電腦 `jiujujia/s50d.js`（MutationObserver 依頁名插派工前確認、售後規則、社群佇列）；狀態存 localStorage `jjj_s50`、`jjj_s50d`，不接雲端。
+- 新印樣「揪居家 全介面印樣（新莊店回饋修改稿）」：紅框紅字標修改、可「只看有修改」。截圖腳本在對話工作區，不進 repo。
+- 等使用者的事：看新印樣回「定稿」或圈出問題 → 才合併 main、更新原「全介面定稿印樣」與交接 repo PR #7。
+- 未決：門市回報 $199 與知識庫 299／449 的價格差異；蘆洲店腳本把 10 題校園大使觀察誤標為家人評估。
+
+## 0. 下一個視窗先做這個（12/08 19:00 更新，換帳號交接）
+
+**一句話：方案服務包、P0 案件查詢與案件版本／封存切片已在 `stage2-solution-packs-1208` 完成；完整 `industry.spec.js` 9/9 通過，尚未合併。main 仍是 85bfd21，LINE webhook 第 6 版仍待使用者說「部署」。**
+
+### 0-A 等使用者的事（照順序）
+| # | 事項 | 怎麼做 | 狀態 |
+|---|---|---|---|
+| 1 | 部署 LINE webhook 第 6 版（深層連結） | 問使用者；同意才用 Supabase MCP `deploy_edge_function`（project `mmownoqzrhvgguxpukgl`、`line-webhook`、verify_jwt **false**），檔案取 main 的 `supabase/functions/line-webhook/` 的 index.ts、faq.ts、kb.json 三個一起傳。部署前先確認 GitHub Pages 已載到 85bfd21（app.html 有 `function deepLink`） | 等「部署」 |
+| 2 | 手機驗收 LINE | 每個圖文選單按鈕：選陳小姐登入後應停在對應頁（見 0-C）；會員綁定卡「打開綁定頁」到 6 碼綁定頁 | 等使用者 |
+| 3 | 新導覽＋示範時間進 main | 目前只在 preview-1208；main 要 `?tour=week` 才看得到。使用者決定何時開放 | 等決定 |
+| 4 | Tally 4 份問卷 | aO6rZW、BEXbA4、LDbMvz、X5DB1e 草稿已建，說「發布」才發布 | 等「發布」 |
+| 5 | S45 LINE 貼圖示意 | 推播用貼圖、長輩回貼圖算「我很好」；示意還沒畫（W2） | 未開始 |
+| 6 | 交接 zip | 說「更新」才重建（W5） | 等「更新」 |
+
+### 0-A1 本次方案服務包第一切片
+- 分支：`stage2-solution-packs-1208`，目前修改 `jiujujia/plans.js`、`jiujujia/svcpk.js`、`jiujujia/stage2.js`、`e2e/tests/industry.spec.js`，以及 `docs/STATUS.md`、`docs/HANDOFF.md`；沒有合併 main、preview 或 PR。
+- 揪食光｜廚房、揪團聚｜客廳、揪清爽｜洗衣陽台各有自己的診斷、關懷規則與三種服務包。揪全家沿用五個場域方案資料。
+- 消費者服務包可切換三個擴展期場域並查看診斷與服務包展示；揪全家仍顯示擴展期遮罩。師傅端維持階段控管，只讓揪夜安進入，其他場域顯示名稱與遮罩。
+- `stage2.js` 的進階影像版現在展示情境／風險、設備方向、標準安裝包、加裝包、居家改善包、示意收費，以及本機保存、異常截圖、暫停／刪除與事故規則；仍標示擴展期選配，預設不裝鏡頭。
+- 新增驗收在 `e2e/tests/industry.spec.js`。指令：`cd e2e && npx playwright test tests/stage2.spec.js tests/v2.spec.js tests/family.spec.js tests/industry.spec.js --reporter=line`；結果 22 passed，測試產物已清除。
+- 已通過：`node --check jiujujia/plans.js`、`node --check jiujujia/svcpk.js`、`git diff --check`。未做正式價格鍵、報價／施工資料閉環、migration、Live API 或 LINE 串接。
+- 影像版只補 Demo／規格展示；真實影像設備、資安、保存期限、權限、刪除、事故處理與正式報價／施工閉環仍未完成。
+- 下一步只有使用者決定是否說「合併」；未獲明確指示前不要合併任何分支或 PR。
+
+### 0-A2 本次 P0 案件查詢切片
+- `jiujujia/store2.js` 的 Demo `GET /api/advisor/cases` 已加入 `q`、`status/stage`、`sort_by`、`sort_order`、`page`、`page_size` 查詢契約，回傳原案件欄位與 `meta`。
+- `jiujujia/consultant.html` 案件清單已加入排序、排序方向、每頁筆數、上一頁／下一頁、總件數與空結果；原搜尋與狀態篩選保留。
+- 根因修正位於 `jiujujia/store11.js`：示範日補入林媽媽家後，現在會依 URL 查詢條件重新篩選並分頁，避免案件列數超過 `page_size`。
+- 三個 Demo 入口的 `store2.js`／`store11.js` cache-busting 已更新；`e2e/tests/industry.spec.js` 以版本化 app 入口驗收案件 API。
+- 檢查已通過：三個 `node --check`、`git diff --check`、完整 `industry.spec.js` 8/8。Playwright artifacts 已清除。
+- 本輪修改仍未 merge、rebase、push；Live、LINE 與 Demo 資料路徑未合併。
+
+### 0-B 12/08 下午到晚上做了什麼
+- #150（13:40）導覽以外全部上 main；#154 main 的示範時間先藏；#155 LINE「還沒有長輩家」修正，webhook 第 5 版已部署。
+- **#157（18:52 合併，main 85bfd21）LINE 深層連結**：
+  - `jiujujia/app.html`：`?demo=1&to=<頁>`（白名單 b1、ch、svp、wall、b4、pl、shop、lineo、m2），家人帳號登入後 `deepLink()` 直接 `go(k)`，用一次就從網址拿掉；帶 `to=` 時寫入 `jjj_g_off`，導覽不自動跳出。
+  - `supabase/functions/line-webhook/index.ts`：`app(to)` 只接白名單，其他一律回 Demo 首頁；會員綁定卡改「按下方按鈕，選陳小姐登入，就會打開綁定頁，把 6 碼傳到這裡就完成。」＋「打開綁定頁」；長輩關懷卡加「看長輩關懷」；預約卡按鈕改「預約門市諮詢」。
+  - 測試：`tests/unit/line-demo.test.mjs`（5 項）、`e2e/tests/line-deeplink.spec.js`（9 案）；全套 292 過、2 略過；check 19 過。
+- Overture 建物資料：民族店一帶輪廓粗、沒有樓層，服務地圖不改；「門牌資料」想法留到決選後。
+
+### 0-C LINE 按鈕對應頁（第 6 版）
+| 按鈕 | to= | 頁面標題 |
+|---|---|---|
+| 居家診斷、門市型錄、歡迎訊息 | b1 | 居家評估 |
+| 長輩關懷 | ch | 長輩關懷 |
+| 安裝進度（含示範林媽媽家卡） | svp | 服務進度 |
+| 揪心願 | wall | 大家的心願 |
+| 預約門市、查詢門市 | b4 | 預約門市 |
+| 線上購物 | shop | 線上購物 |
+| 會員綁定 | lineo | 揪居家｜五子登科（會員中心那列叫「加入Line好友」） |
+| 還沒有長輩家 | m2 | 揪居家 |
+| App 下載、找真人、揪問 AI 常見問題 | （無） | Demo 首頁 |
+
+### 0-D 環境提醒（12/08 實測）
+- 背景子 agent 改程式會被系統擋（worktree 隔離與一般背景都被拒），改在前景做；chore-runner 背景合併可以。
+- 本機全套：`/tmp/pwtour/pw.config.js`（port 8785，根目錄指到工作副本）約 11 分鐘；新視窗要自己重建這份設定（見第 9 節）。
+- `gh api` 開 PR、合併（GraphQL 被擋）；Supabase 用 MCP 部署，shell 連不到 supabase.co。
+
+## 0-舊. 12/08 13:40 的版本（保留參考）
+
+**12/08 13:40：PR #150 已合併 main（導覽以外全部上線，新導覽先藏）；#151 LINE 改接 Demo 版已部署，14:45 再修「還沒有長輩家」（第 5 版）；#154 示範時間在 main 先藏（?tour=week 才出現），已合併 main 240d315。等使用者手機驗收 LINE。**
 
 **現況：第 1～6 項都已併進 `preview-1208`（#139～#144；#144 補林媽媽家報價 v1、量測統一 92／2／5；#146 S41 #49 標題、S43 每案服務貢獻、S44 試點 5 指標、供應商端靠右；#148 S42 導覽預設快版 13 步），測試全過、兩份印樣已重拍。只剩第 7 步：等使用者用預覽網址試用、說「合併」，再把 preview-1208 開 PR 併進 main（C3）。** 待確認的差異見 `docs/STATUS.md`「12/08 預覽分支」。
 
@@ -153,3 +315,20 @@ S21（Demo 綁定 LINE 與推播、揪揪大腦合一、AR 正式版、揪夜安
 - `gh api` 對 Innovation-Design 要先用 add_repo（access＝push）掛上 repo 才有權限。
 - 畫布「揪居家｜示意總表 2」：S19_login、S20_xptpl、S21_line_ar（第 1 版）、S21_line_ar_v2（第 2 版，x=1800）、S21_impl（實作截圖）。發布流程：`upload_asset`（檔案放 /home/claude 下）→ `read_file` 取 `project/canvas.json` → 產生 `project/*.dc.html` 與 canvas.json → `publish_files`（patch，base_version＝最新版）。
 - Claude 記憶：各帳號記憶不互通；12/07 前的決定記在前一個帳號的專案記憶 `areas/innoconnect-2026.md`，12/07 起本帳號記在 claude.ai Project「Innoconnect 2026+」的 `areas/jiujujia-proposal.md`。換帳號時以本檔與 STATUS 為準。
+
+## 12/09 P0 案件版本／狀態切片（尚未合併）
+- 已依使用者確認的示意實作，示意與差異文件是 `docs/design/案件詳情P0_1209/案件版本狀態示意與差異.md`；修改前副本在 `docs/context/舊版/案件詳情P0_1209/`。
+- `store.js` 新增 `case_lifecycle` 表與生命週期 API。`archive` 封存案件並保留歷程；`reopen_aftercare` 將案件重新開啟為售後。門市店員限本門市，總部可操作全部。
+- `store2.js` 案件列表預設排除封存，`include_archived=1` 可查詢；`store11.js` 示範時間補正層不會重新插入已封存的林媽媽家。
+- `consultant.html` 案件詳情新增「案件狀態與操作」卡，顯示報價／圖面版本鎖定提示，提供封存與重新開啟售後。
+- 測試：`node --check`（store.js、store2.js、store11.js、industry.spec.js）、`git diff --check`、industry Playwright 9/9。測試產物已清除。
+- 未執行 merge、rebase、push；未改動 Live、LINE，也未開始 P1～P3。
+
+
+## 12/09 01:37 實際完整介面截圖
+
+案件版本／狀態 P0 切片已依使用者要求產出實際 UI 截圖，不再只有文字示意。檔案位於 `docs/design/案件詳情P0_1209/完整介面截圖/`，共 10 張 PNG：案件列表，以及案件詳情的案件摘要、揪揪評估、空間與成果、改善方案、商品與款式、報價、確認與同意、工單與排程、驗收與售後。
+
+截圖以 Demo 門市店員端登入流程擷取，desktop viewport 為 1440×900；案件詳情使用完整頁面長截圖。已移除自動導覽浮層、遮罩與標註框，並讀取檢查代表畫面。截圖索引已補入 `docs/design/案件詳情P0_1209/案件版本狀態示意與差異.md`。
+
+本次沒有改動正式程式、Live、LINE 或資料路徑，也沒有執行 merge、rebase、push。所有修改與截圖仍在 `stage2-solution-packs-1208`，`preview-1208` 仍只是整合目標，等待使用者確認後由使用者親自合併。

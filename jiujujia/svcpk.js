@@ -11,7 +11,7 @@
 (function () {
   const PK = {
     // 12/07 S25：名稱、範圍、圖片、順序改讀 plans.js（JJJPLAN）
-    scenes: (window.JJJPLAN ? JJJPLAN.list : []).map(p => ({ k: p.n, s: p.s, open: p.need ? 0 : 1, img: p.img })),
+    scenes: (window.JJJPLAN ? JJJPLAN.list : []).map(p => ({ ...p, k: p.n, s: p.s, open: p.need ? 0 : 1 })),
     // 揪夜安的三種服務包
     packs: [
       { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',
@@ -55,6 +55,12 @@
   }
   const PR = () => (window.JJJFS && window.JJJFS.pkPrices ? window.JJJFS.pkPrices() : {});
   const $p = (k, u) => { const v = PR()[k]; if (v == null) return '門市報價'; if (v === 0) return k === 'fix_visit' ? '免費' : '現場報價'; return '$' + v.toLocaleString('en-US') + (u === '次' ? '' : '／' + u); };
+  const packsFor = sc => sc && sc.packs && sc.packs.length ? sc.packs : PK.packs;
+  const assessment = sc => {
+    const a = sc && sc.assessment;
+    if (!a) return '';
+    return `<div class="zpc zdiag"><h3>${esc(a.title)}</h3><div class="zsub">依居家評估結果，先確認風險再決定商品與施工</div><div class="zsec">要先確認的地方</div><ul>${a.checks.map(([n, d]) => `<li><b>${esc(n)}</b>｜${esc(d)}</li>`).join('')}</ul><div class="znote"><b>關懷規則：</b>${esc(a.care)}</div></div>`;
+  };
   const prices = p => (p.pr || []).length ? `<div class="zsec">價格</div><div>${p.pr.map(([n, k, u]) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #F0F0F0"><span>${esc(n)}</span><b>${$p(k, u)}</b></div>`).join('')}${p.id === 'add' ? `<div class="zsub" style="margin-top:4px">另外排時間到府加收基本出工費 ${$p('base', '次')}</div>` : ''}</div>` : '';
   const im = x => { const m = PK.pimg.find(([k]) => x.indexOf(k) === 0); return m ? `<img src="${m[1]}" alt="" onerror="this.remove()" style="width:36px;height:36px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
   const det = p => prices(p) + `<div class="zsec">包含</div><ul>${p.inc.map(x => `<li>${im(x)}${esc(x)}</li>`).join('')}</ul>
@@ -67,8 +73,9 @@
   // 消費者：場域服務包
   V.spk = () => {
     const i = S.pkScene | 0, sc = PK.scenes[i], O = S.pkOpen || {};
-    const body = sc.open ? PK.packs.map(p => pcard(p, O[p.id])).join('') + `<div class="pad"><button class="btn" data-go="rb">預約師傅到府</button><div class="muted" style="font-size:.88em;margin-top:6px;text-align:center">選「修繕安裝」，加裝包在第 3 步一起勾</div></div>`
-      : xp(PK.packs.map(p => pcard(p, false)).join(''));
+    const packs = packsFor(sc);
+    const body = sc.open ? assessment(sc) + packs.map(p => pcard(p, O[p.id])).join('') + `<div class="pad"><button class="btn" data-go="rb">預約師傅到府</button><div class="muted" style="font-size:.88em;margin-top:6px;text-align:center">選「修繕安裝」，加裝包在第 3 步一起勾；長輩本人同意後才施工</div></div>`
+      : xp(assessment(sc) + packs.map(p => pcard(p, false)).join(''));
     return `${hdr('服務包')}<div class="scroll zpk" style="padding-top:12px">
       <div class="zpkh" style="background-image:url('${sc.img}');background-size:205% auto;background-position:100% 50%"><b>${esc(sc.k)}｜${esc(sc.s)}</b></div>
       <div class="zchips" role="group" aria-label="場域">${PK.scenes.map((x, j) => `<button data-pks="${j}" aria-pressed="${j === i}">${esc(x.k)}</button>`).join('')}</div>${body}</div>`;
@@ -77,21 +84,23 @@
   V.tpk = () => `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>可以接的場域</h1></div><div class="scroll k3 zpk">
     <div class="zsm" style="margin:10px 16px 0">門市只會派你已開通的服務包；居家改善包要上完進階課</div>
     ${PK.scenes.map((x, j) => { const row = `<div class="zc" style="display:flex;gap:12px;align-items:center"><div style="width:72px;height:54px;border-radius:8px;background:url('${x.img}') 100% 50%/205% auto;flex:none"></div><div style="flex:1"><b>${esc(x.k)}</b><div class="zsm">${esc(x.s)}</div>
-      ${x.open ? `<div style="margin-top:4px">${PK.packs.map(p => `<span role="button" tabindex="0" data-tpkp="${p.id}" style="cursor:pointer;display:inline-block;margin:2px 4px 0 0" class="${p.id === 'fix' ? 'zgray' : 'zgood'}">${esc(p.n)}${p.id === 'fix' ? '｜上課中' : '｜已開通'}</span>`).join('')}</div>` : ''}</div></div>`; return x.open ? row : xp(row); }).join('')}</div>`;
-  V.tpk2 = () => { const p = PK.packs.find(x => x.id === S.tpkp) || PK.packs[0]; return `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>揪夜安｜${esc(p.n)}</h1></div><div class="scroll k3 zpk"><div class="zpc">${esc(p.how)}<div class="zmeta"><span>${esc(p.time)}</span><span>${esc(PK.warranty)}</span></div>${det(p)}</div></div>`; };
+      ${x.open ? `<div style="margin-top:4px">${packsFor(x).map(p => `<span role="button" tabindex="0" data-tpkp="${p.id}" data-tpkscene="${j}" style="cursor:pointer;display:inline-block;margin:2px 4px 0 0" class="${p.id === 'fix' ? 'zgray' : 'zgood'}">${esc(p.n)}${p.id === 'fix' ? '｜上課中' : '｜已開通'}</span>`).join('')}</div>` : ''}</div></div>`; return x.open ? row : xp(row); }).join('')}</div>`;
+  V.tpk2 = () => { const sc = PK.scenes[S.pkScene | 0] || PK.scenes[0], p = packsFor(sc).find(x => x.id === S.tpkp) || packsFor(sc)[0]; return `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>${esc(sc.k)}｜${esc(p.n)}</h1></div><div class="scroll k3 zpk"><div class="zpc">${esc(p.how)}<div class="zmeta"><span>${esc(p.time)}</span><span>${esc(PK.warranty)}</span></div>${det(p)}</div></div>`; };
   ['spk', 'tpk', 'tpk2'].forEach(v => { if (['tpk', 'tpk2'].includes(v) && J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-pks]'); if (s) { S.pkScene = +s.dataset.pks; S.pkOpen = {}; J.render(); return; }
+    const ss = e.target.closest('[data-spkscene]'); if (ss) { S.pkScene = +(ss.dataset.spkscene || 0); S.pkOpen = {}; S.stack.push('spk'); J.render(); return; }
     const x = e.target.closest('[data-pkx]'); if (x) { const O = S.pkOpen || (S.pkOpen = {}); O[x.dataset.pkx] = !O[x.dataset.pkx]; J.render(); return; }
-    const t = e.target.closest('[data-tpkp]'); if (t) { S.tpkp = t.dataset.tpkp; S.stack.push('tpk2'); J.render(); return; }
-    const g = e.target.closest('[data-spkgo]'); if (g) { S.pkScene = 0; S.pkOpen = {}; S.stack.push('spk'); J.render(); }
+    const t = e.target.closest('[data-tpkp]'); if (t) { S.tpkp = t.dataset.tpkp; if (t.dataset.tpkscene !== undefined) S.pkScene = +t.dataset.tpkscene; S.stack.push('tpk2'); J.render(); return; }
+    const g = e.target.closest('[data-spkgo]'); if (g) { S.pkScene = +(g.dataset.spkscene || 0); S.pkOpen = {}; S.stack.push('spk'); J.render(); }
   }, true);
   // 入口：情境方案揪夜安卡片、師傅帳號頁
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
     if ((v === 'x35' || v === 'x35d') && !view.querySelector('[data-spkgo]')) {
-      const sc = view.querySelector('.scroll'); if (!sc) return;
-      const b = `<div class="pad" style="padding-top:4px"><button class="btn ghost" data-spkgo="1">揪夜安服務包：包含什麼、不包含什麼</button></div>`;
-      sc.insertAdjacentHTML(v === 'x35d' ? 'beforeend' : 'afterbegin', b);
+      const viewRoot = view.querySelector('.scroll'); if (!viewRoot) return;
+      const i = Number((J.S && J.S.scen) || 0), scene = PK.scenes[i] || PK.scenes[0];
+      const b = `<div class="pad" style="padding-top:4px"><button class="btn ghost" data-spkgo="1" data-spkscene="${i}">${esc(scene.k)}服務包：包含什麼、不包含什麼</button></div>`;
+      viewRoot.insertAdjacentHTML(v === 'x35d' ? 'beforeend' : 'afterbegin', b);
     }
     if (v === 'tacct' && !view.querySelector('[data-t3go="tpk"]')) {
       const r = view.querySelector('[data-t3go="ta2"]'); if (!r) return;
