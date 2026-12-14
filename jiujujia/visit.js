@@ -78,7 +78,7 @@
 .vs .vsc[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:#FFF5F7;font-weight:700}
 .vs .vsi{width:100%;margin-top:10px;border:1.5px solid #D8D2CC;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
 .vs .pl{color:var(--muted);font-size:.85em;align-self:center}
-.vs .bar{padding:12px 20px}.vs .bar .btn{margin:0 0 8px}
+.vs .bar{padding:12px 20px;height:auto;overflow:visible;background:none;border-radius:0} /* S68 12/14：和全域進度條 .bar（高 6px、隱藏）撞名，確認預約按鈕被切掉 */.vs .bar .btn{margin:0 0 8px}
 .vs .ch{display:flex;gap:8px;margin:12px 20px 0;align-items:flex-start}.vs .ch img.av{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover}
 .vs .me{margin:12px 20px 0;display:flex;justify-content:flex-end}.vs .me span{background:var(--brand);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 14px;max-width:84%;font-size:.92em;line-height:1.5}
 .vs .ans{background:var(--card);border-radius:14px;padding:12px 14px;flex:1;min-width:0;line-height:1.6;font-size:.92em}
@@ -92,6 +92,7 @@
 .vs h3.vh{margin:18px 20px 0;text-align:center;font-size:1em}
 .vs .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 20px 0}
 .vs .pk{background:var(--card);border-radius:14px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.vs .s28rec .pk{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 14px;overflow:visible} /* S68 12/14：「換一個」按鈕和商品卡 .pk 撞名，字擠在上緣 */
 .vs .pk .im{width:100%;aspect-ratio:1/1;object-fit:cover;background:#EEE;display:block;border:0;padding:0;cursor:pointer}
 .vs .pk .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}.vs .pk .bd b{font-size:.88em;line-height:1.35}
 .vs .pk .why{font-size:.74em;border:1px solid #BFDCC9;color:#1E6B3A;border-radius:4px;padding:1px 6px;align-self:flex-start}
