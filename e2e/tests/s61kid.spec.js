@@ -96,8 +96,8 @@ test('家人報名、示範抽籤、我的活動有報到 QR；店員報到後�
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
   await page.click('#nav [data-tab="kidkpi"]');
   await expect(page.locator('[data-kidkpi] .kpi')).toHaveCount(6);
-  const k1 = await kpi(page), num = s => +String(s).match(/正取 (\d+)/)?.[1] ?? +String(s).split(/[／｜]/)[0].replace(/[^\d]/g, '');
-  expect(num(k1['報名組數'])).toBe(num(k0['報名組數']) + 1);
+  const k1 = await kpi(page), num = s => +(String(s).replace(/,/g, '').match(/^\D*(\d+)/) || [0, 0])[1];
+  expect(num(k1['報名組數（正取＋候補／名額）'])).toBe(num(k0['報名組數（正取＋候補／名額）']) + 1);
   expect(num(k1['捐出公益金額'])).toBe(num(k0['捐出公益金額']) + 100);
   await expect(page.locator('[data-kidrows] tr', { hasText: '1/09（六）10:00' })).toContainText('6／10');
   // 夥伴費率表：三層、金額待議定

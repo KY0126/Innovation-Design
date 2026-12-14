@@ -17,7 +17,7 @@ test('總部活動成效：滿意度、帶動成交欄位、正取＋候補、�
   await expect(page.locator('[data-kidkpi] .kpi')).toHaveCount(6);
   const k = await kpi(page);
   expect(k['場次']).toBe('8 場');
-  expect(k['報名組數']).toMatch(/^正取 \d+＋候補 3／名額 96$/);
+  expect(k['報名組數（正取＋候補／名額）']).toMatch(/^\d+＋3／96$/);
   await expect(page.locator('[data-kidrows] thead')).toContainText('滿意度');
   await expect(page.locator('[data-kidrows] thead')).toContainText('帶動成交');
   // 1/16 場：名額 12、正取 12、候補 3，不顯示超過名額的數字

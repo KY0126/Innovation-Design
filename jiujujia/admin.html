@@ -3,7 +3,7 @@
 <head>
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261207c"></script><script src="live.js?v=20261130d"></script>
 <script src="backend.js?v=20261214rv"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214cl"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214rv"></script><script src="jiujiu-kb.js?v=20261214kb"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
 <script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="shop.js?v=20261214all"></script><script src="shelf.js?v=20261214b"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1408,7 +1408,7 @@ V.pkp=()=>{const D=LD.pkp;if(!D)return '<div class="panel pb c-mu">載入中…<
  ${ed?'<div style="margin-top:12px"><button class="b" data-pkpsave="1">儲存價格</button></div>':''}
  <div class="c-mu" style="margin-top:10px;font-size:13px">參考預設依同業行情：扶手安裝每支 600～1,000 元（PRO360 行情）、基本出工費 750 元（特力屋）、居家安全方案設定費 500～4,000 元（中華電信）。</div></div></div>`};
 V.kidkpi=()=>{const D=LD.kid;if(!D)return '<div class="panel pb c-mu">載入中…</div>';const $=n=>'$'+Number(n||0).toLocaleString(),one=!!(ME&&ME.store);
- const K=[['場次',D.sessions+' 場'],['報名組數',`正取 ${D.regs}${D.wait?`＋候補 ${D.wait}`:''}／名額 ${D.capacity}`],['報到率',D.rate+'%'],['活動後 30 天內做居家診斷',D.diag+' 組｜'+D.diag_rate+'%'],['活動折價券使用',D.cp_used+' 張｜'+D.cp_rate+'%'],['捐出公益金額',$(D.donate)]];
+ const K=[['場次',D.sessions+' 場'],['報名組數（正取＋候補／名額）',`${D.regs}${D.wait?`＋${D.wait}`:''}／${D.capacity}`],['報到率',D.rate+'%'],['活動後 30 天內做居家診斷',D.diag+' 組｜'+D.diag_rate+'%'],['活動折價券使用',D.cp_used+' 張｜'+D.cp_rate+'%'],['捐出公益金額',$(D.donate)]];
  return `<div class="panel" style="margin-bottom:10px"><div class="pb"><div style="font-size:18px;font-weight:700">活動成效｜冬季親子活動 一日小師傅</div><div class="c-mu" style="font-size:13px;margin-top:2px">${esc(D.period)}｜高雄試點 ${D.stores.length} 店｜示範資料，正式上線後自動統計</div>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${one?'':[['','全部門市']].concat(D.stores.map(x=>[x.store,x.short])).map(([k,n])=>`<button class="b" data-kst="${esc(k)}" aria-pressed="${(LD.kst||'')===k}">${esc(n)}</button>`).join('')}<span style="width:14px"></span>${[['cur','本季'],['prev','上一季']].map(([k,n])=>`<button class="b" data-ksn="${k}" aria-pressed="${(LD.ksn||'cur')===k}">${n}</button>`).join('')}</div></div></div>
  <div class="kpis" data-kidkpi="1" style="grid-template-columns:repeat(6,minmax(0,1fr))">${K.map(([l,v])=>`<div class="kpi panel"><div class="l">${l}</div><div class="v" style="font-size:${String(v).length>12?15:20}px;font-weight:700;${String(v).length>12?'':'white-space:nowrap'}">${v}</div></div>`).join('')}</div>
