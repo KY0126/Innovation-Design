@@ -98,7 +98,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   const SYM = { fix: ['異音', '不運轉', '漏水', '不冷／不熱', '有異味', '其他'], care: ['冷氣清洗', '家電健檢', '揪夜安設備換電池', '揪夜安設備健檢'], ins: ['安裝新的', '壞了要換', '位置要移', '其他'] };
   const INS = [['mat', '止滑墊、防滑處理', '貼止滑墊，$800 起', 'rail_toilet', 0], ['rail', '浴室或走道扶手', '多向性扶手，$800／支起', 'rail_toilet', 0], ['light', '燈具、插座、開關', '吸頂燈、插座、開關，$800 起', 'ceiling_light', 0], ['water', '水龍頭、馬桶、水管', '衛浴與水五金，$800 起', 'faucet', 0], ['acmv', '空調移機', '拆、運、裝套餐 $6,000／組', 'ac_move', 0], ['reno', '浴室改造（拓寬門、拆浴缸）', '改造工程，先到府場勘再報價', 'after', 1]];
   const INSf = k => INS.find(x => x[0] === k) || INS[0];
-  const CARE_FEE = { 冷氣清洗: ['分離式清洗', '$2,500（示範）'], 家電健檢: ['到府健檢', '$800（示範）'], 揪夜安設備換電池: ['揪夜安設備換電池', '月費方案內含'], 揪夜安設備健檢: ['揪夜安設備健檢', '月費方案內含'] };
+  const CARE_FEE = { 冷氣清洗: ['分離式清洗', '$2,500（示範）'], 家電健檢: ['到府健檢', '$800（示範）'], 揪夜安設備換電池: ['揪夜安設備換電池', '組合包內含'], 揪夜安設備健檢: ['揪夜安設備健檢', '組合包內含'] };
   const STAFF = ['王小明', 'Digital City 高雄民族店', '今天 18:00 前'];
   const newBk = (t, o) => (S.s28 && delete S.s28.bk5, S.bk = Object.assign({ t, step: 0, dev: null, oth: null, othOpen: false, sym: [], desc: '', item: null, slot: null, ck: {}, ask: null }, o || {}));
   const B = () => S.bk || newBk('fix');

@@ -11,9 +11,9 @@
   const LCOL = { r: '#D93025', y: '#F2A900', g: '#2FA36B' };
   const PIMG = n => /夜燈/.test(n) ? 'pk/p_nightlight.jpg' : /門窗/.test(n) ? 'pk/p_doorsensor.jpg' : /作息|插座/.test(n) ? 'pk/p_gateway.jpg' : /燈條/.test(n) ? 'pk/p_lightstrip.jpg' : 'pk/p_nightlight.jpg';
   const aimg = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
-  const ASK = [['morning', '早上', '晨起平安確認', '早上該起床卻沒動靜，LINE 通知家人。', '門窗感測 1、人體感測 1', 'pk/p_doorsensor.jpg'],
+  const ASK = [['morning', '早上', '晨起平安確認', '早上該起床卻沒動靜，LINE 通知家人。', 'WiZ 動作感應器 1', 'pk/p_doorsensor.jpg'],
     ['power', '用電', '用電異常提醒', '電器長時間沒關或用電突然變多時提醒。', '智慧插座 3、溫度感測 1', 'pk/p_gateway.jpg'],
-    ['appl', '家電', '家電保養、換新', '不在月費內，需要時單次預約。下面是這次順便看到的：', '依家電檔案判斷', '']];
+    ['appl', '家電', '家電保養、換新', '不在組合包內，需要時單次預約。下面是這次順便看到的：', '依家電檔案判斷', '']];
   const asks = () => S.b3Ask || (S.b3Ask = {});
   const askN = () => Object.keys(asks()).filter(k => asks()[k]).length;
   const EN = () => esc((S.ctx && S.ctx.elder) || (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩');

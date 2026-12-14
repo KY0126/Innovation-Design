@@ -88,7 +88,7 @@
     return `<div data-zonemap="1"><div class="sec">空間與方案<span class="muted" style="font-weight:400;font-size:.85em">　點選區域，查看可加購的方案</span></div>${ug}<div class="zmap${up ? ' dim' : ''}"><div style="position:relative"><img src="home/tpl/A_2d.png" alt="公版區域圖">${z}</div></div>${cards}</div>`;
   }
   // 同心圓看不懂：換成「方案內容」清單（已包含／之後可加）
-  const DESC = { 家電檔案: '保固、電量提醒自動登錄', 夜間動線照明: '感應夜燈 3、門窗感測 2、智慧插座 1', 晨起平安確認: '門窗感測 1、人體感測 1', 用電異常提醒: '智慧插座 3、溫度感測 1', 門檻提示燈條: '浴室門口，夜間自動亮起', 異常時依序通知家人: '先問長輩，再通知家人與第二聯絡人', '影像確認（選配）': '走廊或門口攝影機，平常不上傳', 家電保養: '擴展期開放', 家電換新: '擴展期開放' };
+  const DESC = { 家電檔案: '保固、電量提醒自動登錄', 夜間動線照明: '感應夜燈 3、WiZ 動作感應器 1、WiZ 全彩球泡 1', 晨起平安確認: 'WiZ 動作感應器 1', 用電異常提醒: '智慧插座 3、溫度感測 1', 門檻提示燈條: '浴室門口，夜間自動亮起', 異常時依序通知家人: '先問長輩，再通知家人與第二聯絡人', '影像確認（選配）': '走廊或門口攝影機，平常不上傳', 家電保養: '擴展期開放', 家電換新: '擴展期開放' };
   function planList(view) {
     const svg = [...view.querySelectorAll('svg[role=img]')].find(x => /同心圓/.test((x.querySelector('title') || {}).textContent || '')); if (!svg) return;
     const wrap = svg.parentElement, col = svg.nextElementSibling; if (!col) return;

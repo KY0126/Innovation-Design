@@ -76,7 +76,7 @@ async function who(sb: ReturnType<typeof db>, lineId: string): Promise<Who> {
 const PHASE = ["還沒開始評估", "已預約門市諮詢", "門市店員在準備方案", "方案已確認，等待安裝", "已安裝，關懷中"];
 const tw = (iso: string | null) => { if (!iso) return ""; const d = new Date(new Date(iso).getTime() + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
 const slotLabel = (s: string | null) => { if (!s) return "待排定"; const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(s); if (!m) return s; const wd = "日一二三四五六"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()]; return `${+m[2]}/${+m[3]}（${wd}）${m[4]}`; };
-const DEMO_INSTALL = card("示範｜林媽媽家的安裝進度", "示範｜林媽媽家的安裝進度", ["門市諮詢：高雄民族店", "方案：林媽媽 12/01 本人確認，一次 9,400 元、月費 299 元", "到府安裝：第 7 天吳師傅、陳師傅到府，林媽媽逐區驗收完成", "在 Demo 用「示範時間」切換第 1、7、30 天與半年後，可以看每個階段"], [{ label: "打開揪居家 Demo", uri: app("svp") }]);
+const DEMO_INSTALL = card("示範｜林媽媽家的安裝進度", "示範｜林媽媽家的安裝進度", ["門市諮詢：高雄民族店", "方案：林媽媽 12/01 本人確認，揪夜安組合包｜夜燈＋防滑＋扶手組＋斜坡墊、把手，一次付清 9,399 元，不收月費", "到府安裝：第 7 天吳師傅、陳師傅到府，林媽媽逐區驗收完成", "在 Demo 用「示範時間」切換第 1、7、30 天與半年後，可以看每個階段"], [{ label: "打開揪居家 Demo", uri: app("svp") }]);
 const NEED_HH = card("先建立長輩家", "還沒有長輩家", ["登入後先建立長輩家，或用家人給的邀請碼加入。"], [{ label: "建立或加入長輩家", uri: app("m2") }]);
 
 // ── 圖文選單 12 格 ──
@@ -114,7 +114,7 @@ async function tile(sb: ReturnType<typeof db>, k: string, u: Who): Promise<unkno
       const ph = u.h.phase || 0, lines = [`目前階段：${PHASE[Math.min(ph, 4)]}`];
       const c = (bk || []).find((b: any) => b.kind === "門市諮詢"), ins = (bk || []).find((b: any) => b.kind === "到府安裝");
       if (c) lines.push(`門市諮詢：${slotLabel(c.slot_start)}｜${String(c.store || "").replace("Digital City ", "")}｜${c.status}`);
-      if (pl && pl.length) lines.push(`方案：${pl[0].status}｜月費 ${pl[0].monthly} 元、一次 ${pl[0].one_time} 元`);
+      if (pl && pl.length) lines.push(`方案：${pl[0].status}｜${Number(pl[0].monthly) > 0 ? `月費 ${pl[0].monthly} 元、` : ""}一次 ${pl[0].one_time} 元`);
       if (ins) lines.push(`到府安裝：${ins.status}${ins.slot_start ? "｜" + slotLabel(ins.slot_start) : ""}`);
       if (!c && !ins && !(pl && pl.length)) lines.push("還沒有預約或方案，可以先做居家診斷。");
       return [card("安裝進度", `${u.h.elder_name}家｜安裝進度`, lines, [{ label: "看完整進度", uri: app("svp") }])];
@@ -127,11 +127,11 @@ async function tile(sb: ReturnType<typeof db>, k: string, u: Who): Promise<unkno
       }
       return [card("預約門市免費諮詢", "預約門市免費諮詢", ["做完居家診斷後就能預約，門市店員會帶著結果跟您討論改善方式。", ...STORES.map((s) => `・${s[0].replace("Digital City ", "")}：${s[2]}`)], [{ label: "預約門市諮詢", uri: app("b4") }, { label: "門市資訊", text: "查詢門市", primary: false }])];
     }
-    case "揪問 AI": return [asJJ(text("嗨，我是揪揪，揪居家的 AI 顧問。可以直接打字問我，例如：\n・揪夜安月費多少？\n・會不會裝鏡頭？\n・長輩不同意可以裝嗎？\n・安裝要多久？\n・家電壞了怎麼報修？\n回答不了的，我會幫您轉給門市店員。", ["揪夜安月費多少？", "會不會裝鏡頭？", "長輩不同意可以安裝嗎？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"]))];
-    case "門市型錄": return [card("方案型錄", "揪居家方案型錄", ["揪夜安｜基本方案 每月 299 元：臥室到浴室的感應夜燈與夜間關懷", "揪夜安｜安心方案 每月 449 元：加第二聯絡人與夜間語音確認", "加購場域：揪食光 +200、揪團聚 +150、揪清爽 +100", "揪全家｜全屋套餐 每月 699 元，首年設定費減免", "月付不綁約；正式金額以門市店員送出的正式報價為準。"], [{ label: "先做免費居家診斷", uri: app("b1") }, { label: "設定費怎麼算？", text: "設定費怎麼算？", primary: false }])];
+    case "揪問 AI": return [asJJ(text("嗨，我是揪揪，揪居家的 AI 顧問。可以直接打字問我，例如：\n・揪夜安組合包多少錢？\n・會不會裝鏡頭？\n・長輩不同意可以裝嗎？\n・安裝要多久？\n・家電壞了怎麼報修？\n回答不了的，我會幫您轉給門市店員。", ["揪夜安組合包多少錢？", "會不會裝鏡頭？", "長輩不同意可以安裝嗎？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"]))];
+    case "門市型錄": return [card("方案型錄", "揪居家方案型錄", ["揪夜安｜夜燈組 3,399 元", "揪夜安｜夜燈＋防滑組 5,299 元（主推）", "揪夜安｜夜燈＋防滑＋扶手組 6,799 元", "師傅到府設定費免收，一次付清、不收月費", "揪全家全屋套餐於擴展期開放", "正式金額以門市店員送出的正式報價為準。"], [{ label: "先做免費居家診斷", uri: app("b1") }, { label: "設定費怎麼算？", text: "設定費怎麼算？", primary: false }])];
     case "查詢門市": return [card("試辦門市", "揪居家試辦門市（高雄）", STORES.map((s) => `・${s[0]}：${s[1]}；可預約 ${s[2]}`), [{ label: "預約門市免費諮詢", uri: app("b4") }])];
     case "線上購物": return [card("線上購物", "線上購物", ["在揪居家的「線上購物」可以買夜燈、止滑墊、扶手等照顧小物，大型家電由師傅到府安裝。", "訂單和保固都在會員中心查得到。"], [{ label: "去逛逛", uri: app("shop") }])];
-    case "折價券": return [text("試辦期間沒有發折價券，改成這些優惠：\n・居家診斷與門市諮詢免費\n・選揪全家首年設定費減免\n・邀家人一起加入，長輩家多一位聯絡人\n有新的活動會在這裡通知您。", ["揪夜安月費多少？", "設定費怎麼算？", "居家診斷", "找真人"])];
+    case "折價券": return [text("試辦期間沒有發折價券，改成這些優惠：\n・居家診斷與門市諮詢免費\n・揪夜安組合包師傅到府設定費免收\n・邀家人一起加入，長輩家多一位聯絡人\n有新的活動會在這裡通知您。", ["揪夜安組合包多少錢？", "設定費怎麼算？", "居家診斷", "找真人"])];
     case "App 下載": return [card("不用下載", "揪居家不用下載 App", ["用手機瀏覽器打開就能用，示範帳號點一下就能登入。", "想放在桌面：iPhone 用 Safari 的「分享 › 加入主畫面」；Android 用 Chrome 的「⋮ › 加到主畫面」。"], [{ label: "打開揪居家", uri: app() }])];
     case "會員綁定": {
       if (u) return [text(`您已綁定揪居家（${u.name || "會員"}）${u.hid ? "，長輩家：" + u.h.elder_name + "家" : "，還沒有長輩家"}。`, ["安裝進度", "長輩關懷", "居家診斷", "找真人"])];
@@ -158,7 +158,7 @@ function smalltalk(t: string): unknown[] | null {
   if (/^(謝謝|感謝|謝啦|thanks|thank you|3q|好的|好|ok|OK|了解|知道了)[!！~～。]*$/i.test(t)) return [text("不客氣，有問題隨時問我 😊")];
   if (/^(我很好|長輩很好|平安)$/.test(t)) return [text("收到，家人會很放心。昨晚的確認請按通知裡的「我很好」按鈕，才會記錄到揪居家。", ["長輩關懷", "找真人"])];
   if (/(笨|爛|沒用|聽不懂|答非所問|白痴)/.test(t)) return [text("抱歉沒幫上忙 🙏 換個說法再問一次，或輸入「找真人」，我轉給門市店員。", ["找真人", "揪問 AI", "居家診斷"])];
-  if (/(天氣|股票|新聞|彩券|樂透|笑話|唱歌)/.test(t)) return [text("這題我幫不上忙，我只會回答揪居家、長輩居家安全和家電服務的問題喔。", ["揪居家是什麼？", "揪夜安月費多少？", "會不會裝鏡頭？", "找真人"])];
+  if (/(天氣|股票|新聞|彩券|樂透|笑話|唱歌)/.test(t)) return [text("這題我幫不上忙，我只會回答揪居家、長輩居家安全和家電服務的問題喔。", ["揪居家是什麼？", "揪夜安組合包多少錢？", "會不會裝鏡頭？", "找真人"])];
   return null;
 }
 async function handoff(sb: ReturnType<typeof db>, u: Who, q: string) {
@@ -192,7 +192,7 @@ async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): P
     return { msgs: [asJJ(btns.length ? card(f.q, f.q, f.a, btns, [...more, "找真人"]) : text(`${f.q}\n${f.a}`, [...more, "找真人"]))], intent: "faq:" + f.q, ok: true };
   }
   if (m.near.length) return { msgs: [text("這題我不太確定，您是不是想問：\n" + m.near.map((x) => "・" + x).join("\n") + "\n點下面的問題看答案；都不是的話，輸入「找真人」我幫您轉給門市店員。", [...m.near, "找真人"])], intent: "near", ok: false };
-  return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安月費多少？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
+  return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安組合包多少錢？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
 }
 
 Deno.serve(async (req) => {

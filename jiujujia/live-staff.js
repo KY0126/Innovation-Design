@@ -74,8 +74,8 @@
     function defaultPins(sel, o = {}) {
       const L = [], F = (id, pkg, k, lb, x, y, room) => L.push({ id, pkg, k, label: lb, x, y, room, st: 'plan' });
       if (sel.night) { F('L1', 'B', 'light', '感應小夜燈｜床邊', 3.08, 1, '臥室'); F('L2', 'B', 'light', '感應小夜燈｜走道', 4.2, 3.66, '走道'); F('L3', 'B', 'light', '感應小夜燈｜浴室門口', 5.3, 3.25, '浴室');
-        F('D1', 'A', 'door', '門窗感測器｜浴室門', 4.75, 3.5, '浴室'); F('D2', 'A', 'door', '門窗感測器｜大門', 8.1, 8, '玄關'); F('BT', 'A', 'btn', '浴室緊急按鈕', 5.8, 1, '浴室'); F('GW', 'A', 'gw', '閘道器｜客廳', 6.5, 6, '客廳'); }
-      if (sel.morning) { F('M1', 'A', 'motion', '人體感測器｜客廳', 5.4, 6.4, '客廳'); F('D3', 'A', 'door', '門窗感測器｜臥室門', 2, 3.5, '臥室'); }
+        F('D1', 'A', 'door', 'WiZ 動作感應器｜浴室門口', 4.75, 3.5, '浴室'); F('D2', 'A', 'door', '門窗感測器｜大門', 8.1, 8, '玄關'); F('BT', 'A', 'btn', 'KINYO 床邊呼叫鈴｜浴室', 5.8, 1, '浴室'); F('GW', 'A', 'gw', 'WiZ 全彩球泡｜客廳', 6.5, 6, '客廳'); }
+      if (sel.morning) { F('M1', 'A', 'motion', 'WiZ 動作感應器｜客廳', 5.4, 6.4, '客廳'); F('D3', 'A', 'door', 'WiZ 動作感應器｜臥室門口', 2, 3.5, '臥室'); }
       if (o.threshold != null && o.threshold > 0.5) F('N1', 'B', 'strip', `門檻提示燈條｜浴室門檻 ${o.threshold} cm`, 5.15, 3.5, '浴室');
       return L;
     }
@@ -205,7 +205,7 @@
       const th = as[0] ? u5(as[0]).measures.threshold_cm : null;
       const pins = Array.isArray(body.pins) ? cleanPins(body.pins) : defaultPins(sel, { threshold: th });
       await rpc('add_plan_version', { p_hid: h.id, p_plan: p.id, p_pins: pins, p_status: '草稿', p_reason: '門市店員建立方案' });
-      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '門市店員送出改善方案', p_body: `一次性 ${tot.one} 元，月費 ${tot.m} 元；請和長輩一起確認`, p_link: 'plan' });
+      await rpc('notify_household', { p_household: h.id, p_kind: 'plan', p_title: '門市店員送出改善方案', p_body: `一次付清 ${tot.one} 元${tot.m > 0 ? `，月費 ${tot.m} 元` : '，不收月費'}；請和長輩一起確認`, p_link: 'plan' });
       await audit('建立方案', Ce(h), `一次性 ${tot.one}／月費 ${tot.m}`);
       return J({ ok: true, totals: tot, household: Ce(h) });
     });

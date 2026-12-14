@@ -216,7 +216,7 @@
       ${K.spec()}
       ${K.acc([['c_inc', '包含項目', `可直接買 ${L.F.length} 項${L.est.length ? `、丈量後報價 ${L.est.length} 項` : ''}`, estCard(L, `<div class="v5tg"><span>安裝方式：${e(MOUNT[ST.mount].n)}</span></div>`, true)], ['c_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需改電線或打孔 +300 起，先報價經你同意才施工。'], ['c_flow', '服務流程', '', K.flow()], ['c_faq', '常見問題', '', K.faq()], ['c_after', '售後合計', '延保、回收、健檢', '設備保固 5 年、施工 1 年；舊機回收廢四機一對一免費；延長保固與年度健檢可加購。']])}
       <div class="card" style="padding:4px 14px"><button class="v5lk" data-v5fine style="text-align:left">計價與保固說明 ${MORE_FINE ? '︿' : '›'}</button>${MORE_FINE ? `<div style="padding-bottom:10px"><div class="muted" style="font-size:14px;margin-top:4px">需要動工的項目由施工師傅先完成，安裝師傅再安裝設備；完工後依實際條件重新判定燈號。</div>
-        <div class="muted" style="font-size:14px;margin-top:4px">計價方式：設備與長輩關懷月費以場域計價；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>` : ''}</div>
+        <div class="muted" style="font-size:14px;margin-top:4px">計價方式：組合包一次付清（不收月費）；地板、門檻等工程依 AR 量出的尺寸計價（地板按坪、燈條按公尺），由施工師傅報價、門市店員整合。</div></div>` : ''}</div>
       <div class="card"><b>進度</b>${J.JT([['dn', '', '選方式', '各空間的改善方式已選好'], ['cu', '現在', HN ? '估價｜進行中' : '估價｜下一步', '門市店員整合成一張報價'], ['td', '', '長輩確認', '長輩本人同意才成交'], ['td', '', '施工', '施工師傅先、安裝師傅後'], ['td', '', '驗收', '長輩逐區說「沒問題」']])}
         <button class="btn ghost" data-v5elder style="width:100%;min-height:48px;margin-top:10px;font-size:16px">給長輩看的確認卡</button>
         <div class="muted" style="font-size:.82em;margin-top:6px">長輩本人同意才成交；先施工、再安裝設備。師傅施工附書面保固；符合資格者可申請長照居家無障礙改善補助，門市店員協助轉介 1966，不保證核准。</div></div>

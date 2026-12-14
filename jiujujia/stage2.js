@@ -69,7 +69,7 @@
     g += `<polyline points="${NPATH.map(([x, z]) => X(x) + ',' + Z(z)).join(' ')}" fill="none" stroke="#D4003C" stroke-width="2" stroke-dasharray="4 3"/>`;
     DEV2.forEach(([c, x, z]) => { g += `<g transform="translate(${X(x)},${Z(z)})"><circle r="9" fill="#D4003C" stroke="#fff" stroke-width="2"/><text y="4" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${c}</text></g>`; });
     return `<div class="card zmap">${tabs}<svg viewBox="0 0 290 290" style="width:100%;display:block;background:#fff" role="img" aria-label="林媽媽家 2D 平面圖：揪夜安設備位置與夜間路線">${g}</svg>
-      <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝門窗感測器　鈕＝緊急按鈕；虛線是床邊到浴室的夜間路線</div>
+      <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝WiZ 動作感應器　鈕＝KINYO 床邊呼叫鈴；虛線是床邊到浴室的夜間路線</div>
       <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，門市店員用來整合報價、師傅當施工圖底圖。</div></div>`;
   }
 
@@ -194,7 +194,7 @@
       <div class="card"><b>情境與風險</b><div class="rs" style="line-height:1.8;margin-top:4px">情境：長輩夜間走到臥室外或浴室門口後沒有回應。<br>主要風險：拍到私人空間、家人誤把影像當成持續監看、設備故障卻沒有留下處理紀錄。</div></div>
       <div class="card"><b>設備方向</b><div class="rs" style="line-height:1.8;margin-top:4px">門口或玄關一台攝影機、門口照明與既有揪夜安關懷通知。鏡頭角度由師傅現場確認，只朝門口，不拍臥室與浴室。</div></div>
       <div class="card"><b>標準安裝包</b><div class="rs" style="line-height:1.8;margin-top:4px">門口攝影機 ×1、隱私遮罩與角度設定、異常通知測試、長輩操作教學、完工前由長輩逐項確認。包含設備設定，不含鑽孔穿牆與網路線路工程。</div><div class="muted" style="font-size:.85em;margin-top:6px">約 1 小時｜設備與施工保固依正式報價</div></div>
-      <div class="card"><b>加裝包</b><div class="rs" style="line-height:1.8;margin-top:4px">門口補光燈、第二聯絡人通知、既有揪夜安門感應器串接。加裝包要和同次服務合併；需要配電或重新走線時，另行評估。</div></div>
+      <div class="card"><b>加裝包</b><div class="rs" style="line-height:1.8;margin-top:4px">門口補光燈、第二聯絡人通知、既有揪夜安動作感應器串接。加裝包要和同次服務合併；需要配電或重新走線時，另行評估。</div></div>
       <div class="card"><b>居家改善包</b><div class="rs" style="line-height:1.8;margin-top:4px">先做門口動線與視線確認，再由師傅覆核安裝位置。涉及牆面、插座、網路或遮蔽角度時，先列工項與報價，長輩本人同意後才施工。</div></div>
       <div class="card"><b>收費示意</b><div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#eee)"><span>門口攝影機設定</span><b>NT$ 2,490</b></div><div style="display:flex;justify-content:space-between;padding:5px 0"><span>影像版月費</span><b>NT$ 100／月</b></div><div class="muted" style="font-size:.82em;margin-top:4px">示範價格；正式金額由門市報價，尚未代表正式全面上線。</div></div>
       <div class="card" style="background:var(--note)"><b>保存與事故規則（Demo 規格）</b><div class="rs" style="line-height:1.8;margin-top:4px">平時本機錄影不上傳。只有發生異常且長輩沒有回應時，才傳一張截圖給已授權家人。截圖用途限於當次關懷處理；處理完成後由家人或門市依規則刪除。設備失聯、誤拍或權限異常時先停用，再由門市建立事故紀錄。</div></div>
