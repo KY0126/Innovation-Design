@@ -47,7 +47,7 @@
   function t3card(view) {
     const ly = view.querySelector('.scroll'); if (!ly || view.querySelector('.s80t3')) return;
     const sum = view.querySelector('[data-s50t3]');
-    const d = (window.JJJ50 && JJJ50.st && JJJ50.st.t3) || {};
+    const d = (window.JJJ50 && window.JJJ50.st && window.JJJ50.st.t3) || {};
     const flags = T3.map(([k]) => !!view.querySelector(`[data-s52at="${ {near:'near',vid:'vid',sn:'sn'}[k] }"][aria-pressed="true"]`));
     const n = flags.filter(Boolean).length, cur = flags.indexOf(false);
     const html = `<div class="s80t3" data-s80t3="1"><div class="t">完工三樣<span>已完成 ${n}／3</span></div>${T3.map(([k, l], i) => `<div class="r ${flags[i] ? 'done' : i === cur ? 'cur' : ''}"><span class="c">${i + 1}</span><b>${l}</b><small>${flags[i] ? '已上傳' : i === cur ? '進行中' : '還沒開始'}</small></div>`).join('')}<div class="muted" style="font-size:12.5px;margin-top:4px">${n < 3 ? '三樣齊了才能結案' : '三樣都齊了，可以結案'}</div></div>`;
