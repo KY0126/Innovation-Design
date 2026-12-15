@@ -5,7 +5,7 @@ async function as(page, email, url = '/jiujujia/app.html') {
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }).catch(() => {}));
   await page.evaluate(e => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ email: e, password: 'demo1234' }) }), email);
   await page.goto(url);
-  if (url.includes('app.html')) await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0]);
+  if (url.includes('app.html')) { await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0]); await page.waitForTimeout(800); } // 12/15：登入後首頁還會重畫一次，等它畫完再切頁（偶發失敗）
 }
 const go = (page, v, base = 'home') => page.evaluate(([v, b]) => { window.JJJAPP.S.stack = [b]; window.JJJ.go(v); }, [v, base]);
 const kpi = async page => Object.fromEntries(await page.locator('[data-kidkpi] .kpi').evaluateAll(L => L.map(k => [k.querySelector('.l').textContent, k.querySelector('.v').textContent])));

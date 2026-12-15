@@ -32,7 +32,7 @@
     return `${J.stf('陪家人做居家觀察')}<div class="scroll" style="padding-top:12px">
       <div class="card"><label class="muted">家庭（例如：林媽媽家）<input class="fld" id="uvF" value="${esc(f.family)}" maxlength="40"></label>
       <label class="muted" style="display:block;margin-top:10px">觀察到的事（選填）<input class="fld" id="uvN" value="${esc(f.note)}" maxlength="200" placeholder="例如：走道晚上很暗、浴室門檻約 2 公分"></label></div>
-      <div class="card"><b>開始前確認（三項都要）</b>${items.map(([k, t]) => `<button class="row" data-uvck="${k}" style="width:100%"><span>${f.ck[k] ? '☑' : '☐'} ${t}</span></button>`).join('')}</div>
+      <div class="card"><b>開始前確認（三項都要）</b>${items.map(([k, t]) => `<button class="row ckr" data-uvck="${k}" aria-pressed="${!!f.ck[k]}" style="width:100%"><span>${t}</span>${window.JJJCK ? window.JJJCK(!!f.ck[k]) : ''}</button>`).join('')}</div>
       <div class="pad"><button class="btn" data-uvsend="1" ${items.every(([k]) => f.ck[k]) ? '' : 'disabled'}>送出，請門市確認</button></div></div>`;
   };
   J.LOAD.u0 = async () => { S.amb = await api('/amb/summary'); };

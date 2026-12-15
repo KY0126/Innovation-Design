@@ -50,7 +50,7 @@ test('手機版：導覽泡泡不蓋住第 1 個亮處，也不超出畫面', as
   expect(r.bb).toBeLessThanOrEqual(page.viewportSize().height);
 });
 
-// 「導覽與展示」按鈕固定在右下角：不可蓋住導覽面板按鈕、App 底部選單
+// 導覽入口在頂列（S81）：不可蓋住 App 底部選單
 const rect = (page, sel) => page.evaluate(s => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; }, sel);
 const hit = (a, b) => !!(a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b);
 for (const [name, url] of [['企業管理端', '/jiujujia/admin.html'], ['消費者端', '/consumer.html']]) {
@@ -63,14 +63,11 @@ for (const [name, url] of [['企業管理端', '/jiujujia/admin.html'], ['消費
     await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 30_000 }).toBeTruthy();
     expect(await rect(page, '#webDemo'), '流程中「導覽與展示」藏起來').toBeNull();
     await page.click('#jgX'); await page.waitForTimeout(800);
-    // 「開啟導覽」與「重設資料」合成一顆「導覽與展示」按鈕：收合時只有一顆小按鈕，點開才看到兩個選項
-    // 電腦版外框（左側手機＋上方切換列）不顯示展示版標籤，「開啟導覽」直接浮在右下角
-    const demo2 = await rect(page, '#webDemo .wdm');
-    if (demo2) await page.click('#webDemo .wdm');
-    const open = await rect(page, '#jgOpen');
-    expect(open, '點開後看得到「開啟導覽」').not.toBeNull();
+    // S81（12/15）：右下角不再有「導覽與展示」浮動鈕；導覽入口在頂列（App 首頁 .hhelp、後台 #helpBtn、登入頁 .g-help、電腦版外框 #ends）
+    expect(await rect(page, '#webDemo .wdm'), '右下角沒有浮動的導覽鈕').toBeNull();
+    const help = await rect(page, '.hhelp, #helpBtn, .g-help, #endsGuide, #ends button');
+    expect(help, '頂列看得到「導覽」').not.toBeNull();
     const nav = await page.evaluate(() => { const v = document.getElementById('view'); if (!v || !v.closest('#app')) return null; const vb = v.getBoundingClientRect().bottom; const n = [...v.querySelectorAll('nav.nav')].find(x => { const r = x.getBoundingClientRect(); return r.height && Math.abs(r.bottom - vb) < 4; }); if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-    expect(hit(demo2, nav), 'App 底部選單').toBe(false);
-    expect(hit(open, nav), '「開啟導覽」與 App 底部選單').toBe(false);
+    expect(hit(help, nav), '「導覽」與 App 底部選單').toBe(false);
   });
 }

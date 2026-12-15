@@ -7,6 +7,13 @@
 
 
 
+## 0-S82. 12/15 22:50｜S81 響應式修正＋S82 幫我挑跟揪揪說（PR 等「合併」；和 0-S80、0-S81 一起看）
+- 分支 `stage2-s81-rwd`。新檔：`jiujujia/prow.js`（共用商品動作列）、`jiujujia/pickchat.js`（幫我挑兩種作答）、`supabase/functions/jjj-pick-chat/`、`supabase/migrations/20261215200000_jjj_s82_ai_chat.sql`、`e2e/tests/s82.spec.js`。
+- 決定（使用者 12/15）：導覽入口在頂列、揪問 AI 是唯一浮動鈕；問卷不全改 AI，點選為主、跟揪揪說為輔，兩者寫同一組欄位＋摘要確認卡；跟揪揪說是互動討論、不顯示進度、用「畫重點」取代「記下的事」；Demo 全端（雲端資料庫，C13 例外）；AI 用 Gemini 免費額度＋規則備援。
+- 已上線雲端：Edge Function jjj-pick-chat v1、jjj.ai_sessions／ai_messages。金鑰 `GEMINI_API_KEY` 由使用者自己設，沒設就用規則。
+- 示意：本帳號畫布「揪居家｜示意總表 S81 響應式修正」（S81 主板、S82 第 2～4 版在右邊）。
+- 另一項工作 S80（stage2-s80-ops）建 jjj.ai_suggestions，外鍵指到 ai_sessions；誰先合併，另一個 rebase 時保留兩邊的 `?v=`。
+
 ## 0-S80. 12/15 18:50 換帳號交接｜另一視窗：S67～S73（先看這段）
 
 > 編號撞號：12/15 兩個視窗同時改 repo。本段的 S70＝**揪揪居家評估**（`s70.js`）、S71＝**後台頂列**；另一視窗的 S70＝長輩關懷移到擴展期（`s70care.js`）、S71＝回家積木。**本視窗之後的編號從 S80 開始。**

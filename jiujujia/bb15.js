@@ -198,7 +198,7 @@
       return;
     }
     const sel = s.pins.find(p => p.id === s.sel);
-    if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>${SIZE[sel.k]}（示意）｜按住可以拖</div></div><button type="button" class="bbbtn g bbfull" data-bbs="photo" style="margin:0 0 10px">放進自家照片看看</button><div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
+    if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>${SIZE[sel.k]}（示意）｜按住可以拖</div></div>${window.JJJPROW ? window.JJJPROW.html({ 'AR 放現場': 'data-bbs="photo"', 分享給家人: 'data-go="share"' }) : '<button type="button" class="bbbtn g bbfull" data-bbs="photo" style="margin:0 0 10px">放進自家照片看看</button>'}<div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
     const on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; });
     sh.innerHTML = `<div class="bbcap"><span>${s.rw ? `點一下放進${esc(J.homeName ? J.homeName() : '長輩家')}；按住商品可以拖` : '家人成員只能看，請長輩家的建立者調整'}</span>${s.home === 'parents' ? '<button type="button" data-bbs="optA">看正式檢核結果 ›</button>' : ''}</div>
       <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
