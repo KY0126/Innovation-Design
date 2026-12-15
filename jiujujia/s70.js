@@ -102,7 +102,7 @@
     <div class="s70card" style="text-align:center;padding:22px 16px"><img class="s70hero" src="home/jiujiu_ai.png" alt="全國電子 AI 顧問揪揪"><h2 class="s70h2">幫爸媽家做安全評估</h2><div class="s70lab" style="font-size:14px">不用填問卷，跟揪揪聊、拍照、量一量就好</div></div>
     <div class="s70card"><div class="s70lab">接下來會做這 3 件事</div>
       ${[['說說看', '打字或用說的，聊聊爸媽的狀況'], ['拍照＋AR 量測', '揪揪看問題，AR 量尺寸'], ['看改善前後', '照片、影片、要裝哪些']].map(([a, b], i) => `<div class="s70r3"><span class="s70c s d">${i + 1}</span><span><b>${a}</b>：${b}</span></div>`).join('')}</div>
-    <div class="s70card s70note">照片只用在這次評估，不會拿去訓練 AI；長輩家<b>不裝鏡頭、不錄影</b>。</div>
+    <div class="s70card s70note">照片<b>只在這支手機上分析，不上傳、不存檔</b>；長輩家不裝鏡頭、不錄影。</div>
     <div class="s70card" style="text-align:center;padding:10px"><button class="s70lk" data-a="loginSelf">我是長輩本人（自動大字模式）</button></div></div>
     ${bar('<button class="btn" data-a="loginChild">開始評估</button>')}`;
   const b1 = V.b1;
@@ -126,7 +126,7 @@
       ${SHOTS.map(([k, n, sub], i) => { const p = pEff(k); return `<div class="s70shot"><span class="s70c s d">${i + 1}</span>${p ? `<img src="${p.url}" alt="${n}的照片${p.demo ? '（示範照片）' : ''}">` : '<span class="s70ph0">還沒拍</span>'}<span class="t">${n}<small>${sub}</small></span>
         <label class="s70take">${p ? '重拍' : '拍照'}<span class="s70sr">${n}</span><input type="file" accept="image/*" capture="environment" data-s70f="${k}"></label></div>`; }).join('')}
       <div class="s70note2">${got < 3 ? '示範版：沒拍的位置，按下一步時會先用林媽媽家的示範照片。' : '照片只放在這支手機上處理，沒有上傳。'}</div></div>
-    <div class="s70card"><label class="s70cons"><input type="checkbox" id="s70cons" data-s70c="consent" ${s.consent ? 'checked' : ''}><span class="bx" aria-hidden="true"></span><span>同意把照片給揪揪分析；人臉先自動模糊，<b>不會拿去訓練 AI</b>；長輩家不裝鏡頭、不錄影。</span></label></div></div>
+    <div class="s70card"><label class="s70cons"><input type="checkbox" id="s70cons" data-s70c="consent" ${s.consent ? 'checked' : ''}><span class="bx" aria-hidden="true"></span><span>同意讓揪揪看這 3 張照片；<b>照片只在這支手機上分析，不上傳、不存檔</b>，不會拿去訓練 AI；長輩家不裝鏡頭、不錄影。</span></label></div></div>
     ${bar(`<button class="btn" data-s70="photoNext" ${s.consent ? '' : 'disabled'}>下一步：AR 量測尺寸</button>`)}`; };
 
   // ---------- 畫面 4：AR 量測（沿用 ar.js；量到的數字寫回 S.meas） ----------
@@ -144,7 +144,7 @@
           <span class="unit"><input class="fld" id="m_${k}" data-meas="${k}" type="number" inputmode="decimal" step="${st}" min="0" value="${esc(m[k] ?? '')}" placeholder="${ph}"><i>${u}</i></span><button type="button" class="s70bt" data-s70="arm|${k}" aria-label="用 AR 或照片量${l}">AR 量</button></div>`).join('')}
         <div class="s70mrow" style="padding-top:8px"><span class="s70c s w" style="visibility:hidden"></span><span style="flex:1">沿路可用的插座</span><span>${[['0', '沒有'], ['1', '1 個'], ['2', '2 個以上']].map(([v, l]) => `<button type="button" class="chip s70ol" data-outlet="${v}" aria-pressed="${String(m.outlets ?? '') === v}">${l}</button>`).join('')}</span></div></div>
       <div class="s70card s70mid"><span>手機不支援 AR？直接在上面輸入數字就好；改過的數字標成手動。</span><button type="button" class="s70lk" data-s70="demoM">帶入示範值</button></div>
-      <div class="s70card s70note">AR 量測只存數字；照片只用在這次評估，不會拿去訓練 AI，長輩家不裝鏡頭、不錄影。</div></div>
+      <div class="s70card s70note">AR 量測只存數字；照片不上傳、不存檔；長輩家不裝鏡頭、不錄影。</div></div>
     ${bar('<button class="btn" data-s70="arNext">下一步：確認揪揪看到的</button>')}`;
   };
 

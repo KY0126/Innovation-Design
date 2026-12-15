@@ -36,7 +36,7 @@ test('陳小姐從 0 走到 11：沒有問卷、6 沒價格、9 有價格、影�
   await expect(view(page)).toContainText('拍這 3 個位置');
   await expect(view(page).locator('[data-s70="photoNext"]')).toBeDisabled();
   await page.check('#s70cons');
-  await expect(view(page)).toContainText('同意把照片給揪揪分析；人臉先自動模糊，不會拿去訓練 AI；長輩家不裝鏡頭、不錄影');
+  await expect(view(page)).toContainText('同意讓揪揪看這 3 張照片；照片只在這支手機上分析，不上傳、不存檔，不會拿去訓練 AI；長輩家不裝鏡頭、不錄影');
   await page.click('[data-s70="photoNext"]');
   // 4 AR 量測（沿用 ar.js：數字寫回 S.meas；改過標成手動）
   await expect(view(page)).toContainText('要量 3 個尺寸');
