@@ -190,7 +190,7 @@
     return `<div class="s60cw"><div class="s60car" id="s60car">${L.join('')}</div></div><div class="s60cr"><div class="k4gdots" id="s60dots">${L.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div><span class="s60cn" id="s60cn">1／${L.length}</span></div>`; };
   document.addEventListener('scroll', e => { const c = e.target; if (!c.id || c.id !== 's60car') return; const i = Math.round(c.scrollLeft / (c.clientWidth || 1)), n = c.children.length, el = document.getElementById('s60cn'); if (el) el.textContent = `${Math.min(i, n - 1) + 1}／${n}`; document.querySelectorAll('#s60dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);
   const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v3.jpg', car: 1, t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
-  dflt('hdm', '檔期手冊');
+  dflt('hdm', '限時優惠'); // 12/15 使用者選：預設打開限時優惠（回家積木輪播）
   const homeCards = (L, vid) => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})">${vid ? '<span class="pl" aria-hidden="true">▶</span>' : ''}</div><div class="bd"><div class="ct">${vid ? '▶ ' + x.c : `<span class="s60bar">${x.c}</span>`}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" ${vid ? 'data-s54b="vdemo"' : x.at}>詳情</button></div></div></div>`).join('')}</div>` : none;
   const homeSecs = () => {
     const dm = DMS[st.hdm];
