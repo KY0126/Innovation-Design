@@ -172,9 +172,9 @@
   V.vpc = () => {
     const k = S.vsCard || 'light', d = PD[k], on = itemsOf().includes(k), rel = k === 'light' ? ['strip', 'btn'] : k === 'mat' ? ['strip', 'light'] : ['light', 'mat'];
     return `${top('商品小卡')}<div class="scroll vs" style="padding-top:0;background:var(--bg)"><img class="pcimg" src="${esc(P(k).img)}" alt="${esc(d.n)}"><div class="pcb"><div class="nm">${esc(d.n)}</div><div class="pp"><b>${price(k)}</b><small>${d.no ? '官網貨號 ' + d.no : ''}</small></div><div class="rc">推薦給你：${esc(d.tip)}</div>
-      <div class="two"><button class="btn ghost" data-go="bb">擺擺看</button><button class="btn ghost" data-vs="ar">AR 放現場</button></div></div>
+      ${window.JJJPROW ? window.JJJPROW.html({ '3D 看看': `data-prowbb="${['light', 'strip', 'rail', 'mat'].includes(k) ? k : ''}"`, 'AR 放現場': 'data-vs="ar"', 放進我家: `data-prowbb="${['light', 'strip', 'rail', 'mat'].includes(k) ? k : ''}"`, 比較同類: 'data-vs="cmp"', 分享給家人: 'data-go="share"' }) : '<div class="two"><button class="btn ghost" data-go="bb">放進我家</button><button class="btn ghost" data-vs="ar">AR 放現場</button></div>'}</div>
       <h3 class="vh">你可能也想看</h3><div class="pg">${rel.map(x => `<div class="pk"><button class="im" data-vs="open|${x}" aria-label="${esc(PD[x].n)}" style="background:url('${esc(P(x).img || '')}') center/cover"></button><div class="bd"><b>${esc(PD[x].n)}</b><span class="why" style="border-color:#D8D2CC;color:var(--muted)">${esc(PD[x].tag || '同一段路')}</span><div class="pr"><b>${price(x)}</b><small>＋到店看</small></div><button class="add ${itemsOf().includes(x) ? '' : 'off'}" data-vs="item|${x}">${itemsOf().includes(x) ? '已加入到店想看' : '＋ 到店看'}</button></div></div>`).join('')}</div>
-      <div style="height:84px"></div></div><div class="vsf"><button class="btn" data-vs="item|${k}" aria-pressed="${on}">${on ? '已加入到店想看' : '加入到店想看'}</button></div>`;
+      <div style="height:84px"></div></div><div class="vsf"><button class="btn" data-vs="item|${k}" aria-pressed="${on}">${on ? '已加入到店想看' : '加入到店想看'}</button></div>${S.vsSheet === 'cmp' ? cmpSheet() : ''}`;
   };
 
   // ---------- ⑥ 選時間（⑨ 換時段同一個畫面） ----------

@@ -9,11 +9,11 @@ async function toAC(page) { await page.click('nav.nav [data-nav="cart"]'); await
 test('3D 看看：商品頁直接用 three.js 模型，可拖曳旋轉', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await toAC(page);
-  await page.click('.esarb [data-es="3d"]');
+  await page.click('.prow [data-es="3d"]');
   await expect(page.locator('[data-es3d][data-ready="1"] canvas')).toHaveCount(1, { timeout: 15000 });
   const box = await page.locator('[data-es3d] canvas').boundingBox();
   await page.mouse.move(box.x + 100, box.y + 100); await page.mouse.down(); await page.mouse.move(box.x + 200, box.y + 110); await page.mouse.up();
-  await page.click('.esarb [data-es="3d"]');
+  await page.click('.prow [data-es="3d"]');
   await expect(page.locator('.espi img')).toBeVisible();
   expect(errs).toEqual([]);
 });
@@ -21,7 +21,7 @@ test('3D 看看：商品頁直接用 three.js 模型，可拖曳旋轉', async (
 test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 → 拖曳 → 量高度 → 存到我家', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await toAC(page);
-  await page.click('.esarb [data-es="ar"]');
+  await page.click('.prow [data-es="ar"]');
   await expect(page.locator('[data-ea="xr"]')).toBeDisabled();
   await expect(page.locator('label.pb')).toHaveClass(/rec/);
   await page.setInputFiles('label.pb input[data-eaf="ruler"]', PHOTO);
@@ -45,7 +45,7 @@ test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 
 test('手動輸入：每格有半遮罩「怎麼量」3 步；結果擺進公版場景、顯示適配判斷', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await toAC(page);
-  await page.click('.esarb [data-es="ar"]');
+  await page.click('.prow [data-es="ar"]');
   await page.click('[data-ea="man"]');
   await expect(page.locator('[data-ea="res"]')).toBeDisabled();
   await page.click('[data-ea="how"][data-k="wall"]');
@@ -77,7 +77,7 @@ test('AR 放現場（開相機 AR）：疊層先找地面、再點牆腳；有�
   await page.addInitScript(XRMOCK, 'pending');
   const errs = await login(page, '0912000002');
   await toAC(page);
-  await page.click('.esarb [data-es="ar"]');
+  await page.click('.prow [data-es="ar"]');
   await expect(page.locator('[data-ea="xr"]')).toBeEnabled();
   await page.click('[data-ea="xr"]');
   const ov = page.locator('.xrov2');
@@ -97,7 +97,7 @@ test('AR 放現場：開相機 AR 開不起來時退回拍照擺放，不卡住'
   await page.addInitScript(XRMOCK, 'reject');
   const errs = await login(page, '0912000002');
   await toAC(page);
-  await page.click('.esarb [data-es="ar"]');
+  await page.click('.prow [data-es="ar"]');
   await page.click('[data-ea="xr"]');
   await expect(page.locator('.xrov2')).toHaveCount(0);
   await expect(page.locator('h1', { hasText: '拍照擺放' })).toBeVisible();

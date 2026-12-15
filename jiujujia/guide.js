@@ -123,6 +123,10 @@
 #jgD .jg-skip{color:#6f676c!important;font-size:14px!important;margin-top:6px}
 .jgSr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.jgOn #webDemo,body.jgOn #jgOpen{display:none!important}
+/* S81：「導覽與展示」不再浮在右下角，改由頂列「導覽」按鈕打開，選單出現在按鈕下方 */
+#webDemo .wdm{display:none!important}#webDemo:not(.open){visibility:hidden!important;pointer-events:none!important}
+#webDemo.open{top:var(--hy,60px)!important;bottom:auto!important;right:var(--hx,10px)!important;z-index:10000!important}
+.hhelp{position:absolute;top:50%;transform:translateY(-50%);left:41%;border:1px solid #DCDCDC;border-radius:13px;background:#fff;color:#4C5058;font-size:13px;padding:2px 10px;min-height:0}
 /* 右下角浮動元件（導覽與展示）約 110px 高：各頁捲動區底部留白，最後的按鈕才不會被蓋住 */
 .scroll{padding-bottom:76px!important}
 body>.ft,#app .ft,.ft{padding-bottom:70px!important}
@@ -355,6 +359,11 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
   function demoLift(base) { placeDemo(); const d = document.getElementById('webDemo'); if (!d) return base; const r = d.getBoundingClientRect(); if (!r.height) return base; return Math.max(base, Math.round(innerHeight - r.top) + 8); }
   const mo = new MutationObserver(() => { if (!root || root.hidden) placeDemo(); });
   mo.observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+  // S81：頂列「導覽」按鈕：打開「開啟導覽／重設示範資料」選單（電腦版 App 沒有這個選單，就直接開導覽）
+  window.JJJHELP = function (b) { const d = mergeDemo(); if (!d) { start(); return; } openBtn(true); const r = b.getBoundingClientRect();
+    d.style.setProperty('--hy', Math.round(r.bottom + 6) + 'px'); d.style.setProperty('--hx', Math.max(8, Math.round(innerWidth - r.right)) + 'px');
+    const o = d.classList.toggle('open'); b.setAttribute('aria-expanded', String(o));
+    if (o) setTimeout(() => document.addEventListener('click', function off(e) { if (d.contains(e.target) || e.target === b) return; d.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off, true); }, true), 0); };
   window.JJJGUIDE = { start, stop, flows: FLOWS, sets: SETS, isOpen: () => !!(root && !root.hidden), state: () => ({ mode, flow: cur && cur.id, step: cur && cur.i, busy }), missing: () => (mode === 'step' && cur ? FLOWS[cur.id].steps[cur.i].hl.filter(h => !findAll(h).length) : []) };
   // 頁面載入（含換畫面、切示範時間後）自動接續流程；第一次打開自動出現選功能，按 ✕ 或「先不用」後不再自動出現
   const begin = () => {
