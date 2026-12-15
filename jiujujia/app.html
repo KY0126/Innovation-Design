@@ -1987,6 +1987,7 @@ window.JJJ={measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fm
   sh.style.transform='scale('+k+')';sh.style.left=left+'px';Object.assign(F,{k,left,top:68,h:876*k,gx:left+pw+28,gw})};
  addEventListener('resize',F.lay);F.lay();
  const gb=document.getElementById('endsGuide');if(gb)gb.onclick=()=>window.JJJGUIDE&&JJJGUIDE.start();
+ if(window.JJJ_LIVE){['endsGuide','endsReset'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'})} /* S81：實用版不顯示導覽與重設示範資料 */
  const rb=document.getElementById('endsReset');if(rb)rb.onclick=()=>{if(rb.dataset.arm){window.JJJWEB&&JJJWEB.reset()}else{rb.dataset.arm=1;rb.textContent='再按一次確認重設'}};
 })();
 </script>
