@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
-// 格局公版（12/01；12/02 S19 定稿）：幫我挑（3 題 → 推薦）或自己篩選（房子、長輩動線），只開放 A 長輩家、C 子女家
+// 格局公版（12/01；12/02 S19 定稿；12/15 S73 入口改兩張卡片）：揪揪幫我挑（沿用 S70）或自己挑（房子、長輩動線），只開放 A 長輩家、C 子女家
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 
 async function openTpl(page) {
@@ -9,38 +9,49 @@ async function openTpl(page) {
   await expect(page.locator('.top h1')).toHaveText('選擇格局公版');
 }
 
-test('幫我挑：3 題答完才看推薦 → 推薦子女家 C → 用這個公版 → 輸入尺寸；樓層存進認識你的家', async ({ page }) => {
+// 12/15 S73 第 5 版：入口兩張卡片；揪揪幫我挑沿用 S70 居家評估（不再有 3 題問卷），自己挑＝原篩選
+test('S73 入口：兩張卡片；沒做過評估就進 S70 說說看，說完從確認頁回來，挑出子女家 C', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await openTpl(page);
-  await expect(page.locator('[data-tplmode="pick"]')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.tplstep')).toContainText('第 1 步／共 2 步');
-  await page.click('[data-tplq="type|elev"]');
-  await page.click('[data-tplq="fl|el"]');
-  await expect(page.locator('[data-tplrec]')).toBeDisabled();
-  await page.click('[data-tplq="dist|near"]');
-  await page.click('[data-tplrec]');
-  await expect(page.locator('.tplstep')).toContainText('第 2 步／共 2 步');
-  await expect(page.locator('.tplrec')).toContainText('A｜電梯大樓・三房兩廳');
-  await expect(page.locator('.tplrec')).toContainText('子女家');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_home0')).floor)).toBe('2 樓以上有電梯');
+  await expect(page.locator('.tple-cd')).toHaveCount(2);
+  await expect(page.locator('.tple-cd').nth(0)).toContainText('揪揪幫我挑');
+  await expect(page.locator('.tple-cd').nth(1)).toContainText('自己挑');
+  await expect(page.locator('.tple-res')).toHaveCount(0);
+  await expect(page.locator('[data-tplq]')).toHaveCount(0);
+  await page.click('[data-tplmode="pick"]');
+  await expect(page.locator('.s70chip').first()).toHaveText('住什麼房子、幾樓');
+  await page.fill('#s70txt', '爸媽住電梯大樓 8 樓，主臥有自己的浴室，幾步就到');
+  await page.dispatchEvent('#s70txt', 'input');
+  await page.evaluate(() => window.JJJAPP.go('s70e')); await page.waitForTimeout(300);
+  await expect(page.locator('.s70judge').first()).toContainText('A｜電梯大樓・三房兩廳');
+  await page.click('[data-s70="tplback"]');
+  await expect(page.locator('.top h1')).toHaveText('揪揪幫我挑');
+  await expect(page.locator('.tplrecn')).toContainText('A｜電梯大樓・三房兩廳');
+  await expect(page.locator('.tplrecn')).toContainText('子女家');
   await page.click('[data-tplgo]');
   await expect(page.locator('#dsheet')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('jjj_tpl'))).toBe('C');
   expect(errs).toEqual([]);
 });
 
-test('幫我挑：最像的未開放（透天厝 1 樓）→ 改推長輩家 A 並說明；可重新回答、可改自己篩選', async ({ page }) => {
+test('S73 做過評估：入口直接露出結果（老公寓 F）；結果頁可改成自己挑；S70 確認頁的「不像，換一個」打開自己挑', async ({ page }) => {
   const errs = await login(page, '0912000001');
+  await page.evaluate(() => window.JJJAPP.go('s70b')); await page.waitForTimeout(300);
+  await page.fill('#s70txt', '媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所');
+  await page.dispatchEvent('#s70txt', 'input');
+  await page.evaluate(() => window.JJJAPP.go('s70e')); await page.waitForTimeout(300);
+  await expect(page.locator('.s70judge').first()).toContainText('F｜老公寓・一房一廳');
+  await page.click('[data-s70="shape"]');
+  await expect(page.locator('.top h1')).toHaveText('自己挑');
   await openTpl(page);
-  for (const q of ['type|house', 'fl|1', 'dist|far']) await page.click(`[data-tplq="${q}"]`);
-  await page.click('[data-tplrec]');
-  await expect(page.locator('.tplrec')).toContainText('F｜老公寓・一房一廳');
-  await expect(page.locator('.tplrec')).toContainText('還沒開放');
-  await page.click('[data-tplredo]');
-  await expect(page.locator('.tplstep')).toContainText('第 1 步');
-  await page.click('[data-tplrec]');
-  await page.click('[data-tplmode="filter"]');
-  await expect(page.locator('[data-tplmode="filter"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.tple-res')).toContainText('F｜老公寓・一房一廳');
+  await page.click('[data-tplmode="pick"]');
+  await expect(page.locator('.top h1')).toHaveText('揪揪幫我挑');
+  await expect(page.locator('.tplkv').first()).toContainText('公寓（沒電梯）');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_home0')).floor)).toBe('2 樓以上沒電梯');
+  await page.click('.tpllinks [data-tplmode="filter"]');
+  await expect(page.locator('.top h1')).toHaveText('自己挑');
+  await expect(page.locator('.tplmode')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 

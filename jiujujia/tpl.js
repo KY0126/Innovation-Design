@@ -2,6 +2,7 @@
 // 公版 A 就是原型地圖用的林媽媽家（cad.js）；B～F 先用 2D／3D／夜間示意圖，門市店員到府或 AR 量測後再確認格局。
 // 選擇存在瀏覽器（jjj_tpl），不寫資料庫；尺寸與面積為常見房型推估的示意值。
 // 12/02 S19 定稿：分「幫我挑」（3 題 → 推薦 1 款）與「自己篩選」（房子、長輩動線 2 大類＋開放狀態分段控制）。
+// 12/15 S73 第 5 版：入口改兩張卡片；① 揪揪幫我挑沿用 S70 居家評估（3 題問卷不再顯示，pickView 保留不用）② 自己挑＝原篩選（V.tplf）。
 (function () {
   const J = window.JJJ; if (!J) return;
   const { V, S, esc, toast } = J;
@@ -45,13 +46,35 @@
     if (best.open) return { pick: best.id };
     return { pick: (a.type === 'elev' || a.type === 'small') ? 'C' : 'A', near: best.id };
   }
+  // 12/15 S73 揪揪幫我挑：不另做問卷，從 S70 揪揪居家評估的描述、照片、AR 量測推出 3 個格局條件，再用 recommend() 從公版庫挑（Demo 用關鍵字規則，C13）
+  const QN = { type: Object.fromEntries(QS[0][2]), fl: Object.fromEntries(QS[1][2]), dist: { near: '臥室到浴室 2 公尺內', mid: '臥室到浴室 3～5 公尺', far: '臥室到浴室 5 公尺以上' } };
+  function infer(text, m) {
+    const t = text || '', q = { type: 'apt', fl: 'no', dist: 'mid' };
+    if (/透天/.test(t)) q.type = 'house'; else if (/社宅|套房|小宅|小坪/.test(t)) q.type = 'small'; else if (/大樓/.test(t)) q.type = 'elev';
+    if (/一樓|1\s*樓/.test(t) && !/[2-9]\s*樓|十/.test(t)) q.fl = '1'; else if (/有電梯|電梯大樓/.test(t) || (q.type === 'elev' && !/沒電梯/.test(t))) q.fl = 'el'; else q.fl = q.type === 'house' && /一樓|樓下/.test(t) ? '1' : 'no';
+    const d = m && +m.bed_bath_m;
+    if (d) q.dist = d <= 2 ? 'near' : d <= 5 ? 'mid' : 'far'; else if (/幾步|很近|旁邊/.test(t)) q.dist = 'near'; else if (/很遠|樓下|樓上/.test(t)) q.dist = 'far'; else q.distGuess = true; // 沒量也沒說：距離只是預設值，不算「像在」
+    return q;
+  }
+  const s70done = () => { const s = S.s70; return !!(s && ((s.text || '').trim() || Object.keys(s.photos || {}).length || Object.keys(s.ans || {}).length)); };
+  function fromS70(force) {
+    if (!force && !s70done()) return null;
+    const s = S.s70 || {}, m = S.meas || null, q = infer(s.text, m), r = recommend(q), P = get(r.pick);
+    const like = [], diff = [];
+    [['type', P.type], ['fl', P.fl]].concat(q.distGuess ? [] : [['dist', P.dist]]).forEach(([k, v]) => (q[k] === v ? like : diff).push(QN[k][q[k]]));
+    if (m && +m.bed_bath_m) diff.push(`你家床到浴室 ${(+m.bed_bath_m).toFixed(1)} 公尺（AR 實測），公版${P.route}；到府量測後修正`);
+    else if (!diff.length) diff.push('尺寸還沒量，到府量測後修正');
+    return { q, P, near: r.near && get(r.near), like, diff };
+  }
   const PEEK = ['G']; // 未開放但可以先看的公版
   const IMG = (id, k) => `home/tpl/${id}_${k}.${k === '2d' ? 'png' : 'jpg'}`;
   const get = id => TPL.find(t => t.id === id);
   const load = () => { try { return localStorage.getItem(KEY) || null; } catch (e) { return null; } };
   const save = id => { try { localStorage.setItem(KEY, id); } catch (e) { } };
   S.tpl = S.tpl || load();
-  window.JJJTPL = { TPL, get, no: id => (get(id) || {}).no || id, current: () => S.tpl };
+  window.JJJTPL = { TPL, get, no: id => (get(id) || {}).no || id, current: () => S.tpl, fromS70, infer,
+    // S73：從 S70 確認頁回到選公版；疊到 tpl 為止再進「揪揪幫我挑」
+    back: () => { const i = S.stack.lastIndexOf('tpl'); if (i < 0) return go('tplp'); S.stack = S.stack.slice(0, i + 1); S.tplRet = 0; go('tplp'); } };
 
   const match = (t, f, skip) => SUBS.every(x => x.key === skip || !f[x.key] || x.val(t) === f[x.key]);
   const card = (t, pick) => t.open
@@ -83,24 +106,6 @@
       ${P.open ? '' : '<div class="tplnote" style="margin-top:8px">這款還沒開放：可以先看格局，門市店員到府或 AR 量測後再確認。</div>'}
       ${P.note ? `<div class="muted" style="margin-top:6px">${esc(P.note)}</div>` : ''}</div>`;
   }
-  function pickView() {
-    const q = S.tplQ || (S.tplQ = { type: '', fl: '', dist: '' });
-    if (!q.fl) { try { const h = JSON.parse(localStorage.getItem('jjj_home0') || 'null'); const k = h && Object.keys(FLN).find(x => FLN[x] === h.floor); if (k) q.fl = k; } catch (e) { } }
-    if (S.tplStep !== 2) {
-      const ok = q.type && q.fl && q.dist;
-      return `<div class="tplstep">第 1 步／共 2 步｜認識${esc((S.ctx && S.ctx.elder) || '長輩')}家</div>
-        ${QS.map(([k, t, o], i) => `<div class="card"><div class="tplqn"><i>${i + 1}</i>${t}</div><div class="tplops">${o.map(([v, n]) => `<button data-tplq="${k}|${v}" aria-pressed="${q[k] === v}" class="${q[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
-        <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplrec="1" ${ok ? '' : 'disabled'}>看推薦</button></div>`;
-    }
-    const r = recommend(q), P = get(r.pick), N = r.near && get(r.near);
-    return `<div class="tplstep">第 2 步／共 2 步｜最像你家的格局</div>
-      <div class="card tplrec"><b>最像你家的是</b>${P.role ? `<span class="tplrole">${P.role}</span>` : ''}<div class="tplrecn">${P.no}｜${esc(P.name)}</div>
-        ${N ? `<div class="tplnote" style="margin:8px 0">你家最像「${esc(N.name)}」，這款還沒開放，先用最接近的「${esc(P.name)}」；門市店員到府會再確認。</div>` : ''}
-        <img class="tplimg" src="${IMG(P.id, '3d')}" alt="${esc(P.name)} 3D 示意"><div class="muted">${esc(P.area)}｜${esc(P.fit)}｜${esc(P.route)}</div></div>
-      <div class="pad muted" style="font-size:.85em">答案會存進「認識你的家」，之後許願、擺擺看不用再填。</div>
-      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" data-tplid="${P.id}">用這個公版，下一步輸入尺寸</button>
-        <div class="tpllinks"><button data-tplredo="1">‹ 重新回答</button><button data-tplmode="filter">不像？自己篩選全部 ${TPL.length} 款 ›</button></div></div>`;
-  }
   function filterView() {
     const f = S.tplF || (S.tplF = {});
     const L = TPL.filter(t => match(t, f)), O = L.filter(t => t.open), D = L.filter(t => !t.open);
@@ -126,26 +131,51 @@
     return `${bar}${chips}${note}${body}${P ? bigCard(P, view) : ''}
       <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" ${pick ? '' : 'disabled'}>${pick ? '用這個公版，下一步輸入尺寸' : peek ? '未開放，暫時不能選' : '先點一個公版'}</button></div>${sheet}`;
   }
+  // 12/15 S73 第 5 版：入口改成兩張上下卡片（同導覽首頁）：① 揪揪幫我挑（沿用 S70 結果，沒做過就進 S70 說說看）② 自己挑（原篩選）
   V.tpl = () => {
-    const mode = S.tplMode || 'pick';
-    return `${J.hdr('選擇格局公版')}<div class="scroll" style="padding-top:12px">
-      <div class="tplmode" role="tablist">${[['pick', '幫我挑'], ['filter', '自己篩選']].map(([k, n]) => `<button role="tab" data-tplmode="${k}" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      ${mode === 'pick' ? pickView() : filterView()}
+    const R = fromS70(), el = esc((S.ctx && S.ctx.elder) || '長輩');
+    return `${J.hdr('選擇格局公版')}<div class="scroll" style="padding-top:4px">
+      <div class="tple-hero"><img src="home/tour/67_導覽_揪揪頭像_v1.jpg" alt="揪揪"><div class="tple-say">想怎麼找${el}家的格局？<small>${R ? '揪揪已經幫你挑好一款，也可以自己挑' : '兩種都可以，之後隨時能換'}</small></div></div>
+      <div class="tple-cards">
+        <button type="button" class="tple-cd" data-tplmode="pick"><img src="home/tour/67_導覽_安全評估_v1.jpg" alt=""><span class="tple-t"><i class="tple-n">1</i><span class="tple-nm">揪揪幫我挑<span class="tple-tag">推薦</span><small>${R ? '用你做過的揪揪居家評估挑好了' : `說說看、拍 3 張照片，揪揪從 ${TPL.length} 款公版挑最像的（約 3 分鐘）`}</small></span></span>
+          ${R ? `<span class="tple-res"><img src="${IMG(R.P.id, '3d')}" alt=""><span><b>${R.P.no}｜${esc(R.P.name)}</b><small>點開看像在哪</small></span></span>` : ''}</button>
+        <button type="button" class="tple-cd" data-tplmode="filter"><img src="home/tpl/73_選公版_自己挑_v1.jpg" alt=""><span class="tple-t"><i class="tple-n">2</i><span class="tple-nm">自己挑<small>知道房型的人：照房子、長輩動線篩選全部 ${TPL.length} 款</small></span></span></button>
+      </div></div>`;
+  };
+  V.tplp = () => {
+    const R = fromS70(true), P = R.P;
+    return `${J.hdr('揪揪幫我挑')}<div class="scroll s70sc" style="padding-top:12px">
+      <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">${s70done() ? '從你做的揪揪居家評估，最像的是這一款：' : '先用示範資料挑，最像的是這一款：'}</div></div>
+        <div class="tplsrc">來源：揪揪居家評估的描述${Object.keys((S.s70 || {}).photos || {}).length ? '、照片' : ''}${S.meas && S.meas.bed_bath_m ? '、AR 量測' : ''}</div>
+        <div class="tplrecn" style="margin-top:12px">${P.no}｜${esc(P.name)} ${P.role ? `<span class="tplrole">${P.role}</span>` : ''}</div>
+        ${R.near ? `<div class="tplnote" style="margin:8px 0">你家最像「${esc(R.near.name)}」，這款還沒開放，先用最接近的「${esc(P.name)}」；門市店員到府會再確認。</div>` : ''}
+        <img class="tplimg" src="${IMG(P.id, '3d')}" alt="${esc(P.name)} 3D 示意" style="margin-top:8px">
+        <div class="tplkv"><span class="k">像在</span><span class="v">${R.like.length ? R.like.map(esc).join('、') : '—'}</span></div>
+        <div class="tplkv"><span class="k">不一樣</span><span class="v">${R.diff.map(esc).join('；')}</span></div></div>
+      <div class="pad muted" style="font-size:.85em">答案會存進「認識你的家」，之後許願、擺擺看不用再填。</div>
+      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" data-tplid="${P.id}">用這個公版，下一步輸入尺寸</button>
+        <div class="tpllinks"><button data-tplredo="1">‹ 重新評估</button><button data-tplmode="filter">不像？改成自己挑 ›</button></div></div>
     </div>`;
   };
+  V.tplf = () => `${J.hdr('自己挑')}<div class="scroll" style="padding-top:12px">${filterView()}</div>`;
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tplf],[data-tplpick],[data-tplv],[data-tplgo],[data-tpl],[data-tplmode],[data-tplq],[data-tplrec],[data-tplredo],[data-tplsh],[data-tplsclr],[data-tplx],[data-tplmore],[data-tplpeek],[data-tplfl]'); if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.tpl === 'open') { S.tplPick = S.tpl || null; S.tplView = '2d'; S.tplStep = 1; S.tplSheet = null; return go('tpl'); }
-    if (d.tplmode) { S.tplMode = d.tplmode; S.tplSheet = null; return render(); }
+    if (d.tplmode) {
+      S.tplSheet = null;
+      if (d.tplmode === 'filter') return go('tplf');
+      if (fromS70()) { try { const h = JSON.parse(localStorage.getItem('jjj_home0') || 'null') || { tpl: '', who: [], age: '', floor: '' }; h.floor = FLN[fromS70().q.fl]; localStorage.setItem('jjj_home0', JSON.stringify(h)); } catch (e1) { } return go('tplp'); }
+      S.tplRet = 1; return go('s70b');
+    }
     if (d.tplq) { const [k, v] = d.tplq.split('|'); S.tplQ[k] = v; return render(); }
     if (d.tplrec) {
       S.tplStep = 2;
       try { const h = JSON.parse(localStorage.getItem('jjj_home0') || 'null') || { tpl: '', who: [], age: '', floor: '' }; h.floor = FLN[S.tplQ.fl]; localStorage.setItem('jjj_home0', JSON.stringify(h)); } catch (e2) { }
       render(); const v = document.querySelector('#view .scroll'); if (v) v.scrollTop = 0; return;
     }
-    if (d.tplredo) { S.tplStep = 1; return render(); }
+    if (d.tplredo) { S.tplRet = 1; return go('s70b'); }
     if (d.tplsh) { S.tplSheet = d.tplsh === 'close' ? null : d.tplsh; return render(); }
     if (d.tplsclr) { GROUPS[d.tplsclr].subs.forEach(x => { delete S.tplF[x[0]]; }); return render(); }
     if (d.tplf) { const [g, v] = d.tplf.split('|'); if (S.tplF[g] === v) delete S.tplF[g]; else S.tplF[g] = v; return render(); }
@@ -193,7 +223,19 @@
   });
 
   const st = document.createElement('style');
-  st.textContent = `.tplg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+  st.textContent = `.tple-hero{display:flex;align-items:center;gap:10px;margin:14px 20px 4px}.tple-hero img{width:76px;height:76px;border-radius:50%;background:#fbf3e4;object-fit:cover;border:3px solid #fff;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tple-say{background:#fff;border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;position:relative;line-height:1.45}.tple-say small{display:block;font-size:13px;color:#6f676c;font-weight:400;margin-top:2px}
+.tple-say:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-8px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
+.tple-cards{display:flex;flex-direction:column;gap:32px;margin:16px 20px 28px}
+.tple-cd{display:block;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12);border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tple-cd>img{width:100%;aspect-ratio:2/1;height:auto;object-fit:contain;display:block;background:#fbf6ee}
+.tple-t{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px}
+.tple-n{width:26px;height:26px;border-radius:50%;background:#D4003C;color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:14px;flex:none;font-style:normal}
+.tple-nm{font-size:16.5px;font-weight:700;line-height:1.4;flex:1}.tple-nm small{display:block;font-size:12.5px;color:#6f676c;font-weight:400}
+.tple-tag{display:inline-block;background:#fff;border:1.5px solid #D4003C;color:#D4003C;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px;line-height:1.5}
+.tple-res{display:flex;gap:10px;align-items:center;margin:0 12px 12px;padding:8px 10px;background:#fbf6ee;border-radius:10px;font-size:14px}.tple-res img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none}.tple-res small{display:block;color:#6f676c;font-size:12.5px}
+.tplsrc{font-size:13px;color:#6f676c;margin-top:8px}.tplkv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f1eeec}.tplkv:last-child{border-bottom:0}.tplkv .k{color:#6f676c;font-size:13px;width:56px;flex:none;padding-top:2px}.tplkv .v{flex:1;font-size:15px;line-height:1.5}
+.tplg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
 .tplc{display:flex;flex-direction:column;gap:3px;text-align:left;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px;font:inherit;color:inherit;cursor:pointer}
 .tplc.on{border-color:var(--brand,#D4003C);background:#FFF6F8}
 .tplc img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px}
