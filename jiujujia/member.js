@@ -19,7 +19,7 @@
     const s = document.createElement('style'); s.id = 'mbCss'; s.textContent = `
 .mnTop{position:relative;height:150px;border-bottom:4px solid #D6003A!important;box-sizing:border-box;background:#D9D6D3 url(home/appl/01.jpg) center/cover;border:0;display:block;padding:0}
 .mnTop:before{content:"";position:absolute;inset:0;background:rgba(150,150,150,.55)}
-.mnTop .back{position:absolute;left:10px;top:10px;color:#fff;z-index:1}
+.mnTop .back{position:absolute;left:10px;top:10px;color:#fff;z-index:2}
 .mnTop h1{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:500;margin:0;z-index:1}
 .mnBd{height:4px;background:#D6003A;margin-top:-60px;position:relative}
 .mnCd{position:relative;background:#fff;border-radius:22px 22px 0 0;margin:-50px 20px 0;padding:22px 20px 20px}

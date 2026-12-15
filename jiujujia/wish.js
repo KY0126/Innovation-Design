@@ -146,8 +146,8 @@
       foot = `<button class="btn" data-wnext="3">下一步：確認送出</button>`;
     } else {
       body = `<div class="card"><b>投稿規範</b><div class="rs" style="line-height:1.8">・不使用他人的商標、品牌或設計<br>・不自行接電、改裝電器；鑽孔與配線請師傅施工<br>・只拍空間，不拍人、地址與門牌<br>・不寫醫療效果</div></div>
-        <button class="row" data-wterm="rules" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${n.terms.rules ? '☑' : '☐'} 我同意以上規範</span></button>
-        <button class="row" data-wterm="license" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px;text-align:left"><span>${n.terms.license ? '☑' : '☐'} 同意全國電子評估、改良與量產這個作品；量產後包裝具名，並依銷售回饋點數（有上限）、贈送首批商品</span></button>
+        <button class="row ckr" data-wterm="rules" aria-pressed="${!!n.terms.rules}" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px"><span>我同意以上規範</span>${window.JJJCK ? window.JJJCK(!!n.terms.rules) : ''}</button>
+        <button class="row ckr" data-wterm="license" aria-pressed="${!!n.terms.license}" style="width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border-radius:12px;padding:12px 14px;text-align:left"><span>同意全國電子評估、改良與量產這個作品；量產後包裝具名，並依銷售回饋點數（有上限）、贈送首批商品</span>${window.JJJCK ? window.JJJCK(!!n.terms.license) : ''}</button>
         <div class="pad muted" style="font-size:.88em">送出後累積共鳴：30 天內 20 戶、90 天內 50 戶、100 戶進入每季審查；結果會通知你。</div>`;
       foot = `<button class="btn" data-wsend="1" ${n.terms.rules && n.terms.license ? '' : 'disabled'}>送出作品</button>`;
     }

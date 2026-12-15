@@ -63,7 +63,7 @@
   const WHO = ['長輩獨居', '兩老同住', '有寵物', '新婚或剛搬家'];
   const pk = c => PFX[c.k.split('｜')[0]];
   function worries() { const seen = {}, out = []; SC().forEach((c, i) => { if (!seen[c.t]) { seen[c.t] = 1; out.push([i, c.t]); } }); return out; }
-  const MOB = ['可以自己走', '要用拐杖', '需要人攙扶'];
+  const MOB = ['可以自己走', '會扶牆或家具', '要用拐杖', '需要人攙扶'];
   const Q0 = () => S.svq || (S.svq = { step: 0, who: [], worry: [], room: [], mob: [], manual: false });
   const hasAssess = () => !!(S.hh && S.hh.assessment);
   function rank(q, fromAssess) {
@@ -88,7 +88,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 6px"><span class="muted">${n === 3 ? '選一個' : '可以選多個'}</span><b aria-label="第 ${n + 1} 題，共 4 題">${n + 1}／4</b></div>
       <div class="bar" style="margin:0 16px 14px"><i style="width:${Math.round((n + 1) / 4 * 100)}%"></i></div>
       <div class="pad"><b style="font-size:1.15em;display:block;margin:0 4px 10px">${T}</b></div>
-      ${opts.map(([v, t, on]) => `<button class="card opt" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 40px);text-align:left;min-height:44px">${on ? '☑' : '☐'} ${esc(t)}</button>`).join('')}</div>
+      ${opts.map(([v, t, on]) => `<button class="card opt ckr" data-svqo="${n}|${esc(v)}" aria-pressed="${on}" style="width:calc(100% - 40px);text-align:left;min-height:44px"><span>${esc(t)}</span>${window.JJJCK ? window.JJJCK(on) : ''}</button>`).join('')}</div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg);display:flex;gap:8px"><button class="btn ghost" data-svqn="back" style="margin:0;min-height:44px">上一題</button><button class="btn" data-svqn="next" style="margin:0;min-height:44px">${n === 2 ? '看建議' : '下一題'}</button></div>`;
   };
   function svrBody(r, from, assess) {
@@ -170,7 +170,7 @@
         <div class="pad">${ph() >= 1 ? `<button class="btn" data-co="rent">選這個方案</button>` : '<button class="btn ghost" disabled>擴展期開放</button>'}</div>`;
     } else {
       const P = S.partner || (S.partner = {});
-      body = ['ins', 'clean'].map(id => { const c = C(id); return c ? `<button class="card opt" data-ptn="${id}" aria-pressed="${!!P[id]}" style="width:calc(100% - 40px);text-align:left"><b>${P[id] ? '☑' : '☐'} ${esc(c.n)}</b><div class="rs">${money(c.monthly, c.one)}｜${esc(c.note || '')}</div></button>` : ''; }).join('')
+      body = ['ins', 'clean'].map(id => { const c = C(id); return c ? `<button class="card opt" data-ptn="${id}" aria-pressed="${!!P[id]}" style="width:calc(100% - 40px);text-align:left"><b style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(c.n)}</span>${window.JJJCK ? window.JJJCK(!!P[id]) : ''}</b><div class="rs">${money(c.monthly, c.one)}｜${esc(c.note || '')}</div></button>` : ''; }).join('')
         + `<div class="pad">${Object.values(P).some(Boolean) ? '<button class="btn" data-co="partner">加購</button>' : '<button class="btn ghost" disabled>先選要加購的項目</button>'}</div>`;
     }
     return `${hdr('家電詳情')}<div class="scroll" style="padding-top:12px">
@@ -190,7 +190,7 @@
     let body = '', foot = '';
     const v = c.visit, vOK = v.address.trim() && v.phone.trim() && v.slot;
     if (c.step === 0) {
-      body = `<div class="pad muted" style="margin-bottom:8px">從「${esc(c.src)}」加入</div>` + c.ids.map(C).filter(Boolean).map(x => `<button class="card opt" data-coi="${x.id}" aria-pressed="${!!c.on[x.id]}" style="width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.on[x.id] ? '☑' : '☐'} ${esc(x.n)}</b><b>${money(x.monthly, x.one)}</b></div>${x.note ? `<div class="rs">${esc(x.note)}</div>` : ''}${x.phase > ph() ? `<div class="rs" style="color:var(--brand-ink)">${PH[x.phase]}才開放</div>` : ''}</button>`).join('')
+      body = `<div class="pad muted" style="margin-bottom:8px">從「${esc(c.src)}」加入</div>` + c.ids.map(C).filter(Boolean).map(x => `<button class="card opt" data-coi="${x.id}" aria-pressed="${!!c.on[x.id]}" style="width:calc(100% - 40px);text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><b style="display:flex;align-items:center;gap:10px">${money(x.monthly, x.one)}${window.JJJCK ? window.JJJCK(!!c.on[x.id]) : ''}</b></div>${x.note ? `<div class="rs">${esc(x.note)}</div>` : ''}${x.phase > ph() ? `<div class="rs" style="color:var(--brand-ink)">${PH[x.phase]}才開放</div>` : ''}</button>`).join('')
         + `<div class="card"><div class="row"><b>合計</b><b>${money(mo, on)}</b></div><div class="rs">${mo ? '月付不綁約，可隨時變更或取消' : '費用於到府完成後付款'}</div></div>`;
       foot = `<button class="btn" data-co-next="1" ${sel.length && sel.every(x => x.phase <= ph()) ? '' : 'disabled'}>下一步：到府資訊</button>`;
     } else if (c.step === 1) {
@@ -198,7 +198,7 @@
         <label class="muted" style="display:block;margin-top:10px">聯絡電話<input class="fld" data-cov="phone" inputmode="tel" value="${esc(v.phone)}" placeholder="0912-345-678"></label>
         <div class="muted" style="margin-top:10px">方便的時段</div><div>${SLOTP.map(x => `<button class="slot" style="margin:6px 6px 0 0" data-coslot="${x}" aria-pressed="${v.slot === x}">${x}</button>`).join('')}</div></div>
         <div class="card" style="background:var(--note)"><div class="rs" style="line-height:1.8">・門市店員 1 個工作天內打電話確認，再排到府時間<br>・沿用已完成的 AR 量測與家電檔案，只補掃新空間${cam ? '<br>・進階影像版：長輩本人同意後才生效' : ''}</div></div>
-        <button class="row" data-co-agree="1" style="width:calc(100% - 40px);margin:0 20px;background:var(--card);border-radius:12px;padding:12px 14px"><span>${c.agree ? '☑' : '☐'} 我已了解以上內容</span></button>`;
+        <button class="row ckr" data-co-agree="1" aria-pressed="${!!c.agree}" style="width:calc(100% - 40px);margin:0 20px;background:var(--card);border-radius:12px;padding:12px 14px"><span>我已了解以上內容</span>${window.JJJCK ? window.JJJCK(!!c.agree) : ''}</button>`;
       foot = `<button class="btn" data-co-next="${free ? 3 : 2}" ${c.agree && vOK ? '' : 'disabled'}>${free ? '送出' : '下一步：選擇支付方式'}</button>`;
     } else if (c.step === 2) {
       body = `<div class="card">${S.cat.pay.map(p => `<button class="row" data-copay="${esc(p)}" style="width:100%"><span>${c.pay === p ? '◉' : '○'} ${esc(p)}</span></button>`).join('')}</div><div class="card"><div class="row"><span>${esc(sel.map(x => x.n.split('｜')[0]).join('、'))}</span><b>${money(mo, on)}</b></div></div><div class="pad muted" style="font-size:.88em">門市店員確認後才開始扣款；確認前都可以取消。</div>`;

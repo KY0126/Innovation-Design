@@ -6,7 +6,7 @@
   const { V, S, api, esc, fmt, toast, render, go } = J;
   const IMG = 'home/jiujiu_ai.png';
   // 不顯示的畫面：登入、流程頁、通知直達頁、長輩裝置、師傅
-  const HIDE = ['m1', 'co', 'wnew', 'boot', 'login', 'register', 'pw', 'ai', 'ar', 'arm', 'uvisit', 'b1', 'b2', 'b3', 'b4', 'b5', 's70a', 's70b', 's70c', 's70d', 's70e', 's70f', 's70g', 's70h', 's70i', 'co', 'x31e', 'e1', 'c1', 'c2', 'c3', 'ev', 'msum', 'n0', 'share', 'a2', 'a3', 'a4', 'a5', 'a6', 'aec', 'wish', 'obs'];
+  const HIDE = ['m1', 'co', 'wnew', 'boot', 'login', 'register', 'pw', 'ai', 'ar', 'arm', 'uvisit', 'b1', 'b2', 'b3', 'b4', 'b5', 's70a', 's70b', 's70c', 's70d', 's70e', 's70f', 's70g', 's70h', 's70i', 'co', 'x31e', 'e1', 'c1', 'c2', 'c3', 'ev', 'msum', 'n0', 'share', 'a2', 'a3', 'a4', 'a5', 'a6', 'aec', 'wish', 'obs', 'cmp3', 'bb', 'wbuild', 'svq'];
   const roleOK = () => S.me && (S.me.role === 'family' || S.me.role === 'advisor');
   let hidden = false;
   function after(v, view) {
@@ -14,7 +14,7 @@
     if (!roleOK() || hidden || HIDE.includes(v) || /^t/.test(v) && S.me.role !== 'family') return;
     let navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
     // S54：頁面有固定底欄時，揪揪圓鈕放在底欄上方，不蓋住按鈕
-    const bar = view.querySelector('.s54bar,.v5bar,.bbbar2,.eaab,.c9ar .bot');
+    const bar0 = view.querySelector('.s54bar,.v5bar,.bbbar2,.eaab,.c9ar .bot'), dk = !bar0 && window.JJJDOCK && window.JJJDOCK(view), bar = bar0 || dk;
     if (bar) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); if (bb.height && bb.top < vb.bottom) navH = Math.max(navH, Math.round(vb.bottom - bb.top)); }
     // 方案頁（.v5bar）的底欄上方緊接「居家改善／清洗／安裝」切換鈕，圓鈕改放底欄下方、導覽上方的空檔（靠左，右側是展示版標籤），不蓋住切換鈕
     const under = bar && (bar.classList.contains('v5bar') || bar.classList.contains('s54bar')) && view.querySelector('nav.nav');

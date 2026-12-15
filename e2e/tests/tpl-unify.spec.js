@@ -39,7 +39,7 @@ test('AR 放現場「怎麼量」用長輩家公版臥室', async ({ page }) => 
   const errs = await login(page, '0912000002');
   await page.click('nav.nav [data-nav="cart"]');
   await page.evaluate(() => { const A = window.JJJAPP; A.S.esp = 'ac_hi36'; A.S.stack.push('esprod'); A.render(); });
-  await page.click('.esarb [data-es="ar"]'); await page.click('[data-ea="man"]');
+  await page.click('.prow [data-es="ar"]'); await page.click('[data-ea="man"]');
   await page.click('[data-ea="how"][data-k="room"]');
   await expect(page.locator('#eaHow .gi img')).toHaveAttribute('src', 'home/tpl/A_bed.jpg');
   expect(errs).toEqual([]);

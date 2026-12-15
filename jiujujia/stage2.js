@@ -200,7 +200,7 @@
       <div class="card"><b>收費示意</b><div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#eee)"><span>門口攝影機設定</span><b>NT$ 2,490</b></div><div style="display:flex;justify-content:space-between;padding:5px 0"><span>影像版月費</span><b>NT$ 100／月</b></div><div class="muted" style="font-size:.82em;margin-top:4px">示範價格；正式金額由門市報價，尚未代表正式全面上線。</div></div>
       <div class="card" style="background:var(--note)"><b>保存與事故規則（Demo 規格）</b><div class="rs" style="line-height:1.8;margin-top:4px">平時本機錄影不上傳。只有發生異常且長輩沒有回應時，才傳一張截圖給已授權家人。截圖用途限於當次關懷處理；處理完成後由家人或門市依規則刪除。設備失聯、誤拍或權限異常時先停用，再由門市建立事故紀錄。</div></div>
       <div class="card"><b>門口攝影機（選配）啟用前，四項都要確認</b>
-      ${items.map(([k, t]) => `<button class="row" data-x31="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${c[k] ? '☑' : '☐'} ${t}</span></button>`).join('')}</div>
+      ${items.map(([k, t]) => `<button class="row ckr" data-x31="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${t}</span>${window.JJJCK ? window.JJJCK(!!c[k]) : ''}</button>`).join('')}</div>
       <div class="pad">${all ? act(1, '交給長輩本人確認', 'data-go="x31e"') : '<button class="btn ghost" disabled style="opacity:.6">四項都確認後才能送出</button>'}</div>`);
     },
 
@@ -221,7 +221,7 @@
       <div class="card"><b>本月主題（擇一）</b>
         ${[['t1', '夜裡起床的那 5 步：臥室到浴室怎麼亮'], ['t2', '門檻 2 公分也會絆倒：三種不鑽孔的改法'], ['t3', '節氣共煮花絮：主廚示範、店員接待']].filter(([k]) => k !== 't3' || open(1)).map(([k, t]) => `<button class="row" data-u3t="${k}" style="width:100%" aria-pressed="${L.s.u3t === k}"><span>${L.s.u3t === k ? '◉' : '○'} ${t}</span></button>`).join('')}</div>
       <div class="card"><b>拍攝前確認（四項都要勾）</b>
-        ${items.map(([k, t]) => `<button class="row" data-u3="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${c[k] ? '☑' : '☐'} ${t}</span></button>`).join('')}</div>
+        ${items.map(([k, t]) => `<button class="row ckr" data-u3="${k}" style="width:100%" aria-pressed="${!!c[k]}"><span>${t}</span>${window.JJJCK ? window.JJJCK(!!c[k]) : ''}</button>`).join('')}</div>
       <div class="card"><b>任務流程</b>${flow.map(([n, d], i) => `<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line,#eee)"><b style="flex:none;width:44px;color:#D4003C">${i + 1} ${n}</b><span class="rs">${d}</span></div>`).join('')}</div>
       ${st ? `<div class="card" style="background:var(--ok-soft)"><b>已送審</b><div class="rs">門市店員與總部審核後通知你；審核不通過會說明要修改哪裡。</div></div>` : ''}
       <div class="pad">${st ? '<button class="btn ghost" disabled style="opacity:.6">已送審，等待審核</button>' : (all && L.s.u3t) ? '<button class="btn" data-u3send="1">上傳影片並送審</button>' : '<button class="btn ghost" disabled style="opacity:.6">選好主題、四項都確認後才能上傳</button>'}</div>`);
