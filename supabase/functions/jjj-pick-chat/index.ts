@@ -49,27 +49,34 @@ const SCHEMA = {
   required: ["reply", "highlights", "set", "chips"],
 };
 
+// 模型：GEMINI_MODEL（預設 gemini-3.1-flash-lite）與 gemini-flash-lite-latest 同時送，誰先回有效答案就用誰；
+// 12/15 實測 Flash 系列常 503 滿載、Lite 約 2～8 秒，兩個並行比較穩。總時間 8 秒內（前端 9 秒逾時），都失敗就回規則。
+const RACE: [string, Record<string, unknown>][] = [["gemini-flash-lite-latest", { thinkingConfig: { thinkingLevel: "minimal" } }]];
 async function gemini(text: string, known: Known, opts: Opts, history: { role: string; t: string }[]) {
   const key = Deno.env.get("GEMINI_API_KEY"); if (!key) return null;
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+  const list: [string, Record<string, unknown>][] = [[Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite", {}], ...RACE.filter(([m]) => m !== (Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite"))];
   const contents = history.slice(-10).map((h) => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: scrub(String(h.t || "")).slice(0, MAX_LEN) }] }));
   if (!contents.length || contents[contents.length - 1].role !== "user") contents.push({ role: "user", parts: [{ text }] });
   contents[contents.length - 1].parts[0].text = `目前已知：${JSON.stringify(known)}\n使用者這一句：${text}`;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 7000);
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM(opts) }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: "application/json", responseSchema: SCHEMA } }),
-    });
-    if (!r.ok) return { error: `gemini ${r.status}` };
-    const j = await r.json(), raw = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-    const o = JSON.parse(raw || "{}");
-    if (typeof o.reply !== "string" || !o.reply.trim()) return { error: "empty" };
-    const set: Record<string, string[]> = {};
-    for (const f of FIELDS) set[f] = strs(o.set?.[f]).filter((v) => (opts[f] as string[]).includes(v));
-    const card = o.card && ["night", "food", "tv", "wash"].includes(o.card.k) ? { k: o.card.k } : null;
-    return { reply: o.reply.slice(0, 400), highlights: strs(o.highlights, 4).filter((h) => h.length <= 12 && text.includes(h)), set, chips: strs(o.chips, 3).map((c) => c.slice(0, 12)), card, model };
-  } catch (e) { return { error: String((e as Error).name || e) }; } finally { clearTimeout(tm); }
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000); const errs: string[] = [];
+  const one = async ([model, extra]: [string, Record<string, unknown>]) => {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM(opts) }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: "application/json", responseSchema: SCHEMA, ...extra } }),
+      });
+      if (!r.ok) throw new Error(`${model} ${r.status} ${(await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 120)}`);
+      const j = await r.json(), raw = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const o = JSON.parse(raw || "{}");
+      if (typeof o.reply !== "string" || !o.reply.trim()) throw new Error(`${model} empty`);
+      const set: Record<string, string[]> = {};
+      for (const f of FIELDS) set[f] = strs(o.set?.[f]).filter((v) => (opts[f] as string[]).includes(v));
+      const card = o.card && ["night", "food", "tv", "wash"].includes(o.card.k) ? { k: o.card.k } : null;
+      return { reply: o.reply.slice(0, 400), highlights: strs(o.highlights, 4).filter((h) => h.length <= 12 && text.includes(h)), set, chips: strs(o.chips, 3).map((c) => c.slice(0, 12)), card, model };
+    } catch (e) { const m = (e as Error).name === "AbortError" ? `${model} timeout` : String((e as Error).message || e); errs.push(m); throw e; }
+  };
+  try { const g = await Promise.any(list.map(one)); ctl.abort(); return g; }
+  catch { return { error: errs.join("; ") || "timeout" }; } finally { clearTimeout(tm); }
 }
 
 Deno.serve(async (req) => {

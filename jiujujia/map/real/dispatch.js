@@ -1,6 +1,7 @@
 // 揪居家｜總部：即時派工地圖（⑥）
 // 只在「出發到抵達」與「施工中」顯示師傅位置；空檔或下班只顯示所屬門市，不追蹤個人位置。
-// 師傅、家庭、時間皆為示範資料；正式版接師傅 App 的位置回報（約每 10 秒）。
+// 師傅、家庭、時間皆為示範資料；正式版接師傅 App 的位置回報。
+// S84：示範時吳師傅跟家人 App（track.js）讀同一個起點，每 2 秒一個位置、平順移動，約 1 分鐘抵達。
 import * as R from './realmap.js?v=20261127a';
 
 const TECHS = [
@@ -12,6 +13,10 @@ const TECHS = [
 const OTHERS = [['蔡師傅', '澄清店', '今日 3 件'], ['黃師傅', '三民中華店', '今日 3 件']];
 const CAP = 12;
 let CACHE = null, F = 'all';
+const T0K = 'jjjTrkT0', DUR = 60000, FIX = 2000, P0 = .3;
+const fracAt = (t0, t) => Math.min(1, P0 + (1 - P0) * Math.max(0, t - t0) / DUR);
+function demoT0() { const now = Date.now(); let v = 0; try { v = +localStorage.getItem(T0K) || 0; } catch (e) {} if (!(now - v >= 0 && now - v < DUR)) { v = now; try { localStorage.setItem(T0K, String(v)); } catch (e) {} } return v; }
+const minsLeft = f => Math.max(1, Math.round((1 - f) * 10));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function side() {
@@ -31,22 +36,36 @@ function side() {
 export async function mountDispatch(el, { toast } = {}) {
   const sideEl = document.getElementById('dpSide');
   const wire = () => { if (sideEl) sideEl.innerHTML = side(); };
-  if (CACHE) { el.replaceWith(CACHE.box); CACHE.map.resize(); wire(); return; }
+  if (CACHE) { el.replaceWith(CACHE.box); CACHE.map.resize(); CACHE.run(); wire(); return; }
   const box = document.createElement('div'); box.id = 'dpMap'; box.style.cssText = el.style.cssText; el.replaceWith(box);
   const path = await R.demoRoute(), S = R.STORES;
-  const map = await R.createMap(box, { fit: [S.民族店, R.HOME, [120.3205, 22.6630], [120.3121, 22.6535]], padding: { top: 90, bottom: 60, left: 90, right: 150 } });
+  const map = await R.createMap(box, { fit: [...path, S.民族店, R.HOME, [120.3205, 22.6630], [120.3121, 22.6535]], padding: { top: 90, bottom: 60, left: 90, right: 150 } });
   CACHE = { box, map, mk: [] };
-  const s = R.split(path, .3); R.line(map, 'rest', s.rest, '#C42D5A', 4); R.line(map, 'done', s.done, '#9AA0A6', 4);
+  let s = R.split(path, P0), goMk = null, t0 = 0, tm = null;
+  const paint = () => { R.line(map, 'rest', s.rest, '#C42D5A', 4); R.line(map, 'done', s.done, '#9AA0A6', 4); };
+  paint();
   R.storePin(map, S.民族店, '民族店', 32); R.homePin(map, R.HOME, 30);
   const off = { 民族店: [[0, 0], [-0.0045, -0.0062]] }, used = {};
   const draw = () => {
     CACHE.mk.forEach(m => m.remove()); CACHE.mk = [];
     TECHS.forEach(t => { if (F !== 'all' && t.k !== F) return;
       let ll = t.k === 'go' ? s.cur : t.at; if (!ll) { const i = used[t.st] = (used[t.st] || 0) + 1, o = (off[t.st] || [[0, 0]])[i % (off[t.st] || [1]).length] || [0, 0]; ll = [S[t.st][0] + o[0], S[t.st][1] + o[1]]; }
-      CACHE.mk.push(R.avatar(map, ll, { name: t.n, k: t.k, photo: t.photo !== false, text: t.k === 'go' ? '7 分鐘' : null, left: t.k === 'go' })); });
+      const m = R.avatar(map, ll, { name: t.n, k: t.k, photo: t.photo !== false, text: t.k === 'go' ? goText() : null, left: t.k === 'go' });
+      if (t.k === 'go') goMk = m; CACHE.mk.push(m); });
     Object.keys(used).forEach(k => delete used[k]);
   };
-  CACHE.draw = draw; draw(); wire();
+  const goText = () => (CACHE.frac || 0) >= 1 ? '已抵達' : minsLeft(CACHE.frac || P0) + ' 分鐘';
+  // 吳師傅：每 100 毫秒依時間算位置（減少動態時每 2 秒），分鐘數變了才重畫側欄
+  const step = () => {
+    const now = Date.now(), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const f = fracAt(t0, calm ? now - (now - t0) % FIX : now); CACHE.frac = f; s = R.split(path, f); paint();
+    if (goMk && goMk.getElement().isConnected) { goMk.setLngLat(s.cur); const tg = goMk.getElement().querySelector('.rmTag'); if (tg) tg.textContent = TECHS[0].n + '｜' + goText(); }
+    const note = f >= 1 ? '已抵達，停止分享位置' : minsLeft(f) + ' 分鐘後抵達';
+    if (TECHS[0].note !== note) { TECHS[0].note = note; const se = document.getElementById('dpSide'); if (se) se.innerHTML = side(); }
+    if (f >= 1) { clearInterval(tm); tm = null; }
+  };
+  CACHE.run = () => { if (tm) return; t0 = demoT0(); step(); tm = setInterval(step, 100); };
+  CACHE.draw = draw; CACHE.run(); draw(); wire();
   document.addEventListener('click', e => {
     const f = e.target.closest('[data-dpf]'), a = e.target.closest('[data-dpa]');
     if (f) { F = f.dataset.dpf; CACHE.draw(); const se = document.getElementById('dpSide'); if (se) se.innerHTML = side(); }
