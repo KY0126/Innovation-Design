@@ -28,7 +28,7 @@
   const swap = v => { S.stack[S.stack.length - 1] = v; J.render(); };
 
   // ---------- 路線① 到府服務四步：沒按「開始服務」前，點工單先進這裡 ----------
-  V.k1 = () => T.k1; V.k2 = () => T.k2; V.krad = () => T.krad; V.k4 = () => T.k4; V.trv = () => T.trv; V.tduty = () => T.tduty; V.tcost = () => T.tcost; V.thist2 = () => T.thist2;
+  V.k1 = () => T.k1; V.k2 = () => T.k2; V.krad = () => radar(0); V.k4 = () => T.k4; V.trv = () => T.trv; V.tduty = () => T.tduty; V.tcost = () => T.tcost; V.thist2 = () => T.thist2;
   V.k3 = () => { const c = (S.t3code || '').split(''); return T.k3.replace('@@CODE@@', [0, 1, 2, 3].map(i => `<span class="${c[i] ? 'zon' : ''}">${c[i] || '&nbsp;'}</span>`).join('')); };
   const kit = () => S.t3kit || (S.t3kit = T.tkit_items.map(x => !!x[2]));
   V.tkit = () => {
@@ -53,10 +53,43 @@
   V.tacct = () => T.tacct;
   ['ta1', 'ta2', 'ta2u', 'ta2c', 'ta3', 'ta4', 'ta4c', 'ta5', 'ta6', 'ta6c', 'ta7', 'ta8'].forEach(k => { V[k] = () => T[k]; });
 
+
+  // S83：打卡雷達跟著確認進度轉（掃描扇形角度＝進度×3.6 度；30% 定位訊號、60% 距離、100% 在範圍內；轉滿一圈才送 4 碼）
+  // 示範用約 3 秒計時；實用版改成依 GPS 定位、距離在打卡範圍內、連續兩次在範圍內逐段前進。手機關閉動畫時不轉扇形、只走進度條。
+  const RAD_OK = '#0E7A3A', RAD_WAIT = '#767676';
+  function radar(p) {
+    const row = (k, on, v1, v0) => `<div class="zst"><span>${k}</span><b data-rad="${k}" style="color:${on ? RAD_OK : RAD_WAIT}">${on ? v1 : v0}</b></div>`;
+    return T.krad
+      .replace('transform:rotate(110deg)', `transform:rotate(${Math.round(p * 3.6)}deg)`)
+      .replace('<b style="font-size:18px">正在確認位置</b>', `<b style="font-size:18px" data-rad="t">${p >= 100 ? '位置已確認' : '正在確認位置'}</b>`)
+      .replace('<b style="color:#D4003C;font-size:18px">65%</b>', `<b style="color:#D4003C;font-size:18px" data-rad="p">${p}%</b>`)
+      .replace('<div style="width:65%;height:8px', `<div data-rad="bar" style="width:${p}%;height:8px`)
+      .replace(/<div class="zst"><span>定位訊號<\/span>.*?<\/div><div class="zst"><span>距離林媽媽家<\/span>.*?<\/div><div class="zst"><span>在打卡範圍內<\/span>.*?<\/div>/,
+        row('定位訊號', p >= 30, '已收到', '搜尋中') + row('距離林媽媽家', p >= 60, '38 公尺', '計算中') + row('在打卡範圍內', p >= 100, '在範圍內', '確認中'))
+      .replace('<button class="zrb" style="background:#E9E9E9;color:#9A9A9A">確認中，請稍候</button>', p >= 100
+        ? '<button class="zrb" data-rad="btn">位置已確認，傳送 4 碼給林媽媽</button>'
+        : '<button class="zrb" data-rad="btn" style="background:#E9E9E9;color:#767676" disabled>確認中，請稍候</button>');
+  }
+  function sweep(done) {
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now(), MS = 3000;
+    const step = now => {
+      if (top() !== 'krad') return;
+      const p = Math.min(100, Math.round((now - t0) / MS * 100)), v = document.getElementById('view');
+      const html = radar(p), box = v && v.querySelector('.k3');
+      if (box) {
+        const tmp = document.createElement('div'); tmp.innerHTML = html;
+        const nb = tmp.querySelector('.k3'); if (nb) box.innerHTML = nb.innerHTML;
+        if (still) { const sw = box.querySelector('.zsw'); if (sw) sw.style.display = 'none'; }
+      }
+      if (p < 100) requestAnimationFrame(step); else setTimeout(done, 700);
+    };
+    requestAnimationFrame(step);
+  }
   // ---------- 動作 ----------
   const ACT = {
     go() { const o = S.order; put({ go: Date.now() }); msg('吳師傅出發了，約 20 分鐘到'); toast('已出發，林媽媽和陳小姐的 LINE 會收到師傅照片、車牌'); J.render(); },
-    arrive() { push('krad'); setTimeout(() => { if (top() !== 'krad') return; const code = String(Math.floor(1000 + Math.random() * 9000)); put({ arrived: Date.now(), radar: Date.now(), code, codeAt: Date.now() }); msg('吳師傅已到門口，4 碼已傳到林媽媽的 LINE'); S.t3code = ''; S.stack.pop(); J.render(); toast('示範：林媽媽 LINE 上的 4 碼是 ' + code); }, 1800); },
+    arrive() { push('krad'); sweep(() => { if (top() !== 'krad') return; const code = String(Math.floor(1000 + Math.random() * 9000)); put({ arrived: Date.now(), radar: Date.now(), code, codeAt: Date.now() }); msg('吳師傅已到門口，4 碼已傳到林媽媽的 LINE'); S.t3code = ''; S.stack.pop(); J.render(); toast('示範：林媽媽 LINE 上的 4 碼是 ' + code); }); },
     call() { toast('示範：撥給陳小姐'); },
     codeok() { const r = get(), c = S.t3code || ''; if (c.length < 4) { toast('請林媽媽念 4 碼'); return; } if (r.code && c !== r.code) { toast('號碼不對，請再跟林媽媽確認一次'); S.t3code = ''; J.render(); return; } put({ in: Date.now(), bad: 0 }); msg('吳師傅 ' + hm() + ' 到林媽媽家了，做完會請林媽媽一起驗收'); J.render(); },
     startwork() { put({ k4: Date.now() }); J.render(); },
