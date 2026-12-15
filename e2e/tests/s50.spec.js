@@ -20,6 +20,7 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   await expect(page.locator('#view [data-s50pv]')).toContainText('位置與效果是示意');
   await page.click('[data-s50="exp|清洗"]');
   await expect(page.locator('#view [data-s50pv]')).toContainText('清洗前後實拍');
+  await page.evaluate(() => window.JJJPHASE_SET(1)); // S70：長輩關懷是擴展期功能
   await go(page, 'ch');
   await page.click('[data-s50^="pick|guard|有保全"]');
   await expect(page.locator('[data-s50^="pick|guard|有保全"]')).toHaveAttribute('aria-pressed', 'true');

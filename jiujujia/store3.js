@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS faq_logs (id INTEGER PRIMARY KEY, user_id INTEGER, ro
     }],
     ['POST', /^\/api\/home\/repair$/, 'family', async (u, m, b) => {
       const hid = await myHousehold(u), d = one('SELECT * FROM devices WHERE id=? AND household_id=?', [+b.device_id, hid]); if (!d) return ERR('找不到家電', 404);
-      if (d.source === '到府安裝') return ERR('揪夜安關懷設備請找門市店員處理', 400);
+      if (d.source === '到府安裝') return ERR('揪夜安起身感應與呼叫鈴請找門市店員處理', 400);
       if (one("SELECT id FROM requests WHERE household_id=? AND kind='線上報修' AND status='待處理' AND note LIKE ?", [hid, d.name + '｜%'])) return J({ duplicate: true });
       run("INSERT INTO requests(household_id,user_id,kind,note) VALUES(?,?,'線上報修',?)", [hid, u.id, d.name + '｜' + String(b.note || '待師傅聯絡').slice(0, 60)]);
       persist(); return J({ ok: true });

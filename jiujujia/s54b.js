@@ -37,7 +37,7 @@
   const myName = () => st.name || '揪友 ' + MEMBER_NO;
   const PEOPLE = {
     me: { get name() { return myName(); }, slot: 0, mine: 1 },
-    wang: { name: '王小明', role: '門市店員', img: 'home/av/wang.png', store: '高雄民族店', skills: ['夜間動線照明規劃', '長輩陪同說明', '關懷設備相容性'] },
+    wang: { name: '王小明', role: '門市店員', img: 'home/av/wang.png', store: '高雄民族店', skills: ['夜間動線照明規劃', '長輩陪同說明', '智慧設備相容性'] },
     wu: { name: '吳師傅', role: '師傅', spec: '室內配線乙級', img: 'home/av/tech.png', store: '高雄民族店' },
     jiu: { name: '揪揪｜AI 顧問', img: 'home/jiujiu_ai.png', ai: 1 },
     off: { name: '官方', img: 'home/jiujiu_ai.png' },

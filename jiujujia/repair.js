@@ -23,7 +23,7 @@
   const md = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); };
   const ins = () => (S.hh && S.hh.install) || {};
   const techOf = o => { const a = (o && o.assignee) || '吳師傅'; return /師傅$/.test(a) ? a : a + '師傅'; };
-  const jobItems = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? ['床邊感應夜燈 ×1', '走道感應夜燈 ×1', '浴室門口門檻燈條 ×1'] : ['關懷設備安裝']; };
+  const jobItems = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? ['床邊感應夜燈 ×1', '走道感應夜燈 ×1', '浴室門口門檻燈條 ×1'] : ['起身感應與呼叫鈴安裝']; };
   const msg = (k, text, btn) => { const r = get(k), L = (r.msgs || []).concat([{ t: Date.now(), text, btn: btn || '' }]); put(k, { msgs: L }); };
   // 門市排定時段「12/4（五）09:00–11:00」轉成時間選擇的推薦值
   const labelSlot = l => { const m = String(l || '').match(/(\d{1,2})\/(\d{1,2})[^\d]*(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/); if (!m) return null; const n = new Date(), y = (+m[1] < n.getMonth() + 1 - 6) ? n.getFullYear() + 1 : n.getFullYear();
@@ -197,7 +197,7 @@
       <div class="muted" style="font-size:.88em">${esc(o.household)}｜輸入後才看得到今天的施工步驟</div>
       <div id="rwErr" role="alert" style="color:var(--brand-ink,#993556);min-height:1.4em;margin-top:6px"></div>
       <div class="pad"><button class="btn" data-a="rwCode">確認</button><button class="btn ghost" data-a="rwFill" style="margin-top:8px">示範：帶入長輩手機上的號碼</button>
-      <div class="rs" style="margin-top:8px">完工送出＋長輩按「我很好」＝打卡下班</div></div></div></div>`;
+      <div class="rs" style="margin-top:8px">完工送出＋長輩逐區驗收＝打卡下班</div></div></div></div>`;
   };
 
   // ---------- 掛在既有畫面上的卡片 ----------
@@ -236,7 +236,7 @@
     const o = (S.me && S.me.role === 'family') ? ins() : S.order; if (!o || !o.code) return;
     const k = kOf(o), r = get(k);
     if (r.in && !r.out && (o.status === '待驗收' || o.status === '已完成')) {
-      put(k, { out: Date.now() }); msg(k, '施工完成：' + jobItems().join('、') + '已裝好；請長輩按「我很好」確認', '看完工報告與施工紀錄');
+      put(k, { out: Date.now() }); msg(k, '施工完成：' + jobItems().join('、') + '已裝好；請長輩逐區驗收確認', '看完工報告與施工紀錄');
     }
   });
 

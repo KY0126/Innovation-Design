@@ -59,7 +59,7 @@
     v.innerHTML = `<div class="lv-page" data-lv-page="${esc(opts.key || '')}" style="display:contents"><div class="top"><button class="back" data-lv="back" aria-label="返回上一頁">‹ 返回</button><h1>${esc(title)}</h1><span class="tsp"></span></div><div class="scroll" style="padding-top:12px"><div class="pad">${body}</div></div></div>`;
     const sc = v.querySelector('.scroll'); if (sc) sc.scrollTop = 0;
   }
-  const STEPS = [['先評估', '居家評估、燈號報告'], ['再改善', '到府施工與安裝'], ['後關心', '夜間關懷、主動提醒']];
+  const STEPS = [['先評估', '居家評估、燈號報告'], ['再改善', '到府施工與安裝'], ['後關心', '保固、保養、報修']];
   function timeline(stage) {
     return `<ol class="lv-tl" aria-label="服務進度">${STEPS.map(([n, d], i) => `<li class="${i < stage ? 'done' : i === stage ? 'now' : ''}"><b>${n}</b><span>${d}</span></li>`).join('')}</ol>`;
   }

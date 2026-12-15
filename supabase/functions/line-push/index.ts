@@ -111,6 +111,10 @@ Deno.serve(async (req) => {
     return json(req, 200, { ok: true, ...r, line: !!tok });
   }
 
+  // S70：夜間關懷、長輩回覆、長輩沒回應升級都移到擴展期（與保全夥伴一起），試點不開放
+  if (b.action === "care" || b.action === "reply" || b.action === "escalate") return json(req, 400, { error: "此功能擴展期開放" });
+
+  // （以下三段 P3／我很好／P4 為擴展期程式，暫時不會執行）
   // P3：記錄一次夜間關懷事件，先問長輩（長輩沒有 LINE 時改問子女，請代為確認：D6）
   if (b.action === "care") {
     const me = await caller(req, db);

@@ -10,7 +10,7 @@
   const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const ins = () => (S.hh && S.hh.install) || {};
   const techName = () => { const a = ins().assignee || '吳師傅'; return /師傅$/.test(a) ? a : a + '師傅'; };
-  const job = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? '夜間照明：床邊感應夜燈 2 盞、走道 1 盞' : '關懷設備安裝'; };
+  const job = () => { const p = S.hh && S.hh.plan, sel = (p && p.sel) || {}; return sel.night ? '夜間照明：床邊感應夜燈 2 盞、走道 1 盞' : '起身感應與呼叫鈴安裝'; };
   if (!document.getElementById('trkCss')) { const s = document.createElement('style'); s.id = 'trkCss'; s.textContent = `
 .trkWrap{position:relative;height:52vh;min-height:300px;background:#EEE}.trkWrap .map{position:absolute;inset:0}
 .trkEta{position:absolute;left:12px;top:12px;z-index:2;background:#C42D5A;color:#fff;border-radius:12px;padding:9px 13px;box-shadow:0 4px 14px rgba(0,0,0,.18)}

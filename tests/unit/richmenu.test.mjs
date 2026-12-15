@@ -16,7 +16,7 @@ const labelsOf = (alias) => menu(alias).buttons.map((b) => b.action.text);
 
 test('尺寸固定 2500×1724、分頁列 236；預設頁與好康頁的別名與圖檔', () => {
   assert.deepEqual([W, H, TB], [2500, 1724, 236]);
-  assert.equal(menu('tab-jjj').img, 'tab_jjj_v2.jpg');
+  assert.equal(menu('tab-jjj').img, 'tab_jjj_v3.jpg');
   assert.equal(menu('tab-deals').img, 'tab_deals_v2.jpg');
   assert.deepEqual(tabs().map((t) => t.action.richMenuAliasId), ['tab-jjj', 'tab-deals']);
 });
@@ -24,7 +24,7 @@ test('揪居家頁：2 個分頁＋6 個按鈕，按鈕剛好鋪滿內容區 0..
   const A = areasOf('tab-jjj').map((a) => a.bounds);
   assert.equal(A.length, 8);
   assert.equal(menu('tab-jjj').buttons.length, 6);
-  assert.deepEqual(labelsOf('tab-jjj'), ['居家診斷', '預約門市', '安裝進度', '長輩關懷', '維修保固', '揪揪客服']);
+  assert.deepEqual(labelsOf('tab-jjj'), ['居家診斷', '預約門市', '維修與安裝', '家電檔案', '保養清洗', '揪揪客服']);
   assert.deepEqual(menu('tab-jjj').buttons[0].bounds, { x: 0, y: 236, width: 1000, height: 1488 });
   const B = menu('tab-jjj').buttons.map((a) => a.bounds);
   assert.equal(B.reduce((s, a) => s + a.width * a.height, 0), W * (H - TB));
@@ -66,7 +66,11 @@ test('每個按鈕都是 line-webhook 的 TILE，tile() 回得出內容；舊字
   const old = JSON.stringify(await tile(sb, '好康活動', null));
   assert.ok(!/試辦期間沒有發折價券/.test(old));
   assert.match(JSON.stringify(await tile(sb, '揪揪客服', null)), /找真人/);
-  assert.match(JSON.stringify(await tile(sb, '維修保固', null)), /保固 5 年/);
+  assert.match(JSON.stringify(await tile(sb, '維修與安裝', null)), /保固 5 年.*線上報修/);
+  assert.match(JSON.stringify(await tile(sb, '家電檔案', null)), /保固到期日/);
+  assert.match(JSON.stringify(await tile(sb, '保養清洗', null)), /預約保養/);
+  assert.match(JSON.stringify(await tile(sb, '長輩關懷', null)), /擴展期.*試點不提供/);
+  assert.ok(!TILES.includes('長輩關懷') && !TILES.includes('安裝進度') && !TILES.includes('維修保固'));
   for (const t of ['揪問 AI', '折價券', '優惠', 'App 下載']) {
     const r = await answer(sb, 'U1', t);
     assert.ok(r && r.msgs && r.msgs.length, `${t} 沒有回覆`);

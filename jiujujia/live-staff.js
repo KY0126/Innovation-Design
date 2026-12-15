@@ -80,7 +80,7 @@
       return L;
     }
     // 工作包（同 Demo 的 ensurePackages）
-    const PKG = { A: ['關懷設備安裝', '師傅'], B: ['夜間照明', '師傅'], S: ['設備檢修', '師傅'] };
+    const PKG = { A: ['起身感應與呼叫鈴安裝', '師傅'], B: ['夜間照明', '師傅'], S: ['設備檢修', '師傅'] };
     async function ensurePackages(bid, hid, sel, o = {}) {
       const have = new Set((await q(db('work_packages').select('code').eq('booking_id', bid))).map((x) => x.code));
       const add = async (code, who) => { if (have.has(code)) return; await q(db('work_packages').insert({ booking_id: bid, household_id: hid, code, name: PKG[code][0], team: PKG[code][1], assignee_id: who || null })); have.add(code); };
