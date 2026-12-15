@@ -7,11 +7,15 @@
 
 
 
-## 0-S70. 12/15 上午｜長輩關懷移到擴展期、後關心＝產品售後（PR 等「合併」）
+## 0-S70. 12/15 上午｜長輩關懷移到擴展期、後關心＝產品售後（PR #174 已合併）
 - 決定與改動清單見 STATUS「12/15 上午｜S70」。示意：Design 畫布「揪居家｜示意總表 4」S70 v3。
 - 程式：遮罩在 `jiujujia/s70care.js`（App 路由 ch、gl、n0、e1、c1、c2、c3、msum 整頁蓋；nset 只蓋上半部長輩關懷設定，行銷訊息與提醒頻率照常。檔名、class（s70c*）、全域 JJJS70C 都和另一個視窗的 S70 揪揪居家評估 s70.js 分開）、`admin.html` 的 `S70W()`、`consultant.html` care 頁；判斷都是 `JJJPHASE()>=1` 不蓋、實用版（JJJ_LIVE）不蓋。
 - LINE：`menus.ts` 指向 `tab_jjj_v3.jpg`（圖在 line-assets 分支上傳前還不存在，所以要先上傳再重建選單）；webhook 打「長輩關懷」「夜間關懷」「我很好」回「擴展期規劃，試點不提供」。
 - 下一步：使用者說「合併」後，經同意部署 LINE 四個 function 與選單（順序見 STATUS）。
+## 0-S71 回家積木. 12/15 午間｜DM型錄限時優惠輪播（已合併 #177）
+- 程式：`jiujujia/s54b.js` 的 `HB`（7 款名稱與故事）、`hbCar`（輪播）；DMS「限時優惠」加 `car: 1` 才走輪播。版本號 `s54b.js?v=20261215s71`。
+- 圖：`home/dm/61_DM型錄_周邊好禮_v3.jpg`（Gemini 依海報視角重畫 G，只取展示台區塊貼回，字與 QR 是原檔）、`home/brick/hb_A～G.jpg`。
+- 未定：A～F 的兌換方式（目前標「陸續推出」）；周邊好禮頁可換的仍只有 G 三層。
 
 ## 0-S67. 12/14 晚間｜選功能導覽（PR 等「合併」）
 - 程式：`jiujujia/guide.js`（全部重寫；流程與步驟在檔案上方 `FLOWS`，文字照 S67 導覽文字稿 v1），插畫 `jiujujia/home/tour/`。舊版封存 `jiujujia/舊版/2026-12-14_S67前/guide.js`。
