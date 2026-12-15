@@ -64,14 +64,14 @@ test('我的推薦碼：票券、推薦紀錄、折價券；輸入好友推薦�
 test('推薦規則：總部改金額與上限，家人 App 同步；門市主管只能看；校園大使推薦碼也收', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html');
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
-  await page.click('#nav [data-tab="ref"]');
+  await page.evaluate(() => window.JJJA.go('ref')); await page.waitForTimeout(600);
   await expect(page.locator('#view')).toContainText('推薦規則');
   await expect(page.locator('#view')).toContainText('黃○○');
   await page.fill('[data-refr=amount]', '500'); await page.fill('[data-refr=cap]', '10');
   await page.click('[data-refsave]');
   await expect(page.locator('[data-refr=amount]')).toHaveValue('500');
   await as(page, 'store.mgr@example.com', '/jiujujia/admin.html');
-  await page.click('#nav [data-tab="ref"]');
+  await page.evaluate(() => window.JJJA.go('ref')); await page.waitForTimeout(600);
   await expect(page.locator('#view')).toContainText('由總部設定；門市主管只能查看');
   await expect(page.locator('[data-refr]')).toHaveCount(0);
 

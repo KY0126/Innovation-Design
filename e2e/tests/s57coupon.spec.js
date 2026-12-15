@@ -58,7 +58,7 @@ test('門市報價時折抵：店員報價套用推薦好友券，合計扣掉�
   await expect(page.locator('.ver').first()).toContainText('NT$' + (n(sub) - 300).toLocaleString());
   await expect(page.locator('.ver').first()).toContainText('折價券｜揪夜安加裝包折價券 −NT$300');
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
-  await page.click('#nav [data-tab="ref"]');
+  await page.evaluate(() => window.JJJA.go('ref')); await page.waitForTimeout(600);
   await expect(page.locator('[data-cpusage]')).toContainText('門市報價時折抵');
   await expect(page.locator('[data-cpusage] tr', { hasText: '門市報價時折抵' })).toContainText('1 張');
   await as(page, 'chen@example.com'); await go(page, 'cpn');

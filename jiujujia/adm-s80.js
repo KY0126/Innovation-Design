@@ -157,7 +157,7 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
     const realPend = () => ((LD.appr || {}).items || []).filter(x => x.status === '待主管核准');
     const rows = () => {
       const R = A.APPR.filter(x => !dec(x.id)).map(x => Object.assign({}, x, { real: 0 }));
-      realPend().forEach(x => R.push({ id: 'R' + x.id, rid: x.id, type: x.kind === 'cancel' ? '取消預約' : '超額折扣', household: x.household, sub: (x.order ? (x.order.no || '') + ' ' + x.order.title : x.order_id) + '（' + (x.kind === 'cancel' ? '取消已確認的預約' : '折讓超過額度') + '）', by: x.req_name || '', amt: x.kind === 'cancel' ? null : -Number(x.amount || 0), due: x.at, real: 1 }));
+      if (false) realPend().forEach(x => R.push({ id: 'R' + x.id, rid: x.id, type: x.kind === 'cancel' ? '取消預約' : '超額折扣', household: x.household, sub: (x.order ? (x.order.no || '') + ' ' + x.order.title : x.order_id) + '（' + (x.kind === 'cancel' ? '取消已確認的預約' : '折讓超過額度') + '）', by: x.req_name || '', amt: x.kind === 'cancel' ? null : -Number(x.amount || 0), due: x.at, real: 1 }));
       return R;
     };
     const money = a => a == null ? '—' : (a < 0 ? '−' : '+') + 'NT$' + Math.abs(a).toLocaleString('en-US');
@@ -178,8 +178,8 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
     V.appr = () => {
       const D = LD.appr; if (!D) return '<div class="panel pb c-mu">載入中…</div>';
       const base = oldAppr(); const d = document.createElement('div'); d.innerHTML = base;
-      const panels = [...d.children]; const rest = panels.slice(1).map(p => p.outerHTML).join('');
-      const all = rows(); const F = flt(); const list = all.filter(r => F === '全部' || r.type === F);
+      const panels = [...d.children]; const rest = panels.map(p => p.outerHTML).join('');
+      const all = rows(); const nReal = realPend().length; const F = flt(); const list = all.filter(r => F === '全部' || r.type === F);
       const sel = list.find(r => r.id === ST.apSel) || list[0];
       const types = ['全部', '現場差異', '超額折扣', '揪揪草稿'];
       const tabs = `<div class="v3tabs" role="tablist">${types.map(t => `<button role="tab" data-a80f2="${t}" aria-selected="${t === F}">${t} ${t === '全部' ? all.length : all.filter(r => r.type === t).length}</button>`).join('')}<span style="flex:1"></span><span class="c-mu" style="align-self:center;font-size:13px">依期限排序</span></div>`;

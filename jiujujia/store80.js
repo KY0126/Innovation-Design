@@ -8,17 +8,17 @@
   const { all, one, run, persist, J, ERR } = S;
   const p2 = n => String(n).padStart(2, '0');
   const now = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
-  const SQL = `CREATE TABLE IF NOT EXISTS ai_suggestions (
-  id INTEGER PRIMARY KEY, source TEXT NOT NULL, kind TEXT NOT NULL, target TEXT, household_id INTEGER, field TEXT, value TEXT,
-  reasons TEXT, confidence REAL, decision TEXT, final_value TEXT, decided_by TEXT, decided_at TEXT, created_at TEXT NOT NULL
-);`;
+  // 存在這台瀏覽器的 localStorage（欄位同 jjj.ai_suggestions；不放進共用的示範資料庫，避免其他端載入時結構不一致）
+  const KEY = 'jjj_ai_suggestions';
+  const LS = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const SAVE = L => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) { } };
   const DEC = ['adopt', 'modify', 'reject'];
   const view = r => Object.assign({}, r, { reasons: (() => { try { return JSON.parse(r.reasons || '[]'); } catch (e) { return []; } })() });
   const R = [
-    // 總部、門市主管、門市店員：看 AI 建議與決定紀錄（AI 成效）
+    // 總部、門市主管：看 AI 建議與決定紀錄（AI 成效）
     ['GET', /^\/api\/admin\/ai-suggestions$/, ['hq', 'advisor'], (u, m, b, q) => {
       const src = q && q.get && q.get('source');
-      const L = all(`SELECT * FROM ai_suggestions${src ? ' WHERE source=?' : ''} ORDER BY id DESC`, src ? [src] : []).map(view);
+      const L = LS().filter(x => !src || x.source === src).sort((a, b) => b.id - a.id).map(view);
       const n = d => L.filter(x => x.decision === d).length;
       return J({ items: L, stats: { total: L.length, adopt: n('adopt'), modify: n('modify'), reject: n('reject'), open: L.filter(x => !x.decision).length } });
     }],
@@ -30,14 +30,12 @@
       const target = String(b.target || ''), field = String(b.field || '');
       const fin = decision === 'reject' ? null : String(b.final_value != null ? b.final_value : (b.value || ''));
       if (decision === 'modify' && !String(b.final_value || '').trim()) return ERR('修改後採用要寫修改後的內容', 400);
-      const old = one('SELECT id FROM ai_suggestions WHERE source=? AND target=? AND field=?', [source, target, field]);
-      const args = [kind, b.household_id == null ? null : +b.household_id, String(b.value || ''), JSON.stringify(b.reasons || []), b.confidence == null ? null : +b.confidence, decision, fin, u.name, now()];
-      if (old) run('UPDATE ai_suggestions SET kind=?, household_id=?, value=?, reasons=?, confidence=?, decision=?, final_value=?, decided_by=?, decided_at=? WHERE id=?', [...args, old.id]);
-      else run('INSERT INTO ai_suggestions(kind,household_id,value,reasons,confidence,decision,final_value,decided_by,decided_at,source,target,field,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', [...args, source, target, field, now()]);
-      persist();
-      const row = one('SELECT * FROM ai_suggestions WHERE source=? AND target=? AND field=?', [source, target, field]);
+      const L = LS(); let row = L.find(x => x.source === source && x.target === target && x.field === field);
+      const rec = { kind, household_id: b.household_id == null ? null : +b.household_id, value: String(b.value || ''), reasons: JSON.stringify(b.reasons || []), confidence: b.confidence == null ? null : +b.confidence, decision, final_value: fin, decided_by: u.name, decided_at: now() };
+      if (row) Object.assign(row, rec); else { row = Object.assign({ id: (L.reduce((a, x) => Math.max(a, x.id), 0) + 1), source, target, field, created_at: now() }, rec); L.push(row); }
+      SAVE(L);
       return J({ ok: true, item: view(row) });
     }],
   ];
-  S.add('ai_suggestions', SQL, R);
+  S.add('ai_suggestions_ls', 'SELECT 1', R);
 })();

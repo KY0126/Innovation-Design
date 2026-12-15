@@ -1069,7 +1069,7 @@ kpi:()=>{const rows=storeRowsF();const m=month;const ser=f=>Array.from({length:m
 function nav(){const A=window.ADM80;if(A&&A.NAV){const on=k=>cur===k||(PARENT[cur]===k&&!A.NAVK.has(cur));
  document.getElementById('nav').innerHTML=A.NAV.map(([g,L])=>'<div class="grp">'+g+'</div>'+L.map(([n,k])=>`<div class="nvi${on(k)?' cur':''}"><button data-tab="${k}" ${on(k)?'aria-current="page"':''} class="nvl"><span>${n}</span></button></div>`).join('')).join('');
  if(window.shellBell)shellBell();
- document.getElementById('mtabs').innerHTML=A.NAV.flatMap(x=>x[1]).map(([n,k])=>`<button data-tab="${k}" ${on(k)?'aria-current="page"':''}>${n}</button>`).join('');return}
+ document.getElementById('mtabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" ${cur===k?'aria-current="page"':''}>${n}</button>`).join('');return}
 const on=k=>cur===k||PARENT[cur]===k;const T=k=>TABS.find(x=>x[0]===k);
  const item=t=>{if(!t)return '';const k=t[0];return `<div class="nvi${on(k)?' cur':''}"><button data-tab="${k}" ${on(k)?'aria-current="page"':''} class="nvl"><span>${NAVN[k]||t[1]}</span></button></div>`};
  document.getElementById('nav').innerHTML=GROUPS.map(([g,L])=>{const its=L.map(T).filter(Boolean);return its.length?'<div class="grp">'+g+'</div>'+its.map(item).join(''):''}).join('');
