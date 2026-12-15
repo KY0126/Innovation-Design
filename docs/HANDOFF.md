@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/15 18:50）
+# 揪居家｜最新交接（2026/12/15 23:50）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -6,6 +6,12 @@
 ---
 
 
+
+## 0-S84. 12/15 23:50｜S83 打卡雷達＋S84 師傅即時位置（PR #183 合併）
+- 程式：`jiujujia/tech3.js`（radar、sweep）、`jiujujia/track.js`（demoT0、fracAt，每 0.1 秒重畫）、`jiujujia/map/real/dispatch.js`（同一起點 `jjjTrkT0`，CACHE.run）。
+- 示意：本帳號畫布「揪居家｜示意 S83 打卡雷達動畫」（S83 上排、S84 下兩排）。
+- 四端揪揪 AI 補強報告（Claude Doc）等使用者選方案 A／B／C；AI 模型已定 Gemini 免費額度＋規則備援。
+- 截原型畫面時要先移除導覽遮罩 `#jgRoot`。
 
 ## 0-S82. 12/15 22:50｜S81 響應式修正＋S82 幫我挑跟揪揪說（PR 等「合併」；和 0-S80、0-S81 一起看）
 - 分支 `stage2-s81-rwd`。新檔：`jiujujia/prow.js`（共用商品動作列）、`jiujujia/pickchat.js`（幫我挑兩種作答）、`supabase/functions/jjj-pick-chat/`、`supabase/migrations/20261215200000_jjj_s82_ai_chat.sql`、`e2e/tests/s82.spec.js`。
