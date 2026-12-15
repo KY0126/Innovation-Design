@@ -161,13 +161,15 @@
     const row = f => { const c = lightOf(f), a = s.ans[f.id]; return `<div class="s70fr" data-f="${f.id}"><div class="t1"><span class="${col[c]} inl">${f.n || '·'}</span><span class="s70src">${f.src}</span>${f.t}</div>
       <div class="t2"><small>${ltag(c)}${f.sub ? ' ' + esc(f.sub) : ''}</small><span class="yn" role="group" aria-label="揪揪看得對不對"><button type="button" class="${a === 'y' ? 'y' : ''}" aria-pressed="${a === 'y'}" data-s70="ans|${f.id}|y">對</button><button type="button" class="${a === 'n' ? 'x' : ''}" aria-pressed="${a === 'n'}" data-s70="ans|${f.id}|n">不對</button></span></div></div>`; };
     const ph = SHOTS.map(([k, nm]) => `<figure class="s70th"><img src="${(pEff(k) || { url: pic(k, 0) }).url}" alt="${nm}"><figcaption>${nm}</figcaption></figure>`).join('');
-    const map = `<div class="s70pm"><img src="home/tpl/A_2d.png" alt="${esc(hn())}的平面圖，標出揪揪看到的 4 個位置">
-      <svg viewBox="0 0 342 260" aria-hidden="true"><polyline points="138,74 145,97 160,117 183,98" fill="none" stroke="#d0003b" stroke-width="3" stroke-dasharray="6 5"/></svg>
+    const TP = window.JJJTPL, tid = (TP && TP.chosen && TP.chosen()) || 'A', TT = TP && TP.get ? TP.get(tid) : null, isA = tid === 'A';
+    const map = `<div class="s70pm"><img src="home/tpl/${tid}_2d.png" alt="${esc(hn())}的平面圖${isA ? '，標出揪揪看到的 4 個位置' : ''}">
+      ${isA ? `<svg viewBox="0 0 342 260" aria-hidden="true"><polyline points="138,74 145,97 160,117 183,98" fill="none" stroke="#d0003b" stroke-width="3" stroke-dasharray="6 5"/></svg>
       ${main.map(f => `<span class="${col[lightOf(f)]}" style="${pct(PINPOS[f.id][0], PINPOS[f.id][1])}">${f.n}</span>`).join('')}
-      ${GREEN.map(([x, y, sp]) => { const r = LS().find(z => z[0] === sp), c = r ? (r[1] === 'n' ? 'y' : r[1]) : 'g'; return `<span class="${col[c]} dot" style="${pct(x, y)}" title="${sp}：${STAT()[c]}"></span>`; }).join('')}
+      ${GREEN.map(([x, y, sp]) => { const r = LS().find(z => z[0] === sp), c = r ? (r[1] === 'n' ? 'y' : r[1]) : 'g'; return `<span class="${col[c]} dot" style="${pct(x, y)}" title="${sp}：${STAT()[c]}"></span>`; }).join('')}` : ''}
       <span class="s70artag" style="left:57%;top:87%;font-size:12px;padding:2px 7px">床到浴室 ${num(meas().bed_bath_m) || '?'} m｜AR</span></div>
       <div class="s70leg" aria-label="燈號說明"><span><i class="r"></i>需處理</span><span><i class="y"></i>建議處理</span><span><i class="g"></i>良好</span></div>
-      <div class="s70judge"><span>揪揪判斷：最像 <b>${(() => { const R = window.JJJTPL && window.JJJTPL.fromS70 && window.JJJTPL.fromS70(true); return R ? `${R.P.no}｜${esc(R.P.name)}` : '老公寓・一房一廳'; })()}</b></span><button type="button" class="s70lk" data-s70="shape">不像，換一個 ›</button></div>${S.tplRet ? '<div class="s70judge"><span></span><button type="button" class="s70lk" data-s70="tplback">回到選擇格局公版 ›</button></div>' : ''}`;
+      ${isA ? '' : `<div class="s70note2">換成「${esc(TT ? TT.name : tid)}」；燈號位置看下方清單，門市店員到府時標到這張圖上</div>`}
+      <div class="s70judge"><span>${TP && TP.userSet && TP.userSet() ? '你選的格局' : '揪揪判斷：最像'} <b>${(() => { if (TP && TP.userSet && TP.userSet() && TT) return `${esc(TT.no || tid)}｜${esc(TT.name)}`; const R = TP && TP.fromS70 && TP.fromS70(true); return R ? `${R.P.no}｜${esc(R.P.name)}` : '老公寓・一房一廳'; })()}</b></span><button type="button" class="s70lk" data-tplsw="open">格局不像？換一個 ›</button></div>`;
     return `${head()}${steps(3)}<div class="scroll s70sc s70conf">
       <div class="s70card" style="padding:8px 12px"><div class="s70tabs" role="group" aria-label="照片或居家地圖"><button type="button" data-s70="mtab|ph" aria-pressed="${s.mtab === 'ph'}">照片 3 張</button><button type="button" data-s70="mtab|map" aria-pressed="${s.mtab !== 'ph'}">居家地圖</button></div>
         ${s.mtab === 'ph' ? `<div class="s70ths">${ph}</div>` : map}</div>
@@ -396,7 +398,6 @@
     else if (a === 'flt') { s.filter = x; renderKeep(); }
     else if (a === 'gopen') { s.gopen = !s.gopen; renderKeep(); }
     else if (a === 'goodAll') { finds().filter(f => f.good).forEach(f => { s.ans[f.id] = 'y'; }); renderKeep(); }
-    else if (a === 'shape') go('tplf'); // S73：不像就打開「自己挑」
     else if (a === 'tplback' && window.JJJTPL && window.JJJTPL.back) window.JJJTPL.back();
     else if (a === 'ans') {
       s.ans[x] = s.ans[x] === y ? '' : y; if (!s.ans[x]) delete s.ans[x]; s.sel = null;
