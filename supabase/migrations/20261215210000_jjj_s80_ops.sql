@@ -2,7 +2,7 @@
 -- 使用者 12/15 選「雲端資料庫」：Demo 也要全端，C13 開例外。Demo 列一律 demo = true，只放示範戶（林媽媽家）；
 -- Demo 帳號不是 Supabase 登入帳號，所以 Demo 讀寫一律經 Edge Function（service role），網頁不能直接讀表。
 -- 實用版（JJJ_LIVE）用登入帳號，依下方 RLS：家人只看自己家、門市店員只看自己門市、師傅只看自己的工單、總部看全部。
--- ai_suggestions 與 S82「幫我挑」共用；session_id 先不加外鍵，由 20261215200000_jjj_s82_ai_chat.sql 補（on delete set null）。
+-- ai_suggestions 與 S82「幫我挑」共用；jjj.ai_sessions 已部署，session_id 直接加外鍵（on delete set null）。
 -- 狀態：草稿，未部署。等使用者對 S80 示意回「照這樣改」才套用。
 
 -- ---------- 沿用的表加欄位 ----------
@@ -54,7 +54,7 @@ create index approvals_status_idx on jjj.approvals (status);
 -- ---------- 揪揪建議（與 S82 共用） ----------
 create table jjj.ai_suggestions (
   id bigint generated always as identity primary key,
-  session_id uuid,                       -- 外鍵由 S82 migration 補
+  session_id uuid references jjj.ai_sessions(id) on delete set null,  -- S82 的 ai_sessions 已於 12/15 部署
   source text not null,                  -- pick_chat、admin_draft、dispatch、quote、summary
   kind text,
   target text,
