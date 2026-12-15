@@ -27,7 +27,7 @@
       { pre: async () => { J().tourGo(['home', 's70b'], 'parents'); }, day: '1', hl: ['.s70chiprow', '.s70ta'], say: '跟揪揪<b>說說看</b>爸媽的狀況，打字或按麥克風都可以，<b>不用填問卷</b>。' },
       { pre: async () => { J().tourGo(['home', 's70c'], 'parents'); }, day: '1', hl: ['.s70shots', '.s70cons'], say: '照指定位置<b>拍照</b>，再用手機<b>AR 量測</b>走道寬、門檻高；手機不支援就手動輸入。' },
       { pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 's70e'], 'parents'); }, day: '1', hl: ['.s70lsum', '.s70foot'], say: '揪揪只找出問題；燈號由<b>規則</b>判斷，你按<b>「對」</b>才算數。' },
-      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70f'], 'parents'); }, day: '1', hl: ['.s70pgrid', '#cmp_s70m'], say: '看結果：<b>要裝哪些</b>、<b>前後照片</b>、<b>前後影片</b>，這裡先不顯示價格。' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70f'], 'parents'); }, day: '1', hl: ['.s70sub', '.s70pgrid'], say: '看結果：<b>要裝哪些</b>、<b>前後照片</b>、<b>前後影片</b>，這裡先不顯示價格。' },
       { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70i'], 'parents'); }, day: '1', hl: ['.s70opt', '.s70share'], say: '價格到這裡才出現；選<b>請門市店員報價</b>，也可以<b>分享給家人</b>一起決定，再預約民族店。' },
     ] },
     care: { n: '安裝進度與售後服務', sub: '報價確認、施工驗收、報修和健檢都在這裡', img: '67_導覽_安裝售後_v1.jpg', pos: 'center 55%', as: 'chen@example.com', steps: [
