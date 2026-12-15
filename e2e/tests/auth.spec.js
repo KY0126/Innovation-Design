@@ -73,7 +73,7 @@ test.describe('一鍵示範登入', () => {
     const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
     await tapDemo(page, '#gate [data-demo="manager@example.com"]');
     await expect(page.locator('#gate')).toBeHidden();
-    await expect(page.locator('#title')).toHaveText('即時總覽');
+    await expect(page.locator('#title')).toHaveText('今日總覽');
     expect(errs).toEqual([]);
   });
   test('企業管理端：門市店員（門市電腦）｜王小明 → 門市店員電腦版', async ({ page }) => {

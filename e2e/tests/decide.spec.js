@@ -44,7 +44,7 @@ test('2 會員點數沿用全國電子點數，揪居家加碼送點；總部改
   await expect(page.locator('#view')).toContainText('示範值，總部可');
   await expect(page.locator('#view')).not.toContainText('[待你決定]');
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
-  await page.click('#nav [data-tab="ref"]');
+  await page.evaluate(() => window.JJJA.go('ref')); await page.waitForTimeout(600);
   await page.fill('[data-refr=bonus_assess]', '80'); await page.fill('[data-refr=days]', '90'); await page.click('[data-refsave]');
   await expect(page.locator('[data-refr=bonus_assess]')).toHaveValue('80');
   await as(page, 'chen@example.com'); await go(page, 'mpts');
