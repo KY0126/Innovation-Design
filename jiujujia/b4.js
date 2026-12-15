@@ -279,7 +279,7 @@
       : `<div class="card k4okc"><b>✓ 已可送出</b><div class="muted" style="font-size:.85em">補充資料：${add.length ? add.map(q => `<button class="lnk" data-k4jump="${q[0]}">＋${esc(q[1].replace(/（.*）/, ''))}</button>`).join(' ') : '都補齊了'}</div></div>`;
     const qh = q => { const v = A[q[0]], tag = q[4] ? '<span class="k4req">必填</span>' : '<span class="k4add">補充</span>';
       const body = q[2] === 'text' ? `<input class="fld" data-k4t="${id}|${q[0]}" value="${esc(v || '')}" placeholder="${esc(q[3])}">`
-        : q[2] === 'check' ? `<button class="row" data-k4c="${id}|${q[0]}" style="width:100%;padding:8px 0"><span>${v ? '☑' : '☐'} ${esc(q[3])}</span></button>`
+        : q[2] === 'check' ? `<button class="row ckr" data-k4c="${id}|${q[0]}" aria-pressed="${!!v}" style="width:100%;padding:8px 0"><span>${esc(q[3])}</span>${window.JJJCK ? window.JJJCK(!!v) : ''}</button>`
         : `<div>${q[3].map(o => { const on = q[2] === 'multi' ? (v || []).includes(o) : v === o; return `<button class="slot" style="margin:6px 6px 0 0" data-k4f="${id}|${q[0]}|${q[2]}|${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`; }).join('')}</div>`;
       return `<div class="k4q" id="k4q_${q[0]}"><b>${esc(q[1])}</b> ${tag}${body}</div>`; };
     return `<div class="top"><button class="back" data-k4back="1">‹ 取消</button><h1>${F.t}</h1><span></span></div><div class="scroll" style="padding-top:12px">${banner}

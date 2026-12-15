@@ -68,7 +68,7 @@
     const st = STORES[c.store], inf = INFO[p.sku], gu = !S.me;
     return `${J.stf(st ? st.replace('高雄', '') + '｜掃描結果' : '商品小卡')}<div class="scroll c9">
       ${st ? `<div class="c9st"><span><b>你在${st}</b><small>${c.store === 'mz' ? '｜展示區第 2 區有實品' : ''}</small></span><button type="button" data-c9="clerk">找店員示範</button></div>` : ''}
-      <div class="c9big"><div class="im" style="background-image:url(${p.img})">${gu ? '' : '<button type="button" data-c9go="bb3d">3D 看看</button>'}<button type="button" data-c9="arnative">在我家看看（AR）</button></div>
+      <div class="c9big"><div class="im" style="background-image:url(${p.img})">${gu ? '' : '<button type="button" data-c9go="bb3d">3D 看看</button>'}<button type="button" data-c9="arnative">AR 放現場</button></div>
         <div class="bd"><b class="t">${esc(p.n)}</b>${p.on ? `<small class="c9on">官網：${esc(p.on)}｜${esc(p.no)}</small>` : ''}${priceLine(p)}${p.fee ? `<small class="c9on">扶手 ${$(p.item)}｜師傅安裝 ${$(p.fee)}</small>` : ''}${inf ? `<div class="k3">${inf.k3.map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}</div></div>
       ${c.d ? `<div class="c9box">${specRows(p.sku)}${rows(p.sku) || '<div class="c9row l"><span>取得</span><b>宅配或到民族店取貨</b></div>'}</div><div style="margin:0 20px">${gu ? btns(p.sku) + '<button type="button" class="c9lk" data-c9go="esprod">看完整商品頁</button>' : c.d.homes.length ? btns(p.sku) : `<div class="c9two"><button type="button" class="a" data-esadd="${p.sku}">加入購物車</button><button type="button" class="b" data-c9go="esprod">看完整商品頁</button></div>`}${gu ? '' : '<button type="button" class="c9main c9bb" data-c9go="bb">在長輩家擺擺看</button>'}${share(p.sku, c.store)}</div>` : '<div class="card muted">載入中…</div>'}</div>`;
   };
