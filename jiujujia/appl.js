@@ -138,6 +138,7 @@
     return `<div class="rbBg" data-apx="1"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="商品小卡"><div class="grab"></div><img class="rbPimg" style="object-fit:contain;background:#F7F6F4" src="${img(k === 'ac' ? '冷氣' : '洗衣')}" alt="">
       <b style="font-size:1.08em">${esc(p[1])}</b><div class="rbPrice"><b>${$n(p[6])}</b><small>全國電子會員價（示範）</small></div><div class="rbPop3"><span>${p[3]}能效</span><span>舊機免費回收</span>${p[7] !== '不提供' ? '<span>可以租代買</span>' : ''}</div>
       <div class="rbKV"><span>跟你現在這台比</span><b>${k === 'ac' ? '能源效率提升' : '容量多 ' + (parseInt(p[2]) - 11) + ' kg'}，每年約省 ${$n(p[5])}</b></div><div class="rbKV"><span>安裝</span><b>含基本配管；由師傅到府</b></div><div class="rbKV"><span>保固</span><b>3 年</b></div><div class="rbKV"><span>庫存</span><b>建工二門市有展示機</b></div>
+      ${window.JJJPROW ? window.JJJPROW.html({ 'AR 放現場': 'data-prowar="1"', 分享給家人: 'data-go="share"' }) : ''}
       <button class="btn" style="margin-top:12px" data-go="eprod" data-k="${k}|${id}">到全國電子線上購物看這款</button>
       <div class="apBt"><button class="btn ghost" data-req="聯絡門市店員">到門市看實品</button><button class="btn ghost" data-go="x28">以租代買</button></div><button class="btn ghost" style="margin-top:8px" data-apx="1">關閉</button></div></div>`;
   }

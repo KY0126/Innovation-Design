@@ -186,11 +186,12 @@
   const FEAT = [['電腦資訊', 'data-go="eshop"'], ['行動通訊', 'data-go="eshop"'], ['空調冷氣', 'data-escat="ac"'], ['大型家電', 'data-esp="wm_wh10"'], ['視聽娛樂', 'data-esp="tv_he43"'], ['生活家電', 'data-esp="dh_nwt6"'], ['健康美容', 'data-go="eshop"'], ['廚房家電', 'data-go="eshop"'], ['生活百貨', 'data-go="eshop"']];
   // S71（12/15）：限時優惠改成輪播：第 1 張周邊好禮 DM，後面 7 張「揪居家」回家積木（公版 A～G）
   const HB = [['A', '媽媽的老公寓', '住了三十年的老公寓，每個角落都是回憶'], ['B', '我們長大的家', '兄弟姊妹各睡一間，現在只剩爸媽'], ['C', '我們的第一個家', '第一間自己買的房子，從這裡開始'], ['D', '兩個人的退休宅', '換一間小房子，兩個人慢慢過'], ['E', '一個人的小窩', '第一次自己住，小小的也很自在'], ['F', '搬到一樓的那間房', '爬不動樓梯以後，把房間搬到一樓'], ['G', '阿公阿嬤的老透天', '過年回家團圓的老宅，三層集滿一整棟']];
+  J.HB = HB; // 活動詳情（b4.js）共用款名與故事；12/16 使用者：DM型錄限時優惠不放積木輪播，只放一張 DM，積木改在活動詳情輪播
   const hbCar = dm => { const L = [`<div class="s60cs"><button type="button" class="s60dm" ${dm.at} aria-label="${dm.t}"><img src="${dm.img}" alt="${dm.t}"></button></div>`].concat(HB.map(([k, n, d]) => `<div class="s60cs"><div class="s60hb"><img src="home/brick/hb_${k}.jpg" alt="回家積木 ${k} ${n}"><div class="bd"><small>「揪居家」回家積木｜公版 ${k}</small><b>${n}</b><p>${d}</p>${k === 'G' ? '<button type="button" class="btn" data-go="gift">看怎麼換</button>' : '<span class="soon">陸續推出</span>'}</div></div></div>`));
     return `<div class="s60cw"><div class="s60car" id="s60car">${L.join('')}</div></div><div class="s60cr"><div class="k4gdots" id="s60dots">${L.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div><span class="s60cn" id="s60cn">1／${L.length}</span></div>`; };
   document.addEventListener('scroll', e => { const c = e.target; if (!c.id || c.id !== 's60car') return; const i = Math.round(c.scrollLeft / (c.clientWidth || 1)), n = c.children.length, el = document.getElementById('s60cn'); if (el) el.textContent = `${Math.min(i, n - 1) + 1}／${n}`; document.querySelectorAll('#s60dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);
-  const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v3.jpg', car: 1, t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
-  dflt('hdm', '檔期手冊');
+  const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v3.jpg', t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
+  dflt('hdm', '限時優惠'); // 12/15 使用者選：預設打開限時優惠（回家積木輪播）
   const homeCards = (L, vid) => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})">${vid ? '<span class="pl" aria-hidden="true">▶</span>' : ''}</div><div class="bd"><div class="ct">${vid ? '▶ ' + x.c : `<span class="s60bar">${x.c}</span>`}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" ${vid ? 'data-s54b="vdemo"' : x.at}>詳情</button></div></div></div>`).join('')}</div>` : none;
   const homeSecs = () => {
     const dm = DMS[st.hdm];

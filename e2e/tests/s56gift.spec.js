@@ -47,21 +47,25 @@ test('為你推薦沒有集章分頁；當期活動›登記抽有活動卡，�
   expect(errs).toEqual([]);
 });
 
-test('分類 chips 篩選輪播：全部 7 張（含封面）、積木 3、絨毛玩偶 1、居家織品 2；可以換的排前面', async ({ page }) => {
+test('分類 chips 篩選輪播：全部 14 張（封面＋回家積木 A～G＋6 款好禮）、積木 10、絨毛玩偶 1、居家織品 2；可以換的排前面', async ({ page }) => {
   const errs = await login(page, 'chen@example.com');
   await go(page, 'gift');
   await expect(page.locator('[data-k4g^="cat|"]')).toHaveText(['全部', '積木', '絨毛玩偶', '居家織品']);
-  await expect(page.locator('.k4gs')).toHaveCount(7);
-  await expect(page.locator('#k4gc')).toHaveText('1／7');
-  expect(await page.locator('#k4gdots i').count()).toBe(7);
+  await expect(page.locator('.k4gs')).toHaveCount(14);
+  await expect(page.locator('#k4gc')).toHaveText('1／14');
+  expect(await page.locator('#k4gdots i').count()).toBe(14);
+  // 12/16：每一款回家積木都有完整圖與名稱；只有 G 能分三階兌換，A～F 陸續推出
+  await expect(page.locator('.k4gs[data-k4ghb] b')).toHaveText(['媽媽的老公寓', '我們長大的家', '我們的第一個家', '兩個人的退休宅', '一個人的小窩', '搬到一樓的那間房', '阿公阿嬤的老透天']);
+  await expect(page.locator('.k4gs[data-k4ghb="G"]')).toContainText('分 1F、2F、3F 三階兌換');
+  await expect(page.locator('.k4gs[data-k4ghb="A"]')).toContainText('陸續推出');
   // 預設完成 4 項：3 項可換的（1F、吊飾）排前面，6、10 項的在後面
   await expect(page.locator('.k4gs[data-k4gid]').first()).toHaveAttribute('data-k4gid', 'charm');
   await expect(page.locator('.k4gs[data-k4gid="charm"]')).toContainText('完成 3 項可換｜可以換');
   await expect(page.locator('.k4gs[data-k4gid="2F"]')).toContainText('再 2 項');
   await expect(page.locator('.k4gs[data-k4gid="blanket"]')).toContainText('再 6 項');
   await page.click('[data-k4g="cat|積木"]');
-  await expect(page.locator('.k4gs')).toHaveCount(3);
-  await expect(page.locator('#k4gc')).toHaveText('1／3');
+  await expect(page.locator('.k4gs')).toHaveCount(10);
+  await expect(page.locator('#k4gc')).toHaveText('1／10');
   await expect(page.locator('#view')).toContainText('1F＋2F＋3F 集齊一棟高雄老透天');
   await page.click('[data-k4g="cat|絨毛玩偶"]'); await expect(page.locator('.k4gs')).toHaveCount(1);
   await page.click('[data-k4g="cat|居家織品"]'); await expect(page.locator('.k4gs')).toHaveCount(2);
@@ -69,7 +73,7 @@ test('分類 chips 篩選輪播：全部 7 張（含封面）、積木 3、絨�
   await page.click('[data-k4g="cat|全部"]');
   // 左右滑到第 3 張，計數與圓點同步（不自動播放）
   await page.evaluate(() => { const c = document.getElementById('k4gcar'); c.scrollLeft = c.clientWidth * 2; });
-  await expect(page.locator('#k4gc')).toHaveText('3／7');
+  await expect(page.locator('#k4gc')).toHaveText('3／14');
   await expect(page.locator('#k4gdots i.on')).toHaveCount(1);
   expect(errs).toEqual([]);
 });

@@ -4,7 +4,7 @@
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261214s63"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261214s63"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261214all"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="shop.js?v=20261214all"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="shop.js?v=20261215s81"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -399,10 +399,15 @@ td.nw{white-space:nowrap}
 .finr summary{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;cursor:pointer;list-style:none;font-size:14px}.finr summary::-webkit-details-marker{display:none}.finr+.finr{border-top:1px solid #F3F0ED}
 .k5h{margin:4px 0 8px;font-size:14px}.k5h .c-mu{font-size:12.5px;font-weight:400}.k5g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}.k5{border:1px solid var(--line,#E6E1DD);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.k5 .l{font-size:12.5px;color:var(--muted)}.k5 b{font-size:22px;font-variant-numeric:tabular-nums}.k5 .s{font-size:12px;color:var(--muted)}.k5x{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}@media(max-width:900px){.k5g{grid-template-columns:repeat(2,1fr)}.k5x{grid-template-columns:1fr}}
 </style>
-</head>
+<style>/* S81 響應式：手機版區塊不超出螢幕、頂列不擠成兩行、頁尾讓出右下角按鈕 */
+#view .panel{min-width:0;max-width:100%}@media (max-width:640px){#view div:has(> .panel){grid-template-columns:minmax(0,1fr)!important}}#view .panel table{display:block;overflow-x:auto;max-width:100%}
+@media (max-width:640px){#view .panel{overflow-x:auto}.shb{white-space:nowrap;padding:0 8px}}@media (max-width:480px){#swName{display:none}}
+.g-links{margin-left:auto}.g-help{margin-left:22px;border:1px solid #DDD5D0;border-radius:16px;background:#fff;color:#4C5058;font:inherit;font-size:13.5px;padding:4px 14px;cursor:pointer}
+@media (max-width:900px){.g-hd{display:flex;justify-content:space-between;align-items:center}.g-help{margin-left:auto}}
+</style></head>
 <body>
 <div id="gate" class="gate" hidden>
-<div class="g-hd"><span class="glogo"><b class="g-brand">全國電子</b><i></i>揪居家企業營運資訊平台</span><span class="g-links"><span>系統公告</span><span>操作手冊</span><span>資訊處服務台</span></span></div>
+<div class="g-hd"><span class="glogo"><b class="g-brand">全國電子</b><i></i>揪居家企業營運資訊平台</span><span class="g-links"><span>系統公告</span><span>操作手冊</span><span>資訊處服務台</span></span><button type="button" class="g-help" onclick="window.JJJHELP&&JJJHELP(this)" aria-haspopup="true" aria-expanded="false">導覽</button></div>
 <div class="g-main"><div class="g-hero" id="gHero" aria-roledescription="輪播" aria-label="揪居家企業營運資訊平台介紹">
 <div class="g-sl on" style="background-image:url(home/login/install.jpg)" data-t="預約與派工" data-d="同一位門市店員，從評估、報價到師傅到府"></div>
 <div class="g-sl" style="background-image:url(home/login/quote.jpg)" data-t="正式報價" data-d="報價一送出，家人手機馬上看到"></div>
@@ -439,6 +444,7 @@ document.getElementById('gate').addEventListener('focusin',e=>{if(e.target.match
  <div>
   <div class="top"><button type="button" id="navBtn" aria-controls="side" aria-expanded="false">選單</button><h1 id="title">即時總覽</h1><span class="pv live" id="pv">即時資料</span>
    <div class="shell" id="shell"><div class="shs"><input type="search" id="gSearch" class="fld" placeholder="搜尋家庭、手機、工單號" aria-label="全域搜尋：家庭、手機、工單號" autocomplete="off"><div class="pop" id="gSearchPop" hidden role="region" aria-label="搜尋結果"></div></div>
+   <div class="shp"><button type="button" class="shb" id="helpBtn" onclick="window.JJJHELP&&JJJHELP(this)" aria-haspopup="true" aria-expanded="false">導覽</button></div>
    <div class="shp"><button type="button" class="shb" id="bellBtn" aria-label="通知，目前沒有待處理" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">通知</span><span class="shn" id="bellN" hidden>0</span></button><div class="pop" id="bellPop" hidden role="region" aria-label="待處理事項"></div></div>
    <div class="shp"><button type="button" class="shb acb" id="swBtn" aria-label="帳號選單" aria-haspopup="true" aria-expanded="false"><span id="swAv" aria-hidden="true"></span><span class="nm" id="swName">—</span><span aria-hidden="true">▾</span></button><div class="pop" id="swPop" hidden role="region" aria-label="帳號選單"><div class="ainf"><span id="acAv" aria-hidden="true"></span><span><b id="acName">—</b><small id="acRole">—</small><small id="scope">門市 <b>—</b></small><span class="vh" id="who">—</span></span></div><div class="hd">開啟其他端</div><a href="../app" target="_blank" rel="noopener">揪居家 App（手機）</a><a href="../consultant" target="_blank" rel="noopener">門市店員端（電腦）</a><hr><button type="button" class="arow" id="pwBtn">變更密碼</button><button type="button" class="arow out" id="logoutBtn">登出</button></div></div></div></div>
   <div class="mtabs" id="mtabs"></div>
@@ -727,7 +733,7 @@ const STORES=[['民族店',{},{}],['澄清店',{diag:0.75,conv:-2.5},{tech:-1}],
 function storeRows(){return STORES.map(([code,m,sm])=>{const vv={...v};if(m.diag)vv.diag=v.diag*m.diag;if(m.conv)vv.conv=Math.max(5,v.conv+m.conv);const st={adv:staff.adv,tech:Math.max(1,staff.tech+(sm.tech||0))};const rr=code==='民族店'?R:run(vv,st);const o=rr.out[month-1];return {code,o,vv,st,bep:rr.bep}})}
 const nt=n=>(n<0?'−':'')+'NT$ '+Math.abs(Math.round(n)).toLocaleString('en-US');
 function hqRefresh(){try{alerts();if(['dispatch','kpi','wish','content','amb','vc','sys','kb'].includes(cur)){document.getElementById('view').innerHTML=V[cur]();notesToInfo();dpHook()}}catch(e){}}
-function dpHook(){const el=document.getElementById('dpMap');if(!el||el.dataset.on)return;el.dataset.on=1;import('./map/real/dispatch.js?v=20261127a').then(m=>m.mountDispatch(el,{toast})).catch(e=>{el.innerHTML='<div class="pb c-mu">地圖載入失敗：'+esc(e.message)+'</div>'})}
+function dpHook(){const el=document.getElementById('dpMap');if(!el||el.dataset.on)return;el.dataset.on=1;import('./map/real/dispatch.js?v=20261215s84').then(m=>m.mountDispatch(el,{toast})).catch(e=>{el.innerHTML='<div class="pb c-mu">地圖載入失敗：'+esc(e.message)+'</div>'})}
 
 const TABS=[['live','即時總覽',0],['bk','預約與派工',0],['wo','工單',0],['hh','家庭與家電檔案',0],['care','關懷紀錄',0],['wl','作品審查',0],['wpick','選品與出題',0],['wpts','點數與留言',0],['wlaunch','上市追蹤',0],['wish','數據彙整',0],['wold','舊心願回覆',0],['cs','客服轉接',0],['kb','情境模板與規則',0],['faq','常見問題',0],['ops','服務地圖',0],['acct','帳號管理',0],['content','門市店員與內容',0],['amb','校園大使與居家現況',0],['dispatch','派工排程（模擬）',0],['partner','師傅管理',0],['kpi','試點指標',0],['optstat','改善選項統計',0],['vc','投資效益',0],['vendor','供應商端（示意）',0],['sys','資料流與系統狀態',0],['about','關於系統（說明）',0],['phase','營運階段',0],['biz','異業夥伴',0]];
 // 11/30 使用者確認（MD 清單 K12）：門市與人員、試點分析、系統三組合成「管理」；側邊欄下拉收合
@@ -1475,7 +1481,7 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.gb');if(g){const r=g.getBoundingClientRect();show(g,r.left,r.bottom)}});
 document.addEventListener('focusout',()=>{if(!pinned)hide()});
 addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261215s70c"></script><script src="s50d.js?v=20261213d"></script><script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script src="guide.js?v=20261215s81"></script><script src="s50d.js?v=20261213d"></script><script>
 // 12/06 S19：手機版選單抽屜＋表格轉卡片（每格加上欄名）
 (function(){const B=document.body,btn=document.getElementById('navBtn');const set=o=>{B.classList.toggle('navon',o);btn&&btn.setAttribute('aria-expanded',o)};
  btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));
@@ -1483,5 +1489,6 @@ addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
  const lab=()=>document.querySelectorAll('.body table').forEach(t=>{const H=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!H.length)return;t.classList.add('mcard');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(H[i]&&!td.dataset.l)td.dataset.l=H[i]}))});
  new MutationObserver(lab).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
 </script>
+<script src="s85.js?v=20261216s85"></script>
 </body>
 </html>

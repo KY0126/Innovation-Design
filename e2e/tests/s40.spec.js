@@ -46,12 +46,12 @@ test('示範時間：上方列四段切換，林媽媽家在家人、師傅、�
   expect(errs).toEqual([]);
 });
 
-test('手機寬度：示範時間放在「導覽與展示」選單', async ({ page }, info) => {
+test('手機寬度：示範時間放在頂列「導覽」選單', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2500);
-  await page.click('#webDemo .wdm');
+  await page.click('.hhelp'); // S81：導覽入口改到頂列
   const m = page.locator('#webDemo .ddayM');
   await expect(m).toBeVisible();
   await expect(m.locator('[data-dday]')).toHaveCount(4);

@@ -188,7 +188,7 @@
       <div class="pin2">${posn.map(i => `<i>${i}</i>`).join('')}<span>${posn.map(i => nm[i - 1] || '').join('、')}</span></div>
       <b class="pnm">${esc(pname(sku))}${sku === 'light' && q > 1 ? ' ×' + q : ''}</b>${p.fee ? '<span class="ins">含師傅安裝</span>' : ''}<small>${esc(why)}</small>
       <div class="stp" role="group" aria-label="${esc(pname(sku))}數量"><button type="button" data-s70="q|${sku}|-1" aria-label="少一件">−</button><b aria-live="polite">${q}</b><button type="button" data-s70="q|${sku}|1" aria-label="多一件">＋</button></div>
-      <div class="pact"><button type="button" data-s70="bb|${sku}">擺擺看</button><button type="button" data-s70="spec|${sku}">規格 ›</button></div>
+      <div class="pact"><button type="button" data-s70="bb|${sku}">放進我家</button><button type="button" data-s70="spec|${sku}">規格 ›</button></div>
       <button type="button" class="tgl" aria-pressed="${on}" data-s70="sel|${sku}">${on ? '已加入' : '加入'}</button></div>`;
   };
   V.s70f = () => {
