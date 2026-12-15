@@ -12,13 +12,13 @@ test('S70：試點期長輩關懷蓋遮罩、擴展期恢復；主頁 ③ 是報
   await expect(page.locator('#view')).toContainText('功能擴展中，敬請期待');
   await expect(page.locator('#view')).not.toContainText('每週語音電話');
   await app(page, "A.go('ch')");
-  await expect(page.locator('.s70m')).toBeVisible();
+  await expect(page.locator('.s70cm')).toBeVisible();
   await app(page, "A.go('nset')");
-  await expect(page.locator('.s70p .s70o')).toBeVisible();
+  await expect(page.locator('.s70cp .s70co')).toBeVisible();
   await expect(page.locator('[data-lgmkt]')).toBeVisible(); // 行銷訊息與提醒頻率不蓋
   await page.evaluate(() => window.JJJPHASE_SET(1));
   await app(page, "A.go('ch')");
-  await expect(page.locator('.s70m')).toHaveCount(0);
+  await expect(page.locator('.s70cm')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 

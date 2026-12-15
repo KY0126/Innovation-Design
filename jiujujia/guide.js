@@ -24,11 +24,11 @@
   const FLOWS = {
     safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', steps: [
       { nav: ['home'], day: '1', hl: ['.hg1', '[data-hb="0"]'], say: '從首頁的<b>揪居家</b>進來，先做<b>5 分鐘居家診斷</b>。' },
-      { nav: ['home', 'b2'], day: '1', hl: ['.agline', '+#view .opt'], say: '揪揪一題一題問，例如「晚上起床幾次」，照<b>媽媽的作息</b>點選就好。' },
-      { nav: ['home', 'ar'], day: '1', hl: ['#arSheet .arjh', '~手動輸入@button'], say: '用手機<b>AR 量測</b>走道寬、門檻高、床到浴室；手機不支援就改手動輸入。' },
-      { day: '1', pre: async () => { if (!(J().S.hh && J().S.hh.assessment)) await J().tourDiag(); J().tourGo(['home', 'b3', 'optA'], 'parents'); }, hl: ['~居家安全地圖@.card', '~個地方建議處理'], say: '先講結論：<b>走道偏暗又有門檻</b>，居家地圖用紅黃綠燈標出來。' },
-      { nav: ['home', 'b3', 'share'], day: '1', hl: ['~居家安全摘要@.card', '~好，週末一起帶林媽媽去門市看看'], say: '只分享摘要，<b>不含地址與作息</b>；哥哥回覆後，一起決定怎麼分攤。' },
-      { nav: ['home', 'b4'], day: '1', hl: ['[data-s28box="b4"]', '.vs .bar .btn'], say: '選<b>民族店</b>人少的時段；確認後由門市店員<b>王小明</b>接手，量測結果自動帶過去。' },
+      { pre: async () => { J().tourGo(['home', 's70b'], 'parents'); }, day: '1', hl: ['.s70chiprow', '.s70ta'], say: '跟揪揪<b>說說看</b>爸媽的狀況，打字或按麥克風都可以，<b>不用填問卷</b>。' },
+      { pre: async () => { J().tourGo(['home', 's70c'], 'parents'); }, day: '1', hl: ['.s70shots', '.s70cons'], say: '照指定位置<b>拍照</b>，再用手機<b>AR 量測</b>走道寬、門檻高；手機不支援就手動輸入。' },
+      { pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 's70e'], 'parents'); }, day: '1', hl: ['.s70lsum', '.s70foot'], say: '揪揪只找出問題；燈號由<b>規則</b>判斷，你按<b>「對」</b>才算數。' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70f'], 'parents'); }, day: '1', hl: ['.s70sub', '.s70pgrid'], say: '看結果：<b>要裝哪些</b>、<b>前後照片</b>、<b>前後影片</b>，這裡先不顯示價格。' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70i'], 'parents'); }, day: '1', hl: ['.s70opt', '.s70share'], say: '價格到這裡才出現；選<b>請門市店員報價</b>，也可以<b>分享給家人</b>一起決定，再預約民族店。' },
     ] },
     care: { n: '安裝進度與售後服務', sub: '報價確認、施工驗收、報修和健檢都在這裡', img: '67_導覽_安裝售後_v1.jpg', pos: 'center 55%', as: 'chen@example.com', steps: [
       // 門市報價卡在示範資料第 7 天才有（第 1 天的報價在另一戶），泡泡照文字稿標「第 1 天」

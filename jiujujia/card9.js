@@ -86,6 +86,7 @@
     return false;
   }
   J.C9AR = { arWay, MODELS };
+  J.C9INFO = INFO; // S70：要裝哪些的規格面板沿用小卡規格（不含價格）
   // ---------- S13-4 在我家看看（AR） ----------
   V.par = () => {
     const c = C(), p = P(c.sku) || P('light'), inf = INFO[p.sku] || INFO.light, a = c.ar || (c.ar = { x: 62, y: 58 });
