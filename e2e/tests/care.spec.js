@@ -9,6 +9,7 @@ test('演練：長輩未回應 → 家人確認平安；事件、通知、每月
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.JJJPHASE_SET(1)); // S70：長輩關懷是擴展期功能，試點期會蓋遮罩
   const before = (await J(page, '/home/summary')).asked;
   await app(page, "A.S.stack=['home','m2'];A.render();A.go('n0')");
   await page.click('[data-sc="night"]');
@@ -55,6 +56,7 @@ test('設備離線：只通知主要聯絡人與門市，不打擾長輩', async
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.JJJPHASE_SET(1)); // S70：長輩關懷是擴展期功能，試點期會蓋遮罩
   await app(page, "A.S.stack=['home','m2'];A.render();A.go('n0')");
   await page.click('[data-sc="offline"]'); await page.waitForTimeout(800);
   const e = (await J(page, '/home')).care[0];
