@@ -40,7 +40,7 @@
     // done
     const v = fmtVal(a.k, a.val);
     return `${top}<div class="scroll" style="padding-top:16px"><div class="card" style="text-align:center;padding:24px 16px"><div class="muted">${esc(f[1])}</div><div style="font-size:2.2em;font-weight:700;margin:6px 0">約 ${v} ${f[2]}</div>
-      <div class="rs">${a.mode === 'xr' ? 'AR 實測｜約 ±1～3 cm｜不拍照、不存影像，只存這個數字' : '照片比例尺｜約 ±3–5 cm，僅供參考；門市到府會再複量'}</div></div>
+      <div class="rs">${a.mode === 'xr' ? (S.s70 && S.s70.on ? 'AR 實測｜約 ±1～3 cm｜只存這個數字；照片只用在這次評估，不會拿去訓練 AI，長輩家不裝鏡頭、不錄影' : 'AR 實測｜約 ±1～3 cm｜不拍照、不存影像，只存這個數字') : '照片比例尺｜約 ±3–5 cm，僅供參考；門市到府會再複量'}</div></div>
       <div class="pad"><button class="btn" data-aruse="1">使用這個數字</button><button class="btn ghost" data-arback="pick">重新量</button><button class="btn ghost" data-arman="1">改用手動輸入</button><div class="muted" style="font-size:.85em;text-align:center;margin-top:6px">不滿意可改用手動輸入：剛量到的數字會先填好，直接改成捲尺量的數字</div></div>
       ${img && a.mode === 'photo' ? '<div class="armw" style="height:auto"><canvas id="armC"></canvas></div>' : ''}</div>`;
   };
