@@ -107,6 +107,8 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-hb]'); if (!t || !document.getElementById('view').contains(t)) return;
     const a = t.dataset.hb;
+    // 只處理家切換列自己的動作；首頁輪播 banner 也用 data-hb（0、1、2…），要交給 data-go 處理，不能在這裡吃掉（S80 串接盤點）
+    if (!['sw', 'bg', 'pick', 'own', 'add'].includes(a)) return;
     if (a === 'bg' && e.target !== t) return;
     e.stopPropagation(); e.preventDefault();
     const box = document.getElementById('view');
