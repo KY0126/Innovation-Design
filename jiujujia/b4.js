@@ -335,20 +335,24 @@
     return `<div class="k4gs" data-k4gid="${g.id}"><div class="k4gi"><img src="home/brick/${g.img}.jpg" alt="${esc(g.name)}"></div>
       <div class="k4gt"><div class="k4gtx"><small>${g.cat}</small><b>${esc(g.name)}</b><span>完成 ${g.n} 項可換｜${stt}</span></div>${s === 'can' ? `<button type="button" class="btn k4gbtn" data-k4red="${g.n}" data-k4gpick="${g.pick}">去兌換</button>` : ''}</div><p class="k4gd">${esc(g.d)}</p></div>`;
   }
+  // 12/16 使用者：活動詳情輪播要看到每一款回家積木（公版 A～G）的完整圖與名稱；款名與故事共用 s54b.js 的 J.HB
+  const hbList = () => J.HB || [];
+  const hbSlide = ([k, n, d]) => `<div class="k4gs" data-k4ghb="${k}"><div class="k4gi hb"><img src="home/brick/hb_${k}.jpg" alt="回家積木 公版 ${k} ${esc(n)}"></div>
+      <div class="k4gt"><div class="k4gtx"><small>「揪居家」回家積木｜公版 ${k}</small><b>${esc(n)}</b><span>${k === 'G' ? '分 1F、2F、3F 三階兌換' : '陸續推出'}</span></div></div><p class="k4gd">${esc(d)}</p></div>`;
   function gTaskRow(t, cls) {
     const [sn, sd] = GSTAGE[t.s];
     return `<div class="k4gk${cls || ''}"><span><b>${esc(t.n)}${t.w > 1 ? ` <i>+${t.w}</i>` : ''}</b><small>${sn}${t.t ? '｜' + t.t : sd ? '｜' + sd : ''}</small></span>${t.done ? `<span class="muted">已完成 ${t.done}</span>` : `<button type="button" class="k4gdo" data-k4g="do|${t.id}">${t.v || '去做'}</button>`}</div>`;
   }
   V.gift = () => {
     { const k = J.kidDone && J.kidDone(), a1 = GTASKS.find(t => t.id === 'a1'); if (k) a1.done = k; else delete a1.done; }
-    const st = ST(), cat = gCur(), L = gItems(st).filter(g => cat === '全部' || g.cat === cat), N = L.length + (cat === '全部' ? 1 : 0);
+    const st = ST(), cat = gCur(), L = gItems(st).filter(g => cat === '全部' || g.cat === cat), HBS = cat === '全部' || cat === '積木' ? hbList() : [], N = L.length + HBS.length + (cat === '全部' ? 1 : 0);
     const cur = [3, 6, 10].find(t => st.n < t), reg = st.reg === '2026-12', open = !!S.k4gall;
     const nx = GTASKS.filter(t => !t.done).sort((a, b) => (b.nx || 0) - (a.nx || 0)).slice(0, 2);
     const circ = [3, 6, 10].map(t => `<div class="k4gcc"><i class="${st.n >= t ? 'dn' : t === cur ? 'cu' : ''}">${t}</i><span>${st.n >= t ? (st.got[t] ? '已兌換' : '可以換 1 樣') : `再 ${t - st.n} 項`}</span></div>`).join('');
     const full = Object.keys(GSTAGE).map((k, i) => `<div class="k4gh"><i>${i + 1}</i><b>${GSTAGE[k][0]}${GSTAGE[k][1] ? `（${GSTAGE[k][1]}）` : ''}</b></div>` + GTASKS.filter(t => t.s === k).map(t => gTaskRow(t, ' in')).join('')).join('');
     return `${hdr('活動詳情', { aplus: false })}<div class="scroll" style="padding-top:0">
       <div class="s54bchips k4gchips">${GCATS.map(c => `<button type="button" class="${cat === c ? 'on' : ''}" data-k4g="cat|${c}" aria-pressed="${cat === c}">${c}</button>`).join('')}</div>
-      <div class="k4gwrap"><span class="k4gc" id="k4gc">1／${N}</span><div class="k4gcar" id="k4gcar">${cat === '全部' ? '<div class="k4gs cvs"><div class="k4gi cv"><img src="home/gift/gift_cover_A_v1.jpg" alt="揪居家周邊好禮活動封面"></div></div>' : ''}${L.map(g => gSlide(g, st)).join('')}</div>
+      <div class="k4gwrap"><span class="k4gc" id="k4gc">1／${N}</span><div class="k4gcar" id="k4gcar">${cat === '全部' ? '<div class="k4gs cvs"><div class="k4gi cv"><img src="home/gift/gift_cover_A_v1.jpg" alt="揪居家周邊好禮活動封面"></div></div>' : ''}${HBS.map(hbSlide).join('')}${L.map(g => gSlide(g, st)).join('')}</div>
         <div class="k4gdots" id="k4gdots">${Array.from({ length: N }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>
       ${cat === '積木' ? `<div class="k4gnote">1F＋2F＋3F 集齊一棟高雄老透天。<button type="button" class="s54btx" data-go="zcol">看我的收藏</button></div>` : ''}
       <div class="k4ginfo">揪居家周邊好禮｜2026/12/15-2027/06/30｜試點門市限定</div>
@@ -511,7 +515,7 @@
 .k4req{font-size:11px;color:#fff;background:#D4003C;border-radius:6px;padding:0 5px;vertical-align:2px}.k4add{font-size:11px;color:#8A5A00;background:#FFF1D6;border-radius:6px;padding:0 5px;vertical-align:2px}
 .s54bchips.k4gchips{padding:10px 20px 6px;flex-wrap:nowrap;overflow-x:auto}.s54bchips.k4gchips button{flex:none;min-height:34px;padding:4px 16px;border-radius:18px}.s54bchips.k4gchips button.on{background:#FDECEF;color:#C8102E;border-color:#C8102E;font-weight:700}
 .k4gwrap{position:relative}.k4gcar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.k4gcar::-webkit-scrollbar{display:none}.k4gs{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}
-.k4gi{height:250px;background:#F6F4F1;display:flex;align-items:center;justify-content:center}.k4gi img{max-width:78%;max-height:92%;object-fit:contain}.k4gs.cvs{display:flex;align-items:center;background:#F5F4F0}.k4gi.cv{height:auto;background:#F5F4F0}.k4gi.cv img{max-width:100%;max-height:100%;width:100%;height:auto;object-fit:contain}
+.k4gi.hb img{max-width:100%;max-height:100%}.k4gi{height:250px;background:#F6F4F1;display:flex;align-items:center;justify-content:center}.k4gi img{max-width:78%;max-height:92%;object-fit:contain}.k4gs.cvs{display:flex;align-items:center;background:#F5F4F0}.k4gi.cv{height:auto;background:#F5F4F0}.k4gi.cv img{max-width:100%;max-height:100%;width:100%;height:auto;object-fit:contain}
 .k4gc{position:absolute;right:14px;top:12px;z-index:2;background:rgba(60,60,60,.72);color:#fff;border-radius:14px;padding:2px 11px;font-size:13px}
 .k4gt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:12px 20px 0}.k4gtx{min-width:0}.k4gtx small{display:block;font-size:13px;color:#6B6262}.k4gtx b{display:block;font-size:18px;line-height:1.35;margin:2px 0}.k4gtx span{font-size:14px;color:#6B6262}.k4gtx em{font-style:normal;color:#C8102E;font-weight:700}
 .k4gbtn{flex:none;width:auto;margin:0;padding:0 22px;min-height:40px;height:40px}.k4gd{margin:4px 20px 0;font-size:13px;color:#6B6262}

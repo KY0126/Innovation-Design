@@ -10,6 +10,16 @@
 ## 0-S85. 12/16 01:30｜S85 揪揪建議卡＋AI 採用紀錄（PR 等「合併」）
 - 程式在 `jiujujia/s85.js`（三個頁面各加一行 script）；雲端函式 `supabase/functions/jjj-ai-decide/` 未部署，等 S80 的 `jjj.ai_suggestions` 表上線後再部署（verify_jwt 關）。細節見 STATUS 同名段。
 
+## 0-串接盤點. 12/15 23:59｜前後端、資料庫、LINE 串接盤點（PR #184 已合併，main 979d875）
+
+> 編號注意：PR #184 的 commit 與測試檔用了「S80」字樣（`e2e/tests/s80-links.spec.js`），但 S80 是後台與入口流程那個視窗的編號；本段請寫「串接盤點」區分。
+
+- **盤點方式**：Playwright 以家人（陳小姐、李小姐）、門市店員、師傅、總部五個身分，把 44 個畫面約 920 個可點元素逐一點過，比對點擊前後的畫面變化；另跑跨端 e2e 22 項（fullstack、pilot、s21line、s70-assess、s54booking、svc4、repair），全部通過。
+- **修好（#184）**：① 首頁輪播 banner 點了沒反應：`homebar.js` 在捕獲階段攔截所有 `[data-hb]`，banner 也用 `data-hb="0…4"`，改成只處理 sw／bg／pick／own／add ② LINE 圖文選單連結停在登入頁：LINE 內建瀏覽器每次都沒登入，`app.html` 遇到 `?demo=1&to=<白名單>` 時自動用陳小姐登入、直接開到對應頁（使用者 12/15 選「直接開到那一頁」）。
+- **雲端現況（唯讀查詢）**：Supabase「KY0126's Project」揪居家在 jjj schema（51 表、43 函式）；實用版 0 戶；Demo LINE 綁定碼產生 123 組、0 組綁定成功（bot_logs 無 demo:bind）；line-webhook v9 部署後還沒有人從 LINE 傳訊息測過。
+- **使用者決定**：Demo 全端走 Supabase（C13 例外），手機與電腦同步由 S80 後台工作寫 migration。
+- **還沒做**：技術堆疊 T7「Webhook 關閉」已過時；`decide.spec.js` 第 2、6 項在 main 上本來就失敗（本機重現）；Demo LINE 綁定與推播請使用者實測一次。
+- 本機跑 Playwright：`launchOptions.executablePath` 要設 `/opt/pw-browsers/chromium`，不然版本對不上全部失敗。
 ## 0-S84. 12/15 23:50｜S83 打卡雷達＋S84 師傅即時位置（PR #183 合併）
 - 程式：`jiujujia/tech3.js`（radar、sweep）、`jiujujia/track.js`（demoT0、fracAt，每 0.1 秒重畫）、`jiujujia/map/real/dispatch.js`（同一起點 `jjjTrkT0`，CACHE.run）。
 - 示意：本帳號畫布「揪居家｜示意 S83 打卡雷達動畫」（S83 上排、S84 下兩排）。
