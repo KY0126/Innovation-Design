@@ -26,7 +26,7 @@
 
   if (!document.getElementById('bk5Css')) {
     const s = document.createElement('style'); s.id = 'bk5Css'; s.textContent = `
-.bk .stp{display:flex;padding:12px 10px 8px;background:var(--card)}
+.bk .stp{display:flex;align-items:flex-start;padding:12px 10px 8px;background:var(--card);border:0;border-radius:0;width:auto;margin:0;font-size:inherit;color:inherit}
 .bk .stp div{flex:1;text-align:center;font-size:.78em;color:#999;position:relative}
 .bk .stp div i{display:flex;margin:0 auto 4px;width:26px;height:26px;border-radius:50%;border:2px solid #CCC;align-items:center;justify-content:center;font-style:normal;font-weight:800;background:#fff;position:relative;z-index:1}
 .bk .stp div.on{color:var(--brand);font-weight:700}.bk .stp div.on i{border-color:var(--brand);background:var(--brand);color:#fff}
