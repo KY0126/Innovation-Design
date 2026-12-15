@@ -184,7 +184,12 @@
   V.news = () => `${hdr('最新', { back: false, aplus: false })}<div class="scroll" style="padding-top:0">${tabBar()}${newsBody()}<div style="height:24px"></div></div>`;
   // ---------- 首頁（S60 12/13）：精選商品（沿用現行 App 九類）、分享好生活、影音專區、DM型錄 ----------
   const FEAT = [['電腦資訊', 'data-go="eshop"'], ['行動通訊', 'data-go="eshop"'], ['空調冷氣', 'data-escat="ac"'], ['大型家電', 'data-esp="wm_wh10"'], ['視聽娛樂', 'data-esp="tv_he43"'], ['生活家電', 'data-esp="dh_nwt6"'], ['健康美容', 'data-go="eshop"'], ['廚房家電', 'data-go="eshop"'], ['生活百貨', 'data-go="eshop"']];
-  const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v2.jpg', t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
+  // S71（12/15）：限時優惠改成輪播：第 1 張周邊好禮 DM，後面 7 張「揪居家」回家積木（公版 A～G）
+  const HB = [['A', '媽媽的老公寓', '住了三十年的老公寓，每個角落都是回憶'], ['B', '我們長大的家', '兄弟姊妹各睡一間，現在只剩爸媽'], ['C', '我們的第一個家', '第一間自己買的房子，從這裡開始'], ['D', '兩個人的退休宅', '換一間小房子，兩個人慢慢過'], ['E', '一個人的小窩', '第一次自己住，小小的也很自在'], ['F', '搬到一樓的那間房', '爬不動樓梯以後，把房間搬到一樓'], ['G', '阿公阿嬤的老透天', '過年回家團圓的老宅，三層集滿一整棟']];
+  const hbCar = dm => { const L = [`<div class="s60cs"><button type="button" class="s60dm" ${dm.at} aria-label="${dm.t}"><img src="${dm.img}" alt="${dm.t}"></button></div>`].concat(HB.map(([k, n, d]) => `<div class="s60cs"><div class="s60hb"><img src="home/brick/hb_${k}.jpg" alt="回家積木 ${k} ${n}"><div class="bd"><small>「揪居家」回家積木｜公版 ${k}</small><b>${n}</b><p>${d}</p>${k === 'G' ? '<button type="button" class="btn" data-go="gift">看怎麼換</button>' : '<span class="soon">陸續推出</span>'}</div></div></div>`));
+    return `<div class="s60cw"><div class="s60car" id="s60car">${L.join('')}</div></div><div class="s60cr"><div class="k4gdots" id="s60dots">${L.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div><span class="s60cn" id="s60cn">1／${L.length}</span></div>`; };
+  document.addEventListener('scroll', e => { const c = e.target; if (!c.id || c.id !== 's60car') return; const i = Math.round(c.scrollLeft / (c.clientWidth || 1)), n = c.children.length, el = document.getElementById('s60cn'); if (el) el.textContent = `${Math.min(i, n - 1) + 1}／${n}`; document.querySelectorAll('#s60dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);
+  const DMS = { 限時優惠: { img: 'home/dm/61_DM型錄_周邊好禮_v3.jpg', car: 1, t: '揪居家周邊好禮｜完成任務換揪揪好禮', at: 'data-go="gift"' }, 檔期手冊: { img: 'home/dm/61_DM型錄_揪夜安組合包_v1.jpg', t: '揪夜安組合包｜冬季檔期', at: 'data-go="x35d"' } };
   dflt('hdm', '檔期手冊');
   const homeCards = (L, vid) => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})">${vid ? '<span class="pl" aria-hidden="true">▶</span>' : ''}</div><div class="bd"><div class="ct">${vid ? '▶ ' + x.c : `<span class="s60bar">${x.c}</span>`}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" ${vid ? 'data-s54b="vdemo"' : x.at}>詳情</button></div></div></div>`).join('')}</div>` : none;
   const homeSecs = () => {
@@ -195,7 +200,7 @@
     <section class="s60sec">${secHead('vid', '影音專區')}${chipRow('vid', NC.vid)}${homeCards(pick('vid', VIDS), 1)}</section>
     <section class="s60sec s60gold"><div class="s60sh"><h2><i class="s60ic dm" aria-hidden="true"></i>DM型錄</h2><button type="button" data-s54b="hdm|檔期手冊">看更多 <i>▸</i></button></div>
       <div class="s60ch" role="tablist">${['限時優惠', '檔期手冊', '節慶手冊', '其他期別DM'].map(x => `<button type="button" role="tab" class="${st.hdm === x ? 'on' : ''}" data-s54b="hdm|${x}" aria-pressed="${st.hdm === x}">${x}</button>`).join('')}</div>
-      ${dm ? `<button type="button" class="s60dm" ${dm.at} aria-label="${dm.t}"><img src="${dm.img}" alt="${dm.t}"></button>` : none}</section>`;
+      ${dm ? (dm.car ? hbCar(dm) : `<button type="button" class="s60dm" ${dm.at} aria-label="${dm.t}"><img src="${dm.img}" alt="${dm.t}"></button>`) : none}</section>`;
   };
   { const o = V.home; V.home = () => { const h = o(); const re = /<div class="sec">分享好生活<\/div>[\s\S]*?<\/button>/; return re.test(h) ? h.replace(re, homeSecs()) : h; }; }
   // 看更多：單一分類的完整頁（社群直接進社群頁）
@@ -391,6 +396,10 @@
 .s60ft{display:flex;gap:2px;overflow-x:auto;margin:0 -16px;padding:0 10px 2px;scrollbar-width:none}.s60ft::-webkit-scrollbar{display:none}.s60ft button{flex:none;border:0;padding:0;background:none;width:96px}.s60ft img{display:block;width:96px;height:auto}
 .s60bar{border-left:3px solid #D4003C;padding-left:6px;color:var(--ink)}
 .s60dm{display:block;width:100%;border:0;padding:0;background:none;margin-top:8px}.s60dm img{display:block;width:100%;border-radius:16px}
+.s60cw{position:relative;margin-top:8px}.s60car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.s60car::-webkit-scrollbar{display:none}.s60cs{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}.s60cs .s60dm{margin-top:0}
+.s60cr{position:relative}.s60cn{position:absolute;left:0;top:8px;color:var(--muted);font-size:13px}
+.s60hb{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#F6F4F1;display:flex;flex-direction:column}.s60hb img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fff}
+.s60hb .bd{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}.s60hb small{color:var(--muted);font-size:13px}.s60hb b{font-size:20px;color:var(--ink)}.s60hb p{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}.s60hb .btn{margin:auto 0 0;width:auto;align-self:flex-start;padding:0 20px}.s60hb .soon{margin-top:auto;align-self:flex-start;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
 .s60tabs{position:sticky;top:0;z-index:5;justify-content:center;overflow-x:visible}
 .s60bn{display:block;width:calc(100% - 32px);margin:10px 16px 0;border-radius:12px;aspect-ratio:3.7/1;object-fit:cover;cursor:pointer}
 .s60sec{background:var(--card);margin-top:10px;padding:14px 16px}
