@@ -66,11 +66,15 @@
 
   // ---------- 掛地圖與動畫 ----------
   let TRK = null;
+  // 示範行程：從 30% 出發，約 60 秒到家；起點存在本機，後台派工地圖（dispatch.js）用同一個起點
+  const T0K = 'jjjTrkT0', DUR = 60000, FIX = 2000, P0 = .3;
+  const fracAt = (t0, t) => Math.min(1, P0 + (1 - P0) * Math.max(0, t - t0) / DUR);
+  function demoT0() { const now = Date.now(); let v = 0; try { v = +localStorage.getItem(T0K) || 0; } catch (e) {} if (!(now - v >= 0 && now - v < DUR)) { v = now; try { localStorage.setItem(T0K, String(v)); } catch (e) {} } return v; }
   async function mountTrack(el) {
     const R = await RM(), path = await R.demoRoute();
     const map = await R.createMap(el, { fit: path, padding: { top: 90, bottom: 60, left: 40, right: 40 } });
     R.storePin(map, R.STORES.民族店, '民族店', 30); R.homePin(map, R.HOME, 30);
-    let frac = .3, last = Date.now(); const go = new Date(Date.now() - 4 * 60000);
+    const t0 = demoT0(); let frac = fracAt(t0, Date.now()); const go = new Date(t0 - 4 * 60000);
     const s0 = R.split(path, frac), van = R.vanMarker(map, s0.cur, R.heading(s0.cur, s0.next));
     const $ = id => document.getElementById(id);
     if ($('trkGo')) $('trkGo').textContent = hm(go);
@@ -80,12 +84,14 @@
       van.setLngLat(s.cur); van.turn(R.heading(s.cur, s.next));
       const m = Math.max(1, Math.round((1 - frac) * 10)), at = new Date(Date.now() + m * 60000);
       if ($('trkMin')) { $('trkMin').textContent = frac >= 1 ? '已抵達' : m + ' 分鐘'; $('trkAt').textContent = frac >= 1 ? '師傅到門口了' : '後抵達｜約 ' + hm(at); }
-      if ($('trkUpd')) $('trkUpd').textContent = '位置更新 ' + Math.round((Date.now() - last) / 1000) + ' 秒前';
+      if ($('trkUpd')) $('trkUpd').textContent = '位置更新 ' + Math.floor(((Date.now() - t0) % FIX) / 1000) + ' 秒前';
       if (frac >= 1) { clearInterval(TRK); TRK = null; if ($('trkUpd')) $('trkUpd').textContent = '已抵達，停止分享位置'; }
     };
     tick(); if (TRK) clearInterval(TRK);
-    // 示範：每 10 秒收到一次位置（正式版由師傅 App 回報 GPS）
-    let n = 0; TRK = setInterval(() => { n++; if (n % 10 === 0) { frac = Math.min(1, frac + .03); last = Date.now(); } tick(); }, 1000);
+    // 示範（S84）：每 2 秒收到一次位置，兩次之間平順滑過去，約 1 分鐘抵達；後台派工地圖讀同一個起點，兩邊同步。
+    // 正式版由師傅 App 回報 GPS。減少動態時只在收到位置時更新。
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    TRK = setInterval(() => { const now = Date.now(); frac = fracAt(t0, calm ? now - (now - t0) % FIX : now); tick(); }, calm ? FIX : 100);
   }
   async function mountDone(el) {
     const R = await RM(), path = await R.demoRoute();
