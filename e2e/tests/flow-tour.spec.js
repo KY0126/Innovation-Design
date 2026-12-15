@@ -132,8 +132,8 @@ test.describe('手機', () => {
   });
 
   for (const [who, email, flow, name, n, url] of [
-    ['門市店員', 'advisor@example.com', 'advisor', '案件與報價', 5, '/jiujujia/app.html'],
-    ['師傅', 'tech@example.com', 'tech', '工單與驗收', 4, '/jiujujia/app.html'],
+    ['門市店員', 'advisor@example.com', 'advisor', '案件與報價', 6, '/jiujujia/app.html'],
+    ['師傅', 'tech@example.com', 'tech', '工單與驗收', 5, '/jiujujia/app.html'],
     ['總部', 'manager@example.com', 'hq', '營運總覽', 4, '/jiujujia/admin.html'],
   ]) {
     test(`${who}：只有一張「${name}」，走完 ${n} 步都不換帳號`, async ({ page }) => {
@@ -145,7 +145,7 @@ test.describe('手機', () => {
       await expect(page.locator('#jgC .jg-tag')).toHaveCount(0);
       const rw = await page.evaluate(() => localStorage.getItem('jjj_rw'));
       const log = await walk(page, flow, email, n);
-      if (flow === 'advisor') expect(log.map(x => x.url)).toEqual(['app.html', 'consultant.html', 'consultant.html', 'app.html', 'consultant.html']);
+      if (flow === 'advisor') expect(log.map(x => x.url)).toEqual(['app.html', 'consultant.html', 'consultant.html', 'app.html', 'consultant.html', 'app.html']);
       // 師傅流程為了看施工圖先打卡：看完要還原
       if (flow === 'tech') expect(await page.evaluate(() => localStorage.getItem('jjj_rw'))).toBe(rw);
       await expect(page.locator('#jgD .jg-mini')).toHaveCount(1);

@@ -31,7 +31,7 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   await page.evaluate(() => { window.JJJ.S.stack.pop(); window.JJJ.render(); }); await page.waitForTimeout(500);
   // 電腦上按 AR 走鏡頭版（iPhone 快速查看、Android 實境檢視要實機測）
   await page.click('#view .c9big [data-c9="arnative"]'); await page.waitForTimeout(600);
-  await expect(page.locator('.c9ar .pill')).toHaveText('照比例示意');
+  await expect(page.locator('.c9ar .tb-t')).toHaveText('照比例示意');
   await expect(page.locator('[data-c9="arsave"]')).toBeDisabled();
   const box = await page.locator('#c9ar').boundingBox(); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.55); await page.waitForTimeout(300);
   await expect(page.locator('#c9obj')).toBeVisible();
