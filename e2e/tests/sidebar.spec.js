@@ -27,7 +27,7 @@ test('總部（S80）：側邊欄 9 組 32 項全部展開、無收合與數字�
   await expect(page.locator('#nav [data-tog]')).toHaveCount(0);
   await expect(page.locator('#nav .n')).toHaveCount(0);
   await expect(page.locator('#nav button[data-tab]')).toHaveCount(32);
-  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包工班', '完工驗收', '售後待辦', '報修與客服', '1966 轉介進度', '分群', '活動與文案', '推播規則', '評價回饋', '集章與回家積木', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '營運儀表板', '服務品質', 'AI 成效', '培訓與認證', '系統設定']);
+  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包廠商', '完工驗收', '售後待辦', '報修與客服', '1966 轉介進度', '分群', '活動與文案', '推播規則', '評價回饋', '集章與回家積木', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '營運儀表板', '服務品質', 'AI 成效', '培訓與認證', '系統設定']);
   await expect(page.locator('.side', { hasText: '連結' }).locator('.grp', { hasText: '連結' })).toHaveCount(0);
   // 子頁面從頁內分頁進入，父項維持高亮
   await page.click('#nav [data-tab="wl"]');

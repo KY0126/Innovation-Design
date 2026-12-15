@@ -64,8 +64,8 @@
       const aiBlock = d.decision ? `<div class="blk dn" style="left:calc(${pct(14)} + 2px);width:calc(${(2 / 9 * 100).toFixed(3)}% - 4px)">林媽媽家</div>` : `<div style="position:absolute;top:2px;bottom:2px;left:calc(${pct(14)} - 1px);width:calc(${(2 / 9 * 100).toFixed(3)}% + 2px)"><div class="blk ai" style="left:2px;right:2px;top:4px;bottom:4px">林媽媽家（建議）</div></div>`;
       const wu = `${blk(9, 11, '周先生家｜浴室感應器')}${blk(11, 11.5, '移動', 'mv')}${who === '吳師傅' ? aiBlock : ''}`;
       const ch = `${blk(9, 11, '李小姐家｜夜燈')}${blk(11, 11.5, '移動', 'mv')}${blk(13, 15, '王女士家｜止滑地墊')}${blk(15, 16, '移動', 'mv')}${who === '陳師傅' ? aiBlock : ''}`;
-      const wb = `${blk(10, 12, '鄭先生家｜扶手')}${who === '外包工班 A' ? aiBlock : ''}`;
-      const load = { 吳師傅: d.decision && who === '吳師傅' ? '62%' : '62%', 陳師傅: '88%', 外包工班A: '40%' };
+      const wb = `${blk(10, 12, '鄭先生家｜扶手')}${who === '外包廠商 A' ? aiBlock : ''}`;
+      const load = { 吳師傅: d.decision && who === '吳師傅' ? '62%' : '62%', 陳師傅: '88%', 外包廠商A: '40%' };
       const card = d.decision ? `<div class="panel"><div class="ph">揪揪 AI 建議｜林媽媽家 揪夜安安裝 <small>AI 只建議，按「採用」才派工</small></div><div class="pb"><div style="font-size:17px;font-weight:700;margin-bottom:6px">${d.decision === 'adopt' ? '已採用' : '已改派'}：派給 ${E(who)}｜12/16 14:00 出發</div><div class="c-mu">${E(d.by || '')} ${E(d.at || '')} 決定，已記到「AI 成效」（ai_suggestions）。工單 W-20261216-01 已指派，師傅手機會看到。</div></div></div>` : `<div class="panel"><div class="ph">揪揪 AI 建議｜林媽媽家 揪夜安安裝 <small>AI 只建議，按「採用」才派工</small></div><div class="pb">
 <div style="font-size:17px;font-weight:700;margin-bottom:6px">建議派 吳師傅｜12/16 14:00 出發</div>
 <table><thead><tr><th>理由</th><th>內容</th><th class="c">符合</th></tr></thead><tbody>
@@ -74,14 +74,14 @@
 <tr><td>今日負荷</td><td>派後 <span class="num">62%</span>（低於 80% 線）</td><td class="c">✓</td></tr>
 <tr><td>長輩已同意</td><td>林媽媽 12/15 本人確認（大字畫面）</td><td class="c">✓</td></tr>
 <tr><td>熟悉這一家</td><td>12/15 到過，發現推拉門</td><td class="c">✓</td></tr></tbody></table>
-<div class="c-mu" style="font-size:13px;margin-top:6px">其他人選：陳師傅（車程 25 分，派後 88%，超過 80% 線）｜外包工班 A（沒有揪夜安認證）</div>
-${ST.dpRe ? `<div class="v3btns" style="align-items:center"><span class="c-mu" style="margin-right:auto">改派給</span><select class="fld" id="a80re" style="width:auto;margin:0"><option>陳師傅</option><option>外包工班 A</option></select><button class="b" data-a80dp="cancel">取消</button><button class="b pri" data-a80dp="modify">確定改派</button></div>` : `<div class="v3btns"><button class="b" data-a80dp="re">改派</button><button class="b pri" data-a80dp="adopt">採用</button></div>`}
+<div class="c-mu" style="font-size:13px;margin-top:6px">其他人選：陳師傅（車程 25 分，派後 88%，超過 80% 線）｜外包廠商 A（沒有揪夜安認證）</div>
+${ST.dpRe ? `<div class="v3btns" style="align-items:center"><span class="c-mu" style="margin-right:auto">改派給</span><select class="fld" id="a80re" style="width:auto;margin:0"><option>陳師傅</option><option>外包廠商 A</option></select><button class="b" data-a80dp="cancel">取消</button><button class="b pri" data-a80dp="modify">確定改派</button></div>` : `<div class="v3btns"><button class="b" data-a80dp="re">改派</button><button class="b pri" data-a80dp="adopt">採用</button></div>`}
 <div class="c-mu" style="font-size:13px;margin-top:6px">採用、改派都記到「AI 成效」。</div></div></div>`;
-      return `<div class="rcol"><div class="panel"><div class="ph">當天排程 <small>09:00–18:00</small></div><div class="pb">
+      return `<div class="rcol"><div class="panel"><div class="ph">當天排程 <small>09:00–18:00｜到府工單排程</small></div><div class="pb">
 <div style="display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:0 8px"><span></span><div class="tlh"><span>09</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span></div><span class="c-mu" style="font-size:12px;text-align:right">負荷</span>
 <span>吳師傅</span><div class="tl tlg">${wu}</div><span class="num" style="text-align:right">62%</span>
 <span>陳師傅</span><div class="tl tlg">${ch}</div><span class="num" style="text-align:right">88%</span>
-<span>外包工班 A</span><div class="tl tlg">${wb}</div><span class="num" style="text-align:right">40%</span></div>
+<span>外包廠商 A</span><div class="tl tlg">${wb}</div><span class="num" style="text-align:right">40%</span></div>
 <div class="c-mu" style="font-size:13px;margin-top:6px">負荷＝已排工時 ÷ 8 小時（吳師傅為派後）；虛線框是揪揪建議，還沒派。〔假設〕</div></div></div>${card}</div>`;
     };
     V.bk = () => {

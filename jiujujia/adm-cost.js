@@ -27,7 +27,7 @@
     const LOAD = `<div class="panel"><div class="ph">高雄民族店｜每月負荷 <small>每月成交 53～76 組〔假設〕</small></div><div style="overflow-x:auto"><table><thead><tr><th>人力</th><th class="r">需要</th><th class="r">可用</th><th class="r">負荷</th><th class="c">燈號</th><th>判斷</th></tr></thead><tbody>
 <tr><td>門市店員工時</td><td class="r">62～89 小時</td><td class="r">80 小時（0.5 位）</td><td class="r">77%～111%</td><td class="c"><span class="dotY">●</span> <span class="dotR">●</span></td><td>黃～紅：旺季要排支援店員</td></tr>
 <tr><td>售後追蹤戶數</td><td class="r">37～53 戶</td><td class="r">40 戶（上限）</td><td class="r">93%～133%</td><td class="c"><span class="dotY">●</span> <span class="dotR">●</span></td><td>超過上限：滿 1 年、滿 2 年改由揪揪提醒</td></tr>
-<tr><td>師傅</td><td class="r">1.0～1.5 人</td><td class="r">1 人（吳師傅）</td><td class="r">100%～150%</td><td class="c"><span class="dotR">●</span></td><td>外包工班 A 補 0.5 人</td></tr></tbody></table></div>
+<tr><td>師傅</td><td class="r">1.0～1.5 人</td><td class="r">1 人（吳師傅）</td><td class="r">100%～150%</td><td class="c"><span class="dotR">●</span></td><td>外包廠商 A 補 0.5 人</td></tr></tbody></table></div>
 <div class="pb c-mu" style="font-size:13px">燈號：<span class="dotY">●</span> 黃＝負荷 80%～100%｜<span class="dotR">●</span> 紅＝超過 100%（連續 2 週就加人）〔假設〕</div></div>`;
     const D = [['一', '1/25'], ['二', '1/26'], ['三', '1/27'], ['四', '1/28'], ['五', '1/29'], ['六', '1/30'], ['日', '1/31']];
     const Q = [3.5, 3.5, 3.5, 3.5, 4, 6, 6];
@@ -40,7 +40,7 @@
       ['林店長', '店長（支援門市店員）', ['', '', S('st', '13:00–17:30'), '', '', '', S('st', '10:00–17:30')], '12.0 小時'],
       ['吳師傅', '師傅', [S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), OFF, S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), OFF], '40.0 小時'],
       ['陳師傅', '師傅', [OFF, S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), S('tc', '09:00–18:00'), OFF, S('tc', '09:00–18:00')], '40.0 小時'],
-      ['外包工班 A', '外包（跨店支援）', [S('ex', '09:00–18:00', '1 人'), '', '', S('ex', '09:00–18:00', '1 人'), '', S('ex', '09:00–18:00', '1 人'), S('ex', '09:00–18:00', '2 人')], '40.0 小時']];
+      ['外包廠商 A', '外包（跨店支援）', [S('ex', '09:00–18:00', '1 人'), '', '', S('ex', '09:00–18:00', '1 人'), '', S('ex', '09:00–18:00', '1 人'), S('ex', '09:00–18:00', '2 人')], '40.0 小時']];
     const stHave = [4.5, 4.5, 4.5, 4.5, 5, 7.5, 7.5], tcHave = [2, 2, 2, 2, 2, 2, 3];
     const GRID = `<div class="panel"><div class="ph">旺季一週班表 <small>2027/1/25（一）～1/31（日）〔假設〕</small></div><div class="pb"><div style="overflow-x:auto">
 <table class="sg" id="sched"><colgroup><col style="width:180px">${D.map(() => '<col>').join('')}<col style="width:96px"></colgroup>
@@ -50,7 +50,7 @@
 <tr class="cov"><td>師傅｜需要／已排（人）</td>${tcNeed.map((n, i) => tcHave[i] < n ? `<td class="r lack">${n}／${tcHave[i]}<small>週六少 1 位師傅</small></td>` : `<td class="r">${n}／${tcHave[i]}</td>`).join('')}<td class="r">16／15</td></tr>
 ${ROWS.map(([n, r, c, t]) => `<tr><td class="who"><b>${n}</b><span>${r}</span></td>${c.map(x => `<td>${x}</td>`).join('')}<td class="sum">${t}</td></tr>`).join('')}
 </tbody></table></div>
-<div class="sgl"><span><i style="background:#EEF2F8;border-left:3px solid #7F95B8"></i>門市店員班</span><span><i style="background:#EEF5F0;border-left:3px solid #6FA284"></i>師傅班</span><span><i style="background:#FBF4E8;border-left:3px solid #C79A4B"></i>外包工班</span><span><i style="border:1.5px dashed #D4003C"></i>待補（已排少於需要）</span><span>休＝排休</span></div>
+<div class="sgl"><span><i style="background:#EEF2F8;border-left:3px solid #7F95B8"></i>門市店員班</span><span><i style="background:#EEF5F0;border-left:3px solid #6FA284"></i>師傅班</span><span><i style="background:#FBF4E8;border-left:3px solid #C79A4B"></i>外包廠商</span><span><i style="border:1.5px dashed #D4003C"></i>待補（已排少於需要）</span><span>休＝排休</span></div>
 <div class="c-mu" style="font-size:13px;margin-top:6px">需要怎麼算：門市店員＝案量 × 70 分；師傅＝案量 ÷ 每人每天 2.5 案，無條件進位。案量、班別與 2.5 案都是〔假設〕；門市店員只算揪居家工時。</div></div></div>`;
     V.load = () => LOAD + GRID;
     const AD = ['知道', '願意', '會用', '做得到', '持續用'];
@@ -60,7 +60,7 @@ ${ADR.map(([r, now, cells]) => `<tr><td><b>${r}</b></td>${cells.map((c, i) => `<
 <div class="pb c-mu" style="font-size:13px">紅底＝已完成｜紅框＝進行中｜灰框＝還沒開始</div></div>`;
     V.split = () => `<div class="panel"><div class="ph">業績與分潤 <small>業績跟著家庭走，施工跟著團隊走</small></div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>家庭</th><th>項目</th><th>業績歸屬</th><th class="r">業績金額</th><th>施工歸屬</th><th class="r">施工費</th></tr></thead><tbody>
 <tr><td><b>林媽媽家</b></td><td>揪夜安組合包＋現場差異</td><td>高雄民族店｜王小明</td><td class="r">NT$3,699</td><td>吳師傅（民族店簽約廠商）</td><td class="r">NT$900</td></tr>
-<tr><td>黃先生家</td><td>夜燈 3、起身扶手 1</td><td>高雄民族店｜王小明</td><td class="r">NT$5,200</td><td>外包工班 A（跨店支援）</td><td class="r">NT$1,400</td></tr>
+<tr><td>黃先生家</td><td>夜燈 3、起身扶手 1</td><td>高雄民族店｜王小明</td><td class="r">NT$5,200</td><td>外包廠商 A（跨店支援）</td><td class="r">NT$1,400</td></tr>
 <tr><td>周先生家</td><td>浴室感應器</td><td>高雄民族店｜林阿芳</td><td class="r">NT$1,290</td><td>吳師傅</td><td class="r">NT$450</td></tr></tbody></table></div>
 <div class="pb c-mu" style="font-size:13px">規則：家庭綁哪家門市、哪位店員，業績就算誰的；由哪個團隊施工，施工費就付給誰。金額都是〔假設〕。夥伴費率在「夥伴費率表」分頁。</div></div>`;
   };

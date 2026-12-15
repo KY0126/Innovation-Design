@@ -10,7 +10,7 @@
     ['工作台', [['今日總覽', 'live'], ['待確認清單', 'appr'], ['通知', 'notif']]],
     ['家庭與客戶', [['家庭檔案', 'hh'], ['居家評估', 'hassess'], ['設備與保固', 'hequip'], ['同意紀錄', 'hconsent']]],
     ['銷售與方案', [['預約', 'book'], ['方案與報價', 'pkp'], ['訂單', 'svc'], ['變更單', 'chg']]],
-    ['派工與施工', [['調度板', 'bk'], ['工單', 'wo'], ['路線', 'ops'], ['師傅與外包工班', 'partner'], ['完工驗收', 'accept']]],
+    ['派工與施工', [['調度板', 'bk'], ['工單', 'wo'], ['路線', 'ops'], ['師傅與外包廠商', 'partner'], ['完工驗收', 'accept']]],
     ['售後關心', [['售後待辦', 'after'], ['報修與客服', 'cs'], ['1966 轉介進度', 'ph1966']]],
     ['行銷與成長', [['分群', 'seg'], ['活動與文案', 'kidkpi'], ['推播規則', 'push'], ['評價回饋', 'wl'], ['集章與回家積木', 'stamp']]],
     ['營運與財務', [['收款對帳', 'pay'], ['業績歸屬與拆帳', 'split'], ['成本與試點成效', 'kpi']]],
@@ -19,7 +19,7 @@
   ];
   A.NAVK = new Set(A.NAV.flatMap(x => x[1].map(y => y[1])));
   A.load = {};
-  A.TITLE = { live: '今日總覽', bk: '調度板', appr: '待確認清單', hh: '家庭檔案', pkp: '方案與報價', svc: '訂單（服務單與同意）', ops: '路線（服務地圖）', partner: '師傅與外包工班（人員與夥伴）', kidkpi: '活動與文案（活動成效）', wl: '評價回饋（揪心願）', kpi: '成本與試點成效', sys: '系統設定', cs: '報修與客服（客服轉接）', split: '業績歸屬與拆帳' };
+  A.TITLE = { live: '今日總覽', bk: '調度板', appr: '待確認清單', hh: '家庭檔案', pkp: '方案與報價', svc: '訂單（服務單與同意）', ops: '路線（服務地圖）', partner: '師傅與外包廠商（人員與夥伴）', kidkpi: '活動與文案（活動成效）', kpi: '成本與試點成效', sys: '系統設定', cs: '報修與客服（客服轉接）', split: '業績歸屬與拆帳' };
 
   const CSS = `
 .side .logo{align-items:flex-start;line-height:1.35;white-space:nowrap}.side .logo i{margin-top:3px;flex:none}.side .logo span{display:block}
