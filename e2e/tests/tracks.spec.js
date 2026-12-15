@@ -5,8 +5,8 @@ const { expect, fresh, tapDemo } = require('./helpers');
 const meEmail = page => page.evaluate(async () => { const r = await fetch('/api/me', { headers: { 'X-JJJ': '1' } }); const j = await r.json().catch(() => ({})); return j.user && j.user.email; });
 for (const [role, email, url, flows] of [
   ['家庭', 'chen@example.com', '/jiujujia/app.html', [['safety', 6], ['care', 6], ['shop', 5]]],
-  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advisor', 5]]],
-  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['tech', 4]]],
+  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advisor', 6]]],
+  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['tech', 5]]],
   ['總部', 'manager@example.com', '/jiujujia/admin.html', [['hq', 4]]],
 ]) {
   test(`${role}導覽（電腦版）：每條流程走完，每步亮處都找得到、不換帳號`, async ({ page }, info) => {

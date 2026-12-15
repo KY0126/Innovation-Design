@@ -28,8 +28,10 @@
   const NAMES = ['出發', '到場打卡', '施工', '現場異常', '完工三樣'];
   const T3 = [['near', '施工後近照'], ['vid', '5 秒測試影片'], ['sn', '保固序號']];
   function steps(view, v) {
-    const i = IDX[v]; if (i == null) return;
     const old = view.querySelector('.stpr'); if (!old || old.dataset.s80) return;
+    const LB = { '出發': 0, '到了': 1, '打招呼': 1, '開始服務': 2, '覆核': 2, '施工': 2, '驗收': 4, '完工': 4 };
+    const on = old.querySelector('li.on .sl, li:not(.done) .sl'), lb = on ? on.textContent.trim() : '';
+    let i = lb in LB ? LB[lb] : IDX[v]; if (i == null) return;
     const o = document.createElement('ol'); o.className = 'stpr s80stp'; o.dataset.s80 = '1'; o.setAttribute('aria-label', '到府步驟');
     o.innerHTML = NAMES.map((n, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}"><span class="sn">${k + 1}</span><span class="sl">${n}</span></li>`).join('');
     old.replaceWith(o);
