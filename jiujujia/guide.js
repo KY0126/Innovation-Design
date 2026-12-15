@@ -52,12 +52,14 @@
       { pg: 'con', nav: { view: 'case', hid: 1, tab: 5 }, day: '1', hl: ['~整合報價（編輯中）@.panel'], say: '設備、安裝與工程合成<b>一張報價</b>，每次修改都留下版本。' },
       { pg: 'app', day: '1', pre: async () => { await J().openBoard(3); J().tourGo(['a1', 'apm', 'aec']); }, hl: ['~不裝鏡頭、不錄音@.card', '[data-a="elderOk"]'], say: '把手機轉給林媽媽，<b>大字</b>看會裝哪些、<b>不裝鏡頭、不錄音</b>，本人按同意才成交。' },
       { pg: 'con', nav: { view: 'case', hid: 3, tab: 7 }, day: '1', hl: ['~工作包與施工順序@.panel'], say: '工作包排好順序：<b>先動工、再安裝設備、最後長輩驗收</b>。' },
+      { pg: 'app', nav: ['a1'], day: '1', hl: ['[data-s50diff]'], say: '吳師傅回報的<b>現場差異</b>在「待確認」：<b>核准</b>就通知師傅與家人，<b>退回</b>要寫原因。' },
     ] },
     tech: { n: '工單與驗收', sub: '只看自己的工單，照圖施工，請長輩驗收', as: 'tech@example.com', steps: [
       { nav: ['t1'], day: '1', hl: ['.card.focus', '~師傅只看得到工單所需資訊'], say: '只看得到<b>自己今天的工單</b>；完整地址出發當天才顯示。' },
       { day: '1', pre: clockIn, hl: ['.tmapc', '[data-tgrp]'], say: '施工圖只標<b>順序號碼</b>，顏色代表狀態，點開分區就看到要做什麼。' },
       { day: '1', pre: async () => { await clockIn(); const S = J().S; S.topen = '玄關'; S.tsel = 'pin:D2'; J().render(); }, hl: ['.trow.sel', '[data-a="tDiffGo"]'], say: '大門是鋁框，AI 帶出<b>背膠固定、不鑽孔</b>；現場不符就直接<b>回報差異</b>。' },
       { day: '1', pre: async () => { await openOrder(); const S = J().S; S.acc = {}; S.accNote = ''; J().go('tacc'); }, hl: ['.tacc'], say: '做完請林媽媽<b>逐區驗收</b>：夜燈會不會亮、按鈕按不按得到。' },
+      { nav: ['t1', 't3'], day: '1', hl: ['.s80t3'], say: '結案前要有<b>近照、5 秒測試影片、保固序號</b>三樣，缺一樣就不能結案。' },
     ] },
     hq: { n: '營運總覽', sub: '試點數字、派工、揪心願，一個畫面看完', as: 'manager@example.com', steps: [
       { pg: 'adm', nav: { tab: 'live' }, day: '1', hl: ['#nav', '.today3'], say: '總部和門市主管看的是<b>同一份即時資料</b>。' },
