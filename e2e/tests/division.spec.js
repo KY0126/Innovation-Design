@@ -66,7 +66,8 @@ test('居家評估中途離開：量測與回答存進資料庫，下次開始�
   await page.click('[data-a="loginChild"]'); await page.waitForTimeout(500);
   await page.evaluate(() => { const S = window.JJJ.S; S.ans = { night: '2' }; });
   // 透過畫面上的輸入觸發保存
-  await page.evaluate(() => { window.JJJ.S.armode = 'manual'; window.JJJ.render(); });
+  // S70：開始評估改走「說說看、拍照、AR 量測」，量測輸入在新的 AR 量測畫面（欄位 id 與數字照舊）
+  await page.evaluate(() => { window.JJJ.go('s70d'); });
   await page.fill('#m_corridor_cm', '85'); await page.waitForTimeout(900);
   const saved = await page.evaluate(async () => (await (await fetch('/api/home/assessment-draft')).json()).draft);
   expect(saved.meas.corridor_cm).toBe('85');

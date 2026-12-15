@@ -6,7 +6,7 @@
   const { V, S, api, esc, fmt, toast, render, go } = J;
   const IMG = 'home/jiujiu_ai.png';
   // 不顯示的畫面：登入、流程頁、通知直達頁、長輩裝置、師傅
-  const HIDE = ['m1', 'co', 'wnew', 'boot', 'login', 'register', 'pw', 'ai', 'ar', 'arm', 'uvisit', 'b1', 'b2', 'b3', 'b4', 'b5', 'co', 'x31e', 'e1', 'c1', 'c2', 'c3', 'ev', 'msum', 'n0', 'share', 'a2', 'a3', 'a4', 'a5', 'a6', 'aec', 'wish', 'obs'];
+  const HIDE = ['m1', 'co', 'wnew', 'boot', 'login', 'register', 'pw', 'ai', 'ar', 'arm', 'uvisit', 'b1', 'b2', 'b3', 'b4', 'b5', 's70a', 's70b', 's70c', 's70d', 's70e', 's70f', 's70g', 's70h', 's70i', 'co', 'x31e', 'e1', 'c1', 'c2', 'c3', 'ev', 'msum', 'n0', 'share', 'a2', 'a3', 'a4', 'a5', 'a6', 'aec', 'wish', 'obs'];
   const roleOK = () => S.me && (S.me.role === 'family' || S.me.role === 'advisor');
   let hidden = false;
   function after(v, view) {
