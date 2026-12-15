@@ -81,20 +81,18 @@ tr.grph td{background:var(--head);font-weight:700;color:var(--ink)}
     const ren = (k, n) => { const t = T(k); if (t) t[1] = n; };
     ren('live', '今日總覽'); ren('appr', '待確認清單'); ren('kpi', '試點成效'); ren('hh', '家庭檔案'); ren('pkp', '服務包價格');
     // ---- 頁內分頁（舊的全部保留）----
-    SUB.kpi = ['load', 'adkar', 'split', 'optstat', 'vc', 'vendor'];
+    SUB.kpi = ['load', 'adkar', 'split', 'optstat', 'vc', 'vendor', 'ptier'];
     SUB.sys = ['faq', 'kb', 'phase', 'about', 'rbac'];
     SUB.kidkpi = ['ref', 'shelf'];
     SUB.hh = ['care'];
     SUB.bk = ['wo', 'dispatch'];
-    SUB.split = [];
     SUB.pkp = [];
     SUB.cs = [];
     SUB.svc = [];
     SUB.ops = [];
     Object.keys(PARENT).forEach(k => delete PARENT[k]);
     Object.entries(SUB).forEach(([p, L]) => L.forEach(c => PARENT[c] = p));
-    PARENT.wold = 'wl'; PARENT.wotoday = 'wo'; PARENT.ptier = 'split';
-    SUB.split = ['ptier']; PARENT.ptier = 'split';
+    PARENT.wold = 'wl'; PARENT.wotoday = 'wo';
     // 子頁籤列：split 在「成本與試點成效」底下也是一個分頁（業績與分潤），所以 split 自己的頁內列顯示 業績與分潤／夥伴費率表
     // 補 TABS 位置：wotoday 不放側欄
     // 側欄的 NAVN 不用（nav() 讀 ADM80.NAV）；頁內分頁列用 TABS 的名稱
