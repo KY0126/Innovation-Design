@@ -221,25 +221,25 @@ test.describe('家人 App（手機）', () => {
     await as(page, 'chen@example.com', '/jiujujia/app.html');
     await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.hh);
     await page.evaluate(() => window.JJJ.go('pl'));
-    const q = page.locator('#view [data-s63q]');
-    await expect(q.locator('b').first()).toHaveText('門市報價｜夜燈＋防滑組');
-    await expect(q.locator('.row').nth(0)).toContainText('一次付清');
-    await expect(q.locator('.row').nth(0)).toContainText('NT$ 5,299');
-    await expect(q.locator('.row').nth(1)).toContainText('以租代買（店員已選）');
-    await expect(q.locator('.row').nth(1)).toContainText('每月 $229 × 24 期');
-    await expect(q).toContainText('兩種都可以改，長輩本人同意後才成交');
-    // 卡片在最上方
-    expect(await page.evaluate(() => document.querySelector('#view .scroll').firstElementChild.matches('[data-s63q]'))).toBe(true);
-    // S64 方案明細 B：時間／費用／售後三組，每列上標籤下內容，最後本單附加服務
-    const pc = page.locator('#view [data-s50plan]');
-    await expect(pc.locator('[data-s64g]')).toHaveText(['時間', '費用', '售後']);
-    await expect(pc.locator('.s64r .s64k')).toHaveText(['最快可預約日', '預計施工時間', '加價條件', '不包含', '保固', '延長保固', '舊機回收']);
-    await expect(pc.locator('.s64r .s64v').nth(0)).toHaveText('12/16（二）起');
-    await expect(pc.locator('.s64r .s64v').nth(6)).toHaveText('廢四機一對一免費回收（買一台收一台同類）');
-    expect(await pc.locator('.s64r .s64v').first().evaluate(e => getComputedStyle(e).fontSize)).toBe('15px');
-    expect(await pc.locator('[data-s64g]').first().evaluate(e => getComputedStyle(e).color)).toBe('rgb(212, 0, 60)');
-    await expect(pc.locator('.s50sum')).toContainText('本單附加服務');
-    await expect(pc.locator('.s50sum')).toContainText('安裝、回收、延保 3 項');
+    // S80：收到門市報價改成四步（① 選擇方案 ② 安裝時間 ③ 付款方式 ④ 確認送出）；原本最上方的「門市報價」卡拆進各步
+    await expect(page.locator('.ckst .cur span')).toHaveText('選擇方案');
+    await expect(page.locator('.cfc.on .cfn')).toHaveText('夜燈＋防滑組');
+    const card = page.locator('.cfc.on');
+    await expect(card).toContainText('一次付清');
+    await expect(card).toContainText('NT$ 5,299');
+    await expect(card).toContainText('每月 $229 × 24 期');
+    // 方案明細：時間／費用／售後三組，跟著選中的卡片換（沿用 S64 的內容）
+    const pc = page.locator('#view .cfsec');
+    await expect(pc.locator('.cfst2')).toHaveText(['時間', '費用', '售後']);
+    await expect(pc.nth(0)).toContainText('12/16（三）起');
+    await expect(pc.nth(2)).toContainText('廢四機一對一免費回收（買一台收一台同類）');
+    await expect(pc.nth(2)).toContainText('安裝、回收、延保 3 項');
+    // 步驟 3：店員選以租代買，預設就停在以租代買；兩種都可以改
+    await page.click('[data-ck80=next]'); await page.click('[data-ck80=next]');
+    await expect(page.locator('.ckst .cur span')).toHaveText('付款方式');
+    await expect(page.locator('[data-ck80=pay][data-p=rent]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('[data-ck80=pay][data-p=rent]')).toContainText('每月 NT$ 229');
+    await expect(page.locator('#view')).toContainText('兩種都可以改，長輩本人同意後才成交');
     expect(errs).toEqual([]);
   });
 

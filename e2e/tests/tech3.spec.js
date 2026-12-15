@@ -12,7 +12,7 @@ test('路線①：出發、到了、雷達確認、念 4 碼、開始服務、�
   expect((await rw(page)).go).toBeTruthy();
   await page.click('[data-t3=arrive]');
   await expect(page.locator('#view')).toContainText('確認');
-  await expect(page.locator('#view .stpr li.on')).toContainText('打招呼', { timeout: 5000 });
+  await expect(page.locator('#view .stpr li.on')).toContainText('到場打卡', { timeout: 5000 });
   const code = (await rw(page)).code; expect(code).toMatch(/^\d{4}$/);
   const wrong = code === '1111' ? '2222' : '1111';
   for (const c of wrong) await page.click(`[data-t3k="${c}"]`);
@@ -22,7 +22,7 @@ test('路線①：出發、到了、雷達確認、念 4 碼、開始服務、�
   await expect(page.locator('#view .zcode span.zon')).toHaveCount(4);
   await page.click('[data-t3=codeok]');
   expect((await rw(page)).in).toBeTruthy();
-  await expect(page.locator('#view .stpr li.on')).toContainText('開始服務');
+  await expect(page.locator('#view .stpr li.on')).toContainText('施工');
   await page.click('[data-t3=startwork]');
   await expect(page.locator('#view h1')).toContainText('W-20261203-06');
   await page.click('[data-t3=review]');
