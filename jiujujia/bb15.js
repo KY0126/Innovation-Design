@@ -123,10 +123,22 @@
     const k = Math.min((w - 16) / (x1 - x0), (h - 16) / (y1 - y0)); return { k, ox: (w - (x1 - x0) * k) / 2 - x0 * k, oy: (h - (y1 - y0) * k) / 2 - y0 * k + 4 };
   }
   const ppmOf = v => Math.hypot(...[0, 1].map(i => P(v, 1, 0)[i] - P(v, 0, 0)[i]));
+  // S72：止滑地墊平鋪在地板上（60×40 cm 實際比例）。用 P(v,x,z) 取地板兩個方向的每公分向量，整組做仿射變換，不再用斜放的商品照
+  const MAT = [60, 40];
+  function matSVG(v, p, on) {
+    const c = P(v, p.x, p.z, 0), d = (a, b) => [(a[0] - b[0]) / 100, (a[1] - b[1]) / 100];
+    let A = d(P(v, p.x + .5, p.z, 0), P(v, p.x - .5, p.z, 0)), Bv = d(P(v, p.x, p.z + .5, 0), P(v, p.x, p.z - .5, 0));
+    const kk = Math.max(1, 38 / CURK / (MAT[0] * Math.hypot(A[0], A[1]) || 1)); A = A.map(a => a * kk); Bv = Bv.map(a => a * kk); // 實際比例；小到看不清時整體放大到約 38 像素（同其他商品圖的放大規則）
+    const o = [c[0] - MAT[0] / 2 * A[0] - MAT[1] / 2 * Bv[0], c[1] - MAT[0] / 2 * A[1] - MAT[1] / 2 * Bv[1]], u = Math.hypot(A[0], A[1]) || 1;
+    const dots = Array.from({ length: 7 }, (_, j) => `M4 ${(4.5 + j * 5.2).toFixed(1)}H58`).join('');
+    return `<g data-mat="1" transform="matrix(${A[0].toFixed(4)} ${A[1].toFixed(4)} ${Bv[0].toFixed(4)} ${Bv[1].toFixed(4)} ${o[0].toFixed(1)} ${o[1].toFixed(1)})"><rect x="-.8" y="1.8" width="61.6" height="40" rx="4" fill="#000" fill-opacity=".25"/><rect width="60" height="40" rx="4" fill="#D7E8E2" stroke="${on ? '#D6003A' : '#B9CFC8'}" stroke-width="${on ? 3 : 1}"/><path d="${dots}" stroke="#BFD6CF" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 5.2" fill="none"/><rect x="-6" y="-6" width="72" height="52" fill="#fff" fill-opacity="0"/></g><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(26 / CURK / 1).toFixed(1)}" fill="#fff" fill-opacity="0"/>`;
+  }
+  const pinsSVG = (v, pins) => pins.slice().sort((a, b) => (b.k === 'mat') - (a.k === 'mat')).map(p => pinSVG(v, p)).join(''); // 地墊先畫（在最下面），燈與燈條在上面
   function pinSVG(v, p) {
     const s = ST(), t = TP(), sp = (t.spr && t.spr[p.k]) || SPR[p.k], [x, y] = P(v, p.x, p.z, sp.y), real = sp.L * ppmOf(v), big = Math.max(real, sp.m / CURK) /* 圖示放大才好按；B1：選中時在下方畫實際長度的比例尺 */, r = sp.w / sp.h, w = r >= 1 ? big : big * r, h = r >= 1 ? big / r : big, on = s.sel === p.id;
     const f = on ? 'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #D4003C)' : 'drop-shadow(0 2px 3px rgba(0,0,0,.35))';
-    return `<g data-pin="${p.id}" style="cursor:grab"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * (p.k === 'mat' ? .6 : .95)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}${on ? `<g transform="translate(${x.toFixed(1)},${(y + 10 / CURK).toFixed(1)})"><rect x="${(-real / 2).toFixed(2)}" y="${-2 / CURK}" width="${Math.max(real, 2 / CURK).toFixed(2)}" height="${4 / CURK}" fill="#D6003A"/><rect x="${-58 / CURK}" y="${6 / CURK}" width="${116 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#fff" stroke="#D6003A" stroke-width="${1.5 / CURK}"/><text y="${21.5 / CURK}" font-size="${12.5 / CURK}" font-weight="700" fill="#D6003A" text-anchor="middle">實際 ${SIZE[p.k].replace(/^[^ ]+ /, '')}</text></g>` : ''}</g>`;
+    const body = p.k === 'mat' ? matSVG(v, p, on) : `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * .42).toFixed(1)}" ry="${(w * .14).toFixed(1)}" fill="#000" fill-opacity=".18"/><image href="${B}${sp.img || 'cut_' + p.k}.png" x="${(x - w / 2).toFixed(1)}" y="${(y - h * .95).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="filter:${f}"/>`;
+    return `<g data-pin="${p.id}" data-sku="${p.k}" style="cursor:grab">${body}${on ? `<g transform="translate(${x.toFixed(1)},${(y - h - 10 / CURK).toFixed(1)})"><rect x="${-56 / CURK}" y="${-24 / CURK}" width="${112 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#2B2A2E"/><text y="${-8.5 / CURK}" font-size="${12 / CURK}" fill="#fff" text-anchor="middle">${NAME[p.k]}</text></g>` : ''}${on ? `<g transform="translate(${x.toFixed(1)},${(y + 10 / CURK).toFixed(1)})"><rect x="${(-real / 2).toFixed(2)}" y="${-2 / CURK}" width="${Math.max(real, 2 / CURK).toFixed(2)}" height="${4 / CURK}" fill="#D6003A"/><rect x="${-58 / CURK}" y="${6 / CURK}" width="${116 / CURK}" height="${22 / CURK}" rx="${11 / CURK}" fill="#fff" stroke="#D6003A" stroke-width="${1.5 / CURK}"/><text y="${21.5 / CURK}" font-size="${12.5 / CURK}" font-weight="700" fill="#D6003A" text-anchor="middle">實際 ${SIZE[p.k].replace(/^[^ ]+ /, '')}</text></g>` : ''}</g>`;
   }
   function zonesSVG(v, stt) {
     const t = TP(); let g = '', lab = ''; const s = v.w / 1000 / Math.max(1, ST().zoom * .75); // 放大時標籤不跟著變大
@@ -150,7 +162,7 @@
   function pathSVG(v) { const s = v.w / 1000, pts = TP().path.map(([x, z]) => P(v, x, z, .05).map(a => a.toFixed(1)).join(',')).join(' '); return `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${12 * s}" stroke-dasharray="1 ${15 * s}" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#2F6FB0" stroke-width="${7 * s}" stroke-dasharray="1 ${15 * s}" stroke-linecap="round"/>`; }
   function walkerSVG(v) { const w = walkAt(ST().walk.d), [a, b] = P(v, w.x, w.z, .1), s = v.w / 1000; return `<circle cx="${a}" cy="${b}" r="${28 * s}" fill="#2F6FB0" fill-opacity=".25"/><circle cx="${a}" cy="${b}" r="${14 * s}" fill="#2F6FB0" stroke="#fff" stroke-width="${5 * s}"/>`; }
   const recPins = () => TP().rec.map(([k, x, z], i) => ({ id: -1 - i, k, x, z }));
-  function layer(v, pins, stt, showPins) { const s = ST(); return `<img src="${B}${v.img}" alt="${s.tpl === 'A' ? '長輩家公版 A 效果圖' : '子女家公版 C 效果圖'}"><svg viewBox="0 0 ${v.w} ${v.h}">${zonesSVG(v, stt)}${s.night || s.walk ? nightSVG(v, pins) : ''}${s.walk ? pathSVG(v) + walkerSVG(v) : ''}${showPins ? pins.map(p => pinSVG(v, p)).join('') : ''}</svg>`; }
+  function layer(v, pins, stt, showPins) { const s = ST(); return `<img src="${B}${v.img}" alt="${s.tpl === 'A' ? '長輩家公版 A 效果圖' : '子女家公版 C 效果圖'}"><svg viewBox="0 0 ${v.w} ${v.h}">${zonesSVG(v, stt)}${s.night || s.walk ? nightSVG(v, pins) : ''}${s.walk ? pathSVG(v) + walkerSVG(v) : ''}${showPins ? pinsSVG(v, pins) : ''}</svg>`; }
 
   function draw() {
     if (!R || !R.isConnected) return; const s = ST(), t = TP(), v = VV(), f = fit(), stt = t.state(s.pins), ini = t.state([]); CURK = f.k * s.zoom;
@@ -418,16 +430,81 @@
     if (!PQ[h] && api) { PQ[h] = 1; api('/home/layout/' + h).then(r => { PC[h] = (r.pins || []).map((p, i) => ({ id: -100 - i, k: p.sku, x: +p.x, z: +p.z })); if (render) render(); }).catch(() => { PC[h] = []; }); }
     return null;
   }
+  // S72 居家安全地圖（cmpPlan）的角度與縮放狀態：每張圖各一份，換夜間或重畫時保留
+  const CV = {}, cvOf = id => CV[id] || (CV[id] = { v: 0, z: 1, tx: 0, ty: 0 });
+  const LEG = { light: '感應夜燈', strip: '感應燈條', rail: '起身扶手', mat: '止滑地墊' };
   function cmpParts(o = {}) {
-    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], v = VW[t.order[0]];
+    const h = o.home || 'parents', tpl = h === 'mine' ? 'C' : 'A', t = T[tpl], cv = cvOf(o.id || ''), vi = cv.v % t.order.length, v = VW[t.order[vi]];
     let pins = pinsOf(h); const rec = !pins || !pins.length; if (rec) pins = t.rec.map(([k, x, z], i) => ({ id: -1 - i, k, x, z }));
-    const kc = CURK; FORCE = { home: h, tpl, v: 0, night: !!o.night, pins, sel: null, zoom: 1, tx: 0, ty: 0, walk: null, cmp: false }; CURK = 340 / v.w;
+    const kc = CURK; FORCE = { home: h, tpl, v: vi, night: !!o.night, pins, sel: null, zoom: 1, tx: 0, ty: 0, walk: null, cmp: false }; CURK = 340 / v.w;
     try {
-      return { img: B + v.img, vb: `0 0 ${v.w} ${v.h}`, rec, tpl,
+      const cnt = {}; pins.forEach(p => { cnt[p.k] = (cnt[p.k] || 0) + 1; });
+      return { img: B + v.img, vb: `0 0 ${v.w} ${v.h}`, rec, tpl, view: vi, nview: t.order.length, zoom: cv.z,
+        zt: `translate(${cv.tx.toFixed(1)}px,${cv.ty.toFixed(1)}px) scale(${cv.z.toFixed(3)})`,
+        legend: SKUS.filter(k => cnt[k]).map(k => ({ k, n: LEG[k], q: cnt[k], img: k === 'mat' ? pimg(k) : B + 'cut_' + k + '.png' })), // 縮圖與地圖上用同一張去背商品圖（地墊用商品照）
         before: zonesSVG(v, t.state([])) + (o.night ? nightSVG(v, []) : ''),
-        after: zonesSVG(v, t.state(pins)) + (o.night ? nightSVG(v, pins) : '') + pins.map(p => pinSVG(v, p)).join('') };
+        after: zonesSVG(v, t.state(pins)) + (o.night ? nightSVG(v, pins) : '') + pinsSVG(v, pins) };
     } finally { FORCE = null; CURK = kc; }
   }
+  // 地圖下方：換角度、放大縮小、商品縮圖列、到擺擺看（cmpPlan 呼叫）
+  function cmpCtl(id, Q) {
+    const dots = Array.from({ length: Q.nview }, (_, i) => i === Q.view ? '●' : '○').join('');
+    const ctl = `<div class="cmpzm"><button type="button" data-cmpx="${id}|in" aria-label="放大">＋</button><button type="button" data-cmpx="${id}|out" aria-label="縮小">－</button></div><button type="button" class="cmprot" data-cmpx="${id}|rot" aria-label="換角度，現在是第 ${Q.view + 1} 個，共 ${Q.nview} 個"><span class="cmpdots" aria-hidden="true">${dots}</span>換角度</button>`;
+    const leg = `<div class="cmpleg" role="group" aria-label="這張圖裡的商品，點一下看商品">${Q.legend.map(l => `<button type="button" data-cmpsku="${l.k}"><img src="${l.img}" alt=""><span>${l.n}${l.q > 1 ? ' ×' + l.q : ''}</span></button>`).join('')}</div>
+      <button type="button" class="btn ghost cmpbb" data-cmpbb="1" style="width:100%;margin-top:8px;min-height:44px">到擺擺看調整位置</button><div class="cmphint">點商品圖看商品；位置要改，請到擺擺看</div>`;
+    return { ctl, leg };
+  }
+  (function cmpInteract() {
+    if (window.__cmpIx) return; window.__cmpIx = 1;
+    const st = document.createElement('style'); st.id = 'cmpIxCss'; st.textContent = `
+.cmpm{touch-action:none}.cmpm img,.cmpm svg{transform-origin:0 0;transform:var(--zt,none)}
+.cmpzm{position:absolute;right:10px;top:40px;display:flex;flex-direction:column;gap:6px;z-index:5}.cmpzm button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3);font-weight:700;font-size:22px;line-height:1;font-family:inherit;color:#2B2A2E;cursor:pointer;padding:0}
+.cmprot{position:absolute;right:10px;bottom:10px;z-index:5;min-height:44px;border:0;border-radius:22px;background:rgba(43,42,46,.9);color:#fff;font-weight:700;font-size:14px;font-family:inherit;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}.cmpdots{letter-spacing:2px}
+.cmpzm button:focus-visible,.cmprot:focus-visible,.cmpleg button:focus-visible,.cmpbb:focus-visible{outline:3px solid #2F6FB0;outline-offset:2px}
+.cmpm input[type=range]{pointer-events:none}.cmpm input[type=range]:focus-visible{opacity:.01;outline:3px solid #2F6FB0}
+.cmpleg{display:flex;gap:6px;justify-content:space-between;margin-top:8px}.cmpleg button{flex:1 1 auto;white-space:nowrap;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #ECE7E1;border-radius:12px;font:inherit;font-size:12.5px;color:#2B2A2E;padding:2px 6px;cursor:pointer}.cmpleg img{width:26px;height:26px;object-fit:contain;flex:none}
+.cmphint{font-size:12px;color:#6B6870;text-align:center;margin:6px 0 2px}`;
+    document.head.appendChild(st);
+    const wOf = el => el && el.closest ? el.closest('.cmpm') : null, rd = w => ({ id: w.dataset.cmpid, r: w.getBoundingClientRect() });
+    const apply = (w, c) => { w.style.setProperty('--zt', `translate(${c.tx.toFixed(1)}px,${c.ty.toFixed(1)}px) scale(${c.z.toFixed(3)})`); };
+    function zoomTo(w, z, cx, cy) { // 以 (cx,cy)（地圖座標）為中心縮放，邊緣不露底
+      const { id, r } = rd(w), c = cvOf(id); z = Math.max(1, Math.min(3.5, z)); const k = z / c.z;
+      c.tx = cx - (cx - c.tx) * k; c.ty = cy - (cy - c.ty) * k; c.z = z;
+      c.tx = Math.min(0, Math.max(r.width * (1 - z), c.tx)); c.ty = Math.min(0, Math.max(r.height * (1 - z), c.ty)); if (z === 1) c.tx = c.ty = 0; apply(w, c);
+    }
+    const ptr = new Map(); let G = null;
+    const slide = (w, x) => { const inp = w.querySelector('input[data-cmpr]'); if (!inp) return; const r = w.getBoundingClientRect(); inp.value = Math.round(Math.max(2, Math.min(98, (x - r.left) / r.width * 100))); inp.dispatchEvent(new Event('input', { bubbles: true })); };
+    document.addEventListener('pointerdown', e => {
+      const w = wOf(e.target); if (!w || e.target.closest('button')) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      try { w.setPointerCapture(e.pointerId); } catch (x) { }
+      const c = cvOf(w.dataset.cmpid), r = w.getBoundingClientRect();
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; G = { w, mode: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]), z0: c.z, moved: true }; return; }
+      const p = parseFloat(w.style.getPropertyValue('--p')) || 50, near = Math.abs(e.clientX - r.left - p / 100 * r.width) < 28;
+      G = { w, mode: c.z > 1.01 && !near ? 'pan' : 'slide', x: e.clientX, y: e.clientY, tx: c.tx, ty: c.ty, moved: false, pin: e.target.closest('[data-pin]'), near };
+      if (G.mode === 'slide' && near) slide(w, e.clientX);
+    });
+    document.addEventListener('pointermove', e => {
+      if (!G || !ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const w = G.w, c = cvOf(w.dataset.cmpid), r = w.getBoundingClientRect();
+      if (G.mode === 'pinch' && ptr.size === 2) { const [a, b] = [...ptr.values()]; zoomTo(w, G.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / G.d0, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
+      const dx = e.clientX - G.x, dy = e.clientY - G.y; if (Math.hypot(dx, dy) > 4) G.moved = true; if (!G.moved) return;
+      if (G.mode === 'pan') { c.tx = Math.min(0, Math.max(r.width * (1 - c.z), G.tx + dx)); c.ty = Math.min(0, Math.max(r.height * (1 - c.z), G.ty + dy)); apply(w, c); }
+      else if (G.mode === 'slide') slide(w, e.clientX);
+    });
+    const up = e => { ptr.delete(e.pointerId); if (!G) return; const g = G; if (ptr.size === 0) G = null; if (g.mode !== 'pinch' && !g.moved && g.pin && g.pin.dataset.pin) { const k = g.pin.dataset.sku; if (k) openCard(k); } };
+    document.addEventListener('pointerup', up); document.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); G = null; });
+    document.addEventListener('wheel', e => { const w = wOf(e.target); if (!w) return; e.preventDefault(); const r = w.getBoundingClientRect(), c = cvOf(w.dataset.cmpid); zoomTo(w, c.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    function openCard(k) { // 商品小卡（card9.js）有就開，沒有就顯示名稱
+      const V = J.V || {}; if (V.pc && J.LOAD && J.LOAD.pc) { const c = S.c9 || (S.c9 = {}); c.sku = k; c.open = null; Promise.resolve(J.LOAD.pc()).then(() => { S.stack.push('pc'); render(); }).catch(() => J.toast && J.toast(LEG[k])); } else if (J.toast) J.toast(LEG[k] || k);
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('[data-cmpx],[data-cmpsku],[data-cmpbb]'); if (!t) return;
+      if (t.dataset.cmpsku) return openCard(t.dataset.cmpsku);
+      if (t.dataset.cmpbb) { S.home = 'parents'; if (J.openBB) J.openBB({}); else if (J.toast) J.toast('擺擺看還沒準備好'); return; }
+      const [id, a] = t.dataset.cmpx.split('|'), c = cvOf(id), w = document.querySelector(`#cmp_${id} .cmpm`);
+      if (a === 'rot') { c.v = (c.v + 1) % 4; c.z = 1; c.tx = c.ty = 0; render(); }
+      else if (w) { const r = w.getBoundingClientRect(); zoomTo(w, c.z * (a === 'in' ? 1.3 : 1 / 1.3), r.width / 2, r.height / 2); }
+    });
+  })();
 
   // =====================================================================
   // C1 放進自家照片看看（12/06 定稿）：選照片 → 點走道兩邊牆腳，用 AR 量過的走道寬定比例 → 商品照實際大小擺放
@@ -533,7 +610,7 @@
       return { vb: `${X0.toFixed(0)} ${Y0.toFixed(0)} ${(X1 - X0).toFixed(0)} ${(Y1 - Y0).toFixed(0)}`, svg, tpl };
     } finally { FORCE = null; CURK = kc; }
   }
-  J.BB = { T, VW, XO, state: () => S.bb, cmpParts, pinsOf, measParts, meas3D };
+  J.BB = { T, VW, XO, state: () => S.bb, cmpParts, cmpCtl, cvOf, pinsOf, measParts, meas3D };
 
   if (!document.getElementById('bb15Css')) {
     const st = document.createElement('style'); st.id = 'bb15Css'; st.textContent = `

@@ -26,7 +26,7 @@
       { nav: ['home'], day: '1', hl: ['.hg1', '[data-hb="0"]'], say: '從首頁的<b>揪居家</b>進來，先做<b>5 分鐘居家診斷</b>。' },
       { nav: ['home', 'b2'], day: '1', hl: ['.agline', '+#view .opt'], say: '揪揪一題一題問，例如「晚上起床幾次」，照<b>媽媽的作息</b>點選就好。' },
       { nav: ['home', 'ar'], day: '1', hl: ['#arSheet .arjh', '~手動輸入@button'], say: '用手機<b>AR 量測</b>走道寬、門檻高、床到浴室；手機不支援就改手動輸入。' },
-      { day: '1', pre: async () => { if (!(J().S.hh && J().S.hh.assessment)) await J().tourDiag(); J().tourGo(['home', 'b3', 'optA'], 'parents'); }, hl: ['~個地方建議處理', '~居家安全地圖@.card'], say: '先講結論：<b>走道偏暗又有門檻</b>，居家地圖用紅黃綠燈標出來。' },
+      { day: '1', pre: async () => { if (!(J().S.hh && J().S.hh.assessment)) await J().tourDiag(); J().tourGo(['home', 'b3', 'optA'], 'parents'); }, hl: ['~居家安全地圖@.card', '~個地方建議處理'], say: '先講結論：<b>走道偏暗又有門檻</b>，居家地圖用紅黃綠燈標出來。' },
       { nav: ['home', 'b3', 'share'], day: '1', hl: ['~居家安全摘要@.card', '~好，週末一起帶林媽媽去門市看看'], say: '只分享摘要，<b>不含地址與作息</b>；哥哥回覆後，一起決定怎麼分攤。' },
       { nav: ['home', 'b4'], day: '1', hl: ['[data-s28box="b4"]', '.vs .bar .btn'], say: '選<b>民族店</b>人少的時段；確認後由門市店員<b>王小明</b>接手，量測結果自動帶過去。' },
     ] },
