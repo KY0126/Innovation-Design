@@ -7,6 +7,9 @@
 
 
 
+## 0-S85. 12/16 01:30｜S85 揪揪建議卡＋AI 採用紀錄（PR 等「合併」）
+- 程式在 `jiujujia/s85.js`（三個頁面各加一行 script）；雲端函式 `supabase/functions/jjj-ai-decide/` 未部署，等 S80 的 `jjj.ai_suggestions` 表上線後再部署（verify_jwt 關）。細節見 STATUS 同名段。
+
 ## 0-串接盤點. 12/15 23:59｜前後端、資料庫、LINE 串接盤點（PR #184 已合併，main 979d875）
 
 > 編號注意：PR #184 的 commit 與測試檔用了「S80」字樣（`e2e/tests/s80-links.spec.js`），但 S80 是後台與入口流程那個視窗的編號；本段請寫「串接盤點」區分。
