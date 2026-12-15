@@ -53,6 +53,10 @@ main = `fa76002`（12/15 14:28 Pages 部署成功）。12/14～15 本視窗上�
 - **PR #170（docs-1214d）**：內容已併入本段，本 PR 合併後可關閉 #170。
 
 ## 0-S70. 12/15 上午｜長輩關懷移到擴展期、後關心＝產品售後（PR #174 已合併）
+- 12/15 18:50 狀態：已合併、已上線。LINE 已部署（line-webhook v9、line-push v5、demo-push v2、line-richmenu-setup v8），選單重建並讀回確認（預設 tab-jjj，兩個別名都在，每張 8 個按鈕；圖 tab_jjj_v3.jpg 在 line-assets）。題庫分類「長輩關懷與隱私」已改「揪夜安與隱私」。
+- 剩下：① 使用者到 LINE OA Manager 把舊關鍵字自動回應（安裝進度、長輩關懷、維修保固）改名成新名稱或關掉，讓 webhook 回答；② 小 PR：demo-push 測試訊息「Demo 裡的四種通知」改成兩種（改完要重新部署 demo-push）；③ 計畫書與 Demo 影片裡提到夜間關懷、我很好、每週語音電話的地方，要使用者檢查；④ 交接 zip 等使用者說「更新」。
+- 命名注意：另一個視窗也有「S70 揪揪居家評估」（`jiujujia/s70.js`）。長輩關懷這邊是 `jiujujia/s70care.js`，請寫「S70 長輩關懷」區分。
+- 部署方法（雲端環境連不到 supabase.co 時）：用 Supabase 連接器部署函式；要呼叫 line-richmenu-setup，就在內建瀏覽器打開函式網址本身（同網域，不會有跨網域問題），再用 fetch 送 {} 重建、送 {verify:true} 讀回。Authorization 用 anon 公開金鑰，LINE 金鑰從 Supabase secrets 讀，不貼進聊天（C7）。
 - 決定與改動清單見 STATUS「12/15 上午｜S70」。示意：Design 畫布「揪居家｜示意總表 4」S70 v3。
 - 程式：遮罩在 `jiujujia/s70care.js`（App 路由 ch、gl、n0、e1、c1、c2、c3、msum 整頁蓋；nset 只蓋上半部長輩關懷設定，行銷訊息與提醒頻率照常。檔名、class（s70c*）、全域 JJJS70C 都和另一個視窗的 S70 揪揪居家評估 s70.js 分開）、`admin.html` 的 `S70W()`、`consultant.html` care 頁；判斷都是 `JJJPHASE()>=1` 不蓋、實用版（JJJ_LIVE）不蓋。
 - LINE：`menus.ts` 指向 `tab_jjj_v3.jpg`（圖在 line-assets 分支上傳前還不存在，所以要先上傳再重建選單）；webhook 打「長輩關懷」「夜間關懷」「我很好」回「擴展期規劃，試點不提供」。
