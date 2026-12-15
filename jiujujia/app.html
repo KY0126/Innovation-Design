@@ -168,7 +168,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 :root[data-theme="dark"] .chat{background:#3A1A24}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chat{background:#3A1A24}}
 .lh{background:#A3002E;color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px;min-height:50px}
-.lh .back{color:#fff}
+.lh .back{color:#fff}.lh .lhav{width:32px;height:32px;border-radius:50%;background:#fff;color:#A3002E;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
 .bub{background:var(--card);border-radius:16px;overflow:hidden;max-width:310px}
 .bub .hd{padding:12px}
 .ts{font-size:11px;color:#7A3C50;text-align:right;margin:4px 0 12px}
@@ -1017,7 +1017,7 @@ function ntInit(k){const c=SCF()[k];S.nt={k,c,log:[[c.start,c.first]],done:null,
 function ntSync(outcome,notify){const n=N();if(!n||!n.p)return;n.p.then(()=>{if(!n.eid)return;return api('/care/drill/'+n.eid,{method:'PUT',body:{timeline:n.log,outcome:outcome||'處理中',notify:notify||[]}})}).catch(e=>toast(e.message))}
 // 版型 C：通知直達頁。白底頂欄＋下方一行「從哪裡來」
 function chd(t,src){return `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>${t}</h1><span class="tsp"></span></div>${src?`<div class="csrc">${src}</div>`:''}`}
-function lhead(t){return `<div class="lh"><button class="back" data-a="back" aria-label="返回">‹</button><b style="flex:1">${t}</b></div>`}
+function lhead(t){return `<div class="lh"><button class="back" data-a="back" aria-label="返回">‹</button><span class="lhav" aria-hidden="true">家</span><b style="flex:1;text-align:left">${t}</b></div>`}
 function addMin(h,m){let [a,b]=h.split(':').map(Number);b+=m;a+=Math.floor(b/60);b%=60;return String(a%24).padStart(2,'0')+':'+String(b).padStart(2,'0')}
 function nlog(m,t){const n=N();n.log.push(m>=1440?['隔天',t.replace('隔天：','')]:[addMin(n.c.time,m),t])}
 Object.assign(V,{
