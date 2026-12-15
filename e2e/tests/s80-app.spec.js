@@ -113,3 +113,32 @@ test.describe('報價頁四步', () => {
     expect(errs.filter(e => !/404/.test(e))).toEqual([]);
   });
 });
+
+test.describe('店員與師傅手機', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('店員待確認：現場差異「退回」一定要寫原因，「核准」直接處理', async ({ page }) => {
+    await login(page, 'advisor@example.com');
+    await page.evaluate(() => { window.JJJ.S.stack = ['a1']; window.JJJ.render(); });
+    const card = page.locator('[data-s50diff]');
+    await expect(card).toContainText('現場差異');
+    await card.locator('[data-s50="diff|d2|no"]').click();
+    await card.locator('[data-s50="diff|d2|sendno"]').click();
+    await expect(card.locator('#s50why')).toBeVisible();
+    await expect(card).not.toContainText('已退回');
+    await card.locator('#s50why').fill('加價超過預算');
+    await card.locator('[data-s50="diff|d2|sendno"]').click();
+    await expect(page.locator('[data-s50diff]')).toContainText('原因：加價超過預算');
+  });
+  test('師傅：步驟 5 個圈、工單編號靠右不斷行；完工三樣齊了前不能完工', async ({ page }) => {
+    await login(page, 'tech@example.com');
+    await page.evaluate(() => { window.JJJ.S.stack = ['t1', 'k1']; window.JJJ.render(); });
+    await expect(page.locator('.s80stp li')).toHaveText(['1出發', '2到場打卡', '3施工', '4現場異常', '5完工三樣']);
+    const wo = page.locator('.zjob .zwo');
+    await expect(wo).toHaveText('工單 W-20261216-01');
+    expect(await wo.evaluate(e => getComputedStyle(e).whiteSpace)).toBe('nowrap');
+    expect(await page.locator('.zjob').evaluate(e => getComputedStyle(e).paddingLeft)).toBe('16px');
+    await page.evaluate(() => { window.JJJ.S.stack = ['t1', 't3']; window.JJJ.render(); });
+    await expect(page.locator('.s80t3')).toContainText('已完成 0／3');
+    await expect(page.locator('[data-a="tDone"]')).toBeDisabled();
+  });
+});

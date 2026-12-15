@@ -104,7 +104,7 @@
     const d = st.diff || {}, open = DIFFS.filter(x => !d[x.id]);
     return `<div class="card s50diff" data-s50diff="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>現場差異</b><span class="muted" style="font-size:.85em">待處理 ${open.length}</span></div>
       ${DIFFS.map(x => `<div class="s50dr"><div class="muted" style="font-size:.85em">${x.h}｜${x.lv}</div><div>${esc(x.t)}${x.fee ? `<span class="muted">｜加價 NT$${x.fee}</span>` : ''}</div>
-        ${d[x.id] ? `<div class="muted" style="font-size:.88em;margin-top:4px">${d[x.id] === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期並通知家人'}</div>` : `<div class="s50btns"><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回改期</button></div>`}</div>`).join('')}
+        ${d[x.id] ? `<div class="muted" style="font-size:.88em;margin-top:4px">${d[x.id] === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期並通知家人｜原因：' + esc((st.diffWhy || {})[x.id] || '')}</div>` : st.diffAsk === x.id ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('')}
       <div class="muted" style="font-size:.85em;margin-top:6px">折讓或加價超過 500 元，由門市主管在企業平台核准。</div></div>`;
   }
 
@@ -358,6 +358,9 @@
     if (a === 'pick') { if (z === '1') { const L = st[x] || (st[x] = []), i = L.indexOf(y); if (i >= 0) L.splice(i, 1); else L.push(y); } else st[x] = st[x] === y ? null : y; if (x === 'wBoard') st.draft = Object.assign(st.draft || {}, { t: val('cmT'), b: val('cmB') }); save(); rr(); return; }
     if (a === 'exp') { st.exp = x; save(); rr(); return; }
     if (a === 't3') { st.t3 = st.t3 || {}; st.t3[x] = !st.t3[x]; save(); rr(); return; }
+    if (a === 'diff' && y === 'no') { st.diffAsk = x; st.diffTxt = ''; save(); rr(); return; }
+    if (a === 'diff' && y === 'cancel') { st.diffAsk = null; save(); rr(); return; }
+    if (a === 'diff' && y === 'sendno') { const w = val('s50why'); if (!w) { st.diffTxt = ''; toast('請寫退回原因'); return; } st.diffWhy = st.diffWhy || {}; st.diffWhy[x] = w; st.diff = st.diff || {}; st.diff[x] = 'no'; st.diffAsk = null; save(); toast('已退回，請師傅改期'); rr(); return; }
     if (a === 'diff') { st.diff = st.diff || {}; st.diff[x] = y; save(); toast(y === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期'); rr(); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(x).then(() => toast('已複製'), () => toast('請長按選取文字複製')); } catch (er) { toast('請長按選取文字複製'); } return; }
     if (a === 'acrdev') { const d = st.acr || (st.acr = {}), L = d.dev || (d.dev = []), i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); d.phone = val('acrPhone'); d.name = val('acrName'); save(); rr(); return; }
