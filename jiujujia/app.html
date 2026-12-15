@@ -534,7 +534,7 @@ async function boot(){
  try{S.me=(await api('/me',{noAuthRedirect:true})).user}catch(e){S.me=null}
  if(S.me&&!roleOK(S.me.role)){await silentOut();S.me=null}
  if(!S.me&&/#p=/.test(location.hash)&&document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true})); // 商品小卡連結：等全部程式載完，才知道能不能免登入開小卡（card9.js）
- if(!S.me){if(window.JJJ&&JJJ.C9GUEST&&JJJ.C9GUEST())return;if(/[?&]demo=1/.test(location.search))S.demoOpen=true;S.stack=['login'];render();return} // S19：企業平台「家庭帳號」開 App 時直接打開示範帳號
+ if(!S.me){if(window.JJJ&&JJJ.C9GUEST&&JJJ.C9GUEST())return;if(/[?&]demo=1/.test(location.search)&&DL){(async()=>{try{const d=await api('/auth/login',{method:'POST',body:{email:'chen@example.com',password:(S.cfg&&S.cfg.demo_password)||'demo1234'},noAuthRedirect:true});S.me=d.user;await enter();toast('以示範帳號陳小姐開啟，可在會員中心切換帳號')}catch(e){S.demoOpen=true;S.stack=['login'];render()}})();return} /* S80：LINE 選單深層連結（?demo=1&to=）直接用陳小姐開到那一頁，不停在登入頁 */if(/[?&]demo=1/.test(location.search))S.demoOpen=true;S.stack=['login'];render();return} // S19：企業平台「家庭帳號」開 App 時直接打開示範帳號
  try{await enter()}catch(e){S.stack=['login'];render();toast(e.message)}}
 async function enter(){S.guest=false;const r=S.me.role;
  if(r==='hq'){location.href='admin.html';return}
