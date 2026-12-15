@@ -7,6 +7,9 @@
 
 
 
+## 0-S85. 12/16 01:30｜S85 揪揪建議卡＋AI 採用紀錄（PR 等「合併」）
+- 程式在 `jiujujia/s85.js`（三個頁面各加一行 script）；雲端函式 `supabase/functions/jjj-ai-decide/` 未部署，等 S80 的 `jjj.ai_suggestions` 表上線後再部署（verify_jwt 關）。細節見 STATUS 同名段。
+
 ## 0-S84. 12/15 23:50｜S83 打卡雷達＋S84 師傅即時位置（PR #183 合併）
 - 程式：`jiujujia/tech3.js`（radar、sweep）、`jiujujia/track.js`（demoT0、fracAt，每 0.1 秒重畫）、`jiujujia/map/real/dispatch.js`（同一起點 `jjjTrkT0`，CACHE.run）。
 - 示意：本帳號畫布「揪居家｜示意 S83 打卡雷達動畫」（S83 上排、S84 下兩排）。
