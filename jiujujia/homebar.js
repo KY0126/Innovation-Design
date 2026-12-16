@@ -86,7 +86,7 @@
     };
     return `<div class="jhbg" data-hb="bg" role="dialog" aria-modal="true" aria-label="切換要照顧的家"><div class="jhs"><div class="jhgrab"></div><h3>切換要照顧的家</h3><div class="jhds">每個家有自己的格局、成員與提醒</div>
       ${it('parents', pa)}${it('mine', [myAv()])}
-      <button class="jhit jhadd" data-hb="add"><span class="jhpl" aria-hidden="true">＋</span><span><b>新增一個家</b><small>例如公婆家；選格局公版就能建立</small></span></button></div></div>`;
+      <button class="jhit jhadd" data-hb="add"><span class="jhpl" aria-hidden="true">＋</span><span><b>新增一個家</b><small>例如公婆家；先做揪揪居家評估就能建立</small></span></button></div></div>`;
   }
 
   function snack(to) {
@@ -116,7 +116,7 @@
     if (a === 'bg') { S.hbSheet = false; const b = box.querySelector('.jhbg'); if (b) b.remove(); return; }
     if (a === 'pick') { pick(t.dataset.hbk); return; }
     if (a === 'own') { J.go('hset'); return; }
-    if (a === 'add') { S.hbSheet = false; const b = box.querySelector('.jhbg'); if (b) b.remove(); J.go('tpl'); }
+    if (a === 'add') { S.hbSheet = false; const b = box.querySelector('.jhbg'); if (b) b.remove(); J.go('b1'); } // S86：先做揪揪居家評估，格局在確認頁選
   }, true);
 
   // 畫面重畫（例如資料載入完成）後，切換面板若還開著就補回去

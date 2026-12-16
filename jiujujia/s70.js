@@ -2,7 +2,8 @@
 // 流程：開始、說說看（取代五題問卷）、拍照、AR 量測、確認、看結果（要裝哪些、前後照片、前後影片、決定）、預約門市（沿用 b4、b5）。
 // 收斂（C14）：AR 量測沿用 ar.js（量到的數字寫回 S.meas）；燈號由後端規則算（R3、R4），AI 只提出問題、按「對」才算數；
 // 商品用線上購物同一份（JJJSHOP.BY），這裡不顯示價格，價格到「決定」才出現；前後照片沿用擺擺看的拖軸；預約沿用 b4、b5。
-// 舊的五題問卷（b2）與舊結果頁（b3）程式保留；開始評估改走這裡。照片只在手機上處理（物件網址），不上傳。
+// 舊的五題問卷（b2）與舊結果頁（b3）程式保留；開始評估改走這裡。
+// 12/15 S73：說說看加「住什麼房子、幾樓」；確認頁的「揪揪判斷」改用公版庫推薦（tpl.js 的 JJJTPL.fromS70），「不像，換一個」打開自己挑。照片只在手機上處理（物件網址），不上傳。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
   const { V, S, esc, toast, render, go } = J;
@@ -16,7 +17,7 @@
   const POS = { a: '床邊', b: '臥室到門口', c: '走廊', d: '浴室門口' };
   const pic = (k, after) => IMGP + POS[k] + '_' + (after ? '改善後' : '改善前') + '_v1.jpg';
   const SHOTS = [['a', '床邊', '站在門口，拍到床和地板'], ['c', '走廊', '從房門口往浴室拍'], ['d', '浴室門口', '蹲低一點，拍到門檻']];
-  const TAGS = [['誰住、住多久', '媽媽一個人住，住了', /住/], ['晚上的作息', '晚上會起來', /晚上|半夜|夜|起床|廁所/], ['走路需不需要扶', '走路', /扶|拐杖|走路|步行|腳/], ['習慣接電話或 LINE', '她習慣', /LINE|電話|手機/i], ['最擔心什麼', '我最擔心', /擔心|怕|擔憂/]];
+  const TAGS = [['住什麼房子、幾樓', '媽媽住老公寓 4 樓，沒電梯', /公寓|大樓|透天|社宅|套房|電梯|[0-9一二三四五]\s*樓/], ['誰住、住多久', '媽媽一個人住，住了', /住/], ['晚上的作息', '晚上會起來', /晚上|半夜|夜|起床|廁所/], ['走路需不需要扶', '走路', /扶|拐杖|走路|步行|腳/], ['習慣接電話或 LINE', '她習慣', /LINE|電話|手機/i], ['最擔心什麼', '我最擔心', /擔心|怕|擔憂/]];
   const STEPS = ['說說看', '拍照', 'AR 量測', '確認', '看結果'];
   const SUBS = ['要裝哪些', '前後照片', '前後影片', '決定'];
   const LT = { r: ['需處理', 'r'], y: ['建議處理', 'y'], g: ['良好', 'g'] };
@@ -115,7 +116,7 @@
     <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：</div></div>
       <div class="s70chips s70chiprow" role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
     <div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
-      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住兩年了，晚上會起來上廁所……">${esc(s.text || '')}</textarea><button type="button" class="s70mic" id="s70mic" data-s70="mic" aria-label="用說的輸入" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/></svg></button></div>
+      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……">${esc(s.text || '')}</textarea><button type="button" class="s70mic" id="s70mic" data-s70="mic" aria-label="用說的輸入" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/></svg></button></div>
       <div class="s70mi"><span id="s70heard" aria-live="polite">揪揪已聽懂 ${covered()} 件事</span><span>按麥克風，用說的也可以；沒寫的，揪揪會從照片和 AR 判斷</span></div></div></div>
     ${bar('<button class="btn" data-s70="to|s70c">下一步：拍照</button>')}`; };
 
@@ -160,13 +161,15 @@
     const row = f => { const c = lightOf(f), a = s.ans[f.id]; return `<div class="s70fr" data-f="${f.id}"><div class="t1"><span class="${col[c]} inl">${f.n || '·'}</span><span class="s70src">${f.src}</span>${f.t}</div>
       <div class="t2"><small>${ltag(c)}${f.sub ? ' ' + esc(f.sub) : ''}</small><span class="yn" role="group" aria-label="揪揪看得對不對"><button type="button" class="${a === 'y' ? 'y' : ''}" aria-pressed="${a === 'y'}" data-s70="ans|${f.id}|y">對</button><button type="button" class="${a === 'n' ? 'x' : ''}" aria-pressed="${a === 'n'}" data-s70="ans|${f.id}|n">不對</button></span></div></div>`; };
     const ph = SHOTS.map(([k, nm]) => `<figure class="s70th"><img src="${(pEff(k) || { url: pic(k, 0) }).url}" alt="${nm}"><figcaption>${nm}</figcaption></figure>`).join('');
-    const map = `<div class="s70pm"><img src="home/tpl/A_2d.png" alt="${esc(hn())}的平面圖，標出揪揪看到的 4 個位置">
-      <svg viewBox="0 0 342 260" aria-hidden="true"><polyline points="138,74 145,97 160,117 183,98" fill="none" stroke="#d0003b" stroke-width="3" stroke-dasharray="6 5"/></svg>
+    const TP = window.JJJTPL, tid = (TP && TP.chosen && TP.chosen()) || 'A', TT = TP && TP.get ? TP.get(tid) : null, isA = tid === 'A';
+    const map = `<div class="s70pm"><img src="home/tpl/${tid}_2d.png" alt="${esc(hn())}的平面圖${isA ? '，標出揪揪看到的 4 個位置' : ''}">
+      ${isA ? `<svg viewBox="0 0 342 260" aria-hidden="true"><polyline points="138,74 145,97 160,117 183,98" fill="none" stroke="#d0003b" stroke-width="3" stroke-dasharray="6 5"/></svg>
       ${main.map(f => `<span class="${col[lightOf(f)]}" style="${pct(PINPOS[f.id][0], PINPOS[f.id][1])}">${f.n}</span>`).join('')}
-      ${GREEN.map(([x, y, sp]) => { const r = LS().find(z => z[0] === sp), c = r ? (r[1] === 'n' ? 'y' : r[1]) : 'g'; return `<span class="${col[c]} dot" style="${pct(x, y)}" title="${sp}：${STAT()[c]}"></span>`; }).join('')}
+      ${GREEN.map(([x, y, sp]) => { const r = LS().find(z => z[0] === sp), c = r ? (r[1] === 'n' ? 'y' : r[1]) : 'g'; return `<span class="${col[c]} dot" style="${pct(x, y)}" title="${sp}：${STAT()[c]}"></span>`; }).join('')}` : ''}
       <span class="s70artag" style="left:57%;top:87%;font-size:12px;padding:2px 7px">床到浴室 ${num(meas().bed_bath_m) || '?'} m｜AR</span></div>
       <div class="s70leg" aria-label="燈號說明"><span><i class="r"></i>需處理</span><span><i class="y"></i>建議處理</span><span><i class="g"></i>良好</span></div>
-      <div class="s70judge"><span>揪揪判斷：最像 <b>A 型｜兩房一廳</b></span><button type="button" class="s70lk" data-s70="shape">不像，換一個 ›</button></div>`;
+      ${isA ? '' : `<div class="s70note2">換成「${esc(TT ? TT.name : tid)}」；燈號位置看下方清單，門市店員到府時標到這張圖上</div>`}
+      <div class="s70judge"><span>${TP && TP.userSet && TP.userSet() ? '你選的格局' : '揪揪判斷：最像'} <b>${(() => { if (TP && TP.userSet && TP.userSet() && TT) return `${esc(TT.no || tid)}｜${esc(TT.name)}`; const R = TP && TP.fromS70 && TP.fromS70(true); return R ? `${R.P.no}｜${esc(R.P.name)}` : '老公寓・一房一廳'; })()}</b></span><button type="button" class="s70lk" data-tplsw="open">格局不像？換一個 ›</button></div>`;
     return `${head()}${steps(3)}<div class="scroll s70sc s70conf">
       <div class="s70card" style="padding:8px 12px"><div class="s70tabs" role="group" aria-label="照片或居家地圖"><button type="button" data-s70="mtab|ph" aria-pressed="${s.mtab === 'ph'}">照片 3 張</button><button type="button" data-s70="mtab|map" aria-pressed="${s.mtab !== 'ph'}">居家地圖</button></div>
         ${s.mtab === 'ph' ? `<div class="s70ths">${ph}</div>` : map}</div>
@@ -395,7 +398,7 @@
     else if (a === 'flt') { s.filter = x; renderKeep(); }
     else if (a === 'gopen') { s.gopen = !s.gopen; renderKeep(); }
     else if (a === 'goodAll') { finds().filter(f => f.good).forEach(f => { s.ans[f.id] = 'y'; }); renderKeep(); }
-    else if (a === 'shape') toast('試點先用 A 型公版；其他房型到門市請店員換');
+    else if (a === 'tplback' && window.JJJTPL && window.JJJTPL.back) window.JJJTPL.back();
     else if (a === 'ans') {
       s.ans[x] = s.ans[x] === y ? '' : y; if (!s.ans[x]) delete s.ans[x]; s.sel = null;
       if (x === 'f3') { clearTimeout(asmT); asmT = setTimeout(() => { assess().then(renderKeep).catch(() => {}); }, 150); }
