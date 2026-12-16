@@ -11,7 +11,10 @@
 - 測試：`npm run check` 45 通過；e2e s56award、s56gift、s54b、s58mask 等 27 項通過（s56award 第 1 項改成檢查縮圖、標籤、投票期間、去投票）。
 - 待更新進 zip：原型快照（S88 合併後）；示意與縮圖原檔（專案檔 `award-thumb-1216/`）。
 
-## 12/16 16:30｜S87 家人保養建議改 LINE 為主（分支 claude/project-thread-euzbhb，等「合併」）
+## 12/16 19:45｜S87b Demo「先不用」只藏到重新登入（分支 claude/project-thread-euzbhb，等「合併」）
+- 使用者回「照這樣改」：s85.js 回到登入頁時清掉 A1 的隱藏與「先不用」紀錄；重新登入前在 LINE 按的不再讀回；同一天 LINE 只推一次不變。s85.spec 第 1 項補重新登入後再出現。
+
+## 12/16 16:30｜S87 家人保養建議改 LINE 為主（PR #194 已合併 main 774964c，三支函式已部署）
 - 依據：S85 畫布最下方三塊 S87（https://claude.ai/artifact/UcEzvDEDgzzXgrMeRhQ3Qt），使用者 12/16 15:57 回「介面示意可以實作」。（HANDOFF 的「0-S87」是交接段落編號，與本功能無關）
 - App（`jiujujia/s85.js`）：揪居家主頁的 A1 保養建議縮成一行「揪揪提醒｜客廳冷氣該清洗了」，點了從下方展開建議抽屜（一鍵預約 12/20 上午、換時間、先不用）；換時間接既有預約保養。
 - LINE：`demo-push` 加第五種 `maint`（三顆 postback 按鈕）；有綁 Demo LINE 時，第一次看到這行就推一則（一天最多一次）。`line-webhook` 收到 `s85=maint` 回確認或跳出三個時段，寫 `jjj.ai_suggestions`（source s85_maint、value.via=line、value.code=綁定碼）；`jjj-ai-decide` 加 `GET ?action=last&code=`，App 讀回後顯示「在 LINE 已預約／已改約」。

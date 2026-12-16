@@ -17,6 +17,11 @@ test('S85／S87 家人：首頁一行提醒，點開抽屜按「先不用」記�
   await expect(row).toHaveCount(0);
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(400);
   await expect(page.locator('[data-s87="a1"]')).toHaveCount(0);
+  // S87b：Demo 的「先不用」只藏到重新登入
+  await page.evaluate(() => { const b = document.createElement('button'); b.dataset.a = 'logout'; document.getElementById('view').appendChild(b); b.click(); }); await page.waitForTimeout(800);
+  await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(600);
+  await expect(page.locator('[data-s87="a1"]')).toContainText('客廳冷氣該清洗了');
   expect(errs).toEqual([]);
 });
 
