@@ -15,10 +15,10 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   await expect(page.locator('#view')).toContainText('$' + price.toLocaleString());
   await openCard('light'); await page.waitForTimeout(800);
   await expect(page.locator('#view')).toContainText('$597');
-  await page.click('[data-c9="pick"]'); await page.click('[data-c9s="臥室"]');
-  await expect(page.locator('.c9to')).toContainText('臥室');
-  await page.click('#view [data-c9="save"]'); await page.waitForTimeout(800);
-  await expect(page.locator('#view [data-c9="save"]')).toHaveText('已加入我家');
+  // 12/16 S89：空間改在「存到我家」抽屜裡選
+  await page.click('#view [data-c9="save"]'); await page.waitForTimeout(500);
+  await page.click('#s89sheet [data-s89s="臥室"]'); await page.click('#s89sheet [data-s89="ok"]'); await page.waitForTimeout(800);
+  await expect(page.locator('#view [data-c9="save"]')).toContainText('已存到我家');
   const picks = await page.evaluate(async () => (await window.JJJ.api('/home/picks')).picks);
   expect(picks.some(p => p.sku === 'light' && p.space === '臥室')).toBe(true);
   // 12/08 S40：獨立 3D 商品頁刪除；尺寸併到小卡規格，「3D 看看」改開擺擺看，商品先放在林媽媽家

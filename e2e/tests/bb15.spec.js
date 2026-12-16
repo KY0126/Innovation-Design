@@ -26,12 +26,12 @@ test('S15 從線上購物商品頁進擺擺看：商品放到建議位置、拖�
   await page.click('[data-bbs="done"]'); await page.click('[data-bbadd="mat"]'); await page.waitForTimeout(500);
   const mat = await page.evaluate(() => window.JJJSHOP.BY.mat.price);
   await page.click('[data-bbs="done"]');
-  await expect(page.locator('.bbft')).toContainText('我想買的 2 件');
-  await expect(page.locator('.bbft')).toContainText('$' + (597 + mat).toLocaleString());
+  await expect(page.locator('[data-bb="nav"]')).toContainText('已擺 2 件'); // 12/16 S89：底欄合計
+  await expect(page.locator('[data-bb="nav"]')).toContainText('$' + (597 + mat).toLocaleString());
   // 換角度：4 個角度輪流
   await page.click('[data-bbx="rot"]'); await page.waitForTimeout(400);
   await expect(page.locator('.bblay img')).toHaveAttribute('src', /A1\.jpg/);
-  // 看裝好的樣子：區域特寫、白天／夜間
+  // 看裝好的樣子：12/16 S89 改成第 2 步「看效果」，區域特寫放在頁面裡
   await page.click('[data-bbx="cmp"]'); await page.waitForTimeout(800);
   await expect(page.locator('.bbxo')).toHaveClass(/on/);
   await expect(page.locator('.bbxo .xt').first()).toHaveText('裝好前');
@@ -41,7 +41,7 @@ test('S15 從線上購物商品頁進擺擺看：商品放到建議位置、拖�
   await expect(page.locator('[data-bb="xcap"]')).toContainText('床邊起身');
   await expect(page.locator('[data-bb="xcap"]')).toContainText('浴室門口', { timeout: 9000 });
   await expect(page.locator('[data-bb="xcap"]')).toContainText('全程有光', { timeout: 9000 });
-  await page.click('[data-xo="close"]'); await expect(page.locator('.bbxo')).not.toHaveClass(/on/);
+  await page.click('[data-bb="nav"] [data-bbx="prev"]'); await expect(page.locator('.bbxo')).not.toHaveClass(/on/);
   // 重新進來還在（讀資料庫）
   await page.evaluate(() => { const J = window.JJJ; J.S.bb = null; J.openBB(); }); await page.waitForTimeout(1200);
   expect(await page.locator('[data-pin]').count()).toBe(2);
@@ -68,7 +68,7 @@ test('S15 我家用公版 C：四個角度、區域特寫與感應式走一遍�
   await expect(page.locator('[data-bb="xcap"]')).toContainText('床邊起身');
   await expect(page.locator('[data-bb="xcap"]')).toContainText('浴室門口', { timeout: 9000 });
   await expect(page.locator('[data-bb="xcap"]')).toContainText('全程有光', { timeout: 9000 });
-  await page.click('[data-xo="close"]');
+  await page.click('[data-bb="nav"] [data-bbx="prev"]');
   // 床往南推後，扶手建議位置在床北側、浴室門前的走道上（z 小於床的 3.1 m）
   const cad = await page.evaluate(() => window.JJJTPLCAD.C.FURN.find(f => f[0] === 'bed' && f[1] === 8900));
   expect(cad.slice(1, 5)).toEqual([8900, 3100, 2000, 1500]);

@@ -41,8 +41,8 @@ test('S54 bb／esar／par：頁首、灰字說明、底欄', async ({ page }, in
   await go(page, 'bb');
   await expect(page.locator('#view .bbsum')).toContainText('目前試算：需處理');
   await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['已放進去的商品', '服務流程', '常見問題']);
-  await expect(page.locator('#view [data-s54bar] [data-bbx="cmp"]')).toBeVisible();
-  await expect(page.locator('#view [data-s54bar] [data-bbx="savehome"]')).toBeVisible();
+  await expect(page.locator('#view [data-s54bar] [data-bbx="cmp"]')).toHaveText('下一步：看效果'); // 12/16 S89 三步驟
+  await expect(page.locator('#view [data-s54bar]')).toContainText('已擺');
   await go(page, 'esar');
   await expect(page.locator('#view .back')).toHaveText('‹ 返回');
   await expect(page.locator('#view .aplus')).toHaveText('大字');

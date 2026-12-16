@@ -134,7 +134,10 @@
   function saveHome(extra) {
     const p = P(), H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
     LS('jjj_es_meas', Object.assign(LS('jjj_es_meas') || {}, { [p.sku]: Object.assign({ at: new Date().toISOString().slice(0, 16) }, extra || {}) }));
-    toast(`已存到我家（擺擺看「${EN()}家 臥室」）`);
+    // S89：改開共用「存到我家」抽屜，存進我家清單（門市店員看得到）；AR 量到的尺寸一起存
+    const x = extra || {}, J9 = window.JJJ && window.JJJ.S89, sp = J9 && J9.SPACES.includes(x.room) ? x.room : '臥室';
+    if (J9) J9.open({ sku: p.sku, src: 'AR 量好', space: sp, qty: 1, edit: true, meas: { wall: x.wall || null, top: x.top != null ? x.top : null, ceil: x.ceil || null } });
+    else toast('已存到我家');
   }
 
   // =====================================================================

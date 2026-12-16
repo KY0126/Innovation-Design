@@ -4,13 +4,15 @@ const { fresh, expect, tapDemo } = require('./helpers');
 const login = async page => { await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500); };
 const PINS = [{ sku: 'light', x: 2.0, z: 4.0 }, { sku: 'light', x: 5.0, z: 4.1 }, { sku: 'strip', x: 4.1, z: 3.3 }, { sku: 'mat', x: 5.0, z: 2.6 }];
 
-test('S15-2 擺擺看「看預估清單」進改善方案頁：檢核＋擺擺看合併、售價與區間分開、給長輩看的確認卡、送門市店員的是同一張', async ({ page }, info) => {
+test('S15-2 擺擺看「請店員報價」（原看預估清單）進改善方案頁：檢核＋擺擺看合併、售價與區間分開、給長輩看的確認卡、送門市店員的是同一張', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page);
   await page.evaluate(p => window.JJJ.api('/home/layout/parents', { method: 'PUT', body: { pins: p } }), PINS);
   await page.evaluate(() => { const J = window.JJJ; J.S.stack = ['home']; J.S.home = 'parents'; J.openBB(); }); await page.waitForTimeout(2000);
-  await expect(page.locator('.bbfull')).toHaveText('看預估清單');
-  await page.click('.bbfull'); await page.waitForTimeout(1200);
+  // 12/16 S89：擺擺看三步驟，存好後「請店員報價」進改善方案頁（原「看預估清單」）
+  await page.click('[data-bbx="cmp"]'); await page.click('[data-bbx="next3"]'); await page.click('[data-bbx="dosave"]'); await page.waitForTimeout(1200);
+  await expect(page.locator('[data-bbs="store"]')).toHaveText('請店員報價');
+  await page.click('[data-bbs="store"]'); await page.waitForTimeout(1200);
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('optC');
   await expect(page.locator('.v5top')).toHaveCount(0); // 包含項目不再放第二個合計
   const est = page.locator('.v5est');
