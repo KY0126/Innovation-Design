@@ -93,6 +93,8 @@ table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color
 <div><span class="g">✓</span> 走道夜燈 3 盞都有亮　<span class="g">✓</span> 地墊平整</div><div><span class="r">！</span> 床邊開關沒拍到，請補拍一張</div><div class="s85s">扶手高度不從照片判斷，由師傅量好填寫；長輩逐區驗收不變</div>`,
   };
   const html = k => card(DEF[k], BODY[k]());
+  // 12/16 S90：Demo 每次打開 App 也清掉 A1「先不用」（S87b 只在回到登入頁清；自動登入的手機不會經過登入頁）
+  if (!window.JJJ_LIVE) { const H0 = ld(HIDE, {}), D0 = ld(DEC, {}); if (H0.a1 || (D0.a1 && D0.a1.d === 'reject')) { delete H0.a1; H0.a1clr = Date.now(); sv(HIDE, H0); if (D0.a1 && D0.a1.d === 'reject') { delete D0.a1; sv(DEC, D0); } } }
   const hidden = k => { const h = ld(HIDE, {})[k]; return h && Date.now() < h; };
 
   // 按鈕（掛在 window 的捕獲階段：A1「一鍵預約」同時是預約保養按鈕 data-s4mt，book5.js 會在 document 捕獲階段攔下，所以要比它更早記錄）

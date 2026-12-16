@@ -355,13 +355,20 @@
   // ---------- 互動 ----------
   let rec = null;
   const syncText = () => { const s = ST(), el = document.getElementById('s70txt'); document.querySelectorAll('.s70chip').forEach((b, i) => b.setAttribute('aria-pressed', String(TAGS[i][2].test(s.text || '')))); const h = document.getElementById('s70heard'); if (h) h.textContent = '揪揪已聽懂 ' + covered() + ' 件事'; if (el && el.value !== s.text) el.value = s.text; };
-  function mic() {
+  // 12/16 S90：先用 getUserMedia 叫出瀏覽器的「允許使用麥克風」詢問（有些手機瀏覽器直接開語音辨識不會問，按了沒反應）
+  async function askMic() {
+    const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return true;
+    try { const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '這支手機的麥克風打不開，請直接打字'); return false; }
+  }
+  async function mic() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast('這支手機的瀏覽器不能語音輸入，請直接打字'); return; }
     const btn = document.getElementById('s70mic'); if (rec) { rec.stop(); return; }
+    if (!(await askMic())) return;
     rec = new SR(); rec.lang = 'zh-TW'; rec.continuous = true; rec.interimResults = false;
     rec.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) t += e.results[i][0].transcript; if (t) { const s = ST(); s.text = (s.text ? s.text + (/[。，\s]$/.test(s.text) ? '' : '，') : '') + t; syncText(); } };
-    rec.onerror = () => toast('沒有取得麥克風權限，請直接打字');
+    rec.onerror = e => toast(e && e.error === 'not-allowed' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '沒聽清楚，再說一次或直接打字');
     rec.onend = () => { rec = null; const b = document.getElementById('s70mic'); if (b) b.setAttribute('aria-pressed', 'false'); };
     try { rec.start(); if (btn) btn.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
   }

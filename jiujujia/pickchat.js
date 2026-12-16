@@ -158,13 +158,20 @@
 
   // ---------- 操作 ----------
   let rec = null;
-  function mic(btn) {
+  // 12/16 S90：先用 getUserMedia 叫出瀏覽器的「允許使用麥克風」詢問（有些手機瀏覽器直接開語音辨識不會問，按了沒反應）
+  async function askMic() {
+    const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return true;
+    try { const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '這支手機的麥克風打不開，請直接打字'); return false; }
+  }
+  async function mic(btn) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast('這支手機的瀏覽器不能語音輸入，請直接打字'); return; }
     if (rec) { rec.stop(); return; }
+    if (!(await askMic())) return;
     rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false;
     rec.onresult = e => { const t = Array.from(e.results).map(r => r[0].transcript).join(''); const el = document.getElementById('pkQ'); if (el) el.value = (el.value ? el.value + '，' : '') + t; };
-    rec.onerror = () => toast('沒聽清楚，再說一次或直接打字');
+    rec.onerror = e => toast(e && e.error === 'not-allowed' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '沒聽清楚，再說一次或直接打字');
     rec.onend = () => { rec = null; const b = document.querySelector('.pkmic'); if (b) b.setAttribute('aria-pressed', 'false'); };
     try { rec.start(); btn.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
   }
