@@ -789,7 +789,7 @@ b5:()=>`${hdr('預約完成',{back:false})}<div class="scroll" style="padding-to
  <div class="card"><b>${S.booked?esc(S.booked.store)+'｜'+esc(S.booked.slot):'門市諮詢'}</b><div class="muted" style="margin-top:4px">預約已送到門市，門市店員會依您的診斷結果先做準備；可以在「揪居家」查看或更改。</div></div>
  <div class="sec">你的門市店員</div>${advMini(S.booked?S.booked.store:'')}<div class="pad"><button class="btn ghost" data-a="lineAdv">請門市店員聯絡我</button></div>
  <div class="pad"><button class="btn" data-a="toHome2">到「揪居家」看看</button><button class="btn ghost" data-nav="home">回首頁</button></div></div>`,
-m1:()=>{const g=J()?['後關心中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方案待確認','']:S.booked?['待門市諮詢','']:['尚未啟用','mu'];const h=S.hh.household,wr=DEV(S.home!=='mine').filter(d=>d.warn&&String(d.status).includes('保固')),rq=(S.hh.requests||[]).filter(r=>r.status==='待處理').length;
+m1:()=>{const g=J()?['後關心中','ok']:S.ph>=3?['安裝中','']:S.ph===2?['方案待確認','']:S.booked?['待門市諮詢','']:['還沒預約門市','mu'];const h=S.hh.household,wr=DEV(S.home!=='mine').filter(d=>d.warn&&String(d.status).includes('保固')),rq=(S.hh.requests||[]).filter(r=>r.status==='待處理').length;
  // 版型照全國電子 App「會員中心」現況：四個常用圖示＋分組清單；揪居家的功能放進原本同類的位置，原 App 已有、揪居家沒有改的項目維持原功能
  const R=(go,t,sub,right)=>`<button class="row" ${go} style="width:100%;text-align:left"><span>${t}${sub?`<span class="muted" style="display:block;font-size:.85em">${sub}</span>`:''}</span><span style="display:flex;align-items:center;gap:6px;flex:none">${right||''}<span class="chev">›</span></span></button>`;
  const O=t=>R(`data-orig="${t}"`,t,'',''); // 原 App 功能
