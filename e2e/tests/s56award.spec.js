@@ -12,15 +12,20 @@ async function login(page, email) {
 }
 const go = (page, v) => page.evaluate(x => window.JJJ.go(x), v).then(() => page.waitForTimeout(400));
 
-test('S56 當期活動入口卡改名並寫出兩組、日期與目前進度', async ({ page }, info) => {
+test('S56／S88 當期活動好物大賞卡：縮圖、品牌活動標籤、投票期間與目前進度', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await page.click('[data-nav="news"]'); await page.waitForTimeout(400);
   await page.click('[data-s54b="tab|act"]');
   const card = page.locator('#view .s54bvote');
   await expect(card).toContainText('全國電子年度好物大賞 2027');
-  await expect(card).toContainText('網友票選組（生活場域）＋達人評選組（十大類別）');
-  await expect(card).toContainText('12/15～1/15 投票，1/20 公布');
+  await expect(card.locator('.im')).toHaveAttribute('style', /home\/award\/56_好物大賞_卡片縮圖_v1\.jpg/);
+  await expect(card.locator('.ct')).toHaveText('＝ 品牌活動 ＝');
+  await expect(card).toContainText('投票期間2026/12/15-2027/01/15');
+  await expect(card.locator('button[data-go="award"]')).toHaveText('去投票');
+  // 縮圖檔真的存在
+  const ok = await page.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = 'home/award/56_好物大賞_卡片縮圖_v1.jpg'; }));
+  expect(ok).toBe(1200);
   await expect(card).toContainText('揪夜安已投 1／3 類');
   await expect(page.locator('#view')).not.toContainText('年度好家電');
   expect(errs).toEqual([]);
