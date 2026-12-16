@@ -159,3 +159,19 @@ test('S89 圖示置中：預約保養加購數量、揪問留言「⋯」的符�
   expect(await page.evaluate(() => { const b = document.querySelector('#view .s54bmore'); return b.offsetWidth + 'x' + b.offsetHeight; })).toBe('36x36');
   expect(errs).toEqual([]);
 });
+
+test('S92 首頁可點圖示光暈：保固服務、影音專區、當期活動、線上DM 都能點；最新橫幅不裁切；揪居家社群紅點點過就消失', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.goto('/app.html'); await page.evaluate(() => localStorage.clear()); await page.reload();
+  await page.click('[data-a="demoSheet"]').catch(() => {}); await page.click('[data-demo="chen@example.com"]');
+  await page.evaluate(() => document.querySelector('#jgRoot')?.remove());
+  await expect(page.locator('.hgrid .hgx')).toHaveCount(2); await expect(page.locator('.hact .hax')).toHaveCount(2);
+  await page.click('.hgx[data-go="wsub"]'); await expect(page.locator('#view .top h1')).toHaveText('保固補貼紀錄');
+  await page.click('[data-nav="home"]').catch(async () => { await page.click('[data-a="back"]'); });
+  await page.evaluate(() => document.querySelector('#jgRoot')?.remove());
+  await page.click('[data-hgo="act"]'); await expect(page.locator('#view .s60tabs [aria-selected=true]')).toHaveText('當期活動');
+  const r = await page.evaluate(() => { const b = document.querySelector('.s60bn').getBoundingClientRect(); return b.width / b.height; });
+  expect(Math.abs(r - 1080 / 550)).toBeLessThan(0.05);
+  await expect(page.locator('.s92d')).toHaveCount(1); await page.click('[data-s54b="tab|comm"]'); await expect(page.locator('.s92d')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});

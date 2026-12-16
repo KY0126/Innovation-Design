@@ -232,7 +232,7 @@
             ${m === 'buy' && p ? `<button class="rbMp" data-rbcard="${it.id}|${pid}"><img src="${IMG(p.img)}" alt=""><span><b>${esc(p.n)} ×${q}</b><small>合併到府安裝</small></span><span class="lk">商品小卡 ›</span></button>` : ''}` : ''}</div>`; }).join('')
         + (stripOn() ? `<div class="rbIt" style="border:0"><span style="width:44px;height:44px;border-radius:8px;flex:none;background:linear-gradient(#5b4a3a 0 55%,#FFD36B 55% 70%,#5b4a3a 70%)"></span><span class="nm">門檻提示燈條<small>揪夜安已含・合併到府</small></span><span class="rbAmt g">—</span></div>` : '');
       body = `${r.rooms.length ? `<div class="rbHint" style="margin-top:10px">從居家地圖帶入：${EN()}家・${r.rooms.map(k => RN[k]).join('、')}</div>` : ''}
-        ${card(`<div class="rbStore"><span>服務門市</span><b>${esc(st.n)}${sp ? '' : '（依地址建議）'}</b>${sp ? '<span class="rbTag ok">試點開通特殊安裝</span>' : ''}<button class="rbLk" data-rb="store">換門市</button></div>${sp ? '' : '<div class="rbWarn">這家提供一般服務；特殊服務只有北北基桃竹宜花 16 家門市與試點門市</div>'}`)}
+        ${card(`<div class="rbStore"><span>服務門市</span><b>${esc(st.n)}${sp ? '' : '（依地址建議）'}</b>${sp ? '<span class="rbTag ok">試點開通特殊安裝</span>' : ''}<button class="rbLk" data-rb="store">換門市</button></div>${sp ? '' : '<div class="rbWarn">這家提供一般服務；特殊服務只有北北基桃竹宜花 16 家門市與高雄三家試點門市（民族店、澄清店、三民中華店）</div>'}`)}
         ${card(`<div class="rbLh"><span class="rbLab">要做的項目</span><button class="rbLk" data-go="rbprice">全國修繕工坊價目表 ›</button></div>
           <div class="rbChips" role="tablist">${CATS.map(([k, n]) => `<button role="tab" data-rbcat="${k}" aria-pressed="${r.cat === k}">${n}</button>`).join('')}<button data-rb="ac">空調</button></div>${list.map(row).join('')}`)}
         ${items().length ? card(`<div class="rbLab">已選項目</div>${sel}`) : ''}

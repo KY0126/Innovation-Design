@@ -40,7 +40,7 @@ test('為你推薦沒有集章分頁；當期活動›登記抽有活動卡，�
   await expect(card.locator('img')).toHaveAttribute('src', 'home/gift/gift_cover_A_v1.jpg');
   await card.locator('[data-go="gift"]').click();
   await expect(page.locator('#view .top h1')).toHaveText('活動詳情');
-  await expect(page.locator('#view')).toContainText('揪居家周邊好禮｜2026/12/15-2027/06/30｜試點門市限定');
+  await expect(page.locator('#view')).toContainText('揪居家周邊好禮｜2026/12/15-2027/06/30｜高雄三家試點門市限定');
   await expect(page.locator('#view')).not.toContainText('擴展期開放');
   await expect(page.locator('#view')).not.toContainText('集章');
   expect((await page.request.get('/jiujujia/home/gift/gift_cover_A_v1.jpg')).status()).toBe(200);
