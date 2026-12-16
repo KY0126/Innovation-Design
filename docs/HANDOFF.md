@@ -7,6 +7,9 @@
 
 
 
+## 0-S88. 12/16 16:53｜好物大賞活動卡加縮圖（PR #195 已合併 main a5322d5，Pages 部署綠燈）
+- 當期活動的好物大賞卡改成和親子活動卡一樣的有圖卡（`jiujujia/s54b.js` awardCard）；縮圖 `jiujujia/home/award/56_好物大賞_卡片縮圖_v1.jpg`，生圖 prompt、參考圖、示意與原圖在專案檔 `award-thumb-1216/`。細節見 STATUS 同名段。
+
 ## 0-S87-LINE. 12/16 16:30｜家人保養建議改 LINE 為主（PR 等「合併」）
 - 程式在 `jiujujia/s85.js`（A1 一行＋抽屜、讀回 LINE 決定）、`demoline.js`（KINDS 加 maint）、`supabase/functions/demo-push`、`line-webhook`、`jjj-ai-decide`；三支函式合併後部署。細節見 STATUS 同名段。
 
