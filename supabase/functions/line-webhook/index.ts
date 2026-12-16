@@ -213,6 +213,25 @@ async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): P
   return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安組合包多少錢？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
 }
 
+// 12/16 S87：保養到期提醒（demo-push maint）的三顆按鈕。在 LINE 直接決定，寫 jjj.ai_suggestions（source s85_maint、demo=true），App 依綁定碼讀回
+const SLOTS = ["12/20（六）下午", "12/21（日）上午", "12/22（一）晚上"];
+async function s87(sb: ReturnType<typeof db>, lineId: string, data: string): Promise<{ msgs: unknown[]; intent: string }> {
+  const p = new URLSearchParams(data), d = p.get("d") || "", slot = p.get("s") || "";
+  const { data: b } = await sb.from("demo_line_bind").select("code").eq("line_user_id", lineId).order("bound_at", { ascending: false }).limit(1).maybeSingle();
+  const rec = async (decision: string, fin: unknown = null) => {
+    await sb.from("ai_suggestions").insert({ source: "s85_maint", kind: "保養到期建議", target: "客廳冷氣", value: { device: "客廳冷氣", last: "2025/11", slot: "12/20（六）上午", via: "line", code: b ? b.code : null, role: "family" }, reasons: ["上次清洗 13 個月前", "建議每 12 個月清洗"], decision, final_value: fin, decided_at: new Date().toISOString(), demo: true });
+  };
+  const done = ["家電檔案", "找真人"];
+  if (d === "adopt") { await rec("adopt"); return { msgs: [text("好的，已幫林媽媽家預約 12/20（六）上午 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。", done)], intent: "s87:adopt" }; }
+  if (d === "reject") { await rec("reject"); return { msgs: [text("好，這台冷氣 30 天後再提醒你。", done)], intent: "s87:reject" }; }
+  if (d === "slot" && SLOTS.includes(slot)) { await rec("modify", { slot }); return { msgs: [text(`好的，改約 ${slot} 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。`, done)], intent: "s87:slot" }; }
+  // 換時間：下面跳出三個最近時段＋「其他日期」（開 App 選）
+  return { msgs: [{ type: "text", text: "想約哪個時段？點下面選一個；都不行就打開 App 選別天。", quickReply: { items: [
+    ...SLOTS.map((x) => ({ type: "action", action: { type: "postback", label: x.replace(/（.）/, " "), data: `s85=maint&d=slot&s=${encodeURIComponent(x)}`, displayText: x } })),
+    { type: "action", action: { type: "uri", label: "其他日期", uri: app("m2") } },
+  ] } }], intent: "s87:modify" };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("ok");
   const raw = await req.text();
@@ -231,6 +250,12 @@ Deno.serve(async (req) => {
       if (ev.type === "message" && ev.message.type === "text") q = ev.message.text;
       else if (ev.type === "postback") q = String(ev.postback.data || "").replace(/^q=/, "");
       else if (ev.type === "message") { await reply(ev.replyToken, [text("目前只看得懂文字訊息喔，可以打字問我，或點下方的按鈕。")]); continue; }
+      if (ev.type === "postback" && /^s85=maint/.test(String(ev.postback.data || ""))) {
+        const r = await s87(sb, lineId, String(ev.postback.data));
+        await reply(ev.replyToken, r.msgs);
+        await sb.from("bot_logs").insert({ line_user_id: lineId, text: String(ev.postback.data).slice(0, 300), intent: r.intent, answered: true });
+        continue;
+      }
       if (!q || /^tab=/.test(q)) continue;
       const r = await answer(sb, lineId, q);
       await reply(ev.replyToken, r.msgs);

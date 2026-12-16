@@ -1,7 +1,7 @@
 // 揪居家 S85｜揪揪建議卡（App 與企業管理端）（2026/12/16 使用者對示意 S85 回「照這樣改」）
 // AI 只出建議：每張卡有「採用／修改／不用」，按了才算數；每次決定寫一筆紀錄（本機 jjj_ai_sug＋雲端 jjj.ai_suggestions，經 Edge Function jjj-ai-decide）。
 // 決選前全用規則與示範資料；雲端只收示範戶資料（demo=true），不送姓名電話地址。
-// A1 家人：揪居家主頁保養到期建議｜B1 店員：今日案件到店前簡報｜B2 店員：報價檢查｜C 師傅：今日工單排順序與路線
+// A1 家人：揪居家主頁保養到期建議（S87 起首頁一行＋點開抽屜，LINE 為主）｜B1 店員：今日案件到店前簡報｜B2 店員：報價檢查｜C 師傅：今日工單排順序與路線
 // C1 師傅：出發前簡報｜C2 師傅：長輩驗收前完工照片檢查｜D2 總部：派工建議加理由與第二人選｜D1 總部：AI 採用紀錄看板
 (function () {
   if (window.JJJS85) return;
@@ -27,6 +27,14 @@
 .s85 .s85b button.p{background:#D4003C;border-color:#D4003C;color:#fff}.s85 .s85b button[aria-pressed="true"]{outline:3px solid #F2A7BD}
 .s85 .r{color:#C0161F;font-weight:700}.s85 .g{color:#0E7A3A;font-weight:700}
 .s85ph{display:grid;grid-template-columns:1fr 1fr;gap:6px}.s85ph figure{margin:0;position:relative}.s85ph img{width:100%;height:84px;object-fit:cover;border-radius:6px;display:block}.s85ph i{position:absolute;left:58%;top:28px;width:40px;height:34px;border:2px dashed #E02020;border-radius:4px}
+.s87row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px;margin:12px 16px;cursor:pointer;text-align:left;color:#222;font-size:14px}
+.s87row .s87m{flex:1;min-width:0}.s87row .s87t{display:flex;align-items:center;gap:8px}.s87row .s87t b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s87row .s85p{display:inline-block;background:#FDECF1;color:#B0244F;border-radius:10px;padding:2px 8px;font-weight:700;font-size:13px;flex:none}.s87row .s87s{color:#6F6670;font-size:13px;margin-top:6px}.s87row .s87c{color:#D4003C;font-size:22px;flex:none}
+#s87sh{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#s87sh .s85{width:100%;max-width:480px;border:0;box-shadow:none;border-radius:20px 20px 0 0;padding:20px 20px 28px;gap:12px;font-size:15px;box-sizing:border-box}
+#s87sh .s87g{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 2px}#s87sh .s85h b{font-size:18px}#s87sh .s85g{column-gap:16px;row-gap:8px}
+#s87sh .s85b{flex-direction:column;align-items:stretch;gap:12px}#s87sh .s85b>button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;border-radius:24px;font-size:16px;font-weight:700}
+#s87sh .s87two{display:flex;gap:12px}#s87sh .s87two button{display:flex;align-items:center;justify-content:center;text-align:center;flex:1;min-height:44px;border-radius:22px;border:1.5px solid #CFC7CC;background:#fff;color:#333;font:inherit;font-weight:600;cursor:pointer;margin:0}#s87sh .s87two button[aria-pressed="true"]{outline:3px solid #F2A7BD}
 table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color:#6F6670;font-weight:500}.s85t th,.s85t td{padding:6px 8px;text-align:right}.s85t th:nth-child(-n+2),.s85t td:nth-child(-n+2){text-align:left}.s85t tr+tr td{border-top:1px solid #EEE}`; document.head.appendChild(s); }
 
   // ---------- 紀錄 ----------
@@ -87,26 +95,82 @@ table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color
   const html = k => card(DEF[k], BODY[k]());
   const hidden = k => { const h = ld(HIDE, {})[k]; return h && Date.now() < h; };
 
-  // 按鈕
-  document.addEventListener('click', e => {
+  // 按鈕（掛在 window 的捕獲階段：A1「一鍵預約」同時是預約保養按鈕 data-s4mt，book5.js 會在 document 捕獲階段攔下，所以要比它更早記錄）
+  window.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-s85d]'); if (!b) return;
     const box = b.closest('[data-s85]'), c = box && CARDS[box.dataset.s85]; if (!c) return;
     const d = b.dataset.s85d; decide(c, d);
     box.querySelectorAll('[data-s85d]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     const r = box.querySelector('[data-s85r]'); if (r) r.innerHTML = recLine(c);
     if (c.id === 'a1' && d === 'reject') { const H = ld(HIDE, {}); H.a1 = Date.now() + 30 * 864e5; sv(HIDE, H); }
-    if (c.id === 'a1' && d === 'modify') { const t = document.querySelector('[data-s4mt]'); if (t && t !== b) { /* 換時間：同樣打開預約保養，讓使用者自己選 */ } }
-    if (c.ok && !(c.id === 'a1' && d === 'adopt')) toast(c.ok[d]);
+    if (c.id === 'a1') { a1After(d); return; }
+    if (c.ok) toast(c.ok[d]);
     if (c.id === 'd2') d2After(box, d);
     refreshD1();
+  }, true);
+
+  // ---------- S87（12/16）：A1 改成「LINE 為主、App 首頁一行」 ----------
+  // 首頁只留一行提醒，點了才從下方展開完整建議；有綁 Demo LINE 時，第一次看到就推一則有三顆按鈕的 LINE（一天最多一次），
+  // 在 LINE 按的決定由 line-webhook 寫進 jjj.ai_suggestions，這裡用綁定碼讀回來，App 與 LINE 顯示同一個結果。
+  const PUSH = 'jjj_s87_push', DL = () => window.JJJDL, bound = () => { const v = DL() && DL().state(); return v && v.bound ? v : null; };
+  const pushedToday = () => ld(PUSH, '') === new Date().toDateString();
+  function a1Sub() {
+    const x = ld(DEC, {}).a1, ln = x && x.via === 'line' ? '在 LINE ' : '';
+    if (x && x.d === 'adopt') return `${ln}已預約 12/20（六）上午｜等門市確認`;
+    if (x && x.d === 'modify') return x.slot ? `${ln}已改約 ${esc(x.slot)}｜等門市確認` : '換時間中｜選好時段就送給門市';
+    return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 12/20（六）上午';
+  }
+  const a1Row = () => `<div class="s87row" data-s87="a1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="揪揪提醒：客廳冷氣該清洗了，點開看建議"><div class="s87m"><div class="s87t"><span class="s85p">揪揪提醒</span><b>客廳冷氣該清洗了</b></div><div class="s87s" data-s87s>${a1Sub()}</div></div><span class="s87c" aria-hidden="true">›</span></div>`;
+  function a1Refresh() { document.querySelectorAll('[data-s87="a1"]').forEach(r => { if (hidden('a1')) { r.remove(); return; } const t = r.querySelector('[data-s87s]'); if (t) t.innerHTML = a1Sub(); }); }
+  function a1Open() {
+    const c = DEF.a1; CARDS.a1 = c; const x = ld(DEC, {}).a1, pr = k => x && x.d === k ? 'true' : 'false';
+    a1Close(); const sh = document.createElement('div'); sh.id = 's87sh';
+    sh.innerHTML = `<section class="s85" data-s85="a1" role="dialog" aria-modal="true" aria-label="揪揪建議：客廳冷氣該清洗了"><div class="s87g" aria-hidden="true"></div><div class="s85h"><span class="s85p">揪揪建議</span><b>客廳冷氣該清洗了</b></div>
+${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', '12/20（六）上午｜高雄民族店']])}
+<div class="s85s" data-s85r>依據家電檔案保養週期（示範資料）｜${x ? `已記錄：${LBL[x.d]}｜${esc(x.who)} ${hm(x.at)}` : '按了才算數'}</div>
+<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣">一鍵預約 12/20 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
+    sh.addEventListener('click', e => { if (e.target === sh) a1Close(); });
+    document.body.appendChild(sh); const f = sh.querySelector('[data-s85d="adopt"]'); if (f) f.focus();
+  }
+  function a1Close() { const o = document.getElementById('s87sh'); if (o) o.remove(); }
+  function a1After(d) {
+    setTimeout(() => {
+      a1Close(); a1Refresh();
+      if (d === 'reject') toast(DEF.a1.ok.reject);
+      if (d === 'modify') { // 換時間：打開既有的預約保養，讓家人自己選時段
+        const t = document.createElement('button'); t.type = 'button'; t.hidden = true; t.setAttribute('data-s4mt', '客廳冷氣');
+        (document.getElementById('view') || document.body).appendChild(t); t.click(); t.remove();
+      }
+    }, 0);
+  }
+  function a1Push() {
+    const v = bound(); if (!v || pushedToday() || (v.off && v.off.maint)) return;
+    sv(PUSH, new Date().toDateString()); a1Refresh();
+    DL().push('maint', { elder: '林媽媽' }).catch(() => {});
+  }
+  let pullAt = 0;
+  function a1Pull() {
+    const v = bound(); if (!v || Date.now() - pullAt < 15000) return; pullAt = Date.now();
+    fetch(`${FN}?action=last&code=${encodeURIComponent(v.code)}`, { headers: { apikey: PK, Authorization: 'Bearer ' + PK } }).then(r => r.json()).then(j => {
+      const L = j && j.ok && j.last; if (!L) return; const at = Date.parse(L.at), D = ld(DEC, {});
+      if (D.a1 && D.a1.at >= at) return;
+      D.a1 = { d: L.d, who: 'LINE', at, via: 'line', slot: L.slot || null }; sv(DEC, D);
+      if (L.d === 'reject') { const H = ld(HIDE, {}); H.a1 = at + 30 * 864e5; sv(HIDE, H); }
+      a1Refresh();
+    }).catch(() => {});
+  }
+  document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-s87="a1"]'); if (r) a1Open(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') a1Close();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-s87="a1"]')) { e.preventDefault(); a1Open(); }
   });
 
   // ---------- App（家人、師傅）：每次畫面渲染後掛上 ----------
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, view) => {
     if (window.JJJ_LIVE) return;
     const me = window.JJJ && window.JJJ.S && window.JJJ.S.me, role = me && me.role;
-    if (v === 'm2' && role === 'family' && !hidden('a1') && !view.querySelector('[data-s85="a1"]')) {
-      const hero = view.querySelector('.hcard.jhero'); if (hero) { hero.insertAdjacentHTML('afterend', `<div style="margin:12px 16px 0">${html('a1')}</div>`); }
+    if (v === 'm2' && role === 'family' && !hidden('a1') && !view.querySelector('[data-s87="a1"]')) {
+      const hero = view.querySelector('.hcard.jhero'); if (hero) { hero.insertAdjacentHTML('afterend', a1Row()); a1Push(); a1Pull(); }
     }
     if (role !== 'tech') return;
     if (v === 't1' && !view.querySelector('[data-s85="c0"]')) {
