@@ -172,7 +172,7 @@ const ALIAS: [RegExp, string][] = [
 
 // ── 自由提問：常見問題比對（同義詞加權）＋小對話 ──
 function smalltalk(t: string): unknown[] | null {
-  if (/^(嗨|hi|hello|哈囉|你好|您好|安安|早安|午安|晚安)[!！~～。]*$/i.test(t)) return [text("您好，我是揪居家小幫手。想了解什麼呢？可以點下面的按鈕，或直接打字問我。")];
+  if (/^(嗨|hi|hello|哈囉|你好|您好|安安|早安|午安|晚安)[!！~～。]*$/i.test(t)) return [text("您好，我是揪揪，揪居家的 AI 顧問。想了解什麼呢？可以點下面的按鈕，或直接打字問我。")];
   if (/^(謝謝|感謝|謝啦|thanks|thank you|3q|好的|好|ok|OK|了解|知道了)[!！~～。]*$/i.test(t)) return [text("不客氣，有問題隨時問我 😊")];
   if (/^(我很好|長輩很好|平安)$/.test(t)) return [text("收到。夜間關懷（長輩按「我很好」讓家人放心）是擴展期規劃，試點不提供；有需要可以輸入「找真人」。", ["家電檔案", "找真人"])];
   if (/(笨|爛|沒用|聽不懂|答非所問|白痴)/.test(t)) return [text("抱歉沒幫上忙 🙏 換個說法再問一次，或輸入「找真人」，我轉給門市店員。", ["找真人", "揪揪客服", "居家診斷"])];
@@ -202,15 +202,15 @@ async function answer(sb: ReturnType<typeof db>, lineId: string, raw: string): P
   let k = TILES.find((x) => x === t) || (ALIAS.find(([re]) => re.test(t)) || [])[1];
   if (/^(找真人|真人|客服|轉真人|聯絡顧問|找門市店員|門市店員)$/.test(t)) return { msgs: await handoff(sb, u, "（請門市店員聯絡我）"), intent: "handoff", ok: true };
   if (k) { const m = await tile(sb, k, u); if (m) return { msgs: m, intent: "tile:" + k, ok: true }; }
-  const st = smalltalk(t); if (st) return { msgs: st, intent: "smalltalk", ok: true };
+  const st = smalltalk(t); if (st) return { msgs: st.map((x) => asJJ(x as Record<string, unknown>)), intent: "smalltalk", ok: true };
   const m = match(t === "費用" ? "月費多少" : t);
   if (m.f) {
     const f = m.f, btns: Btn[] = f.link ? [{ label: f.linkLabel || "去看看", uri: f.link.startsWith("#") ? app(({ care: "ch" } as Record<string, string>)[f.link.slice(1)] || "") : f.link }] : [];
     const more = FAQ.filter((x) => x.cat === f.cat && x !== f).slice(0, 3).map((x) => x.q);
     return { msgs: [asJJ(card(f.q, f.q, f.a, btns, [...more, "找真人"]))], intent: "faq:" + f.q, ok: true };
   }
-  if (m.near.length) return { msgs: [text("這題我不太確定，您是不是想問：\n" + m.near.map((x) => "・" + x).join("\n") + "\n點下面的問題看答案；都不是的話，輸入「找真人」我幫您轉給門市店員。", [...m.near, "找真人"])], intent: "near", ok: false };
-  return { msgs: [text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安組合包多少錢？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"])], intent: "unknown", ok: false };
+  if (m.near.length) return { msgs: [asJJ(text("這題我不太確定，您是不是想問：\n" + m.near.map((x) => "・" + x).join("\n") + "\n點下面的問題看答案；都不是的話，輸入「找真人」我幫您轉給門市店員。", [...m.near, "找真人"]))], intent: "near", ok: false };
+  return { msgs: [asJJ(text("這題我還不太確定怎麼回答 🙏\n可以換個說法，或點下面的常見問題；要的話我幫您轉給門市店員。", ["揪夜安組合包多少錢？", "會不會裝鏡頭？", "安裝要多久？", "家電壞了怎麼報修？", "找真人"]))], intent: "unknown", ok: false };
 }
 
 // 12/16 S87：保養到期提醒（demo-push maint）的三顆按鈕。在 LINE 直接決定，寫 jjj.ai_suggestions（source s85_maint、demo=true），App 依綁定碼讀回
@@ -222,14 +222,14 @@ async function s87(sb: ReturnType<typeof db>, lineId: string, data: string): Pro
     await sb.from("ai_suggestions").insert({ source: "s85_maint", kind: "保養到期建議", target: "客廳冷氣", value: { device: "客廳冷氣", last: "2025/11", slot: "12/20（六）上午", via: "line", code: b ? b.code : null, role: "family" }, reasons: ["上次清洗 13 個月前", "建議每 12 個月清洗"], decision, final_value: fin, decided_at: new Date().toISOString(), demo: true });
   };
   const done = ["家電檔案", "找真人"];
-  if (d === "adopt") { await rec("adopt"); return { msgs: [text("好的，已幫林媽媽家預約 12/20（六）上午 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。", done)], intent: "s87:adopt" }; }
-  if (d === "reject") { await rec("reject"); return { msgs: [text("好，這台冷氣 30 天後再提醒你。", done)], intent: "s87:reject" }; }
-  if (d === "slot" && SLOTS.includes(slot)) { await rec("modify", { slot }); return { msgs: [text(`好的，改約 ${slot} 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。`, done)], intent: "s87:slot" }; }
+  if (d === "adopt") { await rec("adopt"); return { msgs: [asJJ(text("好的，已幫林媽媽家預約 12/20（六）上午 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。", done))], intent: "s87:adopt" }; }
+  if (d === "reject") { await rec("reject"); return { msgs: [asJJ(text("好，這台冷氣 30 天後再提醒你。", done))], intent: "s87:reject" }; }
+  if (d === "slot" && SLOTS.includes(slot)) { await rec("modify", { slot }); return { msgs: [asJJ(text(`好的，改約 ${slot} 清洗客廳冷氣。\n高雄民族店會再打電話確認，App 裡也看得到這筆預約。`, done))], intent: "s87:slot" }; }
   // 換時間：下面跳出三個最近時段＋「其他日期」（開 App 選）
-  return { msgs: [{ type: "text", text: "想約哪個時段？點下面選一個；都不行就打開 App 選別天。", quickReply: { items: [
+  return { msgs: [asJJ({ type: "text", text: "想約哪個時段？點下面選一個；都不行就打開 App 選別天。", quickReply: { items: [
     ...SLOTS.map((x) => ({ type: "action", action: { type: "postback", label: x.replace(/（.）/, " "), data: `s85=maint&d=slot&s=${encodeURIComponent(x)}`, displayText: x } })),
     { type: "action", action: { type: "uri", label: "其他日期", uri: app("m2") } },
-  ] } }], intent: "s87:modify" };
+  ] } })], intent: "s87:modify" };
 }
 
 Deno.serve(async (req) => {

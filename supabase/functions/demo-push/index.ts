@@ -20,55 +20,51 @@ async function oaToken(): Promise<string | null> {
   return r.ok ? (await r.json()).access_token : null;
 }
 
-// 四種推播＋測試訊息（與畫布 S21 一致）；顏色：方案好了紅、昨晚還好嗎青、長輩沒回應橘、施工完成綠
+// 四種推播＋測試訊息＋保養到期（S87）；12/16 S91 起不分顏色，版型統一（見下方 card()）
 const money = (n: unknown) => (typeof n === "number" && n > 0 && n < 1e7) ? "$" + Math.round(n).toLocaleString("en-US") : "";
-// 12/16 S87：保養到期提醒（揪揪建議 A1）。三顆按鈕是 postback：line-webhook 收到後回確認、寫 jjj.ai_suggestions（source s85_maint）
-export function maint(elder = "林媽媽") {
-  const pb = (label: string, d: string, primary = false) => ({ type: "button", style: primary ? "primary" : "secondary", color: primary ? "#D6003A" : undefined, height: "sm", action: { type: "postback", label, data: `s85=maint&d=${d}`, displayText: label } });
+// 12/16 S91：推播版型統一成跟常見問題回答（line-webhook card()）一樣：白底卡片、粗體標題、灰字內文、紅色主按鈕、底部「揪居家｜五子登科」；
+// 不再用彩色標頭。揪揪的建議（保養到期）用 sender 換成「揪揪｜AI 顧問」；門市報價、施工完成是門市與師傅的動作，維持官方帳號名稱（AI 只出建議，R 規則）。
+const RED = "#D6003A";
+export const JJ = { name: "揪揪｜AI 顧問", iconUrl: "https://ky0126.github.io/Innovation-Design/jiujujia/home/jiujiu_ai.png" };
+type B = { type: "button"; [k: string]: unknown };
+function card(alt: string, title: string, lines: string[], btns: B[]) {
   return {
-    type: "flex", altText: `揪揪提醒｜${elder}家：客廳冷氣該清洗了`,
+    type: "flex", altText: alt.slice(0, 300),
     contents: {
       type: "bubble",
-      header: { type: "box", layout: "vertical", backgroundColor: "#2F6FB0", paddingAll: "10px", contents: [{ type: "text", text: `揪揪提醒｜${elder}家`, color: "#FFFFFF", size: "sm", weight: "bold" }] },
-      body: { type: "box", layout: "vertical", spacing: "sm", contents: [
-        { type: "text", text: "客廳冷氣該清洗了", weight: "bold", size: "md", wrap: true, color: "#222222" },
-        ...["上次清洗 2025/11，已經 13 個月", "清洗＋濾網檢查，約 40 分鐘", "最近可約：12/20（六）上午"].map((x) => ({ type: "text", text: x, size: "sm", wrap: true, color: "#555555" })),
-      ] },
-      footer: { type: "box", layout: "vertical", spacing: "sm", contents: [
-        pb("一鍵預約 12/20 上午", "adopt", true), pb("換時間", "modify"), pb("先不用", "reject"),
-        { type: "text", text: "揪居家｜五子登科（Demo）", size: "xxs", color: "#8C959F" },
-      ] },
-    },
-  };
-}
-
-export function build(kind: string, d: Record<string, unknown> = {}) {
-  const elder = typeof d.elder === "string" && /^[一-龥]{1,6}$/.test(d.elder) ? d.elder : "林媽媽"; // 只接受短中文稱呼，避免被拿去發任意文字
-  const T: Record<string, [string, string, string, string[], [string, string][]]> = {
-    quote: ["#D6003A", `方案好了｜${elder}家`, "門市店員送出正式報價", [money(d.total) ? `合計 ${money(d.total)}（示範）` : "請打開揪居家看報價內容", `請和${elder}一起看；長輩本人同意後才成交`], [["看報價", "#m2"]]],
-    night: ["#0B7480", `昨晚還好嗎｜${elder}家`, `${elder}夜間起身，已平安回到床上`, [`${elder}已按「我很好」`, "這次沒有通知其他家人"], [["看這次紀錄", "#ch"]]],
-    noreply: ["#B45309", `請關心一下｜${elder}家`, `${elder}在浴室停留較久，沒有按「我很好」`, ["請先打電話確認；緊急狀況請撥 119", "揪居家不取代緊急救護"], [["看這次紀錄", "#ch"]]],
-    done: ["#1E7A44", `施工完成｜${elder}家`, "師傅完成施工，驗收照片已上傳", ["感應夜燈、門檻提示燈條已裝好", "保固內有問題可在揪居家線上報修"], [["看完工報告", "#m2"]]],
-    test: ["#2B2B29", "揪居家 Demo", "這是一則測試訊息", ["綁定成功，Demo 裡的四種通知會傳到這裡"], [["打開揪居家", "#m2"]]],
-  };
-  if (kind === "maint") return maint(elder); // 12/16 S87：保養到期提醒，按鈕直接在 LINE 決定（postback 給 line-webhook）
-  const t = T[kind]; if (!t) return null;
-  const [color, head, title, lines, btns] = t;
-  return {
-    type: "flex", altText: `${head}：${title}`,
-    contents: {
-      type: "bubble",
-      header: { type: "box", layout: "vertical", backgroundColor: color, paddingAll: "10px", contents: [{ type: "text", text: head, color: "#FFFFFF", size: "sm", weight: "bold" }] },
       body: { type: "box", layout: "vertical", spacing: "sm", contents: [
         { type: "text", text: title, weight: "bold", size: "md", wrap: true, color: "#222222" },
         ...lines.map((x) => ({ type: "text", text: x, size: "sm", wrap: true, color: "#555555" })),
       ] },
       footer: { type: "box", layout: "vertical", spacing: "sm", contents: [
-        ...btns.map(([label, h], i) => ({ type: "button", style: i ? "secondary" : "primary", color: i ? undefined : "#D6003A", height: "sm", action: { type: "uri", label, uri: `${BASE}?openExternalBrowser=1${h}` } })),
-        { type: "text", text: "揪居家｜五子登科（Demo）", size: "xxs", color: "#8C959F" },
+        ...btns,
+        { type: "text", text: "揪居家｜五子登科", size: "xxs", color: "#8C959F" },
       ] },
     },
   };
+}
+const btn = (label: string, action: Record<string, unknown>, primary: boolean) => ({ type: "button", style: primary ? "primary" : "secondary", ...(primary ? { color: RED } : {}), height: "sm", action: { label, ...action } }) as B;
+// 12/16 S87：保養到期提醒（揪揪建議 A1）。三顆按鈕是 postback：line-webhook 收到後回確認、寫 jjj.ai_suggestions（source s85_maint）
+export function maint(elder = "林媽媽") {
+  const pb = (label: string, d: string, primary = false) => btn(label, { type: "postback", data: `s85=maint&d=${d}`, displayText: label }, primary);
+  return { ...card(`揪揪提醒｜${elder}家：客廳冷氣該清洗了`, "客廳冷氣該清洗了",
+    [`${elder}家｜上次清洗 2025/11，已經 13 個月`, "清洗＋濾網檢查，約 40 分鐘", "最近可約：12/20（六）上午"],
+    [pb("一鍵預約 12/20 上午", "adopt", true), pb("換時間", "modify"), pb("先不用", "reject")]), sender: JJ };
+}
+
+export function build(kind: string, d: Record<string, unknown> = {}) {
+  const elder = typeof d.elder === "string" && /^[一-龥]{1,6}$/.test(d.elder) ? d.elder : "林媽媽"; // 只接受短中文稱呼，避免被拿去發任意文字
+  const T: Record<string, [string, string[], [string, string][]]> = {
+    quote: [`方案好了｜${elder}家`, ["門市店員送出正式報價", money(d.total) ? `合計 ${money(d.total)}（示範）` : "請打開揪居家看報價內容", `請和${elder}一起看；長輩本人同意後才成交`], [["看報價", "#m2"]]],
+    night: [`昨晚還好嗎｜${elder}家`, [`${elder}夜間起身，已平安回到床上`, `${elder}已按「我很好」`, "這次沒有通知其他家人"], [["看這次紀錄", "#ch"]]],
+    noreply: [`請關心一下｜${elder}家`, [`${elder}在浴室停留較久，沒有按「我很好」`, "請先打電話確認；緊急狀況請撥 119", "揪居家不取代緊急救護"], [["看這次紀錄", "#ch"]]],
+    done: [`施工完成｜${elder}家`, ["師傅完成施工，驗收照片已上傳", "感應夜燈、門檻提示燈條已裝好", "保固內有問題可在揪居家線上報修"], [["看完工報告", "#m2"]]],
+    test: ["揪居家 Demo 測試訊息", ["綁定成功，Demo 裡的通知會傳到這裡"], [["打開揪居家", "#m2"]]],
+  };
+  if (kind === "maint") return maint(elder); // 12/16 S87：保養到期提醒，按鈕直接在 LINE 決定（postback 給 line-webhook）
+  const t = T[kind]; if (!t) return null;
+  const [title, lines, btns] = t;
+  return card(`${title}：${lines[0]}`, title, lines, btns.map(([label, h], i) => btn(label, { type: "uri", uri: `${BASE}?openExternalBrowser=1${h}` }, !i)));
 }
 
 Deno.serve(async (req) => {

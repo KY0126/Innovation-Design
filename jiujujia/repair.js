@@ -53,12 +53,14 @@
 .rwB.me .bb{background:#8DE055;border-radius:16px 4px 16px 16px}
 .rwB .tm{font-size:.7em;color:#2C3A55;flex:none;white-space:nowrap}
 .rwFx{background:#fff;border-radius:14px;overflow:hidden;width:250px;max-width:100%;color:#222}
-.rwFx .hd{padding:6px 12px;font-size:.82em;font-weight:500;color:#fff;background:#06A04B}.rwFx .hd.am{background:#E07B00}.rwFx .hd.rd{background:#C42D5A}.rwFx .hd.bl{background:#1D6EC8}
-.rwFx .bd{padding:10px 12px}.rwFx .ti{font-weight:500;margin-bottom:6px}
+/* 12/16 S91：版型跟 LINE 真的推播一樣（白底、粗體標題、紅色主按鈕、灰色次按鈕、底部「揪居家｜五子登科」），不再用彩色標頭 */
+.rwFx .hd{padding:14px 16px 0;font-size:1em;font-weight:700;color:#222;background:#fff}
+.rwFx .bd{padding:8px 16px 12px}.rwFx .ti{font-weight:500;margin-bottom:6px}
 .rwFx .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:.9em}.rwFx .kv span:first-child{color:#777;flex:none}.rwFx .kv span:last-child{text-align:right}
-.rwFx .ft{padding:0 20px 10px;display:flex;flex-direction:column;gap:6px}
-.rwFx .fb{border:0;border-radius:8px;padding:9px 6px;font:inherit;font-size:.92em;cursor:pointer;background:#06A04B;color:#fff}
-.rwFx .fb.sec{background:#fff;color:#222;border:1px solid #D0D0D0}
+.rwFx .ft{padding:0 16px 12px;display:flex;flex-direction:column;gap:6px}
+.rwFx .fb{border:0;border-radius:8px;padding:9px 6px;font:inherit;font-size:.92em;cursor:pointer;background:#D6003A;color:#fff}
+#app .rwFx .ft,body .rwFx .ft{padding:0 16px 12px!important}.rwFx .ft .fb{margin:0!important;min-height:0!important;display:flex;align-items:center;justify-content:center}.rwFx .ft::after{content:'揪居家｜五子登科';font-size:.72em;color:#8C959F;margin-top:2px}
+.rwFx .fb.sec{background:#E9EAEF;color:#222;border:0}
 .rwMenuBar{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;border-top:1px solid #D7D2CD;background:#F4F4F4;color:#555;font:inherit;font-size:.82em;padding:6px;cursor:pointer}
 .rwMenu{flex:none;position:relative;background:#fff;line-height:0}.rwMenu img{width:100%;height:auto;display:block}
 .rwMenu button{position:absolute;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
