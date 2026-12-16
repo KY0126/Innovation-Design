@@ -11,7 +11,10 @@
 - 測試：`npm run check` 45 通過；e2e s56award、s56gift、s54b、s58mask 等 27 項通過（s56award 第 1 項改成檢查縮圖、標籤、投票期間、去投票）。
 - 待更新進 zip：原型快照（S88 合併後）；示意與縮圖原檔（專案檔 `award-thumb-1216/`）。
 
-## 12/16 19:45｜S87b Demo「先不用」只藏到重新登入（分支 claude/project-thread-euzbhb，等「合併」）
+## 12/16 20:45｜S90 返回鍵改圓角鈕（分支 claude/project-thread-euzbhb，等「合併」）
+- 使用者對示意 S90（https://claude.ai/artifact/D2HiyTJwALmFngQ2mqJNKW）回「照這樣改」：app.html 加一段 CSS，頂列 .top 與 tb80 .tb 的返回改成跟「導覽」「大字」同組的 36px 圓角鈕（淺灰底黑字加粗），使用說明書、AR 照片上的白字返回也一起改；模擬 LINE、線上購物、AR 量測全螢幕不動。長輩本人首頁是長輩唯一一頁，本來就不放返回（示意第 3 塊不做）。原檔封存 舊版/2026-12-16_S90前/app.html。
+
+## 12/16 19:45｜S87b Demo「先不用」只藏到重新登入（PR #197 已合併 main b22f79a）
 - 使用者回「照這樣改」：s85.js 回到登入頁時清掉 A1 的隱藏與「先不用」紀錄；重新登入前在 LINE 按的不再讀回；同一天 LINE 只推一次不變。s85.spec 第 1 項補重新登入後再出現。
 
 ## 12/16 16:30｜S87 家人保養建議改 LINE 為主（PR #194 已合併 main 774964c，三支函式已部署）
