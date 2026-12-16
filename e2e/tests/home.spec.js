@@ -2,12 +2,13 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 // 揪居家主頁定稿（11/30 15:32 照這樣改）：頂部目前的家、現在這一步、居家地圖（施工平面圖 2D／3D、尺寸輸入）、四格
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
-test('評估前：公版地圖、狀態清單、家人與設定、為你推薦', async ({ page }) => {
+test('評估前：沒有居家地圖卡（S86）、狀態清單、家人與設定、為你推薦', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
   await expect(page.locator('.hst li')).toHaveText(['1先評估', '2再改善', '3後關心']);
-  await expect(page.locator('[data-hmapcard] svg.cad')).toBeVisible();
-  await expect(page.locator('.hmap.tpl')).toContainText('從公版開始');
+  // 12/16 S86：還沒評估不顯示居家地圖卡（公版示意、選房型開始擺），入口只留「先幫長輩家做評估」
+  await expect(page.locator('[data-hmapcard]')).toHaveCount(0);
+  await expect(page.locator('#view')).toContainText('先幫長輩家做評估');
   // 12/03 定稿確認版 4：四宮格改狀態清單＋為你推薦橫幅
   await expect(page.locator('.h2r b')).toHaveText(['家電檔案', '長輩關懷', '方案與費用']);
   await expect(page.locator('.htile')).toHaveCount(0);
@@ -20,20 +21,15 @@ test('評估前：公版地圖、狀態清單、家人與設定、為你推薦',
   await page.click('[data-hb="own"]'); await expect(page.locator('.top h1')).toHaveText('家人與設定');
   expect(errs).toEqual([]);
 });
-test('輸入尺寸：公版變成自己家，2D 面積跟著變、來源標手動量，可切 3D', async ({ page }) => {
+test('S86：新增一個家改走揪揪居家評估；家人與設定有「家的格局」', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await page.evaluate(() => window.JJJAPP.go('m2')); await page.waitForTimeout(300);
-  const before = await page.locator('[data-hmapcard] svg.cad').innerHTML();
-  // 12/01 起：先選格局公版（A＝範本格局），選好自動打開輸入尺寸
-  await page.click('[data-hmapcard] [data-tpl="open"]'); await page.click('[data-tplmode="filter"]'); await page.click('[data-tplpick="A"]'); await page.click('[data-tplgo]');
-  await expect(page.locator('#dsheet')).toBeVisible();
-  await page.fill('#dm_bed', '320'); await page.fill('#dm_hall', '85'); await page.click('[data-dsave]');
-  await expect(page.locator('#dsheet')).toHaveCount(0);
-  const after = await page.locator('[data-hmapcard] svg.cad').innerHTML();
-  expect(after).not.toEqual(before);
-  await expect(page.locator('.hmh span').first()).toContainText('已填 2／4 項');
-  await page.click('[data-a=dimOpen]'); await page.fill('#dm_hall', '10'); await page.click('[data-dsave]');
-  await expect(page.locator('#dsheet .err')).toContainText('走道寬要在');
+  await page.click('[data-hb="sw"]');
+  await expect(page.locator('[data-hb="add"]')).toContainText('先做揪揪居家評估就能建立');
+  await page.click('[data-hb="add"]');
+  await expect(page.locator('#view')).toContainText('幫爸媽家做安全評估');
+  await page.evaluate(() => window.JJJAPP.go('hset')); await page.waitForTimeout(300);
+  await expect(page.locator('[data-tplsw="open"]')).toContainText('家的格局');
   expect(errs).toEqual([]);
 });
 test('量完亮燈（李小姐家）：2D 標燈號，可切 3D', async ({ page }) => {

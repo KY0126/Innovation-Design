@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/15 23:50）
+# 揪居家｜最新交接（2026/12/16 02:40）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -6,6 +6,11 @@
 ---
 
 
+
+## 0-S86. 12/16 02:40｜選擇格局公版搬進評估確認頁（PR 等「合併」，取代 #180）
+- 入口：選擇格局公版不再有獨立入口。換格局只從 ④ 確認頁「格局不像？換一個 ›」與家人與設定「家的格局」打開抽屜（`jiujujia/tpl.js` 的 `swHTML`／`useTpl`，`data-tplsw`）；自己篩選沿用 `V.tplf`，`S.tplFrom` 記住從哪頁來，選好回那頁。
+- 使用者選的格局存 `jjj_tpl`＋`jjj_tpl_user=1`；沒選時 `JJJTPL.chosen()` 用 `fromS70()` 推薦。首頁 `homeMap()` 在 ph===1 回空字串。
+- 詳見 STATUS「12/16 02:40｜S86」。
 
 ## 0-S85. 12/16 01:30｜S85 揪揪建議卡＋AI 採用紀錄（PR 等「合併」）
 - 程式在 `jiujujia/s85.js`（三個頁面各加一行 script）；雲端函式 `supabase/functions/jjj-ai-decide/` 未部署，等 S80 的 `jjj.ai_suggestions` 表上線後再部署（verify_jwt 關）。細節見 STATUS 同名段。
