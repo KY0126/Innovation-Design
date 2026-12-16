@@ -65,6 +65,7 @@ test.describe('一鍵示範登入', () => {
     await page.click('.demo-strip');
     for (const e of ['chen@example.com', 'advisor@example.com', 'tech@example.com']) await expect(page.locator(`[data-demo="${e}"]`)).toBeVisible();
     await expect(page.locator('[data-demo="li@example.com"]'), '12/16 李小姐從一鍵登入拿掉，資料留在背景').toBeHidden();
+    await expect(page.locator('[data-demo="amb@example.com"]'), '12/16 小安也從一鍵登入拿掉，資料留在背景').toBeHidden();
     await page.click('.demo-sheet [data-a="demoSheet"]');
     await page.click('[data-go="staffLogin"]');
     await expect(page.locator('#view')).toContainText('企業管理端（電腦版）');
