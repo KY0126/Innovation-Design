@@ -153,3 +153,15 @@ test('S70 推播：line-push 的 care／reply／escalate 與 demo-push 的 night
   assert.doesNotMatch(dl.match(/const KINDS = \{[^}]*\}/)[0], /night|noreply/);
   assert.ok(!/care\/drill/.test(dl));
 });
+
+test('S91 推播版型統一：demo-push 不再用彩色標頭；保養提醒以「揪揪｜AI 顧問」送出；line-webhook 的保養回覆與小對話也是揪揪', () => {
+  const dp = src('supabase/functions/demo-push/index.ts'), wh = src('supabase/functions/line-webhook/index.ts');
+  assert.doesNotMatch(dp, /header:\s*\{/);
+  assert.doesNotMatch(dp, /backgroundColor/);
+  assert.match(dp, /揪揪｜AI 顧問/);
+  assert.match(dp, /sender: JJ/);
+  assert.match(dp, /揪居家｜五子登科"/);
+  assert.match(wh, /msgs: \[asJJ\(text\("好的，已幫林媽媽家預約/);
+  assert.match(wh, /st\.map\(\(x\) => asJJ/);
+  assert.doesNotMatch(wh, /揪居家小幫手/);
+});
