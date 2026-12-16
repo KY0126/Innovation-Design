@@ -82,7 +82,11 @@ test.describe('報價頁四步', () => {
     await postPlan(page, '林媽媽', { plan: 'two', pay: 'once', home: '租屋，房東同意鑽孔' });
     await as(page, 'chen@example.com', '/jiujujia/app.html');
     await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.hh);
-    await page.evaluate(() => window.JJJ.go('pl'));
+    // 登入後 App 開機流程可能晚一步把畫面帶回首頁；沒進到報價四步就再進一次
+    await expect(async () => {
+      await page.evaluate(() => { if (!document.querySelector('#view.ck80')) window.JJJ.go('pl'); });
+      await expect(page.locator('.ckst .cur span')).toHaveText('選擇方案', { timeout: 1500 });
+    }).toPass({ timeout: 15000 });
     await expect(page.locator('.ckst .cur span')).toHaveText('選擇方案');
     await expect(page.locator('.ckic')).toHaveCount(4);
     await expect(page.locator('.cfc')).toHaveCount(3);

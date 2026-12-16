@@ -220,7 +220,11 @@ test.describe('家人 App（手機）', () => {
     expect(r.row.pay_mode).toBe('rent');
     await as(page, 'chen@example.com', '/jiujujia/app.html');
     await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me && window.JJJ.S.hh);
-    await page.evaluate(() => window.JJJ.go('pl'));
+    // 登入後 App 開機流程可能晚一步把畫面帶回首頁；沒進到報價四步就再進一次
+    await expect(async () => {
+      await page.evaluate(() => { if (!document.querySelector('#view.ck80')) window.JJJ.go('pl'); });
+      await expect(page.locator('.ckst .cur span')).toHaveText('選擇方案', { timeout: 1500 });
+    }).toPass({ timeout: 15000 });
     // S80：收到門市報價改成四步（① 選擇方案 ② 安裝時間 ③ 付款方式 ④ 確認送出）；原本最上方的「門市報價」卡拆進各步
     await expect(page.locator('.ckst .cur span')).toHaveText('選擇方案');
     await expect(page.locator('.cfc.on .cfn')).toHaveText('夜燈＋防滑組');

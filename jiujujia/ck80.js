@@ -109,18 +109,21 @@ table.cktb td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align
     const sc = view.querySelector('.scroll'), top = view.querySelector('.top');
     const K = [...sc.children];
     const by = f => K.find(f);
-    const q63 = by(e => e.matches('[data-s63q]')), zm = by(e => e.matches('[data-zonemap]')), plan = by(e => e.matches('[data-s50plan]'));
+    const q63 = by(e => e.matches('[data-s63q]')), zm = by(e => e.matches('[data-zonemap]')), planIn = sc.querySelector('[data-s50plan]'), plan = planIn ? by(e => e === planIn || e.contains(planIn)) && planIn : null, planBox = planIn ? by(e => e === planIn || e.contains(planIn)) : null;
     const c2 = by(e => e.querySelector && e.querySelector('.planInc')), ok = by(e => e.classList.contains('okbox'));
     const pv = by(e => e.classList.contains('card') && /^方案圖面/.test(e.textContent.trim()) && !e.classList.contains('cmp'));
     const cmp = by(e => e.classList.contains('cmp')), adv = by(e => e.querySelector && e.querySelector('[data-a="lineAdv"]'));
     const addr = by(e => e.querySelector && e.querySelector('#addr')), pad = by(e => e.classList.contains('pad'));
-    const claimed = new Set([q63, zm, plan, c2, ok, pv, cmp, adv, addr, pad]);
+    const claimed = new Set([q63, zm, planBox, c2, ok, pv, cmp, adv, addr, pad]);
     // 到府安裝資料前的「到府安裝資料」小標
     const addrSec = addr && addr.previousElementSibling && addr.previousElementSibling.classList.contains('sec') ? addr.previousElementSibling : null; if (addrSec) claimed.add(addrSec);
     const rest = K.filter(e => !claimed.has(e) && e !== q63);
     // 方案明細三組的資料（來自 s50.js 的方案明細，不重寫一份）
     const rows = g => { const out = []; if (!plan) return out; let on = false; [...plan.children].forEach(ch => { if (ch.classList.contains('s64g')) { on = ch.dataset.s64g === g; return; } if (on && ch.classList.contains('s64r')) out.push([ch.querySelector('.s64k').textContent, ch.querySelector('.s64v').textContent]); }); return out; };
-    const T = rows('時間'), F = rows('費用'), A = rows('售後');
+    // 第一次讀到就存起來；之後重畫時方案明細已被搬走，沿用存好的三組（避免「最快可預約日」變空白）
+    if (plan && rows('時間').length) c.rows = { T: rows('時間'), F: rows('費用'), A: rows('售後') };
+    const R = c.rows || { T: [['最快可預約日', '12/16（三）起']], F: [], A: [] };
+    const T = R.T, F = R.F, A = R.A;
     const sumT = plan && plan.querySelector('.s50sum b') ? plan.querySelector('.s50sum b').textContent : '安裝、回收、延保 3 項';
     const sel = c.sel, key = KEYS[sel], price = J.BP[key], orig = J.BO[key], rent = J.BR[key];
     const its = items(sel), sumItems = its.reduce((a, it) => a + num(it.pp) * num(it.q), 0), disc = Math.max(0, sumItems - price);
