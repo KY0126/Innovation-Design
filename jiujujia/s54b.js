@@ -164,7 +164,8 @@
   const secHead = (k, n) => `<div class="s60sh"><h2>${n}</h2><button type="button" data-s54b="more|${k}">看更多 <i>▸</i></button></div>`;
   const shareList = L => L.length ? L.map(x => `<button type="button" class="s60li" ${x.at}><img src="${x.img}" alt=""><span class="m"><span class="mt"><span>${x.c}</span><span>${x.d}</span></span><b>${esc(x.t)}</b></span></button>`).join('') : none;
   const vidCards = L => L.length ? `<div class="s60hs">${L.map(x => `<div class="s60cd"><div class="im" style="background-image:url(${x.img})"><span class="pl" aria-hidden="true">▶</span></div><div class="bd"><div class="ct">▶ ${x.c}</div><b>${esc(x.t)}</b><div class="ft">${x.d}<button type="button" class="dt" data-s54b="vdemo">詳情</button></div></div></div>`).join('')}</div>` : none;
-  const awardCard = () => `<button type="button" class="s54bnc s54bvote" data-go="award"><b>全國電子年度好物大賞 2027</b><span class="muted">網友票選組（生活場域）＋達人評選組（十大類別）｜12/15～1/15 投票，1/20 公布</span><span style="display:block;margin-top:6px;font-size:13px">現在：網友票選中｜揪夜安已投 ${window.JJJS54C ? window.JJJS54C.voted() : 1}／3 類</span></button>`;
+  // S87：好物大賞卡改成和親子活動卡一樣的有圖卡（縮圖 home/award/56_好物大賞_卡片縮圖_v1.jpg）
+  const awardCard = () => `<div class="s60cd s54bvote"><div class="im" style="background-image:url('home/award/56_好物大賞_卡片縮圖_v1.jpg')" role="img" aria-label="揪揪一家人在頒獎台慶祝年度好物大賞"></div><div class="bd"><div class="ct red">＝ 品牌活動 ＝</div><b>全國電子年度好物大賞 2027</b><div class="s54bvs">網友票選中｜揪夜安已投 ${window.JJJS54C ? window.JJJS54C.voted() : 1}／3 類</div><div class="ft"><span>投票期間<br>2026/12/15-2027/01/15</span><button type="button" class="dt" data-go="award">去投票</button></div></div></div>`;
   const kidCard = () => `<div class="s60cd"><div class="im" style="background-image:url('home/kid/62_親子活動_封面_v2.jpg')"></div><div class="bd"><div class="ct red">＝ 門市活動 ＝</div><b>冬季親子活動｜一日小師傅</b><div class="ft"><span>活動期間<br>2027/01/09-2027/01/24</span><button type="button" class="dt" data-go="kid">詳情</button></div></div></div>`;
   const actCards = () => {
     const c = st.nc.act, L = [];
@@ -427,7 +428,7 @@
 .s60none{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
 .s60sec .s54bpost{padding-left:0;padding-right:0}
 .s54bnc{display:block;width:calc(100% - 40px);margin:8px 20px;background:var(--card);border-radius:14px;padding:14px;text-align:left;font-size:14px;line-height:1.55;box-sizing:border-box}.s54bnc b{display:block}.s54bnc.muted{color:var(--muted)}
-.s54bvote{border:1px solid var(--line)}.s54bvote .muted{display:block;margin-top:4px;font-size:13px}
+.s54bvote{border:1px solid var(--line)}.s54bvote .muted{display:block;margin-top:4px;font-size:13px}.s54bvs{font-size:13px;margin:-4px 0 10px}
 .s54blk{display:block;margin-top:8px;padding:6px 0;min-height:40px;border:0;background:none;color:#1F4E86;font-size:13px;text-align:left}
 .s54bask{display:flex;align-items:center;gap:10px;background:var(--card);margin:10px 20px;padding:10px 12px;border-radius:12px}.s54bsay{flex:1;text-align:left;border:0;background:none;color:var(--muted);font-size:14px;min-height:40px}.s54bsend{border:0;background:none;color:var(--brand);font-weight:700;font-size:14px;min-height:40px;padding:0 6px}
 .s54bcap{margin:0 20px 6px;font-size:12px;color:var(--muted)}
