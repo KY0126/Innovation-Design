@@ -1503,6 +1503,6 @@ addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
  const lab=()=>document.querySelectorAll('.body table').forEach(t=>{const H=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!H.length)return;t.classList.add('mcard');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(H[i]&&!td.dataset.l)td.dataset.l=H[i]}))});
  new MutationObserver(lab).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
 </script>
-<script src="s85.js?v=20261216s87b"></script>
+<script src="s85.js?v=20261216s90"></script>
 </body>
 </html>
