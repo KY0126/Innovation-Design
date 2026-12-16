@@ -1,4 +1,4 @@
-// 揪居家 Demo 版：綁定自己的 LINE 與四種推播（12/07 S21；CLAUDE.md C13 例外）
+// 揪居家 Demo 版：綁定自己的 LINE 與推播（12/16 S87 加保養到期 maint）（12/07 S21；CLAUDE.md C13 例外）
 // 防濫發：只推給用綁定碼綁好的 LINE、每小時最多 10 則、同一種 60 秒內只送一次、不能自填收件人；訊息內容由這裡組，前端只能選種類。
 // 金鑰只從 Supabase secrets 讀（LINE_OA_CHANNEL_ID、LINE_OA_CHANNEL_SECRET）；訊息不寫全國電子（C8）、不放地址（R15）。
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -22,6 +22,26 @@ async function oaToken(): Promise<string | null> {
 
 // 四種推播＋測試訊息（與畫布 S21 一致）；顏色：方案好了紅、昨晚還好嗎青、長輩沒回應橘、施工完成綠
 const money = (n: unknown) => (typeof n === "number" && n > 0 && n < 1e7) ? "$" + Math.round(n).toLocaleString("en-US") : "";
+// 12/16 S87：保養到期提醒（揪揪建議 A1）。三顆按鈕是 postback：line-webhook 收到後回確認、寫 jjj.ai_suggestions（source s85_maint）
+export function maint(elder = "林媽媽") {
+  const pb = (label: string, d: string, primary = false) => ({ type: "button", style: primary ? "primary" : "secondary", color: primary ? "#D6003A" : undefined, height: "sm", action: { type: "postback", label, data: `s85=maint&d=${d}`, displayText: label } });
+  return {
+    type: "flex", altText: `揪揪提醒｜${elder}家：客廳冷氣該清洗了`,
+    contents: {
+      type: "bubble",
+      header: { type: "box", layout: "vertical", backgroundColor: "#2F6FB0", paddingAll: "10px", contents: [{ type: "text", text: `揪揪提醒｜${elder}家`, color: "#FFFFFF", size: "sm", weight: "bold" }] },
+      body: { type: "box", layout: "vertical", spacing: "sm", contents: [
+        { type: "text", text: "客廳冷氣該清洗了", weight: "bold", size: "md", wrap: true, color: "#222222" },
+        ...["上次清洗 2025/11，已經 13 個月", "清洗＋濾網檢查，約 40 分鐘", "最近可約：12/20（六）上午"].map((x) => ({ type: "text", text: x, size: "sm", wrap: true, color: "#555555" })),
+      ] },
+      footer: { type: "box", layout: "vertical", spacing: "sm", contents: [
+        pb("一鍵預約 12/20 上午", "adopt", true), pb("換時間", "modify"), pb("先不用", "reject"),
+        { type: "text", text: "揪居家｜五子登科（Demo）", size: "xxs", color: "#8C959F" },
+      ] },
+    },
+  };
+}
+
 export function build(kind: string, d: Record<string, unknown> = {}) {
   const elder = typeof d.elder === "string" && /^[一-龥]{1,6}$/.test(d.elder) ? d.elder : "林媽媽"; // 只接受短中文稱呼，避免被拿去發任意文字
   const T: Record<string, [string, string, string, string[], [string, string][]]> = {
@@ -31,6 +51,7 @@ export function build(kind: string, d: Record<string, unknown> = {}) {
     done: ["#1E7A44", `施工完成｜${elder}家`, "師傅完成施工，驗收照片已上傳", ["感應夜燈、門檻提示燈條已裝好", "保固內有問題可在揪居家線上報修"], [["看完工報告", "#m2"]]],
     test: ["#2B2B29", "揪居家 Demo", "這是一則測試訊息", ["綁定成功，Demo 裡的四種通知會傳到這裡"], [["打開揪居家", "#m2"]]],
   };
+  if (kind === "maint") return maint(elder); // 12/16 S87：保養到期提醒，按鈕直接在 LINE 決定（postback 給 line-webhook）
   const t = T[kind]; if (!t) return null;
   const [color, head, title, lines, btns] = t;
   return {

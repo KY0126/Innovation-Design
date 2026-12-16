@@ -7,6 +7,9 @@
 
 
 
+## 0-S87-LINE. 12/16 16:30｜家人保養建議改 LINE 為主（PR 等「合併」）
+- 程式在 `jiujujia/s85.js`（A1 一行＋抽屜、讀回 LINE 決定）、`demoline.js`（KINDS 加 maint）、`supabase/functions/demo-push`、`line-webhook`、`jjj-ai-decide`；三支函式合併後部署。細節見 STATUS 同名段。
+
 ## 0-S87. 12/16 15:50｜S80、App 圖示都已上線；交接 repo 已更新（交接 repo PR 等「合併」）
 - S80 後台規劃 v1（PR #191）已合併 main c6bc854，Pages 部署綠燈；手機後台登入頁跑版已修，小安與李小姐一樣從一鍵登入藏起來（資料留著）。
 - App 圖示：使用者選白底揪揪＋紅字「揪居家」，PR #192 已合併 main b13ca2f，細節見 STATUS 同名段。

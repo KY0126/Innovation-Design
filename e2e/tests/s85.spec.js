@@ -3,16 +3,47 @@ const { fresh, expect, tapDemo } = require('./helpers');
 // S85 揪揪建議卡（App 與企業管理端）：每端看得到卡片，按「採用／修改／不用」才記錄（本機 jjj_ai_sug；雲端函式連不到也不影響畫面）
 const recs = page => page.evaluate(() => JSON.parse(localStorage.getItem('jjj_ai_sug') || '[]'));
 
-test('S85 家人：揪居家主頁有保養到期建議，按「先不用」記錄並 30 天不再出現', async ({ page }) => {
+test('S85／S87 家人：首頁一行提醒，點開抽屜按「先不用」記錄並 30 天不再出現', async ({ page }) => {
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(600);
-  const c = page.locator('[data-s85="a1"]'); await expect(c).toContainText('揪揪建議');
-  await c.locator('[data-s85d="reject"]').click();
-  await expect(c.locator('[data-s85r]')).toContainText('已記錄：不用');
-  const r = await recs(page); expect(r.length).toBe(1); expect(r[0].source).toBe('s85_maint'); expect(r[0].decision).toBe('reject');
-  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(400);
+  const row = page.locator('[data-s87="a1"]'); await expect(row).toContainText('客廳冷氣該清洗了');
   await expect(page.locator('[data-s85="a1"]')).toHaveCount(0);
+  await row.click();
+  const c = page.locator('#s87sh [data-s85="a1"]'); await expect(c).toContainText('上次清洗');
+  await c.locator('[data-s85d="reject"]').click();
+  await expect(page.locator('#s87sh')).toHaveCount(0);
+  const r = await recs(page); expect(r.length).toBe(1); expect(r[0].source).toBe('s85_maint'); expect(r[0].decision).toBe('reject');
+  await expect(row).toHaveCount(0);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(400);
+  await expect(page.locator('[data-s87="a1"]')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('S87 家人：抽屜按「一鍵預約」先記錄採用，再接到原本的預約保養', async ({ page }) => {
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(600);
+  await page.$eval('[data-s87="a1"]', e => e.click());
+  await page.$eval('#s87sh [data-s85d="adopt"]', e => e.click()); await page.waitForTimeout(400);
+  await expect(page.locator('#s87sh')).toHaveCount(0);
+  const r = await recs(page); expect(r.map(x => x.decision)).toEqual(['adopt']);
+  await expect(page.locator('#view')).toContainText('預約師傅到府');
+  expect(errs).toEqual([]);
+});
+
+test('S87 家人：有綁 Demo LINE 時推一次保養提醒，並讀回在 LINE 按的決定', async ({ page }) => {
+  const errs = await fresh(page);
+  const pushes = [];
+  await page.route('**/functions/v1/demo-push', async (rt) => { pushes.push(JSON.parse(rt.request().postData() || '{}')); await rt.fulfill({ status: 200, contentType: 'application/json', body: '{"sent":true}' }); });
+  await page.route('**/functions/v1/jjj-ai-decide?action=last*', rt => rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, last: { d: 'modify', slot: '12/21（日）上午', at: new Date().toISOString() } }) }));
+  await page.goto('/jiujujia/app.html');
+  await page.evaluate(() => localStorage.setItem('jjj_demo_line', JSON.stringify({ code: '123456', bound: true, at: Date.now(), off: {} })));
+  await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(800);
+  await expect(page.locator('[data-s87="a1"]')).toContainText('在 LINE 已改約 12/21（日）上午');
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(400);
+  expect(pushes.filter(p => p.kind === 'maint').length).toBe(1);
   expect(errs).toEqual([]);
 });
 

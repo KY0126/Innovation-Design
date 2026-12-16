@@ -145,10 +145,11 @@ test('S70 LINE 回覆的快速回覆、綁定說明不再出現「長輩關懷�
   }
   assert.match(flat(await tile(sb, '會員綁定', null)), /門市送報價、施工完成/);
 });
-test('S70 推播：line-push 的 care／reply／escalate 與 demo-push 的 night／noreply 都回 400「此功能擴展期開放」；Demo 前端只剩兩種推播', () => {
+test('S70 推播：line-push 的 care／reply／escalate 與 demo-push 的 night／noreply 都回 400「此功能擴展期開放」；Demo 前端三種推播（12/16 S87 加保養到期 maint）', () => {
   const lp = src('supabase/functions/line-push/index.ts'), dp = src('supabase/functions/demo-push/index.ts'), dl = src('jiujujia/demoline.js');
   assert.match(lp, /b\.action === "care" \|\| b\.action === "reply" \|\| b\.action === "escalate"\) return json\(req, 400, \{ error: "此功能擴展期開放" \}\)/);
   assert.match(dp, /kind === "night" \|\| kind === "noreply"\) return json\(req, 400, \{ error: "此功能擴展期開放" \}\)/);
-  assert.match(dl, /const KINDS = \{ quote: '方案好了', done: '施工完成' \}/);
+  assert.match(dl, /const KINDS = \{ quote: '方案好了', done: '施工完成', maint: '保養到期' \}/);
+  assert.doesNotMatch(dl.match(/const KINDS = \{[^}]*\}/)[0], /night|noreply/);
   assert.ok(!/care\/drill/.test(dl));
 });
