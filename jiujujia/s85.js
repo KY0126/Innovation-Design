@@ -153,6 +153,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const v = bound(); if (!v || Date.now() - pullAt < 15000) return; pullAt = Date.now();
     fetch(`${FN}?action=last&code=${encodeURIComponent(v.code)}`, { headers: { apikey: PK, Authorization: 'Bearer ' + PK } }).then(r => r.json()).then(j => {
       const L = j && j.ok && j.last; if (!L) return; const at = Date.parse(L.at), D = ld(DEC, {});
+      if (at <= (ld(HIDE, {}).a1clr || 0)) return; // 重新登入前在 LINE 按的，不再讀回
       if (D.a1 && D.a1.at >= at) return;
       D.a1 = { d: L.d, who: 'LINE', at, via: 'line', slot: L.slot || null }; sv(DEC, D);
       if (L.d === 'reject') { const H = ld(HIDE, {}); H.a1 = at + 30 * 864e5; sv(HIDE, H); }
@@ -169,6 +170,8 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, view) => {
     if (window.JJJ_LIVE) return;
     const me = window.JJJ && window.JJJ.S && window.JJJ.S.me, role = me && me.role;
+    // 12/16 S87b：Demo 的「先不用」只藏到重新登入（回到登入頁就清掉），評審試按也不會卡住；同一天的 LINE 推播仍只推一次
+    if (v === 'login') { const H = ld(HIDE, {}), D = ld(DEC, {}); if (H.a1 || (D.a1 && D.a1.d === 'reject')) { delete H.a1; H.a1clr = Date.now(); sv(HIDE, H); if (D.a1 && D.a1.d === 'reject') { delete D.a1; sv(DEC, D); } } }
     if (v === 'm2' && role === 'family' && !hidden('a1') && !view.querySelector('[data-s87="a1"]')) {
       const hero = view.querySelector('.hcard.jhero'); if (hero) { hero.insertAdjacentHTML('afterend', a1Row()); a1Push(); a1Pull(); }
     }
