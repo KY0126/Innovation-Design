@@ -12,7 +12,7 @@
     if (!r.ok && r.status !== 429) throw new Error(d.error || d.reason || '連線不穩，請稍後再試');
     return d;
   }
-  const KINDS = { quote: '方案好了', done: '施工完成' }; // 夜間關懷（night）、長輩沒回應（noreply）擴展期開放
+  const KINDS = { quote: '方案好了', done: '施工完成', maint: '保養到期' }; // 12/16 S87 加保養到期（揪揪建議 A1，按鈕在 LINE 直接決定） // 夜間關懷（night）、長輩沒回應（noreply）擴展期開放
   const DL = {
     KINDS, state: st,
     async newCode() { const d = await call({ act: 'code' }); const v = { code: d.code, at: Date.now(), bound: false, off: (st() || {}).off || {} }; save(v); return v; },
