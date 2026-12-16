@@ -12,7 +12,7 @@ async function login(page, email) {
 }
 const go = (page, v) => page.evaluate(x => window.JJJ.go(x), v).then(() => page.waitForTimeout(400));
 
-test('S56／S87 當期活動好物大賞卡：縮圖、品牌活動標籤、投票期間與目前進度', async ({ page }, info) => {
+test('S56／S88 當期活動好物大賞卡：縮圖、品牌活動標籤、投票期間與目前進度', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page, 'chen@example.com');
   await page.click('[data-nav="news"]'); await page.waitForTimeout(400);
