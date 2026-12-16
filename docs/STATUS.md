@@ -14,6 +14,8 @@
 - 原檔封存：`jiujujia/舊版/2026-12-16_S89前/`（store9、card9、shop、shopar、bb15、adm-hh、app.html、admin.html）。
 - 全套 e2e：369 通過；ar、live-measure 9 項在 main 也失敗（容器沒相機）；cad、decide、live-batch2、s57coupon 5 項是 4 個並行時逾時，2 個並行重跑 19 項全過。
 - 測試：新 `e2e/tests/s89.spec.js` 3 項；改 card、qrcard、s54、bb15、s15est（新流程）；`npm run check` 45 通過。
+- 12/16 21:04 圖示置中（示意 https://claude.ai/artifact/XCWG6oYyG2rbeJmL5Yia8G 第 2 版，使用者回「照這樣改」）：程式量全站小按鈕的符號中心，偏掉的 3 處改好——存到我家抽屜 ✕ 改灰底圓形 36、數量鈕 44×44 連成一組且只顯示數字；預約保養加購數量 28→36 置中（`booking.js`）；揪問留言「⋯」36×36 置中（`s54b.js`）。頂列 160 個畫面已一致不改。s89.spec 加置中檢查。
+- 解析度不足的圖：全站掃到 25 張（9 張一般螢幕也糊），清單在專案檔 `save-home-1216/模糊圖片清單_1216.png`，等使用者補原圖。
 - 待更新進 zip：原型快照（S89 合併後）；示意 S89 截圖（專案檔 `save-home-1216/`）。
 
 ## 12/16 16:20｜S88 好物大賞活動卡加縮圖（PR #195 已合併 main a5322d5，Pages 部署綠燈）

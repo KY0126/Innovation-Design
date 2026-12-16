@@ -11,6 +11,10 @@ const login = async page => {
   await page.evaluate(() => { const r = document.getElementById('jgRoot'); if (r) r.remove(); });
   return errs;
 };
+// 圖示鈕：符號中心和按鈕中心差超過 1.5 px 就列出來（12/16 圖示置中盤點）
+const off = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth).map(e => {
+  const r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect();
+  const dx = (t.left + t.right - r.left - r.right) / 2, dy = (t.top + t.bottom - r.top - r.bottom) / 2; return Math.abs(dx) > 1.5 || Math.abs(dy) > 3 ? `${e.textContent.trim()} ${dx.toFixed(1)},${dy.toFixed(1)}` : null; }).filter(Boolean), sel);
 const openCard = (page, sku) => page.evaluate(async sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); }, sku);
 
 test('S89 小卡「存到我家」：抽屜選家、空間、數量 → 提示條 → 按鈕變「✓ 已存到我家」→ 再按可修改、移除；我家清單與主頁卡', async ({ page }, info) => {
@@ -24,7 +28,9 @@ test('S89 小卡「存到我家」：抽屜選家、空間、數量 → 提示�
   await expect(sh).toBeVisible();
   await expect(sh).toContainText('存到哪個家');
   await expect(sh.locator('[data-s89s="走道"]')).toHaveClass(/on/);
-  await expect(sh.locator('[data-s89q]')).toHaveText('3 顆');
+  await expect(sh.locator('[data-s89q]')).toHaveText('3'); // 12/16 示意第 2 版：數量只顯示數字
+  expect(await off(page, '#s89sheet [data-s89="x"], #s89sheet [data-s89="m"], #s89sheet [data-s89="p"]')).toEqual([]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#s89sheet .s89st button')].map(b => b.offsetWidth + 'x' + b.offsetHeight))).toEqual(['44x44', '44x44']);
   await expect(sh).toContainText('建議 3 顆');
   await shot(page, '01_sheet');
   await sh.locator('[data-s89="ok"]').click(); await page.waitForTimeout(600);
@@ -139,5 +145,17 @@ test('S89 後台家庭檔案「家人存的商品」：看得到家人存的、�
   await shot(page, '20_admin');
   await page.locator('[data-a80pk]').first().click(); await page.waitForTimeout(800);
   await expect(page.locator('body')).toContainText('已帶進報價');
+  expect(errs).toEqual([]);
+});
+
+test('S89 圖示置中：預約保養加購數量、揪問留言「⋯」的符號都在按鈕正中間', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await login(page);
+  for (const [v, sel] of [['rbs', '#view .rbQ button'], ['cmp', '#view .s54bmore']]) {
+    await page.evaluate(async v => { const J = window.JJJ; J.S.stack = ['m2', v]; if (J.LOAD[v]) await J.LOAD[v](); J.render(); }, v); await page.waitForTimeout(600);
+    expect(await page.locator(sel).count()).toBeGreaterThan(0);
+    expect(await off(page, sel)).toEqual([]);
+  }
+  expect(await page.evaluate(() => { const b = document.querySelector('#view .s54bmore'); return b.offsetWidth + 'x' + b.offsetHeight; })).toBe('36x36');
   expect(errs).toEqual([]);
 });

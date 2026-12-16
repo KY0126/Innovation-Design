@@ -112,7 +112,7 @@
 .rbIt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.rbIt:last-child{border:0}.rbIt img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .rbIt .nm{flex:1;min-width:0}.rbIt .nm small{display:block;color:var(--muted);font-size:.8em}.rbIt.dis .nm{color:#B8B2AD}.rbIt.dis img{filter:grayscale(1);opacity:.45}
 .rbTag{display:inline-block;font-size:.72em;border-radius:7px;padding:0 6px;margin-left:4px;vertical-align:1px;background:#FFF1D6;color:#8A5A00;white-space:nowrap}.rbTag.ok{background:#E3F4EA;color:#1F7A4B}
-.rbQ{display:flex;align-items:center;border:1px solid var(--line);border-radius:16px}.rbQ button{border:0;background:none;font:inherit;width:28px;height:28px;cursor:pointer;color:var(--ink)}.rbQ span{min-width:18px;text-align:center}
+.rbQ{flex:none;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px}.rbQ button{border:0;background:none;font:inherit;font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--ink)}.rbQ span{min-width:20px;text-align:center} /* S89 置中：圖示鈕 36×36 */
 .rbAmt{width:64px;text-align:right;font-weight:700}.rbAmt.g{color:#bbb;font-weight:400}
 .rbMt{display:flex;align-items:center;gap:8px;margin:4px 0 0 54px;font-size:.85em}.rbMt>span{color:var(--muted)}
 .rbSg{display:inline-flex;background:#EFEBE8;border-radius:9px;padding:2px}.rbSg button{border:0;background:none;font:inherit;font-size:.92em;padding:2px 12px;border-radius:7px;color:#666;cursor:pointer}.rbSg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}

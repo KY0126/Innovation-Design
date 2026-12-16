@@ -55,7 +55,7 @@
       <p class="s89sub">存好後在「我家清單」看得到，門市店員報價時也看得到</p>
       ${H.length > 1 || !edit ? `<div class="s89lb">存到哪個家</div><div class="s89ch">${H.map(h => `<button type="button" class="${h.id === o.hid ? 'on' : ''}" data-s89h="${h.id}" ${edit ? 'disabled' : ''}>${esc(h.name)}</button>`).join('')}</div>` : ''}
       <div class="s89lb">放在哪個空間</div><div class="s89ch">${SPACES.map(x => `<button type="button" class="${x === o.space ? 'on' : ''}" data-s89s="${x}">${x}</button>`).join('')}</div>
-      <div class="s89lb">數量</div><div class="s89qt"><button type="button" data-s89="m" aria-label="減少" ${o.qty <= 1 ? 'disabled' : ''}>－</button><b data-s89q>${o.qty} ${u}</b><button type="button" data-s89="p" aria-label="增加" ${o.qty >= 9 ? 'disabled' : ''}>＋</button>${tip}</div>
+      <div class="s89lb">數量</div><div class="s89qt"><span class="s89st" role="group" aria-label="數量（${u}）"><button type="button" data-s89="m" aria-label="減少" ${o.qty <= 1 ? 'disabled' : ''}>－</button><b data-s89q aria-live="polite">${o.qty}</b><button type="button" data-s89="p" aria-label="增加" ${o.qty >= 9 ? 'disabled' : ''}>＋</button></span>${tip}</div>
       ${mt ? `<div class="s89ms">AR 量到的尺寸一起存：${esc(mt)}</div>` : ''}
       <button type="button" class="s89go" data-s89="ok">${edit ? '更新' : '存起來'}</button>
       ${edit ? '<button type="button" class="s89rm" data-s89="rm">從我家清單移除</button>' : ''}`;
@@ -161,13 +161,14 @@
 .s89sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:10px 16px 20px;z-index:61;color:#1D2433}
 .s89sheet .grab{width:40px;height:4px;border-radius:2px;background:#d9d4cf;margin:0 auto 12px}
 .s89hd{display:flex;gap:12px;align-items:center}.s89hd img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#F4F2F0;flex:none}.s89hd span{flex:1;min-width:0}.s89hd b{display:block;font-size:17px}.s89hd small{display:block;color:#7A736D;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s89hd .x{flex:none;width:36px;height:36px;border:1px solid #e6e1dc;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.s89hd .x{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#F4F2F0;color:#2B2A2E;font:inherit;font-size:16px;cursor:pointer}
 .s89sub{margin:8px 0 4px;color:#7A736D;font-size:13px;line-height:1.5}
 .s89lb{margin:12px 0 6px;color:#7A736D;font-size:13px}
 .s89ch{display:flex;flex-wrap:wrap;gap:6px}.s89ch button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #e6e1dc;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .s89ch button.on{border-color:#D4003C;color:#D4003C;background:#FFF5F8}.s89ch button:disabled:not(.on){opacity:.45}
-.s89qt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.s89qt button{width:44px;height:40px;border-radius:12px;border:1px solid #e6e1dc;background:#fff;font:inherit;font-size:18px;cursor:pointer}.s89qt button:disabled{opacity:.4}
-.s89qt b{min-width:64px;text-align:center;font-size:16px}.s89tip{color:#7A736D;font-size:13px}
+.s89qt{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.s89st{display:inline-flex;align-items:center;border:1.5px solid #e4dfe1;border-radius:8px;flex:none}
+.s89st button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;font:inherit;font-size:17px;color:#4a4347;cursor:pointer}.s89st button:disabled{opacity:.35}
+.s89st b{min-width:44px;text-align:center;font-size:16px}.s89tip{color:#7A736D;font-size:13px}
 .s89ms{margin-top:10px;background:#F4F2F0;border-radius:10px;padding:8px 10px;font-size:13px;color:#4A4242;line-height:1.5}
 .s89go{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:24px;background:#D4003C;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.s89go:disabled{opacity:.6}
 .s89rm,.s89lk{display:block;text-align:center;width:100%;min-height:40px;margin-top:6px;border:0;background:none;color:#D4003C;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.s89lk{color:#7A736D;font-weight:600}
