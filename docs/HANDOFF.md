@@ -11,6 +11,9 @@
 - 依據：示意 S89-6（https://claude.ai/artifact/7oNMhGuKFSWvXybt46qYYt），使用者 12/16 16:53 回「照這樣改」。用語只用「存到我家」（商品進清單）與「擺放位置」（擺擺看裡的位置）。
 - 程式：新檔 `jiujujia/s89.js`（共用抽屜 `JJJ.S89.open`、提示條、我家清單頁 `mylist`、主頁卡）；`store9.js`（home_picks 加 qty、meas、quoted，空間加客廳與還沒想好，PATCH、後台 `/api/admin/home-picks`）；`card9.js`、`shop.js`、`shopar.js` 改開抽屜；`bb15.js` 三步驟；`adm-hh.js` 家庭檔案分頁「家人存的商品」（admin.html 補載 store9.js）。細節見 STATUS 同名段。
 
+## 0-S88. 12/16 16:53｜好物大賞活動卡加縮圖（PR #195 已合併 main a5322d5，Pages 部署綠燈）
+- 當期活動的好物大賞卡改成和親子活動卡一樣的有圖卡（`jiujujia/s54b.js` awardCard）；縮圖 `jiujujia/home/award/56_好物大賞_卡片縮圖_v1.jpg`，生圖 prompt、參考圖、示意與原圖在專案檔 `award-thumb-1216/`。細節見 STATUS 同名段。
+
 ## 0-S87-LINE. 12/16 16:30｜家人保養建議改 LINE 為主（PR #194 已合併 main 774964c）
 - 程式在 `jiujujia/s85.js`（A1 一行＋抽屜、讀回 LINE 決定）、`demoline.js`（KINDS 加 maint）、`supabase/functions/demo-push`、`line-webhook`、`jjj-ai-decide`；三支函式合併後部署。細節見 STATUS 同名段。
 
