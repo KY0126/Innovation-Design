@@ -11,7 +11,11 @@
 - 測試：`npm run check` 45 通過；e2e s56award、s56gift、s54b、s58mask 等 27 項通過（s56award 第 1 項改成檢查縮圖、標籤、投票期間、去投票）。
 - 待更新進 zip：原型快照（S88 合併後）；示意與縮圖原檔（專案檔 `award-thumb-1216/`）。
 
-## 12/16 22:00｜S91 LINE 推播版型統一成「揪揪｜AI 顧問」卡片（分支 claude/project-thread-euzbhb，等「合併」後部署 demo-push、line-webhook）
+## 12/17 07:20｜S92 揪揪提醒「預約」不再繞圈＋S91b 採用紀錄寫入修正（分支 claude/project-thread-euzbhb，PR #201 等「合併」）
+- S91b：jjj.ai_suggestions 建表時漏給 service_role 權限，App 與 LINE 按卡片都寫不進雲端（函式回 200、ok:false）。12/17 已直接套 migration 補權限，07:03 第一筆採用紀錄寫入；repo 補 supabase/migrations/20261217070000_jjj_s91b_ai_suggestions_grant.sql。
+- S92：使用者選「帶到確認頁再送出」，對示意（https://claude.ai/artifact/JbQiVwgdTCQoB5n3MiPLSJ）回「照這樣改」。A1 按鈕改「預約 12/20 上午」，帶好家電、冷氣清洗、12/20（六）09:00–11:00 直接到第 5 步（條款與長輩同意照勾）；預約單記 from='s87'。真的送出後首頁那一行寫「已預約…｜等門市確認／門市已確認｜師傅」，點開只看進度（看預約進度、關閉），不再出現預約鈕；沒送出寫「預約還沒送出｜點開繼續」。企業管理端「報修與保固」類型下標「揪揪提醒帶來」。改 book5.js、s85.js、store4.js、fs-adv.js；原檔封存 jiujujia/舊版/2026-12-17_S92前/。
+
+## 12/16 22:00｜S91 LINE 推播版型統一成「揪揪｜AI 顧問」卡片（PR #200 已合併 main 4c81b5b，已部署 demo-push v5、line-webhook v12）
 - 使用者附截圖：保養提醒（藍色標頭）跟常見問題回答（揪揪｜AI 顧問、白底卡片）版型不同，要照常見問題那版，並一併換掉其他不一致的。
 - demo-push：五種推播都改白底卡片（粗體標題、灰字內文、紅色主按鈕、灰色次按鈕、底部「揪居家｜五子登科」），拿掉彩色標頭；保養提醒以 sender「揪揪｜AI 顧問」送出；門市報價、施工完成是門市與師傅的動作，維持官方帳號名稱。
 - line-webhook：保養提醒按鈕後的回覆、打招呼／道謝等小對話、「不太確定」回覆都改揪揪署名；「揪居家小幫手」改「揪揪，揪居家的 AI 顧問」。綁定、轉真人維持官方帳號。

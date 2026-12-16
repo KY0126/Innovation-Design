@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS svc_events (
         out.push({ hid: r.hid, household: (el && el.name ? el.name : r.elder_name) + '家', elder: el && el.name ? el.name : r.elder_name, owner: r.owner, store: r.store,
           address: (el && el.addr) || r.address || '', id: o.id, no: o.no || '', kind: o.kind, ty: o.ty || (o.kind === 'fix' ? 'fix' : o.kind === 'ac' ? 'care' : 'ins'), type: o.kind === 'ask' ? '問門市' : TYN[o.ty] || '服務',
           title: o.title || o.q || '', topic: o.topic || '', date: o.date || '', created: o.created || '', reply: o.reply || null, tech: o.tech || null, techId: o.techId || null, pref: o.pref || 'any',
-          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: !!o.cancel || (o.kind !== 'ask' && p >= F.length), pending: o.pending || null, discount: o.discount || null, canceled: !!o.cancel, track: o.track || null, note: o.desc || '', warranty: o.warranty || '' });
+          step: o.kind === 'ask' ? null : Math.min(p, F.length), steps: o.kind === 'ask' ? null : F.length, now: o.kind === 'ask' ? null : (F[p] || '全部完成'), status: status(o), done: !!o.cancel || (o.kind !== 'ask' && p >= F.length), pending: o.pending || null, discount: o.discount || null, canceled: !!o.cancel, track: o.track || null, note: o.desc || '', warranty: o.warranty || '', from: o.from || null });
       }
     }
     return out.sort((a, b) => String(b.id).localeCompare(String(a.id)));

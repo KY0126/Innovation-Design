@@ -37,6 +37,32 @@ test('S87 家人：抽屜按「一鍵預約」先記錄採用，再接到原本�
   expect(errs).toEqual([]);
 });
 
+test('S92 家人：「預約 12/20 上午」直接到確認送出，送出後首頁那一行只看進度、不再出現預約鈕', async ({ page }) => {
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(600);
+  await page.$eval('[data-s87="a1"]', e => e.click());
+  await expect(page.locator('#s87sh [data-s85d="adopt"]')).toHaveText('預約 12/20 上午');
+  await page.$eval('#s87sh [data-s85d="adopt"]', e => e.click()); await page.waitForTimeout(600);
+  await expect(page.locator('#view')).toContainText('12/20（六）09:00–11:00');
+  await expect(page.locator('#view [data-bk="submit"]')).toBeVisible();
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(500);
+  await expect(page.locator('[data-s87="a1"]')).toContainText('預約還沒送出');
+  await page.$eval('[data-s87="a1"]', e => e.click()); await page.$eval('#s87sh [data-s85d="adopt"]', e => e.click()); await page.waitForTimeout(600);
+  for (let i = 0; i < 3 && await page.locator('[data-bk="submit"].off').count(); i++) { await page.locator('[data-bkck]:not([aria-pressed="true"]):not([aria-checked="true"])').first().click(); await page.waitForTimeout(250); }
+  await page.$eval('[data-bk="submit"]', e => e.click()); await page.waitForTimeout(500);
+  await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(500);
+  await expect(page.locator('[data-s87="a1"]')).toContainText('已預約 12/20（六）09:00–11:00｜等門市確認');
+  await page.$eval('[data-s87="a1"]', e => e.click());
+  await expect(page.locator('#s87sh [data-s92="done"]')).toContainText('單號');
+  await expect(page.locator('#s87sh [data-s85d="adopt"]')).toHaveCount(0);
+  await page.$eval('#s87sh [data-s92="svc"]', e => e.click()); await page.waitForTimeout(400);
+  await expect(page.locator('#s87sh')).toHaveCount(0);
+  const o = await page.evaluate(() => (JSON.parse(localStorage.getItem('jjj_rb') || '{}').orders || []).filter(x => x.from === 's87'));
+  expect(o.length).toBe(1);
+  expect(errs).toEqual([]);
+});
+
 test('S87 家人：有綁 Demo LINE 時推一次保養提醒，並讀回在 LINE 按的決定', async ({ page }) => {
   const errs = await fresh(page);
   const pushes = [];
