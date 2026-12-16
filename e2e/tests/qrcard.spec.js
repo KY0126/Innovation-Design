@@ -34,7 +34,7 @@ test('未登入按「用 LINE 傳送」也先問登入', async ({ page }) => {
 test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張卡有圖、名稱、品牌、價格、QR 與正確連結，列印樣式隱藏側邊欄', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
-  await page.click('#nav [data-tab="shelf"]'); await expect(page.locator('#title')).toHaveText('店頭商品卡列印');
+  await page.evaluate(() => window.JJJA.go('shelf')); await page.waitForTimeout(600); await expect(page.locator('#title')).toHaveText('店頭商品卡列印');
   await expect(page.locator('.shctl')).toContainText('高雄民族店'); await expect(page.locator('.shctl')).toContainText('高雄澄清店');
   await expect(page.locator('.shc')).toHaveCount(5); // 民族店 × 揪夜安 5 項
   await page.check('[data-shst="cq"]'); await expect(page.locator('.shc')).toHaveCount(10);

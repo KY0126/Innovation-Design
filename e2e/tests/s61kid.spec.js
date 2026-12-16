@@ -101,13 +101,13 @@ test('家人報名、示範抽籤、我的活動有報到 QR；店員報到後�
   expect(num(k1['捐出公益金額'])).toBe(num(k0['捐出公益金額']) + 100);
   await expect(page.locator('[data-kidrows] tr', { hasText: '1/09（六）10:00' })).toContainText('6／10');
   // 夥伴費率表：三層、金額待議定
-  await page.click('#nav [data-tab="ptier"]');
+  await page.evaluate(() => window.JJJA.go('ptier')); await page.waitForTimeout(600);
   await expect(page.locator('[data-ptier] [data-tier]')).toHaveCount(3);
   await expect(page.locator('[data-ptier]')).toContainText('① 聯盟夥伴');
   await expect(page.locator('[data-ptier]')).toContainText('③ 單季活動贊助');
   await expect(page.locator('#view')).toContainText('〔待議定〕');
   await expect(page.locator('#view')).toContainText('付費買不到');
-  await expect(page.locator('#nav')).toContainText('店頭商品卡列印'); // 12/14 使用者同意加入，原本此處斷言「還沒有」
+  await page.evaluate(() => window.JJJA.go('kidkpi')); await expect(page.locator('#view .subt')).toContainText('店頭商品卡列印'); // 12/14 使用者同意加入，原本此處斷言「還沒有」
   expect(errs).toEqual([]);
 });
 

@@ -43,6 +43,11 @@
 - 之後要做：技術堆疊 T7 改寫（Webhook 已開）；decide.spec.js 第 2、6 項修正。
 - 待更新進 zip：原型快照（#184 合併後）。
 
+## 12/16 02:00｜S80 後台規劃 v1 實作（PR 等「合併」）
+- 使用者 12/16 00:27 對 S80 示意（https://claude.ai/artifact/A9mvDXSMQXg9tz5YQZbEgF）回「照這樣改」；實作在分支 stage2-s80（後台 stage2-s80-admin＋App stage2-s80-app）。
+- 雲端：20261215210000_jjj_s80_ops.sql 已於 12/16 部署（jjj：approvals、ai_suggestions、crews、dispatch_slots、revenue_splits、role_perms、raci、access_logs、push_rules、reviews、load_snapshots）；S85 用 ai_suggestions 寫採用紀錄。
+- 文件：營運責任與變革附件 MD 修改稿 v1 等「照這樣改」（專案檔案 修改稿/）。
+
 ## 12/15 19:00｜S73 選擇格局公版（PR #180 已由 S86 取代；評估流程統一第 3 版示意等確認，見 HANDOFF 0-S81）
 - 待使用者：說明頁方案 A／B 選一個並回「照這樣改」；PR #180「合併」。
 - 之後：在 stage2-s73-tpl 實作流程統一、更新 PR #180；合併後更新本檔與 HANDOFF。

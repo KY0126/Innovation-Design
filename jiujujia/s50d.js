@@ -42,7 +42,7 @@
     if (isCon && p === 'sched') top('s50gate', gate());
     if (isCon && p === 'after') top('s50after', afterRule());
     if (isCon && p === 'wish') top('s50cm', cmQueue());
-    if (isAdmin && p === 'bk') top('s50gate', gate());
+    if (isAdmin && p === 'bk' && !window.ADM80) top('s50gate', gate()); // S80：總部調度板把「派工前確認」放進左欄分頁（adm-dp.js）
     if (isAdmin && p === 'wl') top('s50cm', cmQueue());
   }
   let busy = false;
