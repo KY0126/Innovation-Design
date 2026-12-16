@@ -116,8 +116,14 @@ table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color
   // 在 LINE 按的決定由 line-webhook 寫進 jjj.ai_suggestions，這裡用綁定碼讀回來，App 與 LINE 顯示同一個結果。
   const PUSH = 'jjj_s87_push', DL = () => window.JJJDL, bound = () => { const v = DL() && DL().state(); return v && v.bound ? v : null; };
   const pushedToday = () => ld(PUSH, '') === new Date().toDateString();
+  // S92（12/17）：「預約」帶到確認送出頁；真的送出後（預約單 from='s87'），首頁那一行與抽屜只顯示進度，不再出現預約鈕
+  const SLOT = '12/20（六）09:00–11:00';
+  const a1Ord = () => { try { return (JSON.parse(localStorage.getItem('jjj_rb') || '{}').orders || []).filter(o => o.from === 's87' && !o.done).pop() || null; } catch (e) { return null; } };
+  const a1St = o => o.tech ? `門市已確認｜${esc(o.tech)}` : (o.p | 0) >= 1 ? '門市已確認' : '等門市確認';
   function a1Sub() {
-    const x = ld(DEC, {}).a1, ln = x && x.via === 'line' ? '在 LINE ' : '';
+    const x = ld(DEC, {}).a1, ln = x && x.via === 'line' ? '在 LINE ' : '', o = a1Ord();
+    if (o) return `已預約 ${esc(o.date || SLOT)}｜${a1St(o)}`;
+    if (x && x.d === 'adopt' && x.via !== 'line') return '預約還沒送出｜點開繼續';
     if (x && x.d === 'adopt') return `${ln}已預約 12/20（六）上午｜等門市確認`;
     if (x && x.d === 'modify') return x.slot ? `${ln}已改約 ${esc(x.slot)}｜等門市確認` : '換時間中｜選好時段就送給門市';
     return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 12/20（六）上午';
@@ -125,12 +131,19 @@ table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color
   const a1Row = () => `<div class="s87row" data-s87="a1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="揪揪提醒：客廳冷氣該清洗了，點開看建議"><div class="s87m"><div class="s87t"><span class="s85p">揪揪提醒</span><b>客廳冷氣該清洗了</b></div><div class="s87s" data-s87s>${a1Sub()}</div></div><span class="s87c" aria-hidden="true">›</span></div>`;
   function a1Refresh() { document.querySelectorAll('[data-s87="a1"]').forEach(r => { if (hidden('a1')) { r.remove(); return; } const t = r.querySelector('[data-s87s]'); if (t) t.innerHTML = a1Sub(); }); }
   function a1Open() {
-    const c = DEF.a1; CARDS.a1 = c; const x = ld(DEC, {}).a1, pr = k => x && x.d === k ? 'true' : 'false';
+    const c = DEF.a1; CARDS.a1 = c; const x = ld(DEC, {}).a1, pr = k => x && x.d === k ? 'true' : 'false', o = a1Ord();
     a1Close(); const sh = document.createElement('div'); sh.id = 's87sh';
+    if (o) { // 已送出：只看進度
+      sh.innerHTML = `<section class="s85" data-s85="a1" data-s92="done" role="dialog" aria-modal="true" aria-label="冷氣清洗預約進度"><div class="s87g" aria-hidden="true"></div><div class="s85h"><span class="s85p">已預約</span><b>客廳冷氣清洗</b></div>
+${rows([['到府時間', esc(o.date || SLOT)], ['單號', esc(o.no || '')], ['進度', (o.p | 0) >= 1 || o.tech ? a1St(o) : '等門市確認時段，確認後 App 會通知你']])}
+<div class="s85b"><button type="button" class="p" data-s92="svc">看預約進度</button><div class="s87two"><button type="button" data-s92="close">關閉</button></div></div></section>`;
+      sh.addEventListener('click', e => { if (e.target === sh) a1Close(); });
+      document.body.appendChild(sh); return;
+    }
     sh.innerHTML = `<section class="s85" data-s85="a1" role="dialog" aria-modal="true" aria-label="揪揪建議：客廳冷氣該清洗了"><div class="s87g" aria-hidden="true"></div><div class="s85h"><span class="s85p">揪揪建議</span><b>客廳冷氣該清洗了</b></div>
 ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', '12/20（六）上午｜高雄民族店']])}
 <div class="s85s" data-s85r>依據家電檔案保養週期（示範資料）｜${x ? `已記錄：${LBL[x.d]}｜${esc(x.who)} ${hm(x.at)}` : '按了才算數'}</div>
-<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣">一鍵預約 12/20 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
+<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣" data-s4slot="${SLOT}">預約 12/20 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
     sh.addEventListener('click', e => { if (e.target === sh) a1Close(); });
     document.body.appendChild(sh); const f = sh.querySelector('[data-s85d="adopt"]'); if (f) f.focus();
   }
@@ -163,6 +176,10 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     }).catch(() => {});
   }
   document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-s87="a1"]'); if (r) a1Open(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-s92]'); if (!t || t.tagName !== 'BUTTON') return;
+    a1Close(); if (t.dataset.s92 === 'svc' && window.JJJ) { const J = window.JJJ, o = a1Ord(); J.S.bkDone = o && o.id; J.S.msT2 = 'care'; J.S.msS = 'all'; J.S.stack = ['home', 'mysvc']; J.render(); }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') a1Close();
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-s87="a1"]')) { e.preventDefault(); a1Open(); }

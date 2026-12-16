@@ -353,7 +353,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const b = B(), now = new Date(), seq = ORD().filter(o => o.created === ymd(now)).length + 1;
     const pre = { fix: 'F', care: 'C', ins: 'S' }[b.t];
     const o = { home: HM(), id: pre + now.getTime(), no: `${pre}-${ymd(now).replace(/\//g, '')}-${pad(seq)}`, kind: b.t === 'fix' ? 'fix' : b.t === 'care' ? 'ac' : 'svc', ty: b.t, title: label(b) + '｜' + b.sym.join('、'), st: b.t === 'fix' ? 1 : 0, p: b.t === 'fix' ? 1 : 0, created: ymd(now), date: b.slot, desc: b.desc, survey: !!survey(b), ask: b.ask || null, store: '建工二門市',
-      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', m: !!b.m, consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
+      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', m: !!b.m, consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', from: b.from || null, warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
     if (b.askId) delOrd(b.askId);
     saveOrd(o); S.bkDone = o.id; S.bk = null; S.msT2 = o.ty;
     S.stack = S.stack.filter(v => v !== 'bk').concat('bkdone'); render();
@@ -365,7 +365,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const d = t.dataset; e.stopImmediatePropagation(); e.preventDefault();
     if (d.bkgo) newBk(d.bkgo === 'care' ? 'care' : 'fix', d.bkgo === 'care' ? {} : { m: true });
     else if (d.rbfix) newBk('fix', { m: true, dev: +d.rbfix, step: 1, from: 'dev' });
-    else if (d.s4mt) { const dv = DEVS('care').find(x => x.name === d.s4mt || nm(x) === d.s4mt); newBk('care', dv ? { dev: dv.id, step: 1, sym: [/冷氣/.test(d.s4mt) ? '冷氣清洗' : dv.source === '到府安裝' ? '揪夜安設備健檢' : '家電健檢'], from: 'dev' } : {}); }
+    else if (d.s4mt) { const dv = DEVS('care').find(x => x.name === d.s4mt || nm(x) === d.s4mt); newBk('care', dv ? Object.assign({ dev: dv.id, step: 1, sym: [/冷氣/.test(d.s4mt) ? '冷氣清洗' : dv.source === '到府安裝' ? '揪夜安設備健檢' : '家電健檢'], from: 'dev' }, d.s4slot ? { step: 4, slot: d.s4slot, from: 's87' } : {}) : {}); } // S92：揪揪提醒「預約」帶好家電、項目、時段，直接到確認送出
     else if (d.rb === 'ac') newBk('care');
     else newBk('fix', { m: true });
     go('bk');

@@ -39,7 +39,7 @@
     const act2 = o => o.track ? act(o) : o.pending ? '<span class="mu">等門市主管核准</span>' : act(o) + more(o);
     const open = L.filter(o => !o.done).length;
     return pg(`報修與保固 <small>家人在揪居家 App 送出的維修、保養、修繕預約；確認時段、安排師傅｜未完成 ${open} 張</small>`,
-      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type), esc(o.title) + (o.note && o.track ? `<div class="mu" style="font-size:12px">${esc(o.note)}</div>` : '') + (o.discount ? `<div class="mu" style="font-size:12px">折讓 $${o.discount.amount.toLocaleString()}｜${esc(o.discount.by)}</div>` : ''), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act2(o)]))
+      L.length ? tbl(['單號', '家庭', '類型', '內容', '希望時間', '進度', '師傅', '處理'], L.map(o => [esc(o.no || o.created), esc(o.household) + (o.address ? `<div class="mu" style="font-size:12px">${esc(o.address)}</div>` : ''), esc(o.type) + (o.from === 's87' ? '<div class="mu" style="font-size:12px">揪揪提醒帶來</div>' : ''), esc(o.title) + (o.note && o.track ? `<div class="mu" style="font-size:12px">${esc(o.note)}</div>` : '') + (o.discount ? `<div class="mu" style="font-size:12px">折讓 $${o.discount.amount.toLocaleString()}｜${esc(o.discount.by)}</div>` : ''), esc(o.date || '—'), tg(o.status), esc(o.tech || (o.pref === 'last' ? '指定吳師傅' : '未指派')), act2(o)]))
         : '<div class="mu">目前沒有預約或報修。</div>');
   }
   function vElder() {
