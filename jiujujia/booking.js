@@ -112,7 +112,7 @@
 .rbIt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.rbIt:last-child{border:0}.rbIt img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .rbIt .nm{flex:1;min-width:0}.rbIt .nm small{display:block;color:var(--muted);font-size:.8em}.rbIt.dis .nm{color:#B8B2AD}.rbIt.dis img{filter:grayscale(1);opacity:.45}
 .rbTag{display:inline-block;font-size:.72em;border-radius:7px;padding:0 6px;margin-left:4px;vertical-align:1px;background:#FFF1D6;color:#8A5A00;white-space:nowrap}.rbTag.ok{background:#E3F4EA;color:#1F7A4B}
-.rbQ{display:flex;align-items:center;border:1px solid var(--line);border-radius:16px}.rbQ button{border:0;background:none;font:inherit;width:28px;height:28px;cursor:pointer;color:var(--ink)}.rbQ span{min-width:18px;text-align:center}
+.rbQ{flex:none;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px}.rbQ button{border:0;background:none;font:inherit;font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--ink)}.rbQ span{min-width:20px;text-align:center} /* S89 置中：圖示鈕 36×36 */
 .rbAmt{width:64px;text-align:right;font-weight:700}.rbAmt.g{color:#bbb;font-weight:400}
 .rbMt{display:flex;align-items:center;gap:8px;margin:4px 0 0 54px;font-size:.85em}.rbMt>span{color:var(--muted)}
 .rbSg{display:inline-flex;background:#EFEBE8;border-radius:9px;padding:2px}.rbSg button{border:0;background:none;font:inherit;font-size:.92em;padding:2px 12px;border-radius:7px;color:#666;cursor:pointer}.rbSg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -232,7 +232,7 @@
             ${m === 'buy' && p ? `<button class="rbMp" data-rbcard="${it.id}|${pid}"><img src="${IMG(p.img)}" alt=""><span><b>${esc(p.n)} ×${q}</b><small>合併到府安裝</small></span><span class="lk">商品小卡 ›</span></button>` : ''}` : ''}</div>`; }).join('')
         + (stripOn() ? `<div class="rbIt" style="border:0"><span style="width:44px;height:44px;border-radius:8px;flex:none;background:linear-gradient(#5b4a3a 0 55%,#FFD36B 55% 70%,#5b4a3a 70%)"></span><span class="nm">門檻提示燈條<small>揪夜安已含・合併到府</small></span><span class="rbAmt g">—</span></div>` : '');
       body = `${r.rooms.length ? `<div class="rbHint" style="margin-top:10px">從居家地圖帶入：${EN()}家・${r.rooms.map(k => RN[k]).join('、')}</div>` : ''}
-        ${card(`<div class="rbStore"><span>服務門市</span><b>${esc(st.n)}${sp ? '' : '（依地址建議）'}</b>${sp ? '<span class="rbTag ok">試點開通特殊安裝</span>' : ''}<button class="rbLk" data-rb="store">換門市</button></div>${sp ? '' : '<div class="rbWarn">這家提供一般服務；特殊服務只有北北基桃竹宜花 16 家門市與試點門市</div>'}`)}
+        ${card(`<div class="rbStore"><span>服務門市</span><b>${esc(st.n)}${sp ? '' : '（依地址建議）'}</b>${sp ? '<span class="rbTag ok">試點開通特殊安裝</span>' : ''}<button class="rbLk" data-rb="store">換門市</button></div>${sp ? '' : '<div class="rbWarn">這家提供一般服務；特殊服務只有北北基桃竹宜花 16 家門市與高雄三家試點門市（民族店、澄清店、三民中華店）</div>'}`)}
         ${card(`<div class="rbLh"><span class="rbLab">要做的項目</span><button class="rbLk" data-go="rbprice">全國修繕工坊價目表 ›</button></div>
           <div class="rbChips" role="tablist">${CATS.map(([k, n]) => `<button role="tab" data-rbcat="${k}" aria-pressed="${r.cat === k}">${n}</button>`).join('')}<button data-rb="ac">空調</button></div>${list.map(row).join('')}`)}
         ${items().length ? card(`<div class="rbLab">已選項目</div>${sel}`) : ''}

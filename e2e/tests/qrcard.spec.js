@@ -17,11 +17,14 @@ test('未登入掃店頭 QR 直接看商品小卡：價格同線上購物，要�
   await page.click('[data-esadd="light"]'); await expect(page.locator('#gsheet h3')).toHaveText('登入後就能加入購物車');
   await page.click('#gsheet [data-g="close"]'); await expect(page.locator('#view .c9big')).toBeVisible();
   // 加入我家要登入；登入後回到同一張並完成
-  await page.click('[data-c9="save"]'); await expect(page.locator('#gsheet h3')).toHaveText('登入後就能加入我家');
+  await page.click('[data-c9="save"]'); await expect(page.locator('#gsheet h3')).toHaveText('登入後就能存到我家');
   await page.click('#gsheet [data-g="login"]'); await page.waitForTimeout(500);
   await tapDemo(page, '[data-demo="chen@example.com"]');
   await expect(page.locator('#view')).toContainText('你在高雄民族店', { timeout: 15000 });
-  await expect(page.locator('[data-c9="save"]')).toHaveText('已加入我家', { timeout: 10000 });
+  // 12/16 S89：登入後接著開「存到我家」抽屜，按「存起來」
+  await expect(page.locator('#s89sheet')).toBeVisible({ timeout: 10000 });
+  await page.click('#s89sheet [data-s89="ok"]');
+  await expect(page.locator('[data-c9="save"]')).toContainText('已存到我家', { timeout: 10000 });
   expect(errs).toEqual([]);
 });
 test('未登入按「用 LINE 傳送」也先問登入', async ({ page }) => {

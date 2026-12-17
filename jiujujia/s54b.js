@@ -187,7 +187,7 @@
     <section class="s60sec" id="s60-vid" data-s60="vid">${secHead('vid', '影音專區')}${chipRow('vid', NC.vid)}${vidCards(pick('vid', VIDS))}</section>
     <section class="s60sec" id="s60-act" data-s60="act">${secHead('act', '當期活動')}${chipRow('act', NC.act)}${actCards()}</section>
     <section class="s60sec" id="s60-comm" data-s60="comm">${secHead('comm', '揪居家社群')}${commPrev()}</section>`;
-  const tabBar = () => `<div class="s54btabs s60tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}">${l}</button>`).join('')}</div>`;
+  const tabBar = () => `<div class="s54btabs s60tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-s54b="tab|${k}" aria-selected="${st.tab === k}"${k === 'comm' ? ' class="s92c"' : ''}>${l}${k === 'comm' && !st.commSeen ? '<i class="s92d" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
   V.news = () => `${hdr('最新', { back: false, aplus: false })}<div class="scroll" style="padding-top:0">${tabBar()}${newsBody()}<div style="height:24px"></div></div>`;
   // ---------- 首頁（S60 12/13）：精選商品（沿用現行 App 九類）、分享好生活、影音專區、DM型錄 ----------
   const FEAT = [['電腦資訊', 'data-go="eshop"'], ['行動通訊', 'data-go="eshop"'], ['空調冷氣', 'data-escat="ac"'], ['大型家電', 'data-esp="wm_wh10"'], ['視聽娛樂', 'data-esp="tv_he43"'], ['生活家電', 'data-esp="dh_nwt6"'], ['健康美容', 'data-go="eshop"'], ['廚房家電', 'data-go="eshop"'], ['生活百貨', 'data-go="eshop"']];
@@ -218,6 +218,10 @@
   const s60jump = k => { const sc = document.querySelector('#view .scroll'), sec = document.getElementById('s60-' + k), tb = document.querySelector('#view .s60tabs'); if (!sc || !sec) return;
     st.tab = k; save(); s60mark(k); s60lock = Date.now() + 900; const zk = sc.getBoundingClientRect().height / (sc.offsetHeight || 1) || 1; // 電腦版外框有縮放，換算回實際捲動距離
     sc.scrollTo({ top: sc.scrollTop + (sec.getBoundingClientRect().top - (tb ? tb.getBoundingClientRect().bottom : sc.getBoundingClientRect().top)) / zk, behavior: 'smooth' }); };
+  // S92（12/17）：首頁功能選單新增可點的圖示（影音專區、當期活動 → 最新分頁；線上DM → 首頁 DM型錄）
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hgo]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.hgo;
+    if (k === 'dm') { const h = [...document.querySelectorAll('#view .s60sec h2')].find(x => x.textContent.includes('DM型錄')); if (h) { const sc = h.closest('.scroll'), sec = h.closest('section'); sc.scrollTo({ top: sc.scrollTop + sec.getBoundingClientRect().top - sc.getBoundingClientRect().top, behavior: 'smooth' }); }; return; }
+    const n = document.querySelector('[data-nav="news"]'); if (n) n.click(); let c = 0; const w = () => { if (document.getElementById('s60-' + k)) s60jump(k); else if (c++ < 20) setTimeout(w, 50); }; setTimeout(w, 50); }, true);
   const s60y = (sc, el) => sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top;
   let s60lock = 0; // 點分頁捲動途中不改底線，避免頁尾不夠長時跳到最後一段
   const s60mark = k => document.querySelectorAll('#view .s60tabs [data-s54b^="tab|"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s54b === 'tab|' + k)));
@@ -326,7 +330,7 @@
   view.addEventListener('click', e => {
     const t = e.target.closest('[data-s54b]'); if (!t) return;
     const [a, x, y] = t.dataset.s54b.split('|'); e.stopPropagation(); e.preventDefault();
-    if (a === 'tab') { if (document.querySelector('#view .s60tabs')) { s60jump(x); return; } st.tab = x; save(); rr(); return; }
+    if (a === 'tab') { if (x === 'comm' && !st.commSeen) { st.commSeen = 1; save(); document.querySelectorAll('.s92d').forEach(d => d.remove()); } if (document.querySelector('#view .s60tabs')) { s60jump(x); return; } st.tab = x; save(); rr(); return; }
     if (a === 'more') { if (x === 'comm') { go('cm'); return; } st.more = x; save(); go('newsx'); return; }
     if (a === 'hdm') { st.hdm = x; save(); rr(); return; }
     if (a === 'vdemo') { toast('示範內容：影片之後上架'); return; }
@@ -410,7 +414,8 @@
 .s60hb{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#F6F4F1;display:flex;flex-direction:column}.s60hb img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fff}
 .s60hb .bd{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}.s60hb small{color:var(--muted);font-size:13px}.s60hb b{font-size:20px;color:var(--ink)}.s60hb p{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}.s60hb .btn{margin:auto 0 0;width:auto;align-self:flex-start;padding:0 20px}.s60hb .soon{margin-top:auto;align-self:flex-start;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
 .s60tabs{position:sticky;top:0;z-index:5;justify-content:center;overflow-x:visible}
-.s60bn{display:block;width:calc(100% - 32px);margin:10px 16px 0;border-radius:12px;aspect-ratio:3.7/1;object-fit:cover;cursor:pointer}
+.s60bn{display:block;width:calc(100% - 32px);margin:10px 16px 0;border-radius:12px;aspect-ratio:1080/550;object-fit:cover;cursor:pointer}
+.s60tabs .s92c{position:relative}.s60tabs .s92c::before{content:"";position:absolute;inset:4px -6px;border-radius:50%;background:radial-gradient(closest-side,rgba(228,72,112,.28),rgba(228,72,112,.10) 65%,rgba(228,72,112,0));mix-blend-mode:multiply;pointer-events:none}.s60tabs .s92d{position:absolute;top:8px;right:-6px;width:8px;height:8px;border-radius:50%;background:#E0263C;box-shadow:0 0 0 2px #fff}
 .s60sec{background:var(--card);margin-top:10px;padding:14px 16px}
 .s60sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.s60sh h2,.s60h2{margin:0;font-size:18px}.s60sh button{border:0;background:none;font-size:14px;color:var(--ink);min-height:32px}.s60sh i{color:#D4003C;font-style:normal}
 .s60sub{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
@@ -473,7 +478,7 @@
 .s54bsm{font-size:12px;color:var(--muted);margin-bottom:2px}.s54btxt{margin-top:4px;font-size:14px;line-height:1.55}.s54bat{color:#1F4E86;margin-right:4px}
 .s54bjr{display:flex;gap:8px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px}.s54brep{background:var(--bg);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:12.5px;line-height:1.5}
 .s54bchk{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-size:15px;padding:0}.s54bchk.on{background:#1E6B3A;border-color:#1E6B3A;color:#fff}
-.s54bmore{flex:none;border:0;background:none;color:var(--muted);font-size:18px;min-width:32px;min-height:32px}.s54bmenu{display:flex;gap:12px;margin-top:4px}.s54bmenu button{border:1px solid var(--line);background:#fff;font-size:12.5px;min-height:32px;padding:0 10px;border-radius:6px}
+.s54bmore{flex:none;border:0;background:none;color:var(--muted);font-size:18px;width:36px;height:36px;min-width:36px;display:flex;align-items:center;justify-content:center;padding:0}.s54bmenu{display:flex;gap:12px;margin-top:4px}.s54bmenu button{border:1px solid var(--line);background:#fff;font-size:12.5px;min-height:32px;padding:0 10px;border-radius:6px}
 .s54bbar{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:10px 16px 14px}.s54bbar input{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:21px;padding:0 14px;font-size:14px;background:var(--bg)}.s54bres{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;font-size:14px}
 .s54bsec{background:var(--card);margin:0 0 8px;padding:14px 20px}.s54bsec p{margin:6px 0 0;font-size:14px;line-height:1.6}.s54bwho{display:flex;align-items:center;gap:12px}.s54bwho .grow{flex:1;min-width:0}.s54bwho b{font-size:17px}
 .s54bbtn{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;border-radius:6px}.s54bbtn.red{border-color:var(--brand);color:var(--brand);font-weight:600}.s54bbtn.on{border-color:#1E6B3A;color:#1E6B3A}

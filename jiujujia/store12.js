@@ -46,7 +46,7 @@
   // 日期照原本示範資料；c1 原本 2026/12/06 到期，已過期的會自動移到「票券紀錄」
   const DEMO = [
     { code: 'c1', kind: 'auto', scope: '施工費', tag: '揪居家會員', where_txt: 'App 預約適用', face: '$200', title: '施工費折 $200', note: '施工費滿 $800 可用', amount: 200, issued_at: '2026-12-01', expires_at: '2026-12-06' },
-    { code: 'c2', kind: 'store', scope: '周邊好禮', tag: '周邊好禮', where_txt: '試點門市領取', face: '1F 積木', title: '周邊好禮領取券｜揪揪一家人積木 1F', note: '完成 3 項任務兌換', amount: 0, issued_at: '2026-12-01', expires_at: '2027-06-30', source: '周邊好禮' },
+    { code: 'c2', kind: 'store', scope: '周邊好禮', tag: '周邊好禮', where_txt: '高雄三家試點門市領取', face: '1F 積木', title: '周邊好禮領取券｜揪揪一家人積木 1F', note: '完成 3 項任務兌換', amount: 0, issued_at: '2026-12-01', expires_at: '2027-06-30', source: '周邊好禮' },
     { code: 'c3', kind: 'store', scope: '居家安全商品', tag: '揪居家會員', where_txt: '門市、線上適用', face: '95 折', title: '居家安全商品 95 折', note: '夜燈、扶手、止滑；最多折 $300', amount: 300, issued_at: '2026-12-01', expires_at: '2026-12-31' },
     { code: 'c4', kind: 'auto', scope: '揪夜安組合包', tag: '揪夜安新客', where_txt: 'App 預約適用', face: '$100', title: '揪夜安組合包折 $100', note: '綁定門市發放', amount: 100, issued_at: '2026-12-01', expires_at: '2027-01-31' },
     { code: 'c5', kind: 'store', scope: '施工費', tag: '揪居家會員', where_txt: '門市適用', face: '9 折', title: '冷氣清洗 9 折', note: '冷氣清洗', amount: 0, issued_at: '2026-11-01', expires_at: '2026-11-30', used_at: '2026-11-20 15:10:00', used_note: '高雄民族店｜11/20 使用' }];

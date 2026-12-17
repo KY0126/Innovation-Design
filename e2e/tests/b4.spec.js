@@ -138,7 +138,7 @@ test('周邊好禮：完成 3 項二選一兌換聯名、已完成項數不減�
   await expect(page.locator('[data-cpsec="store"] ~ .rfcp [data-k4cx]')).toHaveCount(2);
   await page.click('[data-k4cx="c3"]');
   await expect(page.locator('#view')).toContainText('居家安全商品 95 折');
-  await expect(page.locator('[data-k4st]')).toHaveCount(4);
+  await expect(page.locator('[data-k4st]')).toHaveCount(3);
   await page.click('[data-k4cxgo]');
   await expect(page.locator('.rfcp[data-cpcode="c3"]')).toHaveCount(0);
   for (const f of ['brick/1F.jpg', 'brick/2F.jpg', 'brick/3F.jpg', 'brick/prog_0.jpg', 'brick/prog_3.jpg', 'brick/m_charm.jpg', 'brick/m_warm.jpg', 'brick/m_blanket.jpg', 'brick/m_cape.jpg', 'shop/rail.jpg', 'shop/mat.jpg']) expect((await page.request.get('/jiujujia/home/' + f)).status(), f).toBe(200);

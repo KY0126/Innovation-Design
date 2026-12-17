@@ -73,7 +73,7 @@
   // ---------- 狀態（換家就重設） ----------
   const home = () => (J.homeIs ? J.homeIs() : 'parents');
   let FORCE = null; // 12/06 對比圖借用：暫時換成指定的家，不動目前擺擺看的狀態
-  const ST = () => { if (FORCE) return FORCE; const h = home(); if (!S.bb || S.bb.home !== h) S.bb = { home: h, tpl: h === 'mine' ? 'C' : 'A', v: 0, night: false, pins: null, rw: true, sel: null, zoom: 1, tx: 0, ty: 0, cmp: false, cp: .5, walk: null, uid: 1 }; return S.bb; };
+  const ST = () => { if (FORCE) return FORCE; const h = home(); if (!S.bb || S.bb.home !== h) S.bb = { home: h, tpl: h === 'mine' ? 'C' : 'A', v: 0, night: false, pins: null, rw: true, sel: null, zoom: 1, tx: 0, ty: 0, cmp: false, cp: .5, walk: null, uid: 1, step: 1 }; return S.bb; };
   const TP = () => T[ST().tpl];
   const VV = () => VW[TP().order[ST().v]];
   function P(v, x, z, y = 0) { const h = v.H, w = h[6] * x + h[7] * z + 1; return [(h[0] * x + h[1] * z + h[2]) / w, (h[3] * x + h[4] * z + h[5]) / w + v.drop * (1 - y / 2.5)]; }
@@ -91,27 +91,33 @@
   }
 
   // ---------- 畫面 ----------
+  // S89（12/16 使用者定稿 S89-6）：擺擺看改三步驟 ① 擺放 ② 看效果 ③ 存起來；家改成一行（切換 ▾），看裝好的樣子放進第 2 步，不再蓋在上面
+  const STEPN = ['擺放', '看效果', '存起來'];
   V.bb = () => {
-    const s = ST(), t = TP(), nm = J.homeName ? J.homeName() : '長輩家';
-    return `${J.hdr('擺擺看｜' + esc(nm))}${J.homeBar ? J.homeBar() : ''}<div class="scroll bbsc"><div class="bb15" id="bb15" data-tpl="${s.tpl}">
-      <div class="bbbar"><span class="bbsum" data-bb="sum"></span><span class="bbseg"><button type="button" data-bbn="0">白天</button><button type="button" data-bbn="1">夜間</button></span></div>
+    const s = ST(), t = TP(), nm = J.homeName ? J.homeName() : '長輩家', st = s.step || 1;
+    return `${J.hdr('擺擺看｜' + esc(nm)).replace('‹ 返回', st > 1 ? '‹ 上一步' : '‹ 返回')}<div class="scroll bbsc"><div class="bb15" id="bb15" data-tpl="${s.tpl}" data-step="${st}">
+      <div class="bbhl" data-homebar="1"><span><small>擺在</small><b>${esc(nm)}</b></span><button type="button" class="bbhsw" data-hb="sw" aria-label="切換要擺的家">切換 ▾</button></div>
+      <div class="bbstp" role="list" aria-label="擺擺看三步驟" data-bb="stp">${STEPN.map((n, i) => `<span role="listitem" data-bbsn="${i + 1}"><i>${i + 1}</i>${n}</span>`).join('<em aria-hidden="true"></em>')}</div>
+      <div class="bbp1">
+      <div class="bbbar"><span class="bbsum" data-bb="sum"></span></div>
       <div class="bbmap" data-bb="map"><div class="bbstage" data-bb="stage"></div><div class="bbchips" data-bb="chips"></div>
         <div class="bbcoach" data-bb="coach">按住商品拖曳・兩指縮放</div>
-        <button type="button" class="bbpill" data-bbz="1" hidden style="position:absolute;right:10px;top:10px"></button>
+        <span class="bbseg bbvs"><button type="button" data-bbn="0">白天</button><button type="button" data-bbn="1">夜間</button></span>
+        <button type="button" class="bbpill" data-bbz="1" hidden style="position:absolute;right:10px;top:62px"></button>
         <div class="bbctl"><button type="button" class="bbpill dk" data-bbx="rot"><span data-bb="dots"></span> 換角度</button></div></div>
       <div class="s54cap">${window.JJJS54 ? window.JJJS54.CAP : ''}</div>
-      ${window.JJJS54 ? window.JJJS54.head(esc(nm) + '｜擺擺看', '把商品放進家裡看看', '') : ''}
       <div class="bbsheet" data-bb="sheet"></div>
       <div data-bb="acc"></div>
-      ${t.close ? closeHTML() : ''}
-      <p class="bbnote">效果圖為 AI 生成的公版${s.tpl}示意，燈號是試算；正式結果以居家安全檢核為準。</p>
-      <div class="s54bar two" data-s54bar="1"><button type="button" class="btn ghost" data-bbx="cmp">看裝好的樣子</button><button type="button" class="btn" data-bbx="savehome">存到我家</button></div></div></div>`;
+      <p class="bbnote">效果圖為 AI 生成的公版${s.tpl}示意，燈號是試算；正式結果以居家安全檢核為準。</p></div>
+      <div class="bbp2">${t.close ? closeHTML() : ''}<div class="bbemp2" data-bb="emp2"><img src="${pimg('light')}" alt=""><b>還沒擺任何商品</b><p>先回第 1 步，把要裝的東西點進家裡，再來看前後差別</p><button type="button" class="bbbtn bbfull" data-bbx="prev">回去擺放</button><button type="button" class="bblk" data-bbx="recv">或先看「揪夜安推薦組」裝好的樣子 ›</button></div></div>
+      <div class="bbp3" data-bb="p3"></div>
+      <div class="s54bar" data-s54bar="1" data-bb="nav"></div></div></div>`;
   };
   J.LOAD = J.LOAD || {};
   J.LOAD.bb = async () => { await load(); };
   if (J.NO_NAV && !J.NO_NAV.includes('bb')) J.NO_NAV.push('bb');
   // 從其他頁打開擺擺看：sku 帶一件商品進來（放到建議位置），room 帶房間名稱
-  J.openBB = async (o = {}) => { S.bbIn = o; S.stack.push('bb'); await J.LOAD.bb(); render(); };
+  J.openBB = async (o = {}) => { S.bbIn = o; if (S.bb) { S.bb.step = 1; S.bb.recv = 0; } S.stack.push('bb'); await J.LOAD.bb(); render(); };
 
   let R = null; // 目前掛載的根元素
   const $ = n => R && R.querySelector(`[data-bb="${n}"]`);
@@ -165,7 +171,7 @@
   function layer(v, pins, stt, showPins) { const s = ST(); return `<img src="${B}${v.img}" alt="${s.tpl === 'A' ? '長輩家公版 A 效果圖' : '子女家公版 C 效果圖'}"><svg viewBox="0 0 ${v.w} ${v.h}">${zonesSVG(v, stt)}${s.night || s.walk ? nightSVG(v, pins) : ''}${s.walk ? pathSVG(v) + walkerSVG(v) : ''}${showPins ? pinsSVG(v, pins) : ''}</svg>`; }
 
   function draw() {
-    if (!R || !R.isConnected) return; const s = ST(), t = TP(), v = VV(), f = fit(), stt = t.state(s.pins), ini = t.state([]); CURK = f.k * s.zoom;
+    if (!R || !R.isConnected) return; if ((ST().step || 1) !== 1) { stepUI(); return; } const s = ST(), t = TP(), v = VV(), f = fit(), stt = t.state(s.pins), ini = t.state([]); CURK = f.k * s.zoom;
     const st = $('stage'); st.style.width = v.w + 'px'; st.style.height = v.h + 'px'; st.style.transform = `translate(${f.ox + s.tx}px,${f.oy + s.ty}px) scale(${f.k * s.zoom})`;
     const AP = (s.cmp && !s.pins.length) ? recPins() : s.pins;
     let h = `<div class="bblay" style="width:${v.w}px;height:${v.h}px">${layer(v, AP, s.cmp ? t.state(AP) : stt, true)}</div>`;
@@ -176,7 +182,6 @@
     $('dots').innerHTML = t.order.map((_, i) => i === s.v ? '●' : '<span style="opacity:.35">●</span>').join('');
     const zb = R.querySelector('[data-bbz]'); zb.hidden = s.zoom < 1.05; zb.textContent = s.zoom.toFixed(1) + ' 倍｜全部'; const co = $('coach'); if (co) co.style.top = s.zoom < 1.05 ? '10px' : '52px';
     R.querySelectorAll('[data-bbn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.bbn === '1') === s.night)));
-    R.querySelector('[data-bbx="cmp"]').classList.toggle('dk', !!s.cmp);
     const ac = $('acc'); if (ac && window.JJJS54) { const K = window.JJJS54, on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; }); const ks = Object.keys(on);
       ac.innerHTML = K.acc([['bb_items', '已放進去的商品', `${s.pins.length} 件`, ks.length ? ks.map(k => `<div class="rw"><span>${FULL[k]}</span><span>${on[k]} 件</span></div>`).join('') : '還沒有放商品，點上面的商品就會放進家裡。'], ['bb_flow', '服務流程', '', K.flow()], ['bb_faq', '常見問題', '', K.faq()]]); }
     const mw = $('map'); mw.querySelectorAll('.bbcmpl,.bbcmph,.bbcmpt,.bbtip').forEach(e => e.remove());
@@ -188,7 +193,7 @@
       ch = `<span class="bbchip dk">${t.segn[sg]}</span>${sill ? '<span class="bbchip w">前方有門檻</span>' : ''}<span class="bbchip ${lit ? '' : 'w'}">${lit ? '有夜燈照到' : '這段沒有夜燈'}</span>`;
     }
     $('chips').innerHTML = ch;
-    sheet();
+    sheet(); stepUI();
   }
   function sheet() {
     const s = ST(), t = TP(), sh = $('sheet'), tot = s.pins.reduce((a, p) => a + price(p.k), 0), cnt = s.pins.length;
@@ -200,10 +205,71 @@
     const sel = s.pins.find(p => p.id === s.sel);
     if (sel) { sh.innerHTML = `<div class="bbselc"><img src="${pimg(sel.k)}" alt=""><div><b>${FULL[sel.k]}</b><br>${SIZE[sel.k]}（示意）｜按住可以拖</div></div>${window.JJJPROW ? window.JJJPROW.html({ 'AR 放現場': 'data-bbs="photo"', 分享給家人: 'data-go="share"' }) : '<button type="button" class="bbbtn g bbfull" data-bbs="photo" style="margin:0 0 10px">放進自家照片看看</button>'}<div class="bbtwo"><button type="button" class="bbbtn g" data-bbs="rm">移除</button><button type="button" class="bbbtn g" data-bbs="done">完成</button></div>`; return; }
     const on = {}; s.pins.forEach(p => { on[p.k] = (on[p.k] || 0) + 1; });
+    const tab = s.tray === 'list' ? 'list' : 'rec', mine = (s.picks || []), LK = [...new Set(mine.map(r => r.sku))];
+    const pc = k => { const sv = mine.filter(r => r.sku === k).reduce((a, r) => a + (r.qty || 1), 0); return `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已擺 ${on[k]}</em>` : '<i class="bbplus" aria-hidden="true">＋</i>'}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>${tab === 'list' && sv ? '存了 ' + sv : '$' + price(k).toLocaleString()}</small></button>`; };
     sh.innerHTML = `<div class="bbcap"><span>${s.rw ? `點一下放進${esc(J.homeName ? J.homeName() : '長輩家')}；按住商品可以拖` : '家人成員只能看，請長輩家的建立者調整'}</span>${s.home === 'parents' ? '<button type="button" data-bbs="optA">看正式檢核結果 ›</button>' : ''}</div>
-      <div class="bbtray">${SKUS.map(k => `<button type="button" class="bbpc ${on[k] ? 'on' : ''}" data-bbadd="${k}" ${s.rw ? '' : 'disabled'}>${on[k] ? `<em>已放 ${on[k]}</em>` : ''}<img src="${pimg(k)}" alt=""><b>${SHORT[k]}</b><small>$${price(k).toLocaleString()}</small></button>`).join('')}</div>
-      <div class="bbft"><div>我想買的 ${cnt} 件<b>$${tot.toLocaleString()}</b></div><button type="button" class="bbbtn" data-bbs="cart">加入購物車</button></div>
-      <button type="button" class="bbbtn g bbfull" data-bbs="store" ${cnt ? '' : 'disabled style="opacity:.5"'}>${s.home === 'parents' ? '看預估清單' : '預約到府丈量'}</button>`;
+      <div class="bbtab" role="tablist"><button type="button" role="tab" data-bbtr="rec" aria-selected="${tab === 'rec'}">揪夜安推薦</button><button type="button" role="tab" data-bbtr="list" aria-selected="${tab === 'list'}">我家清單${LK.length ? ' ' + LK.length : ''}</button></div>
+      ${tab === 'rec' ? `<div class="bbtray">${SKUS.map(pc).join('')}</div>` : LK.length ? `<div class="bbtray">${LK.map(pc).join('')}</div>` : `<div class="bbtre">${s.home === 'parents' ? '我家清單還沒有能擺的商品。在商品頁按「存到我家」，就會出現在這裡。' : '我家清單目前存長輩家的商品，切換到長輩家就看得到。'}</div>`}`;
+  }
+  // ---------- S89 三步驟：底欄、第 2 步看效果、第 3 步存起來 ----------
+  const roomOf = p => { const t = TP(); return Object.keys(t.rooms).find(n => inBox(p, t.rooms[n])) || ''; };
+  const spaceOf = r => ['臥室', '走道', '浴室', '客廳'].includes(r) ? r : '還沒想好';
+  const groups = () => { const s = ST(), G = {}; s.pins.forEach(p => { const g = G[p.k] || (G[p.k] = { k: p.k, q: 0, rooms: [] }); g.q++; const r = roomOf(p); if (r && !g.rooms.includes(r)) g.rooms.push(r); }); return SKUS.filter(k => G[k]).map(k => G[k]); };
+  function stepUI() {
+    if (!R || !R.isConnected) return; const s = ST(), st = s.step || 1, cnt = s.pins.length, tot = s.pins.reduce((a, p) => a + price(p.k), 0);
+    R.dataset.step = st;
+    R.querySelectorAll('[data-bbsn]').forEach(e => { const n = +e.dataset.bbsn; e.className = n === st || (st === 4 && n === 3) ? 'cur' : n < st ? 'ok' : ''; if (n === st) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
+    const bk = document.querySelector('#view .top .back'); if (bk) bk.textContent = st > 1 ? '‹ 上一步' : '‹ 返回';
+    const nav = $('nav'); if (!nav) return;
+    nav.className = 's54bar' + (st === 1 ? '' : ' two') + (st === 4 ? ' bbdone' : '');
+    if (st === 1) nav.innerHTML = `<div class="s54bl">已擺 ${cnt} 件<b>$${tot.toLocaleString()}</b></div><button type="button" class="btn" data-bbx="cmp">下一步：看效果</button>`;
+    else if (st === 2) nav.innerHTML = `<button type="button" class="btn ghost" data-bbx="prev">上一步</button><button type="button" class="btn" data-bbx="next3">下一步：存起來</button>`;
+    else if (st === 3) nav.innerHTML = `<button type="button" class="btn" data-bbx="dosave" ${cnt ? '' : 'disabled'}>存起來</button>`;
+    else nav.innerHTML = `<button type="button" class="btn bbw" data-bbs="store">${s.home === 'parents' ? '請店員報價' : '預約到府丈量'}</button><button type="button" class="btn ghost" data-bbx="list">查看我家清單</button><button type="button" class="btn ghost" data-bbs="cart">加入購物車</button>`;
+    // 第 2 步：裝好的樣子直接放在頁面裡（沒擺商品先顯示空狀態）
+    const xo = R.querySelector('[data-bb="xo"]'), emp = $('emp2');
+    if (st === 2) {
+      const show = cnt || s.recv; if (emp) emp.hidden = !!show;
+      if (xo) { xo.classList.add('inl'); xo.hidden = !show; if (show && !xo.classList.contains('on')) XO.open(false); }
+    } else if (xo && xo.classList.contains('on')) { XO.state.walk = null; xo.classList.remove('on'); }
+    const p3 = $('p3'); if (!p3) return;
+    if (st === 3) {
+      const G = groups(), ck = s.ck || (s.ck = { pos: true, list: true });
+      p3.innerHTML = `<div class="bbs3"><div class="bbsc3"><small>這次擺了</small>${G.length ? G.map(g => `<div class="bbgr"><img src="${pimg(g.k)}" alt=""><span><b>${SHORT[g.k]} × ${g.q}</b><small>${g.rooms.join('、') || '—'}</small></span><b>$${(price(g.k) * g.q).toLocaleString()}</b></div>`).join('') : '<p class="bbtre">還沒擺任何商品，先回第 1 步擺放</p>'}</div>
+        <div class="bbckh">要存什麼（都可以勾）</div>
+        <label class="bbck"><input type="checkbox" data-bbck="pos" ${ck.pos && s.rw ? 'checked' : ''} ${s.rw ? '' : 'disabled'}><span><b>擺放位置</b><small>${s.rw ? '下次打開擺擺看還在原位' : '家人成員只能看，不能改長輩家的擺放'}</small></span></label>
+        ${s.home === 'parents' ? `<label class="bbck"><input type="checkbox" data-bbck="list" ${ck.list ? 'checked' : ''}><span><b>商品存到我家清單</b><small>門市店員報價時看得到</small></span></label>` : ''}</div>`;
+    } else if (st === 4) {
+      const d = s.done || {};
+      p3.innerHTML = `<div class="bbs3"><div class="bbsc3 bbok"><div class="okc" aria-hidden="true">✓</div><b>存好了</b><p>${d.pos ? `擺放位置：${esc(J.homeName ? J.homeName() : '長輩家')}<br>` : ''}${d.list ? `我家清單：${esc(d.list)}` : ''}</p></div>
+        <div class="bbsc3"><b>下一步</b><p class="bbtre" style="text-align:left;margin:4px 0 0">店員報價前會看到你存的清單，也可以先自己加入購物車</p></div></div>`;
+    } else p3.innerHTML = '';
+  }
+  function setStep(n) {
+    const s = ST(); s.step = n; s.sel = null; s.walk = null;
+    if (n === 1) { stepUI(); requestAnimationFrame(() => draw()); } else stepUI();
+    const sc = R && R.closest('.scroll'); if (sc) sc.scrollTop = 0;
+  }
+  async function loadPicks() {
+    const s = ST(); if (!S.me || S.me.role !== 'family' || s.home !== 'parents') { s.picks = []; return; }
+    try { const d = await api('/home/picks'), hid = S.hh && S.hh.household && S.hh.household.id; s.picks = (d.picks || []).filter(r => SKUS.includes(r.sku) && (!hid || r.household_id === hid)); } catch (e) { s.picks = []; }
+  }
+  async function doSave(btn) {
+    const s = ST(), ck = s.ck || { pos: true, list: true }, G = groups(); if (!G.length) { toast('先放一件商品'); return; }
+    if (btn) btn.disabled = true; const done = { pos: false, list: '' };
+    try {
+      if (ck.pos && s.rw) { save(); done.pos = true; }
+      if (ck.list && s.home === 'parents') {
+        const c = await api('/card/' + G[0].k), H = c.homes || [], hid = S.hh && S.hh.household && H.some(h => h.id === S.hh.household.id) ? S.hh.household.id : (H[0] || {}).id;
+        if (!hid) throw new Error('先用家庭帳號登入，才能存到我家清單');
+        const by = {}; s.pins.forEach(p => { const k = p.k + '|' + spaceOf(roomOf(p)); by[k] = (by[k] || 0) + 1; });
+        for (const k of Object.keys(by)) { const [sku, space] = k.split('|'); await api('/home/picks', { method: 'POST', body: { sku, household_id: hid, space, qty: by[k], src: '擺擺看' } }); }
+        done.list = G.map(g => `${SHORT[g.k]} × ${g.q}${g.rooms.length ? '（' + g.rooms.join('、') + '）' : ''}`).join('、');
+        loadPicks();
+      }
+      if (!done.pos && !done.list) { toast('至少勾一項'); if (btn) btn.disabled = false; return; }
+      s.done = done; setStep(4);
+    } catch (e) { toast(e.message || '沒存成功，請再試一次'); if (btn) btn.disabled = false; }
   }
   function add(k) {
     const s = ST(); if (!s.rw) return; const sp = TP().spots[k], used = s.pins.filter(p => p.k === k).length, xy = sp[used % sp.length];
@@ -257,12 +323,17 @@
     mw.addEventListener('pointerup', up); mw.addEventListener('pointercancel', up);
     mw.addEventListener('wheel', e => { e.preventDefault(); setZoom(s.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
     root.addEventListener('click', e => {
-      const t = e.target.closest('[data-bbn],[data-bbx],[data-bbz],[data-bbadd],[data-bbs],[data-bbw],[data-bbst]'); if (!t) return; const d = t.dataset;
+      const t = e.target.closest('[data-bbn],[data-bbx],[data-bbz],[data-bbadd],[data-bbs],[data-bbw],[data-bbst],[data-bbtr]'); if (!t || t.disabled) return; const d = t.dataset;
       if (d.bbn) { s.night = d.bbn === '1'; draw(); if (s.night && !s.pins.some(p => p.k === 'light' || p.k === 'strip')) toast('還沒放夜燈：整條路都是暗的'); }
       else if (d.bbz) { s.zoom = 1; s.tx = s.ty = 0; draw(); }
-      else if (d.bbx === 'savehome') { if (!s.rw) toast('家人成員只能看，不能改長輩家的擺放'); else { save(); toast('已存到' + (J.homeName ? J.homeName() : '長輩家')); } }
+      else if (d.bbx === 'prev') setStep(Math.max(1, (s.step || 1) - 1));
+      else if (d.bbx === 'recv') { s.recv = 1; stepUI(); }
+      else if (d.bbx === 'next3') setStep(3);
+      else if (d.bbx === 'dosave') doSave(t);
+      else if (d.bbx === 'list') { if (J.S89) J.S89.openList(); }
+      else if (d.bbtr) { s.tray = d.bbtr; sheet(); }
       else if (d.bbx === 'rot') { s.v = (s.v + 1) % 4; s.zoom = 1; s.tx = s.ty = 0; frameFocus(); const st = $('stage'); st.style.opacity = .2; setTimeout(() => { draw(); st.style.opacity = 1; }, 120); }
-      else if (d.bbx === 'cmp') { if (TP().close) XO.open(false); else { s.cmp = !s.cmp; s.cp = .5; s.sel = null; s.walk = null; draw(); if (s.cmp) toast(s.pins.length ? '左右拖曳比較：左邊是裝好前' : '還沒放商品，右邊先用揪揪建議的 4 件'); } }
+      else if (d.bbx === 'cmp') { if (TP().close) setStep(2); else { s.cmp = !s.cmp; s.cp = .5; s.sel = null; s.walk = null; draw(); if (s.cmp) toast(s.pins.length ? '左右拖曳比較：左邊是裝好前' : '還沒放商品，右邊先用揪揪建議的 4 件'); } }
       else if (d.bbx === 'walk') { if (TP().close) XO.open(true); else if (s.walk) { s.walk = null; draw(); } else { s.walk = { d: 0, pause: false, t: performance.now() }; s.sel = null; s.cmp = false; walkTick(); } }
       else if (d.bbadd) add(d.bbadd);
       else if (d.bbs === 'rm') { s.pins = s.pins.filter(p => p.id !== s.sel); s.sel = null; draw(); save(); }
@@ -275,6 +346,8 @@
       else if (d.bbw === 'stop') { s.walk = null; draw(); }
       else if (d.bbst) { const L = segLen(), c = TP().cut, i = +d.bbst; s.walk.d = [0, L.slice(0, c[0]).reduce((a, b) => a + b, 0), L.slice(0, c[1]).reduce((a, b) => a + b, 0)][i]; draw(); }
     });
+    root.addEventListener('change', e => { const c = e.target.closest('[data-bbck]'); if (!c) return; const k = s.ck || (s.ck = { pos: true, list: true }); k[c.dataset.bbck] = c.checked; });
+    if (!s.picks) loadPicks().then(() => { if (R === root && root.isConnected && (s.step || 1) === 1) sheet(); });
     setTimeout(() => { const c = $('coach'); if (c) c.style.opacity = 0; }, 5000);
     if (TP().close) XO.mount(root);
     if (!s.framed) { s.framed = 1; frameFocus(); }
@@ -305,6 +378,11 @@
     const L = Object.entries(c).filter(([k]) => SH().BY[k]).map(([k, q]) => ({ sku: k, qty: q }));
     if (window.JJJCART && window.JJJCART.addCart && L.length) window.JJJCART.addCart(L, '擺擺看'); else toast('已加入購物車');
   }
+  // S89：頂列「‹ 上一步」：第 2 步以後回上一步，第 1 步才離開擺擺看
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#view .top [data-a="back"]'); if (!b || S.stack[S.stack.length - 1] !== 'bb' || !S.bb || (S.bb.step || 1) === 1 || !R || !R.isConnected) return;
+    e.preventDefault(); e.stopImmediatePropagation(); setStep(S.bb.step === 4 ? 3 : S.bb.step - 1);
+  }, true);
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => { if (v !== 'bb') { R = null; return; } const r = el.querySelector('#bb15'); if (r && !r.dataset.on) { r.dataset.on = '1'; if (!ST().pins) { ST().pins = []; load().then(() => { if (r.isConnected) draw(); }); } mount(r); } });
   window.addEventListener('resize', () => { if (R && R.isConnected) draw(); });
 
@@ -641,6 +719,25 @@
 .bbsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bbsteps button{border-radius:10px;padding:6px 8px;min-height:44px;font-size:13.5px;line-height:1.35;border:1px solid #E2DCD4;background:#fff;cursor:pointer;text-align:left;font-family:inherit;min-height:0;color:#2B2A2E}.bbsteps .on{border-color:#2F6FB0;background:#E6EEF7;color:#1C3F66}
 .bbnote{font-size:13px;color:#7A7680;margin:10px 16px 0;line-height:1.6}
 .bbxo{position:absolute;left:0;right:0;top:0;bottom:0;background:#14161C;display:none;flex-direction:column;z-index:20}.bbxo.on{display:flex}
+.bbxo.inl{position:relative;inset:auto;margin:0 12px;border-radius:16px;overflow:hidden;z-index:1}.bbxo.inl[hidden]{display:none}.bbxo.inl .xc,.bbxo.inl [data-xo="cart"]{display:none}.bbxo.inl .bbtwo{grid-template-columns:1fr}
+.bbxo.inl .xs{flex:none;aspect-ratio:942/990;min-height:0}.bb15[data-tpl="C"] .bbxo.inl .xs{aspect-ratio:950/963}
+.bb15[data-step="1"] .bbp2,.bb15[data-step="1"] .bbp3,.bb15:not([data-step="1"]) .bbp1,.bb15[data-step="2"] .bbp3,.bb15[data-step="3"] .bbp2,.bb15[data-step="4"] .bbp2{display:none}
+.bbhl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 20px;padding:8px 0 4px}.bbhl small{color:#6B6870;font-size:13px;margin-right:6px}.bbhl b{font-size:16px}
+.bbhsw{border:1px solid #E2DCD4;background:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:#2B2A2E}
+.bbstp{display:flex;align-items:center;margin:6px 20px 8px}.bbstp span{display:flex;align-items:center;gap:6px;font-size:14px;color:#9A949C;white-space:nowrap}.bbstp i{width:24px;height:24px;border-radius:50%;background:#D9D4CF;color:#fff;font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bbstp span.cur{color:#2B2A2E;font-weight:700}.bbstp span.cur i{background:#D4003C}.bbstp span.ok{color:#2B2A2E}.bbstp span.ok i{background:#2B2A2E}.bbstp em{flex:1;height:2px;background:#E2DCD4;margin:0 8px;min-width:12px}
+.bbvs{position:absolute;right:10px;top:10px;z-index:4}.bbvs button{min-height:36px;font-size:14px;padding:0 12px}
+.bbtab{display:flex;gap:4px;background:#F4F2EF;border-radius:10px;padding:3px;margin:6px 0 10px}.bbtab button{flex:1;min-height:38px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;font-weight:700;color:#6B6870;cursor:pointer}.bbtab button[aria-selected=true]{background:#fff;color:#2B2A2E;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bbtre{font-size:14px;color:#6B6870;line-height:1.6;text-align:center;margin:8px 0}
+.bbpc .bbplus{position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #D6D0C9;font-style:normal;font-size:15px;line-height:20px;color:#D4003C;font-weight:700}.bbpc.on img{border:2px solid #D4003C}.bbpc em{background:#D4003C}
+.bbemp2{margin:6px 12px;background:#fff;border-radius:16px;padding:24px 16px 14px;text-align:center;border:1px solid #ECE7E1}.bbemp2 img{height:60px;opacity:.5}.bbemp2 b{display:block;font-size:16px;margin-top:6px}.bbemp2 p{font-size:14px;color:#6B6870;margin:6px 0 4px;line-height:1.6}.bbemp2[hidden]{display:none}
+.bblk{display:block;width:100%;border:0;background:none;color:#6B6870;font:inherit;font-size:14px;margin-top:8px;min-height:40px;cursor:pointer}
+.bbs3{padding:4px 12px 0}.bbsc3{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;border:1px solid #ECE7E1}.bbsc3>small{color:#6B6870;font-size:13px}
+.bbgr{display:flex;align-items:center;gap:10px;margin-top:10px}.bbgr img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#F6F4F1}.bbgr span{flex:1}.bbgr span b{display:block;font-size:15px}.bbgr small{color:#6B6870;font-size:13px}
+.bbckh{color:#6B6870;font-size:13.5px;margin:12px 4px 8px}
+.bbck{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #ECE7E1;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}.bbck input{width:22px;height:22px;accent-color:#D4003C;margin:2px 0 0;flex:none}.bbck b{display:block;font-size:15px}.bbck small{color:#6B6870;font-size:13px}
+.bbok{text-align:center}.bbok .okc{width:52px;height:52px;border-radius:50%;background:#D4003C;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}.bbok b{font-size:17px}.bbok p{color:#6B6870;font-size:14px;line-height:1.7;margin:6px 0 0}
+.bb15 .s54bar .btn{min-height:48px;display:flex;align-items:center;justify-content:center}.s54bar.bbdone .btn.bbw{flex:0 0 100%}.s54bar.bbdone .btn.ghost{flex:1}
 .bbxo .xh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:#fff;white-space:nowrap}.bbxo .xh>div:first-child{min-width:0}.bbxo .xh b{font-size:16px}.bbxo .xh small{display:block;font-size:13px;color:#B9B4C0;font-weight:400}
 .bbxo .xc{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
 .bbxo .bbseg{border-color:#3A3D46}.bbxo .bbseg button{background:#22252D;color:#DDD;padding:0 12px;min-height:44px}.bbxo .bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
