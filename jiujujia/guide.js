@@ -1,4 +1,6 @@
 // 揪居家導覽（S67，2026/12/14 使用者「照這樣改」示意 S67 v7 與導覽文字稿 v1）
+// S93（12/17 使用者「照這樣改」）：App 改兩層。第一層＝登入後在首頁介紹主要功能（每次登入一次）；第二層＝點進某個功能才照真正的點擊順序教（每個功能每次登入一次）。
+// 泡泡改「上一步／下一步」，點遮罩不再往下走；點亮處的按鈕＝自己操作，導覽跟著走。關掉時提示右上角「導覽」鈕。企業管理端、門市電腦版照舊。
 // 先選一個功能（插畫卡片），導覽只走那一條：半透明遮罩挖洞＋對話泡泡；看完再問想了解哪個功能。
 // 流程依登入的帳號分開，流程中不登出、不換帳號；門市店員可在 App 與門市電腦版之間切換（同一個帳號）。
 // 舊版（右側說明面板、跨身分 27 步、「林媽媽家的一週」）封存在 舊版/2026-12-14_S67前/guide.js。
@@ -22,15 +24,42 @@
   // pg：哪個畫面（app／con 門市電腦版／adm 企業管理端）；nav：帶到哪裡；hl：亮哪裡（CSS 選擇器，或「~文字@往外找的選擇器」）
   // day：示範時間（store11.js 的 JJJDEMO），dl：泡泡上顯示的示範時間
   const FLOWS = {
-    safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', steps: [
-      { nav: ['home'], day: '1', hl: ['.hg1', '[data-hb="0"]'], say: '從首頁的<b>揪居家</b>進來，先做<b>5 分鐘居家診斷</b>。' },
-      { pre: async () => { J().tourGo(['home', 's70b'], 'parents'); }, day: '1', hl: ['.s70chiprow', '.s70ta'], say: '跟揪揪<b>說說看</b>爸媽的狀況，打字或按麥克風都可以，<b>不用填問卷</b>。' },
-      { pre: async () => { J().tourGo(['home', 's70c'], 'parents'); }, day: '1', hl: ['.s70shots', '.s70cons'], say: '照指定位置<b>拍照</b>，再用手機<b>AR 量測</b>走道寬、門檻高；手機不支援就手動輸入。' },
-      { pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 's70e'], 'parents'); }, day: '1', hl: ['.s70lsum', '.s70foot'], say: '揪揪只找出問題；燈號由<b>規則</b>判斷，你按<b>「對」</b>才算數。' },
-      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70f'], 'parents'); }, day: '1', hl: ['.s70sub', '.s70pgrid'], say: '看結果：<b>要裝哪些</b>、<b>前後照片</b>、<b>前後影片</b>，這裡先不顯示價格。' },
-      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 's70i'], 'parents'); }, day: '1', hl: ['.s70opt', '.s70share'], say: '價格到這裡才出現；選<b>請門市店員報價</b>，也可以<b>分享給家人</b>一起決定，再預約民族店。' },
+    // ---------- 第一層：首頁介紹（S93-7、S93-3～5） ----------
+    chenHome: { n: '首頁介紹', home: 1, as: 'chen@example.com', steps: [
+      { nav: ['home'], hl: ['#view .hgrid'], say: '<b>揪居家</b>幫爸媽家做安全評估。有<b>粉色光暈</b>的圖示都能點；<b>紅點</b>是揪居家新增的功能。' },
+      { nav: ['home'], hl: ['%#view .hgrid|50,18,74,51', '#view .hg2'], say: '買了之後的<b>保固、保養和報修</b>，都從這兩個圖示進去。' },
+      { nav: ['home'], hl: ['#view nav.nav button:last-child'], say: '<b>點數、折價券</b>和<b>當期活動</b>在會員中心。' },
+      { nav: ['home'], hl: ['#view .aifab'], say: '有問題隨時<b>問揪揪</b>，每一頁右下角都有。' },
+      { nav: ['home'], hl: ['#view .hhelp'], say: '想再看介紹，點右上角<b>「導覽」</b>；點進功能後，會再教你怎麼用。' },
     ] },
-    care: { n: '安裝進度與售後服務', sub: '報價確認、施工驗收、報修和健檢都在這裡', img: '67_導覽_安裝售後_v1.jpg', pos: 'center 55%', as: 'chen@example.com', steps: [
+    elderHome: { n: '首頁介紹', home: 1, big: 1, as: 'elder@example.com', steps: [
+      { nav: ['eldh'], hl: ['#view [data-s93h]', '#view [data-s93="pend"]'], say: '家人送來要您確認的事，都在<b>待確認</b>。' },
+      { nav: ['eldh'], hl: ['#view .s93e'], say: '<b>家裡的服務</b>看保固和保養；<b>今天誰會來</b>看師傅到哪了；想找女兒，按<b>打給女兒</b>。' },
+    ] },
+    advHome: { n: '首頁介紹', home: 1, as: 'advisor@example.com', steps: [
+      { nav: ['a1'], hl: ['#view [data-s93h]'], say: '今天的<b>行程、待核准、待派工</b>一眼看完，紅字是要先處理的。' },
+      { nav: ['a1'], hl: ['#view [data-s93g]'], say: '常用功能都在這<b>八格</b>：有光暈的最常用，紅點代表有待處理。' },
+      { nav: ['a1'], hl: ['#view .nexttrip'], say: '下一個行程在這裡；點<b>開始問診</b>後，會再教你怎麼做。' },
+    ] },
+    techHome: { n: '首頁介紹', home: 1, as: 'tech@example.com', steps: [
+      { nav: ['t1'], hl: ['#view [data-s93h]'], say: '今天幾張<b>工單</b>、揪揪排好的<b>車程</b>、<b>下一站</b>幾點，都在這裡。' },
+      { nav: ['t1'], hl: ['#view [data-s93g]'], say: '出發、打卡、施工步驟、完工拍照都在這<b>八格</b>。' },
+      { nav: ['t1'], hl: ['#view .card.focus'], say: '點開<b>今天的工單</b>，會再教你怎麼做。' },
+    ] },
+    // ---------- 第二層：點進功能才出現（照真正的點擊順序；下一步＝幫你按紅框按鈕並帶入示範資料） ----------
+    safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', on: ['m2'], steps: [
+      { nav: ['home', 'm2'], hl: ['#view [data-go="b1"]'], say: '<b>先評估、再改善、後關心</b>，現在在第 1 步。', act: '點「開始 AR 量測」' },
+      { pre: async () => { J().tourGo(['home', 'm2', 'b1'], 'parents'); }, hl: ['#view [data-a="loginChild"]'], say: '<b>不用填問卷</b>：說說看、拍照＋AR、看改善前後。', act: '點「開始評估」' },
+      { pre: async () => { J().tourGo(['home', 'm2', 's70b'], 'parents'); }, hl: ['.s70chiprow', '.s70ta'], say: '點標籤起個頭，<b>打字或按麥克風</b>都可以。', act: '點「下一步：拍照」' },
+      { pre: async () => { J().tourGo(['home', 'm2', 's70c'], 'parents'); }, hl: ['.s70shots', '.s70cons'], say: '照床邊、走廊、浴室門口拍 <b>3 張</b>，照片<b>不上傳</b>。', act: '點「下一步：AR 量測尺寸」' },
+      { pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70d'], 'parents'); }, hl: ['#view .s70mid', '#view .s70bar .btn'], say: '量<b>走道寬、門檻高</b>；手機不支援就直接輸入。', act: '點「下一步：確認揪揪看到的」' },
+      { pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70e'], 'parents'); }, hl: ['.s70lsum', '.s70foot'], say: '燈號由<b>規則</b>判斷，你按<b>「對」</b>才算數。', act: '逐項按「對／不對」後看結果' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 'm2', 's70f'], 'parents'); }, hl: ['#view .hplan', '#view .s70bar .btn'], say: '點地圖上的位置，看<b>那裡要裝什麼</b>。', act: '點「下一步：看改善前後」' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 'm2', 's70g'], 'parents'); }, hl: ['#view .s70sc > .s70card', '#view .s70bar .btn'], say: '照片和 3D 晚上，比較<b>改善前後</b>。', act: '點「下一步：看改善影片」' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 'm2', 's70h'], 'parents'); }, hl: ['#view .s70line', '#view .s70bar .btn'], say: '從臥室走到浴室，看<b>晚上的樣子</b>。', act: '點「下一步：決定要怎麼做」' },
+      { pre: async () => { await window.JJJS70.ensure('f'); J().tourGo(['home', 'm2', 's70i'], 'parents'); }, hl: ['.s70opt', '.s70share'], say: '<b>價格到這裡才出現</b>，可以先<b>分享給家人</b>商量，再預約民族店。', act: '點「預約門市報價」或「分享給家人」' },
+    ] },
+    care: { n: '安裝進度與售後服務', sub: '報價確認、施工驗收、報修和健檢都在這裡', img: '67_導覽_安裝售後_v1.jpg', pos: 'center 55%', as: 'chen@example.com', on: ['rb', 'mysvc'], steps: [
       // 門市報價卡在示範資料第 7 天才有（第 1 天的報價在另一戶），泡泡照文字稿標「第 1 天」
       { nav: ['home', 'm2', 'pl'], day: '7', dl: '1', hl: ['[data-s63q="1"]'], say: '門市送來<b>一張報價</b>：設備、安裝、工程都在裡面，可選<b>一次付清或以租代買</b>。' },
       { nav: ['home', 'm2', 'ch', 'ip'], day: '7', dl: '7', hl: ['.s4hd'], say: '安裝進度分<b>4 段</b>，已完成的段可以點開看當時的畫面與<b>驗收紀錄</b>。' },
@@ -39,14 +68,15 @@
       { nav: ['home', 'mysvc'], day: '180', dl: '180', pre: () => { const S = J().S; S.msT2 = 'care'; S.msS = 'all'; J().render(); }, hl: ['~系統依使用 11 年主動提醒，陳小姐一鍵預約', '[data-h2t="rep"]'], say: '系統主動提醒<b>冷氣清洗</b>；夜燈半年<b>健檢</b>先遠端檢查，異常才派師傅。' },
       { nav: ['home', 'cm'], day: '180', dl: '180', pre: boards, hl: ['.s54bwish'], say: '媽媽的一句話可以變成<b>揪心願</b>，別家也需要就按「我也需要」。' },
     ] },
-    shop: { n: '購物與會員優惠', sub: '看最新活動、選購商品、查點數和折價券', img: '67_導覽_購物會員_v1.jpg', pos: 'center 45%', as: 'chen@example.com', steps: [
-      { nav: ['home', 'news'], hl: ['#view .s60tabs'], say: '<b>最新</b>一頁滑到底，上方分頁點一下就跳到那一區。' },
-      { nav: ['home', 'cm'], pre: boards, hl: ['[data-s54b="csub|boards"]', '#view .s54bgh'], say: '在<b>社群看板</b>看其他家庭怎麼布置爸媽家。' },
-      { nav: ['home', 'eshop'], hl: ['.esyb'], say: '幫爸媽家選，直接進<b>揪夜安方案專區</b>，組合最多<b>85 折</b>。' },
-      { pre: () => { const S = J().S; S.esp = 'ac_hi36'; S.esz = false; S.es3d = false; J().tourGo(['home', 'eshop', 'esprod'], 'parents'); }, hl: ['[data-es="fit"]', '.esab'], say: '先用<b>AR 擺擺看</b>放進家裡，合適再加入購物車。' },
-      { nav: ['home', 'm1'], hl: ['.qi[data-go="pts"]', '.qi[data-go="cpn"], .qi[data-orig="折價券"]'], say: '<b>會員點數</b>和<b>折價券</b>都在這裡，結帳時可以直接用。' },
+    // S93-10：線上購物照「依空間逛」的點擊順序
+    shop: { n: '線上購物', sub: '依空間逛、看方案與評價、擺擺看、結帳用點數', img: '67_導覽_購物會員_v1.jpg', pos: 'center 45%', as: 'chen@example.com', on: ['eshop'], steps: [
+      { nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('cat'); J().render(); } }, hl: ['#view [data-s54c="tw|space"]', '#view [data-s54ctw]'], say: '三種逛法：<b>商品分類、品牌購物、依空間逛</b>。', act: '點「依空間逛」' },
+      { nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('space'); J().render(); } }, hl: ['#view [data-s54c="plan"]'], say: '已開放的空間：<b>揪夜安｜臥室到浴室</b>。', act: '點「揪夜安」' },
+      { pre: () => { J().S.scen = 0; J().tourGo(['home', 'eshop', 'x35d'], 'parents'); }, hl: ['#view [data-x35tab]', '#view [data-s59]'], say: '選組合、看價格；<b>評價</b>分頁看揪揪整理與師傅照片。', act: '點商品的「看商品頁」' },
+      { pre: () => { const S = J().S; S.esp = 'light'; S.esz = false; S.es3d = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['[data-es="fit"]', '.esab'], say: '先在長輩家<b>擺擺看</b>；往下看<b>評價與討論</b>，也可以直接問。', act: '點「加入購物車」' },
+      { pre: () => { J().tourGo(['home', 'eshop', 'cart'], 'parents'); }, hl: ['#view .scroll'], say: '結帳時可以用<b>會員點數和折價券</b>。', act: '點「結帳」' },
     ] },
-    advisor: { n: '案件與報價', sub: '看懂揪揪評估，一次報好價，請長輩本人確認', as: 'advisor@example.com', steps: [
+    advisor: { n: '案件與報價', sub: '看懂揪揪評估，一次報好價，請長輩本人確認', as: 'advisor@example.com', on: ['acases', 'a2'], steps: [
       { pg: 'app', nav: ['a1'], day: '1', hl: ['.nexttrip'], say: '今天的新案件：<b>林媽媽家</b>，AR 量到的尺寸和燈號已經帶進來。' },
       { pg: 'con', nav: { view: 'case', hid: 1, tab: 1 }, day: '1', hl: ['[data-tab="1"]', '~待現場確認@.panel'], say: '先讀懂燈號與理由；AI 判定不了的，列為<b>待現場確認</b>。' },
       { pg: 'con', nav: { view: 'case', hid: 1, tab: 5 }, day: '1', hl: ['~整合報價（編輯中）@.panel'], say: '設備、安裝與工程合成<b>一張報價</b>，每次修改都留下版本。' },
@@ -54,7 +84,7 @@
       { pg: 'con', nav: { view: 'case', hid: 3, tab: 7 }, day: '1', hl: ['~工作包與施工順序@.panel'], say: '工作包排好順序：<b>先動工、再安裝設備、最後長輩驗收</b>。' },
       { pg: 'app', nav: ['a1'], day: '1', hl: ['[data-s50diff]'], say: '吳師傅回報的<b>現場差異</b>在「待確認」：<b>核准</b>就通知師傅與家人，<b>退回</b>要寫原因。' },
     ] },
-    tech: { n: '工單與驗收', sub: '只看自己的工單，照圖施工，請長輩驗收', as: 'tech@example.com', steps: [
+    tech: { n: '工單與驗收', sub: '只看自己的工單，照圖施工，請長輩驗收', as: 'tech@example.com', on: ['tc', 't2'], steps: [
       { nav: ['t1'], day: '1', hl: ['.card.focus', '~師傅只看得到工單所需資訊'], say: '只看得到<b>自己今天的工單</b>；完整地址出發當天才顯示。' },
       { day: '1', pre: clockIn, hl: ['.tmapc', '[data-tgrp]'], say: '施工圖只標<b>順序號碼</b>，顏色代表狀態，點開分區就看到要做什麼。' },
       { day: '1', pre: async () => { await clockIn(); const S = J().S; S.topen = '玄關'; S.tsel = 'pin:D2'; J().render(); }, hl: ['.trow.sel', '[data-a="tDiffGo"]'], say: '大門是鋁框，AI 帶出<b>背膠固定、不鑽孔</b>；現場不符就直接<b>回報差異</b>。' },
@@ -70,6 +100,8 @@
   };
   Object.values(FLOWS).forEach(f => f.steps.forEach(s => { s.pg = s.pg || (f.as === 'manager@example.com' ? 'adm' : 'app'); }));
   const SETS = { 'chen@example.com': ['safety', 'care', 'shop'], 'advisor@example.com': ['advisor'], 'tech@example.com': ['tech'], 'manager@example.com': ['hq'] };
+  const HOME = { 'chen@example.com': 'chenHome', 'elder@example.com': 'elderHome', 'advisor@example.com': 'advHome', 'tech@example.com': 'techHome' }; // S93：App 第一層
+  const HOMEV = { chenHome: 'home', elderHome: 'eldh', advHome: 'a1', techHome: 't1' };
   // ---------- 樣式（S67 v7；灰字用 #6f676c，字級 12～13px 時對白底對比 ≥ 4.5:1） ----------
   const css = document.createElement('style');
   css.textContent = `
@@ -113,6 +145,12 @@
 #jgB .jg-ln{display:block;flex:1 1 auto;height:2px!important;min-height:0;background:#e4dfe1;min-width:6px;margin:0;padding:0;border:0;border-radius:0}
 #jgB .jg-say{margin:0}
 #jgB .jg-f{text-align:right;font-size:14px;color:#6f676c;margin-top:6px}
+#jgB{cursor:default}#jgB .jg-act{margin-top:6px;font-size:13.5px;color:#6f676c}#jgB .jg-act:before{content:"下一步＝";color:#D4003C;font-weight:700}
+#jgB .jg-nv{display:flex;gap:10px;margin-top:12px}#jgB .jg-nv button{flex:1;min-height:44px;border-radius:22px!important;border:1.5px solid #D4003C!important;color:#D4003C!important;font-size:15px!important;font-weight:700;text-align:center!important}#jgB .jg-nv .jg-nx{background:#D4003C!important;color:#fff!important}#jgB .jg-nv button:disabled{border-color:#ddd!important;color:#bbb!important;cursor:default}
+#jgB.jg-big{font-size:22px}#jgB.jg-big .jg-nv button{min-height:52px;font-size:18px!important}
+#jgHint{position:fixed;z-index:10011;pointer-events:none}#jgHint .rg{position:fixed;border:3px solid #D4003C;border-radius:20px;animation:jgBl .5s ease-in-out 4 alternate}#jgHint .bb{position:fixed;width:250px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;font:14px/1.5 "Noto Sans TC",system-ui,sans-serif;color:#2b2b2b}#jgHint .bb img{width:40px;height:40px;border-radius:50%;flex:none;background:#fbf3e4}#jgHint .bb b{color:#D4003C}#jgHint .bb small{display:block;color:#6f676c;font-size:12px}#jgHint .tl{position:fixed;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+@keyframes jgBl{from{opacity:1}to{opacity:.15}}
+@media (prefers-reduced-motion:reduce){#jgHint .rg{animation:none}}
 #jgB .jg-tail{position:absolute;width:20px;height:20px;background:#fff;transform:rotate(45deg)}
 #jgD{position:absolute;background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);box-sizing:border-box}
 #jgD h3{margin:2px 0 4px;font-size:20px;line-height:1.4}#jgD .jg-g{color:#6f676c;font-size:13px}
@@ -154,6 +192,11 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
   function findAll(spec) {
     if (!spec) return [];
     const vis = e => e.getClientRects().length;
+    if (spec[0] === '%') { // S93：圖片裡的區域（百分比），例：%#view .hgrid|50,18,74,51
+      const [sel, box] = spec.slice(1).split('|'), base = [...document.querySelectorAll(sel)].find(vis); if (!base) return [];
+      const [x0, y0, x1, y1] = box.split(',').map(Number);
+      return [{ getBoundingClientRect: () => { const r = base.getBoundingClientRect(); return { left: r.left + r.width * x0 / 100, top: r.top + r.height * y0 / 100, right: r.left + r.width * x1 / 100, bottom: r.top + r.height * y1 / 100, width: r.width * (x1 - x0) / 100, height: r.height * (y1 - y0) / 100 }; }, getClientRects: () => base.getClientRects(), scrollIntoView: o => base.scrollIntoView(o) }];
+    }
     if (spec[0] === '+') return [...document.querySelectorAll(spec.slice(1))].filter(vis);
     if (spec[0] !== '~') { const e = [...document.querySelectorAll(spec)].find(vis); return e ? [e] : []; }
     const [txt, up] = spec.slice(1).split('@'); let best = null, ba = 1e12;
@@ -179,7 +222,13 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     return { ids: SETS['manager@example.com'], login: 'manager@example.com' };
   }
   // ---------- 畫面元件 ----------
-  let root = null, live = null, mode = '', busy = false, tok = 0, shownAt = 0, lastFocus = null, cur = null, placeT = 0;
+  let root = null, live = null, mode = '', busy = false, tok = 0, shownAt = 0, lastFocus = null, cur = null, placeT = 0, curHoles = [];
+  // S93：這次登入看過哪些（sessionStorage；登出或換帳號就重來）
+  const SES = 'jjj_g_ses';
+  const ses = () => { try { return JSON.parse(sessionStorage.getItem(SES) || 'null'); } catch (e) { return null; } };
+  const sesMark = (email, id) => { const o = ses(); const v = o && o.e === email ? o : { e: email, s: [] }; if (!v.s.includes(id)) v.s.push(id); try { sessionStorage.setItem(SES, JSON.stringify(v)); } catch (e) {} };
+  const sesHas = (email, id) => { const o = ses(); return !!(o && o.e === email && o.s.includes(id)); };
+  const curV = () => { const k = J() && J().S && J().S.stack; return k && k[k.length - 1]; };
   function ensure() {
     if (root) return;
     root = document.createElement('div'); root.id = 'jgRoot'; root.hidden = true; document.body.appendChild(root);
@@ -270,7 +319,8 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     let b = document.getElementById('jgB');
     if (!b) { b = document.createElement('div'); b.id = 'jgB'; b.setAttribute('role', 'dialog'); b.tabIndex = -1; root.appendChild(b); }
     b.setAttribute('aria-label', `導覽：${f.n}`);
-    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${circles(i, N)}<p class="jg-say">${s.say}</p><div class="jg-f">點畫面任一處繼續</div>`;
+    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${circles(i, N)}<p class="jg-say">${s.say}</p>${s.act && PAGE === 'app' ? `<div class="jg-act">${s.act}</div>` : ''}<div class="jg-nv"><button type="button" data-t="prev" ${i ? '' : 'disabled aria-disabled="true"'}>上一步</button><button type="button" class="jg-nx" data-t="next">${i === N - 1 ? '完成' : '下一步'}</button></div>`;
+    b.classList.toggle('jg-big', !!f.big);
     place();
   }
   // 遮罩挖洞＋泡泡位置：目標下方放得下就放下方，否則放上方；太高的目標只亮出泡泡放得下的那一段
@@ -298,7 +348,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     Object.assign(b.style, { left: left + 'px', top: top + 'px' });
     const tl = b.querySelector('.jg-tail'), below = anc && top >= anc.bottom - 2, above = anc && top + bh <= anc.top + 2;
     if (tl) { if (!below && !above) tl.style.display = 'none'; else { tl.style.display = ''; tl.style.left = Math.max(14, Math.min(cx - left - 10, W - 34)) + 'px'; tl.style.top = below ? '-9px' : ''; tl.style.bottom = below ? '' : '-9px'; } }
-    maskDraw(holes); placeX();
+    curHoles = holes; maskDraw(holes); placeX();
   }
   function maskDraw(H) {
     const m = document.getElementById('jgMask'); if (!m) return;
@@ -311,7 +361,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     if (mode !== 'step' || !cur || busy) return; if (Date.now() - shownAt < 250) return;
     const f = FLOWS[cur.id], n = cur.i + d;
     if (n < 0) return;
-    if (n >= f.steps.length) { markSeen(cur.id); restoreT3(); LS.del(K_FLOW); LS.del(K_STEP); LS.del(DS); done(cur.id); return; }
+    if (n >= f.steps.length) { markSeen(cur.id); restoreT3(); LS.del(K_FLOW); LS.del(K_STEP); LS.del(DS); if (PAGE === 'app') { tok++; hideUI(); openBtn(true); return; } done(cur.id); return; }
     LS.set(K_STEP, String(n)); step();
   }
   function onClick(e) {
@@ -320,12 +370,55 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     if (t === 'close' || t === 'off') { e.stopPropagation(); return stop(); }
     if (t === 'skip') { e.stopPropagation(); return chooser(); }
     if (b && b.dataset.flow) { e.stopPropagation(); return pick(b.dataset.flow); }
-    if (mode === 'step') { e.stopPropagation(); go(1); }
+    if (t === 'next') { e.stopPropagation(); return go(1); }
+    if (t === 'prev') { e.stopPropagation(); return go(-1); }
+    // S93-7：點遮罩不再往下走；點在亮處（紅框）＝自己按那個按鈕，導覽跟著走
+    if (mode === 'step' && e.target.id === 'jgTap') { e.stopPropagation(); passThrough(e.clientX, e.clientY); }
+  }
+  function passThrough(x, y) {
+    if (!cur || busy) return; const h = curHoles[0]; if (!h || x < h.left || x > h.right || y < h.top || y > h.bottom) return;
+    const f = FLOWS[cur.id], i = cur.i; root.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, y); root.style.pointerEvents = '';
+    if (!el) return;
+    if (f.home) { markSeen(cur.id); tok++; LS.del(K_FLOW); LS.del(K_STEP); hideUI(); openBtn(true); el.click(); return; } // 第一層：點了就去那個功能（第二層會接著出現）
+    tok++; busy = true; el.click();
+    setTimeout(() => { busy = false; if (i + 1 >= f.steps.length) { markSeen(cur && cur.id || ''); LS.del(K_FLOW); LS.del(K_STEP); hideUI(); openBtn(true); return; } LS.set(K_STEP, String(i + 1)); step(); }, 700);
   }
   // 關閉：整個導覽關掉（含 Escape），之後從「導覽與展示」或「導覽」按鈕再打開
-  function stop() { tok++; busy = false; restoreT3(); LS.del(K_FLOW); LS.del(K_STEP); LS.del(DS); LS.set(OFF, '1'); hideUI(); openBtn(true); if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); }
+  // S93-2：App 不再永久關掉（每次登入還會出現一次），並提示右上角「導覽」鈕的位置
+  function stop() { tok++; busy = false; restoreT3(); const was = mode; LS.del(K_FLOW); LS.del(K_STEP); LS.del(DS); if (PAGE !== 'app') LS.set(OFF, '1'); hideUI(); openBtn(true); if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); if (PAGE === 'app' && was) hint(); }
+  function hint() {
+    const old = document.getElementById('jgHint'); if (old) old.remove();
+    const btn = [...document.querySelectorAll('#view .hhelp, #jgOpen')].find(e => e.getClientRects().length); if (!btn) return;
+    const r = btn.getBoundingClientRect(), d = document.createElement('div'); d.id = 'jgHint'; d.setAttribute('role', 'status');
+    const bw = 250, bl = Math.max(8, Math.min(r.right - bw, innerWidth - bw - 8)), bt = r.bottom + 14;
+    d.innerHTML = `<span class="rg" style="left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 4}px;height:${r.height + 4}px"></span><span class="tl" style="left:${r.left + r.width / 2 - 7}px;top:${bt - 6}px"></span><div class="bb" style="left:${bl}px;top:${bt}px"><img src="${IMG}67_導覽_揪揪頭像_v1.jpg" alt=""><span>想再看導覽，隨時點右上角的<b>「導覽」</b><small>每次登入也會再出現一次</small></span></div>`;
+    document.body.appendChild(d); say('想再看導覽，隨時點右上角的「導覽」');
+    const off = () => { d.remove(); document.removeEventListener('click', off, true); };
+    setTimeout(() => document.addEventListener('click', off, true), 0); setTimeout(off, 5000);
+  }
   function restoreT3() { const v = LS.get(T3); if (v == null) return; if (v) LS.set('jjj_rw', v); else LS.del('jjj_rw'); LS.del(T3); }
-  function start() { LS.del(OFF); chooser(); }
+  function start() {
+    LS.del(OFF); const h = document.getElementById('jgHint'); if (h) h.remove();
+    if (PAGE !== 'app' || !J() || !J().S || !J().S.me) return chooser();
+    const e = J().S.me.email, v = curV(), sub = Object.keys(FLOWS).find(k => FLOWS[k].as === e && (FLOWS[k].on || []).includes(v));
+    const id = sub || HOME[e]; if (!id) return chooser(); // 其他帳號：照舊提示沒有導覽
+    run(id);
+  }
+  // 直接開始某一條（S93：不再先選三張功能卡）
+  async function run(id) { if (busy) return; LS.set(K_FLOW, id); LS.set(K_STEP, '0'); LS.del(DS); await who(); if (me) sesMark(me.email, id); step(); }
+  // S93-1／S93-7：登入後進首頁出第一層；點進功能出第二層；每次登入各一次
+  function auto(v) {
+    if (PAGE !== 'app' || LS.get(OFF) || busy || (root && !root.hidden) || LS.get(K_FLOW)) return;
+    const S = J() && J().S; if (!S) return;
+    if (!S.me) { try { sessionStorage.removeItem(SES); } catch (e) {} return; }
+    const e = S.me.email, h = HOME[e];
+    let id = null;
+    if (h && HOMEV[h] === v && !sesHas(e, h)) id = h;
+    else { const k = Object.keys(FLOWS).find(x => FLOWS[x].as === e && (FLOWS[x].on || []).includes(v)); if (k && !sesHas(e, k) && sesHas(e, h || '')) id = k; else if (k && !h) id = k; }
+    if (!id) return;
+    sesMark(e, id); setTimeout(() => { if (curV() === v && !(root && !root.hidden) && !busy) run(id); }, 700);
+  }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => auto(v));
   document.addEventListener('keydown', e => {
     if (!root || root.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); return; }
@@ -371,7 +464,9 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
   const begin = () => {
     mergeDemo();
     if (LS.get(OFF)) { openBtn(true); return; }
-    if (FLOWS[LS.get(K_FLOW)]) step(); else chooser();
+    if (FLOWS[LS.get(K_FLOW)]) { step(); return; }
+    if (PAGE === 'app') { openBtn(true); auto(curV()); return; } // S93-1：App 沒登入（登入頁）不跳；登入後由畫面掛勾 auto() 決定
+    chooser();
   };
   setTimeout(begin, 1400);
 })();

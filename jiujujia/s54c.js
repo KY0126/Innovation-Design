@@ -69,8 +69,20 @@
   const tagOf = it => it.win && pubOn() ? '年度好物' : it.jj ? '揪居家適用' : '';
   const brandPage = () => `<div class="s54cbc">${BRANDS.map(b => `<button type="button" class="${st.brand === b ? 'on' : ''}" data-s54c="brand|${b}" aria-pressed="${st.brand === b}">${b}</button>`).join('')}</div>
     ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好物' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
-  const spacePage = () => `<div class="s54csp"><button type="button" class="s54cspc" data-s54c="plan"><img src="pk/p_nightlight.jpg" alt=""><span><b>揪夜安｜臥室到浴室</b><small>感應夜燈、扶手、防滑</small><span class="pr">組合價 <b>$3,399</b> 起</span></span></button>
-    ${ratingBlock(false, '')}<button type="button" class="s54cbtn" data-s54c="plan">看方案</button></div><div class="s54cnote" style="padding:10px 20px">廚房、洗衣陽台、客廳等空間陸續開放</div>`;
+  // S93-11：依空間逛改成格局公版「自己挑」的版型（已開放／陸續開放兩段、虛線），用揪字頭方案名；三種檢視：空間卡片｜長輩困擾｜家的平面圖
+  const SP = [['yna', '揪夜安', '臥室到浴室', '半夜起床一路有光、不滑倒', 'j0', 1, '半夜起床怕跌倒', [35, 44]], ['food', '揪食光', '廚房', '爐火、瓦斯、用電有人看著', 'j1', 0, '煮飯忘了關火', [24, 68]], ['tog', '揪團聚', '客廳', '視訊、室溫、每週一通電話', 'j2', 0, '想常看到爸媽', [70, 66]], ['fresh', '揪清爽', '陽台洗衣', '洗好一次收、不用爬高', 'j3', 0, '爬高曬衣服', null], ['all', '揪全家', '全屋', '臥室、廚房、客廳、陽台一次規劃', 'j4', 0, '想一次顧好整個家', null]];
+  const spImg = p => `<span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span>`;
+  const spCard = p => p[5] ? `<button type="button" class="tplc" data-s54c="plan"><span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span><span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span><span class="muted">組合價 $3,399 起｜${avg.toFixed(1)}★</span></button>`
+    : `<div class="tplc dev" aria-disabled="true">${spImg(p)}<span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span></div>`;
+  const spRow = (p, t, s2) => p[5] ? `<button type="button" class="row" data-s54c="plan">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>已開放</em></button>` : `<div class="row dev" aria-disabled="true">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>陸續開放</em></div>`;
+  const spacePage = () => {
+    const v = st.spv || 'c', O = SP.filter(p => p[5]), D = SP.filter(p => !p[5]);
+    const seg = `<div class="seg" role="tablist">${[['c', '空間卡片'], ['p', '長輩困擾'], ['m', '家的平面圖']].map(([k, l]) => `<button type="button" role="tab" class="${v === k ? 'on' : ''}" aria-selected="${v === k}" data-s54c="spv|${k}">${l}</button>`).join('')}</div>`;
+    const body = v === 'c' ? `<p class="lead">點進去看要裝什麼、評價和價格。</p><div class="sec">已開放（${O.length}）</div><div class="tplg">${O.map(spCard).join('')}</div><div class="tplhr"></div><div class="sec">陸續開放（${D.length}）</div><div class="tplg">${D.map(spCard).join('')}</div>`
+      : v === 'p' ? `<p class="lead">從爸媽最常遇到的困擾找方案。</p><div class="sec">已開放（${O.length}）</div>${O.map(p => spRow(p, p[6], `${p[1]}｜${p[2]}`)).join('')}<div class="tplhr" style="margin-bottom:4px"></div><div class="sec">陸續開放（${D.length}）</div>${D.map(p => spRow(p, p[6], `${p[1]}｜${p[2]}`)).join('')}`
+      : `<p class="lead">在林媽媽家的平面圖上看，每個空間有哪個方案；紅色＝已開放。</p><div class="map"><img src="home/tpl/A_2d.png" alt="林媽媽家平面圖">${SP.filter(p => p[7]).map(p => p[5] ? `<button type="button" class="pin on" data-s54c="plan" style="left:${p[7][0]}%;top:${p[7][1]}%">${p[1]}<small>${p[2]}</small></button>` : `<span class="pin" style="left:${p[7][0]}%;top:${p[7][1]}%">${p[1]}<small>${p[2]}</small></span>`).join('')}</div><div class="sec" style="padding-top:14px">這個格局沒有的空間</div>${SP.filter(p => !p[7]).map(p => spRow(p, `${p[1]}｜${p[2]}`, p[3])).join('')}`;
+    return `<div class="s54csp sp4" data-s54csp="1">${seg}${body}</div>`;
+  };
   const shopTabs = () => `<div class="s54ctabs" data-s54ctw="1">${[['cat', '商品分類'], ['brand', '品牌購物'], ['space', '依空間逛']].map(([k, l]) => `<button type="button" role="tab" data-s54c="tw|${k}" aria-selected="${st.tw === k}">${l}</button>`).join('')}</div>`;
 
   // ---------- 揪心願頁（B3／B11）：沿用原型的心願資料（wall 的 S.topics、wl2d 的做法卡）與 stage2 的標籤、進度條 ----------
@@ -153,7 +165,7 @@
   const circ = (n, state) => `<span class="s54ccr ${state}">${n}</span>`;
   const circRow = (items, cur, cls) => `<div class="s54cstp ${cls || ''}">${items.map(([t, sub], i) => { const n = i + 1, s = n < cur ? 'dn' : n === cur ? 'cu' : 'td'; return `<div class="c">${circ(n, s)}<div class="t ${s}">${t}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }).join('')}</div>`;
   const nVoted = () => CATS.filter(c => st.votes[c[0]]).length;
-  window.JJJS54C = { voted: () => nVoted() };
+  window.JJJS54C = { voted: () => nVoted(), tab: (x) => { st.tw = x; save(); } }; // S93-10：導覽切換線上購物分頁
   const catCard = c => {
     const [id, name, desc, ops] = c, v = st.votes[id], sel = st.pick[id] || v;
     return `<div class="card s54cac" data-s54ccat="${id}"><div class="hd"><b>${name}</b><span class="muted">${v ? '已投' : '還沒投'}</span></div><div class="muted">${desc}｜單選</div>
@@ -235,6 +247,7 @@
     const t = e.target.closest('[data-s54c]'); if (!t) return;
     const [a, x, y] = t.dataset.s54c.split('|'); e.stopPropagation(); e.preventDefault();
     if (a === 'tw') { st.tw = x; save(); rr(); return; }
+    if (a === 'spv') { st.spv = x; save(); rr(); return; }
     if (a === 'brand') { st.brand = x; save(); rr(); return; }
     if (a === 'plan') { S.scen = 0; go('x35d'); return; }
     if (a === 'zone') { S.scen = 0; go('x35d'); return; }
@@ -272,7 +285,14 @@
     const s = document.createElement('style'); s.id = 's54cCss'; s.textContent = `
 .s54ctabs{display:flex;gap:18px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}.s54ctabs.eq{gap:0;padding:0}.s54ctabs.eq button{flex:1;text-align:center}
 .s54ctabs button{padding:10px 0;min-height:44px;font-size:15px;color:var(--muted);border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}.s54ctabs button small{display:block;font-size:11px;color:var(--muted);font-weight:400}.s54ctabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--brand)}
-.s54csp{padding:12px 20px 0}.s54csp .s54cbtn{margin-top:10px}.s54cspc{display:flex;gap:12px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px 14px 0 0;padding:14px;box-sizing:border-box}.s54cspc img{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}.s54cspc small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0}.s54cspc .pr{display:block;font-size:13px}.s54cspc .pr b{color:var(--brand)}
+.s54csp{padding:0 0 16px}.sp4 .lead{font-size:13px;color:var(--muted);padding:10px 20px 0;margin:0}
+.sp4 .seg{display:flex;gap:8px;padding:12px 20px 0}.sp4 .seg button{flex:1;min-height:0;padding:9px 0;border-radius:22px;border:1.5px solid #E8E4E0;background:#fff;font-size:13.5px;color:#555;font-weight:600;margin:0;width:auto}.sp4 .seg button.on{border-color:#D4003C;background:#FFF6F8;color:#D4003C}
+.sp4 .tplc .ph{width:100%;aspect-ratio:1;border-radius:8px;display:block;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .tplc.dev{filter:grayscale(1);opacity:.5;cursor:default}
+.sp4 .row{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px;margin:0 20px 10px;width:calc(100% - 40px);box-sizing:border-box;text-align:left;font:inherit;color:inherit}.sp4 .row.dev{filter:grayscale(1);opacity:.5}
+.sp4 .row .ph{width:72px;height:72px;border-radius:8px;flex:none;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .row .m{flex:1;min-width:0}
+.sp4 .row b{display:block;font-size:15px}.sp4 .row small{font-size:12px;color:var(--muted)}.sp4 .row em{margin-left:auto;font-style:normal;font-size:11px;border-radius:8px;padding:2px 7px;background:#FDE7EC;color:#D4003C;white-space:nowrap}.sp4 .row.dev em{background:#eee;color:#888}
+.sp4 .map{position:relative;margin:4px 20px 0;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px}.sp4 .map img{width:100%;display:block}
+.sp4 .pin{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #bbb;color:#888;border-radius:14px;font-size:12px;padding:3px 9px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15);min-height:0;margin:0;width:auto}.sp4 .pin.on{background:#D4003C;border-color:#D4003C;color:#fff}.sp4 .pin small{font-weight:400;opacity:.85;margin-left:3px}
 .s54csp .s54crate{background:var(--card);padding:4px 14px 8px;border-radius:0 0 14px 14px}.s54cbtn{display:block;width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--brand);border-radius:6px;background:#fff;color:var(--brand);font-weight:700;font-size:15px;margin:0}.s54csp{background:none}.s54csp>.s54cspc,.s54csp>.s54crate{display:block}
 .s54crate{background:var(--card)}.s54chd{display:flex;align-items:baseline;gap:6px;padding:10px 0 4px}.s54chd .n{font-size:26px;font-weight:700;line-height:1}.s54chd .st{color:#F5B400;font-size:15px}.s54chd .t{font-weight:600;font-size:14px}.s54clnk{border:0;background:none;color:var(--brand-ink);font-size:13px;padding:4px 0;min-height:32px;margin-left:auto}.s54crule .s54clnk,.s54cnote .s54clnk{margin-left:6px}
 .s54cdist{display:grid;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);min-height:24px;text-align:left}.s54cdist span:last-child{text-align:right}.s54cdist .trk{display:block;height:8px;border-radius:4px;background:#EEE8E6;overflow:hidden}.s54cdist .trk span{display:block;height:100%;background:#F5B400}.s54cdist.on{color:var(--ink);font-weight:600}
