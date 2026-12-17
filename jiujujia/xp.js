@@ -53,7 +53,7 @@
     const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT, { acceptNode: n => /(擴展期|延伸期)開放/.test(n.nodeValue) && !/(擴展期|延伸期)開放[^，。；]{0,2}[的時]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     let n; while ((n = w.nextNode())) hits.add(n.parentElement);
     view.querySelectorAll('[data-xp]').forEach(mark); // S20 模板：整張卡蓋遮罩
-    view.querySelectorAll('[data-rb="soon"], .pad3 .tg').forEach(el => { if (!el.classList.contains('tg') || /擴展期|延伸期/.test(el.textContent)) hits.add(el); });
+    view.querySelectorAll('[data-rb="soon"], .pad3 .tg').forEach(el => { if (!el.classList.contains('tg') || /擴展期|延伸期|陸續開放/.test(el.textContent)) hits.add(el); });
     hits.forEach(el => {
       if (!el || el.closest('#jg') || el.closest('.xp')) return;
       const tagLike = /\brtag\b|\btg\b|\btag\b/.test(el.className || '') && el.textContent.trim().length <= 8;

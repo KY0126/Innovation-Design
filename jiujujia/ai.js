@@ -21,6 +21,8 @@
     let pos = `bottom:${navH + 10}px`;
     if (under) { const vb = view.getBoundingClientRect(), nt = view.querySelector('nav.nav').getBoundingClientRect().top; pos = `bottom:${Math.round(vb.bottom - nt) + 6}px;left:12px;right:auto`; }
     view.insertAdjacentHTML('beforeend', `<div class="aifab" style="${pos}"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
+    // 12/17 S96：揪問 AI 在右下、底欄上方；底欄在捲動區裡時，底欄前留 76px 空白，最後一段內容（例如人數＋鈕）可以捲到揪揪上方，不會被蓋住
+    if (bar && bar.parentElement && bar.parentElement.classList.contains('scroll') && !bar.previousElementSibling?.classList.contains('aisp')) bar.insertAdjacentHTML('beforebegin', '<div class="aisp" aria-hidden="true" style="height:76px"></div>');
     // 12/17 S96：方案頁底欄上方的「居家改善／清洗／安裝」切換鈕是之後才畫上的，畫完再把揪問 AI 往上移到它上方（仍靠右）
     if (bar) setTimeout(() => { const fab = view.querySelector('.aifab'), sw = view.querySelector('.s54seg'); if (!fab || !sw) return; const vb = view.getBoundingClientRect(), sr = sw.getBoundingClientRect(), fr = fab.getBoundingClientRect(); if (sr.height && fr.bottom > sr.top && fr.top < sr.bottom) fab.style.bottom = Math.round(vb.bottom - sr.top) + 8 + 'px'; }, 60);
     const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = bar ? '16px' : '128px'; // 有固定底欄時不另留空白，底欄才會貼在導覽上方
