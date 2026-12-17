@@ -277,16 +277,17 @@
   }
   // S93-12：頁內分頁（黏在頂列下方），點了跳到該段；滑動時亮目前那段
   const X35TAB = [['介紹', '[data-x35sec="0"]'], ['選組合', '[data-s59]'], ['說明', '[data-s54acc]'], ['評價 4.5★', '[data-s54crev],[data-s54ask]']]; // 照頁面由上到下的順序
+  let x35lock = [0, 0]; // 按分頁後的捲動不要被自動判斷蓋掉（跳到最後一段時頁面捲不到頂）
   const x35y = (sc, el) => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
   const x35on = (k) => document.querySelectorAll('#view [data-x35t]').forEach((b, n) => { b.classList.toggle('on', n === k); b.setAttribute('aria-selected', n === k); });
   document.addEventListener('click', e => {
     const t = e.target.closest('#view [data-x35t]'); if (!t) return;
     const k = +t.dataset.x35t, sc = document.querySelector('#view .scroll'), el = sc && sc.querySelector(X35TAB[k][1]), tb = sc && sc.querySelector('[data-x35tab]');
-    if (!el) return; sc.scrollTop = k ? x35y(sc, el) - tb.offsetHeight - 4 : 0; x35on(k);
+    if (!el) return; x35lock = [k, Date.now()]; sc.scrollTop = k ? x35y(sc, el) - tb.offsetHeight - 4 : 0; x35on(k);
   });
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, view) => {
     if (v !== 'x35d') return; const sc = view.querySelector('.scroll'), tb = sc && sc.querySelector('[data-x35tab]'); if (!tb) return;
-    sc.addEventListener('scroll', () => { const y = sc.scrollTop + tb.offsetHeight + 8; let on = 0; X35TAB.forEach(([, q], k) => { const el = sc.querySelector(q); if (k && el && x35y(sc, el) <= y) on = k; }); x35on(on); }, { passive: true });
+    sc.addEventListener('scroll', () => { if (Date.now() - x35lock[1] < 900) return x35on(x35lock[0]); const y = sc.scrollTop + tb.offsetHeight + 8; let on = 0; X35TAB.forEach(([, q], k) => { const el = sc.querySelector(q); if (k && el && x35y(sc, el) <= y) on = k; }); x35on(on); }, { passive: true });
   });
   const planPage = c => {
     const K = window.JJJS54, b = B59[sel59()];

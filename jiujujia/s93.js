@@ -55,7 +55,8 @@
     const k = [['行程', L ? L.length : '—'], ['待核准', H ? diffs : '—', diffs > 0], ['待派工', K ? K.dispatch : '—']];
     const html = hero('advisor', S.me.name || '門市店員', `${S.me.store || '全部門市'}｜${(H && H.today) || today()}`, k) + grid([
       ['doc', '開始問診', 'case', 1, 0], ['warn', '現場差異', 'diff', 1, diffs > 0], ['cal', '今日到府', 'visit', 0, 0], ['case', '案件', 'go|acases', 0, 0],
-      ['add', '代客建檔', 'go|acr', 0, 0], ['qr', '掃 QR 核銷', 'go|astamp', 0, 0], ['phone', '給長輩確認', 'elder', 0, 0], ['ai', '揪問 AI', 'ai', 0, 0]]);
+      ['add', '代客建檔', 'go|acr', 0, 0], ['qr', '掃 QR 核銷', 'go|astamp', 0, 0], ['phone', '給長輩確認', 'elder', 0, 0], ['ai', '家人提問', 'go|s93ask', 0, askN() > 0]]);
+    askLoad();
     const st = sc.querySelector(':scope > .step'); if (st) st.remove();
     sc.insertAdjacentHTML('afterbegin', html);
   }
@@ -81,6 +82,25 @@
       <div class="s93e" data-s93g="1"><button type="button" class="${Pn ? 'red' : ''}" data-s93="pend">${svg('check')}待確認<small>${Pn} 件</small></button><button type="button" data-s93="svc">${svg('home')}家裡的服務<small>保固、保養</small></button><button type="button" data-s93="who">${svg('person')}今天誰會來<small>師傅到哪了</small></button><button type="button" data-s93="call">${svg('call')}打給${esc(own === '陳小姐' ? '女兒' : own)}<small>${esc(own)}</small></button></div>`;
     const lo = sc.querySelector('[data-a="logout"]'); if (lo) { lo.className = 's93lo'; lo.closest('.pad') && (lo.closest('.pad').style.textAlign = 'center'); }
   }
+  // ---------- 門市店員：家人提問（家人在 App 問門市、商品頁私訊；同一份 /api/svc/orders，電腦版「訊息」也看得到） ----------
+  const Q = { L: null, t: 0, busy: 0 };
+  const askN = () => Q.L ? Q.L.filter(o => !o.reply).length : 0;
+  function askLoad(force) {
+    if (Q.busy || (!force && Date.now() - Q.t < 4000)) return;
+    Q.busy = 1; J.api('/svc/orders').then(d => { const n0 = askN(), had = !!Q.L; Q.L = (d.orders || []).filter(o => o.kind === 'ask'); Q.t = Date.now(); Q.busy = 0;
+      const top = S.stack[S.stack.length - 1]; if (top === 's93ask' || (top === 'a1' && (!had || askN() !== n0))) J.render(); }).catch(() => { Q.busy = 0; Q.L = Q.L || []; Q.t = Date.now(); });
+  }
+  J.V.s93ask = () => {
+    askLoad();
+    const L = Q.L, row = o => `<div class="card" data-s93q="${esc(o.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.household)}</b><span class="muted" style="font-size:.82em">${esc(o.created)}</span></div>
+      <div class="muted" style="font-size:.82em;margin:2px 0 6px">${esc(o.topic || '其他')}</div><div>${esc(o.desc || o.title)}</div>
+      ${o.reply ? `<div style="margin-top:8px;background:#F6F4F5;border-radius:10px;padding:8px 10px;font-size:.92em"><span class="muted">${esc(o.replyBy || '門市')}回覆：</span>${esc(o.replyText || '已回覆')}</div>`
+        : `<div style="display:flex;gap:8px;margin-top:10px"><input class="fld" data-s93qt="${esc(o.id)}" placeholder="輸入回覆" style="margin:0;flex:1"><button type="button" class="btn" data-s93="qrep|${o.hid}|${esc(o.id)}" style="width:auto;margin:0;padding:0 16px">回覆</button></div>`}</div>`;
+    return `${J.hdr('家人提問')}<div class="scroll" style="padding-top:12px">
+      <div class="muted" style="font-size:.85em;margin:0 20px 10px">家人在 App 按「問門市」送來的問題；回覆後 App 與 LINE 會通知家人。電腦版「訊息」是同一份</div>
+      ${!L ? '<div class="card muted">載入中…</div>' : L.length ? L.filter(o => !o.reply).concat(L.filter(o => o.reply)).map(row).join('') : '<div class="card muted">目前沒有家人送來的問題。</div>'}
+      ${window.JJJS93C ? window.JJJS93C.staffHtml() : ''}<div style="height:24px"></div></div>`;
+  };
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, view) => {
     if (!S.me) return;
     if (v === 'a1' && S.me.role === 'advisor') advisor(view);
@@ -93,6 +113,8 @@
     const t = e.target.closest('#view [data-s93]'); if (!t) return;
     e.stopPropagation(); e.preventDefault();
     const [a, x] = t.dataset.s93.split('|'), q = s => document.querySelector('#view ' + s), click = s => { const el = q(s); if (el) { el.click(); return true; } return false; };
+    if (a === 'qrep') { const id = t.dataset.s93.split('|')[2], inp = q(`[data-s93qt="${window.CSS.escape(id)}"]`), tx = inp ? inp.value.trim() : ''; if (!tx) return J.toast('請輸入回覆');
+      return J.api('/svc/act', { method: 'POST', body: { a: 'reply', hid: +x, id, r: 'ans', text: tx } }).then(() => { J.toast('已回覆，家人的 App 會收到通知'); askLoad(1); }).catch(er => J.toast(er.message)); }
     if (a === 'go') return J.go(x);
     if (a === 'ai') return click('.aib') || J.go('ai');
     if (a === 'case') return click('[data-a="advCase"]') || J.go('acases');

@@ -96,17 +96,20 @@
     const done = view.querySelector('[data-a="tDone"]');
     if (done && n < 3) { done.disabled = true; const hb = view.querySelector('.hintbar'); if (hb) hb.textContent = '請完成全部安裝步驟與 3 樣回傳'; else if (sum) sum.insertAdjacentHTML('beforebegin', '<div class="hintbar">請先傳齊 3 樣回傳</div>'); }
   }
-  const DIFFS = [
-    { id: 'd1', h: '林媽媽家｜吳師傅', t: '床邊插座位置不同，改用電池型夜燈', fee: 0, lv: '輕微｜可繼續施工' },
-    { id: 'd2', h: '林媽媽家｜吳師傅', t: '浴室門是推拉門，感應器改用夾式固定', fee: 300, lv: '需暫停｜等你核准' }
-  ];
+  // S93：現場差異改讀資料庫（/api/advisor/home 的 diffs，師傅 App 回報的同一份），核准／退回走 /api/advisor/diffs/:id，和首頁「待核准」數字一致
+  const PKN = { A: '關懷設備安裝', B: '夜間照明', S: '設備檢修' };
   function diffCard() {
-    const d = st.diff || {}, open = DIFFS.filter(x => !d[x.id]);
-    return `<div class="card s50diff" data-s50diff="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>現場差異</b><span class="muted" style="font-size:.85em">待處理 ${open.length}</span></div>
-      ${DIFFS.map(x => `<div class="s50dr"><div class="muted" style="font-size:.85em">${x.h}｜${x.lv}</div><div>${esc(x.t)}${x.fee ? `<span class="muted">｜加價 NT$${x.fee}</span>` : ''}</div>
-        ${d[x.id] ? `<div class="muted" style="font-size:.88em;margin-top:4px">${d[x.id] === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期並通知家人｜原因：' + esc((st.diffWhy || {})[x.id] || '')}</div>` : st.diffAsk === x.id ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('')}
+    // 資料庫只回待審核的差異；剛處理完的留在本機最多 3 筆，讓店員看得到結果
+    const D = (S.ahome && S.ahome.diffs) || [], P = D.filter(x => x.status === '待審核'), seen = new Set(D.map(x => String(x.id)));
+    const L = P.concat(D.filter(x => x.status !== '待審核')).concat((st.diffDone || []).filter(x => !seen.has(String(x.id)))).slice(0, Math.max(3, P.length));
+    return `<div class="card s50diff" data-s50diff="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>現場差異</b><span class="muted" style="font-size:.85em">待處理 ${P.length}</span></div>
+      ${L.length ? L.map(x => `<div class="s50dr" data-s50dr="${x.id}"><div class="muted" style="font-size:.85em">${esc(x.household || '')}｜${esc(x.by || '')}｜${x.level === '暫停' ? '需暫停｜等你核准' : '輕微｜可繼續施工'}</div><div>${esc(PKN[x.pkg] || '')}${x.pin ? '｜' + esc(x.pin) : ''}：${esc(x.text)}</div>
+        ${x.status !== '待審核' ? `<div class="muted" style="font-size:.88em;margin-top:4px">${x.status === '已核准' ? '已核准，已通知師傅與家人' : '已退回'}${x.review_note ? '｜' + esc(x.review_note) : ''}</div>` : st.diffAsk === String(x.id) ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:6px">目前沒有師傅回報的現場差異。</div>'}
       <div class="muted" style="font-size:.85em;margin-top:6px">折讓或加價超過 500 元，由門市主管在企業平台核准。</div></div>`;
   }
+  const diffAct = (id, ok, note) => J.api('/advisor/diffs/' + id, { method: 'POST', body: { action: ok ? 'approve' : 'reject', note } }).then(async () => {
+    const x = ((S.ahome && S.ahome.diffs) || []).find(d => String(d.id) === String(id));
+    if (x) st.diffDone = [Object.assign({}, x, { status: ok ? '已核准' : '已退回', review_note: note || '' })].concat((st.diffDone || []).filter(d => String(d.id) !== String(id))).slice(0, 3); S.ahome = await J.api('/advisor/home'); st.diffAsk = null; save(); toast(ok ? '已核准，已通知師傅與家人' : '已退回，請師傅改期並通知家人'); render(); }).catch(er => toast(er.message));
 
   // ---------- 第一批｜步驟 3：施工條件、長照補助提示、到府複量 ----------
   const SITE = [['s_plug', '插座位置', ['床邊有', '走道有', '都沒有', '現場待確認']], ['s_wall', '牆面材質', ['磁磚', '油漆牆', '木作', '現場待確認']], ['s_lvl', '門檻高度', ['沒有門檻', '2 公分內', '超過 2 公分', '現場待確認']], ['s_who', '主要決策者', ['長輩本人', '子女', '配偶', '一起決定']]];
@@ -176,13 +179,21 @@
   };
   // S52：問門市（一對一私訊，附商品小卡；參考蝦皮聊聊的商品卡）
   V.chat = () => {
-    const id = st.chatP || 'yna', x = PRODS[id], M = st.chatM || [['s', '您好，我是高雄民族店門市店員王小明。這個方案想先了解哪裡？']];
+    // S93：私訊改成真的「問門市」單（jjj_rb，kind:'ask'），門市電腦版「訊息」看得到、回覆後這裡顯示
+    const id = st.chatP || 'yna', Q = askOrds(id);
+    const M = [['s', '您好，我是高雄民族店門市店員王小明。這個方案想先了解哪裡？']];
+    Q.forEach(o => { M.push(['u', o.desc || o.title]); M.push(o.reply ? ['s', (o.replyText || '已回覆') , 'b4', o.replyBy] : ['w', '已送到高雄民族店，店員回覆後 App 和 LINE 會通知你']); });
     return `${hdr('問門市｜王小明')}<div class="scroll" style="padding-top:12px">
       <div class="muted" style="font-size:.85em;margin:0 20px 8px">私訊只有你和門市看得到；門市會在營業時間內回覆。想問大家的經驗，請到揪居家社群</div>
       <div class="card">${prodCard(id)}</div>
-      <div class="s52msgs">${M.map(([w, t, a]) => `<div class="s52m ${w === 'u' ? 'u' : 's'}"><div>${esc(t)}</div>${a ? `<button type="button" class="btn ghost" data-go="${a}" style="margin:8px 0 0;min-height:40px">預約到府評估</button>` : ''}</div>`).join('')}</div>
+      <div class="s52msgs">${M.map(([w, t, a, by]) => w === 'w' ? `<div class="muted" data-s52wait="1" style="font-size:.82em;text-align:center;margin:4px 0 10px">${esc(t)}</div>` : `<div class="s52m ${w === 'u' ? 'u' : 's'}"${by ? ' data-s52rep="1"' : ''}>${by ? `<div class="muted" style="font-size:.78em">${esc(by)}回覆</div>` : ''}<div>${esc(t)}</div>${a ? `<button type="button" class="btn ghost" data-go="${a}" style="margin:8px 0 0;min-height:40px">預約到府評估</button>` : ''}</div>`).join('')}</div>
       </div><div class="pad s52in" style="padding-bottom:12px;background:var(--bg)"><input class="fld" id="chatT" placeholder="輸入想問的事，例如：老公寓可以裝嗎？"><button type="button" class="btn" data-s50="chatgo" style="width:auto;margin:0;padding:0 16px">送出</button></div>`;
   };
+  const RB = 'jjj_rb', rbL = () => { try { return JSON.parse(localStorage.getItem(RB) || '{}'); } catch (e) { return {}; } };
+  const askOrds = id => (rbL().orders || []).filter(o => o.kind === 'ask' && o.prod === id).sort((a, b) => a.id < b.id ? -1 : 1);
+  const askSend = (id, tx) => { const d = rbL(), now = new Date(), p2 = n => String(n).padStart(2, '0'), nm = (PR(id) || {}).n || '方案';
+    const o = { id: 'Q' + now.getTime(), kind: 'ask', ty: 'care', prod: id, topic: '問商品：' + nm, q: tx.slice(0, 24), title: nm + '：' + tx.slice(0, 40), desc: tx.slice(0, 200), created: p2(now.getMonth() + 1) + '/' + p2(now.getDate()), reply: null };
+    d.orders = (d.orders || []).concat([o]); try { localStorage.setItem(RB, JSON.stringify(d)); } catch (e) { } return o; };
   // 家人端：門市代填的評估（同一戶家人共用）
   V.acrv = () => {
     const d = st.acr || {}, A = d.ans || {};
@@ -262,17 +273,23 @@
     { id: 'p5', b: 'svc', k: '評價', prod: 'acw', by: '李小姐', badge: '已認證施工', t: '冷氣清洗：準時、會拍清洗前後照片', body: '師傅先鋪防水布，洗完傳了前後對比照，30 天內有問題可以回來找。', rep: [['門市', '王小明｜高雄民族店', '謝謝！有任何問題 30 天內直接在「我的服務」報修。']], n: 6 },
     { id: 'p6', b: 'ac', k: '問答', by: '訪客', badge: '未認證', t: '這牌子冷氣是不是很吵？', body: '看網路上有人說很吵。', rep: [], n: 1 }
   ];
-  const posts = () => (st.posts || []).concat(SEED);
+  // S93：家人發的貼文改存資料庫（store13.js /api/comm，前端快取 comm.js），門市、師傅回覆的留言算進「回覆」
+  const CM = () => window.JJJCOMM;
+  const REPR = { 門市店員: '門市', 師傅: '師傅', 總部: '官方' };
+  const uposts = () => !CM() ? [] : CM().posts().map(p => ({ id: p.id, b: p.b, k: p.k, prod: p.prod || undefined, by: p.name + (p.role ? '｜' + p.role : ''), badge: p.k === '評價' ? '已認證施工' : '', t: p.t, body: p.body, fold: p.fold, stars: p.stars, mine: p.mine, uid: p.uid, name: p.name, role: p.role, at: p.at,
+    rep: (p.rep || []).concat(CM().cms(p.id).filter(c => c.staff).map(c => [REPR[c.role] || '門市', c.name + (c.store ? '｜' + String(c.store).replace(/^Digital City\s*/, '') : ''), c.text])), n: CM().helpN(p.id) }));
+  const posts = () => uposts().concat(SEED);
   // S52：心願看板（沿用原本的「大家的心願」頁）；看板分頁共用
   const boardTabs = b => `<div class="seg s50seg" role="tablist" aria-label="看板">${BOARDS.map(([k, l]) => `<button type="button" role="tab" data-s50="board|${k}" aria-selected="${b === k}" aria-pressed="${b === k}">${l}</button>`).join('')}<button type="button" role="tab" data-go="wall" data-s52wish="1" aria-selected="${b === 'wish'}" aria-pressed="${b === 'wish'}">心願</button></div>`;
   const PRODS = { yna: { n: '揪夜安組合包', p: '組合價 $3,399 起', img: 'pk/p_nightlight.jpg', go: 'x35d' }, acw: { n: '冷氣深層清洗', p: '單台示範價', img: 'pk/p_doorsensor.jpg', go: 'rb' } };
-  const prodCard = (id, small) => { const x = PRODS[id]; if (!x) return ''; return small ? `<span class="s52pchip">附方案：${esc(x.n)}</span>` : `<div class="s52pc"><img src="${x.img}" alt=""><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="muted" style="font-size:.85em">${esc(x.p)}</div></div><button type="button" class="btn" data-go="${x.go}" style="width:auto;margin:0;padding:8px 14px;min-height:40px">看方案</button></div>`; };
+  const PR = id => PRODS[id] || (window.JJJCOMM && window.JJJCOMM.prod(id)) || null;
+  const prodCard = (id, small) => { const x = PR(id); if (!x) return ''; return small ? `<span class="s52pchip">附方案：${esc(x.n)}</span>` : `<div class="s52pc"><img src="${x.img}" alt=""><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="muted" style="font-size:.85em">${esc(x.p)}</div></div><button type="button" class="btn" ${x.attr || `data-go="${x.go}"`} style="width:auto;margin:0;padding:8px 14px;min-height:40px">${x.attr && /esp/.test(x.attr) ? '看商品' : '看方案'}</button></div>`; };
   const tagOf = p => p.badge ? `<span class="tag${p.badge === '未認證' ? ' s50dim' : ''}">${esc(p.badge)}</span>` : '';
   V.cm = () => {
     const b = st.board || 'night', pf = st.prodF, L = posts().filter(p => pf ? p.prod === pf : p.b === b);
     return `${hdr('揪居家社群')}<div class="scroll" style="padding-top:10px">
       <div style="margin:0 20px 10px">${boardTabs(pf ? '' : b)}</div>
-      ${pf ? `<div class="card s52pf" data-s52pf="1"><span>與「${esc(PRODS[pf].n)}」相關的貼文</span><button type="button" class="zlink" data-s50="prodf|">看全部</button></div>` : ''}
+      ${pf ? `<div class="card s52pf" data-s52pf="1"><span>與「${esc((PR(pf) || { n: '商品' }).n)}」相關的貼文</span><button type="button" class="zlink" data-s50="prodf|">看全部</button></div>` : ''}
       <button type="button" class="card row s50rowbtn" data-s50="rules" style="width:calc(100% - 40px)"><span>社群守則</span><span class="muted">${st.rules ? '收起' : '看可以聊什麼'}</span></button>
       ${st.rules ? `<div class="card s50rules"><b>可以聊</b><div class="muted" style="font-size:.88em;margin:4px 0 8px">選購經驗、日常保養、安裝前準備、完工前後對比、長輩好用的機種、服務評價（要認證）</div><b>不可以發</b><div class="muted" style="font-size:.88em;margin-top:4px">自己拆裝電線、瓦斯或改結構的教學；療效宣稱；長照資格判定；地址、門牌、長輩的臉；攻擊同業；私下接案</div><div class="muted" style="font-size:.85em;margin-top:8px">合作內容一律標「合作」；不會刪除真實的負評，官方會公開回覆處理進度。</div></div>` : ''}
       ${L.map(p => `<button type="button" class="card s50post" data-s50="post|${p.id}" style="width:calc(100% - 40px);text-align:left">
@@ -301,6 +318,7 @@
         <label class="mf" style="margin-top:8px"><span>標題</span><input class="fld" id="cmT" value="${esc(d.t || '')}" placeholder="一句話說重點"></label>
         <label class="mf" style="margin-top:8px"><span>內容</span><textarea class="fld" id="cmB" rows="4" placeholder="可以寫坪數、使用年數、遇到的狀況">${esc(d.b || '')}</textarea></label></div>
       <button type="button" class="card row s50rowbtn" data-s50="wpic" aria-pressed="${!!st.wPic}" style="width:calc(100% - 40px)"><span>照片已去掉臉、門牌與地址<small class="muted" style="display:block">有附照片才需要勾</small></span><span class="tag">${st.wPic ? '已確認' : '確認'}</span></button>
+      ${st.wKind === '服務評價' ? `<div class="card" data-s93star="1"><div class="mf"><span>星等</span><div class="s50chips">${[5, 4, 3, 2, 1].map(n => `<button type="button" class="chip" data-s50="pick|wStar|${n}|0" aria-pressed="${st.wStar === String(n)}">${'★'.repeat(n)}</button>`).join('')}</div></div></div>` : ''}
       ${st.wKind === '服務評價' ? '<div class="card muted" style="font-size:.88em">服務評價要有購買或施工紀錄才會標「已認證」；沒有紀錄也能發，但標「未認證」、不計入評分。</div>' : ''}
       ${warn ? `<div class="card s50note"><b>${warn === 'urg' ? '如果有人跌倒、漏電或聞到瓦斯味，請立刻撥 119' : warn === 'med' ? '社群不能發療效宣稱' : '這則會先摺疊，並轉給官方回覆'}</b><div class="muted" style="font-size:.88em;margin-top:4px">${warn === 'urg' ? '社群無法處理緊急狀況。' : warn === 'med' ? '請改寫成使用經驗，例如「開了之後覺得空氣比較清爽」。' : '涉及電線、瓦斯或結構的內容，請不要自己動手；可以預約合格師傅到府評估。'}</div></div>` : ''}
       </div><div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-s50="wsend">送出</button></div>`;
@@ -313,7 +331,7 @@
     if (PV_VIEWS.includes(v) && (v !== 'b3full' || hasAs)) put(view, 'pv', pvCard(v), 'start');
     if (v === 'opt') { const m = view.querySelector('[data-s54exp]'); if (m) put(view, 'pv', expBox(), m); }
     if (['pl', 'upq'].includes(v) || (v === 'x35d' && !view.querySelector('[data-s54spec]'))) put(view, 'plan', planCard());
-    if ((['pl', 'esprod'].includes(v) || (v === 'x35d' && !view.querySelector('[data-s54spec]'))) && r === 'family') put(view, 'ask', `<div class="card s52askc" data-s52ask="1"><button type="button" class="btn ghost" data-s50="chatp|${v === 'esprod' ? 'acw' : 'yna'}">問門市</button><button type="button" class="btn ghost" data-s50="prodf|${v === 'esprod' ? 'acw' : 'yna'}">看大家怎麼說</button></div>`);
+    if ((['pl', 'esprod'].includes(v) || (v === 'x35d' && !view.querySelector('[data-s54spec]'))) && r === 'family') { const pk = v === 'esprod' ? 'sku:' + (S.esp || 'ac_hi36') : 'yna'; put(view, 'ask', `<div class="card s52askc" data-s52ask="${pk}"><button type="button" class="btn ghost" data-s50="chatp|${pk}">問門市</button><button type="button" class="btn ghost" data-s50="prodf|${pk}">看大家怎麼說</button></div>`); }
     // S54：optC 的全屋前後滑桿改成頁首大圖（s54.js 版型），不再收進展開
     if (v === 'ch' && r === 'family') put(view, 'guard', guardCard());
     if (v === 'consents' && r === 'family') put(view, 'cons', `<div class="card" data-s50cons="1"><b>派工前確認</b>${row(esc(EN()) + '已知悉並同意到府服務', st.elderOk ? '已確認（12/10 長輩本人）' : '尚未確認')}<div class="muted" style="font-size:.85em;margin-top:4px">沒有確認，門市不能派工；師傅只看得到聯絡窗口與風險點</div></div>`, 'start');
@@ -355,13 +373,13 @@
     const t = e.target.closest('[data-s50]'); if (!t) return;
     const [a, x, y, z] = t.dataset.s50.split('|'); e.stopPropagation();
     const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-    if (a === 'pick') { if (z === '1') { const L = st[x] || (st[x] = []), i = L.indexOf(y); if (i >= 0) L.splice(i, 1); else L.push(y); } else st[x] = st[x] === y ? null : y; if (x === 'wBoard') st.draft = Object.assign(st.draft || {}, { t: val('cmT'), b: val('cmB') }); save(); rr(); return; }
+    if (a === 'pick') { if (z === '1') { const L = st[x] || (st[x] = []), i = L.indexOf(y); if (i >= 0) L.splice(i, 1); else L.push(y); } else st[x] = st[x] === y ? null : y; if (['wBoard', 'wKind', 'wProd', 'wStar'].includes(x)) st.draft = Object.assign(st.draft || {}, { t: val('cmT'), b: val('cmB') }); save(); rr(); return; }
     if (a === 'exp') { st.exp = x; save(); rr(); return; }
     if (a === 't3') { st.t3 = st.t3 || {}; st.t3[x] = !st.t3[x]; save(); rr(); return; }
     if (a === 'diff' && y === 'no') { st.diffAsk = x; st.diffTxt = ''; save(); rr(); return; }
     if (a === 'diff' && y === 'cancel') { st.diffAsk = null; save(); rr(); return; }
-    if (a === 'diff' && y === 'sendno') { const w = val('s50why'); if (!w) { st.diffTxt = ''; toast('請寫退回原因'); return; } st.diffWhy = st.diffWhy || {}; st.diffWhy[x] = w; st.diff = st.diff || {}; st.diff[x] = 'no'; st.diffAsk = null; save(); toast('已退回，請師傅改期'); rr(); return; }
-    if (a === 'diff') { st.diff = st.diff || {}; st.diff[x] = y; save(); toast(y === 'ok' ? '已核准，已通知師傅與家人' : '已退回，請師傅改期'); rr(); return; }
+    if (a === 'diff' && y === 'sendno') { const w = val('s50why'); if (!w) { st.diffTxt = ''; toast('請寫退回原因'); return; } diffAct(x, false, w); return; }
+    if (a === 'diff') { diffAct(x, true); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(x).then(() => toast('已複製'), () => toast('請長按選取文字複製')); } catch (er) { toast('請長按選取文字複製'); } return; }
     if (a === 'acrdev') { const d = st.acr || (st.acr = {}), L = d.dev || (d.dev = []), i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); d.phone = val('acrPhone'); d.name = val('acrName'); save(); rr(); return; }
     if (a === 'acrgo') { const d = st.acr || (st.acr = {}); d.phone = val('acrPhone'); d.name = val('acrName'); if (!d.phone || !d.name) { toast('請填家人手機與長輩稱呼'); return; } d.code = String(Math.floor(100000 + Math.random() * 900000)); d.link = 'https://line.me/R/oaMessage/@jiujujia/?invite=' + d.code; d.step = 1; save(); toast('已產生 LINE 邀請'); rr(); return; }
@@ -389,7 +407,7 @@
     if (a === 'prodf') { st.prodF = x || ''; save(); if (J.S.stack.slice(-1)[0] !== 'cm') go('cm'); else rr(); return; }
     if (a === 'tgo') { go(x); return; }
     if (a === 'chatp') { st.chatP = x; save(); go('chat'); return; }
-    if (a === 'chatgo') { const tx = val('chatT'); if (!tx) { toast('請輸入想問的事'); return; } const M = st.chatM || (st.chatM = [['s', '您好，我是高雄民族店門市店員王小明。這個方案想先了解哪裡？']]); M.push(['u', tx]); M.push(['s', '收到！老房子多半可以用背膠或電池型夜燈，不用鑽孔；要確定位置，建議預約到府評估（示範回覆）。', 'b4']); save(); rr(); return; }
+    if (a === 'chatgo') { const tx = val('chatT'); if (!tx) { toast('請輸入想問的事'); return; } askSend(st.chatP || 'yna', tx); rr(); toast('已送給高雄民族店王小明'); return; }
     if (a === 'rules') { st.rules = !st.rules; save(); rr(); return; }
     if (a === 'post') { st.post = x; st.unfold = 0; save(); go('cmp'); return; }
     if (a === 'unfold') { st.unfold = 1; rr(); return; }
@@ -402,10 +420,16 @@
       if (URG.some(k => all.includes(k))) { st.draft.warn = 'urg'; save(); rr(); return; }
       if (MED.some(k => all.includes(k))) { st.draft.warn = 'med'; save(); rr(); return; }
       const fold = RISK.some(k => all.includes(k)), bd = (BOARDS.find(q => q[1] === st.wBoard) || BOARDS[0])[0];
-      const kd = st.wKind || '問答', p = { id: 'u' + Date.now(), b: bd, k: kd === '經驗分享' ? '案例' : kd === '服務評價' ? '評價' : '問答', by: (S.me && S.me.name) || '我', badge: kd === '服務評價' ? '已認證施工' : '', t, body: b, fold: fold ? 1 : 0, rep: fold ? [['官方', '揪居家官方', '請勿自行施作電線、瓦斯或結構；已幫你轉給門市安排合格師傅評估。']] : [], n: 0 };
+      const kd = st.wKind || '問答', k = kd === '經驗分享' ? '案例' : kd === '服務評價' ? '評價' : '問答';
+      if (k === '評價' && !st.wStar) { toast('請選星等'); save(); return; }
+      const p = { b: bd, k, t, body: b, fold: fold ? 1 : 0, rep: fold ? [['官方', '揪居家官方', '請勿自行施作電線、瓦斯或結構；已幫你轉給門市安排合格師傅評估。']] : [], stars: k === '評價' ? +st.wStar : 0 };
       if (st.wProd) p.prod = st.wProd === '冷氣深層清洗' ? 'acw' : 'yna';
-      st.posts = [p].concat(st.posts || []); st.board = bd; st.prodF = ''; st.wProd = null; st.draft = {}; st.wPic = false; save();
-      toast(fold ? '已發出；內容先摺疊並轉給官方' : '已發出，門市或官方 24 小時內回覆'); const ci = S.stack.lastIndexOf('cm'); if (ci >= 0) S.stack = S.stack.slice(0, ci + 1); else { S.stack.pop(); S.stack.push('cm'); } render(); return;
+      if (!CM()) { toast('社群暫時無法連線'); return; }
+      CM().add('post', p).then(() => {
+        st.board = bd; st.prodF = ''; st.wProd = null; st.wStar = null; st.draft = {}; st.wPic = false; save();
+        toast(fold ? '已發出；內容先摺疊並轉給官方' : '已發出，門市或官方 24 小時內回覆'); const ci = S.stack.lastIndexOf('cm'); if (ci >= 0) S.stack = S.stack.slice(0, ci + 1); else { S.stack.pop(); S.stack.push('cm'); } render();
+      }).catch(er => toast(er.message));
+      return;
     }
   }, true);
   function rr() { const sc = document.querySelector('.scroll'), yy = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('.scroll'); if (s2) s2.scrollTop = yy; }
@@ -455,5 +479,5 @@
 .s50proxy{display:inline-block}
 .ain .aitr{margin-left:6px;font-size:.92em}
 .aitr-g,.tg-g,.aitr-y,.tg-y{background:var(--line);color:var(--muted)}.aitr-r,.tg-r{background:var(--line);color:#9B0F25}`; document.head.appendChild(s); }
-  window.JJJS50 = { st, save, PQ, BOARDS };
+  window.JJJS50 = { st, save, PQ, BOARDS, uposts, askSend, askOrds };
 })();

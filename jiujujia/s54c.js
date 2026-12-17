@@ -17,7 +17,7 @@
   const IC_WARN = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#7A5300" stroke-width="1.6"/><path d="M8 4.8v3.6M8 11.2v0.1" fill="none" stroke="#7A5300" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
   // ---------- 賣場評價（揪夜安方案頁；分數與則數是示範數字） ----------
-  const DIST = { 5: 19, 4: 4, 3: 2, 2: 0, 1: 1 };
+  const DIST0 = { 5: 19, 4: 4, 3: 2, 2: 0, 1: 1 };
   const REVS = [
     { id: 'rv1', m: 'J*****27', s: 5, d: '12/08', ph: ['repair/svc/light_after.jpg'], h: 13, p: [['商品', '半夜不刺眼'], ['師傅施工', '背膠固定，沒有鑽孔'], ['門市服務', '評估很仔細…']] },
     { id: 'rv2', m: 'K*****05', s: 3, d: '12/05', ph: [], h: 4, p: [['師傅施工', '晚到 40 分鐘，但做得好…']], reply: '抱歉讓您久等，已調整排程提醒' },
@@ -33,16 +33,22 @@
     ['門市服務', [['到府評估仔細、報價清楚', 'rv1', 'J*****27', 1, 11, '評估很仔細…']]],
     ['價格', [['月付划算', 'rv4', 'P*****41', 0, 7, '月付划算，希望一次付清有折扣', '有人希望一次付清有折扣']]],
   ];
-  const total = Object.values(DIST).reduce((a, b) => a + b, 0), avg = Object.entries(DIST).reduce((a, [k, n]) => a + k * n, 0) / total;
+  // S93：家人在社群發的「服務評價」（附揪夜安、選星等）存資料庫，算進賣場評價；門市店員在社群回覆會顯示成店家回覆
+  const mask = n => { const s = String(n || '揪友'); return s.length <= 1 ? s + '*' : s[0] + '*'.repeat(Math.min(5, s.length - 1)); };
+  const dbRevs = () => { const C = window.JJJCOMM; if (!C) return []; return C.posts().filter(p => p.k === '評價' && p.prod === 'yna' && p.stars).map(p => { const rp = C.cms(p.id).filter(c => c.staff)[0];
+    return { id: p.id, m: mask(p.name), s: p.stars, d: String(p.at || '').slice(5, 10).replace('-', '/'), ph: [], h: C.helpN(p.id), p: [['評價', p.t + '：' + p.body]], reply: rp && rp.text, rby: rp && (rp.name + '｜' + rp.role), db: 1 }; }); };
+  let DIST = DIST0, total = 26, avg = 4.5, ALL = REVS;
+  const calc = () => { const D = dbRevs(); DIST = Object.assign({}, DIST0); D.forEach(r => { DIST[r.s]++; }); ALL = D.concat(REVS); total = Object.values(DIST).reduce((a, b) => a + b, 0); avg = Object.entries(DIST).reduce((a, [k, n]) => a + k * n, 0) / total; };
+  calc();
   const stars = n => '★'.repeat(n) + '<span class="g">' + '★'.repeat(5 - n) + '</span>';
   // 少於 5 則只列評價，不顯示平均
   const ratingHead = (tot, link) => `<div class="s54chd">${tot >= 5 ? `<b class="n">${avg.toFixed(1)}</b><span class="st">★</span>` : ''}<span class="t">賣場評價（${tot}）</span>${link ? `<button type="button" class="s54clnk" data-s54c="${link}">查看全部</button>` : ''}</div>`;
   const distRows = (act) => [5, 4, 3, 2, 1].map(k => `<button type="button" class="s54cdist${st.star === k ? ' on' : ''}" ${act ? `data-s54c="star|${k}"` : 'tabindex="-1"'} aria-label="${k} 星 ${DIST[k]} 則"><span>${k} 星</span><span class="trk"><span style="width:${Math.round(DIST[k] / Math.max(...Object.values(DIST)) * 100)}%"></span></span><span>${DIST[k]}</span></button>`).join('');
-  const ratingBlock = (act, link) => `<div class="s54crate">${ratingHead(total, link)}<div>${distRows(act)}</div></div>`;
+  const ratingBlock = (act, link) => (calc(), '') + `<div class="s54crate">${ratingHead(total, link)}<div>${distRows(act)}</div></div>`;
   let rAll = 0; // 不存本機：每次進頁先看 2 則
   const reviewsBlock = () => {
     const tp = st.rtopic, sh = TOPICS.filter(g => tp === '全部' || g[0] === tp);
-    let L = REVS.filter(r => (st.rfil === '全部' || (st.rfil === '有照片' ? r.ph.length : r.s <= 3)) && (!st.star || r.s === st.star));
+    calc(); let L = ALL.filter(r => (st.rfil === '全部' || (st.rfil === '有照片' ? r.ph.length : r.s <= 3)) && (!st.star || r.s === st.star));
     if (st.rsort === '最新') L = L.slice().sort((a, b) => b.d.localeCompare(a.d)); else if (st.rsort === '最多有幫助') L = L.slice().sort((a, b) => b.h - a.h); else if (st.rsort === '星等由低到高') L = L.slice().sort((a, b) => a.s - b.s);
     // S93-12：沒篩選時先列 2 則，按「查看全部」才列全部
     const cut = !rAll && st.rfil === '全部' && !st.star && L.length > 2, L2 = cut ? L.slice(0, 2) : L;
@@ -56,7 +62,7 @@
       <div class="s54cfil"><div class="s54cchips">${['全部', '有照片', '3 星以下'].map(x => `<button type="button" class="${st.rfil === x ? 'on' : ''}" data-s54c="rfil|${x}" aria-pressed="${st.rfil === x}">${x}</button>`).join('')}</div>
         <select class="s54csel" data-s54c-sel="rsort" aria-label="排序">${['最相關', '最新', '最多有幫助', '星等由低到高'].map(x => `<option ${st.rsort === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       ${st.star ? `<div class="s54cnote" style="padding:0 16px 6px">只看 ${st.star} 星的評價　<button type="button" class="s54clnk" data-s54c="star|0">看全部</button></div>` : ''}
-      ${L2.map(r => `<div class="s54crv" id="s54c-${r.id}"><div class="s54crh"><span class="s54cgray" aria-hidden="true"></span><b>${r.m}</b><span class="h">有幫助（${r.h}）</span></div><div class="s54cst">${stars(r.s)}</div>${r.p.map(([k, v]) => `<div class="s54cln"><span class="k">${k}：</span>${esc(v)}</div>`).join('')}${r.ph.length ? `<div class="s54cthumb">${r.ph.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}${r.reply ? `<div class="s54crp"><b>王小明｜門市店員</b>　${esc(r.reply)}</div>` : ''}</div>`).join('') || '<div class="s54cnote" style="padding:14px 16px">沒有符合的評價</div>'}
+      ${L2.map(r => `<div class="s54crv" id="s54c-${r.id}"><div class="s54crh"><span class="s54cgray" aria-hidden="true"></span><b>${r.m}</b><span class="h">有幫助（${r.h}）</span></div><div class="s54cst">${stars(r.s)}</div>${r.p.map(([k, v]) => `<div class="s54cln"><span class="k">${k}：</span>${esc(v)}</div>`).join('')}${r.ph.length ? `<div class="s54cthumb">${r.ph.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}${r.reply ? `<div class="s54crp"><b>${esc(r.rby || '王小明｜門市店員')}</b>　${esc(r.reply)}</div>` : ''}</div>`).join('') || '<div class="s54cnote" style="padding:14px 16px">沒有符合的評價</div>'}
       ${cut ? `<button type="button" class="s54cmore" data-s54c="rall">查看全部 ${total} 則評價</button>` : ''}
       <div class="s54cwrite">完工驗收後才能寫評價</div></div>`;
   };
@@ -231,6 +237,7 @@
       const row = view.querySelector('[data-s54ask] [data-s50="prodf|yna"]'); if (!row) return;
       const card = row.closest('[data-s54ask]'); row.remove();
       card.insertAdjacentHTML('beforebegin', reviewsBlock());
+      const tb = view.querySelector('[data-x35t="3"]'); if (tb) tb.textContent = `評價 ${avg.toFixed(1)}★`; // 家人新寫的評價算進平均
       if (st.pvi != null) view.insertAdjacentHTML('beforeend', pvSheet());
     }
     if (v === 'wall') { const sc = view.querySelector('.scroll'), bar = view.querySelector('.s54ccta'), fab = view.querySelector('.aifab'); if (sc) sc.style.paddingBottom = '0'; if (bar && fab) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); fab.style.bottom = Math.max(8, Math.round(vb.bottom - bb.bottom + (bb.height - 62) / 2)) + 'px'; } }

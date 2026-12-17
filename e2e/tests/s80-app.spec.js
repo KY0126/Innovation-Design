@@ -1,6 +1,6 @@
 // S80 手機端：統一頂列、手機返回鍵、✕ 先離開、報價頁四步、師傅結案三樣（2026-12-16 使用者「照這樣改」）
 const { test, expect } = require('playwright/test');
-const { fresh, tapDemo } = require('./helpers');
+const { fresh, tapDemo, seedDiff } = require('./helpers');
 const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
 async function as(page, email, url) {
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }).catch(() => {}));
@@ -121,17 +121,19 @@ test.describe('報價頁四步', () => {
 test.describe('店員與師傅手機', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('店員待確認：現場差異「退回」一定要寫原因，「核准」直接處理', async ({ page }) => {
-    await login(page, 'advisor@example.com');
-    await page.evaluate(() => { window.JJJ.S.stack = ['a1']; window.JJJ.render(); });
+    await fresh(page); await seedDiff(page); // S93：差異卡讀資料庫，先由師傅回報一筆
+    await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="advisor@example.com"]');
+    await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me); await page.waitForTimeout(800);
+    await page.evaluate(() => { window.JJJ.S.stack = ['a1']; window.JJJ.render(); }); await page.waitForTimeout(800);
     const card = page.locator('[data-s50diff]');
     await expect(card).toContainText('現場差異');
-    await card.locator('[data-s50="diff|d2|no"]').click();
-    await card.locator('[data-s50="diff|d2|sendno"]').click();
+    await card.locator('[data-s50$="|no"]').first().click();
+    await card.locator('[data-s50$="|sendno"]').first().click();
     await expect(card.locator('#s50why')).toBeVisible();
     await expect(card).not.toContainText('已退回');
     await card.locator('#s50why').fill('加價超過預算');
-    await card.locator('[data-s50="diff|d2|sendno"]').click();
-    await expect(page.locator('[data-s50diff]')).toContainText('原因：加價超過預算');
+    await card.locator('[data-s50$="|sendno"]').first().click();
+    await expect(page.locator('[data-s50diff]')).toContainText('已退回｜加價超過預算');
   });
   test('師傅：步驟 5 個圈、工單編號靠右不斷行；完工三樣齊了前不能完工', async ({ page }) => {
     await login(page, 'tech@example.com');

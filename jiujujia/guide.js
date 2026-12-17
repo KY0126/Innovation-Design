@@ -48,7 +48,7 @@
     ] },
     // ---------- 第二層：點進功能才出現（照真正的點擊順序；下一步＝幫你按紅框按鈕並帶入示範資料） ----------
     safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', on: ['m2'], steps: [
-      { nav: ['home', 'm2'], hl: ['#view [data-go="b1"]'], say: '<b>先評估、再改善、後關心</b>，現在在第 1 步。', act: '點「開始 AR 量測」' },
+      { nav: ['home', 'm2'], day: '1', hl: ['#view [data-go="b1"]'], say: '<b>先評估、再改善、後關心</b>，現在在第 1 步。', act: '點「開始 AR 量測」' },
       { pre: async () => { J().tourGo(['home', 'm2', 'b1'], 'parents'); }, hl: ['#view [data-a="loginChild"]'], say: '<b>不用填問卷</b>：說說看、拍照＋AR、看改善前後。', act: '點「開始評估」' },
       { pre: async () => { J().tourGo(['home', 'm2', 's70b'], 'parents'); }, hl: ['.s70chiprow', '.s70ta'], say: '點標籤起個頭，<b>打字或按麥克風</b>都可以。', act: '點「下一步：拍照」' },
       { pre: async () => { J().tourGo(['home', 'm2', 's70c'], 'parents'); }, hl: ['.s70shots', '.s70cons'], say: '照床邊、走廊、浴室門口拍 <b>3 張</b>，照片<b>不上傳</b>。', act: '點「下一步：AR 量測尺寸」' },
@@ -73,8 +73,8 @@
       { nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('cat'); J().render(); } }, hl: ['#view [data-s54c="tw|space"]', '#view [data-s54ctw]'], say: '三種逛法：<b>商品分類、品牌購物、依空間逛</b>。', act: '點「依空間逛」' },
       { nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('space'); J().render(); } }, hl: ['#view [data-s54c="plan"]'], say: '已開放的空間：<b>揪夜安｜臥室到浴室</b>。', act: '點「揪夜安」' },
       { pre: () => { J().S.scen = 0; J().tourGo(['home', 'eshop', 'x35d'], 'parents'); }, hl: ['#view [data-x35tab]', '#view [data-s59]'], say: '選組合、看價格；<b>評價</b>分頁看揪揪整理與師傅照片。', act: '點商品的「看商品頁」' },
-      { pre: () => { const S = J().S; S.esp = 'light'; S.esz = false; S.es3d = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['[data-es="fit"]', '.esab'], say: '先在長輩家<b>擺擺看</b>；往下看<b>評價與討論</b>，也可以直接問。', act: '點「加入購物車」' },
-      { pre: () => { J().tourGo(['home', 'eshop', 'cart'], 'parents'); }, hl: ['#view .scroll'], say: '結帳時可以用<b>會員點數和折價券</b>。', act: '點「結帳」' },
+      { pre: () => { const S = J().S; S.esp = 'light'; S.esz = false; S.es3d = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['.esab'], say: '往下看<b>大家怎麼說</b>，可以公開問大家或私訊門市；確定了就<b>加入購物車</b>。', act: '點「加入購物車」' },
+      { pre: () => { J().tourGo(['home', 'eshop', 'escart'], 'parents'); }, hl: ['#view .scroll'], say: '結帳時可以用<b>會員點數和折價券</b>。', act: '點「結帳」' },
     ] },
     advisor: { n: '案件與報價', sub: '看懂揪揪評估，一次報好價，請長輩本人確認', as: 'advisor@example.com', on: ['acases', 'a2'], steps: [
       { pg: 'app', nav: ['a1'], day: '1', hl: ['.nexttrip'], say: '今天的新案件：<b>林媽媽家</b>，AR 量到的尺寸和燈號已經帶進來。' },
@@ -379,10 +379,12 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     if (!cur || busy) return; const h = curHoles[0]; if (!h || x < h.left || x > h.right || y < h.top || y > h.bottom) return;
     const f = FLOWS[cur.id], i = cur.i; root.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, y); root.style.pointerEvents = '';
     if (!el) return;
-    if (f.home) { markSeen(cur.id); tok++; LS.del(K_FLOW); LS.del(K_STEP); hideUI(); openBtn(true); el.click(); return; } // 第一層：點了就去那個功能（第二層會接著出現）
-    tok++; busy = true; el.click();
+    if (f.home) { markSeen(cur.id); tok++; LS.del(K_FLOW); LS.del(K_STEP); hideUI(); openBtn(true); tap(el); return; } // 第一層：點了就去那個功能（第二層會接著出現）
+    tok++; busy = true; tap(el);
     setTimeout(() => { busy = false; if (i + 1 >= f.steps.length) { markSeen(cur && cur.id || ''); LS.del(K_FLOW); LS.del(K_STEP); hideUI(); openBtn(true); return; } LS.set(K_STEP, String(i + 1)); step(); }, 700);
   }
+  // 亮處裡點到的可能是圖示的 SVG（沒有 .click()），改送一個會冒泡的點擊事件
+  function tap(el) { if (typeof el.click === 'function') el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }
   // 關閉：整個導覽關掉（含 Escape），之後從「導覽與展示」或「導覽」按鈕再打開
   // S93-2：App 不再永久關掉（每次登入還會出現一次），並提示右上角「導覽」鈕的位置
   function stop() { tok++; busy = false; restoreT3(); const was = mode; LS.del(K_FLOW); LS.del(K_STEP); LS.del(DS); if (PAGE !== 'app') LS.set(OFF, '1'); hideUI(); openBtn(true); if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); if (PAGE === 'app' && was) hint(); }
@@ -459,12 +461,12 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     d.style.setProperty('--hy', Math.round(r.bottom + 6) + 'px'); d.style.setProperty('--hx', Math.max(8, Math.round(innerWidth - r.right)) + 'px');
     const o = d.classList.toggle('open'); b.setAttribute('aria-expanded', String(o));
     if (o) setTimeout(() => document.addEventListener('click', function off(e) { if (d.contains(e.target) || e.target === b) return; d.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off, true); }, true), 0); };
-  window.JJJGUIDE = { start, stop, flows: FLOWS, sets: SETS, isOpen: () => !!(root && !root.hidden), state: () => ({ mode, flow: cur && cur.id, step: cur && cur.i, busy }), missing: () => (mode === 'step' && cur ? FLOWS[cur.id].steps[cur.i].hl.filter(h => !findAll(h).length) : []) };
+  window.JJJGUIDE = { start, stop, run, flows: FLOWS, sets: SETS, isOpen: () => !!(root && !root.hidden), state: () => ({ mode, flow: cur && cur.id, step: cur && cur.i, busy }), missing: () => (mode === 'step' && cur ? FLOWS[cur.id].steps[cur.i].hl.filter(h => !findAll(h).length) : []) };
   // 頁面載入（含換畫面、切示範時間後）自動接續流程；第一次打開自動出現選功能，按 ✕ 或「先不用」後不再自動出現
   const begin = () => {
     mergeDemo();
+    if (FLOWS[LS.get(K_FLOW)]) { step(); return; } // 進行中的流程（切示範時間、換頁、重新整理）一律接續
     if (LS.get(OFF)) { openBtn(true); return; }
-    if (FLOWS[LS.get(K_FLOW)]) { step(); return; }
     if (PAGE === 'app') { openBtn(true); auto(curV()); return; } // S93-1：App 沒登入（登入頁）不跳；登入後由畫面掛勾 auto() 決定
     chooser();
   };
