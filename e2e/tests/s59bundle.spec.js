@@ -1,4 +1,4 @@
-// S59 揪夜安組合包：三個組合包、商品特色、看商品頁、加購、未開放、底欄價格
+// S59 揪夜安組合包：三個組合包、商品特色、看商品頁、加購、陸續開放、底欄價格
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 

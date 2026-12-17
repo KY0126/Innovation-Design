@@ -8,7 +8,7 @@ async function as(page, email, url) {
 }
 const fam = async page => { await as(page, 'chen@example.com', '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); };
 
-test('場域服務包：家人看得到包含／不包含／你要準備，未開放場域有遮罩；師傅看得到可以接的服務包；店員看得到同一份', async ({ page }) => {
+test('場域服務包：家人看得到包含／不包含／你要準備，陸續開放場域有遮罩；師傅看得到可以接的服務包；店員看得到同一份', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await fam(page);
   await page.evaluate(() => window.JJJAPP.go('x35'));
   await page.click('[data-spkgo]');
@@ -114,7 +114,7 @@ test('擴展期場域服務包：揪食光、揪團聚、揪清爽各自顯示�
 });
 
 test('師傅端場域階段：揪夜安可進入服務包，其他場域保留各自名稱與擴展期遮罩', async ({ page }) => {
-  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'tech@example.com', '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1'); await page.evaluate(() => window.JJJAPP.go('tacct')); await page.click('[data-t3go=tpk]'); await expect(page.locator('#view')).toContainText('揪食光'); await expect(page.locator('#view')).toContainText('揪團聚'); await expect(page.locator('#view')).toContainText('揪清爽'); await expect(page.locator('#view .xp.dv')).toHaveCount(4); await expect(page.locator('#view')).toContainText('未開放（4）'); await page.click('[data-tpkp=std][data-tpkscene="0"]'); await expect(page.locator('#view h1')).toHaveText('揪夜安｜標準安裝包'); await expect(page.locator('#view')).toContainText('感應夜燈'); expect(errs).toEqual([]);
+  const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await as(page, 'tech@example.com', '/jiujujia/app.html'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 't1'); await page.evaluate(() => window.JJJAPP.go('tacct')); await page.click('[data-t3go=tpk]'); await expect(page.locator('#view')).toContainText('揪食光'); await expect(page.locator('#view')).toContainText('揪團聚'); await expect(page.locator('#view')).toContainText('揪清爽'); await expect(page.locator('#view .xp.dv')).toHaveCount(4); await expect(page.locator('#view')).toContainText('陸續開放（4）'); await page.click('[data-tpkp=std][data-tpkscene="0"]'); await expect(page.locator('#view h1')).toHaveText('揪夜安｜標準安裝包'); await expect(page.locator('#view')).toContainText('感應夜燈'); expect(errs).toEqual([]);
 });
 
 test('揪夜安進階影像版：選配服務包完整展示，四項同意未完成前不能送長輩確認', async ({ page }) => {

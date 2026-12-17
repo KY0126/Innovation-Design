@@ -10,7 +10,7 @@
   const need = n => n === 2 ? '延伸期' : '擴展期';
   // 階段標示：目前階段已開放 → 可操作；否則顯示「○○開放」並停用按鈕
   const open = n => ph() >= n;
-  // 12/05 S11 第 4 版：頁首改成這個服務的照片；未開放時照片上蓋半透明遮罩＋標籤，下面可「登記優先通知」，原本內容照常顯示
+  // 12/05 S11 第 4 版：頁首改成這個服務的照片；陸續開放時照片上蓋半透明遮罩＋標籤，下面可「登記優先通知」，原本內容照常顯示
   const HIMG = { x24: 'pk/pack_add.jpg', x25: 'home/svc/j1.jpg', x26: 'home/svc/j4.jpg', x27: 'home/svc/appl.jpg', x28: 'home/svc/rent.jpg', x29: 'home/svc/partner.jpg', x30: 'home/svc/speaker.jpg', x31: 'home/svc/cam.jpg', x32: 'home/svc/recipe.jpg', x33: 'home/svc/plan.jpg', x34: 'home/svc/pet.jpg' };
   const curView = () => { const st = (J.S && J.S.stack) || []; return st[st.length - 1] || ''; };
   const bar = n => {

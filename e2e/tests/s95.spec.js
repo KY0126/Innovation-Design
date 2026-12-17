@@ -13,7 +13,7 @@ test('S95 報名活動：首頁入口、搜尋篩選、報名與開放時通知�
   await expect(page.locator('.a95hd')).toContainText('報名活動專區');
   await expect(page.locator('.top h1')).toHaveText('報名活動');
   expect(await shown(page)).toEqual(['night', 'kid', 'cook', 'talk']);
-  // 擴展中卡片不能被通用的未開放遮罩（xp.js）重新分組
+  // 擴展中卡片不能被通用的陸續開放遮罩（xp.js）重新分組
   await expect(page.locator('#view .sec4')).toHaveCount(0);
   await page.fill('[data-a95q]', '講座'); expect(await shown(page)).toEqual(['talk']);
   await page.fill('[data-a95q]', '');
@@ -43,14 +43,14 @@ test('S95 報名活動：首頁入口、搜尋篩選、報名與開放時通知�
   expect(errs).toEqual([]);
 });
 
-test('S95 通知設定：已開放 7 項可切換並存起來、未開放 2 項', async ({ page }, info) => {
+test('S95 通知設定：已開放 7 項可切換並存起來、陸續開放 2 項', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1500);
   await app(page, "A.S.stack=['home','m2'];A.go('nset')"); await page.waitForTimeout(500);
   await expect(page.locator('#view')).toContainText('已開放（7）');
-  await expect(page.locator('#view')).toContainText('未開放（2）');
+  await expect(page.locator('#view')).toContainText('陸續開放（2）');
   await expect(page.locator('.n95off')).toContainText('長輩作息有異狀時立即通知');
   await page.click('[data-n95="svc"]'); await expect(page.locator('[data-n95="svc"]')).toHaveAttribute('aria-checked', 'false');
   await page.waitForTimeout(300);

@@ -128,7 +128,7 @@
   // ---------- ① 全國電子首頁 ----------
   function home(view) {
     const d = view.querySelector('.card[data-go="m2"] > div'); if (!d || d.dataset.h2) return;
-    d.dataset.h2 = 1; d.style.background = 'url(home/banners/j0_hall.jpg) center 60%/cover'; d.style.height = '120px';
+    d.dataset.h2 = 1; d.style.background = 'url(home/plans/63_揪夜安_情境_無字_v1.jpg) center/cover'; d.style.height = 'auto'; d.style.aspectRatio = '16/9';
   }
 
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {

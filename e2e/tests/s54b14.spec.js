@@ -83,7 +83,7 @@ test('B14 家庭先放「我家許過的願」；三個分頁沒有小字說明�
   await expect(v.locator('.s54cwc').nth(2)).toContainText('全國電子 × 恆隆行（Dyson）× 勵馨基金會');
   await expect(v).toContainText('以上是全國電子做過的公益合作');
   await expect(v).not.toContainText('永齡'); await expect(v).not.toContainText('冬天洗澡');
-  await expect(v.locator('.s54ccta .btn')).toHaveText('機構發起公益專案'); await expect(v.locator('.s54ccta')).toContainText('未開放'); await expect(v.locator('.s54ccta')).not.toContainText('擴展期開放');
+  await expect(v.locator('.s54ccta .btn')).toHaveText('機構發起公益專案'); await expect(v.locator('.s54ccta')).toContainText('陸續開放'); await expect(v.locator('.s54ccta')).not.toContainText('擴展期開放');
   await page.click('[data-s54c="rl|pub"]'); await expect(v.locator('[data-s54c="rl|pub"]')).toHaveText('規則｜收合');
   await page.click('[data-s54c="pc|pub|募集中"]'); await expect(v.locator('.s54cwc')).toHaveCount(0);
   await page.click('[data-s54c="pc|pub|all"]');
@@ -103,7 +103,7 @@ test('B14 家庭先放「我家許過的願」；三個分頁沒有小字說明�
   await expect(v.locator('.s54cwc .badge')).toHaveText(['已完成', '已推出', '已推出']);
   await expect(v.locator('.s54cwc').first()).toContainText('全國電子 × PHILIPS（2026 年 8/17～9/30）');
   await expect(v).not.toContainText('員工爸媽家的揪夜安'); await expect(v).not.toContainText('冬天熱水器');
-  await expect(v.locator('.s54ccta .btn')).toHaveText('企業合作提案'); await expect(v.locator('.s54ccta')).toContainText('未開放'); await expect(v.locator('.s54ccta')).not.toContainText('擴展期開放');
+  await expect(v.locator('.s54ccta .btn')).toHaveText('企業合作提案'); await expect(v.locator('.s54ccta')).toContainText('陸續開放'); await expect(v.locator('.s54ccta')).not.toContainText('擴展期開放');
   await page.click('[data-s54c="pc|corp|新品引進"]'); await expect(v.locator('.s54cwc')).toHaveCount(2);
   await page.click('.s54cwc [data-s54c="det|corp|2"]');
   await expect(v.locator('.sheet')).toContainText('三麗鷗');

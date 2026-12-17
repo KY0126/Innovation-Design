@@ -222,7 +222,7 @@
 
   const CARTIC = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
   const top = (t, o = {}) => `<div class="estop">${o.back === false ? '' : '<button class="bk" data-a="back" aria-label="返回">‹</button>'}<b>${t}</b>${o.search === false ? '<span style="flex:1"></span>' : `<span class="esrch">${esc(o.ph || '搜尋商品、型號')}</span>`}<button class="ct" data-es="cart" aria-label="購物車">${CARTIC}${cnt() ? `<i>${cnt()}</i>` : ''}</button></div>`;
-  const demo = (t) => `<div class="esdemo">示意｜${t || '商品與價格為 12/02 全國電子官網資料，以官網為準'}</div>`;
+  const demo = (t) => t ? `<div class="esdemo">示意｜${t}</div>` : ''; // 12/17 K.Y.：拿掉預設那行（商品與價格為 12/02 官網資料）
   const shell = (head, body, foot = '') => `${head}<div class="scroll" style="padding-top:0;background:#F4F2F0">${body}</div>${foot}${JJ.nav('cart')}`;
   const card = (p, cls = 'espc') => `<button class="${cls}" data-esp="${p.sku}"><img src="${p.img}" alt=""><p>${esc(p.n)}</p>${cls === 'esgc' && p.fit ? `<span class="tg">適用 ${p.fit[0]}～${p.fit[1]} 坪</span><br>` : cls === 'esgc' && p.grade ? '<span class="tg">1 級能效</span><br>' : ''}${cls === 'espc' && p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${cls === 'esgc' && p.was ? `<s>${nf(p.was)}</s>` : ''}</button>`;
 

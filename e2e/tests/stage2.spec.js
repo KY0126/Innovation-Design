@@ -56,7 +56,7 @@ test('營運階段開關：企業管理端切到擴展期後，App 揪全家可�
   for (const k of ['food', 'tv', 'wash']) await app.click(`[data-x24="${k}"]`);
   await expect(app.locator('#view')).toContainText('改看揪全家');
   await app.evaluate(() => window.JJJ.go('x33')); await app.waitForTimeout(200);
-  await expect(app.locator('#view')).toContainText('未開放登記優先通知');
+  await expect(app.locator('#view')).toContainText('陸續開放登記優先通知');
 
   const biz = await context.newPage(); const berr = []; biz.on('pageerror', e => berr.push(e.message));
   await biz.goto('/jiujujia/business.html');
@@ -247,7 +247,7 @@ test('揪心願完整版：拼預覽圖→做法卡→照做／改版闖關→�
   // 闖關：點數 150，提示音可按
   await page.evaluate(() => window.JJJ.go('wquest')); await page.waitForTimeout(300);
   await expect(v).toContainText('150');
-  await expect(v).toContainText('未開放（3）');
+  await expect(v).toContainText('陸續開放（3）');
   await page.click('[data-chime]');
   // 全國出題
   await page.evaluate(() => window.JJJ.go('wall')); await page.waitForTimeout(1200);

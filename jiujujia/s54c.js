@@ -77,8 +77,8 @@
     ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好物' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
   // S93-11：依空間逛改成格局公版「自己挑」的版型（已開放／陸續開放兩段、虛線），用揪字頭方案名；三種檢視：空間卡片｜長輩困擾｜家的平面圖
   const SP = [['yna', '揪夜安', '臥室到浴室', '半夜起床一路有光、不滑倒', 'j0', 1, '半夜起床怕跌倒', [35, 44]], ['food', '揪食光', '廚房', '爐火、瓦斯、用電有人看著', 'j1', 0, '煮飯忘了關火', [24, 68]], ['tog', '揪團聚', '客廳', '視訊、室溫、每週一通電話', 'j2', 0, '想常看到爸媽', [70, 66]], ['fresh', '揪清爽', '陽台洗衣', '洗好一次收、不用爬高', 'j3', 0, '爬高曬衣服', null], ['all', '揪全家', '全屋', '臥室、廚房、客廳、陽台一次規劃', 'j4', 0, '想一次顧好整個家', null]];
-  const spImg = p => `<span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span>`;
-  const spCard = p => p[5] ? `<button type="button" class="tplc" data-s54c="plan"><span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span><span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span><span class="muted">組合價 $3,399 起｜${avg.toFixed(1)}★</span></button>`
+  const spImg = p => `<span class="ph" style="background-image:url(home/plans/63_${p[1]}_情境_無字_v1.jpg)"></span>`;
+  const spCard = p => p[5] ? `<button type="button" class="tplc" data-s54c="plan"><span class="ph" style="background-image:url(home/plans/63_${p[1]}_情境_無字_v1.jpg)"></span><span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span><span class="muted">組合價 $3,399 起｜${avg.toFixed(1)}★</span></button>`
     : `<div class="tplc dev" aria-disabled="true">${spImg(p)}<span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span></div>`;
   const spRow = (p, t, s2) => p[5] ? `<button type="button" class="row" data-s54c="plan">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>已開放</em></button>` : `<div class="row dev" aria-disabled="true">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>陸續開放</em></div>`;
   const spacePage = () => {
@@ -137,14 +137,14 @@
     let body = '', cta = '<button class="btn" data-wcreate="1">許一個揪心願</button>';
     if (sub === 'pub') {
       const f = st.pc.pub, L = PUBS.filter(p => f === 'all' || p.k === f);
-      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">未開放，點按鈕看說明</div>';
+      cta = '<button class="btn" data-go="wpub">機構發起公益專案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">陸續開放，點按鈕看說明</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">基金會、社福團體、社區據點發起的專案</div>${ruleRow('pub', '受益戶由立案單位轉介，不公開個人資料。', '公益專案由立案單位發起，全國電子門市協助收件與轉送；受益戶的姓名、住址都不會公開。以下是全國電子過去實際做過的合作。')}
         ${chipRow('pub', [['all', '全部', PUBS.length], ['募集中', '募集中', 0], ['施工中', '施工中', 0], ['已完成', '已完成', PUBS.filter(p => p.k === '已完成').length]])}</div>
         ${L.map((p, i) => projCard('pub', PUBS.indexOf(p), p, '看活動成果')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}
         <div class="pad muted" style="font-size:.85em">以上是全國電子做過的公益合作</div>`;
     } else if (sub === 'corp') {
       const f = st.pc.corp, L = CORPS.filter(p => f === 'all' || p.k === f), n = k => CORPS.filter(p => p.k === k).length;
-      cta = '<button class="btn" data-go="wcorp">企業合作提案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">未開放，點按鈕看說明</div>';
+      cta = '<button class="btn" data-go="wcorp">企業合作提案</button><div class="muted" style="font-size:.78em;text-align:center;margin-top:4px">陸續開放，點按鈕看說明</div>';
       body = `<div class="s54cpad"><div class="muted s54cone">企業、品牌和全國電子一起做的合作專案</div>${ruleRow('corp', '家人可以許願想要的合作，企業也可以提案。', '家人在家庭分頁許下的心願，總部會整理後邀請合適的企業；企業想一起做，按下方「企業合作提案」，由全國電子總部評估。')}
         ${chipRow('corp', [['all', '全部', CORPS.length], ['汰舊換新', '汰舊換新', n('汰舊換新')], ['新品引進', '新品引進', n('新品引進')]])}</div>
         ${L.map(p => projCard('corp', CORPS.indexOf(p), p, '看合作內容')).join('') || '<div class="card muted">這個分類還沒有專案</div>'}`;
@@ -180,16 +180,16 @@
   };
   const awardHead = () => `<div class="card s54cah"><div class="muted">2027 全國電子年度好物大賞｜示範</div><b style="font-size:1.15em">家的溫度，由你票選</b>${circRow(STAGES, 2, 'tm')}</div>`;
   const awardTabs = tab => `<div class="s54ctabs eq" role="tablist">${[['vote', '網友票選組', '四個生活場域'], ['pro', '達人評選組', '十大類別'], ['win', '得獎名單', '1/20 公布']].map(([k, l, s]) => `<button type="button" role="tab" data-s54c="atab|${k}" aria-selected="${tab === k}">${l}<small>${s}</small></button>`).join('')}</div>`;
-  const ZONES = [['揪夜安', '臥室到浴室', 'pk/p_nightlight.jpg', 1], ['揪團聚', '客廳', 'repair/svc/tv_wall.jpg', 0], ['揪食光', '廚房', 'repair/svc/sink.jpg', 0], ['揪清爽', '洗衣陽台', 'repair/svc/wm_panel.jpg', 0]];
+  const ZONES = [['揪夜安', '臥室到浴室', 'home/plans/63_揪夜安_情境_無字_v1.jpg', 1], ['揪團聚', '客廳', 'home/plans/63_揪團聚_情境_無字_v1.jpg', 0], ['揪食光', '廚房', 'home/plans/63_揪食光_情境_無字_v1.jpg', 0], ['揪清爽', '洗衣陽台', 'home/plans/63_揪清爽_情境_無字_v1.jpg', 0]];
   const EXPERT = [['電腦資訊', '學習與遠距辦公'], ['手機通訊', '長輩好用手機'], ['大型家電', '冰箱、洗衣機'], ['視聽娛樂', '電視、音響'], ['冷暖空調', '省電省荷包'], ['廚房衛浴', '好清潔、防滑'], ['季節家電', '除濕、暖器'], ['生活家電', '夜燈、吸塵'], ['健康美容', '血壓計、按摩'], ['生活百貨', '收納、旅行']];
   V.award = () => {
     const tab = st.atab;
     let body = '';
     if (tab === 'vote') {
       const zOn = ZONES.filter(z => z[3]), zOff = ZONES.filter(z => !z[3]);
-      // 12/14 S58 第 5 版：已開放在上、虛線、「未開放（N）」、未開放灰階 45%
+      // 12/14 S58 第 5 版：已開放在上、虛線、「陸續開放（N）」、陸續開放灰階 45%
       body = `<div class="s54czg"><div class="sec4 t4">已開放（${zOn.length}）</div>${zOn.map(([n, sp, img]) => `<button type="button" class="card s54cz" data-s54c="zone2"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></button>`).join('')}
-        <div class="hr4"></div><div class="sec4">未開放（${zOff.length}）</div>${zOff.map(([n, sp, img]) => `<div class="card s54cz s54czoff dv"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></div>`).join('')}</div>
+        <div class="hr4"></div><div class="sec4">陸續開放（${zOff.length}）</div>${zOff.map(([n, sp, img]) => `<div class="card s54cz s54czoff dv"><img src="${img}" alt=""><b>${n}</b><span class="muted">${sp}</span></div>`).join('')}</div>
         <div class="card" style="margin:12px 20px"><b>揪全家｜全屋方案</b><div class="muted" style="font-size:13px;margin-top:2px">四個場域都投完後整理全屋清單</div></div>
         <div class="card" style="margin:0 20px 12px"><b>投票規則</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">已認證購買的家庭才能投，一戶每類一票，1/15 前可改票。投完一個場域就送 $100 折價券（示範；實際面額由全國電子決定），參加就送，與投給誰無關。1/20 公布後，得獎商品另有優惠。</div></div>`;
     } else if (tab === 'pro') {
@@ -294,9 +294,9 @@
 .s54ctabs button{padding:10px 0;min-height:44px;font-size:15px;color:var(--muted);border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}.s54ctabs button small{display:block;font-size:11px;color:var(--muted);font-weight:400}.s54ctabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--brand)}
 .s54csp{padding:0 0 16px}.sp4 .lead{font-size:13px;color:var(--muted);padding:10px 20px 0;margin:0}
 .sp4 .seg{display:flex;gap:8px;padding:12px 20px 0}.sp4 .seg button{flex:1;min-height:0;padding:9px 0;border-radius:22px;border:1.5px solid #E8E4E0;background:#fff;font-size:13.5px;color:#555;font-weight:600;margin:0;width:auto}.sp4 .seg button.on{border-color:#D4003C;background:#FFF6F8;color:#D4003C}
-.sp4 .tplc .ph{width:100%;aspect-ratio:1;border-radius:8px;display:block;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .tplc.dev{filter:grayscale(1);opacity:.5;cursor:default}
+.sp4 .tplc .ph{width:100%;aspect-ratio:16/9;border-radius:8px;display:block;background-repeat:no-repeat;background-size:cover;background-position:center}.sp4 .tplc.dev{filter:grayscale(1);opacity:.5;cursor:default}
 .sp4 .row{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px;margin:0 20px 10px;width:calc(100% - 40px);box-sizing:border-box;text-align:left;font:inherit;color:inherit}.sp4 .row.dev{filter:grayscale(1);opacity:.5}
-.sp4 .row .ph{width:72px;height:72px;border-radius:8px;flex:none;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .row .m{flex:1;min-width:0}
+.sp4 .row .ph{width:96px;height:54px;border-radius:8px;flex:none;background-repeat:no-repeat;background-size:cover;background-position:center}.sp4 .row .m{flex:1;min-width:0}
 .sp4 .row b{display:block;font-size:15px}.sp4 .row small{font-size:12px;color:var(--muted)}.sp4 .row em{margin-left:auto;font-style:normal;font-size:11px;border-radius:8px;padding:2px 7px;background:#FDE7EC;color:#D4003C;white-space:nowrap}.sp4 .row.dev em{background:#eee;color:#888}
 .sp4 .map{position:relative;margin:4px 20px 0;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px}.sp4 .map img{width:100%;display:block}
 .sp4 .pin{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #bbb;color:#888;border-radius:14px;font-size:12px;padding:3px 9px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15);min-height:0;margin:0;width:auto}.sp4 .pin.on{background:#D4003C;border-color:#D4003C;color:#fff}.sp4 .pin small{font-weight:400;opacity:.85;margin-left:3px}
@@ -327,7 +327,7 @@
 .s54ccta{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 84px 12px 20px}.s54ccta .btn{margin:0}
 .s54cah .s54car{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}.s54cac .op{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-top:1px solid var(--line);padding:8px 0;min-height:52px;font-size:14.5px;text-align:left}.s54cac .op img{width:36px;height:36px;border-radius:6px;object-fit:cover}.s54cac .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #CFC7C4;background:#fff}.s54cac .rd.on{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,#fff 50%)}
 .s54cstp{display:flex;position:relative;margin:10px 0 2px}.s54cstp:before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:1.5px;background:#D9D2CF}.s54cstp.zp:before{left:16.7%;right:16.7%}.s54cstp .c{flex:1;text-align:center;position:relative}.s54ccr{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.5px solid #D9D2CF;box-sizing:border-box;align-items:center;justify-content:center;font-size:13px;background:#fff;color:#B9B2B2;position:relative;z-index:1}.s54ccr.dn{background:var(--brand);border-color:var(--brand);color:#fff}.s54ccr.cu{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 3px #FDE7EC}.s54cstp .t{font-size:12.5px;margin-top:4px;line-height:1.3;color:#B9B2B2}.s54cstp .t.dn{color:#3A3333}.s54cstp .t.cu{color:var(--ink);font-weight:700}.s54cstp .sub{font-size:11px;color:var(--muted)}
-.s54czg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px 0}.s54cz{margin:0;padding:10px;text-align:left;border:0;font:inherit;color:inherit;display:block;width:100%;box-sizing:border-box}.s54cz img{width:100%;height:56px;object-fit:cover;border-radius:8px;display:block}.s54cz b{display:block;margin-top:6px}.s54cz .muted{font-size:12px;display:block}.s54cz.s54czoff{color:#8E8787}.s54cz.s54czoff>.xpl{top:38px}.s54cz.s54czoff img{filter:grayscale(1);opacity:.55}.s54cz .ex{display:block;font-size:12px;margin-top:8px;color:#8E8787}
+.s54czg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px 0}.s54cz{margin:0;padding:10px;text-align:left;border:0;font:inherit;color:inherit;display:block;width:100%;box-sizing:border-box}.s54cz img{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:8px;display:block}.s54cz b{display:block;margin-top:6px}.s54cz .muted{font-size:12px;display:block}.s54cz.s54czoff{color:#8E8787}.s54cz.s54czoff>.xpl{top:38px}.s54cz.s54czoff img{filter:grayscale(1);opacity:.55}.s54cz .ex{display:block;font-size:12px;margin-top:8px;color:#8E8787}
 .s54ceg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 12px}.s54ceg .card{margin:0;padding:10px 12px;display:flex;gap:10px;align-items:center}.s54ceg .no{color:var(--muted);font-size:13px;width:20px}.s54ceg b{display:block;font-size:14.5px}.s54ceg .muted{font-size:12px;display:block}
 .s54cmore{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}.s54cpro{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}.s54cpro .muted{text-align:right;font-size:12.5px}
 .s54ccir .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.s54ccir .st{display:flex;gap:10px;align-items:flex-start;padding:6px 0;position:relative}.s54ccir .st small{display:block;font-size:12.5px;color:var(--muted)}.s54ccir .st .tt{display:block}

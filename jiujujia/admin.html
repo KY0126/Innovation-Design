@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261214s63"></script><script src="live.js?v=20261214s63"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261214s63"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store80.js?v=20261216s80"></script><script src="adm-s80.js?v=20261216s80"></script><script src="adm-rbac.js?v=20261216s80"></script><script src="adm-dp.js?v=20261216s80"></script><script src="adm-hh.js?v=20261216s80"></script><script src="adm-kms.js?v=20261216s80"></script><script src="adm-cost.js?v=20261216s80"></script><script src="shop.js?v=20261215s81"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261205p"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store80.js?v=20261216s80"></script><script src="adm-s80.js?v=20261216s80"></script><script src="adm-rbac.js?v=20261216s80"></script><script src="adm-dp.js?v=20261216s80"></script><script src="adm-hh.js?v=20261216s80"></script><script src="adm-kms.js?v=20261216s80"></script><script src="adm-cost.js?v=20261216s80"></script><script src="shop.js?v=20261217s96"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -770,7 +770,7 @@ phase:()=>{const P=PH(),N=['試點期','擴展期','延伸期'];
  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="b" style="text-decoration:none;color:inherit" href="app.html" target="_blank" rel="noopener">開啟揪居家 App</a><a class="b" style="text-decoration:none;color:inherit" href="business.html" target="_blank" rel="noopener">開啟揪夥伴商用版</a></div></div></div>`},
 biz:()=>{const P=PH(),N=['試點期','擴展期','延伸期'];
  const L=[['長照轉介 1966','公部門','轉介扶手與無障礙補助','臥室到浴室',0],['Digital City 社區健檢日','社區','健檢日集客、居家安全講座','全部',0],['產險公司','產險','延保搭居家意外險','全部',1],['居家清潔業者','清潔','冷氣清洗搭居家打掃','客廳、臥室',1],['主廚與營養師','內容','節氣食譜、節氣共煮示範','廚房',1],['租賃公司','租賃','以租代買、舊機回收','全部',1],['建商','建商','新成屋交屋即配好全屋家電','全屋',2],['輔英科大、樹德科大','學校','規劃洽談','—',2]];
- const st=i=>i<=P?'<span class="badge c-ok">合作中</span>':i===P+1?'<span class="badge c-am">洽談中</span>':'<span class="badge">未開放</span>';
+ const st=i=>i<=P?'<span class="badge c-ok">合作中</span>':i===P+1?'<span class="badge c-am">洽談中</span>':'<span class="badge">陸續開放</span>';
  return `<div class="c-mu" style="margin:0 0 10px">目前營運階段：<b>${N[P]}</b>（可在「營運階段」分頁切換）｜夥伴名稱為類別示意</div>
  <div class="panel"><div class="ph">異業夥伴清單</div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>夥伴</th><th>類型</th><th>合作方式</th><th>對應場域</th><th>開放階段</th><th>狀態</th></tr></thead><tbody>${L.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${N[r[4]]}</td><td>${r[0].includes('輔英')&&P>=2?'<span class="badge c-am">規劃洽談</span>':st(r[4])}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel pb"><b>合作規則</b><div class="kv"><span>資料界線</span><span>夥伴看不到長輩關懷資料；關懷資料不作保費依據</span></div><div class="kv"><span>回饋方式</span><span>全國電子點數或購物金，不做現金分潤</span></div><div class="kv"><span>排程</span><span>清洗、打掃與安裝由門市店員統一排程、合併到府</span></div></div>`},

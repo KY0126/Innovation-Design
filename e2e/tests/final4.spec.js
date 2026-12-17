@@ -30,7 +30,7 @@ test('已結案可以評價（師傅看不到是誰評的）；方案區域圖�
   await expect(page.locator('.zn.up')).toHaveText('廚房');
   await expect(page.locator('.zmap.dim')).toHaveCount(1);
   await expect(page.locator('.pad3')).toContainText('揪食光');
-  // S58 第 5 版：未開放的整個變灰階（.dv），不再蓋遮罩、不寫「功能擴展中」
+  // S58 第 5 版：陸續開放的整個變灰階（.dv），不再蓋遮罩、不寫「功能擴展中」
   await expect(page.locator('.pad3.xp.dv')).toHaveCount(1);
   await expect(page.locator('.pad3.xp .xpl')).toHaveCount(0);
   await page.click('[data-zone=浴室]');
@@ -67,7 +67,7 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   await expect(page.locator('[data-lgsee]')).toHaveCount(4);
   await page.click('[data-lgsee=addr]'); await page.click('[data-lg=invYes]');
   await go(page, ['home', 'm2', 'nset']);
-  // S95：通知設定改「已開放／未開放」，行銷訊息在已開放區，仍要另外勾選同意（同一份同意紀錄 jjj_consent）
+  // S95：通知設定改「已開放／陸續開放」，行銷訊息在已開放區，仍要另外勾選同意（同一份同意紀錄 jjj_consent）
   await page.click('[data-n95mkt]');
   await page.click('[data-n95mkok]'); await expect(page.locator('[data-n95mkt]')).toHaveAttribute('aria-checked', 'false');
   await page.click('[data-n95mkck]'); await page.click('[data-n95mkok]');

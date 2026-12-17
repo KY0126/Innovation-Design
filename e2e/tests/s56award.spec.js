@@ -44,7 +44,7 @@ test('S56 大賞頁：三個分頁、四個場域沒有進度元素、揪全家�
   await expect(zones.locator('.s54ccr, .bar, .s54cstp')).toHaveCount(0);
   await expect(zones.nth(0)).toContainText('揪夜安');
   await expect(page.locator('#view .s54cz.s54czoff.dv')).toHaveText([/揪團聚/, /揪食光/, /揪清爽/]); // S58 第 5 版：灰階，不再每張寫擴展期開放
-  await expect(page.locator('#view .s54czg .sec4')).toHaveText(['已開放（1）', '未開放（3）']);
+  await expect(page.locator('#view .s54czg .sec4')).toHaveText(['已開放（1）', '陸續開放（3）']);
   await expect(page.locator('#view .s54czg .hr4')).toHaveCount(1);
   await expect(page.locator('#view')).not.toContainText('投完送');
   await expect(page.locator('#view')).toContainText('四個場域都投完後整理全屋清單');

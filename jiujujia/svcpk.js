@@ -40,7 +40,7 @@
   const xp = html => `<div class="xp">${html}<span class="xpl">${LAB}</span></div>`;
   if (!document.getElementById('pkCss')) {
     const s = document.createElement('style'); s.id = 'pkCss'; s.textContent = `
-.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
+.zpk .zpkh{aspect-ratio:16/9;height:auto;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
 .zpk .zpkh b{position:absolute;left:14px;bottom:10px;color:#fff;font-size:1.25em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .zpk .zchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px}
 .zpk .zchips button{flex:none;border:1.5px solid #DDD;background:#fff;border-radius:18px;padding:5px 14px;font:inherit;font-size:.92em}
@@ -77,13 +77,13 @@
     const body = sc.open ? assessment(sc) + packs.map(p => pcard(p, O[p.id])).join('') + `<div class="pad"><button class="btn" data-go="rb">預約師傅到府</button><div class="muted" style="font-size:.88em;margin-top:6px;text-align:center">選「修繕安裝」，加裝包在第 3 步一起勾；長輩本人同意後才施工</div></div>`
       : xp(assessment(sc) + packs.map(p => pcard(p, false)).join(''));
     return `${hdr('服務包')}<div class="scroll zpk" style="padding-top:12px">
-      <div class="zpkh" style="background-image:url('${sc.img}');background-size:205% auto;background-position:100% 50%"><b>${esc(sc.k)}｜${esc(sc.s)}</b></div>
+      <div class="zpkh" style="background-image:url('${sc.img}');background-size:cover;background-position:center"><b>${esc(sc.k)}｜${esc(sc.s)}</b></div>
       <div class="zchips" role="group" aria-label="場域">${PK.scenes.map((x, j) => `<button data-pks="${j}" aria-pressed="${j === i}">${esc(x.k)}</button>`).join('')}</div>${body}</div>`;
   };
   // 師傅：可以接的場域（L2）→ 服務包內容（L3）
   V.tpk = () => `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>可以接的場域</h1></div><div class="scroll k3 zpk">
     <div class="zsm" style="margin:10px 16px 0">門市只會派你已開通的服務包；居家改善包要上完進階課</div>
-    ${PK.scenes.map((x, j) => { const row = `<div class="zc" style="display:flex;gap:12px;align-items:center"><div style="width:72px;height:54px;border-radius:8px;background:url('${x.img}') 100% 50%/205% auto;flex:none"></div><div style="flex:1"><b>${esc(x.k)}</b><div class="zsm">${esc(x.s)}</div>
+    ${PK.scenes.map((x, j) => { const row = `<div class="zc" style="display:flex;gap:12px;align-items:center"><div style="width:80px;height:45px;border-radius:8px;background:url('${x.img}') center/cover;flex:none"></div><div style="flex:1"><b>${esc(x.k)}</b><div class="zsm">${esc(x.s)}</div>
       ${x.open ? `<div style="margin-top:4px">${packsFor(x).map(p => `<span role="button" tabindex="0" data-tpkp="${p.id}" data-tpkscene="${j}" style="cursor:pointer;display:inline-block;margin:2px 4px 0 0" class="${p.id === 'fix' ? 'zgray' : 'zgood'}">${esc(p.n)}${p.id === 'fix' ? '｜上課中' : '｜已開通'}</span>`).join('')}</div>` : ''}</div></div>`; return x.open ? row : xp(row); }).join('')}</div>`;
   V.tpk2 = () => { const sc = PK.scenes[S.pkScene | 0] || PK.scenes[0], p = packsFor(sc).find(x => x.id === S.tpkp) || packsFor(sc)[0]; return `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>${esc(sc.k)}｜${esc(p.n)}</h1></div><div class="scroll k3 zpk"><div class="zpc">${esc(p.how)}<div class="zmeta"><span>${esc(p.time)}</span><span>${esc(PK.warranty)}</span></div>${det(p)}</div></div>`; };
   ['spk', 'tpk', 'tpk2'].forEach(v => { if (['tpk', 'tpk2'].includes(v) && J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });

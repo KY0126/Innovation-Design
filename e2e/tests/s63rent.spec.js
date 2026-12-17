@@ -135,8 +135,8 @@ test.describe('門市店員 a2～a6（手機）', () => {
     // 三列：付款、誰付款、成交
     await expect(v.locator('[data-a4kv] > div')).toHaveCount(3);
     await expect(v.locator('[data-a4kv] > div').nth(0)).toContainText('一次付清，或 24 期 0 利率以租代買；不收月費；師傅到府設定費免收');
-    // 未開放（1）＝揪全家（灰階、不能選），拿掉家電換新灰卡
-    await expect(v.locator('[data-a4off]')).toHaveText('未開放（1）');
+    // 陸續開放（1）＝揪全家（灰階、不能選），拿掉家電換新灰卡
+    await expect(v.locator('[data-a4off]')).toHaveText('陸續開放（1）');
     const adv = v.locator('[data-plan="adv"]');
     await expect(adv).toBeDisabled();
     await expect(adv).toContainText('一次付清 NT$ 11,499');

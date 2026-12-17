@@ -6,7 +6,7 @@
 //    照片蓋淺灰＋「擴展中｜搶先看」，可點進去預覽，按「開放時通知我」選管道、時段、人數（store95.js，並寫進「我登記的通知」）。
 //    營運階段切到擴展期（JJJPHASE ≥ 1）擴展中活動就變成可報名。
 // ③ 門市店員今日行程加「活動報名」卡 → a95s 名單與登記分布。
-// ④ 通知設定 nset 改「已開放／未開放」兩區（中間虛線）：已開放 7 項滑動開關、未開放 2 項（異常通知、每日平安）灰色＋開放時通知我。
+// ④ 通知設定 nset 改「已開放／陸續開放」兩區（中間虛線）：已開放 7 項滑動開關、陸續開放 2 項（異常通知、每日平安）灰色＋開放時通知我。
 // 圖片：卡片一律用無字情境圖（home/act95/）。實用版不載入。
 (function () {
   const J = window.JJJ; if (!J || window.JJJ_LIVE) return;
@@ -170,7 +170,7 @@
       <div class="sec">擴展中｜開放時通知我</div>${['cook', 'talk'].map(a => `<div class="card"><div class="row"><b>${T[a]}</b><span class="tag">${(SD && SD.want[a]) || 0} 人想參加</span></div><div class="muted" style="font-size:.86em">會員選的時段：${dist(a)}</div><div class="muted" style="font-size:.8em;margin-top:4px">開放後依登記的時段排場次，系統用 LINE 和 App 通知登記的會員。</div></div>`).join('')}</div>`;
   };
 
-  // ---------- 通知設定：已開放／未開放 ----------
+  // ---------- 通知設定：已開放／陸續開放 ----------
   const NS = () => { const n = S.ns || (S.ns = {}); return n; };
   const nsOn = k => NS()[k] !== false;
   const CK = 'jjj_consent', ck = () => { try { return JSON.parse(localStorage.getItem(CK) || '{}'); } catch (e) { return {}; } };
@@ -192,7 +192,7 @@
       <div class="n95dash" aria-hidden="true"></div>
       ${care ? `<div class="n95g">長輩關懷（擴展期已開放）</div><div class="card" style="padding:2px 14px">${CLOSED.map(([t, d], i) => i ? `<div class="n95r" data-n95="daily" role="switch" tabindex="0" aria-checked="${NS().daily === true}"><span><b>${t}</b><small>${d}</small></span>${sw(NS().daily === true)}</div>` : `<div class="n95r" style="cursor:default"><span><b>${t}</b><small>${d}</small></span><span class="n95lock" style="background:#FDECF0;color:#D6003A">必要</span></div>`).join('')}
         <div class="muted" style="font-size:.84em;padding:8px 0">判斷規則：${rule}。通知順序：${esc(order)}</div></div>`
-      : `<div class="n95g">未開放（${CLOSED.length}）<span class="xp">擴展中｜長輩關懷</span></div><div class="card n95off" style="padding:2px 14px">${CLOSED.map(([t, d]) => `<div class="n95r" style="cursor:default"><span><b>${t}</b><small>${d}</small></span><span class="n95lock">擴展中</span></div>`).join('')}
+      : `<div class="n95g">陸續開放（${CLOSED.length}）<span class="xp">擴展中｜長輩關懷</span></div><div class="card n95off" style="padding:2px 14px">${CLOSED.map(([t, d]) => `<div class="n95r" style="cursor:default"><span><b>${t}</b><small>${d}</small></span><span class="n95lock">擴展中</span></div>`).join('')}
         <div class="muted" style="font-size:.84em;padding:8px 0 4px">判斷規則（${rule}）、通知順序會和長輩關懷一起開放</div>
         <button type="button" class="btn ghost" style="margin:6px 0 10px" data-ntf="x30" data-ntfp="1">${window.JJJNTF && window.JJJNTF.has('x30') ? '已登記，開放時通知你' : '開放時通知我'}</button></div>`}
       <div style="height:20px"></div></div>`;

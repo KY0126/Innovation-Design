@@ -78,7 +78,7 @@ test('S20 功能擴展中模板：員工家庭福利橫幅卡整張蓋遮罩，�
   await expect(c).toContainText('合作企業的福委會補助員工爸媽家的揪夜安');
   await expect(c.locator('img.xpban')).toHaveAttribute('src', 'pk/p_welfare.jpg');
   await expect(c).toHaveClass(/\bxp\b/);
-  await expect(c).toHaveClass(/\bdv\b/); await expect(c.locator('.xpl')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '未開放（1）' })).toHaveCount(1);
+  await expect(c).toHaveClass(/\bdv\b/); await expect(c.locator('.xpl')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '陸續開放（1）' })).toHaveCount(1);
   await page.evaluate(() => { window.JJJPHASE_SET(1); window.JJJ.render(); }); await page.waitForTimeout(600);
   await expect(page.locator('.xpb')).not.toHaveClass(/\bxp\b/);
   await page.evaluate(() => window.JJJPHASE_SET(0));
