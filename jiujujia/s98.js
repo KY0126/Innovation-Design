@@ -36,7 +36,7 @@
 
   // ---------- ① 服務里程碑提示 ----------
   // 每一個：哪個帳號、在哪個畫面、什麼時候算到了、指哪裡、說什麼、按鈕去哪
-  const day = () => (window.JJJDEMO ? JJJDEMO.day() : '1');
+  const day = () => (window.JJJDEMO ? window.JJJDEMO.day() : '1');
   // 「現在這一步」卡的第 3 段（後關心）亮著＝完工後
   const chen = () => { const S = J().S, ins = S.hh && S.hh.install, li = [...document.querySelectorAll('#view .jhero .hst li')], care = li.findIndex(x => x.classList.contains('on')) === 2; return { S, ins, care }; };
   const MS = [
@@ -67,7 +67,7 @@
     const r = t.getBoundingClientRect();
     const ring = document.createElement('div'); ring.id = 's98r'; Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px' });
     const b = document.createElement('div'); b.id = 's98m'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', '服務進度提示：' + m.kick); b.classList.toggle('s98big', !!m.big);
-    const dl = window.JJJDEMO && m.as === 'chen@example.com' ? `（示範${JJJDEMO.label() === '半年後' ? '半年後' : JJJDEMO.label()}）` : '';
+    const dl = window.JJJDEMO && m.as === 'chen@example.com' ? `（示範${window.JJJDEMO.label() === '半年後' ? '半年後' : window.JJJDEMO.label()}）` : '';
     b.innerHTML = `<div class="s98hd"><img src="${IMG}" alt=""><div><small>${m.kick}${dl}</small>${V(m.msg)}</div></div><div class="s98bt"><button type="button" class="s98p" data-m="go">${V(m.p)}</button><button type="button" class="s98g" data-m="x">${m.g || '知道了'}</button></div>${m.as === 'chen@example.com' ? '<div class="s98lk">完整操作說明在右上角的「導覽」</div>' : ''}${m.ff && window.JJJDEMO ? `<button type="button" class="s98ff" data-m="ff"><span>示範時間</span><i>${m.ff[2] ? m.ff[1] : '切到下一個：' + m.ff[1]} ›</i></button>` : ''}`;
     document.body.appendChild(ring); document.body.appendChild(b);
     const bh = b.offsetHeight, below = r.bottom + 16 + bh < innerHeight - 70, top = below ? r.bottom + 16 : Math.max(60, r.top - 16 - bh);
@@ -76,7 +76,7 @@
     b.addEventListener('click', e => {
       const k = e.target.closest('[data-m]'); if (!k) return; e.stopPropagation(); close();
       if (k.dataset.m === 'go') { if (m.tap) { const x = document.querySelector(m.tap); if (x) x.click(); } else J().go(V(m.go)); }
-      else if (k.dataset.m === 'ff' && window.JJJDEMO) JJJDEMO.set(m.ff[0]);
+      else if (k.dataset.m === 'ff' && window.JJJDEMO) window.JJJDEMO.set(m.ff[0]);
     });
   }
   let pend = 0;
