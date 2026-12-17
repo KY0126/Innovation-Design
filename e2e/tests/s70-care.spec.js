@@ -14,11 +14,15 @@ test('S70：試點期長輩關懷蓋遮罩、擴展期恢復；主頁 ③ 是報
   await app(page, "A.go('ch')");
   await expect(page.locator('.s70cm')).toBeVisible();
   await app(page, "A.go('nset')");
-  await expect(page.locator('.s70cp .s70co')).toBeVisible();
-  await expect(page.locator('[data-lgmkt]')).toBeVisible(); // 行銷訊息與提醒頻率不蓋
+  // S95：不再整區遮罩，改「已開放／陸續開放」兩區；異常通知、每日平安在陸續開放（擴展中）
+  await expect(page.locator('.s70co')).toHaveCount(0);
+  await expect(page.locator('.n95off')).toContainText('異常通知');
+  await expect(page.locator('[data-n95mkt]')).toBeVisible();
   await page.evaluate(() => window.JJJPHASE_SET(1));
   await app(page, "A.go('ch')");
   await expect(page.locator('.s70cm')).toHaveCount(0);
+  await app(page, "A.go('nset')");
+  await expect(page.locator('#view')).toContainText('長輩關懷（擴展期已開放）');
   expect(errs).toEqual([]);
 });
 

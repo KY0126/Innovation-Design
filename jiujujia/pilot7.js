@@ -20,7 +20,7 @@
     return `${J.hdr('我登記的通知')}<div class="scroll" style="padding-top:12px">
       <div class="card muted" style="font-size:.9em">這些功能還沒開放；開放時第一時間用 LINE 和 App 通知你。不需要了可以直接取消。</div>
       ${L.length ? `<div class="glist">${L.map(x => `<div class="gi" style="cursor:default"><span><b>${esc(x.title || NAME[x.feature] || x.feature)}</b><span class="muted" style="display:block;font-size:.85em">${PH[x.phase] || ''}功能｜${esc(String(x.created_at || '').slice(5, 16).replace('-', '/'))} 登記</span></span><button type="button" class="tag" data-ntoff="${esc(x.feature)}">取消</button></div>`).join('')}</div>`
-        : `<div class="card" style="text-align:center"><b>目前沒有登記</b><div class="muted" style="font-size:.88em;margin-top:4px">在「全部服務」點進還沒開放的服務，可以按「登記優先通知」</div><button class="btn ghost" data-go="x0" style="margin-top:10px">看全部服務</button></div>`}</div>`;
+        : `<div class="card" style="text-align:center"><b>目前沒有登記</b><div class="muted" style="font-size:.88em;margin-top:4px">在「全部服務」點進還沒開放的服務，可以按「開放時通知我」</div><button class="btn ghost" data-go="x0" style="margin-top:10px">看全部服務</button></div>`}</div>`;
   };
 
   // ---------- 小安：家人成員主頁 ----------
@@ -30,7 +30,7 @@
     if (!H) return `${J.stf('家人成員', false)}<div class="scroll"><div class="card muted" style="margin-top:12px">${S.mhome ? '還沒加入任何長輩家；請管理者在「家人成員」傳邀請碼給你。' : '載入中…'}</div>${D.amb ? '<div class="pad"><button class="btn" data-mamb="1">切換到校園大使</button></div>' : ''}</div>`;
     const E = esc(H.elder_name), M = esc(H.manager || '管理者');
     return `${J.stf(E + '家', false)}<div class="scroll">
-      <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><img src="home/svc/j0.jpg" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div><span class="tag">長輩家</span> <b>${E}家</b><div class="muted" style="font-size:.88em">${esc(String(H.store || '').replace('Digital City ', ''))}｜你是家人成員</div></div></div>
+      <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><img src="home/plans/63_揪夜安_情境_無字_v1.jpg" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div><span class="tag">長輩家</span> <b>${E}家</b><div class="muted" style="font-size:.88em">${esc(String(H.store || '').replace('Digital City ', ''))}｜你是家人成員</div></div></div>
       <div class="card"><b>你是${E}家的家人成員</b><div class="muted" style="font-size:.9em;line-height:1.7;margin-top:4px">可以看${E}的關懷狀態、每月摘要和服務進度。<br>要改設定、預約或付款，請找管理者${M}。</div></div>
       <div class="sec">目前進度</div><div class="card"><div style="display:flex;justify-content:space-between;text-align:center">${['先評估', '再改善', '後關心'].map((t, i) => `<div style="flex:1"><b style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:${i ? '#E6E1DD' : 'var(--brand)'};color:${i ? 'var(--ink)' : '#fff'}">${i + 1}</b><div style="font-size:.88em;margin-top:4px">${t}</div></div>`).join('')}</div><div class="muted" style="font-size:.88em;margin-top:8px;text-align:center">${M}正在幫${E}家做居家評估</div></div>
       <div class="sec">長輩關懷</div><div class="card"><b>安裝後開啟</b><div class="muted" style="font-size:.88em;line-height:1.7;margin-top:4px">裝好夜間照明後，這裡會顯示${E}每天是否平安；有異常時，先通知${M}，再依序通知其他家人。</div></div>

@@ -19,7 +19,6 @@
     strip: { size: [60, 1.5, 1], k3: [['60 公分', '可依門寬剪'], ['免鑽孔', '背膠黏貼'], ['有人才亮', '照亮門檻']], spec: [['尺寸', '長 60 × 寬 1.5 公分'], ['安裝', '貼在門檻前緣，免鑽孔']], ar: '貼在門檻前緣' },
     mat: { size: [60, 1, 40], k3: [['60 × 40', '公分'], ['止滑底', '不用黏'], ['可水洗', '浴室門口用']], spec: [['尺寸', '60 × 40 公分'], ['安裝', '直接鋪在浴室門口']], ar: '鋪在浴室門口' },
     rail: { size: [52, 8, 10], k3: [['52 公分', '長度'], ['師傅安裝', '鑽孔固定'], ['床邊起身', '握得住']], spec: [['尺寸', '長 52 公分'], ['價格', '扶手 $699｜師傅安裝 $800'], ['安裝', '師傅到府鑽孔固定']], ar: '握把高約 75 公分' },
-    btn: { size: [8.6, 8.6, 1.2], k3: [['8.6 公分', '大按鍵'], ['免鑽孔', '背膠黏貼'], ['躺著按得到', '床邊用']], spec: [['尺寸', '8.6 × 8.6 公分'], ['安裝', '背膠黏貼在床邊']], ar: '貼在床邊伸手處' },
   };
   // 長輩家公版 3D 圖（home/tpl/A_3d.jpg）上的紅點：[編號, sku, 名稱, 空間, 左%, 上%]
   const TABS = ['臥室', '走道', '浴室']; // 小卡「更換」可選的空間
@@ -48,15 +47,12 @@
       const need = Math.max(1, Math.ceil(lenM() / 1.5)), more = need - it.q;
       h += row('標準安裝包', `<b style="color:${R}">已內含 ${it.q} 顆</b>`) + row(`${esc(elder())}走道 ${lenM()} 公尺`, `<b>建議 ${need} 顆｜${more > 0 ? '要加買 ' + more + ' 顆' : '不用加買'}</b>`);
     } else if (it) h += row('揪夜安建議', `<b>${it.q} 件｜${esc(it.why.split('｜')[0])}</b>`);
-    const H = (c.d && c.d.homes) || [], hm = H.find(x => x.id === c.hid);
-    if (H.length) {
-      h += `<div class="c9to"><img src="home/tpl/A_3d.jpg" alt=""><span><small>加入我家後存到</small><b>${esc(hm.name)}・${esc(c.space)}</b></span><button type="button" data-c9="pick">更換</button></div>`;
-      if (c.pick) h += `<div class="c9pk">${H.length > 1 ? `<div class="c9pr">${H.map(x => `<button type="button" class="${x.id === c.hid ? 'on' : ''}" data-c9h="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}<div class="c9pr">${TABS.map(s => `<button type="button" class="${s === c.space ? 'on' : ''}" data-c9s="${s}">${s}</button>`).join('')}</div></div>`;
-    }
+    // S89：存到哪個家、哪個空間改在「存到我家」抽屜裡選（s89.js），小卡不再放「更換」
     return h;
   };
-  const isSaved = sku => { const c = C(), d = c.d; return !!(d && d.saved && d.saved.some(x => x.household_id === c.hid && x.space === c.space)); };
-  const btns = sku => `<div class="c9two"><button type="button" class="a" data-c9="save" ${isSaved(sku) ? 'disabled' : ''}>${isSaved(sku) ? '已加入我家' : '加入我家'}</button><button type="button" class="b" data-esadd="${sku}">加入購物車</button></div>`;
+  const isSaved = sku => { const c = C(), d = c.d; return !!(d && d.saved && d.saved.some(x => x.household_id === c.hid)); };
+  // S89：「存到我家」存好後變「✓ 已存到我家」，再按一次開同一個抽屜修改
+  const btns = sku => `<div class="c9two"><button type="button" class="a${isSaved(sku) ? ' sv' : ''}" data-c9="save">${isSaved(sku) ? '<i aria-hidden="true">✓</i>已存到我家' : '存到我家'}</button><button type="button" class="b" data-esadd="${sku}">加入購物車</button></div>`;
   const share = (sku, store) => `<div class="c9sh"><span><b>傳給家人一起看</b><small>對方打開就是這張商品頁，價格一樣</small></span><button type="button" data-c9line="${sku}${store ? '|' + store : ''}">用 LINE 傳送</button></div>`;
   const priceLine = p => `<div class="c9pz"><b>${$(p.price)}</b>${p.was ? `<s>${$(p.was)}</s>` : ''}${night(p.sku) ? `<span>${tierTxt()}</span>` : ''}</div>`;
 
@@ -141,7 +137,9 @@
       else if (a === 'save' || a === 'arsave') {
         const sku = c.open || c.sku;
         if (!c.hid) { toast('先用家庭帳號登入，才能存到長輩家'); return; }
-        try { const r = await api('/home/picks', { method: 'POST', body: { sku, household_id: c.hid, space: c.space || '走道', src: a === 'arsave' ? 'AR' : (c.store ? '門市 QR' : '小卡') } }); await loadCard(sku); toast(`已加入${r.home}・${r.space}`); if (a === 'arsave') { stopCam(); S.stack.pop(); } render(); } catch (er) { toast(er.message); }
+        if (!J.S89) { toast('存到我家還沒準備好'); return; }
+        J.S89.open({ sku, hid: c.hid, space: c.space || null, edit: a === 'save' && isSaved(sku), src: a === 'arsave' ? 'AR' : (c.store ? '門市 QR' : '小卡'),
+          done: async () => { await loadCard(sku); if (a === 'arsave') { stopCam(); S.stack.pop(); } render(); } });
       } else if (a === 'clerk') toast(c.store === 'mz' || !STORES[c.store] ? '已通知民族店店員，請在展示區第 2 區稍候' : '已通知' + STORES[c.store].replace('高雄', '') + '店員，請稍候');
       else if (a === 'arx') { stopCam(); S.stack.pop(); render(); }
       else if (a === 'arhelp') toast('手機對著牆或地面慢慢移動，點一下放商品；可以拖曳調整位置');
@@ -170,7 +168,7 @@
   // 未登入：直接看小卡；要帳號的動作先問登入，登入後回到同一張並接著做
   const needLogin = (act, sku, store) => {
     const old = document.getElementById('gsheet'); if (old) old.remove();
-    const why = { save: '登入後就能加入我家', cart: '登入後就能加入購物車', line: '登入後就能用 LINE 傳送' }[act];
+    const why = { save: '登入後就能存到我家', cart: '登入後就能加入購物車', line: '登入後就能用 LINE 傳送' }[act];
     const d = document.createElement('div'); d.id = 'gsheet'; d.className = 'gsheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '需要登入');
     d.innerHTML = `<div><div class="grab"></div><h3>${why}</h3><p>登入後會回到這張商品小卡，接著完成剛才的動作。</p><button class="btn" data-g="login">登入</button><button class="btn ghost" data-g="register">註冊會員（約 2 分鐘）</button><button class="lglink" style="display:block;margin:10px auto 0;color:var(--muted)" data-g="close">繼續逛逛</button></div>`;
     d.addEventListener('click', e => {
@@ -218,7 +216,7 @@
 .c9hint{position:absolute;right:10px;bottom:10px;background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px}
 .c9card,.c9box{margin:0 20px 12px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.c9card p{margin:6px 0 0;color:#6B6560;font-size:13.5px;line-height:1.6}.c9box{padding:2px 16px}
 .c9two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.c9two.g{margin:0 20px 16px}.c9two button{min-height:48px;border-radius:24px;font:inherit;font-weight:800;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
-.c9two .a{border:0;background:${R};color:#fff}.c9two .b{border:1px solid ${R};background:#fff;color:${R}}.c9two.g .b{border-color:#e6e1dc;color:#1D2433;border-radius:14px}.c9two button:disabled{opacity:.6;cursor:default}
+.c9two .a{border:0;background:${R};color:#fff}.c9two .a.sv{background:#fff;color:${R};border:1px solid ${R}}.c9two .a i{font-style:normal;margin-right:4px}.c9two .b{border:1px solid ${R};background:#fff;color:${R}}.c9two.g .b{border-color:#e6e1dc;color:#1D2433;border-radius:14px}.c9two button:disabled{opacity:.6;cursor:default}
 .c9bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:40}
 .c9sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:10px 16px 18px;z-index:41}
 .c9sheet .grab{width:40px;height:4px;border-radius:2px;background:#d9d4cf;margin:0 auto 12px}

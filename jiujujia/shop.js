@@ -26,7 +26,6 @@
     { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
     { sku: 'heater', n: 'Panasonic 30 型浴室暖風機', cat: 'care', img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', price: 11650, on: 'Panasonic 30 型浴室暖風機 FV-30BD1R', no: '2161111', inst: 1, volts: [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']] },
     { sku: 'ceiling', n: '舞光 30W 雲朵吸頂燈（含師傅安裝）', cat: 'care', img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', price: 1910, item: 1110, fee: 800, inst: 1, on: '舞光 30W 雲朵吸頂燈 D-CEN30WR2', no: '2155346', ft: '通過 CNS 認證｜無藍光危害｜高光效 100LM/W' }, // 吸頂燈 1,110＋師傅安裝 800；第二盞起安裝 600
-    { sku: 'btn', n: '床邊大按鍵開關', cat: 'care', img: A + '10.jpg', price: 490 },
     { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310', ft: 'SGS 無毒認證｜可自然分解｜親膚' },
     { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 1499, item: 699, fee: 800, inst: 1, on: '手易坊 抗菌防滑超荷重扶手 52cm', no: '2162587', ft: '耐腐蝕、耐重｜抗菌表層｜防滑握持' }, // 扶手 699＋師傅安裝 800（12/07 使用者選甲）
     { sku: 'gas', n: '瓦斯偵測器', cat: 'care', img: A + '11.jpg', price: 1290 },
@@ -48,7 +47,7 @@
     pins: [['床邊', 47.8, 33], ['走道', 42.8, 42.8], ['浴室門口', 60.6, 48.1]],
     items: [
       { sku: 'light', q: 3, pin: [1, 2, 3], why: '床邊、走道、浴室門口各 1' },
-      { sku: 'btn', q: 1, pin: [1], why: '躺著就按得到' },
+      { sku: 'callbell', q: 1, pin: [1], why: '躺著按一下，家裡門鈴會響' },
       { sku: 'strip', q: 1, pin: [3], why: '浴室門檻高 3 cm' },
       { sku: 'mat', q: 1, pin: [3], why: '浴室門口地面濕' },
       { sku: 'rail', q: 1, pin: [1], why: '床邊起身用｜含師傅安裝', opt: 1 },
@@ -222,7 +221,7 @@
 
   const CARTIC = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
   const top = (t, o = {}) => `<div class="estop">${o.back === false ? '' : '<button class="bk" data-a="back" aria-label="返回">‹</button>'}<b>${t}</b>${o.search === false ? '<span style="flex:1"></span>' : `<span class="esrch">${esc(o.ph || '搜尋商品、型號')}</span>`}<button class="ct" data-es="cart" aria-label="購物車">${CARTIC}${cnt() ? `<i>${cnt()}</i>` : ''}</button></div>`;
-  const demo = (t) => `<div class="esdemo">示意｜${t || '商品與價格為 12/02 全國電子官網資料，以官網為準'}</div>`;
+  const demo = () => ''; // 12/17 K.Y.：線上購物不再顯示「示意｜…」說明列（官網資料、以官網為準等）
   const shell = (head, body, foot = '') => `${head}<div class="scroll" style="padding-top:0;background:#F4F2F0">${body}</div>${foot}${JJ.nav('cart')}`;
   const card = (p, cls = 'espc') => `<button class="${cls}" data-esp="${p.sku}"><img src="${p.img}" alt=""><p>${esc(p.n)}</p>${cls === 'esgc' && p.fit ? `<span class="tg">適用 ${p.fit[0]}～${p.fit[1]} 坪</span><br>` : cls === 'esgc' && p.grade ? '<span class="tg">1 級能效</span><br>' : ''}${cls === 'espc' && p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${cls === 'esgc' && p.was ? `<s>${nf(p.was)}</s>` : ''}</button>`;
 
@@ -294,13 +293,13 @@
     if (p.cat === 'ac') body += window.JJJPROW ? window.JJJPROW.html({ '3D 看看': 'data-es="3d"', 'AR 放現場': 'data-es="ar"', 放進我家: 'data-es="fit"', 比較同類: 'data-go="cmp3" data-k="ac"', 分享給家人: 'data-go="share"' }, { label: { '3D 看看': S.es3d ? '看照片' : '3D 看看' }, pressed: { '3D 看看': !!S.es3d } })
       : `<div class="esarb"><button data-es="3d" class="${S.es3d ? 'on' : ''}" aria-pressed="${!!S.es3d}">${S.es3d ? '看照片' : '3D 看看'}</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家</button></div>`;
     body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : p.on ? `<div class="br">官網：${esc(p.on)}｜商品貨號 ${p.no}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-      <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b>${p.cat !== 'care' ? '<small>12/02 官網價</small>' : ''}</div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
+      <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b></div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
       ${p.volts ? `<div class="esvolt" data-esvoltbox="1">${p.volts.map((v, i) => `<button type="button" data-esvolt="${i}" aria-pressed="${(S.esvolt | 0) === i}">${v[0]}</button>`).join('')}</div><div class="esft">${p.volts[S.esvolt | 0][1]}｜商品編號 ${p.volts[S.esvolt | 0][2]}｜${p.volts[S.esvolt | 0][3]}（兩種電壓同價）</div>` : p.ft ? `<div class="esft">${p.ft}</div>` : ''}${p.sku === 'ceiling' ? '<div class="esft">吸頂燈 $1,110＋師傅安裝 $800；第二盞起安裝 $600</div>' : ''}${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
     let foot = `<div class="esab"><button class="a" data-esadd="${p.sku}">加入購物車</button><button class="b" data-esbuy="${p.sku}">直接購買</button></div>`;
     if (f) body += `<div class="esfit" id="esFit"><h4>放進我家｜${EN()}家 臥室</h4><div class="mp"><div>臥室大小<b>${ROOM} 坪</b>AR 量測</div><div>這台適合<b>${p.fit[0]}～${p.fit[1]} 坪</b>${p.kw}kW</div></div>
       <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}<button class="a" data-es="ar">AR 放現場看看</button></div><div class="nt">依房間尺寸估算，最後以師傅到府確認為準</div></div>`;
     if (inNight(p.sku)) { const z = nightZone(p); body += z.html; if (z.foot) foot = z.foot; }
-    body += `<div class="esacc">${ACC.map(([k, l]) => `<div><button data-esacc="${k}" aria-expanded="${!!acc[k]}">${l}<span>${acc[k] ? '－' : '＋'}</span></button>${acc[k] ? `<p>${k === 'spec' ? (p.size ? `機身 ${p.size.join('×')} cm（寬×高×深）；` : '') + (p.spec ? p.spec.map(([a, b]) => a + ' ' + b).join('；') : '規格以官網為準') : k === 'ship' ? (p.inst ? '師傅到府安裝，<b>結帳時可選安裝時段</b>，不用等門市來電。' : '宅配到府，約 2～3 個工作天。') : (p.cat === 'care' ? '揪夜安設備由綁定門市負責保固與檢修。' : '原廠保固；裝好後自動放進「家電檔案」，到期前會提醒。')}</p>` : ''}</div>`).join('')}</div><div style="height:12px"></div>`;
+    body += `<div class="esacc">${ACC.map(([k, l]) => `<div><button data-esacc="${k}" aria-expanded="${!!acc[k]}">${l}<span>${acc[k] ? '－' : '＋'}</span></button>${acc[k] ? `<p>${k === 'spec' ? (p.size ? `機身 ${p.size.join('×')} cm（寬×高×深）；` : '') + (p.spec ? p.spec.map(([a, b]) => a + ' ' + b).join('；') : '詳細規格請洽門市店員') : k === 'ship' ? (p.inst ? '師傅到府安裝，<b>結帳時可選安裝時段</b>，不用等門市來電。' : '宅配到府，約 2～3 個工作天。') : (p.cat === 'care' ? '揪夜安設備由綁定門市負責保固與檢修。' : '原廠保固；裝好後自動放進「家電檔案」，到期前會提醒。')}</p>` : ''}</div>`).join('')}</div><div style="height:12px"></div>`;
     return shell(head, body, foot);
   };
 
@@ -312,8 +311,8 @@
       <svg class="mm" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice"><g stroke="#fff" stroke-width="2" fill="none" style="filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))"><path d="M39 175v-12h12M178 163h12v12M39 217v12h12M178 229h12v-12"/><path d="M46 242h137M46 237v10M183 237v10"/><path d="M200 152v17M195 152h10M195 169h10"/><path d="M214 223v160M209 223h10M209 383h10" stroke-dasharray="5 4"/><path d="M214 383v122M209 505h10" stroke-dasharray="5 4"/></g></svg>
       <div class="info"><b>AR 量測（估算）</b>｜臥室 ${ROOM} 坪｜機身 ${(p.size || [82, 30, 24]).join('×')} cm<br><span class="w">出風口在床頭正上方</span>：建議風向朝上或朝牆，不直吹睡覺的人</div>
       <div class="alb" style="left:76px;top:250px">機身寬 ${(p.size || [82])[0]} cm</div><div class="alb" style="left:226px;top:150px">上方留空 15 cm</div><div class="alb" style="left:226px;top:292px">距床頭 1.0 m</div><div class="alb" style="left:226px;top:436px">離地 1.8 m</div>
-      <div class="nt">${saved ? '已存到我家：擺擺看「我想買的」裡看得到' : `存到我家後，會帶進擺擺看「${EN()}家 臥室」`}</div>
-      <div class="bt"><button class="x" data-es="rear">重新擺</button><button class="s" data-es="save" ${saved ? 'disabled' : ''}>${saved ? '已存到我家' : '存到我家'}</button></div></div>`;
+      <div class="nt">${saved ? '已存到我家：在「我家清單」看得到，門市店員報價時也看得到' : '存到我家後，在「我家清單」看得到，門市店員報價時也看得到'}</div>
+      <div class="bt"><button class="x" data-es="rear">重新擺</button><button class="s" data-es="save">${saved ? '✓ 已存到我家' : '存到我家'}</button></div></div>`;
   };
 
   // ---------- ⑥ 購物車 ----------
@@ -415,8 +414,11 @@
     if (a === 'ar') { S.ea = null; go('esar'); return; }
     if (a === 'rear') { toast('移動手機對準牆面，重新偵測'); return; }
     if (a === 'save') {
-      const p = BY[S.esp] || BY.ac_hi36, H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
-      toast('已存到我家'); render(); return;
+      // S89：改開共用「存到我家」抽屜，存進我家清單（門市店員看得到）；AR 量到的尺寸一起存
+      const p = BY[S.esp] || BY.ac_hi36, mark = () => { const H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H); };
+      if (JJ.S89) JJ.S89.open({ sku: p.sku, src: 'AR 量好', space: '臥室', qty: 1, edit: true, meas: { wall: (p.size || [82])[0], top: 15, txt: '距床頭 1.0 m、離地 1.8 m' }, done: () => { mark(); render(); } });
+      else { mark(); toast('已存到我家'); render(); }
+      return;
     }
   }, true);
   document.addEventListener('input', (e) => { const t = e.target.closest('[data-esfm]'); if (t && S.esc && S.esc.f) S.esc.f[t.dataset.esfm] = t.value; }, true);

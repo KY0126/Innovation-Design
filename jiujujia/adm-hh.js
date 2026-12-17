@@ -5,9 +5,9 @@
   const A = window.ADM80 = window.ADM80 || {};
   const E = A.esc;
   A.initHH = function (X) {
-    const { V, LD, TABS, toast, hqRender, stBadge } = X; const ST = A.state;
+    const { V, LD, TABS, toast, hqRender, stBadge, api } = X; const ST = A.state;
     const hh0 = V.hh;
-    const PT = ['居家評估', '設備與保固', '方案與報價', '工單', '同意紀錄', '存取紀錄'];
+    const PT = ['居家評估', '設備與保固', '家人存的商品', '方案與報價', '工單', '同意紀錄', '存取紀錄']; // S89：家人在 App 按「存到我家」的商品，店員只能看、帶進報價
     const DEF = { hh: '居家評估', hassess: '居家評估', hequip: '設備與保固', hconsent: '同意紀錄' };
     const sel = () => ST.hhSel;
     const tabOf = () => { const k = X.cur; ST.ht = ST.ht || {}; return ST.ht[k] || DEF[k] || PT[0]; };
@@ -37,11 +37,22 @@ ${h.name === '林媽媽家' ? '<tr><td class="c">②</td><td>陳先生</td><td>�
 <tr><td><b>林媽媽</b></td><td>長輩本人</td><td>到府施工、感應器安裝位置</td><td>大字畫面確認（王小明陪同）</td><td class="r">12/15 10:58</td><td><span class="badge c-ok">有效</span></td></tr></tbody></table></div></div>`;
     const accP = () => `<div class="panel"><div class="ph">存取紀錄 <small>打開家庭檔案就留紀錄，只增不改</small></div><div style="overflow-x:auto"><table><thead><tr><th class="r">時間</th><th>誰</th><th>看了什麼</th><th>用途</th></tr></thead><tbody>${(ST.acc || []).map(a => `<tr><td class="r">${E(a.at)}</td><td>${E(a.by)}</td><td>${E(a.what)}</td><td>${E(a.why)}</td></tr>`).join('')}
 <tr><td class="r">12/15 10:50</td><td>王小明（店員）</td><td>家庭檔案、現場照片</td><td>核准現場差異</td></tr><tr><td class="r">12/15 09:05</td><td>吳師傅（師傅）</td><td>工單地址（出發當天才顯示）</td><td>到府施工</td></tr><tr><td class="r">12/14 18:20</td><td>林店長（店長）</td><td>方案與報價</td><td>覆核報價</td></tr></tbody></table></div></div>`;
+    // S89 家人存的商品（jjj home_picks；示範版在這台瀏覽器的資料庫）
+    const PK = {}, PKQ = {};
+    const SRC = { 'AR': 'AR 放現場', '小卡': '商品小卡' };
+    const picksP = h => {
+      const L = PK[h.id];
+      if (!L) { if (!PKQ[h.id] && api) { PKQ[h.id] = 1; api('/admin/home-picks?hid=' + h.id).then(r => { PK[h.id] = r.picks || []; hqRender(); }).catch(() => { PK[h.id] = []; hqRender(); }); } return '<div class="panel pb c-mu">載入中…</div>'; }
+      const meas = m => { if (!m) return '—'; const a = []; if (m.wall) a.push('牆寬 ' + m.wall); if (m.top != null) a.push('上留空 ' + m.top); if (m.ceil) a.push('天花板 ' + m.ceil); return a.length ? a.join('、') + ' cm' : '—'; };
+      return `<div class="panel"><div class="ph">家人存的商品 <small>${L.length} 項｜家人在 App 按「存到我家」的商品</small></div><div style="overflow-x:auto"><table><thead><tr><th>商品</th><th>空間</th><th class="r">數量</th><th>來源</th><th>AR 量測</th><th>存的人／時間</th><th></th></tr></thead><tbody>
+${L.map(r => `<tr><td>${E(r.p ? r.p.n : r.sku)}</td><td>${E(r.space)}</td><td class="r">${r.qty || 1}</td><td>${E(SRC[r.src] || r.src || '商品小卡')}</td><td>${E(meas(r.meas))}</td><td>${E(r.by_name || '家人')} ${E((r.created_at || '').slice(5).replace('-', '/'))}</td><td>${r.quoted ? '<span class="badge c-ok">已帶進報價</span>' : `<button class="b" data-a80pk="${r.id}" data-hid="${h.id}">帶進報價</button>`}</td></tr>`).join('') || '<tr><td colspan="7" class="c-mu">家人還沒存任何商品</td></tr>'}</tbody></table></div>
+<div class="pb c-mu" style="font-size:13px">店員只能看與帶進報價，不能改家人的清單（權限矩陣：家人 R、店員 C）。「帶進報價」會把品項加進方案與報價的草稿。</div></div>`;
+    };
     const profile = () => {
       const H = LD.hh; if (!H) return '<div class="panel pb c-mu">載入中…</div>';
       const h = H.find(x => x.id === (sel() || 1)) || H[0]; const t = tabOf(); accLog('家庭檔案（' + h.name + '）');
       const full = h.name === '林媽媽家';
-      const body = !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E(h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
+      const body = t === '家人存的商品' ? picksP(h) : !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E(h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
       return head(h) + tabsH(t) + body;
     };
     const ListBase = () => hh0();
@@ -55,6 +66,7 @@ ${h.name === '林媽媽家' ? '<tr><td class="c">②</td><td>陳先生</td><td>�
     document.addEventListener('click', e => {
       const n = e.target.closest('[data-a80hh]'); if (n) { ST.hhSel = +n.dataset.a80hh; A.save(); hqRender(); scrollTo(0, 0); return; }
       const t = e.target.closest('[data-a80ht]'); if (t) { ST.ht = ST.ht || {}; ST.ht[X.cur] = t.dataset.a80ht; A.save(); hqRender(); return; }
+      const q = e.target.closest('[data-a80pk]'); if (q) { q.disabled = true; api('/admin/home-picks/' + q.dataset.a80pk + '/quote', { method: 'POST' }).then(() => { const L = PK[+q.dataset.hid] || [], r = L.find(x => x.id === +q.dataset.a80pk); if (r) r.quoted = 1; toast('已帶進方案與報價的草稿'); hqRender(); }).catch(er => { q.disabled = false; toast(er.message); }); return; }
       const b = e.target.closest('[data-a80h]'); if (!b) return;
       if (b.dataset.a80h === 'back') { ST.hhSel = null; X.go('hh'); } else toast('匯出要先填用途（示意）：用途會寫進存取紀錄');
     });

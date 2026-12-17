@@ -15,7 +15,7 @@
     // 揪夜安的三種服務包
     packs: [
       { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',
-        inc: ['感應夜燈 ×3（臥室床邊、走道、浴室門口）', '門檻提示燈條 ×1', '床邊大按鍵開關 ×1', 'WiZ 動作感應器 ×1（浴室門口）', 'WiZ 全彩球泡 ×1（客廳）', '設定 App 與 LINE 通知，教長輩用一次', '完工前和長輩逐區驗收'],
+        inc: ['感應夜燈 ×3（臥室床邊、走道、浴室門口）', '門檻提示燈條 ×1', '床邊呼叫鈴 ×1', 'WiZ 動作感應器 ×1（浴室門口）', 'WiZ 全彩球泡 ×1（客廳）', '設定 App 與 LINE 通知，教長輩用一次', '完工前和長輩逐區驗收'],
         exc: ['鑽孔穿牆走線、加裝插座', '扶手、斜坡、地板等改造工程（看居家改善包）', '舊燈具拆除回收'],
         prep: ['床邊、走道各有一個能用的插座', '家裡 Wi-Fi 名稱和密碼', '到府當天長輩在家'] },
       { id: 'add', n: '加裝包', how: '單項加購，跟標準安裝包合併到府', price: '單項定價，和標準安裝包一起付', pr: [['多一盞感應夜燈', 'add_light', '盞'], ['止滑條', 'add_strip', '公尺'], ['KINYO 床邊呼叫鈴', 'add_btn', '個'], ['第二個動作感應器', 'add_door', '個']], time: '每項約 10～20 分鐘', who: '同一位安裝師傅',
@@ -30,7 +30,7 @@
     warranty: '設備保固 5 年、施工保固 1 年',
     // 圖片：使用者用 Gemini 產生後放進 jiujujia/pk/（提示詞見 docs/design/全端串接_1204/服務包圖片_Gemini提示詞.md）；檔案還沒放之前自動不顯示
     img: { std: 'pk/pack_std.jpg', add: 'pk/pack_add.jpg', fix: 'pk/pack_fix.jpg' },
-    pimg: [['感應夜燈', 'pk/p_nightlight.jpg'], ['多一盞感應夜燈', 'pk/p_nightlight.jpg'], ['門檻提示燈條', 'pk/p_lightstrip.jpg'], ['床邊大按鍵開關', 'pk/p_bigswitch.jpg'], ['WiZ 動作感應器', 'pk/p_doorsensor.jpg'], ['浴室門口第二個動作感應器', 'pk/p_doorsensor.jpg'], ['WiZ 全彩球泡', 'pk/p_gateway.jpg'], ['止滑條', 'pk/p_antislip.jpg'], ['KINYO 床邊呼叫鈴', 'pk/p_sosbutton.jpg'], ['浴室斜坡墊', 'pk/p_ramp.jpg'], ['扶手', 'pk/p_rail.jpg'], ['止滑地板', 'pk/p_floor.jpg']],
+    pimg: [['感應夜燈', 'pk/p_nightlight.jpg'], ['多一盞感應夜燈', 'pk/p_nightlight.jpg'], ['門檻提示燈條', 'pk/p_lightstrip.jpg'], ['床邊呼叫鈴', 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg'], ['WiZ 動作感應器', 'pk/p_doorsensor.jpg'], ['浴室門口第二個動作感應器', 'pk/p_doorsensor.jpg'], ['WiZ 全彩球泡', 'pk/p_gateway.jpg'], ['止滑條', 'pk/p_antislip.jpg'], ['KINYO 床邊呼叫鈴', 'pk/p_sosbutton.jpg'], ['浴室斜坡墊', 'pk/p_ramp.jpg'], ['扶手', 'pk/p_rail.jpg'], ['止滑地板', 'pk/p_floor.jpg']],
   };
   window.JJJPK = PK;
 
@@ -40,7 +40,7 @@
   const xp = html => `<div class="xp">${html}<span class="xpl">${LAB}</span></div>`;
   if (!document.getElementById('pkCss')) {
     const s = document.createElement('style'); s.id = 'pkCss'; s.textContent = `
-.zpk .zpkh{height:118px;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
+.zpk .zpkh{aspect-ratio:16/9;height:auto;border-radius:12px;background-size:cover;background-position:center;margin:0 20px;position:relative}
 .zpk .zpkh b{position:absolute;left:14px;bottom:10px;color:#fff;font-size:1.25em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .zpk .zchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px}
 .zpk .zchips button{flex:none;border:1.5px solid #DDD;background:#fff;border-radius:18px;padding:5px 14px;font:inherit;font-size:.92em}
@@ -77,13 +77,13 @@
     const body = sc.open ? assessment(sc) + packs.map(p => pcard(p, O[p.id])).join('') + `<div class="pad"><button class="btn" data-go="rb">預約師傅到府</button><div class="muted" style="font-size:.88em;margin-top:6px;text-align:center">選「修繕安裝」，加裝包在第 3 步一起勾；長輩本人同意後才施工</div></div>`
       : xp(assessment(sc) + packs.map(p => pcard(p, false)).join(''));
     return `${hdr('服務包')}<div class="scroll zpk" style="padding-top:12px">
-      <div class="zpkh" style="background-image:url('${sc.img}');background-size:205% auto;background-position:100% 50%"><b>${esc(sc.k)}｜${esc(sc.s)}</b></div>
+      <div class="zpkh" style="background-image:url('${sc.img}');background-size:cover;background-position:center"><b>${esc(sc.k)}｜${esc(sc.s)}</b></div>
       <div class="zchips" role="group" aria-label="場域">${PK.scenes.map((x, j) => `<button data-pks="${j}" aria-pressed="${j === i}">${esc(x.k)}</button>`).join('')}</div>${body}</div>`;
   };
   // 師傅：可以接的場域（L2）→ 服務包內容（L3）
   V.tpk = () => `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>可以接的場域</h1></div><div class="scroll k3 zpk">
     <div class="zsm" style="margin:10px 16px 0">門市只會派你已開通的服務包；居家改善包要上完進階課</div>
-    ${PK.scenes.map((x, j) => { const row = `<div class="zc" style="display:flex;gap:12px;align-items:center"><div style="width:72px;height:54px;border-radius:8px;background:url('${x.img}') 100% 50%/205% auto;flex:none"></div><div style="flex:1"><b>${esc(x.k)}</b><div class="zsm">${esc(x.s)}</div>
+    ${PK.scenes.map((x, j) => { const row = `<div class="zc" style="display:flex;gap:12px;align-items:center"><div style="width:80px;height:45px;border-radius:8px;background:url('${x.img}') center/cover;flex:none"></div><div style="flex:1"><b>${esc(x.k)}</b><div class="zsm">${esc(x.s)}</div>
       ${x.open ? `<div style="margin-top:4px">${packsFor(x).map(p => `<span role="button" tabindex="0" data-tpkp="${p.id}" data-tpkscene="${j}" style="cursor:pointer;display:inline-block;margin:2px 4px 0 0" class="${p.id === 'fix' ? 'zgray' : 'zgood'}">${esc(p.n)}${p.id === 'fix' ? '｜上課中' : '｜已開通'}</span>`).join('')}</div>` : ''}</div></div>`; return x.open ? row : xp(row); }).join('')}</div>`;
   V.tpk2 = () => { const sc = PK.scenes[S.pkScene | 0] || PK.scenes[0], p = packsFor(sc).find(x => x.id === S.tpkp) || packsFor(sc)[0]; return `<div class="stf"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>${esc(sc.k)}｜${esc(p.n)}</h1></div><div class="scroll k3 zpk"><div class="zpc">${esc(p.how)}<div class="zmeta"><span>${esc(p.time)}</span><span>${esc(PK.warranty)}</span></div>${det(p)}</div></div>`; };
   ['spk', 'tpk', 'tpk2'].forEach(v => { if (['tpk', 'tpk2'].includes(v) && J.NO_NAV && !J.NO_NAV.includes(v)) J.NO_NAV.push(v); });

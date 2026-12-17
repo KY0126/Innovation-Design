@@ -73,12 +73,12 @@ test('S86 老公寓（F）：抽屜換成另一款再換回；換成非 A 公版
   expect(errs).toEqual([]);
 });
 
-test('自己篩選：依成交占比排序、已開放／未開放標題帶款數、查看更多、兩大類篩選圓圈數字與一行已選條件', async ({ page }) => {
+test('自己篩選：依成交占比排序、已開放／陸續開放標題帶款數、查看更多、兩大類篩選圓圈數字與一行已選條件', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await openTpl(page);
   await expect(page.locator('[data-tplst]')).toHaveCount(0);
   await expect(page.locator('[data-tplsec="open"]')).toHaveText('已開放（2）');
-  await expect(page.locator('[data-tplsec="dev"]')).toHaveText('未開放（5）');
+  await expect(page.locator('[data-tplsec="dev"]')).toHaveText('陸續開放（5）');
   await expect(page.locator('[data-tplsh="house"]')).toHaveText('房子');
   await expect(page.locator('.tplsort')).toContainText('三民區 2026 成交占比');
   await expect(page.locator('[data-tplpick]')).toHaveCount(2);
@@ -119,7 +119,7 @@ test('自己篩選：依成交占比排序、已開放／未開放標題帶款�
   expect(errs).toEqual([]);
 });
 
-test('未開放公版不能點選（透天三層 G 只能先看）；G 三層透天的圖檔都還在', async ({ page }) => {
+test('陸續開放公版不能點選（透天三層 G 只能先看）；G 三層透天的圖檔都還在', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await openTpl(page);
   await page.click('[data-tplmore]');
@@ -139,7 +139,7 @@ test('六個公版的 2D、3D、夜間圖都載得到', async ({ page }) => {
   }
 });
 
-test('S21 公版大卡：子女家 3D 用自己的格局；透天三層未開放但可以先看，樓層切換、只有 2F 有開燈關燈軸', async ({ page }) => {
+test('S21 公版大卡：子女家 3D 用自己的格局；透天三層陸續開放但可以先看，樓層切換、只有 2F 有開燈關燈軸', async ({ page }) => {
   const errs = await login(page, '0912000001');
   await openTpl(page);
   await page.click('[data-tplpick="C"]');
@@ -151,7 +151,7 @@ test('S21 公版大卡：子女家 3D 用自己的格局；透天三層未開放
   await page.click('[data-tplpeek="G"]');
   await expect(page.locator('.tplbig')).toContainText('這款還沒開放');
   await expect(page.locator('[data-tplgo]')).toBeDisabled();
-  await expect(page.locator('[data-tplgo]')).toHaveText('未開放，暫時不能選');
+  await expect(page.locator('[data-tplgo]')).toHaveText('陸續開放，暫時不能選');
   await page.click('[data-tplv="3d"]');
   await expect(page.locator('[data-tplfl="G2"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.tplbig .wcmp-l')).toHaveText('開燈');

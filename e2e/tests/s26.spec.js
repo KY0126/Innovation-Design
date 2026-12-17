@@ -19,8 +19,9 @@ test('S26 全部服務：卡片、清單、平面圖三種看法，記住上次�
   expect(await page.locator('#view .svc.svp.plc').count()).toBe(5);
   await page.click('[data-svview="list"]'); await page.waitForTimeout(200);
   expect(await page.locator('#view .svrow').count()).toBe(5);
-  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).toContainText('+200 元／月');
-  await expect(page.locator('#view .svrow', { hasText: '揪全家' })).toContainText('一次付清 $11,499'); // S63：揪全家改一次付清（原每月 699 元）
+  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).toContainText('陸續開放'); // 12/17 S96：陸續開放不寫價格
+  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).not.toContainText('元／月');
+  await expect(page.locator('#view .svrow', { hasText: '揪全家' })).not.toContainText('11,499'); // 12/17 S96：陸續開放不寫價格
   expect(await page.evaluate(() => localStorage.getItem('jjj_svview'))).toBe('list');
   await page.click('[data-svview="map"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('點一個房間看方案');
@@ -65,7 +66,7 @@ test('S26 幫我挑：三題後出 2～3 個排序方案；已有評估就直接
   await expect(page.locator('#view [data-s50mob]')).toContainText('1966');
   const rows = page.locator('#view .svrk'); const n = await rows.count();
   expect(n).toBeGreaterThanOrEqual(2); expect(n).toBeLessThanOrEqual(3);
-  // 擔心 2 分＋空間 1 分，揪食光排序第 1；S58：未開放的方案排到「未開放」區，開放中的揪夜安列在最前面
+  // 擔心 2 分＋空間 1 分，揪食光排序第 1；S58：陸續開放的方案排到「陸續開放」區，開放中的揪夜安列在最前面
   await expect(rows.filter({ hasText: '揪食光' }).first().locator('.svn')).toHaveText('1');
   await expect(rows.first()).toContainText('揪夜安');
   await expect(page.locator('#view [data-go="b4"]')).toContainText('預約門市評估');

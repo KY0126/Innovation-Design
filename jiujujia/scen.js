@@ -9,28 +9,28 @@
   const DOT = { r: '#D4003C', y: '#E0A030' };
   // img：[檔名, background-size, background-position]
   const SC = [
-    { k: '揪夜安｜臥室、走道、浴室', t: '半夜起身，浴室又冷又滑', w: ['fall'], rm: 'bed', open: 1, img: ['banners/j0.jpg', '205% auto', '100% 50%'],
+    { k: '揪夜安｜臥室、走道、浴室', t: '半夜起身，浴室又冷又滑', w: ['fall'], rm: 'bed', open: 1, img: ['plans/63_揪夜安_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '林媽媽半夜要上兩次廁所：床頭摸不到開關，浴室比臥室低 8 度，洗完手地上一攤水。', lt: 'r', risk: '夜間如廁跌倒',
       sec: [['起身感應與呼叫鈴', [['感應夜燈、動作感應器、全彩球泡、床邊呼叫鈴（每一組都有）', null]]],
         ['標準安裝包', [['Panasonic 30 型浴室暖風機', 11650, '', { img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', m: 'FV-30BD1R', no: '2161111' }], ['舞光 30W 雲朵吸頂燈（臥室換裝）', 1110, '', { img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', m: 'D-CEN30WR2', no: '2155346' }]]],
         ['加裝包', [['手易坊抗菌防滑超荷重扶手 52cm', 699, '', { img: 'pk/elife/x35d_扶手_5132-93_v1.jpg', m: '5132-93', no: '2162587' }], ['KEYTOSS 環保止滑墊', 139, '', { img: 'pk/elife/x35d_止滑墊_P5600_v1.jpg', m: 'P5600', no: '2117310' }], ['PHILIPS WiZ 全彩燈帶 2 米（門檻提示）', 1990, '', { img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', m: 'PW001', no: '2121313' }]]],
         ['居家改善包', [['浴室止滑地板、床頭加裝開關', null]]]],
       rule: '半夜起身，感應器自動開燈；按床邊呼叫鈴，家中門鈴會響', n: 974, cats: '衛浴設備、免治便座、浴室暖風機、照明燈具' },
-    { k: '揪食光｜廚房', t: '煮一鍋湯，人走開了', w: ['fire'], rm: 'kit', img: ['banners/j1.jpg', '205% auto', '100% 50%'],
+    { k: '揪食光｜廚房', t: '煮一鍋湯，人走開了', w: ['fire'], rm: 'kit', img: ['plans/63_揪食光_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '爸爸燉湯後回客廳看電視，一睡就是一小時。', lt: 'r', risk: '瓦斯爐沒防乾燒，長輩常忘記關火',
       sec: [['關懷設備', [['正德住宅用偵煙型火災警報器 RD-888', 480], ['PHILIPS WiZ 智慧插座', 799]]],
         ['標準安裝包', [['Panasonic IH 電磁爐 KY-T31（定時）', 2490], ['櫻花全白鐵安全爐 G632KS', 6460]]],
         ['加裝包', [['Fire Gone 滅火毯', 999], ['PROTENG 10 自動滅火管', 1900]]],
         ['居家改善包', [['流理台降低、抽油煙機高度調整', null]]]],
       rule: '住警器一響，不等回覆，立刻通知家人與就近聯絡人', n: 305, cats: '瓦斯爐、除油煙機、電磁爐、滅火器與防災商品' },
-    { k: '揪食光｜三餐', t: '冰箱裡的菜放到壞', w: ['meal'], rm: 'kit', img: ['banners/j1.jpg', '330% auto', '82% 70%'],
+    { k: '揪食光｜三餐', t: '冰箱裡的菜放到壞', w: ['meal'], rm: 'kit', img: ['plans/63_揪食光_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '女兒每週帶菜回來，爸爸一個人吃不完，也不記得放了多久。', lt: 'y', risk: '獨居長輩三餐隨便吃，食物放到過期',
       sec: [['關懷設備', [['米家恆溫電水壺 1S（用電判斷有沒有開伙）', 699]]],
         ['標準安裝包', [['LG 243L 變頻雙門冰箱', 14500], ['Panasonic 桌上型淨水器 TK-CS500', 5190]]],
         ['加裝包', [['大同 6 人份電鍋', 2691], ['聲寶天廚 20L 微波爐', 1890]]],
         ['居家改善包', [['吊櫃下移，常用物品放在腰到肩', null]]]],
       rule: '到 13:00 電鍋和熱水壺都沒用電，語音問「吃飯了嗎？」', n: 2476, cats: '冰箱、電鍋、微波爐、淨水、熱水瓶、餐廚用具、鍋具' },
-    { k: '揪清爽｜洗衣陽台', t: '寒流夜的熱水器，搬不動的濕衣服', w: ['co'], rm: 'ldy', img: ['banners/j3.jpg', '205% auto', '100% 50%'],
+    { k: '揪清爽｜洗衣陽台', t: '寒流夜的熱水器，搬不動的濕衣服', w: ['co'], rm: 'ldy', img: ['plans/63_揪清爽_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '陽台加了窗戶，熱水器還是屋外型；媽媽每天把一籃濕衣服從洗衣機抱到陽台。', lt: 'r', risk: '一氧化碳風險；抱重物走過門檻',
       sec: [['關懷設備', [['正德一氧化碳及天然氣警報器 KN-COEG-3', 3200]]],
         ['標準安裝包', [['海爾智能恆溫強排熱水器 13L', 8500], ['歐蘭特電動曬衣機 OT-09-CL', 11800]]],
@@ -44,21 +44,21 @@
         ['加裝包', [['元山 8 吋循環扇', 1071], ['PHILIPS 8 合 1 萬用遙控器', 449]]],
         ['居家改善包', [['沙發旁扶手、客廳照明線路', null]]]],
       rule: '室溫 30°C 以上持續 1 小時，語音提醒開冷氣、喝水', n: 1148, cats: '冷氣（各品牌、各坪數）、移動式空調、電風扇' },
-    { k: '揪團聚｜客廳', t: '孫子視訊，媽媽接不起來', w: ['contact'], rm: 'liv', img: ['banners/j2.jpg', '205% auto', '100% 50%'],
+    { k: '揪團聚｜客廳', t: '孫子視訊，媽媽接不起來', w: ['contact'], rm: 'liv', img: ['plans/63_揪團聚_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '手機字太小、常沒電；電視聲音越開越大，視訊時還是聽不清楚。', lt: 'y', risk: '家人聯絡不上，就會擔心',
       sec: [['關懷設備', [['Panasonic 大字鍵數位無線電話', 1990]]],
         ['標準安裝包', [['iPad A16 11 吋（客廳視訊，到府設定大字）', 14155], ['SHARP 43 型 4K 液晶顯示器', 8888]]],
         ['加裝包', [['SKYWORTH 藍芽聲霸 Soundbar', 4880], ['Xiaomi 磁吸行動電源', 499]]],
         ['居家改善包', [['電視牆插座與線路收整', null]]]],
       rule: '視訊響 3 次沒接，改撥家中電話', n: 3339, cats: '手機、平板、穿戴、電視、家庭劇院、卡拉 OK、耳機與喇叭' },
-    { k: '揪全家｜門口', t: '家人進得了門', w: ['contact'], rm: 'door', img: ['banners/j0_hall.jpg', 'cover', '50% 60%'],
+    { k: '揪全家｜門口', t: '家人進得了門', w: ['contact'], rm: 'door', img: ['plans/63_揪全家_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '媽媽在家沒回電話，弟弟趕到門口，鑰匙卻在鄰居家。', lt: 'y', risk: '救援要找鑰匙，備用鑰匙放在別人家',
       sec: [['關懷設備', [['KINYO 遠距離無線門鈴（大鈴聲）', 249]]],
         ['標準安裝包', [['FAMMIX 六合一指紋 Wi-Fi 電子鎖', 8512]]],
         ['加裝包', [['Swann 智慧無線視訊門鈴（長輩同意才裝）', 3490]]],
         ['居家改善包', [['門檻斜坡、玄關扶手', null]]]],
       rule: '家人通知就近聯絡人時，同時傳一次性開門密碼', n: 111, cats: '電子鎖、門鈴、攝影機與監控、安全防身' },
-    { k: '揪全家｜健康', t: '每天早上量血壓', w: ['health'], rm: 'bed', img: ['banners/j4.jpg', '205% auto', '100% 50%'],
+    { k: '揪全家｜健康', t: '每天早上量血壓', w: ['health'], rm: 'bed', img: ['plans/63_揪全家_情境_無字_v1.jpg', 'cover', '50% 50%'],
       s: '醫生要媽媽每天量，紀錄本常常空白，回診說不清楚。', lt: 'y', risk: '量測紀錄斷斷續續',
       sec: [['關懷設備', [['OMRON 藍牙手臂式血壓計 HEM-7157T', 2280]]],
         ['加裝包', [['OMRON 體脂計', 1880], ['高島氣壓按摩器', 1980]]],
@@ -81,16 +81,16 @@
   window.JJJSC = SC; // 12/07 S26：全部服務的「幫我挑」與各方案頁的相關情境讀這份
   const card = c => {
     const masked = !c.open;
-    const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
+    const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null || !c.open ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
     const tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
     const act = c.open
       ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看組合包與方案</button></div>`
-      : `<div class="zact"><button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
+      : `<div class="zact"><button class="btn ghost" data-zp="notify">開放時通知我</button></div>`;
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
-      <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
-      <div class="zsum"><span>商品官網價合計（12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
+      <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋 ${$n(c.n)} 件商品：${c.cats}</div>
+      ${c.open ? `<div class="zsum"><span>商品合計</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>` : ''}${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
@@ -104,7 +104,7 @@
 .zcv{font-size:12px;color:#777;margin-top:6px;line-height:1.5}
 .zsum{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #DDD;font-size:13.5px}.zsum b{color:#D4003C;font-size:15px}
 .zact{display:flex;gap:8px;margin-top:10px}.zact .btn{flex:1;margin:0}
-.zt2{position:relative;overflow:hidden}.zti{display:block;width:100%;aspect-ratio:4/3;border-radius:8px}.tplg.zg1{grid-template-columns:1fr}.tplg.zg1 .zti{aspect-ratio:16/9}.zt2.on1{border-color:#E8E4E0}
+.zt2{position:relative;overflow:hidden}.zti{display:block;width:100%;aspect-ratio:16/9;border-radius:8px}.tplg.zg1{grid-template-columns:1fr}.tplg.zg1 .zti{aspect-ratio:16/9}.zt2.on1{border-color:#E8E4E0}
 .zt2.xp>.xpl{font-size:11.5px;padding:3px 9px}
 .zsrch{position:relative;margin:0 20px 8px}.zsrch input{width:100%;box-sizing:border-box;border:1px solid #DDD;border-radius:20px;padding:10px 38px 10px 14px;font:inherit;font-size:.95em;background:#fff}.zsrch button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#EEE;border-radius:50%;width:24px;height:24px;color:#666;cursor:pointer}
 .zhot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 20px 6px;font-size:.82em;color:#888}.zhot button{border:1px solid #E2DDD8;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;color:#555;cursor:pointer}
@@ -112,7 +112,7 @@
     document.head.appendChild(s);
   }
   // 12/04 第3版：照「選擇格局公版」補齊「幫我挑」（3 題問卷 → 推薦）與「自己篩選」（搜尋、篩選、排序、已套用條件），
-  // 結果分「已開放（1）」「未開放（9）」，未開放先列 4 張、其餘「查看更多」；點卡片看完整情境（x35d）。
+  // 結果分「已開放（1）」「陸續開放（9）」，陸續開放先列 4 張、其餘「查看更多」；點卡片看完整情境（x35d）。
   const S = J.S, esc = J.esc || (x => x);
   const FIELD = c => c.k.split('｜')[0];
   const tot = c => c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
@@ -130,11 +130,11 @@
   const sortBy = (A, k) => A.slice().sort(k === 'n' ? (a, b) => b.n - a.n : k === 'p' ? (a, b) => a.tot - b.tot : (a, b) => (b.open || 0) - (a.open || 0) || (a.lt === 'r' ? 0 : 1) - (b.lt === 'r' ? 0 : 1) || a.i - b.i);
   const HOT = ['跌倒', '忘記關火', '電暖器', '血壓', '冷氣', '電子鎖'];
   const tile = c => `<button class="tplc zt2${c.open ? ' on1' : ' xp'}" data-scen="${c.i}"><span class="zti" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></span>
-    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋官網 ${$n(c.n)} 件｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
+    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋 ${$n(c.n)} 件商品${c.open ? `｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}` : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
   const lists = (L, keyMore) => {
     const O = L.filter(c => c.open), D = L.filter(c => !c.open), more = !S[keyMore] && D.length > 4;
     return `<div class="sec">已開放（${O.length}）</div>${O.length ? `<div class="tplg zg1">${O.map(tile).join('')}</div>` : '<div class="card muted">沒有符合的已開放情境。</div>'}
-      ${D.length ? `<div class="tplhr"></div><div class="sec">未開放（${D.length}）</div><div class="tplg">${(more ? D.slice(0, 4) : D).map(tile).join('')}</div>${more ? `<button class="tplmore" data-scenmore="${keyMore}">查看更多（${D.length - 4}）▾</button>` : ''}` : ''}`;
+      ${D.length ? `<div class="tplhr"></div><div class="sec">陸續開放（${D.length}）</div><div class="tplg">${(more ? D.slice(0, 4) : D).map(tile).join('')}</div>${more ? `<button class="tplmore" data-scenmore="${keyMore}">查看更多（${D.length - 4}）▾</button>` : ''}` : ''}`;
   };
   // 幫我挑：3 題（擔心的事 → 待最久的地方 → 預算，預算放最後）
   const QS = [['w', '最擔心長輩哪一件事？', [['fall', '夜裡起床怕跌倒'], ['fire', '煮東西忘記關火'], ['meal', '三餐隨便吃'], ['co', '熱水器、洗衣曬衣'], ['heat', '太熱或太冷'], ['contact', '聯絡不上、進不了門'], ['health', '量血壓等健康紀錄'], ['effort', '打掃整理太吃力']]],
@@ -153,7 +153,7 @@
     const alt = !P.open ? SC.find(c => c.open) : null;
     return `<div class="tplstep">第 2 步／共 2 步｜最適合的情境</div>
       <div class="card tplrec"><b>最適合你家的是</b><div class="tplrecn">${P.t}</div><div class="muted">${P.k}｜${P.risk}</div>
-        ${alt ? `<div class="tplnote" style="margin:8px 0">這個情境還沒開放，可以先登記優先通知；試點期先從「${alt.t}」開始。</div>` : ''}</div>
+        ${alt ? `<div class="tplnote" style="margin:8px 0">這個情境還沒開放，可以按「開放時通知我」；試點期先從「${alt.t}」開始。</div>` : ''}</div>
       <div class="tplg ${P.open ? 'zg1' : ''}" style="margin-bottom:10px">${tile(P)}${alt ? tile(alt) : ''}</div>
       <div class="sec">也可以看看</div><div class="tplg">${also.map(tile).join('')}</div>
       <div class="pad" style="padding-bottom:24px"><div class="tpllinks"><button data-scredo="1">‹ 重新回答</button><button data-scmode="filter">自己篩選全部 ${SC.length} 個 ›</button></div></div>`;
@@ -178,8 +178,7 @@
       sheet = `<div class="tplsbg" data-scsh="close"></div><div class="tplsheet" role="dialog" aria-label="${g === 'sort' ? '排序' : GROUPS[g].name}"><div class="grab"></div><b>${g === 'sort' ? '排序' : GROUPS[g].name}</b>${inner}
         <div class="tplsbtn">${g === 'sort' ? '' : `<button class="btn ghost" data-scsclr="${g}">清除</button>`}<button class="btn" data-scsh="close">看 ${L.length} 個結果</button></div></div>`;
     }
-    return `${srch}${bar}${chips}${note}${body}
-      <p class="pad muted" style="font-size:.8em;line-height:1.6">價格為全國電子官網 2026-12-04 售價，實際以門市報價為準。網路設備是每個情境的基本條件，由師傅到府時一併檢查；戶外休閒、育兒與寵物商品歸延伸期。</p>${sheet}`;
+    return `${srch}${bar}${chips}${note}${body}${sheet}`;
   }
   V.x35 = () => {
     const mode = S.scMode || 'pick';
@@ -187,7 +186,7 @@
       <div class="tplmode" role="tablist">${[['pick', '幫我挑'], ['filter', '自己篩選']].map(([k, n]) => `<button role="tab" data-scmode="${k}" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${mode === 'pick' ? pickView() : filterView()}</div>`;
   };
-  // S54：開放的情境（揪夜安）改成正式方案頁版型（大圖、規格表、展開區塊、固定底欄）；未開放的維持原本的遮罩小卡
+  // S54：開放的情境（揪夜安）改成正式方案頁版型（大圖、規格表、展開區塊、固定底欄）；陸續開放的維持原本的遮罩小卡
   // S59：揪夜安組合包（一次付清、不收月費）。商品與價格同線上購物（shop.js），官網價 2026-12-13
   const E59 = 'pk/elife/';
   const IT59 = {
@@ -301,7 +300,7 @@
       <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
       ${K.bar(`<b data-s59bar="1">${S.s59b == null ? `組合價 $${$n(B59[0].price)} 起` : `組合價 $${$n(b.price)}`}</b>一次付清，不收月費`, '<button class="btn ghost" data-go="b1" data-x35diag="1">免費診斷</button><button class="btn" data-go="b4">請店員報價</button>').replace('class="s54bar"', 'class="s54bar x35bar"')}</div>`;
   };
-  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（未開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
+  V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（陸續開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
   const rr = () => J.render();
   const keep59 = () => { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; J.render(); const n = document.querySelector('#view .scroll'); if (n) n.scrollTop = y; };
   document.addEventListener('click', e => {

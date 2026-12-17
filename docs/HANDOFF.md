@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/16 15:50）
+# 揪居家｜最新交接（2026/12/17 13:00）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -7,13 +7,25 @@
 
 
 
+## 0-S93. 12/17 13:00｜兩層導覽、三角色首頁、評價與討論＋門市串接（PR #202 已合併 main 503d947）
+- 導覽改兩層（guide.js；`JJJGUIDE.run(id)` 直接開流程），三角色首頁 s93.js，商品頁討論 s93c.js，社群資料庫 store13.js＋comm.js。細節見 STATUS 同名段。
+- 示範資料沒有「待核准」現場差異：要師傅 App 先回報一筆，店員首頁才看得到。
+- 等使用者：第二層其他功能的步驟清單。
+
+## 0-S92 可點圖示光暈＋試點門市（12/17，併入 PR #198 分支 stage2-s89-savehome）
+- 光暈＝能點、紅點＝揪居家新增；首頁 6 顆、導覽列（行動支付除外）、揪居家社群分頁。試點維持三家（民族店主店），橫幅紅標「高雄民族店試點」。細節見 STATUS 12/17 07:40。
+
+## 0-S89. 12/16 20:30｜存到我家：共用抽屜、我家清單、擺擺看三步驟、後台家人存的商品（分支 stage2-s89-savehome，PR 等「合併」）
+- 依據：示意 S89-6（https://claude.ai/artifact/7oNMhGuKFSWvXybt46qYYt），使用者 12/16 16:53 回「照這樣改」。用語只用「存到我家」（商品進清單）與「擺放位置」（擺擺看裡的位置）。
+- 程式：新檔 `jiujujia/s89.js`（共用抽屜 `JJJ.S89.open`、提示條、我家清單頁 `mylist`、主頁卡）；`store9.js`（home_picks 加 qty、meas、quoted，空間加客廳與還沒想好，PATCH、後台 `/api/admin/home-picks`）；`card9.js`、`shop.js`、`shopar.js` 改開抽屜；`bb15.js` 三步驟；`adm-hh.js` 家庭檔案分頁「家人存的商品」（admin.html 補載 store9.js）。細節見 STATUS 同名段。
+
 ## 0-S88. 12/16 16:53｜好物大賞活動卡加縮圖（PR #195 已合併 main a5322d5，Pages 部署綠燈）
 - 當期活動的好物大賞卡改成和親子活動卡一樣的有圖卡（`jiujujia/s54b.js` awardCard）；縮圖 `jiujujia/home/award/56_好物大賞_卡片縮圖_v1.jpg`，生圖 prompt、參考圖、示意與原圖在專案檔 `award-thumb-1216/`。細節見 STATUS 同名段。
 
-## 0-S87-LINE. 12/16 16:30｜家人保養建議改 LINE 為主（PR 等「合併」）
+## 0-S87-LINE. 12/16 16:30｜家人保養建議改 LINE 為主（PR #194 已合併 main 774964c）
 - 程式在 `jiujujia/s85.js`（A1 一行＋抽屜、讀回 LINE 決定）、`demoline.js`（KINDS 加 maint）、`supabase/functions/demo-push`、`line-webhook`、`jjj-ai-decide`；三支函式合併後部署。細節見 STATUS 同名段。
 
-## 0-S87. 12/16 15:50｜S80、App 圖示都已上線；交接 repo 已更新（交接 repo PR 等「合併」）
+## 0-App圖示. 12/16 15:50｜S80、App 圖示都已上線；交接 repo 已更新（交接 repo PR #9 已合併）
 - S80 後台規劃 v1（PR #191）已合併 main c6bc854，Pages 部署綠燈；手機後台登入頁跑版已修，小安與李小姐一樣從一鍵登入藏起來（資料留著）。
 - App 圖示：使用者選白底揪揪＋紅字「揪居家」，PR #192 已合併 main b13ca2f，細節見 STATUS 同名段。
 - 12/16 15:50 使用者說「更新」：交接 repo 補計畫書 v3 定稿（送件版，`10_計畫書/19_…`）、S80～S86 示意與截圖、App 圖示；清單見 STATUS「待更新進 zip」。

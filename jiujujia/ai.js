@@ -15,12 +15,16 @@
     let navH = view.querySelector('nav.nav') ? 120 : 64; // 留出底部導覽與展示版標籤
     // S54：頁面有固定底欄時，揪揪圓鈕放在底欄上方，不蓋住按鈕
     const bar0 = view.querySelector('.s54bar,.v5bar,.bbbar2,.eaab,.c9ar .bot'), dk = !bar0 && window.JJJDOCK && window.JJJDOCK(view), bar = bar0 || dk;
-    if (bar) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); if (bb.height && bb.top < vb.bottom) navH = Math.max(navH, Math.round(vb.bottom - bb.top)); }
+    if (bar) { const vb = view.getBoundingClientRect(); let bb = bar.getBoundingClientRect(); if (bb.height && bb.top < vb.bottom) navH = Math.max(navH, Math.round(vb.bottom - bb.top)); const sw = view.querySelector('.s54seg'), sr = sw && sw.getBoundingClientRect(); if (sr && sr.height && sr.top < bb.top && bb.top - sr.bottom < 80) navH = Math.max(navH, Math.round(vb.bottom - sr.top) + 4); }
     // 方案頁（.v5bar）的底欄上方緊接「居家改善／清洗／安裝」切換鈕，圓鈕改放底欄下方、導覽上方的空檔（靠左，右側是展示版標籤），不蓋住切換鈕
-    const under = bar && !bar.classList.contains('x35bar') && (bar.classList.contains('v5bar') || bar.classList.contains('s54bar')) && view.querySelector('nav.nav'); // S93-12：揪夜安頁底欄一列，揪問 AI 回右下、放在底欄上方
+    const under = false; // 12/17 S96：揪問 AI 一律右下（不再放左邊）；方案頁 v5bar 上方的切換鈕另外往上讓位 // 12/17 S96：s54bar 底欄的頁面（活動預覽、組合包等）揪問 AI 一律右下、放在底欄上方 // S93-12：揪夜安頁底欄一列，揪問 AI 回右下、放在底欄上方
     let pos = `bottom:${navH + 10}px`;
     if (under) { const vb = view.getBoundingClientRect(), nt = view.querySelector('nav.nav').getBoundingClientRect().top; pos = `bottom:${Math.round(vb.bottom - nt) + 6}px;left:12px;right:auto`; }
     view.insertAdjacentHTML('beforeend', `<div class="aifab" style="${pos}"><button class="aib" data-aigo="1" aria-label="揪問 AI：問全國電子 AI 顧問揪揪"><img src="${IMG}" alt="揪揪" style="object-fit:contain"><span class="ail">揪問 AI</span></button><button class="aix" data-aihide="1" aria-label="收起揪問 AI">×</button></div>`);
+    // 12/17 S96：揪問 AI 在右下、底欄上方；底欄在捲動區裡時，底欄前留 76px 空白，最後一段內容（例如人數＋鈕）可以捲到揪揪上方，不會被蓋住
+    if (bar && bar.parentElement && bar.parentElement.classList.contains('scroll') && !bar.previousElementSibling?.classList.contains('aisp')) bar.insertAdjacentHTML('beforebegin', '<div class="aisp" aria-hidden="true" style="height:76px"></div>');
+    // 12/17 S96：方案頁底欄上方的「居家改善／清洗／安裝」切換鈕是之後才畫上的，畫完再把揪問 AI 往上移到它上方（仍靠右）
+    if (bar) setTimeout(() => { const fab = view.querySelector('.aifab'), sw = view.querySelector('.s54seg'); if (!fab || !sw) return; const vb = view.getBoundingClientRect(), sr = sw.getBoundingClientRect(), fr = fab.getBoundingClientRect(); if (sr.height && fr.bottom > sr.top && fr.top < sr.bottom) fab.style.bottom = Math.round(vb.bottom - sr.top) + 8 + 'px'; }, 60);
     const sc = view.querySelector('.scroll'); if (sc) sc.style.paddingBottom = bar ? '16px' : '128px'; // 有固定底欄時不另留空白，底欄才會貼在導覽上方
   }
 

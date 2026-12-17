@@ -81,8 +81,8 @@ test.describe('門市店員報價頁 b3 按鈕', () => {
     await expect(page.locator('#view [data-a4kv] > div')).toHaveCount(3);
     await expect(page.locator('#view [data-a4kv]')).toContainText('師傅到府設定費免收');
     await expect(page.locator('#view')).not.toContainText('家電換新與以租代買於擴展期開放');
-    // 試點期：揪全家未開放；S63 拿掉「家電換新、以租代買」灰卡（以租代買改成每組都能選），剩「未開放（1）」
-    await expect(page.locator('#view [data-a4off]')).toContainText('未開放（1）');
+    // 試點期：揪全家陸續開放；S63 拿掉「家電換新、以租代買」灰卡（以租代買改成每組都能選），剩「陸續開放（1）」
+    await expect(page.locator('#view [data-a4off]')).toContainText('陸續開放（1）');
     await expect(page.locator('#view [data-plan="adv"]')).toBeDisabled();
     await expect(page.locator('#view [data-plan="adv"]')).not.toContainText('擴展期');
     await expect(page.locator('#view')).not.toContainText('舊家電汰換與月租方案');

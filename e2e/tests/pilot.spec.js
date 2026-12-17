@@ -9,7 +9,7 @@ async function loginApp(page, email) {
   await page.waitForTimeout(800);
 }
 
-test('S11 預設試點期：全部服務是照片卡，未開放的保留照片和文字、蓋半透明遮罩；評審預覽打開後全部開放', async ({ page }) => {
+test('S11 預設試點期：全部服務是照片卡，陸續開放的保留照片和文字、蓋半透明遮罩；評審預覽打開後全部開放', async ({ page }) => {
   const errs = await fresh(page);
   await loginApp(page, 'chen@example.com');
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(0);
@@ -22,7 +22,7 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   expect(await page.locator('#view .svc.svp.plc.xp').count()).toBe(0);
   await expect(page.locator('#view .svc.svp.plc', { hasText: '揪夜安' })).toContainText('試點開放');
   const all = page.locator('#view .svc.svp.plc', { hasText: '揪全家' });
-  await expect(all).not.toHaveClass(/xp/); await expect(all).toHaveClass(/dv/); await expect(all).not.toContainText('擴展期'); // S58：揪全家也放在未開放，不再寫擴展期標籤
+  await expect(all).not.toHaveClass(/xp/); await expect(all).toHaveClass(/dv/); await expect(all).not.toContainText('擴展期'); // S58：揪全家也放在陸續開放，不再寫擴展期標籤
   // 延伸期功能照舊蓋同一套遮罩
   await expect(page.locator('#view .svc.svp', { hasText: '寵物模式' })).toHaveClass(/xp/);
   await expect(page.locator('#view .svc.svp', { hasText: '育兒模式' })).toHaveClass(/xp/);
@@ -31,7 +31,7 @@ test('S11 預設試點期：全部服務是照片卡，未開放的保留照片�
   // S58 第 5 版：不蓋遮罩，改成灰階 45%
   const dv = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.svc.svp:not(.plc).xp.dv')); return [c.filter, c.opacity]; });
   expect(dv).toEqual(['grayscale(1)', '0.45']);
-  await expect(page.locator('#view .sec4').filter({ hasText: /^未開放（\d+）$/ }).first()).toBeVisible();
+  await expect(page.locator('#view .sec4').filter({ hasText: /^陸續開放（\d+）$/ }).first()).toBeVisible();
   await expect(page.locator('#view')).not.toContainText('功能擴展中');
   await page.locator('[data-xprev]').click(); await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.JJJPHASE())).toBe(2);
@@ -45,8 +45,9 @@ test('S11 登記優先通知：服務頁首是照片＋標籤，登記後出現�
   const errs = await fresh(page);
   await loginApp(page, 'chen@example.com');
   await page.evaluate(() => window.JJJ.go('x26')); await page.waitForTimeout(800);
-  await expect(page.locator('.s2hd.dv')).toHaveCount(1); await expect(page.locator('.s2hd .s2pill')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '未開放' })).toBeVisible();
-  await expect(page.locator('#view')).toContainText('和分開訂購比較');
+  await expect(page.locator('.s2hd.dv')).toHaveCount(1); await expect(page.locator('.s2hd .s2pill')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '陸續開放' })).toBeVisible();
+  await expect(page.locator('#view')).not.toContainText('和分開訂購比較'); // 12/17 S96：陸續開放不寫價格
+  await expect(page.locator('#view')).toContainText('揪全家｜陸續開放');
   await page.locator('[data-ntf="x26"]').click(); await page.waitForTimeout(500);
   await expect(page.locator('[data-ntf="x26"]')).toHaveText('已登記，開放時通知你');
   await page.evaluate(() => window.JJJ.go('mynt')); await page.waitForTimeout(800);

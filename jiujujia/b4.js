@@ -355,7 +355,7 @@
       <div class="k4gwrap"><span class="k4gc" id="k4gc">1／${N}</span><div class="k4gcar" id="k4gcar">${cat === '全部' ? '<div class="k4gs cvs"><div class="k4gi cv"><img src="home/gift/gift_cover_A_v1.jpg" alt="揪居家周邊好禮活動封面"></div></div>' : ''}${HBS.map(hbSlide).join('')}${L.map(g => gSlide(g, st)).join('')}</div>
         <div class="k4gdots" id="k4gdots">${Array.from({ length: N }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>
       ${cat === '積木' ? `<div class="k4gnote">1F＋2F＋3F 集齊一棟高雄老透天。<button type="button" class="s54btx" data-go="zcol">看我的收藏</button></div>` : ''}
-      <div class="k4ginfo">揪居家周邊好禮｜2026/12/15-2027/06/30｜試點門市限定</div>
+      <div class="k4ginfo">揪居家周邊好禮｜2026/12/15-2027/06/30｜高雄三家試點門市限定</div>
       <div class="card k4gprog"><div class="k4gph"><span>我家的任務進度｜${gElder()}家</span><span>家人一起完成</span></div>
         <div class="k4big"><b>${st.n}</b><span>項已完成</span></div><div class="k4gcs">${circ}</div></div>
       <div class="card"><b class="k4gtt">下一步可以做</b>${nx.map(t => gTaskRow(t)).join('')}
@@ -394,26 +394,26 @@
   };
   // 折價券：S57（12/13）起只有一頁「我的折價券」（ref.js V.cpn，資料在 store12.js coupons）；這裡留詳情與出示兩頁
   // 舊的 zcp 入口轉到同一頁；示範券改存資料庫，找不到時才用下面的備用資料
-  const COUP0 = [{ id: 'c2', tag: '周邊好禮', where: '試點門市領取', t: '1F 積木', s: '周邊好禮領取券｜揪揪一家人積木 1F', exp: '2027/06/30止' }];
+  const COUP0 = [{ id: 'c2', tag: '周邊好禮', where: '高雄三家試點門市領取', t: '1F 積木', s: '周邊好禮領取券｜揪揪一家人積木 1F', exp: '2027/06/30止' }];
   const COUP = { find: f => { const c = J.cpnGet && J.cpnGet(S.k4cp); return c ? { id: c.code, tag: c.tag, where: c.where, t: c.face === c.title || /^\$/.test(c.face) ? c.title : c.face + '｜' + c.title, s: c.note || c.title, exp: c.expires + '止', issued: c.issued } : COUP0.find(f); }, 0: COUP0[0] };
   V.zcp = () => V.cpn ? V.cpn() : '';
   J.LOAD.zcx = J.LOAD.zcpd = async () => { if (!S.cpns && J.LOAD.cpn) await J.LOAD.cpn(); };
   V.zcpd = () => {
     const c = COUP.find(x => x.id === S.k4cp) || COUP[0];
     return `${hdr('揪居家專屬折價券')}<div class="scroll" style="padding-top:0"><div class="k4cphero"><b>${esc(c.t)}</b><span class="dt">${esc(c.exp)}</span><img src="home/jiu_family.png" alt=""></div>
-      <div class="card"><span class="muted" style="font-weight:700">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：${esc(c.issued || '2026/12/01')} 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜建工二門市、民族店、博愛店、三民中華店</div>
+      <div class="card"><span class="muted" style="font-weight:700">${esc(c.tag)}</span><h2 style="margin:8px 0 4px">${esc(c.t)}</h2><p>${esc(c.s)}。</p><div class="muted" style="font-size:.85em;line-height:1.7;margin-top:6px">效期開始：${esc(c.issued || '2026/12/01')} 00:00<br>效期結束：${esc(c.exp.replace('止', ''))} 23:59<br>適用：${esc(c.where)}｜民族店、澄清店、三民中華店</div>
       <div class="k4gb"><b>使用方式</b><p>到適用門市，打開這張券給門市店員掃碼；線上與 App 結帳時自動套用。</p><b>注意事項</b><p>每個家庭限換 2 次；贈品以現場實物為主，數量有限，送完為止；截圖或重複使用無效。</p></div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cx="${c.id}">前往兌換（請由門市店員操作）</button></div>`;
   };
   const qr = seed => { let x = seed, r = () => (x = (x * 16807) % 2147483647) / 2147483647, c = ''; const N = 21; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const fin = (a, b) => a < 7 && b < 7; const inF = fin(i, j) || fin(i, N - 1 - j) || fin(N - 1 - i, j); if (inF) { const a = i < 7 ? i : i - (N - 7), b = j < 7 ? j : j - (N - 7), ring = Math.max(Math.abs(a - 3), Math.abs(b - 3)); if (ring !== 2) c += `<rect x="${j}" y="${i}" width="1" height="1"/>`; } else if (r() > .52) c += `<rect x="${j}" y="${i}" width="1" height="1"/>`; } return `<svg viewBox="-1 -1 23 23" width="170" height="170" aria-label="會員卡號 QR Code" style="display:block;margin:8px auto"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>${c}</svg>`; };
   const bars = s => { let x = 0, c = '', k = 7; for (const ch of s) { k = (k * 31 + ch.charCodeAt(0)) % 997; for (let i = 0; i < 4; i++) { const w = 1 + ((k >> i) & 1) + ((k >> (i + 3)) & 1); if (i % 2 === 0) c += `<rect x="${x}" y="0" width="${w}" height="60"/>`; x += w; } } return `<svg viewBox="0 0 ${x} 60" preserveAspectRatio="none" width="100%" height="60" aria-label="券條碼">${c}</svg>`; };
   V.zcx = () => {
-    const c = COUP.find(x => x.id === S.k4cp) || COUP[0], st = S.k4store || '建工二門市';
+    const c = COUP.find(x => x.id === S.k4cp) || COUP[0], st = S.k4store || '民族店';
     return `<div class="top"><button class="back" data-k4back="1">‹ 返回</button><h1>揪居家專屬折價券</h1><span></span></div><div class="scroll" style="padding-top:12px">
       <div class="pad muted" style="font-size:.85em">出示給門市店員，由店員掃碼兌換</div>
       <div class="card" style="text-align:center"><b style="display:block;text-align:left">會員卡號</b>${qr(912000002)}<span class="muted">${esc((S.me && S.me.phone) || '0912000002')}</span></div>
       <div class="card"><span class="muted" style="font-weight:700">${esc(c.tag)}</span><b style="display:block;margin:8px 0">${esc(c.t)}</b>${bars('JJ-' + c.id + '-20261201')}<div class="muted" style="text-align:center;font-size:.85em;letter-spacing:1px">JJ-${c.id.toUpperCase()}-20261201-0412</div>
-        <b style="display:block;margin-top:12px">請選擇兌換門市</b><div class="k4grid">${['建工二門市', '民族店', '博愛店', '三民中華店'].map(x => `<button class="slot" data-k4st="${x}" aria-pressed="${st === x}">${x}</button>`).join('')}</div></div></div>
+        <b style="display:block;margin-top:12px">請選擇兌換門市</b><div class="k4grid">${['民族店', '澄清店', '三民中華店'].map(x => `<button class="slot" data-k4st="${x}" aria-pressed="${st === x}">${x}</button>`).join('')}</div></div></div>
       <div class="pad" style="padding-bottom:12px;background:var(--bg)"><button class="btn" data-k4cxgo="${c.id}">門市店員已掃碼（示範）</button></div>`;
   };
 

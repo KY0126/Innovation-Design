@@ -17,7 +17,7 @@
     { id: 'F', name: '透天厝一樓（長輩臥室在一樓）', type: 'house', rooms: 1, area: '80 m²（一樓）', fit: '中南部老透天、爬樓梯吃力', route: '臥室經樓梯口、廚房到浴室約 7 公尺', fl: '1', dist: 'far', ping: 24.2 },
     { id: 'G', name: '透天厝・三層（長輩臥室在二樓）', type: 'house', rooms: 3, area: '約 240 m²（三層）', fit: '中南部老透天、長輩還住二樓、每天爬樓梯', route: '2F 臥室到浴室約 4 公尺；夜裡下樓經樓梯 1 段', fl: 'no', dist: 'mid', ping: 72.6 }
   ];
-  // 12/02 S19 定稿：只開放 A（長輩家）、C（子女家）；其餘灰底「未開放」。
+  // 12/02 S19 定稿：只開放 A（長輩家）、C（子女家）；其餘灰底「陸續開放」。
   // 排序依三民區 2026 成交占比（實價登錄：大樓 70%、透天 17%、公寓 13%）：大樓→透天→公寓；同類型內先後為假設。
   const RANK = ['C', 'D', 'E', 'G', 'F', 'A', 'B'];
   TPL.sort((x, y) => RANK.indexOf(x.id) - RANK.indexOf(y.id));
@@ -66,7 +66,7 @@
     else if (!diff.length) diff.push('尺寸還沒量，到府量測後修正');
     return { q, P, near: r.near && get(r.near), like, diff };
   }
-  const PEEK = ['G']; // 未開放但可以先看的公版
+  const PEEK = ['G']; // 陸續開放但可以先看的公版
   const IMG = (id, k) => `home/tpl/${id}_${k}.${k === '2d' ? 'png' : 'jpg'}`;
   const get = id => TPL.find(t => t.id === id);
   const load = () => { try { return localStorage.getItem(KEY) || null; } catch (e) { return null; } };
@@ -86,10 +86,10 @@
     ? `<button class="tplc${pick === t.id ? ' on' : ''}" data-tplpick="${t.id}" aria-pressed="${pick === t.id}"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}的平面示意圖" loading="lazy">
       <span class="tt"><b>${esc(t.name)}</b>${t.role ? `<span class="tplrole">${t.role}</span>` : ''}${S.tpl === t.id ? '<span class="tag ok">目前使用</span>' : ''}</span>
       <span class="muted">${esc(t.area)}</span><span class="muted">${esc(t.fit)}</span></button>`
-    : PEEK.includes(t.id) // 12/03 S21：做好格局資料的未開放公版可以點開先看，仍不能選
-      ? `<button class="tplc dev peek${S.tplPeek === t.id ? ' on' : ''}" data-tplpeek="${t.id}" aria-pressed="${S.tplPeek === t.id}"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（未開放）的平面示意圖" loading="lazy">
-      <span class="tt"><b>${esc(t.name)}</b></span><span class="muted">未開放・點開可以先看</span><span class="muted">${esc(t.area)}</span></button>`
-      : `<div class="tplc dev" aria-disabled="true"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（未開放）" loading="lazy">
+    : PEEK.includes(t.id) // 12/03 S21：做好格局資料的陸續開放公版可以點開先看，仍不能選
+      ? `<button class="tplc dev peek${S.tplPeek === t.id ? ' on' : ''}" data-tplpeek="${t.id}" aria-pressed="${S.tplPeek === t.id}"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（陸續開放）的平面示意圖" loading="lazy">
+      <span class="tt"><b>${esc(t.name)}</b></span><span class="muted">陸續開放・點開可以先看</span><span class="muted">${esc(t.area)}</span></button>`
+      : `<div class="tplc dev" aria-disabled="true"><img src="${IMG(t.id, '2d')}" alt="${esc(t.name)}（陸續開放）" loading="lazy">
       <span class="tt"><b>${esc(t.name)}</b></span><span class="muted">${esc(t.area)}</span><span class="muted">${esc(t.fit)}</span></div>`;
   // 12/03 S21：公版大卡只留「2D｜3D」；3D 可轉、可縮放，中間軸左右拖：左邊開燈、右邊關燈（只剩揪夜安三盞夜燈）
   const FLOORS = { G: [['G1', '1F'], ['G2', '2F'], ['G3', '3F']] };
@@ -123,9 +123,9 @@
     const chips = set.length ? `<div class="tplap"><div class="tplaps">${set.map(x => { const v = esc(x.opts.find(o => o[0] === f[x.key])[1]); return `<button data-tplx="${x.key}" aria-label="移除${x.label}：${v}">${v} ×</button>`; }).join('')}</div><button class="clr" data-tplx="all">清除全部</button></div>` : '';
     const note = '<div class="tplsort">依三民區 2026 成交占比排序：大樓→透天→公寓</div>';
     const grid = A => A.length ? `<div class="tplg">${A.map(t => card(t, pick)).join('')}</div>` : '<div class="card muted">沒有符合的公版，請放寬條件。</div>';
-    // 12/02 第3版：拿掉分段控制，改由分區標題帶款數（已開放（2）／未開放（5））
+    // 12/02 第3版：拿掉分段控制，改由分區標題帶款數（已開放（2）／陸續開放（5））
     const more = !S.tplMore && D.length > 2;
-    const body = `<div class="sec" data-tplsec="open">已開放（${O.length}）</div>${grid(O)}${D.length ? `<div class="tplhr"></div><div class="sec" data-tplsec="dev">未開放（${D.length}）</div>${grid(more ? D.slice(0, 2) : D)}${more ? `<button class="tplmore" data-tplmore="1">查看更多（${D.length - 2}）▾</button>` : ''}` : ''}`;
+    const body = `<div class="sec" data-tplsec="open">已開放（${O.length}）</div>${grid(O)}${D.length ? `<div class="tplhr"></div><div class="sec" data-tplsec="dev">陸續開放（${D.length}）</div>${grid(more ? D.slice(0, 2) : D)}${more ? `<button class="tplmore" data-tplmore="1">查看更多（${D.length - 2}）▾</button>` : ''}` : ''}`;
     let sheet = '';
     if (S.tplSheet) {
       const G = GROUPS[S.tplSheet];
@@ -134,7 +134,7 @@
         <div class="tplsbtn"><button class="btn ghost" data-tplsclr="${S.tplSheet}">清除</button><button class="btn" data-tplsh="close">看 ${L.length} 款結果</button></div></div>`;
     }
     return `${bar}${chips}${note}${body}${P ? bigCard(P, view) : ''}
-      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" ${pick ? '' : 'disabled'}>${pick ? '用這個公版，下一步輸入尺寸' : peek ? '未開放，暫時不能選' : '先點一個公版'}</button></div>${sheet}`;
+      <div class="pad" style="padding-bottom:24px"><button class="btn" data-tplgo="1" ${pick ? '' : 'disabled'}>${pick ? '用這個公版，下一步輸入尺寸' : peek ? '陸續開放，暫時不能選' : '先點一個公版'}</button></div>${sheet}`;
   }
   // 12/15 S73 第 5 版：入口改成兩張上下卡片（同導覽首頁）：① 揪揪幫我挑（沿用 S70 結果，沒做過就進 S70 說說看）② 自己挑（原篩選）
   V.tpl = () => {
@@ -218,7 +218,7 @@
       <small>依你在說說看講的${Object.keys((S.s70 || {}).photos || {}).length ? '與照片' : ''}${S.meas && S.meas.bed_bath_m ? '、AR 量測' : ''}</small></span></button>`;
     const alt = t => t.open
       ? `<button type="button" class="tplsw-alt${sel === t.id ? ' on' : ''}" data-tplsw="sel|${t.id}" aria-pressed="${sel === t.id}"><span>${esc(t.no || t.id)}｜${esc(t.name)}</span><b>${sel === t.id ? '已選' : '選這個'}</b></button>`
-      : `<div class="tplsw-alt dev"><span>${esc(t.no || t.id)}｜${esc(t.name)}</span><small>未開放</small></div>`;
+      : `<div class="tplsw-alt dev"><span>${esc(t.no || t.id)}｜${esc(t.name)}</span><small>陸續開放</small></div>`;
     const S0 = get(sel) || P;
     return `<div class="tplswbg" data-tplsw="close"><div class="tplsws" role="dialog" aria-modal="true" aria-label="換${el}家的格局" data-tplswin="1"><div class="grab"></div>
       <b class="tplsw-h">換${el}家的格局</b><div class="tplsw-sub">選好後地圖和燈號位置一起換；量過的尺寸照用</div>

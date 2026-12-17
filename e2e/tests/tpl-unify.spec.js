@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
-// 12/02 公版統一（S20）：用到房子圖的頁面都改用長輩家公版（內部 id A）；未開放的公版不再出現在可選處
+// 12/02 公版統一（S20）：用到房子圖的頁面都改用長輩家公版（內部 id A）；陸續開放的公版不再出現在可選處
 async function login(page, ph) { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await page.fill('#lgEmail', ph); await page.fill('#lgPw', 'demo1234'); await page.click('#lgBtn'); await page.waitForFunction(() => window.JJJAPP && window.JJJAPP.S.stack[0] === 'home'); return errs; }
 const show = (page, stack) => page.evaluate(st => { const A = window.JJJAPP; A.S.stack = st; A.render(); }, stack);
 
@@ -28,7 +28,7 @@ test('投影：公版座標落在長輩家公版圖的範圍內，臥室在浴�
   expect(r.ok && r.bedLeft && r.hallBelow).toBe(true);
 });
 
-test('我的收藏「其他公版系列」只列未開放的 5 款，編號依排序', async ({ page }) => {
+test('我的收藏「其他公版系列」只列陸續開放的 5 款，編號依排序', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await show(page, ['home', 'zcol']); await page.waitForTimeout(300);
   expect(await page.locator('.k4oth img').evaluateAll(a => a.map(i => i.alt))).toEqual(['公版 B', '公版 C', '公版 D', '公版 E', '公版 G']);
