@@ -131,7 +131,7 @@
     // ---------- S97 第二層（師傅）：出發與打卡、施工步驟、完工拍照 ----------
     techGo: { n: '出發與到府打卡', sub: '核對要帶的、出發、到了打卡、長輩念 4 碼', as: 'tech@example.com', on: ['tc'], steps: [
       { nav: ['t1'], day: '1', hl: ['#view .card.focus', '#view [data-s93="o|tc"]'], say: '只看得到<b>自己今天的工單</b>；完整地址出發當天才顯示。', act: '點「出發導航」' },
-      { day: '1', pre: () => t3at({}), hl: ['#view .stpr', '#view [data-t3="go"]'], say: '到府分<b>4 步</b>；要帶的設備核對完再按出發，家人 App 會看到工程車在路上。', act: '點「出發」' },
+      { day: '1', pre: () => t3at({}), hl: ['#view .stpr', '#view [data-t3="go"]'], say: '上方是今天的<b>到府步驟</b>；要帶的設備核對完再按出發，家人 App 會看到工程車在路上。', act: '點「出發」' },
       { day: '1', pre: () => t3at({ go: Date.now() }), hl: ['#view .zmap', '#view [data-t3="arrive"]'], say: '到門口在<b>打卡範圍內</b>才能按「我到了」；定位只在打卡時用。', act: '點「我到了」' },
       { day: '1', pre: () => t3at({ go: Date.now(), arrived: Date.now(), code: '2468' }), hl: ['#view .zcode', '#view [data-t3="codeok"]'], say: '請林媽媽念 LINE 上的 <b>4 碼</b>，對得上才開始服務。', act: '輸入 4 碼後按「確認，開始服務」' },
     ] },
