@@ -15,7 +15,7 @@
 ## 0-S92 可點圖示光暈＋試點門市（12/17，併入 PR #198 分支 stage2-s89-savehome）
 - 光暈＝能點、紅點＝揪居家新增；首頁 6 顆、導覽列（行動支付除外）、揪居家社群分頁。試點維持三家（民族店主店），橫幅紅標「高雄民族店試點」。細節見 STATUS 12/17 07:40。
 
-## 0-S89. 12/16 20:30｜存到我家：共用抽屜、我家清單、擺擺看三步驟、後台家人存的商品（分支 stage2-s89-savehome，PR 等「合併」）
+## 0-S89. 12/16 20:30｜存到我家：共用抽屜、我家清單、擺擺看三步驟、後台家人存的商品（PR #198 已合併 main 82ebd5e）
 - 依據：示意 S89-6（https://claude.ai/artifact/7oNMhGuKFSWvXybt46qYYt），使用者 12/16 16:53 回「照這樣改」。用語只用「存到我家」（商品進清單）與「擺放位置」（擺擺看裡的位置）。
 - 程式：新檔 `jiujujia/s89.js`（共用抽屜 `JJJ.S89.open`、提示條、我家清單頁 `mylist`、主頁卡）；`store9.js`（home_picks 加 qty、meas、quoted，空間加客廳與還沒想好，PATCH、後台 `/api/admin/home-picks`）；`card9.js`、`shop.js`、`shopar.js` 改開抽屜；`bb15.js` 三步驟；`adm-hh.js` 家庭檔案分頁「家人存的商品」（admin.html 補載 store9.js）。細節見 STATUS 同名段。
 
