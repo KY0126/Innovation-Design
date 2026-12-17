@@ -21,7 +21,7 @@ for (const [role, email, url, flows] of [
     const log = [];
     for (const [flow, n] of flows) {
       // S93：App 沒有選功能卡，直接開始該流程（第二層先到它的起點畫面）
-      if (app) { await page.evaluate(f => { const F = JJJGUIDE.flows[f], h = JJJ.S.stack[0]; JJJ.S.stack = F.on ? [h, F.on[0]] : [h]; JJJ.render(); }, flow); await page.waitForTimeout(800); await page.evaluate(f => JJJGUIDE.run(f), flow); }
+      if (app) { await page.evaluate(f => { const F = JJJGUIDE.flows[f], h = JJJ.S.stack[0]; JJJ.S.stack = F.on ? [h, F.on[0]] : [h]; JJJ.render(); }, flow); await page.waitForTimeout(800); await page.evaluate(f => { JJJGUIDE.run(f); }, flow); }
       else await page.click(`#jgRoot [data-flow="${flow}"]`);
       for (let i = 1; i <= n; i++) {
         await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.step === i - 1; }, { timeout: 45_000 }).toBeTruthy();

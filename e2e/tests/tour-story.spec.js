@@ -14,7 +14,7 @@ test('安裝進度與售後服務：每一步先切到要的示範時間（第 7
   test.setTimeout(240_000);
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
-  await page.evaluate(() => JJJGUIDE.run('care'));
+  await page.evaluate(() => { JJJGUIDE.run('care'); }); // 不等 run 的結果：切示範時間會重新整理頁面，由下面輪詢確認
   const days = [];
   for (let i = 0; i < 6; i++) {
     await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.step === i; }, { timeout: 45_000 }).toBeTruthy();
@@ -24,7 +24,7 @@ test('安裝進度與售後服務：每一步先切到要的示範時間（第 7
   expect(days).toEqual(['7', '7', '30', '180', '180', '180']);
   // 再看「爸媽家安全評估」：切回第 1 天
   await expect(page.locator('#jgRoot')).toBeHidden({ timeout: 20_000 }); // S93：App 看完直接收起
-  await page.evaluate(() => JJJGUIDE.run('safety'));
+  await page.evaluate(() => { JJJGUIDE.run('safety'); }); // 不等 run 的結果：切示範時間會重新整理頁面，由下面輪詢確認
   await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 45_000 }).toBeTruthy();
   expect(await page.evaluate(() => localStorage.getItem('jjj_demo_day'))).toBe('1');
   expect(errs).toEqual([]);

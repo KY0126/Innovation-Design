@@ -7,7 +7,7 @@ async function step(page, i) { await expect.poll(async () => { const s = await s
 const openShop = async page => {
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
   await page.evaluate(() => { JJJ.S.stack = ['home', 'eshop']; JJJ.render(); }); await page.waitForTimeout(600);
-  await page.evaluate(() => JJJGUIDE.run('shop'));
+  await page.evaluate(() => { JJJGUIDE.run('shop'); }); // 不等 run 的結果：切示範時間會重新整理頁面，由下面輪詢確認
 };
 test('點遮罩上的按鈕位置不會往下走、頁面也不換畫面；按「下一步」才前進', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
