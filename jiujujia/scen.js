@@ -81,16 +81,16 @@
   window.JJJSC = SC; // 12/07 S26：全部服務的「幫我挑」與各方案頁的相關情境讀這份
   const card = c => {
     const masked = !c.open;
-    const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
+    const rows = c.sec.map(([sn, its]) => `<div class="zs"><div class="zsh">${sn}</div>${its.map(([n, p, sfx]) => `<div class="zi"><span>${n}</span><b>${p == null || !c.open ? '' : '$' + $n(p) + (sfx ? ' ' + sfx : '')}</b></div>`).join('')}</div>`).join('');
     const tot = c.sec.reduce((a, [, its]) => a + its.reduce((b, [, p]) => b + (p || 0), 0), 0);
     const act = c.open
       ? `<div class="zact"><button class="btn" data-go="b1">免費居家診斷</button><button class="btn ghost" data-go="plan">看組合包與方案</button></div>`
-      : `<div class="zact"><button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
+      : `<div class="zact"><button class="btn ghost" data-zp="notify">開放時通知我</button></div>`;
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
       <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋 ${$n(c.n)} 件商品：${c.cats}</div>
-      <div class="zsum"><span>商品合計</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
+      ${c.open ? `<div class="zsum"><span>商品合計</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>` : ''}${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
@@ -130,7 +130,7 @@
   const sortBy = (A, k) => A.slice().sort(k === 'n' ? (a, b) => b.n - a.n : k === 'p' ? (a, b) => a.tot - b.tot : (a, b) => (b.open || 0) - (a.open || 0) || (a.lt === 'r' ? 0 : 1) - (b.lt === 'r' ? 0 : 1) || a.i - b.i);
   const HOT = ['跌倒', '忘記關火', '電暖器', '血壓', '冷氣', '電子鎖'];
   const tile = c => `<button class="tplc zt2${c.open ? ' on1' : ' xp'}" data-scen="${c.i}"><span class="zti" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></span>
-    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋 ${$n(c.n)} 件商品｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
+    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋 ${$n(c.n)} 件商品${c.open ? `｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}` : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
   const lists = (L, keyMore) => {
     const O = L.filter(c => c.open), D = L.filter(c => !c.open), more = !S[keyMore] && D.length > 4;
     return `<div class="sec">已開放（${O.length}）</div>${O.length ? `<div class="tplg zg1">${O.map(tile).join('')}</div>` : '<div class="card muted">沒有符合的已開放情境。</div>'}
@@ -153,7 +153,7 @@
     const alt = !P.open ? SC.find(c => c.open) : null;
     return `<div class="tplstep">第 2 步／共 2 步｜最適合的情境</div>
       <div class="card tplrec"><b>最適合你家的是</b><div class="tplrecn">${P.t}</div><div class="muted">${P.k}｜${P.risk}</div>
-        ${alt ? `<div class="tplnote" style="margin:8px 0">這個情境還沒開放，可以先登記優先通知；試點期先從「${alt.t}」開始。</div>` : ''}</div>
+        ${alt ? `<div class="tplnote" style="margin:8px 0">這個情境還沒開放，可以按「開放時通知我」；試點期先從「${alt.t}」開始。</div>` : ''}</div>
       <div class="tplg ${P.open ? 'zg1' : ''}" style="margin-bottom:10px">${tile(P)}${alt ? tile(alt) : ''}</div>
       <div class="sec">也可以看看</div><div class="tplg">${also.map(tile).join('')}</div>
       <div class="pad" style="padding-bottom:24px"><div class="tpllinks"><button data-scredo="1">‹ 重新回答</button><button data-scmode="filter">自己篩選全部 ${SC.length} 個 ›</button></div></div>`;

@@ -38,7 +38,7 @@
     light: { n: 'IRIS LED 造型感應燈（電池式）', why: '走道太暗', tip: '走道太暗，人走過就亮，乾電池供電免配線', no: '2165872', stock: '展示區 2', tag: '最符合' },
     mat: { n: 'KEYTOSS 專利環保止滑墊', why: '浴室門口濕', tip: '浴室門口濕，貼上止滑墊，踩上去更穩', no: '2117310', stock: '倉庫，要調貨' },
     strip: { n: 'PHILIPS WiZ 全彩燈帶 2 米', why: '浴室門檻 0.4 cm', tip: '浴室門檻有高低差，燈帶一直亮，夜間看得到門檻', no: '2121313', stock: '展示區 1', tag: '常一起看' },
-    btn: { n: '床邊大按鍵開關', why: '躺著就按得到', tip: '半夜起床不用摸黑找開關，床邊大按鍵一按就亮', no: '', stock: '展示區 3', tag: '同一段路' }
+    btn: { n: '床邊呼叫鈴', why: '躺著按得到', tip: '半夜需要幫忙時按一下，家裡門鈴會響', no: '2107531', stock: '展示區 3', tag: '同一段路' }
   };
   const FIRST = ['light', 'mat'], MORE = ['strip', 'btn'];
   const price = k => '$' + Number(P(k).price || 0).toLocaleString('en-US');
@@ -257,7 +257,7 @@
   // ---------- ⑪ LINE 提醒預覽（示範，不發送） ----------
   V.vline = () => {
     const v = visit() || { label: '12/13（日）10:30', t: '10:30', d: isoOf(today0()) }, p = prep(), Lq = asked(p), yq = Lq.filter(q => answerOf(q).tier === 'y').length, d0 = fromIso(v.d); d0.setDate(d0.getDate() - 1);
-    const items = itemsOf().map(k => ({ light: '感應夜燈', mat: '止滑地墊', strip: '門檻提示燈帶', btn: '床邊大按鍵開關' }[k])).filter(Boolean);
+    const items = itemsOf().map(k => ({ light: '感應夜燈', mat: '止滑地墊', strip: '門檻提示燈帶', btn: '床邊呼叫鈴' }[k])).filter(Boolean);
     return `${top('LINE 提醒預覽')}<div class="scroll vs" style="padding-top:0;background:#8FA9D8"><div class="lnh">五子登科</div><div class="ln"><div class="dm" style="color:#fff;margin:0 0 10px">示範預覽：前一天 20:00 由 LINE 官方帳號送出，這裡不會真的發送</div>
       <div class="lnc"><small style="color:var(--muted)">預約提醒｜${mdw(d0)}20:00</small><div style="font-size:1.1em;font-weight:700;margin:2px 0">明天 ${esc(v.t)} 到民族店</div>${Lq.length ? `你問的 ${Lq.length} 題，${yq} 題${STAFF}到店回答<br>` : ''}${items.length ? `${STAFF}會備好：${esc(items.join('、'))}<br>` : ''}想到新問題，今晚 23:59 前都能改。
         <button class="a r" data-vs="come">我會到</button><button class="a r" style="font-weight:400" data-vs="go|vp">修改到店準備</button><button class="a" data-vs="chg">換時段</button><button class="a" data-vs="cancelq">不用到店了</button></div>

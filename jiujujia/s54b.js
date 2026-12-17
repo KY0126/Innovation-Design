@@ -156,12 +156,12 @@
     act: ['全部活動', '登記抽', '空調特輯', '政府活動', '銀行活動', '品牌活動', '門市活動'],
   };
   const SHARE = [
-    { c: '主題指南', d: '2026/12/09', t: '長輩開始一個人住，家裡這 3 個地方要先注意', img: 'home/svc/j0.jpg', at: 'data-go="x35d"' },
+    { c: '主題指南', d: '2026/12/09', t: '長輩開始一個人住，家裡這 3 個地方要先注意', img: 'home/plans/63_揪夜安_情境_無字_v1.jpg', at: 'data-go="x35d"' },
     { c: '家電知識', d: '2026/12/05', t: '扶手要裝多高？三種高度實測', img: 'pk/p_rail.jpg', at: 'data-s54b="toq"' },
     { c: '部落客推薦', d: '2026/12/02', t: '臥室到浴室裝感應夜燈，半夜不用摸黑', img: 'pk/p_nightlight.jpg', at: 'data-s54b="post|p1"' },
   ];
   const VIDS = [
-    { c: '品牌影片', d: '2026/12/10', t: '揪夜安是什麼？3 分鐘看懂先評估、再改善、後關心', img: 'home/svc/j2.jpg' },
+    { c: '品牌影片', d: '2026/12/10', t: '揪夜安是什麼？3 分鐘看懂先評估、再改善、後關心', img: 'home/plans/63_揪團聚_情境_無字_v1.jpg' },
     { c: '人才招募', d: '2026/12/06', t: '揪居家師傅招募：到府安裝也能陪長輩聊聊天', img: 'home/svc/plan.jpg' },
   ];
   const pick = (grp, L) => st.nc[grp] === NC[grp][0] ? L : L.filter(x => x.c === st.nc[grp]);
@@ -183,7 +183,7 @@
   const commPrev = () => askBox('') + allPosts().slice(0, 2).map(p => postCard(p)).join('');
   const newsBody = () => `<img class="s60bn" src="home/banners/j0.jpg" alt="長輩開始一個人住？先做 5 分鐘居家診斷" data-go="b1">
     <section class="s60sec" id="s60-share" data-s60="share">${secHead('share', '分享好生活')}${chipRow('share', NC.share)}${shareList(pick('share', SHARE))}</section>
-    <section class="s60sec"><h2 class="s60h2">資訊捷徑</h2><div class="s60sub">會員資訊・長期公告・規則說明</div><button type="button" class="s60bnr" data-go="m1"><span><small>折價券、組合包、師傅到府、隱私與關懷規則</small><b>揪居家會員權益一次看</b></span><img src="home/svc/j1.jpg" alt=""></button></section>
+    <section class="s60sec"><h2 class="s60h2">資訊捷徑</h2><div class="s60sub">會員資訊・長期公告・規則說明</div><button type="button" class="s60bnr" data-go="m1"><span><small>折價券、組合包、師傅到府、隱私與關懷規則</small><b>揪居家會員權益一次看</b></span><img src="home/plans/63_揪食光_情境_無字_v1.jpg" alt=""></button></section>
     <section class="s60sec" id="s60-vid" data-s60="vid">${secHead('vid', '影音專區')}${chipRow('vid', NC.vid)}${vidCards(pick('vid', VIDS))}</section>
     <section class="s60sec" id="s60-act" data-s60="act">${secHead('act', '當期活動')}${chipRow('act', NC.act)}${actCards()}</section>
     <section class="s60sec" id="s60-comm" data-s60="comm">${secHead('comm', '揪居家社群')}${commPrev()}</section>`;

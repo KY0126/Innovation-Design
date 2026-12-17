@@ -19,8 +19,9 @@ test('S26 全部服務：卡片、清單、平面圖三種看法，記住上次�
   expect(await page.locator('#view .svc.svp.plc').count()).toBe(5);
   await page.click('[data-svview="list"]'); await page.waitForTimeout(200);
   expect(await page.locator('#view .svrow').count()).toBe(5);
-  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).toContainText('+200 元／月');
-  await expect(page.locator('#view .svrow', { hasText: '揪全家' })).toContainText('一次付清 $11,499'); // S63：揪全家改一次付清（原每月 699 元）
+  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).toContainText('陸續開放'); // 12/17 S96：陸續開放不寫價格
+  await expect(page.locator('#view .svrow', { hasText: '揪食光' })).not.toContainText('元／月');
+  await expect(page.locator('#view .svrow', { hasText: '揪全家' })).not.toContainText('11,499'); // 12/17 S96：陸續開放不寫價格
   expect(await page.evaluate(() => localStorage.getItem('jjj_svview'))).toBe('list');
   await page.click('[data-svview="map"]'); await page.waitForTimeout(300);
   await expect(page.locator('#view')).toContainText('點一個房間看方案');

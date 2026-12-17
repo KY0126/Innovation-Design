@@ -26,7 +26,6 @@
     { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
     { sku: 'heater', n: 'Panasonic 30 型浴室暖風機', cat: 'care', img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', price: 11650, on: 'Panasonic 30 型浴室暖風機 FV-30BD1R', no: '2161111', inst: 1, volts: [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']] },
     { sku: 'ceiling', n: '舞光 30W 雲朵吸頂燈（含師傅安裝）', cat: 'care', img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', price: 1910, item: 1110, fee: 800, inst: 1, on: '舞光 30W 雲朵吸頂燈 D-CEN30WR2', no: '2155346', ft: '通過 CNS 認證｜無藍光危害｜高光效 100LM/W' }, // 吸頂燈 1,110＋師傅安裝 800；第二盞起安裝 600
-    { sku: 'btn', n: '床邊大按鍵開關', cat: 'care', img: A + '10.jpg', price: 490 },
     { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310', ft: 'SGS 無毒認證｜可自然分解｜親膚' },
     { sku: 'rail', n: '起身扶手（含師傅安裝）', cat: 'care', img: SH + 'rail.jpg', price: 1499, item: 699, fee: 800, inst: 1, on: '手易坊 抗菌防滑超荷重扶手 52cm', no: '2162587', ft: '耐腐蝕、耐重｜抗菌表層｜防滑握持' }, // 扶手 699＋師傅安裝 800（12/07 使用者選甲）
     { sku: 'gas', n: '瓦斯偵測器', cat: 'care', img: A + '11.jpg', price: 1290 },
@@ -48,7 +47,7 @@
     pins: [['床邊', 47.8, 33], ['走道', 42.8, 42.8], ['浴室門口', 60.6, 48.1]],
     items: [
       { sku: 'light', q: 3, pin: [1, 2, 3], why: '床邊、走道、浴室門口各 1' },
-      { sku: 'btn', q: 1, pin: [1], why: '躺著就按得到' },
+      { sku: 'callbell', q: 1, pin: [1], why: '躺著按一下，家裡門鈴會響' },
       { sku: 'strip', q: 1, pin: [3], why: '浴室門檻高 3 cm' },
       { sku: 'mat', q: 1, pin: [3], why: '浴室門口地面濕' },
       { sku: 'rail', q: 1, pin: [1], why: '床邊起身用｜含師傅安裝', opt: 1 },

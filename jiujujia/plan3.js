@@ -33,7 +33,7 @@
 .zmap.dim img{opacity:.35}.zmap.dim .zn:not(.up){opacity:.35}
 .pad3{margin:10px 20px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pad3 img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}.pad3 .tx{padding:10px 14px 14px}.pad3 .tx b{font-size:1.08em}.pad3 .tx small{display:block;color:#777;font-size:.85em;margin-top:2px;line-height:1.5}
-.pad3 .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.pad3 .r2 span{font-weight:900}.pad3 .r2 .btn{margin:0;width:auto;padding:8px 14px}
+.pad3 .r2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.pad3 .r2 span{font-weight:900}.pad3 .r2 .btn{margin:0;width:auto;padding:8px 14px}.pad3 .r2 .btn[data-zp]{flex:1}.pad3 .r2 span:empty{display:none}
 .pad3 .r2 .tot{color:var(--brand);font-weight:900}
 .pad3 .tg{font-size:.75em;border:1px solid #D8D2CC;border-radius:6px;padding:1px 6px;color:#666;margin-left:6px;font-weight:600}
 .planH{font-size:.85em;color:#777;font-weight:700;padding:6px 0 2px}
@@ -80,10 +80,10 @@
     const z = ZN.map(([n, l, t, w, h, own]) => { const bg = n === up ? `background-size:${(100 * 100 / w).toFixed(2)}% ${(100 * 100 / h).toFixed(2)}%;background-position:${(l / (100 - w) * 100).toFixed(2)}% ${(t / (100 - h) * 100).toFixed(2)}%;` : '';
       return `<button class="zn${own ? ' own' : ''}${n === up ? ' up' : ''}" data-zone="${n}" aria-pressed="${n === up}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg}"><span>${n}</span>${own ? '<small>揪夜安｜已訂</small>' : ''}</button>`; }).join('');
     const own = up && ZN.find(x => x[0] === up)[5];
-    const kit = `<div class="pad3"><img src="home/plans/63_揪食光_情境_無字_v1.jpg" alt=""><div class="tx"><b>揪食光｜廚房安心方案</b><span class="tg">擴展期</span><small>爐火自動斷電、瓦斯偵測、用電異常提醒，有人幫忙看著</small><div class="r2"><span>每月 +$200 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
+    const kit = `<div class="pad3"><img src="home/plans/63_揪食光_情境_無字_v1.jpg" alt=""><div class="tx"><b>揪食光｜廚房安心方案</b><span class="tg">陸續開放</span><small>爐火自動斷電、瓦斯偵測、用電異常提醒，有人幫忙看著</small><div class="r2"><span></span><button class="btn ghost" data-zp="notify">開放時通知我</button></div></div></div>`;
     const upc = isBasic() ? `<div class="pad3"><img src="home/plans/63_揪夜安_情境_無字_v1.jpg" alt=""><div class="tx"><b>升級夜燈＋防滑組</b><small>加 WiZ 燈帶 2 米、浴室止滑墊，補差額一次付清</small><div class="r2"><span><span class="oldn">$3,399</span><span class="tot">$5,299</span></span><button class="btn" data-go="upq">看升級報價</button></div></div></div>` : '';
-    const liv = `<div class="pad3"><img src="home/plans/63_揪團聚_情境_無字_v1.jpg" alt=""><div class="tx"><b>揪團聚｜客廳陪伴方案</b><span class="tg">擴展期</span><small>客廳視訊、用藥與作息提醒，家人遠端陪伴</small><div class="r2"><span>每月 +$150 起（示範）</span><button class="btn" data-zp="notify">登記優先通知</button></div></div></div>`;
-    const cards = !up ? '' : own ? upc || `<div class="card muted">${up}已經在揪夜安方案裡。</div>` : up === '廚房' ? kit : up === '客廳' ? liv : `<div class="card muted">${up}的方案在擴展期開放，可以先登記優先通知。<button class="btn ghost" data-zp="notify">登記優先通知</button></div>`;
+    const liv = `<div class="pad3"><img src="home/plans/63_揪團聚_情境_無字_v1.jpg" alt=""><div class="tx"><b>揪團聚｜客廳陪伴方案</b><span class="tg">陸續開放</span><small>客廳視訊、用藥與作息提醒，家人遠端陪伴</small><div class="r2"><span></span><button class="btn ghost" data-zp="notify">開放時通知我</button></div></div></div>`;
+    const cards = !up ? '' : own ? upc || `<div class="card muted">${up}已經在揪夜安方案裡。</div>` : up === '廚房' ? kit : up === '客廳' ? liv : `<div class="card muted">${up}的方案在擴展期開放，可以按「開放時通知我」。<button class="btn ghost" data-zp="notify">開放時通知我</button></div>`;
     const ug = UP().agreed ? `<div class="okbox" style="margin:0 20px 10px">夜燈＋防滑組｜${EN()} ${esc(UP().at)} 已同意，補差額 $1,900</div>` : UP().sent ? `<div class="card" style="margin:0 20px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>升級夜燈＋防滑組<span class="muted" style="display:block;font-size:.85em">等待${EN()}確認</span></span><button class="tag" data-go="upel">查看</button></div>` : '';
     return `<div data-zonemap="1"><div class="sec">空間與方案<span class="muted" style="font-weight:400;font-size:.85em">　點選區域，查看可加購的方案</span></div>${ug}<div class="zmap${up ? ' dim' : ''}"><div style="position:relative"><img src="home/tpl/A_2d.png" alt="公版區域圖">${z}</div></div>${cards}</div>`;
   }

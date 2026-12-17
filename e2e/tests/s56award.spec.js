@@ -66,7 +66,7 @@ test('S56 揪夜安場域投票頁：每類單選、投完送折價券、返回�
   await expect(page.locator('#view')).toContainText('揪夜安已投 1／3 類');
   await expect(page.locator('#view [data-s54ccoupon]')).toHaveCount(0);
   await expect(page.locator('#view .badge')).toHaveCount(0); // 已投／還沒投用灰字，不用色塊標籤
-  await page.click('[data-s54c="opt|easy|btn"]'); await page.click('[data-s54c="cast|easy"]');
+  await page.click('[data-s54c="opt|easy|callbell"]'); await page.click('[data-s54c="cast|easy"]');
   await page.click('[data-s54c="opt|bath|mat"]'); await page.click('[data-s54c="cast|bath"]');
   await expect(page.locator('#view')).toContainText('揪夜安已投 3／3 類');
   await expect(page.locator('#view [data-s54ccoupon]')).toContainText('$100 折價券');

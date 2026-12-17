@@ -56,7 +56,7 @@ test('營運階段開關：企業管理端切到擴展期後，App 揪全家可�
   for (const k of ['food', 'tv', 'wash']) await app.click(`[data-x24="${k}"]`);
   await expect(app.locator('#view')).toContainText('改看揪全家');
   await app.evaluate(() => window.JJJ.go('x33')); await app.waitForTimeout(200);
-  await expect(app.locator('#view')).toContainText('陸續開放登記優先通知');
+  await expect(app.locator('#view')).toContainText('陸續開放開放時通知我');
 
   const biz = await context.newPage(); const berr = []; biz.on('pageerror', e => berr.push(e.message));
   await biz.goto('/jiujujia/business.html');

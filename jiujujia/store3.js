@@ -12,7 +12,7 @@
 
   // ===================== ① 線上購物購物車（實體商品） =====================
   const SHOP = [
-    { sku: 'light', n: '感應夜燈', price: 339 }, { sku: 'strip', n: '門檻提示燈條', price: 599 }, { sku: 'btn', n: '床邊大按鍵開關', price: 490 },
+    { sku: 'light', n: '感應夜燈', price: 339 }, { sku: 'strip', n: '門檻提示燈條', price: 599 }, { sku: 'callbell', n: '床邊呼叫鈴', price: 249 },
     { sku: 'mat', n: '止滑地墊', price: 139 }, { sku: 'rail', n: '起身扶手（含師傅安裝）', price: 1499 }, { sku: 'gas', n: '瓦斯偵測器', price: 1290 },
     { sku: 'smoke', n: '煙霧偵測器', price: 690 }, { sku: 'plug', n: '智慧插座', price: 590 }, { sku: 'ih', n: 'IH 單口爐', price: 2490 },
     { sku: 'speaker', n: '語音報平安音箱', price: 1490 }, { sku: 'hygro', n: '溫濕度計', price: 490 }, { sku: 'rack', n: '電動曬衣架（含師傅安裝）', price: 6990 },
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS faq_logs (id INTEGER PRIMARY KEY, user_id INTEGER, ro
   const PARTS = [
     { id: 'light', n: '感應夜燈', c: '燈', p: 339, tool: 0, min: 5, f: ['臥室到浴室', '洗衣陽台', '全屋'] },
     { id: 'strip', n: '門檻提示燈條', c: '條', p: 599, tool: 0, min: 8, f: ['臥室到浴室', '全屋'] },
-    { id: 'btn', n: '床邊大按鍵開關', c: '鈕', p: 490, tool: 0, min: 5, f: ['臥室到浴室'] },
+    { id: 'btn', n: '床邊呼叫鈴', c: '鈴', p: 249, tool: 0, min: 5, f: ['臥室到浴室'] },
     { id: 'mat', n: '止滑地墊', c: '墊', p: 139, tool: 0, min: 2, f: ['臥室到浴室', '廚房', '洗衣陽台'] },
     { id: 'rail', n: '起身扶手', c: '扶', p: 1499, tool: 1, min: 40, f: ['臥室到浴室', '全屋'] },
     { id: 'gas', n: '瓦斯偵測器', c: '瓦', p: 1290, tool: 0, min: 10, f: ['廚房'] },

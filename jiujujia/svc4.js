@@ -246,7 +246,7 @@
       施工進行: ['依施工步驟逐項完成', '師傅進度同步', '本人開門、開始施工'],
       維修進行: ['師傅依報價更換零件', '師傅進度同步', '本人開門、開始維修'],
       現場追加確認: [T + '回報現場差異，門市店員已核准，請你決定', '子女畫面', '現場有追加，等你確認'],
-      完工驗收: ['一起走一次夜間動線，長輩逐區驗收並試按床邊大按鍵開關', '長輩畫面', '完工、請長輩驗收'],
+      完工驗收: ['一起走一次夜間動線，長輩逐區驗收並試按床邊呼叫鈴', '長輩畫面', '完工、請長輩驗收'],
       完工付款: ['有追加費用時在這裡付款；也可以現場付給師傅（現金）', '子女畫面', '完工'],
       建檔保固: ['設備寫進家電檔案，保固到 ' + warrantyTo(id), '子女畫面', '完工'],
     };
@@ -281,7 +281,7 @@
     return `${mini('現場有變動，請確認')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>${esc(tech())}</b> 回報現場差異<div class="s4m">${EN()}家・${id === 'jy' ? '揪夜安安裝' : esc(r.title || '修繕與安裝')}</div></div></div></div>
       <div class="s4c"><h3>現場狀況</h3><div style="font-size:.92em">走道靠浴室那段牆面沒有扶手，長輩說晚上會扶牆走，建議多裝一支扶手。</div><div class="s4ph">現場照片（師傅拍攝）</div>${kv('門市店員', '王小明已核准')}</div>
       <div class="s4c"><h3>費用變動</h3>${kv(b.n, $n(b.v))}${kv('追加：' + ADD.n, $n(ADD.v))}<div class="s4tot"><b>新的合計</b><span>${$n(b.v + ADD.v)}</span></div>
-        <div class="s4m" style="margin-top:8px">追加項目照全國修繕工坊價目表計價；材料另計。</div></div>
+        <div class="s4m" style="margin-top:8px">追加項目照全國修繕工坊價目表計價；材料另計，以門市公告為準。</div></div>
       ${r.add ? `<div class="s4c" style="text-align:center"><b>${r.add === 'yes' ? '你已同意追加' : '這次先不要，照原工作包施工'}</b>${when ? `<div class="s4m">${md(when)} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}</div>` : ''}</div>`
         : live ? `<div class="pad"><button class="btn" data-s4="${id}|addYes">同意追加</button><button class="btn ghost" data-s4="${id}|addNo">這次先不要，照原工作包施工</button><div class="s4m" style="text-align:center;margin-top:6px">長輩在現場時，也可以由長輩在師傅手機上按同意</div></div>` : ''}`;
   }
@@ -334,7 +334,7 @@
     <div style="text-align:center;margin-top:14px"><b style="color:var(--brand)">開門後，把這組號碼告訴師傅</b><div class="rwCode">${c.map(x => `<span>${esc(x)}</span>`).join('')}</div><div class="s4m">5 分鐘內有效，只能用一次</div></div><div style="height:10px"></div>`; }
   function work(id, cur) {
     const k = kind(id), L = k === 'fix' ? [['確認故障位置', '對照報修描述'], ['更換避震吊桿 ×4', '依維修報價'], ['試運轉', '脫水測試'], ['清潔現場', '舊零件帶走']]
-      : [['量測動線寬度與門檻', '床邊到浴室門口的走道寬度、浴室門檻高度'], ['拍攝施工前照片', '只拍設備位置，不拍人'], ['安裝床邊、走道感應夜燈', '背膠、不鑽孔'], ['浴室門口門檻燈條', '黏貼於門檻'], ['請長輩試按床邊大按鍵開關', '確認長輩半夜摸得到、按得動']];
+      : [['量測動線寬度與門檻', '床邊到浴室門口的走道寬度、浴室門檻高度'], ['拍攝施工前照片', '只拍設備位置，不拍人'], ['安裝床邊、走道感應夜燈', '背膠、不鑽孔'], ['浴室門口門檻燈條', '黏貼於門檻'], ['請長輩試按床邊呼叫鈴', '確認長輩躺著摸得到、按下去家裡門鈴會響']];
     const d = cur ? 2 : L.length;
     return `${mini(k === 'fix' ? '維修步驟' : '安裝步驟')}<div class="s4c" style="margin-top:12px"><div class="s4m">${EN()}家｜已完成 ${d}／${L.length}</div>${L.map(([a, b], i) => `<div class="s4task ${i < d ? 'dn' : i === d ? 'cu' : ''}"><i></i><span>${i === d ? '<b style="color:var(--brand);font-size:.85em">現在做這一步</b><br>' : ''}${esc(a)}<small>${esc(b)}</small></span></div>`).join('')}</div>`;
   }

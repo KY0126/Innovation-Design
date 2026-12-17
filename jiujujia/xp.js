@@ -125,7 +125,7 @@
       const pad = v.querySelector('.btn.nm, .btn.xp')?.closest('.pad'); if (!pad) return;
       pad.outerHTML = `<div style="margin:0 20px"><div class="hr4"></div><div class="sec4">陸續開放（1）</div>
   <div class="card dv" data-xpsheet="加購揪食光" style="margin:6px 0 0;display:flex;gap:12px;align-items:center;padding:12px 14px">
-   <span style="width:64px;height:64px;border-radius:10px;flex:none;background:#EEE center/cover no-repeat;background-image:url(home/svc/j1.jpg)"></span>
+   <span style="width:64px;height:64px;border-radius:10px;flex:none;background:#EEE center/cover no-repeat;background-image:url(home/plans/63_揪食光_情境_無字_v1.jpg)"></span>
    <span style="flex:1;min-width:0"><b style="display:block">加購揪食光</b><span class="muted" style="display:block;font-size:.86em;margin-top:2px">廚房、餐桌｜加到現在的揪夜安方案</span></span><span style="color:#999;font-size:1.2em">›</span></div></div>`;
     }
     if (name === 'rbfix') {

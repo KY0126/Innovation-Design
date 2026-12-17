@@ -46,7 +46,8 @@ test('S11 登記優先通知：服務頁首是照片＋標籤，登記後出現�
   await loginApp(page, 'chen@example.com');
   await page.evaluate(() => window.JJJ.go('x26')); await page.waitForTimeout(800);
   await expect(page.locator('.s2hd.dv')).toHaveCount(1); await expect(page.locator('.s2hd .s2pill')).toHaveCount(0); await expect(page.locator('#view .sec4', { hasText: '陸續開放' })).toBeVisible();
-  await expect(page.locator('#view')).toContainText('和分開訂購比較');
+  await expect(page.locator('#view')).not.toContainText('和分開訂購比較'); // 12/17 S96：陸續開放不寫價格
+  await expect(page.locator('#view')).toContainText('揪全家｜陸續開放');
   await page.locator('[data-ntf="x26"]').click(); await page.waitForTimeout(500);
   await expect(page.locator('[data-ntf="x26"]')).toHaveText('已登記，開放時通知你');
   await page.evaluate(() => window.JJJ.go('mynt')); await page.waitForTimeout(800);

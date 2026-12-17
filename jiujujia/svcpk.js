@@ -15,7 +15,7 @@
     // 揪夜安的三種服務包
     packs: [
       { id: 'std', n: '標準安裝包', how: '照揪夜安套組一次裝好', price: '設備依套組報價，和安裝設定費一次付清', pr: [['安裝與設定', 'std', '次']], time: '約 2 小時', who: '安裝師傅 1 位',
-        inc: ['感應夜燈 ×3（臥室床邊、走道、浴室門口）', '門檻提示燈條 ×1', '床邊大按鍵開關 ×1', 'WiZ 動作感應器 ×1（浴室門口）', 'WiZ 全彩球泡 ×1（客廳）', '設定 App 與 LINE 通知，教長輩用一次', '完工前和長輩逐區驗收'],
+        inc: ['感應夜燈 ×3（臥室床邊、走道、浴室門口）', '門檻提示燈條 ×1', '床邊呼叫鈴 ×1', 'WiZ 動作感應器 ×1（浴室門口）', 'WiZ 全彩球泡 ×1（客廳）', '設定 App 與 LINE 通知，教長輩用一次', '完工前和長輩逐區驗收'],
         exc: ['鑽孔穿牆走線、加裝插座', '扶手、斜坡、地板等改造工程（看居家改善包）', '舊燈具拆除回收'],
         prep: ['床邊、走道各有一個能用的插座', '家裡 Wi-Fi 名稱和密碼', '到府當天長輩在家'] },
       { id: 'add', n: '加裝包', how: '單項加購，跟標準安裝包合併到府', price: '單項定價，和標準安裝包一起付', pr: [['多一盞感應夜燈', 'add_light', '盞'], ['止滑條', 'add_strip', '公尺'], ['KINYO 床邊呼叫鈴', 'add_btn', '個'], ['第二個動作感應器', 'add_door', '個']], time: '每項約 10～20 分鐘', who: '同一位安裝師傅',
@@ -30,7 +30,7 @@
     warranty: '設備保固 5 年、施工保固 1 年',
     // 圖片：使用者用 Gemini 產生後放進 jiujujia/pk/（提示詞見 docs/design/全端串接_1204/服務包圖片_Gemini提示詞.md）；檔案還沒放之前自動不顯示
     img: { std: 'pk/pack_std.jpg', add: 'pk/pack_add.jpg', fix: 'pk/pack_fix.jpg' },
-    pimg: [['感應夜燈', 'pk/p_nightlight.jpg'], ['多一盞感應夜燈', 'pk/p_nightlight.jpg'], ['門檻提示燈條', 'pk/p_lightstrip.jpg'], ['床邊大按鍵開關', 'pk/p_bigswitch.jpg'], ['WiZ 動作感應器', 'pk/p_doorsensor.jpg'], ['浴室門口第二個動作感應器', 'pk/p_doorsensor.jpg'], ['WiZ 全彩球泡', 'pk/p_gateway.jpg'], ['止滑條', 'pk/p_antislip.jpg'], ['KINYO 床邊呼叫鈴', 'pk/p_sosbutton.jpg'], ['浴室斜坡墊', 'pk/p_ramp.jpg'], ['扶手', 'pk/p_rail.jpg'], ['止滑地板', 'pk/p_floor.jpg']],
+    pimg: [['感應夜燈', 'pk/p_nightlight.jpg'], ['多一盞感應夜燈', 'pk/p_nightlight.jpg'], ['門檻提示燈條', 'pk/p_lightstrip.jpg'], ['床邊呼叫鈴', 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg'], ['WiZ 動作感應器', 'pk/p_doorsensor.jpg'], ['浴室門口第二個動作感應器', 'pk/p_doorsensor.jpg'], ['WiZ 全彩球泡', 'pk/p_gateway.jpg'], ['止滑條', 'pk/p_antislip.jpg'], ['KINYO 床邊呼叫鈴', 'pk/p_sosbutton.jpg'], ['浴室斜坡墊', 'pk/p_ramp.jpg'], ['扶手', 'pk/p_rail.jpg'], ['止滑地板', 'pk/p_floor.jpg']],
   };
   window.JJJPK = PK;
 

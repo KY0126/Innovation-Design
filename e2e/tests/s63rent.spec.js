@@ -139,10 +139,8 @@ test.describe('門市店員 a2～a6（手機）', () => {
     await expect(v.locator('[data-a4off]')).toHaveText('陸續開放（1）');
     const adv = v.locator('[data-plan="adv"]');
     await expect(adv).toBeDisabled();
-    await expect(adv).toContainText('一次付清 NT$ 11,499');
-    await expect(adv).toContainText('原價 $12,799');
-    await expect(adv).toContainText('省 $1,300');
-    await expect(adv).toContainText('全部場域一起顧，含首年 2 次到府健檢；或每月 $479 × 24 期〔金額示範〕');
+    await expect(adv).not.toContainText('11,499'); // 12/17 S96：陸續開放（灰卡）不寫價格
+    await expect(adv).toContainText('全部場域一起顧，含首年 2 次到府健檢');
     await expect(v.locator('.s62x')).toHaveCount(0);
     await expect(v).not.toContainText('家電換新、以租代買');
     expect(await v.innerText()).not.toMatch(OLD);
@@ -269,13 +267,11 @@ test.describe('家人 App（手機）', () => {
     await page.waitForTimeout(800);
     await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(400);
     await page.click('[data-svview="list"]');
-    await expect(page.locator('#view .svrow', { hasText: '揪全家' })).toContainText('一次付清 $11,499');
-    await expect(page.locator('#view .svrow', { hasText: '揪全家' })).toContainText('或每月 $479 × 24 期');
+    await expect(page.locator('#view .svrow', { hasText: '揪全家' })).not.toContainText('11,499'); // 12/17 S96：陸續開放不寫價格
     expect(await page.locator('#view').innerText()).not.toMatch(OLD);
     await page.evaluate(() => window.JJJ.go('x26')); await page.waitForTimeout(400);
-    await expect(page.locator('#view')).toContainText('揪全家　一次付清 NT$ 11,499');
-    await expect(page.locator('#view')).toContainText('原價 $12,799');
-    await expect(page.locator('#view')).toContainText('每月 $479 × 24 期');
+    await expect(page.locator('#view')).toContainText('揪全家｜陸續開放');
+    await expect(page.locator('#view')).not.toContainText('11,499');
     await expect(page.locator('#view')).toContainText('含首年 2 次到府健檢');
     expect(await page.locator('#view').innerText()).not.toMatch(OLD);
     await page.evaluate(() => window.JJJ.go('x0')); await page.waitForTimeout(300);

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96"></script><script src="live.js?v=20261214s63"></script>
+<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261214rv"></script>
-<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96"></script><script src="store3.js?v=20261214all"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store80.js?v=20261216s80"></script><script src="adm-s80.js?v=20261216s80"></script><script src="adm-rbac.js?v=20261216s80"></script><script src="adm-dp.js?v=20261216s80"></script><script src="adm-hh.js?v=20261216s80"></script><script src="adm-kms.js?v=20261216s80"></script><script src="adm-cost.js?v=20261216s80"></script><script src="shop.js?v=20261217s96"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96"></script>
+<script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96b"></script><script src="store3.js?v=20261217s96b"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store80.js?v=20261216s80"></script><script src="adm-s80.js?v=20261216s80"></script><script src="adm-rbac.js?v=20261216s80"></script><script src="adm-dp.js?v=20261216s80"></script><script src="adm-hh.js?v=20261216s80"></script><script src="adm-kms.js?v=20261216s80"></script><script src="adm-cost.js?v=20261216s80"></script><script src="shop.js?v=20261217s96b"></script><script src="shelf.js?v=20261215shb"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96b"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜企業營運資訊平台</title>
@@ -637,7 +637,7 @@ const wan=n=>(n<0?'−':'')+Math.abs(n/1e4).toFixed(1)+' 萬';
 const pad=n=>String(n).padStart(2,'0');
 // S70（12/15）：長輩關懷移到擴展期（與保全合作）；試點期在關懷紀錄頁蓋半遮罩，營運階段到擴展期就不蓋
 function S70W(h){if(window.JJJ_LIVE||((window.JJJPHASE?JJJPHASE():0)>=1))return h;return `<div style="position:relative">${h}<div role="note" style="position:absolute;inset:0;background:rgba(236,234,231,.88);display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:8px;text-align:center"><b style="font-size:20px;color:#5F5F66">功能擴展中，敬請期待</b><span style="color:#5F5F66">長輩關懷將於擴展期與保全合作推出</span></div></div>`}
-const STEPS=[['線上評估','家人經全國電子 AI 顧問揪揪進入居家診斷，完成 AR 量測與安全檢核，預約門市諮詢','① 先評估'],['門市體驗','林媽媽於情境角確認設備不含鏡頭','① 先評估'],['確認方案','門市店員把夜間動線照明與起身感應與呼叫鈴整合成一張報價，設定聯絡人','② 再改善'],['到府安裝','師傅先裝夜燈與門檻燈條、再裝起身感應與呼叫鈴，同一天合併到府','② 再改善'],['教學啟用','師傅一對一教學，教長輩用床邊大按鍵開關','② 再改善'],['售後追蹤','家電保固、保養清洗提醒與報修，由同一位門市店員負責','③ 後關心']];
+const STEPS=[['線上評估','家人經全國電子 AI 顧問揪揪進入居家診斷，完成 AR 量測與安全檢核，預約門市諮詢','① 先評估'],['門市體驗','林媽媽於情境角確認設備不含鏡頭','① 先評估'],['確認方案','門市店員把夜間動線照明與起身感應與呼叫鈴整合成一張報價，設定聯絡人','② 再改善'],['到府安裝','師傅先裝夜燈與門檻燈條、再裝起身感應與呼叫鈴，同一天合併到府','② 再改善'],['教學啟用','師傅一對一教學，教長輩用床邊呼叫鈴','② 再改善'],['售後追蹤','家電保固、保養清洗提醒與報修，由同一位門市店員負責','③ 後關心']];
 const AREAS=['三民區○○路','三民區○○街','鼓山區○○路','左營區○○街','苓雅區○○路'];
 function wos(o){const list=[];const n1=Math.max(1,Math.round(o.inst/22)),n2=Math.max(1,Math.round(o.subs/12/22));const tech=['吳師傅','陳師傅','林師傅','黃師傅'];
  let s=9;for(let i=0;i<Math.min(n1,3);i++){list.push([`${pad(s)}:00–${pad(s+2)}:00`,'安裝｜夜間動線照明',i]);s+=2}

@@ -236,7 +236,7 @@
         ${card(`<div class="rbLh"><span class="rbLab">要做的項目</span><button class="rbLk" data-go="rbprice">全國修繕工坊價目表 ›</button></div>
           <div class="rbChips" role="tablist">${CATS.map(([k, n]) => `<button role="tab" data-rbcat="${k}" aria-pressed="${r.cat === k}">${n}</button>`).join('')}<button data-rb="ac">空調</button></div>${list.map(row).join('')}`)}
         ${items().length ? card(`<div class="rbLab">已選項目</div>${sel}`) : ''}
-        <div class="rbFee"><div class="fr"><b style="font-size:1em;color:var(--ink)">預估施工費</b><b>${$n(total())}</b></div><small>不含加購材料</small></div>`;
+        <div class="rbFee"><div class="fr"><b style="font-size:1em;color:var(--ink)">預估施工費</b><b>${$n(total())}</b></div><small>不含加購材料；以門市公告為準</small></div>`;
       foot = `<button class="btn" data-rb="next" ${items().length ? '' : 'disabled'}>下一步：地點與需求</button>`;
     } else if (r.step === 1) {
       const svg = window.JJJCAD ? window.JJJCAD.plan('全屋', [], { px: 340, route: '臥室到浴室' }) : '';
@@ -291,7 +291,7 @@
       <div class="rbLt"><b>7 天解除權</b><p>在 App 預約屬於通訊交易，依消費者保護法，你在接受服務後 <b>7 天內可以解除契約</b>，不需說明理由。</p></div>
       <div class="rbLt"><b>可能另外收的費用</b><p>師傅到府後無法施工或其他因素：<b>空趟費 $500</b><br>需要第二次到府：<b>二次施工費 $500／次</b><br>單程超過 15 公里：<b>加程費 $150／趟</b><br>材料費另計，到府前會先報價</p></div>
       <div class="rbLt" style="border:0"><b>保固</b><p>完工後<b>施工保固 1 年</b>，<b>大家電移機除外</b>；保固範圍見服務條款。</p></div>
-      <div class="muted" style="font-size:.78em;margin:6px 2px 10px">費用取自全國修繕工坊公告。取消規則為示範，正式版本依全國電子法務確認。</div>
+      <div class="muted" style="font-size:.78em;margin:6px 2px 10px">費用取自全國修繕工坊公告，以門市公告為準。取消規則為示範，正式版本依全國電子法務確認。</div>
       <button class="btn" data-rb="feeOk">我已了解</button>`);
     if (sh.t === 'card') {
       const it = IT(sh.it), q = r.q[sh.it] || 1, p = PROD[sh.p], alts = (PRODFOR[sh.it] || []).filter(x => x !== sh.p);
@@ -344,7 +344,7 @@
       ${card(`<div class="rbLab">冷氣（從家電檔案帶入：客廳冷氣）</div><div class="rbPh"><figure style="width:50%"><img src="${IMG('ac_clean')}" alt=""><figcaption>室內機</figcaption></figure><figure style="width:50%"><img src="${IMG('ac_outdoor')}" alt=""><figcaption>室外機</figcaption></figure></div>
         ${kv('型式', '一對一分離式')}${kv('能力', '3.6 KW 以內')}${kv(a.svc === '清洗' ? '分離式室內機清洗' : '拆＋運＋裝套餐', a.svc === '清洗' ? '$1,899／台' : '$6,000／組')}
         <div class="rbLab" style="margin-top:8px">室外機位置</div><div class="rbChips">${['陽台', '外牆（需吊掛）', '頂樓'].map(x => `<button data-rbout="${x}" aria-pressed="${a.out === x}">${x}</button>`).join('')}</div>`)}
-      ${card(`<div class="rbStore"><span>服務門市</span><b>建工二門市（一般服務可預約）</b></div><div class="muted" style="font-size:.8em;margin-top:6px">分離式以管線 5 米內、明管為標準安裝，超出另計；拆機只拆舊機，管線封口現場報價。大家電移機不在三個月保固內。</div>`)}
+      ${card(`<div class="rbStore"><span>服務門市</span><b>建工二門市（一般服務可預約）</b></div><div class="muted" style="font-size:.8em;margin-top:6px">分離式以管線 5 米內、明管為標準安裝，超出另計；拆機只拆舊機，管線封口現場報價。大家電移機不在三個月保固內。以門市公告為準。</div>`)}
       ${J.s28reg ? J.s28reg(T28.rbac(a)) : ''}
       <div class="card"><button class="rbCk" role="checkbox" aria-checked="${!!a.ck}" data-rb="acCk"><i></i><span>我已了解 <u data-rb="fee">取消與費用說明</u>，並同意 <u data-rb="privacy">個資告知事項</u></span></button></div>
       <div class="pad"><button class="btn ${a.ck ? '' : 'rbOff'}" data-rb="acSubmit">送出預約</button></div></div>`;
@@ -383,7 +383,7 @@
       <div class="rbSeg" role="tablist"><button role="tab" data-rbpt="gen" aria-selected="${t === 'gen'}">一般服務（全台）</button><button role="tab" data-rbpt="sp" aria-selected="${t === 'sp'}">特殊服務（限定門市）</button></div>
       ${CATS.map(([k, n]) => { const X = L.filter(x => x.cat === k); return X.length ? card(`<b style="color:var(--brand);font-size:.95em">${n}</b>${X.map(x => `<div class="rbPr"><img src="${IMG(x.img)}" alt=""><span>${esc(x.n)}<small>${esc(x.note || '')}</small></span><b>${$n(x.p)}／${x.u}</b></div>`).join('')}`, 'padding:8px 14px') : ''; }).join('')}
       ${t === 'gen' ? card(`<b style="color:var(--brand);font-size:.95em">空調</b><div class="rbPr"><span>一對一分離式 拆＋運＋裝（3.6 KW 以內）</span><b>$6,000／組</b></div><div class="rbPr"><span>分離式室內機清洗</span><b>$1,899／台</b></div><div class="rbPr"><span>場勘費</span><b>$500／台</b></div>`, 'padding:8px 14px') : ''}
-      <div class="muted pad" style="font-size:.8em">材料另計；空趟費 $500；二次施工費 $500／次；加程費 $150／趟（單程 15 公里以上）。資料：全國修繕工坊網頁（2026/11/30 查詢）</div></div>`;
+      <div class="muted pad" style="font-size:.8em">材料另計；空趟費 $500；二次施工費 $500／次；加程費 $150／趟（單程 15 公里以上）。價格以門市公告為準。資料：全國修繕工坊網頁（2026/11/30 查詢）</div></div>`;
   };
   V.rbterms = () => {
     const t = S.rbtt || 'priv';

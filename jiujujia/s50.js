@@ -60,7 +60,7 @@
     const G = [['時間', [['最快可預約日', '12/16（三）起'], ['預計施工時間', '約 2 小時（標準安裝包）']]],
       ['費用', [['加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工'], ['不包含', '泥作、木作、油漆、隔間與電路重拉']]],
       ['售後', [['保固', '設備 5 年、施工 1 年；冷氣清洗 30 天'], ['延長保固', '冷氣已含 8 年；電視、小家電可加購'], ['舊機回收', '廢四機一對一免費回收（買一台收一台同類）']]]];
-    return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b>
+    return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 4px">方案價格以門市店員報價為準</div>
       ${G.map(([h, L]) => `<div class="s64g" data-s64g="${h}">${h}</div>${L.map(([k, v]) => `<div class="s64r"><div class="s64k">${k}</div><div class="s64v">${v}</div></div>`).join('')}`).join('')}
       <div class="row s50sum"><span>本單附加服務</span><b>安裝、回收、延保 3 項</b></div></div>`;
   }
