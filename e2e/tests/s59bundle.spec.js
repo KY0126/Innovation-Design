@@ -27,7 +27,7 @@ test('x35d 三個組合包的價格與預設選第三組', async ({ page }) => {
   await expect(cards.nth(2)).toHaveClass(/on/);
   await expect(page.locator('#view [data-s59]')).toContainText('一次付清，不收月費');
   await expect(page.locator('#view').getByText('每月 299 元起')).toHaveCount(0);
-  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['不包含與加價條件', '服務流程', '常見問題']);
+  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['加購（不算在組合包）', '陸續開放（4）', '不包含與加價條件', '服務流程', '常見問題']); // S93-12：加購、陸續開放收進同一張展開列
 });
 
 test('明細合計對得上：三組的商品合計、9 折、安裝、組合價', async ({ page }) => {
@@ -83,6 +83,7 @@ test('商品特色可展開收合；看商品頁開原型賣場商品頁', async
 
 test('加購：暖風機 110V／220V 同價、吸頂燈兩列明細', async ({ page }) => {
   await openPlan(page);
+  await page.click('#view details[data-s54k="x_add"] summary'); // S93-12：加購收成展開列
   const add = page.locator('#view [data-s59add]');
   await expect(add).toContainText('$11,650');
   await expect(add).toContainText('110V FV-30BD1R｜商品編號 2161111');
@@ -105,11 +106,11 @@ test('加購：暖風機 110V／220V 同價、吸頂燈兩列明細', async ({ p
   await expect(page.locator('#view .espr b')).toHaveText('NT$11,650');
 });
 
-test('未開放 4 張卡片灰階', async ({ page }) => {
+test('陸續開放 4 張卡片灰階（收在展開列）', async ({ page }) => {
   await openPlan(page);
   const dev = page.locator('#view .s59dev');
   await expect(dev).toHaveCount(4);
-  for (const t of ['揪夜安安心會員', '保全加購', '居家安全規劃', '選配：門口影像']) await expect(page.locator('#view [data-s59]')).toContainText(t);
+  for (const t of ['揪夜安安心會員', '保全加購', '居家安全規劃', '選配：門口影像']) await expect(page.locator('#view [data-s59soon]')).toContainText(t);
   expect(await dev.first().evaluate(e => getComputedStyle(e).filter)).toContain('grayscale(1)');
   expect(await dev.first().evaluate(e => +getComputedStyle(e).opacity)).toBeCloseTo(0.45, 2);
 });
@@ -122,6 +123,7 @@ test('截圖：x35d 手機版', async ({ page }) => {
   await page.locator('#view [data-s59]').scrollIntoViewIfNeeded();
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
   await page.screenshot({ path: test.info().outputPath('s59impl_x35d_bundle.png') });
+  await page.click('#view details[data-s54k="x_add"] summary');
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59add]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
   await page.screenshot({ path: test.info().outputPath('s59impl_x35d_addon.png') });
   await sc.evaluate(e => { e.scrollTop = e.scrollHeight; });

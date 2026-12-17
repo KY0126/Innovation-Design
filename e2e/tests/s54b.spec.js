@@ -120,10 +120,12 @@ test('B6/B7 依空間逛卡片有星等分布與看方案；方案頁賣場評�
   await expect(card).not.toContainText('看賣場評價');
   await expect(page.locator('#view')).toContainText('廚房、洗衣陽台、客廳等空間陸續開放');
   await page.click('#view .s54cbtn');
-  await expect(page.locator('#view .top h1')).toHaveText('情境方案');
+  await expect(page.locator('#view .top h1')).toHaveText('揪夜安'); // S93-12：標題改方案名
   await expect(page.locator('#view [data-s54crev]')).toContainText('大家常提到');
   await expect(page.locator('#view [data-s54crev]')).toContainText('揪揪整理自 26 則評價，AI 產生，可能有誤');
   await expect(page.locator('#view')).not.toContainText('看大家怎麼說');
+  await expect(page.locator('#view .s54crv')).toHaveCount(2); // S93-12：先看 2 則
+  await page.click('#view .s54cmore');
   const ids = await page.locator('#view .s54crv .s54crh b').allInnerTexts();
   expect(ids.length).toBeGreaterThan(3);
   for (const i of ids) expect(i).toMatch(/^[A-Z]\*{5}\d{2}$/);

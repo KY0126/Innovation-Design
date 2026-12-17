@@ -29,7 +29,7 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   await expect(page.locator('#view [data-s54spec]')).toContainText('預計施工時間');
   await expect(page.locator('#view [data-s54acc]')).toContainText('不包含與加價條件');
   await expect(page.locator('#view [data-s59svc]')).toContainText('冷氣已含 8 年');
-  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['不包含與加價條件', '服務流程', '常見問題']);
+  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['加購（不算在組合包）', '陸續開放（4）', '不包含與加價條件', '服務流程', '常見問題']);
   await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
   await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
   await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');
@@ -210,7 +210,7 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await expect(page.locator('#view')).not.toContainText('會員折價券');
   await go(page, 'x35d');
   await expect(page.locator('#view [data-s54spec]')).toContainText('約半天');
-  await expect(page.locator('#view [data-s54bar]')).toContainText('請門市店員報價');
+  await expect(page.locator('#view [data-s54bar]')).toContainText('請店員報價'); // S93-12
   await expect(page.locator('#view [data-s50pv]')).toHaveCount(0); // 預覽列已拿掉
   await expect(page.locator('.aifab:visible')).toHaveCount(1); // 揪揪維持右下圓鈕
   await page.click('#view [data-s50="chatp|yna"]');
