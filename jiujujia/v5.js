@@ -129,7 +129,7 @@
       ${sp === 'hall' && /全國|簡易/.test(o.t) ? mountCard() : ''}
       ${J.openBB ? `<div class="pad" style="padding-top:0"><button class="btn ghost" data-v5bb style="width:100%">到擺擺看調整位置</button><div class="muted" style="font-size:.8em;margin-top:4px;text-align:center">把建議商品放進${e(S0.n)}，拖到想要的位置、看裝好的樣子</div></div>` : ''}
       ${K.acc([['o_inc', '這個方式包含', '', `<div class="g">${e(o.t)}</div>${e(o.n)}<div class="rw"><span>${e(o.d)}｜${e(o.by)}</span><span>${o.lv ? PR[o.lv] : '免費'}</span></div>`], ['o_exc', '不包含與加價條件', '', '泥作、木作、油漆、隔間與電路重拉不包含。需改電線或打孔 +300 起，先報價經你同意才施工。'], ['o_flow', '服務流程', '', K.flow()], ['o_faq', '常見問題', '', K.faq()]])}
-      <div class="muted" style="font-size:.8em;padding:12px 16px 0">價格與工期為示範資料；改造工程需到府估價，正式以門市店員報價為準。</div>
+      <div class="muted" style="font-size:.8em;padding:12px 16px 0">改造工程需到府估價。</div>
       <div class="v5bar"><div class="r"><span>${e(S0.n)}｜改善後：${LC[o.r][0]}</span><b>${o.lv ? PR[o.lv] : '免費'}</b></div>
         <button class="btn" data-v5ok>確定這個方式</button></div></div>`;
   };

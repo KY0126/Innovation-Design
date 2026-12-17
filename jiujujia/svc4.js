@@ -281,7 +281,7 @@
     return `${mini('現場有變動，請確認')}<div class="s4c" style="margin-top:12px"><div class="s4tech"><img src="map/real/icons/av_go.png" alt=""><div><b>${esc(tech())}</b> 回報現場差異<div class="s4m">${EN()}家・${id === 'jy' ? '揪夜安安裝' : esc(r.title || '修繕與安裝')}</div></div></div></div>
       <div class="s4c"><h3>現場狀況</h3><div style="font-size:.92em">走道靠浴室那段牆面沒有扶手，長輩說晚上會扶牆走，建議多裝一支扶手。</div><div class="s4ph">現場照片（師傅拍攝）</div>${kv('門市店員', '王小明已核准')}</div>
       <div class="s4c"><h3>費用變動</h3>${kv(b.n, $n(b.v))}${kv('追加：' + ADD.n, $n(ADD.v))}<div class="s4tot"><b>新的合計</b><span>${$n(b.v + ADD.v)}</span></div>
-        <div class="s4m" style="margin-top:8px">追加項目照全國修繕工坊價目表計價；材料另計，以門市公告為準。</div></div>
+        <div class="s4m" style="margin-top:8px">追加項目照全國修繕工坊價目表計價；材料另計。</div></div>
       ${r.add ? `<div class="s4c" style="text-align:center"><b>${r.add === 'yes' ? '你已同意追加' : '這次先不要，照原工作包施工'}</b>${when ? `<div class="s4m">${md(when)} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}</div>` : ''}</div>`
         : live ? `<div class="pad"><button class="btn" data-s4="${id}|addYes">同意追加</button><button class="btn ghost" data-s4="${id}|addNo">這次先不要，照原工作包施工</button><div class="s4m" style="text-align:center;margin-top:6px">長輩在現場時，也可以由長輩在師傅手機上按同意</div></div>` : ''}`;
   }

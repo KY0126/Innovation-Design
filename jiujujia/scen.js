@@ -89,8 +89,8 @@
     return `<div class="card zc${masked ? ' xp' : ''}"><div class="zim" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div><div class="zb">
       <div class="zk">${c.k}${c.open ? '<span class="zop">試點開放</span>' : ''}</div><div class="zt">${c.t}</div><p class="zd">${c.s}</p>
       <div class="zr"><i style="background:${DOT[c.lt]}"></i>${c.risk}</div>${rows}
-      <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋官網 ${$n(c.n)} 件：${c.cats}</div>
-      <div class="zsum"><span>商品官網價合計（12/04）</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
+      <div class="zru"><b>${c.open ? '使用方式' : '關懷規則'}</b>${c.rule}</div><div class="zcv">涵蓋 ${$n(c.n)} 件商品：${c.cats}</div>
+      <div class="zsum"><span>商品合計</span><b>$${$n(tot)}${c.sec.some(([, its]) => its.some(i => i[2])) ? ' 起' : ''}</b></div>${act}</div>${masked ? `<span class="xpl">${LAB}</span>` : ''}</div>`;
   };
   if (!document.getElementById('zcCss')) {
     const s = document.createElement('style'); s.id = 'zcCss'; s.textContent = `
@@ -130,7 +130,7 @@
   const sortBy = (A, k) => A.slice().sort(k === 'n' ? (a, b) => b.n - a.n : k === 'p' ? (a, b) => a.tot - b.tot : (a, b) => (b.open || 0) - (a.open || 0) || (a.lt === 'r' ? 0 : 1) - (b.lt === 'r' ? 0 : 1) || a.i - b.i);
   const HOT = ['跌倒', '忘記關火', '電暖器', '血壓', '冷氣', '電子鎖'];
   const tile = c => `<button class="tplc zt2${c.open ? ' on1' : ' xp'}" data-scen="${c.i}"><span class="zti" style="background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></span>
-    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋官網 ${$n(c.n)} 件｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
+    <span class="tt"><b>${c.t}</b></span><span class="muted">${c.k}</span><span class="muted">涵蓋 ${$n(c.n)} 件商品｜$${$n(c.tot)}${c.sec.some(([, its]) => its.some(x => x[2])) ? ' 起' : ''}</span>${c.open ? '' : `<span class="xpl">${LAB}</span>`}</button>`;
   const lists = (L, keyMore) => {
     const O = L.filter(c => c.open), D = L.filter(c => !c.open), more = !S[keyMore] && D.length > 4;
     return `<div class="sec">已開放（${O.length}）</div>${O.length ? `<div class="tplg zg1">${O.map(tile).join('')}</div>` : '<div class="card muted">沒有符合的已開放情境。</div>'}
@@ -178,8 +178,7 @@
       sheet = `<div class="tplsbg" data-scsh="close"></div><div class="tplsheet" role="dialog" aria-label="${g === 'sort' ? '排序' : GROUPS[g].name}"><div class="grab"></div><b>${g === 'sort' ? '排序' : GROUPS[g].name}</b>${inner}
         <div class="tplsbtn">${g === 'sort' ? '' : `<button class="btn ghost" data-scsclr="${g}">清除</button>`}<button class="btn" data-scsh="close">看 ${L.length} 個結果</button></div></div>`;
     }
-    return `${srch}${bar}${chips}${note}${body}
-      <p class="pad muted" style="font-size:.8em;line-height:1.6">價格為全國電子官網 2026-12-04 售價，實際以門市報價為準。網路設備是每個情境的基本條件，由師傅到府時一併檢查；戶外休閒、育兒與寵物商品歸延伸期。</p>${sheet}`;
+    return `${srch}${bar}${chips}${note}${body}${sheet}`;
   }
   V.x35 = () => {
     const mode = S.scMode || 'pick';
