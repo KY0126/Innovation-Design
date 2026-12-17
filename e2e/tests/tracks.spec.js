@@ -4,10 +4,10 @@ const { expect, fresh, tapDemo } = require('./helpers');
 // （手機版與選功能、看完畫面由 flow-tour.spec.js 測）
 const meEmail = page => page.evaluate(async () => { const r = await fetch('/api/me', { headers: { 'X-JJJ': '1' } }); const j = await r.json().catch(() => ({})); return j.user && j.user.email; });
 for (const [role, email, url, flows] of [
-  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 5], ['safety', 10], ['care', 6], ['shop', 5]]],
+  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 5], ['safety', 10], ['quote', 5], ['warranty', 4], ['repair', 4], ['community', 3], ['points', 5], ['shop', 5]]],
   ['長輩本人', 'elder@example.com', '/jiujujia/app.html', [['elderHome', 2]]],
-  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advHome', 3], ['advisor', 6]]],
-  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['techHome', 3], ['tech', 5]]],
+  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advHome', 3], ['advAsk', 5], ['advDiff', 3], ['advVisit', 3], ['advisor', 6]]],
+  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['techHome', 3], ['techGo', 4], ['techWork', 3], ['techDone', 2]]],
   ['總部', 'manager@example.com', '/jiujujia/admin.html', [['hq', 4]]],
 ]) {
   test(`${role}導覽（電腦版）：每條流程走完，每步亮處都找得到、不換帳號`, async ({ page }, info) => {
@@ -21,7 +21,7 @@ for (const [role, email, url, flows] of [
     const log = [];
     for (const [flow, n] of flows) {
       // S93：App 沒有選功能卡，直接開始該流程（第二層先到它的起點畫面）
-      if (app) { await page.evaluate(f => { const F = JJJGUIDE.flows[f], h = JJJ.S.stack[0]; JJJ.S.stack = F.on ? [h, F.on[0]] : [h]; JJJ.render(); }, flow); await page.waitForTimeout(800); await page.evaluate(f => JJJGUIDE.run(f), flow); }
+      if (app) { await page.evaluate(f => { const F = JJJGUIDE.flows[f], h = JJJ.S.stack[0]; JJJ.S.stack = F.on && !F.ctx ? [h, F.on[0]] : [h]; JJJ.render(); }, flow); await page.waitForTimeout(800); await page.evaluate(f => JJJGUIDE.run(f), flow); }
       else await page.click(`#jgRoot [data-flow="${flow}"]`);
       for (let i = 1; i <= n; i++) {
         await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.step === i - 1; }, { timeout: 45_000 }).toBeTruthy();

@@ -119,6 +119,7 @@
     if (a === 'ai') return click('.aib') || J.go('ai');
     if (a === 'case') return click('[data-a="advCase"]') || J.go('acases');
     if (a === 'elder') return click('[data-a="aHandElder"]') || J.toast('今天沒有要長輩確認的行程');
+    const G = window.JJJGUIDE; if ((a === 'diff' || a === 'visit') && G && G.sub) G.sub(a === 'diff' ? 'advDiff' : 'advVisit');
     if (a === 'diff') return scrollTo(q('[data-s50diff]') || q('#advD')) || J.toast('目前沒有待審的現場差異');
     if (a === 'visit') return scrollTo(secOf('今日到府') || q('.nexttrip') || secOf('今天與近期行程'));
     if (a === 'route') return scrollTo([...document.querySelectorAll('#view .card')].find(c => /照這個順序|排好順序|路線/.test(c.textContent)));
