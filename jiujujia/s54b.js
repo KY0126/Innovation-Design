@@ -74,11 +74,17 @@
   ];
   const PRODS = { yna: '揪夜安組合包｜組合價 $3,399 起', acw: '冷氣深層清洗　單台示範價' };
   const PGO = { yna: 'x35d', acw: 'rb' };
-  const userPosts = () => ((S50 && S50.st.posts) || []).map(u => ({ id: u.id, b: BOARDS.some(x => x[0] === u.b) ? u.b : 'fix', k: u.k === '評價' ? '評價' : u.k, au: 'me', age: '剛剛', t: u.t, body: u.body, fold: u.fold, prod: u.prod, help: 0, cm: (u.rep || []).length, top: (u.rep || []).slice(0, 1).map(r => [r[0] === '官方' ? 'off' : 'wang', r[2]]), cms: [] }));
+  const PRN = k => PRODS[k] || ((window.JJJCOMM && window.JJJCOMM.prod(k)) || { n: '商品' }).n;
+  // S93：貼文、留言、有幫助改讀資料庫（comm.js 快取 store13.js），別人（含門市店員、師傅）發的也看得到
+  const CM = () => window.JJJCOMM;
+  const who = (uid, name, role) => { if (!uid) return 'm5071'; const k = 'u' + uid; if (!PEOPLE[k]) PEOPLE[k] = role === '門市店員' ? { name, role, img: 'home/av/wang.png', store: '高雄民族店' } : role === '師傅' ? { name, role, img: 'home/av/tech.png', store: '高雄民族店' } : { name, slot: uid % 18 }; return k; };
+  const userPosts = () => ((S50 && S50.uposts && S50.uposts()) || []).map(u => ({ id: u.id, b: BOARDS.some(x => x[0] === u.b) ? u.b : 'fix', k: u.k === '評價' ? '評價' : u.k, au: u.mine ? 'me' : who(u.uid, u.name, u.role), age: CM() ? CM().ago(u.at) : '剛剛', t: u.t, body: u.body, fold: u.fold, prod: u.prod, stars: u.stars, help: 0, cm: 0, top: (u.rep || []).slice(0, 1).map(r => [r[0] === '官方' ? 'off' : 'wang', r[2]]), cms: [] }));
   const allPosts = () => userPosts().concat(SEED);
+  window.JJJS54B.posts = allPosts; window.JJJS54B.cmN = p => cmN(p); window.JJJS54B.helpN = p => helpN(p); window.JJJS54B.who = k => whoName(k);
   const postBy = id => allPosts().find(p => p.id === id) || SEED[2];
-  const extraCms = id => st.cms[id] || [];
-  const allCms = p => (p.cms || []).concat(extraCms(p.id));
+  const extraCms = id => CM() ? CM().cms(id).map(c => ({ id: c.id, au: c.mine ? 'me' : who(c.uid, c.name, c.role), text: c.text, help: 0, jiu: c.jiu || undefined })) : (st.cms[id] || []);
+  const allCms = p => { const b = (p.cms || []).length; return (p.cms || []).concat(extraCms(p.id).map((c, i) => Object.assign({ fl: 'B' + (b + i + 1) }, c))); };
+  const HP = k => CM() ? CM().helped(k) : !!st.helped[k], HN = k => CM() ? CM().helpN(k) : (st.helped[k] ? 1 : 0);
   const status = p => {
     if (p.k !== '問答' || p.fold) return '';
     if (solvedOf(p)) return '已解決';
@@ -86,8 +92,8 @@
   };
   const stTag = p => { const s = status(p); return s ? `<span class="s54bst ${s === '已解決' ? 'ok' : s === '討論中' ? 'mid' : 'wt'}">#${s}</span>` : ''; };
   const badgeOf = p => p.au === 'me' ? myBadgeFor(p.b) : (p.badge || '');
-  const prodChip = p => p.prod ? `<div class="s54bprod">附方案：${esc(PRODS[p.prod])}</div>` : '';
-  const helpN = p => p.help + (st.helped[p.id] ? 1 : 0);
+  const prodChip = p => p.prod ? `<div class="s54bprod">附方案：${esc(PRN(p.prod))}</div>` : '';
+  const helpN = p => p.help + HN(p.id);
   const cmN = p => Math.max(p.cm || 0, allCms(p).length);
 
   // 貼文卡（兩行：第一行名字，第二行一個徽章；再下一行灰字：看板．類型．時間）
@@ -137,7 +143,7 @@
     if (S50 && S50.st.prodF) L = L.filter(p => p.prod === S50.st.prodF);
     if (sub === 'follow') L = L.filter(p => st.follow[p.b]);
     body = L.length ? L.map(p => postCard(p)).join('') : '<div class="s54bnone">還沒有追蹤的看板，到「看板」挑一個吧</div>';
-    const pf = S50 && S50.st.prodF ? `<div class="s54bpf"><span>只看「${esc(PRODS[S50.st.prodF].split(/　|｜/)[0])}」相關的貼文</span><button type="button" class="s54btx" data-s54b="pfclr">看全部</button></div>` : '';
+    const pf = S50 && S50.st.prodF ? `<div class="s54bpf"><span>只看「${esc(PRN(S50.st.prodF).split(/　|｜/)[0])}」相關的貼文</span><button type="button" class="s54btx" data-s54b="pfclr">看全部</button></div>` : '';
     return ctabs() + askBox('') + pf + body;
   };
 
@@ -257,7 +263,7 @@
         <div class="s54bjr">${avOf('jiu', 28)}<div><div class="s54bcl"><b>揪揪｜AI 顧問</b><span class="muted">有幫助 ${c.jiu.help}</span></div><span class="tg">直接回答</span><div class="s54btxt">${esc(c.jiu.text)}</div></div></div></div></div>`;
       const isSol = c.id === sol, bdg = isSol ? '最佳解答' : (c.badge || '');
       const reps = c.rep ? `<button type="button" class="s54btx" data-s54b="reps|${p.id}${c.id}" aria-expanded="${!!st.open['r' + p.id + c.id]}">${c.rep.length} 則回覆</button>${st.open['r' + p.id + c.id] ? c.rep.map(([k, tx]) => `<div class="s54brep"><b>${whoName(k)}</b>　${esc(tx)}</div>`).join('') : ''}` : '';
-      return `<div class="s54bcm${isSol ? ' sol' : ''}" id="s54b-${c.id}">${avOf(c.au, 32)}<div class="s54bcb">${isSol ? '<div class="s54bsm">發問者選的解答</div>' : ''}<div class="s54bcl"><b>${whoName(c.au)}</b><span class="muted">${c.fl}．有幫助 ${(c.help || 0) + (st.helped[p.id + c.id] ? 1 : 0)}</span>${isAsker && c.au !== 'me' ? ck(c) : ''}${isAsker && c.au !== 'me' ? `<button type="button" class="s54bmore" data-s54b="more|${p.id}${c.id}" aria-label="更多">⋯</button>` : ''}</div>
+      return `<div class="s54bcm${isSol ? ' sol' : ''}" id="s54b-${c.id}">${avOf(c.au, 32)}<div class="s54bcb">${isSol ? '<div class="s54bsm">發問者選的解答</div>' : ''}<div class="s54bcl"><b>${whoName(c.au)}</b><span class="muted">${c.fl}．有幫助 ${(c.help || 0) + HN(p.id + c.id)}</span>${isAsker && c.au !== 'me' ? ck(c) : ''}${isAsker && c.au !== 'me' ? `<button type="button" class="s54bmore" data-s54b="more|${p.id}${c.id}" aria-label="更多">⋯</button>` : ''}</div>
         ${st.open['m' + p.id + c.id] ? '<div class="s54bmenu"><button type="button" data-s54b="rpt">檢舉</button><button type="button" data-s54b="cpl">複製連結</button></div>' : ''}
         ${bdg ? `<span class="s54bbd">${bdg}</span>` : ''}<div class="s54btxt">${esc(c.text)}</div>${reps}</div></div>`;
     };
@@ -266,7 +272,7 @@
       <div class="s54bmain">${avOf(p.au, 36).replace('s54bav', 's54bav abs')}<div class="s54bpm"><div class="s54bnm"><b>${whoName(p.au)}</b>${P(p.au).coop ? ' <span class="s54bco">合作</span>' : ''}</div>${bd ? `<span class="s54bbd">${esc(bd)}</span>` : ''}</div>
         <div class="s54bmeta wide">${esc([p.k, p.age].join('．'))}${stTag(p) ? '<span class="rt">' + stTag(p) + '</span>' : ''}</div><div class="s54bt big${p.fold ? ' s50fold' : ''}">${p.fold ? '此問題涉及自行改電線，內容已收合' : esc(p.t)}</div>
         ${p.fold ? '<div class="s54bbody">這則內容涉及電線改裝，已先收合並轉給官方回覆。</div>' : `<div class="s54bbody full">${esc(p.body)}</div>${p.img ? `<img class="s54bimg" src="${p.img}" alt="">` : ''}`}${p.prod ? prodChip(p) : ''}
-        <div class="s54bact"><button type="button" class="s54bhp${st.helped[p.id] ? ' on' : ''}" data-s54b="help|${p.id}">有幫助 ${helpN(p)}</button><span>留言 ${cmN(p)}</span><span>分享</span></div></div>
+        <div class="s54bact"><button type="button" class="s54bhp${HP(p.id) ? ' on' : ''}" data-s54b="help|${p.id}">有幫助 ${helpN(p)}</button><span>留言 ${cmN(p)}</span><span>分享</span></div></div>
       ${sum}<div class="s54bsort">${sorters.map(([k, l]) => `<button type="button" class="${st.csort === k ? 'on' : ''}" data-s54b="csort|${k}" aria-pressed="${st.csort === k}">${l}</button>`).join('')}</div>
       ${ordered.length ? ordered.map(cm).join('') : `<div class="s54bnone">${st.csort === 'mine' ? '你還沒有留言' : (p.top && p.top.length ? p.top.map(([k, tx]) => `<div class="s54brep"><b>${whoName(k)}</b>　${esc(tx)}</div>`).join('') : '還沒有留言，門市店員或官方會在 24 小時內回覆')}</div>`}
       <div style="height:84px"></div></div>
@@ -341,7 +347,7 @@
     if (a === 'prof') { st.prof = x; st.pf = '全部看板'; save(); go('cmu'); return; }
     if (a === 'jj') { go('cmjj'); return; }
     if (a === 'csort') { st.csort = x; save(); rr(); return; }
-    if (a === 'help') { st.helped[x] = !st.helped[x]; save(); rr(); return; }
+    if (a === 'help') { if (CM()) CM().help(x); else { st.helped[x] = !st.helped[x]; save(); rr(); } return; }
     if (a === 'solve') { const cur = st.solved[x]; st.solved[x] = cur === y ? null : y; save(); toast(st.solved[x] ? '已選為解答，回答者拿到「最佳解答」徽章' : '已取消解答'); rr(); return; }
     if (a === 'more') { st.open['m' + x] = !st.open['m' + x]; save(); rr(); return; }
     if (a === 'reps') { st.open['r' + x] = !st.open['r' + x]; save(); rr(); return; }
@@ -372,10 +378,11 @@
   view.addEventListener('submit', e => {
     const f = e.target.closest('[data-s54bform]'); if (!f) return; e.preventDefault();
     const inp = document.getElementById('s54bIn'), tx = inp ? inp.value.trim() : ''; if (!tx) { toast('請輸入留言'); return; }
-    const id = f.dataset.s54bform, p = postBy(id), L = st.cms[id] || (st.cms[id] = []), n = allCms(p).length + 1, at = tx.includes('@揪揪');
-    const c = { id: 'c' + (n + 20), fl: 'B' + n, au: 'me', text: tx, help: 0 };
-    if (at) { p.ai = 1; c.jiu = { text: /夜|燈|走道|浴室/.test(p.t + p.body) ? '依揪夜安標準安裝包：臥室床邊一顆、走道每 2～3 公尺一顆，轉角加一顆。實際位置以到府量測為準。' : '這題建議由門市店員確認，已通知王小明（示範回覆）。', help: 0 }; }
-    L.push(c); save(); toast(at ? '已請揪揪回覆' : '已留言'); render();
+    const id = f.dataset.s54bform, p = postBy(id), at = tx.includes('@揪揪');
+    const c = { text: tx };
+    if (at) { p.ai = 1; c.jiu = { text: /夜|燈|走道|浴室/.test(p.t + p.body) ? '依揪夜安標準安裝包：臥室床邊一顆、走道每 2～3 公尺一顆，轉角加一顆。實際位置以到府量測為準。' : '這題建議由門市店員確認，已通知王小明（示範回覆）。' }; }
+    if (!CM()) { toast('社群暫時無法連線'); return; }
+    CM().add('cm', c, id).then(() => { toast(at ? '已請揪揪回覆' : '已留言'); render(); }).catch(er => toast(er.message));
   }, true);
   // 「最新」分頁：原 App 只有提示；現在打開最新
   document.addEventListener('click', e => {

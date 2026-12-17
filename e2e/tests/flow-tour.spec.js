@@ -1,162 +1,118 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const AxeBuilder = require('@axe-core/playwright').default;
-// S67 選功能導覽：先選一個功能，只走那一條；遮罩挖洞＋泡泡；看完再選下一個；流程中不換帳號
+// S93（2026/12/17 使用者「照這樣改」）：App 導覽改兩層
+// 第一層：登入後進首頁就出現（每次登入一次），介紹首頁主要功能；第二層：點進功能才出現，照真正的點擊順序教。
+// 泡泡有「上一步／下一步」，點遮罩不會往下走；關掉時提示右上角「導覽」鈕；登入頁不出現導覽。
+// （企業管理端、門市電腦版仍是選功能＋看完畫面，見 follow.spec.js、tracks.spec.js 的總部）
 const MOBILE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const state = page => page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state());
 const head = page => page.locator('#jgB .jg-h span');
-// 等這一步畫好（不在換畫面中），回傳泡泡上方的文字
-async function at(page, txt, timeout = 30_000) {
-  await expect.poll(async () => { const s = await state(page).catch(() => null); if (!s || s.mode !== 'step' || s.busy) return ''; return (await head(page).textContent().catch(() => '')) || ''; }, { timeout }).toContain(txt);
+async function stepIs(page, flow, i, timeout = 30_000) {
+  await expect.poll(async () => { const s = await state(page).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.flow === flow && s.step === i; }, { timeout }).toBeTruthy();
   await page.waitForTimeout(300);
 }
 const meEmail = page => page.evaluate(async () => { const r = await fetch('/api/me', { headers: { 'X-JJJ': '1' } }); const j = await r.json().catch(() => ({})); return j.user && j.user.email; });
-async function loginAndOpen(page, email, url = '/jiujujia/app.html') {
-  const errs = await fresh(page);
-  await page.goto(url); await tapDemo(page, `[data-demo="${email}"]`); await page.waitForTimeout(2500);
-  if (url !== '/jiujujia/app.html') await page.goto(url);
-  await page.waitForFunction(() => window.JJJGUIDE); await page.evaluate(() => JJJGUIDE.start());
-  await expect(page.locator('#jgC')).toBeVisible({ timeout: 10_000 });
+// 不關自動導覽：登入後應該自己出現
+async function login(page, email) {
+  const errs = await fresh(page, false);
+  await page.goto('/jiujujia/app.html'); await page.waitForTimeout(1200);
+  await expect(page.locator('#jgRoot:not([hidden]) #jgB, #jgRoot:not([hidden]) #jgC'), '登入頁不出現導覽').toHaveCount(0);
+  await tapDemo(page, `[data-demo="${email}"]`);
   return errs;
-}
-// 走完一條流程：每一步都檢查亮處找得到、帳號沒換；回傳每一步的泡泡標頭與網址
-async function walk(page, flow, email, n) {
-  const log = [];
-  await page.click(`#jgRoot [data-flow="${flow}"]`);
-  for (let i = 1; i <= n; i++) {
-    await at(page, `${i}／${n}`, 45_000);
-    const miss = await page.evaluate(() => JJJGUIDE.missing());
-    expect.soft(miss, `${flow} 第 ${i} 步亮處要找得到`).toEqual([]);
-    expect(await meEmail(page), `${flow} 第 ${i} 步仍是同一個帳號`).toBe(email);
-    log.push({ h: await head(page).textContent(), url: new URL(page.url()).pathname.split('/').pop() });
-    await page.locator('#jgTap').click({ position: { x: 5, y: 300 } });
-  }
-  await expect(page.locator('#jgD')).toBeVisible({ timeout: 20_000 });
-  return log;
 }
 
 test.describe('手機', () => {
   test.use(MOBILE);
-  test('陳小姐：選功能依序 3 張卡片，第 1 張標「推薦」，按鈕點擊範圍夠大', async ({ page }) => {
-    const errs = await loginAndOpen(page, 'chen@example.com');
-    await expect(page.locator('#jgC')).toHaveAttribute('role', 'dialog');
-    await expect(page.locator('#jgC .jg-say')).toContainText('想先了解哪個功能？');
-    await expect(page.locator('#jgC .jg-say small')).toHaveText('看完一個，可以再選下一個');
-    const names = await page.locator('#jgC .jg-cd .jg-nm').evaluateAll(a => a.map(x => x.firstChild.textContent));
-    expect(names).toEqual(['爸媽家安全評估', '安裝進度與售後服務', '購物與會員優惠']);
-    await expect(page.locator('#jgC .jg-cd .jg-tag')).toHaveCount(1);
-    await expect(page.locator('#jgC .jg-cd').first().locator('.jg-tag')).toHaveText('推薦');
-    await expect(page.locator('#jgC .jg-cd img')).toHaveCount(3);
-    await expect(page.locator('#jgC .jg-skip')).toHaveText('先不用，我自己逛');
-    for (const sel of ['#jgX', '#jgC .jg-skip']) { const b = await page.locator(sel).boundingBox(); expect(b.width, sel).toBeGreaterThanOrEqual(44); expect(b.height, sel).toBeGreaterThanOrEqual(44); }
-    await expect(page.locator('#webDemo')).toBeHidden();
-    expect(errs).toEqual([]);
-  });
-
-  test('沒登入時選第 1 張：先用陳小姐一鍵登入，再從 1／6 開始；進度圈、點畫面、左右鍵、略過', async ({ page }) => {
-    const errs = []; page.on('pageerror', e => errs.push(e.message));
-    await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
-    await page.goto('/jiujujia/app.html');
-    await expect(page.locator('#jgC .jg-cd')).toHaveCount(3, { timeout: 15_000 });
-    await page.click('#jgRoot [data-flow="safety"]');
-    await at(page, '爸媽家安全評估　1／6');
+  test('陳小姐：登入後首頁自動出第一層 5 站；下一步、上一步、亮處都找得到；點遮罩不會往下走', async ({ page }) => {
+    const errs = await login(page, 'chen@example.com');
+    await stepIs(page, 'chenHome', 0);
+    await expect(head(page)).toContainText('首頁介紹　1／5');
+    await expect(page.locator('#jgB [data-t="prev"]')).toBeVisible();
+    await expect(page.locator('#jgB [data-t="next"]')).toHaveText('下一步');
+    for (let i = 0; i < 5; i++) {
+      await stepIs(page, 'chenHome', i);
+      expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `第 ${i + 1} 站亮處`).toEqual([]);
+      if (i === 1) { // 點遮罩（亮處以外）不會往下走
+        await page.mouse.click(8, 420); await page.waitForTimeout(500);
+        expect((await state(page)).step).toBe(1);
+        await page.click('#jgB [data-t="prev"]'); await stepIs(page, 'chenHome', 0);
+        await page.click('#jgB [data-t="next"]'); await stepIs(page, 'chenHome', 1);
+      }
+      if (i === 4) await expect(page.locator('#jgB [data-t="next"]')).toHaveText('完成');
+      await page.click('#jgB [data-t="next"]');
+    }
+    await expect(page.locator('#jgRoot')).toBeHidden({ timeout: 10_000 });
     expect(await meEmail(page)).toBe('chen@example.com');
-    const cls = () => page.locator('#jgB .jg-c').evaluateAll(a => a.map(x => x.className.replace('jg-c jg-', '')));
-    expect(await cls()).toEqual(['a', 'w', 'w', 'w', 'w', 'w']);
-    await expect(page.locator('#jgB .jg-c.jg-a')).toHaveAttribute('aria-current', 'step');
-    await expect(page.locator('#jgB .jg-say')).toHaveText('從首頁的揪居家進來，先做5 分鐘居家診斷。');
-    await expect(page.locator('#jgB .jg-say b')).toHaveText(['揪居家', '5 分鐘居家診斷']);
-    await expect(page.locator('#jgB .jg-f')).toHaveText('點畫面任一處繼續');
-    await expect(page.locator('#jgB')).toHaveAttribute('role', 'dialog');
-    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('jgB');
-    expect(await page.locator('#jgRoot').innerText()).not.toMatch(/→/);
-    const sk = await page.locator('#jgB [data-t="skip"]').boundingBox(); expect(sk.width).toBeGreaterThanOrEqual(44); expect(sk.height).toBeGreaterThanOrEqual(44);
-    await expect(page.locator('#webDemo')).toBeHidden();
-    // 點畫面任一處：下一步；進度圈 已完成＝紅底、進行中＝紅框
-    await page.locator('#jgTap').click({ position: { x: 5, y: 300 } });
-    await at(page, '2／6');
-    expect(await cls()).toEqual(['d', 'a', 'w', 'w', 'w', 'w']);
-    await expect(page.locator('#jgLive')).toContainText('爸媽家安全評估 2／6');
-    await page.keyboard.press('ArrowRight'); await at(page, '3／6');
-    await page.keyboard.press('ArrowLeft'); await at(page, '2／6');
-    // 略過：回到選功能
-    await page.click('#jgB [data-t="skip"]');
-    await expect(page.locator('#jgC .jg-cd')).toHaveCount(3);
-    expect(await page.evaluate(() => localStorage.getItem('jjj_g_flow'))).toBeNull();
     expect(errs).toEqual([]);
   });
 
-  test('看完一條：列出全部功能（固定順序 1、2、3），看過的標「已看完」；Escape 整個關掉', async ({ page }) => {
-    const errs = await loginAndOpen(page, 'chen@example.com');
-    const log = await walk(page, 'shop', 'chen@example.com', 5);
-    expect(log.map(x => x.h)).toEqual([1, 2, 3, 4, 5].map(i => `購物與會員優惠　${i}／5`));
-    await expect(page.locator('#jgD .jg-g').first()).toHaveText('購物與會員優惠　5／5');
-    await expect(page.locator('#jgD h3')).toHaveText('「購物與會員優惠」介紹完畢');
-    await expect(page.locator('#jgD')).toContainText('還想了解哪個功能？');
-    const rows = await page.locator('#jgD .jg-mini').evaluateAll(a => a.map(x => [x.querySelector('.jg-n').textContent, x.querySelector('.jg-nm').firstChild.textContent, (x.querySelector('.jg-s') || {}).textContent || '']));
-    expect(rows).toEqual([['1', '爸媽家安全評估', ''], ['2', '安裝進度與售後服務', ''], ['3', '購物與會員優惠', '已看完']]);
-    await expect(page.locator('#jgD .jg-mini.jg-done')).toHaveCount(1);
-    await expect(page.locator('#jgD .jg-skip')).toHaveText('先不用，我自己逛');
-    expect(JSON.parse(await page.evaluate(() => localStorage.getItem('jjj_g_seen')))).toEqual(['shop']);
-    // 從清單選第 1 個，直接開始
-    await page.click('#jgD [data-flow="safety"]');
-    await at(page, '爸媽家安全評估　1／6');
+  test('關掉導覽：提示右上角「導覽」鈕，按「導覽」再打開同一頁的導覽；同一次登入不會再自動跳', async ({ page }) => {
+    const errs = await login(page, 'chen@example.com');
+    await stepIs(page, 'chenHome', 0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#jgRoot')).toBeHidden();
-    expect(await page.evaluate(() => [JJJGUIDE.isOpen(), localStorage.getItem('jjj_g_off'), localStorage.getItem('jjj_g_flow')])).toEqual([false, '1', null]);
-    await expect(page.locator('#jgOpen')).toBeAttached();
+    await expect(page.locator('#jgHint .bb')).toBeVisible();
+    await expect(page.locator('#jgHint .bb')).toContainText('導覽');
+    await expect(page.locator('#jgHint .rg')).toBeVisible(); // 紅框圈住右上角「導覽」
+    expect(await page.evaluate(() => localStorage.getItem('jjj_g_off'))).toBeNull(); // App 不再永久關掉
+    await page.evaluate(() => { JJJ.go('mem'); }); await page.waitForTimeout(400); await page.evaluate(() => { JJJ.S.stack = ['home']; JJJ.render(); }); await page.waitForTimeout(1500);
+    await expect(page.locator('#jgRoot:not([hidden]) #jgB')).toHaveCount(0);
+    await page.evaluate(() => JJJGUIDE.start());
+    await stepIs(page, 'chenHome', 0);
     expect(errs).toEqual([]);
   });
 
-  test('安裝進度與售後服務：6 步都找得到，泡泡標示示範時間', async ({ page }) => {
-    test.setTimeout(240_000);
-    const errs = await loginAndOpen(page, 'chen@example.com');
-    const log = await walk(page, 'care', 'chen@example.com', 6);
-    expect(log.map(x => x.h.split('｜')[1])).toEqual(['第 1 天', '第 7 天', '第 30 天', '半年後', '半年後', '半年後']);
-    expect(errs).toEqual([]);
-  });
-
-  test('爸媽家安全評估：6 步都找得到、泡泡不蓋住第一個亮處', async ({ page }) => {
+  test('第二層：首頁點「揪居家」才出現安全評估，10 步照點擊順序、亮處都找得到、不換帳號', async ({ page }) => {
     test.setTimeout(180_000);
-    const errs = await loginAndOpen(page, 'chen@example.com');
-    await page.click('#jgRoot [data-flow="safety"]');
-    for (let i = 1; i <= 6; i++) {
-      await at(page, `${i}／6`);
-      expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `第 ${i} 步`).toEqual([]);
-      const cover = await page.evaluate(() => { const d = document.querySelector('#jgMask path').getAttribute('d'); const m = d.match(/ZM([\d.]+) ([\d.]+)H([\d.]+).*?V([\d.]+)A/); if (!m) return null; const b = document.getElementById('jgB').getBoundingClientRect(); const y1 = +m[2], y2 = +m[4]; return b.top < y2 - 2 && b.bottom > y1 + 2; });
-      expect.soft(cover, `第 ${i} 步泡泡不蓋住第一個亮處`).toBe(false);
-      await page.keyboard.press('ArrowRight');
+    const errs = await login(page, 'chen@example.com');
+    await stepIs(page, 'chenHome', 0);
+    // 第一站亮處就是「揪居家」：直接點亮處＝關掉第一層、進功能
+    const b = await page.locator('#view .hg1').first().boundingBox();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await stepIs(page, 'safety', 0, 20_000);
+    await expect(head(page)).toContainText('1／10');
+    for (let i = 0; i < 10; i++) {
+      await stepIs(page, 'safety', i, 45_000);
+      expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `安全評估第 ${i + 1} 步亮處`).toEqual([]);
+      expect(await meEmail(page)).toBe('chen@example.com');
+      await page.click('#jgB [data-t="next"]');
     }
-    await expect(page.locator('#jgD')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#jgRoot')).toBeHidden({ timeout: 20_000 });
     expect(errs).toEqual([]);
   });
 
-  for (const [who, email, flow, name, n, url] of [
-    ['門市店員', 'advisor@example.com', 'advisor', '案件與報價', 6, '/jiujujia/app.html'],
-    ['師傅', 'tech@example.com', 'tech', '工單與驗收', 5, '/jiujujia/app.html'],
-    ['總部', 'manager@example.com', 'hq', '營運總覽', 4, '/jiujujia/admin.html'],
-  ]) {
-    test(`${who}：只有一張「${name}」，走完 ${n} 步都不換帳號`, async ({ page }) => {
-      test.setTimeout(240_000);
-      const errs = await loginAndOpen(page, email, url);
-      await expect(page.locator('#jgC .jg-cd')).toHaveCount(1);
-      await expect(page.locator('#jgC .jg-cd .jg-nm')).toContainText(name);
-      await expect(page.locator('#jgC .jg-say')).toHaveText('這是你今天會用到的功能');
-      await expect(page.locator('#jgC .jg-tag')).toHaveCount(0);
-      const rw = await page.evaluate(() => localStorage.getItem('jjj_rw'));
-      const log = await walk(page, flow, email, n);
-      if (flow === 'advisor') expect(log.map(x => x.url)).toEqual(['app.html', 'consultant.html', 'consultant.html', 'app.html', 'consultant.html', 'app.html']);
-      // 師傅流程為了看施工圖先打卡：看完要還原
-      if (flow === 'tech') expect(await page.evaluate(() => localStorage.getItem('jjj_rw'))).toBe(rw);
-      await expect(page.locator('#jgD .jg-mini')).toHaveCount(1);
-      await expect(page.locator('#jgD .jg-mini .jg-s')).toHaveText('已看完');
+  test('林媽媽：登入就大字，首頁導覽 2 步', async ({ page }) => {
+    const errs = await login(page, 'elder@example.com');
+    await stepIs(page, 'elderHome', 0);
+    await expect(head(page)).toContainText('1／2');
+    expect.soft(await page.evaluate(() => JJJGUIDE.missing())).toEqual([]);
+    await page.click('#jgB [data-t="next"]'); await stepIs(page, 'elderHome', 1);
+    expect.soft(await page.evaluate(() => JJJGUIDE.missing())).toEqual([]);
+    await page.click('#jgB [data-t="next"]');
+    await expect(page.locator('#jgRoot')).toBeHidden();
+    expect(errs).toEqual([]);
+  });
+
+  for (const [who, email, flow] of [['門市店員', 'advisor@example.com', 'advHome'], ['師傅', 'tech@example.com', 'techHome']]) {
+    test(`${who}：登入後首頁導覽 3 步，亮處都找得到`, async ({ page }) => {
+      const errs = await login(page, email);
+      for (let i = 0; i < 3; i++) {
+        await stepIs(page, flow, i);
+        expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `第 ${i + 1} 步`).toEqual([]);
+        await page.click('#jgB [data-t="next"]');
+      }
+      await expect(page.locator('#jgRoot')).toBeHidden();
+      expect(await meEmail(page)).toBe(email);
       expect(errs).toEqual([]);
     });
   }
 
-  test('其他帳號（李小姐）：不給流程，只提示改用陳小姐的示範帳號', async ({ page }) => {
-    const errs = await loginAndOpen(page, 'li@example.com');
-    await expect(page.locator('#jgC .jg-cd')).toHaveCount(0);
+  test('其他帳號（李小姐）：不自動出導覽；按導覽只提示這個帳號沒有導覽', async ({ page }) => {
+    const errs = await fresh(page, false);
+    await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(2500);
+    await expect(page.locator('#jgRoot:not([hidden]) #jgB')).toHaveCount(0);
+    await page.evaluate(() => JJJGUIDE.start());
     await expect(page.locator('#jgC .jg-say')).toContainText('這個帳號沒有導覽');
     await page.click('#jgC .jg-skip');
     await expect(page.locator('#jgRoot')).toBeHidden();
@@ -164,28 +120,30 @@ test.describe('手機', () => {
   });
 });
 
-test('無障礙（axe）：選功能與泡泡沒有 serious／critical 問題', async ({ browser }) => {
+test('無障礙（axe）：導覽泡泡與關掉提示沒有 serious／critical 問題', async ({ browser }) => {
   test.setTimeout(120_000);
   const ctx = await browser.newContext(MOBILE); const page = await ctx.newPage();
-  await loginAndOpen(page, 'chen@example.com');
-  const scan = async () => (await new AxeBuilder({ page }).include('#jgRoot').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${v.id}：${v.nodes.map(x => x.target.join(' ')).join('、')}`);
-  expect(await scan(), '選功能').toEqual([]);
-  await page.click('#jgRoot [data-flow="safety"]'); await at(page, '1／6');
-  expect(await scan(), '泡泡').toEqual([]);
-  await page.keyboard.press('ArrowRight'); await at(page, '2／6'); await page.keyboard.press('ArrowRight'); await at(page, '3／6'); await page.keyboard.press('ArrowRight'); await at(page, '4／6'); await page.keyboard.press('ArrowRight'); await at(page, '5／6'); await page.keyboard.press('ArrowRight'); await at(page, '6／6'); await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#jgD')).toBeVisible({ timeout: 20_000 });
-  expect(await scan(), '看完').toEqual([]);
+  await login(page, 'chen@example.com');
+  await stepIs(page, 'chenHome', 0);
+  const scan = async inc => (await new AxeBuilder({ page }).include(inc).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${v.id}：${v.nodes.map(x => x.target.join(' ')).join('、')}`);
+  expect(await scan('#jgRoot'), '泡泡').toEqual([]);
+  await page.click('#jgB [data-t="next"]'); await stepIs(page, 'chenHome', 1);
+  expect(await scan('#jgRoot'), '第 2 站').toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#jgHint .bb')).toBeVisible();
+  expect(await scan('#jgHint'), '關掉提示').toEqual([]);
   await ctx.close();
 });
 
-test('電腦版：選功能放在手機框內；舊的右側導覽面板與「林媽媽家的一週」已拿掉', async ({ page }, info) => {
+test('電腦版（消費者端外框）：登入頁沒有導覽；登入後導覽泡泡在手機框內', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
-  await page.goto('/consumer.html?tour=week');
-  await expect(page.locator('#jgC')).toBeVisible({ timeout: 15_000 });
-  const shell = await page.locator('#view').boundingBox(), col = await page.locator('#jgCol').boundingBox();
-  expect(col.x).toBeGreaterThanOrEqual(shell.x - 1); expect(col.x + col.width).toBeLessThanOrEqual(shell.x + shell.width + 1);
+  await page.goto('/consumer.html?tour=week'); await page.waitForTimeout(1500);
+  await expect(page.locator('#jgRoot:not([hidden]) #jgC, #jgRoot:not([hidden]) #jgB')).toHaveCount(0);
+  await tapDemo(page, '[data-demo="chen@example.com"]');
+  await stepIs(page, 'chenHome', 0);
+  const shell = await page.locator('#view').boundingBox(), bb = await page.locator('#jgB').boundingBox();
+  expect(bb.x).toBeGreaterThanOrEqual(shell.x - 1); expect(bb.x + bb.width).toBeLessThanOrEqual(shell.x + shell.width + 1);
   await expect(page.locator('#jg, .jgb')).toHaveCount(0);
-  expect(await page.evaluate(() => Object.keys(JJJGUIDE.flows))).toEqual(['safety', 'care', 'shop', 'advisor', 'tech', 'hq']);
-  await expect(page.locator('#jgC .jg-cd')).toHaveCount(3);
+  expect(await page.evaluate(() => Object.keys(JJJGUIDE.flows))).toEqual(['chenHome', 'elderHome', 'advHome', 'techHome', 'safety', 'care', 'shop', 'advisor', 'tech', 'hq']);
 });

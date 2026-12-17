@@ -17,7 +17,7 @@
   const IC_WARN = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#7A5300" stroke-width="1.6"/><path d="M8 4.8v3.6M8 11.2v0.1" fill="none" stroke="#7A5300" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
   // ---------- 賣場評價（揪夜安方案頁；分數與則數是示範數字） ----------
-  const DIST = { 5: 19, 4: 4, 3: 2, 2: 0, 1: 1 };
+  const DIST0 = { 5: 19, 4: 4, 3: 2, 2: 0, 1: 1 };
   const REVS = [
     { id: 'rv1', m: 'J*****27', s: 5, d: '12/08', ph: ['repair/svc/light_after.jpg'], h: 13, p: [['商品', '半夜不刺眼'], ['師傅施工', '背膠固定，沒有鑽孔'], ['門市服務', '評估很仔細…']] },
     { id: 'rv2', m: 'K*****05', s: 3, d: '12/05', ph: [], h: 4, p: [['師傅施工', '晚到 40 分鐘，但做得好…']], reply: '抱歉讓您久等，已調整排程提醒' },
@@ -33,16 +33,25 @@
     ['門市服務', [['到府評估仔細、報價清楚', 'rv1', 'J*****27', 1, 11, '評估很仔細…']]],
     ['價格', [['月付划算', 'rv4', 'P*****41', 0, 7, '月付划算，希望一次付清有折扣', '有人希望一次付清有折扣']]],
   ];
-  const total = Object.values(DIST).reduce((a, b) => a + b, 0), avg = Object.entries(DIST).reduce((a, [k, n]) => a + k * n, 0) / total;
+  // S93：家人在社群發的「服務評價」（附揪夜安、選星等）存資料庫，算進賣場評價；門市店員在社群回覆會顯示成店家回覆
+  const mask = n => { const s = String(n || '揪友'); return s.length <= 1 ? s + '*' : s[0] + '*'.repeat(Math.min(5, s.length - 1)); };
+  const dbRevs = () => { const C = window.JJJCOMM; if (!C) return []; return C.posts().filter(p => p.k === '評價' && p.prod === 'yna' && p.stars).map(p => { const rp = C.cms(p.id).filter(c => c.staff)[0];
+    return { id: p.id, m: mask(p.name), s: p.stars, d: String(p.at || '').slice(5, 10).replace('-', '/'), ph: [], h: C.helpN(p.id), p: [['評價', p.t + '：' + p.body]], reply: rp && rp.text, rby: rp && (rp.name + '｜' + rp.role), db: 1 }; }); };
+  let DIST = DIST0, total = 26, avg = 4.5, ALL = REVS;
+  const calc = () => { const D = dbRevs(); DIST = Object.assign({}, DIST0); D.forEach(r => { DIST[r.s]++; }); ALL = D.concat(REVS); total = Object.values(DIST).reduce((a, b) => a + b, 0); avg = Object.entries(DIST).reduce((a, [k, n]) => a + k * n, 0) / total; };
+  calc();
   const stars = n => '★'.repeat(n) + '<span class="g">' + '★'.repeat(5 - n) + '</span>';
   // 少於 5 則只列評價，不顯示平均
   const ratingHead = (tot, link) => `<div class="s54chd">${tot >= 5 ? `<b class="n">${avg.toFixed(1)}</b><span class="st">★</span>` : ''}<span class="t">賣場評價（${tot}）</span>${link ? `<button type="button" class="s54clnk" data-s54c="${link}">查看全部</button>` : ''}</div>`;
   const distRows = (act) => [5, 4, 3, 2, 1].map(k => `<button type="button" class="s54cdist${st.star === k ? ' on' : ''}" ${act ? `data-s54c="star|${k}"` : 'tabindex="-1"'} aria-label="${k} 星 ${DIST[k]} 則"><span>${k} 星</span><span class="trk"><span style="width:${Math.round(DIST[k] / Math.max(...Object.values(DIST)) * 100)}%"></span></span><span>${DIST[k]}</span></button>`).join('');
-  const ratingBlock = (act, link) => `<div class="s54crate">${ratingHead(total, link)}<div>${distRows(act)}</div></div>`;
+  const ratingBlock = (act, link) => (calc(), '') + `<div class="s54crate">${ratingHead(total, link)}<div>${distRows(act)}</div></div>`;
+  let rAll = 0; // 不存本機：每次進頁先看 2 則
   const reviewsBlock = () => {
     const tp = st.rtopic, sh = TOPICS.filter(g => tp === '全部' || g[0] === tp);
-    let L = REVS.filter(r => (st.rfil === '全部' || (st.rfil === '有照片' ? r.ph.length : r.s <= 3)) && (!st.star || r.s === st.star));
+    calc(); let L = ALL.filter(r => (st.rfil === '全部' || (st.rfil === '有照片' ? r.ph.length : r.s <= 3)) && (!st.star || r.s === st.star));
     if (st.rsort === '最新') L = L.slice().sort((a, b) => b.d.localeCompare(a.d)); else if (st.rsort === '最多有幫助') L = L.slice().sort((a, b) => b.h - a.h); else if (st.rsort === '星等由低到高') L = L.slice().sort((a, b) => a.s - b.s);
+    // S93-12：沒篩選時先列 2 則，按「查看全部」才列全部
+    const cut = !rAll && st.rfil === '全部' && !st.star && L.length > 2, L2 = cut ? L.slice(0, 2) : L;
     return `<div class="s54cwrap" data-s54crev="1">${ratingBlock(true, 'all')}
       <div class="s54ctop"><b>大家常提到</b><div class="s54cchips">${['全部', '商品', '師傅施工', '門市服務', '價格'].map(x => `<button type="button" class="${tp === x ? 'on' : ''}" data-s54c="topic|${x}" aria-pressed="${tp === x}">${x}</button>`).join('')}</div>
         <p class="s54csum">多數家人說亮度剛好、不用鑽孔；有幾則提到師傅晚到。</p>
@@ -53,7 +62,8 @@
       <div class="s54cfil"><div class="s54cchips">${['全部', '有照片', '3 星以下'].map(x => `<button type="button" class="${st.rfil === x ? 'on' : ''}" data-s54c="rfil|${x}" aria-pressed="${st.rfil === x}">${x}</button>`).join('')}</div>
         <select class="s54csel" data-s54c-sel="rsort" aria-label="排序">${['最相關', '最新', '最多有幫助', '星等由低到高'].map(x => `<option ${st.rsort === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       ${st.star ? `<div class="s54cnote" style="padding:0 16px 6px">只看 ${st.star} 星的評價　<button type="button" class="s54clnk" data-s54c="star|0">看全部</button></div>` : ''}
-      ${L.map(r => `<div class="s54crv" id="s54c-${r.id}"><div class="s54crh"><span class="s54cgray" aria-hidden="true"></span><b>${r.m}</b><span class="h">有幫助（${r.h}）</span></div><div class="s54cst">${stars(r.s)}</div>${r.p.map(([k, v]) => `<div class="s54cln"><span class="k">${k}：</span>${esc(v)}</div>`).join('')}${r.ph.length ? `<div class="s54cthumb">${r.ph.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}${r.reply ? `<div class="s54crp"><b>王小明｜門市店員</b>　${esc(r.reply)}</div>` : ''}</div>`).join('') || '<div class="s54cnote" style="padding:14px 16px">沒有符合的評價</div>'}
+      ${L2.map(r => `<div class="s54crv" id="s54c-${r.id}"><div class="s54crh"><span class="s54cgray" aria-hidden="true"></span><b>${r.m}</b><span class="h">有幫助（${r.h}）</span></div><div class="s54cst">${stars(r.s)}</div>${r.p.map(([k, v]) => `<div class="s54cln"><span class="k">${k}：</span>${esc(v)}</div>`).join('')}${r.ph.length ? `<div class="s54cthumb">${r.ph.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}${r.reply ? `<div class="s54crp"><b>${esc(r.rby || '王小明｜門市店員')}</b>　${esc(r.reply)}</div>` : ''}</div>`).join('') || '<div class="s54cnote" style="padding:14px 16px">沒有符合的評價</div>'}
+      ${cut ? `<button type="button" class="s54cmore" data-s54c="rall">查看全部 ${total} 則評價</button>` : ''}
       <div class="s54cwrite">完工驗收後才能寫評價</div></div>`;
   };
   const pvSheet = () => st.pvi == null ? '' : `<div class="s54cpv" data-s54cpv="1"><div class="s54cpvh"><span>完工照片 ${st.pvi + 1}／${PHOTOS.length}</span><button type="button" data-s54c="pvx">關閉</button></div><div class="s54cpvs" id="s54cPvs">${PHOTOS.map(u => `<img src="${u}" alt="師傅拍的施工前後照">`).join('')}</div><div class="s54cpvn">左右滑動看所有評價的照片（師傅拍的施工前後照）</div></div>`;
@@ -65,8 +75,20 @@
   const tagOf = it => it.win && pubOn() ? '年度好物' : it.jj ? '揪居家適用' : '';
   const brandPage = () => `<div class="s54cbc">${BRANDS.map(b => `<button type="button" class="${st.brand === b ? 'on' : ''}" data-s54c="brand|${b}" aria-pressed="${st.brand === b}">${b}</button>`).join('')}</div>
     ${st.brand === 'Panasonic' ? `<div class="s54cgrid">${BR_ITEMS.map(it => { const t = tagOf(it); return `<div class="s54cpc"><img src="${it.img}" alt="">${t ? `<button type="button" class="s54ctag" data-s54c="${t === '年度好物' ? 'award' : 'zone'}">${t}</button>` : '<span class="s54ctag no"></span>'}<b>${it.n}</b><span class="pr">$ 依原 App 售價</span></div>`; }).join('')}</div>` : `<div class="s54cnote" style="padding:16px 20px">${esc(st.brand)} 品牌館依原 App 商品；示範先展開 Panasonic。</div>`}`;
-  const spacePage = () => `<div class="s54csp"><button type="button" class="s54cspc" data-s54c="plan"><img src="pk/p_nightlight.jpg" alt=""><span><b>揪夜安｜臥室到浴室</b><small>感應夜燈、扶手、防滑</small><span class="pr">組合價 <b>$3,399</b> 起</span></span></button>
-    ${ratingBlock(false, '')}<button type="button" class="s54cbtn" data-s54c="plan">看方案</button></div><div class="s54cnote" style="padding:10px 20px">廚房、洗衣陽台、客廳等空間陸續開放</div>`;
+  // S93-11：依空間逛改成格局公版「自己挑」的版型（已開放／陸續開放兩段、虛線），用揪字頭方案名；三種檢視：空間卡片｜長輩困擾｜家的平面圖
+  const SP = [['yna', '揪夜安', '臥室到浴室', '半夜起床一路有光、不滑倒', 'j0', 1, '半夜起床怕跌倒', [35, 44]], ['food', '揪食光', '廚房', '爐火、瓦斯、用電有人看著', 'j1', 0, '煮飯忘了關火', [24, 68]], ['tog', '揪團聚', '客廳', '視訊、室溫、每週一通電話', 'j2', 0, '想常看到爸媽', [70, 66]], ['fresh', '揪清爽', '陽台洗衣', '洗好一次收、不用爬高', 'j3', 0, '爬高曬衣服', null], ['all', '揪全家', '全屋', '臥室、廚房、客廳、陽台一次規劃', 'j4', 0, '想一次顧好整個家', null]];
+  const spImg = p => `<span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span>`;
+  const spCard = p => p[5] ? `<button type="button" class="tplc" data-s54c="plan"><span class="ph" style="background-image:url(home/banners/${p[4]}.jpg)"></span><span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span><span class="muted">組合價 $3,399 起｜${avg.toFixed(1)}★</span></button>`
+    : `<div class="tplc dev" aria-disabled="true">${spImg(p)}<span class="tt"><b>${p[1]}</b><span class="tplrole">${p[2]}</span></span><span class="muted">${p[3]}</span></div>`;
+  const spRow = (p, t, s2) => p[5] ? `<button type="button" class="row" data-s54c="plan">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>已開放</em></button>` : `<div class="row dev" aria-disabled="true">${spImg(p)}<span class="m"><b>${t}</b><small>${s2}</small></span><em>陸續開放</em></div>`;
+  const spacePage = () => {
+    const v = st.spv || 'c', O = SP.filter(p => p[5]), D = SP.filter(p => !p[5]);
+    const seg = `<div class="seg" role="tablist">${[['c', '空間卡片'], ['p', '長輩困擾'], ['m', '家的平面圖']].map(([k, l]) => `<button type="button" role="tab" class="${v === k ? 'on' : ''}" aria-selected="${v === k}" data-s54c="spv|${k}">${l}</button>`).join('')}</div>`;
+    const body = v === 'c' ? `<p class="lead">點進去看要裝什麼、評價和價格。</p><div class="sec">已開放（${O.length}）</div><div class="tplg">${O.map(spCard).join('')}</div><div class="tplhr"></div><div class="sec">陸續開放（${D.length}）</div><div class="tplg">${D.map(spCard).join('')}</div>`
+      : v === 'p' ? `<p class="lead">從爸媽最常遇到的困擾找方案。</p><div class="sec">已開放（${O.length}）</div>${O.map(p => spRow(p, p[6], `${p[1]}｜${p[2]}`)).join('')}<div class="tplhr" style="margin-bottom:4px"></div><div class="sec">陸續開放（${D.length}）</div>${D.map(p => spRow(p, p[6], `${p[1]}｜${p[2]}`)).join('')}`
+      : `<p class="lead">在林媽媽家的平面圖上看，每個空間有哪個方案；紅色＝已開放。</p><div class="map"><img src="home/tpl/A_2d.png" alt="林媽媽家平面圖">${SP.filter(p => p[7]).map(p => p[5] ? `<button type="button" class="pin on" data-s54c="plan" style="left:${p[7][0]}%;top:${p[7][1]}%">${p[1]}<small>${p[2]}</small></button>` : `<span class="pin" style="left:${p[7][0]}%;top:${p[7][1]}%">${p[1]}<small>${p[2]}</small></span>`).join('')}</div><div class="sec" style="padding-top:14px">這個格局沒有的空間</div>${SP.filter(p => !p[7]).map(p => spRow(p, `${p[1]}｜${p[2]}`, p[3])).join('')}`;
+    return `<div class="s54csp sp4" data-s54csp="1">${seg}${body}</div>`;
+  };
   const shopTabs = () => `<div class="s54ctabs" data-s54ctw="1">${[['cat', '商品分類'], ['brand', '品牌購物'], ['space', '依空間逛']].map(([k, l]) => `<button type="button" role="tab" data-s54c="tw|${k}" aria-selected="${st.tw === k}">${l}</button>`).join('')}</div>`;
 
   // ---------- 揪心願頁（B3／B11）：沿用原型的心願資料（wall 的 S.topics、wl2d 的做法卡）與 stage2 的標籤、進度條 ----------
@@ -149,7 +171,7 @@
   const circ = (n, state) => `<span class="s54ccr ${state}">${n}</span>`;
   const circRow = (items, cur, cls) => `<div class="s54cstp ${cls || ''}">${items.map(([t, sub], i) => { const n = i + 1, s = n < cur ? 'dn' : n === cur ? 'cu' : 'td'; return `<div class="c">${circ(n, s)}<div class="t ${s}">${t}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }).join('')}</div>`;
   const nVoted = () => CATS.filter(c => st.votes[c[0]]).length;
-  window.JJJS54C = { voted: () => nVoted() };
+  window.JJJS54C = { voted: () => nVoted(), tab: (x) => { st.tw = x; save(); } }; // S93-10：導覽切換線上購物分頁
   const catCard = c => {
     const [id, name, desc, ops] = c, v = st.votes[id], sel = st.pick[id] || v;
     return `<div class="card s54cac" data-s54ccat="${id}"><div class="hd"><b>${name}</b><span class="muted">${v ? '已投' : '還沒投'}</span></div><div class="muted">${desc}｜單選</div>
@@ -215,6 +237,7 @@
       const row = view.querySelector('[data-s54ask] [data-s50="prodf|yna"]'); if (!row) return;
       const card = row.closest('[data-s54ask]'); row.remove();
       card.insertAdjacentHTML('beforebegin', reviewsBlock());
+      const tb = view.querySelector('[data-x35t="3"]'); if (tb) tb.textContent = `評價 ${avg.toFixed(1)}★`; // 家人新寫的評價算進平均
       if (st.pvi != null) view.insertAdjacentHTML('beforeend', pvSheet());
     }
     if (v === 'wall') { const sc = view.querySelector('.scroll'), bar = view.querySelector('.s54ccta'), fab = view.querySelector('.aifab'); if (sc) sc.style.paddingBottom = '0'; if (bar && fab) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); fab.style.bottom = Math.max(8, Math.round(vb.bottom - bb.bottom + (bb.height - 62) / 2)) + 'px'; } }
@@ -231,15 +254,17 @@
     const t = e.target.closest('[data-s54c]'); if (!t) return;
     const [a, x, y] = t.dataset.s54c.split('|'); e.stopPropagation(); e.preventDefault();
     if (a === 'tw') { st.tw = x; save(); rr(); return; }
+    if (a === 'spv') { st.spv = x; save(); rr(); return; }
     if (a === 'brand') { st.brand = x; save(); rr(); return; }
     if (a === 'plan') { S.scen = 0; go('x35d'); return; }
     if (a === 'zone') { S.scen = 0; go('x35d'); return; }
     if (a === 'award') { go('award'); return; }
     if (a === 'star') { st.star = +x === st.star ? 0 : +x; save(); rr(); return; }
-    if (a === 'all') { st.star = 0; st.rfil = '全部'; st.rtopic = '全部'; save(); rr(); return; }
+    if (a === 'rall') { rAll = 1; const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; rr(); const n = document.querySelector('#view .scroll'); if (n) n.scrollTop = y; return; }
+    if (a === 'all') { rAll = 1; st.star = 0; st.rfil = '全部'; st.rtopic = '全部'; save(); rr(); return; }
     if (a === 'topic') { st.rtopic = x; save(); rr(); return; }
     if (a === 'pt') { st.pt[x] = !st.pt[x]; save(); rr(); return; }
-    if (a === 'jump') { const n = document.getElementById('s54c-' + x); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1500); } return; }
+    if (a === 'jump') { if (!rAll && !document.getElementById('s54c-' + x)) { rAll = 1; const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; rr(); const m = document.querySelector('#view .scroll'); if (m) m.scrollTop = y; } const n = document.getElementById('s54c-' + x); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1500); } return; }
     if (a === 'rfil') { st.rfil = x; save(); rr(); return; }
     if (a === 'pv') { st.pvi = +x; rr(); const s = document.getElementById('s54cPvs'); if (s) s.scrollLeft = s.clientWidth * (+x); return; }
     if (a === 'pvx') { st.pvi = null; rr(); return; }
@@ -267,10 +292,17 @@
     const s = document.createElement('style'); s.id = 's54cCss'; s.textContent = `
 .s54ctabs{display:flex;gap:18px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}.s54ctabs.eq{gap:0;padding:0}.s54ctabs.eq button{flex:1;text-align:center}
 .s54ctabs button{padding:10px 0;min-height:44px;font-size:15px;color:var(--muted);border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}.s54ctabs button small{display:block;font-size:11px;color:var(--muted);font-weight:400}.s54ctabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--brand)}
-.s54csp{padding:12px 20px 0}.s54csp .s54cbtn{margin-top:10px}.s54cspc{display:flex;gap:12px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px 14px 0 0;padding:14px;box-sizing:border-box}.s54cspc img{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}.s54cspc small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0}.s54cspc .pr{display:block;font-size:13px}.s54cspc .pr b{color:var(--brand)}
+.s54csp{padding:0 0 16px}.sp4 .lead{font-size:13px;color:var(--muted);padding:10px 20px 0;margin:0}
+.sp4 .seg{display:flex;gap:8px;padding:12px 20px 0}.sp4 .seg button{flex:1;min-height:0;padding:9px 0;border-radius:22px;border:1.5px solid #E8E4E0;background:#fff;font-size:13.5px;color:#555;font-weight:600;margin:0;width:auto}.sp4 .seg button.on{border-color:#D4003C;background:#FFF6F8;color:#D4003C}
+.sp4 .tplc .ph{width:100%;aspect-ratio:1;border-radius:8px;display:block;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .tplc.dev{filter:grayscale(1);opacity:.5;cursor:default}
+.sp4 .row{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px;margin:0 20px 10px;width:calc(100% - 40px);box-sizing:border-box;text-align:left;font:inherit;color:inherit}.sp4 .row.dev{filter:grayscale(1);opacity:.5}
+.sp4 .row .ph{width:72px;height:72px;border-radius:8px;flex:none;background-repeat:no-repeat;background-size:auto 125%;background-position:88% 85%}.sp4 .row .m{flex:1;min-width:0}
+.sp4 .row b{display:block;font-size:15px}.sp4 .row small{font-size:12px;color:var(--muted)}.sp4 .row em{margin-left:auto;font-style:normal;font-size:11px;border-radius:8px;padding:2px 7px;background:#FDE7EC;color:#D4003C;white-space:nowrap}.sp4 .row.dev em{background:#eee;color:#888}
+.sp4 .map{position:relative;margin:4px 20px 0;background:#fff;border:1.5px solid #E8E4E0;border-radius:14px;padding:8px}.sp4 .map img{width:100%;display:block}
+.sp4 .pin{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #bbb;color:#888;border-radius:14px;font-size:12px;padding:3px 9px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15);min-height:0;margin:0;width:auto}.sp4 .pin.on{background:#D4003C;border-color:#D4003C;color:#fff}.sp4 .pin small{font-weight:400;opacity:.85;margin-left:3px}
 .s54csp .s54crate{background:var(--card);padding:4px 14px 8px;border-radius:0 0 14px 14px}.s54cbtn{display:block;width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--brand);border-radius:6px;background:#fff;color:var(--brand);font-weight:700;font-size:15px;margin:0}.s54csp{background:none}.s54csp>.s54cspc,.s54csp>.s54crate{display:block}
-.s54crate{background:var(--card)}.s54chd{display:flex;align-items:baseline;gap:6px;padding:10px 0 4px}.s54chd .n{font-size:26px;font-weight:700;line-height:1}.s54chd .st{color:#B77A1A;font-size:15px}.s54chd .t{font-weight:600;font-size:14px}.s54clnk{border:0;background:none;color:var(--brand-ink);font-size:13px;padding:4px 0;min-height:32px;margin-left:auto}.s54crule .s54clnk,.s54cnote .s54clnk{margin-left:6px}
-.s54cdist{display:grid;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);min-height:24px;text-align:left}.s54cdist span:last-child{text-align:right}.s54cdist .trk{display:block;height:8px;border-radius:4px;background:#EEE8E6;overflow:hidden}.s54cdist .trk span{display:block;height:100%;background:#B77A1A}.s54cdist.on{color:var(--ink);font-weight:600}
+.s54crate{background:var(--card)}.s54chd{display:flex;align-items:baseline;gap:6px;padding:10px 0 4px}.s54chd .n{font-size:26px;font-weight:700;line-height:1}.s54chd .st{color:#F5B400;font-size:15px}.s54chd .t{font-weight:600;font-size:14px}.s54clnk{border:0;background:none;color:var(--brand-ink);font-size:13px;padding:4px 0;min-height:32px;margin-left:auto}.s54crule .s54clnk,.s54cnote .s54clnk{margin-left:6px}
+.s54cdist{display:grid;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--muted);min-height:24px;text-align:left}.s54cdist span:last-child{text-align:right}.s54cdist .trk{display:block;height:8px;border-radius:4px;background:#EEE8E6;overflow:hidden}.s54cdist .trk span{display:block;height:100%;background:#F5B400}.s54cdist.on{color:var(--ink);font-weight:600}
 .s54cwrap{margin:0 0 8px}.s54cwrap>.s54crate{padding:6px 16px 10px;margin-bottom:8px}
 .s54ctop{background:var(--card);padding:12px 16px;margin-bottom:8px}.s54cchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.s54cchips button{border:1px solid var(--line);background:#fff;border-radius:16px;min-height:32px;padding:0 11px;font-size:12.5px}.s54cchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .s54csum{margin:6px 0;font-size:13.5px;line-height:1.55}.s54cgh{margin-top:12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:3px}
@@ -279,7 +311,8 @@
 .s54cph{background:var(--card);padding:12px 16px;margin-bottom:8px}.s54cpt{font-size:13px;color:var(--muted);margin-bottom:8px}.s54cpr{display:flex;gap:8px}.s54cpr button{width:64px;height:64px;border:0;border-radius:8px;padding:0;overflow:hidden;background:#EEE8E6;font-size:14px;color:var(--muted)}.s54cpr img{width:100%;height:100%;object-fit:cover;display:block}
 .s54cfil{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:6px 16px;border-bottom:1px solid var(--line)}.s54cfil .s54cchips{margin:4px 0}.s54csel{min-height:34px;border:1px solid var(--line);border-radius:16px;background:#fff;font-size:12.5px;padding:0 8px}
 .s54crv{background:var(--card);padding:12px 16px;border-bottom:1px solid var(--line)}.s54crv.flash{outline:2px solid var(--brand);outline-offset:-2px}.s54crh{display:flex;align-items:center;gap:8px;font-size:14px}.s54crh .h{margin-left:auto;font-size:12.5px;color:var(--muted)}.s54cgray{width:28px;height:28px;border-radius:50%;background:#E4DEDC;flex:none}
-.s54cst{color:#B77A1A;font-size:14px;margin:4px 0;letter-spacing:1px}.s54cst .g{color:#D9D2CF}.s54cln{font-size:13.5px;line-height:1.6}.s54cln .k{color:var(--muted)}.s54cthumb{display:flex;gap:6px;margin-top:8px}.s54cthumb img{width:56px;height:56px;object-fit:cover;border-radius:6px}.s54crp{margin-top:8px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.s54cst{color:#F5B400;font-size:14px;margin:4px 0;letter-spacing:1px}.s54cst .g{color:#D9D2CF}.s54cln{font-size:13.5px;line-height:1.6}.s54cln .k{color:var(--muted)}.s54cthumb{display:flex;gap:6px;margin-top:8px}.s54cthumb img{width:56px;height:56px;object-fit:cover;border-radius:6px}.s54crp{margin-top:8px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.s54cmore{display:block;width:calc(100% - 32px);margin:10px 16px 0;min-height:44px;border:1.5px solid var(--brand);border-radius:8px;background:#fff;color:var(--brand);font-weight:700;font-size:14.5px}
 .s54cwrite{margin:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px;text-align:center;font-size:13.5px;color:var(--muted)}
 .s54cpv{position:absolute;inset:0;z-index:40;background:rgba(20,16,16,.92);display:flex;flex-direction:column;color:#fff}.s54cpvh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:14px}.s54cpvh button{border:1px solid #fff;background:none;color:#fff;border-radius:6px;min-height:36px;padding:0 14px}.s54cpvs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.s54cpvs img{flex:none;width:100%;object-fit:contain;scroll-snap-align:center}.s54cpvn{padding:12px 16px 24px;font-size:12.5px;color:#D9D2CF;text-align:center}
 .s54cbc{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}.s54cbc button{border:1px solid var(--line);background:#fff;border-radius:16px;min-height:34px;padding:0 12px;font-size:13px}.s54cbc button.on{background:var(--ink);color:#fff;border-color:var(--ink)}

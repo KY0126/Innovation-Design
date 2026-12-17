@@ -2,18 +2,20 @@ const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 const overflowX = page => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
 
-test('電腦版：標準手機框 393×852 等比縮放，導覽選功能放在手機框裡', async ({ page }, info) => {
+// S93：App 登入頁不出現導覽，登入後首頁才出第一層（泡泡）
+const tourOn = page => expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 30_000 }).toBeTruthy();
+test('電腦版：標準手機框 393×852 等比縮放，導覽泡泡放在手機框裡', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
   await page.goto('/consumer.html');
   const shell = page.locator('.shell'); await expect(shell).toBeVisible();
-  await expect(page.locator('#jgC')).toBeVisible({ timeout: 10_000 });
-  const s = await shell.boundingBox(), g = await page.locator('#jgCol').boundingBox();
+  await tapDemo(page, '[data-demo="chen@example.com"]'); await tourOn(page);
+  const s = await shell.boundingBox(), g = await page.locator('#jgB').boundingBox();
   const view = page.viewportSize();
   // 外框含邊框 417×876，比例 0.476；螢幕區 393×852
   expect(Math.abs(s.width / s.height - 417 / 876)).toBeLessThan(0.01);
   expect(s.y + s.height).toBeLessThanOrEqual(view.height);
-  expect(g.x, '選功能在手機框裡').toBeGreaterThanOrEqual(s.x);
+  expect(g.x, '泡泡在手機框裡').toBeGreaterThanOrEqual(s.x);
   expect(g.x + g.width).toBeLessThanOrEqual(s.x + s.width);
   await expect(page.locator('#ends')).toBeVisible();
   expect(await overflowX(page)).toBeLessThanOrEqual(1);
@@ -41,9 +43,7 @@ test('手機版：導覽泡泡不蓋住第 1 個亮處，也不超出畫面', as
   test.skip(info.project.name !== 'mobile');
   await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
   await page.goto('/consumer.html');
-  await expect(page.locator('#jgC')).toBeVisible({ timeout: 10_000 });
-  await page.click('#jgRoot [data-flow="safety"]');
-  await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 20_000 }).toBeTruthy();
+  await tapDemo(page, '[data-demo="chen@example.com"]'); await tourOn(page);
   const r = await page.evaluate(() => { const d = document.querySelector('#jgMask path').getAttribute('d'); const m = d.match(/ZM([\d.]+) ([\d.]+)H([\d.]+).*?V([\d.]+)A/); const b = document.getElementById('jgB').getBoundingClientRect(); return { y1: +m[2], y2: +m[4], bt: b.top, bb: b.bottom, bl: b.left, br: b.right }; });
   expect(r.bt >= r.y2 - 2 || r.bb <= r.y1 + 2, '泡泡在亮處的上方或下方').toBe(true);
   expect(r.bl).toBeGreaterThanOrEqual(0); expect(r.br).toBeLessThanOrEqual(page.viewportSize().width);
@@ -57,10 +57,13 @@ for (const [name, url] of [['企業管理端', '/jiujujia/admin.html'], ['消費
   test(`${name}：展示版標籤不遮擋導覽按鈕、「開啟導覽」與底部選單`, async ({ page }) => {
     await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
     await page.goto(url);
-    // 選功能並開始一條流程：流程進行中「導覽與展示」藏起來，不蓋住導覽泡泡
-    await expect(page.locator('#jgRoot .jg-cd').first()).toBeVisible({ timeout: 10_000 });
-    await page.locator('#jgRoot .jg-cd').first().click();
-    await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 30_000 }).toBeTruthy();
+    // 開始一條流程：流程進行中「導覽與展示」藏起來，不蓋住導覽泡泡（S93：消費者端登入後首頁自動出導覽）
+    if (url === '/consumer.html') { await tapDemo(page, '[data-demo="chen@example.com"]'); await tourOn(page); }
+    else {
+      await expect(page.locator('#jgRoot .jg-cd').first()).toBeVisible({ timeout: 10_000 });
+      await page.locator('#jgRoot .jg-cd').first().click();
+      await tourOn(page);
+    }
     expect(await rect(page, '#webDemo'), '流程中「導覽與展示」藏起來').toBeNull();
     await page.click('#jgX'); await page.waitForTimeout(800);
     // S81（12/15）：右下角不再有「導覽與展示」浮動鈕；導覽入口在頂列（App 首頁 .hhelp、後台 #helpBtn、登入頁 .g-help、電腦版外框 #ends）

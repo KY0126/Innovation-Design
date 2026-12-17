@@ -1,4 +1,4 @@
-// x35d 組合包商品：官網商品圖＋型號編號；揪問 AI 圓鈕放在底欄下方、不蓋內容
+// x35d 組合包商品：官網商品圖＋型號編號；S93-12：標題、頁內分頁、底欄一列、揪問 AI 在底欄上方靠右、評價先 2 則
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
@@ -14,7 +14,7 @@ const ROWS = [
   ['舞光 30W 雲朵吸頂燈', 'D-CEN30WR2｜商品編號 2155346'],
 ];
 
-test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄下方', async ({ page }) => {
+test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄上方靠右', async ({ page }) => {
   await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]');
@@ -22,6 +22,7 @@ test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄下方', async
   await page.waitForTimeout(800);
   await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
   await page.waitForTimeout(600);
+  await page.click('#view details[data-s54k="x_add"] summary');
   const rows = page.locator('#view .s59pr');
   await expect(rows).toHaveCount(9);
   for (let i = 0; i < 9; i++) {
@@ -33,14 +34,34 @@ test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄下方', async
   }
   await expect(page.locator('#view [data-s59bar]')).toHaveText('組合價 $3,399 起');
   await expect(page.locator('#view .s54pr')).toHaveCount(0);
-  const dg = page.locator('#view .s54dg');
-  await expect(dg).toContainText('還沒評估過爸媽家？先做免費居家診斷');
-  await expect(dg).toBeVisible();
+  await expect(page.locator('#view .s54dg')).toHaveCount(0);
+  await expect(page.locator('#view .top h1')).toHaveText('揪夜安');
   const g = await page.evaluate(() => {
-    const f = document.querySelector('#view .aifab').getBoundingClientRect(), bb = Math.max(...[...document.querySelectorAll('#view .s54bar .btn, #view .s54bar .s54bl')].map(e => e.getBoundingClientRect().bottom)); // 底欄文字與按鈕的下緣（底欄下方的內距是空白）
-    return { ft: f.top, bb };
+    const f = document.querySelector('#view .aifab').getBoundingClientRect(), bar = document.querySelector('#view .x35bar').getBoundingClientRect(), nv = document.querySelector('#view nav.nav').getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect();
+    return { fb: f.bottom, bt: bar.top, bb: bar.bottom, nt: nv.top, fr: f.right, vr: v.right };
   });
-  expect(g.ft).toBeGreaterThanOrEqual(g.bb);
-  await dg.locator('button').click();
+  expect(g.fb).toBeLessThanOrEqual(g.bt + 1); // 揪問 AI 在底欄上方
+  expect(g.vr - g.fr).toBeLessThan(40); // 靠右
+  expect(Math.abs(g.bb - g.nt)).toBeLessThan(2); // 底欄貼齊導覽列
+  await page.click('#view .x35bar [data-x35diag]');
   await expect.poll(() => page.evaluate(() => { const k = window.JJJ.S.stack; return k[k.length - 1]; })).toBe('b1');
+});
+
+test('S93-12：頁內分頁跳段、評價先 2 則再看全部', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/jiujujia/app.html');
+  await tapDemo(page, '[data-demo="chen@example.com"]');
+  await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me);
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
+  await expect(page.locator('#view [data-x35t]')).toHaveText(['介紹', '選組合', '說明', '評價 4.5★']);
+  await page.click('#view [data-x35t="3"]');
+  await expect(page.locator('#view [data-x35t="3"]')).toHaveClass(/on/);
+  await expect(page.locator('#view [data-s54crev]')).toBeInViewport();
+  await expect(page.locator('#view .s54crv')).toHaveCount(2);
+  await page.click('#view .s54cmore');
+  await expect(page.locator('#view .s54crv')).toHaveCount(6);
+  await expect(page.locator('#view .s54cmore')).toHaveCount(0);
+  await page.click('#view [data-x35t="2"]');
+  await expect(page.locator('#view [data-s54acc]')).toBeInViewport();
 });

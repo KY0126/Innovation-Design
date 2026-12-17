@@ -1,6 +1,6 @@
 // S50 新莊店訪談回饋（12/11）：第一批（預覽標籤、長輩同意、方案明細、手機核准、施工條件、代客建檔）與第二批（揪問分級、提醒、追蹤上限、必修、任務核銷、校園大使測驗、1966 準備卡、社群）
 const { test } = require('playwright/test');
-const { fresh, expect, tapDemo } = require('./helpers');
+const { fresh, expect, tapDemo, seedDiff } = require('./helpers');
 
 async function login(page, email) {
   const errs = await fresh(page);
@@ -29,7 +29,7 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   await expect(page.locator('#view [data-s54spec]')).toContainText('預計施工時間');
   await expect(page.locator('#view [data-s54acc]')).toContainText('不包含與加價條件');
   await expect(page.locator('#view [data-s59svc]')).toContainText('冷氣已含 8 年');
-  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['不包含與加價條件', '服務流程', '常見問題']);
+  await expect(page.locator('#view [data-s54acc] summary b')).toHaveText(['加購（不算在組合包）', '陸續開放（4）', '不包含與加價條件', '服務流程', '常見問題']);
   await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
   await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
   await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');
@@ -103,11 +103,15 @@ test('S50 揪問：回答分級（直接回答／需店員確認／請找真人�
 
 test('S50 門市手機：年齡只顯示區間、現場差異手機核准、代客建檔、任務核銷、追蹤上限、必修', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
-  const errs = await login(page, 'advisor@example.com');
+  const errs = await fresh(page); await seedDiff(page);
+  await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="advisor@example.com"]');
+  await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me); await page.waitForTimeout(800);
   await go(page, 'a1');
   await expect(page.locator('#view')).not.toContainText('74 歲');
   await expect(page.locator('#view')).toContainText('70 多歲');
-  await page.click('[data-s50="diff|d2|ok"]');
+  await expect(page.locator('#view [data-s50diff]')).toContainText('感應器改用夾式固定'); // S93：讀資料庫裡師傅真的回報的差異
+  await expect(page.locator('#view [data-s93k="待核准"]')).toHaveText('1'); // 首頁數字與差異卡同一份
+  await page.locator('#view [data-s50diff] [data-s50$="|ok"]').first().click();
   await expect(page.locator('#view [data-s50diff]')).toContainText('已核准');
   await page.click('#view [data-go="acr"]');
   await page.click('[data-s50="acrgo"]'); await expect(page.locator('#view')).not.toContainText('LINE 邀請已產生');
@@ -210,16 +214,20 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await expect(page.locator('#view')).not.toContainText('會員折價券');
   await go(page, 'x35d');
   await expect(page.locator('#view [data-s54spec]')).toContainText('約半天');
-  await expect(page.locator('#view [data-s54bar]')).toContainText('請門市店員報價');
+  await expect(page.locator('#view [data-s54bar]')).toContainText('請店員報價'); // S93-12
   await expect(page.locator('#view [data-s50pv]')).toHaveCount(0); // 預覽列已拿掉
   await expect(page.locator('.aifab:visible')).toHaveCount(1); // 揪揪維持右下圓鈕
-  await page.click('#view [data-s50="chatp|yna"]');
+  // S93-9：「問門市」「看大家怎麼說」收成「大家怎麼說」討論區，切到「問門市」送出＝建立問門市單，門市回覆前顯示等待中
+  await page.click('#view [data-s93disc] [data-s93c="mode|store"]');
+  await page.fill('#s93dIn', '老公寓可以裝嗎？'); await page.click('#view [data-s93c="send|yna"]');
   await expect(page.locator('#view')).toContainText('私訊只有你和門市看得到');
-  await page.fill('#chatT', '老公寓可以裝嗎？'); await page.click('[data-s50="chatgo"]');
   await expect(page.locator('#view .s52m.u')).toContainText('老公寓可以裝嗎');
-  await go(page, 'x35d'); // B6：方案頁的「看大家怎麼說」改成賣場評價
+  await expect(page.locator('#view [data-s52wait]')).toContainText('店員回覆後');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_rb') || '{}').orders.filter(o => o.kind === 'ask' && o.prod === 'yna').length)).toBe(1);
+  await go(page, 'x35d'); // B6：方案頁評價＝賣場評價；下方是「大家怎麼說」
   await expect(page.locator('#view [data-s54crev]')).toContainText('賣場評價（26）');
-  await expect(page.locator('#view [data-s50="prodf|yna"]')).toHaveCount(0);
+  await expect(page.locator('#view [data-s93disc]')).toContainText('大家怎麼說');
+  await expect(page.locator('#view [data-s50="chatp|yna"]')).toHaveCount(0);
   await go(page, 'wall'); // B11：揪心願頁；拿掉四格看板分頁與「已併入」那行
   await expect(page.locator('#view .top h1')).toHaveText('揪心願');
   await expect(page.locator('#view [data-s52wtab]')).toHaveCount(0);

@@ -73,7 +73,7 @@
     const isStf = bar.classList.contains('stf') || staff();
     others.forEach(e => { if (e.tagName === 'BUTTON' || e.tagName === 'A') { e.removeAttribute('style'); e.classList.add('tb-btn'); if (e.classList.contains('aireal')) e.classList.add('tb-act'); } R.appendChild(e); });
     if (!LIVE && v !== 'ai') { if (!help) help = helpBtn(); else { help.removeAttribute('style'); help.classList.add('tb-btn'); } R.appendChild(help); } else if (help) R.appendChild(help);
-    if (!isStf && v !== 'ai') { if (!big) big = bigBtn(); big.removeAttribute('style'); big.classList.add('tb-btn'); R.appendChild(big); }
+    if (v !== 'ai') { if (!big) big = bigBtn(); big.removeAttribute('style'); big.classList.add('tb-btn'); R.appendChild(big); } // S93-8：店員、師傅頁也補「大字」
     else if (big) { big.removeAttribute('style'); big.classList.add('tb-btn'); R.appendChild(big); }
     if (leave) { leave.removeAttribute('style'); leave.className = 'tb-btn tb-x'; leave.setAttribute('aria-label', '離開'); leave.innerHTML = X_SVG; R.appendChild(leave); }
     else if (XV.test(v) && !isStf) R.appendChild(xBtn());
