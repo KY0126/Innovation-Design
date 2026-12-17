@@ -1,14 +1,15 @@
 const { test } = require('playwright/test');
 const { expect, fresh, tapDemo } = require('./helpers');
+// S98（12/17）：只停核心步驟，步數照 guide.js FLOWS
 // S67：每個帳號的導覽流程（電腦版畫面）：每一步亮處都找得到、帳號不換、沒有錯誤或對話框
 // （手機版與選功能、看完畫面由 flow-tour.spec.js 測）
 const meEmail = page => page.evaluate(async () => { const r = await fetch('/api/me', { headers: { 'X-JJJ': '1' } }); const j = await r.json().catch(() => ({})); return j.user && j.user.email; });
 for (const [role, email, url, flows] of [
-  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 5], ['safety', 10], ['quote', 5], ['warranty', 4], ['repair', 4], ['community', 3], ['points', 5], ['shop', 5]]],
+  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 3], ['safety', 5], ['quote', 3], ['warranty', 2], ['repair', 2], ['community', 2], ['points', 2], ['shop', 3]]],
   ['長輩本人', 'elder@example.com', '/jiujujia/app.html', [['elderHome', 2]]],
-  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advHome', 3], ['advAsk', 5], ['advDiff', 3], ['advVisit', 3], ['advisor', 6]]],
-  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['techHome', 3], ['techGo', 4], ['techWork', 3], ['techDone', 2]]],
-  ['總部', 'manager@example.com', '/jiujujia/admin.html', [['hq', 4]]],
+  ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advHome', 2], ['advAsk', 3], ['advDiff', 2], ['advVisit', 2], ['advisor', 4]]],
+  ['師傅', 'tech@example.com', '/jiujujia/app.html', [['techHome', 2], ['techGo', 3], ['techWork', 2], ['techDone', 2]]],
+  ['總部', 'manager@example.com', '/jiujujia/admin.html', [['hq', 3]]],
 ]) {
   test(`${role}導覽（電腦版）：每條流程走完，每步亮處都找得到、不換帳號`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
