@@ -24,13 +24,13 @@ async function login(page, email) {
 
 test.describe('手機', () => {
   test.use(MOBILE);
-  test('陳小姐：登入後首頁自動出第一層 5 站；下一步、上一步、亮處都找得到；點遮罩不會往下走', async ({ page }) => {
+  test('陳小姐：登入後首頁自動出第一層 3 站；下一步、上一步、亮處都找得到；點遮罩不會往下走', async ({ page }) => {
     const errs = await login(page, 'chen@example.com');
     await stepIs(page, 'chenHome', 0);
-    await expect(head(page)).toContainText('首頁介紹　1／5');
+    await expect(head(page)).toContainText('首頁介紹　1／3');
     await expect(page.locator('#jgB [data-t="prev"]')).toBeVisible();
     await expect(page.locator('#jgB [data-t="next"]')).toHaveText('下一步');
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       await stepIs(page, 'chenHome', i);
       expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `第 ${i + 1} 站亮處`).toEqual([]);
       if (i === 1) { // 點遮罩（亮處以外）不會往下走
@@ -39,7 +39,7 @@ test.describe('手機', () => {
         await page.click('#jgB [data-t="prev"]'); await stepIs(page, 'chenHome', 0);
         await page.click('#jgB [data-t="next"]'); await stepIs(page, 'chenHome', 1);
       }
-      if (i === 4) await expect(page.locator('#jgB [data-t="next"]')).toHaveText('完成');
+      if (i === 2) await expect(page.locator('#jgB [data-t="next"]')).toHaveText('完成');
       await page.click('#jgB [data-t="next"]');
     }
     await expect(page.locator('#jgRoot')).toBeHidden({ timeout: 10_000 });
@@ -63,7 +63,7 @@ test.describe('手機', () => {
     expect(errs).toEqual([]);
   });
 
-  test('第二層：首頁點「揪居家」才出現安全評估，10 步照點擊順序、亮處都找得到、不換帳號', async ({ page }) => {
+  test('第二層：首頁點「揪居家」才出現安全評估，5 個核心停點照點擊順序、亮處都找得到、不換帳號', async ({ page }) => {
     test.setTimeout(180_000);
     const errs = await login(page, 'chen@example.com');
     await stepIs(page, 'chenHome', 0);
@@ -71,9 +71,10 @@ test.describe('手機', () => {
     const b = await page.locator('#view .hg1').first().boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await stepIs(page, 'safety', 0, 20_000);
-    await expect(head(page)).toContainText('1／10');
-    for (let i = 0; i < 10; i++) {
+    await expect(head(page)).toContainText('1／5');
+    for (let i = 0; i < 5; i++) {
       await stepIs(page, 'safety', i, 45_000);
+      if (i < 4) await expect(page.locator('#jgB [data-t="next"]')).toHaveText('幫我按（示範）');
       expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `安全評估第 ${i + 1} 步亮處`).toEqual([]);
       expect(await meEmail(page)).toBe('chen@example.com');
       await page.click('#jgB [data-t="next"]');
@@ -95,9 +96,9 @@ test.describe('手機', () => {
   });
 
   for (const [who, email, flow] of [['門市店員', 'advisor@example.com', 'advHome'], ['師傅', 'tech@example.com', 'techHome']]) {
-    test(`${who}：登入後首頁導覽 3 步，亮處都找得到`, async ({ page }) => {
+    test(`${who}：登入後首頁導覽 2 步，亮處都找得到`, async ({ page }) => {
       const errs = await login(page, email);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 2; i++) {
         await stepIs(page, flow, i);
         expect.soft(await page.evaluate(() => JJJGUIDE.missing()), `第 ${i + 1} 步`).toEqual([]);
         await page.click('#jgB [data-t="next"]');

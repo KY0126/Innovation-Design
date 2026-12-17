@@ -55,7 +55,7 @@ const rect = (page, sel) => page.evaluate(s => { const e = [...document.querySel
 const hit = (a, b) => !!(a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b);
 for (const [name, url] of [['企業管理端', '/jiujujia/admin.html'], ['消費者端', '/consumer.html']]) {
   test(`${name}：展示版標籤不遮擋導覽按鈕、「開啟導覽」與底部選單`, async ({ page }) => {
-    await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
+    await page.goto('/index.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('jjj_s98w', '1'); }); // S98 歡迎卡另外測（s98.spec.js）
     await page.goto(url);
     // 開始一條流程：流程進行中「導覽與展示」藏起來，不蓋住導覽泡泡（S93：消費者端登入後首頁自動出導覽）
     if (url === '/consumer.html') { await tapDemo(page, '[data-demo="chen@example.com"]'); await tourOn(page); }

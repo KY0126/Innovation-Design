@@ -15,7 +15,7 @@ test('S97 第二層：報價與安裝進度切到第 7 天、保固與保養切�
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
   const days = [];
-  for (const [f, n] of [['quote', 5], ['warranty', 4]]) {
+  for (const [f, n] of [['quote', 3], ['warranty', 2]]) {
     await page.evaluate(f => { JJJGUIDE.run(f); }, f);
     for (let i = 0; i < n; i++) {
       await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy && s.step === i; }, { timeout: 45_000 }).toBeTruthy();
@@ -24,7 +24,7 @@ test('S97 第二層：報價與安裝進度切到第 7 天、保固與保養切�
     }
     await expect(page.locator('#jgRoot')).toBeHidden({ timeout: 20_000 });
   }
-  expect(days).toEqual(['7', '7', '7', '7', '7', '180', '180', '180', '180']);
+  expect(days).toEqual(['7', '7', '7', '180', '180']);
   // 再看「爸媽家安全評估」：切回第 1 天
   await page.evaluate(() => { JJJGUIDE.run('safety'); }); // 不等 run 的結果：切示範時間會重新整理頁面，由下面輪詢確認
   await expect.poll(async () => { const s = await page.evaluate(() => window.JJJGUIDE && JJJGUIDE.state()).catch(() => null); return !!s && s.mode === 'step' && !s.busy; }, { timeout: 45_000 }).toBeTruthy();
