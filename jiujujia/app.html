@@ -85,6 +85,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .nav button{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#606060;gap:2px;min-width:56px}
 .nav button[aria-current="page"]{color:var(--brand)}
 .nav svg{width:22px;height:22px}
+.nav.nv2{border-top:0;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}.nav.nv2 button{flex:1;gap:3px;font-size:13px;color:#55595F;min-width:0}.nav.nv2 svg{width:30px;height:30px}.nav.nv2 button[aria-current="page"]{color:#D6003A}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;text-align:center;font-size:12px}
 .grid .gi{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
 .gi .ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -671,9 +672,16 @@ const FSTEP=['AR 量測','五題','結果','預約','完成'],ASTEP=['了解需�
 function stepper(L,cur){return `<ol class="stpr" aria-label="流程步驟">${L.map((l,i)=>`<li class="${i<cur?'done':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span class="sn">${i+1}</span><span class="sl">${l}</span></li>`).join('')}</ol>`}
 // 頂部（固定）：白底、頁名置中；第 2 層以後左邊「‹ 返回」，按了回上一頁（跟手機返回鍵一樣）
 function hdr(t,{back:b=true,aplus=true}={}){return `<div class="top">${b?'<button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button>':'<span class="tsp"></span>'}<h1>${t}</h1>${aplus?`<button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button>`:'<span class="tsp"></span>'}</div>`}
-function homeNav(){const it=[['home','首頁'],['news','最新'],['pay','行動支付'],['cart','線上購物'],['m1','會員中心']];return `<nav class="nav" aria-label="主選單" style="padding:0;position:relative;display:block;border-top:0"><img src="home/nav.png" alt="" style="display:block;width:100%"><div style="position:absolute;inset:0;display:flex">${it.map(([k,l])=>`<button data-nav="${k}" aria-label="${l}" ${k==='home'?'aria-current="page"':''} style="flex:1;background:transparent;border:0"></button>`).join('')}</div></nav>`}
-function nav(cur){const it=[['home','首頁',icon.home],['news','最新',icon.news],['pay','行動支付',icon.pay],['cart','線上購物',icon.cart],['m1','會員中心',icon.user]];
- return `<nav class="nav" aria-label="主選單">${it.map(([k,l,i])=>`<button data-nav="${k}" ${cur===k?'aria-current="page"':''}>${i}<span>${l}</span></button>`).join('')}</nav>`}
+function homeNav(){return nav('home')}
+// 下方導覽列（S94）：照全國電子 App，首頁亮時紅實心房子＋白星，其他深灰粗線
+const NIC={G:'#4B4F55',R:'#D6003A',
+ home:on=>on?`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5L16 4l12 10.5V27a1.5 1.5 0 01-1.5 1.5h-21A1.5 1.5 0 014 27z" fill="#D6003A"/><path d="M16 11.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>`:`<svg viewBox="0 0 32 32" fill="none" stroke="#4B4F55" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 14.5L16 4.5l11.5 10V27.5h-23z"/><path d="M16 12l1.4 2.9 3.2.4-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.4z" stroke-width="1.6"/></svg>`,
+ news:c=>`<svg viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5v6h4l9 6.5V6l-9 6.5z"/><path d="M9 18.5l1.6 7.5h3"/><path d="M22 12a5 5 0 010 7"/></svg>`,
+ pay:c=>`<svg viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h18v4"/><rect x="5" y="10" width="22" height="16" rx="2"/><path d="M22 18h1.5"/></svg>`,
+ cart:c=>`<svg viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5h3.5l2.8 15h14l2.7-11H8.2"/><circle cx="12" cy="25.5" r="1.6" fill="${c}"/><circle cx="22" cy="25.5" r="1.6" fill="${c}"/></svg>`,
+ m1:c=>`<svg viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="2.4" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="13" r="4.2"/><path d="M8.5 25c1.6-3.6 4.3-5.2 7.5-5.2s5.9 1.6 7.5 5.2"/></svg>`};
+function nav(cur){const it=[['home','首頁'],['news','最新'],['pay','行動支付'],['cart','線上購物'],['m1','會員中心']];
+ return `<nav class="nav nv2" aria-label="主選單">${it.map(([k,l])=>{const on=cur===k;return `<button data-nav="${k}" ${on?'aria-current="page"':''}>${k==='home'?NIC.home(on):NIC[k](on?NIC.R:NIC.G)}<span>${l}</span></button>`}).join('')}</nav>`}
 function isToday(o){return (o.slot||'').slice(0,10)===S.today&&o.status!=='已完成'}
 // 工作包：一列一包（名稱／負責人／狀態），不用色塊長條
 function pkList(L,me){L=L||[];return L.length?`<div class="pkl">${L.map(k=>{const st=k.status||'',c=st==='已完成'?'ok':/進行|施工/.test(st)?'on':'';return `<div class="pkr"><span class="pkn">${esc(k.name.split('（')[0])}</span><span class="pka">${me?(k.mine?'我':esc(k.assignee||'')):esc(k.assignee||'')}</span><span class="pks ${c}">${c==='ok'?'✓ ':''}${esc(st)}</span></div>`}).join('')}</div>`:''}
