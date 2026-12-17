@@ -67,10 +67,11 @@ test('法律權益：第二聯絡人與邀請家人由長輩確認、行銷另�
   await expect(page.locator('[data-lgsee]')).toHaveCount(4);
   await page.click('[data-lgsee=addr]'); await page.click('[data-lg=invYes]');
   await go(page, ['home', 'm2', 'nset']);
-  await page.click('[data-lgmkt]');
-  await expect(page.locator('[data-lg=mktOk]')).toHaveClass(/off/);
-  await page.click('[data-lgck=mkt]'); await page.click('[data-lg=mktOk]');
-  await expect(page.locator('[data-lgmkt]')).toHaveAttribute('aria-checked', 'true');
+  // S95：通知設定改「已開放／未開放」，行銷訊息在已開放區，仍要另外勾選同意（同一份同意紀錄 jjj_consent）
+  await page.click('[data-n95mkt]');
+  await page.click('[data-n95mkok]'); await expect(page.locator('[data-n95mkt]')).toHaveAttribute('aria-checked', 'false');
+  await page.click('[data-n95mkck]'); await page.click('[data-n95mkok]');
+  await expect(page.locator('[data-n95mkt]')).toHaveAttribute('aria-checked', 'true');
   await go(page, ['home', 'ai']);
   await expect(page.locator('.ainote')).toContainText('90 天');
   await page.click('.ainote'); await expect(page.locator('.ainote2')).toContainText('不要輸入');

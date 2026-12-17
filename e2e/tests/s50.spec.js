@@ -33,7 +33,8 @@ test('S50 家人：預覽標籤、外部關懷服務、方案明細、別處買�
   await go(page, 'hf'); await page.click('#view [data-go="xreg"]');
   await page.click('[data-s50="pick|xrKind|冷氣|0"]'); await page.fill('#xrModel', '日立 RAS-36NJP'); await page.click('[data-s50="xrgo"]');
   await expect(page.locator('#view')).toContainText('門市店員確認後會出現在家電檔案');
-  await go(page, 'nset'); await expect(page.locator('#view [data-s50freq]')).toContainText('每月最多 1 次');
+  await go(page, 'nset'); await expect(page.locator('#view [data-n95="care"]')).toContainText('保固到期前 30、7 天'); // S95：提醒頻率收進「保固與保養提醒」
+  await page.click('[data-n95cf="q"]'); await expect(page.locator('[data-n95cf="q"]')).toHaveAttribute('aria-pressed', 'true');
   await go(page, 'wty'); await expect(page.locator('#view [data-s50care]')).toContainText('修理會員');
   expect(errs).toEqual([]);
 });

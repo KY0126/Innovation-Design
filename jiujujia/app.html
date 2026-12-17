@@ -4,7 +4,7 @@
 <script src="people.js?v=20261207a"></script><script src="plans.js?v=20261214s63"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261205p"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261214s63"></script><script src="store3.js?v=20261214all"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261205a"></script><script src="store10.js?v=20261207zb"></script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="phase.js?v=20261205p"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store95.js?v=20261217s95"></script><script src="phase.js?v=20261205p"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
@@ -1125,7 +1125,7 @@ const TIP={login:'輸入 Email 與密碼登入；第一次使用請建立家庭�
 Object.assign(V,{
 nset:()=>{const n=S.ns||(S.ns={daily:false,monthly:true,kid:true});const row=(k,t,d,lock)=>`<button class="row" ${lock?'':`data-ns="${k}"`} style="width:100%"><span>${t}<span class="muted" style="display:block;font-size:.85em">${d}</span></span><span class="tag ${lock||n[k]?'ok':''}">${lock?'必要':(n[k]?'開啟':'關閉')}</span></button>`;
  return `${hdr('通知設定')}<div class="scroll" style="padding-top:12px">
- <div class="card" style="padding:4px 14px">${row('alert','異常通知','活動或設備異常時立即通知',1)}${row('daily','每日平安訊息','每天早上 9 點告知昨晚與今早狀況')}${row('monthly','每月整合摘要','關懷狀況與兩個家的家電提醒')}${row('kid','孫輩簡化摘要',''+CN('孫','孫輩')+'只收到簡化版每月摘要')}</div>
+ <div class="card" style="padding:4px 14px">${row('alert','異常通知','長輩作息有異狀時立即通知，例如浴室停留太久、早上一直沒有活動',1)}${row('daily','每日平安訊息','每天早上 9 點告知昨晚與今早狀況')}${row('monthly','每月整合摘要','關懷狀況與兩個家的家電提醒')}${row('kid','孫輩簡化摘要',''+CN('孫','孫輩')+'只收到簡化版每月摘要')}</div>
  <div class="sec">判斷規則</div><div class="card" style="padding:4px 14px">${(r=>`<div class="row"><span>浴室停留超過</span><b>${r.bath_min} 分鐘</b></div><div class="row"><span>早上無活動超過</span><b>${esc(r.morning)}</b></div><div class="row"><span>長輩未回應多久後通知家人</span><b>${r.elder_wait} 分鐘</b></div><div class="row"><span>家人未回應多久後通知下一位</span><b>${r.family_wait} 分鐘</b></div>`)(S.rules||{bath_min:30,morning:'10:00',elder_wait:5,family_wait:5})}<div class="muted" style="padding:8px 0">調整規則前，建議先與長輩討論；門市店員也可以協助設定。</div></div>
  <div class="sec">通知順序</div><div class="card"><div class="muted">1. ${EN()}本人（燈光與語音詢問、家中電話）→ 2. ${ON()}（LINE＋語音電話）→ 3. ${CN('第二聯絡人','第二聯絡人')} → 4. ${CN('就近','就近聯絡人')}（就近聯絡人）。由家人判斷是否撥打 119；門市不參與緊急處理。未成年成員不接收異常通知。</div></div></div>`},
 plan:()=>{const H=S.hh,p=H&&H.plan;return `${hdr('長輩關懷')}<div class="scroll" style="padding-top:12px">
@@ -2008,7 +2008,7 @@ window.JJJDOCK=function(view){const vb=view.getBoundingClientRect(),all=[...view
  for(let n=0;n<3;n++){let hit=null,bt=1e9;all.forEach(e=>{const r=e.getBoundingClientRect();if(r.height<30||r.height>220||r.width<vb.width*.6||Math.abs(r.bottom-edge)>6)return;for(let a=e.parentElement;a&&a!==view;a=a.parentElement){if(/auto|scroll/.test(getComputedStyle(a).overflowY)&&a.scrollHeight>a.clientHeight+2)return}if(!e.querySelector('button,a,input,textarea'))return;if(r.top<bt){bt=r.top;hit=e}});if(!hit)break;best=hit;edge=bt}
  return best};</script>
 <style>/* S81-C：圓鈕、勾選、加減、計數鈕的字與圖置中；狀態標籤不被撐高 */.cmpzm button,.s54bchk,.s54cpr .more,.top .aplus,.yn button,.s70lsum button{text-align:center}#app .card .tag{align-self:flex-start}</style>
-<script src="s85.js?v=20261217s92"></script><script src="s93.js?v=20261217s93b"></script><script src="s93c.js?v=20261217s93b"></script>
+<script src="s85.js?v=20261217s92"></script><script src="s93.js?v=20261217s93b"></script><script src="s93c.js?v=20261217s93b"></script><script src="s95.js?v=20261217s95"></script>
 <script src="tk80.js?v=20261216s80"></script><script src="tb80.js?v=20261217s93"></script><script src="ck80.js?v=20261216s80b"></script>
 </body>
 </html>
