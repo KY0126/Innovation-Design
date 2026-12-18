@@ -33,4 +33,25 @@ async function seedDiff(page, text = '浴室門是推拉門，感應器改用夾
     await fetch('/api/auth/logout', { method: 'POST', headers: H });
   }, text);
 }
-module.exports = { fresh, expect, tapDemo, clockIn, seedDiff };
+// 12/18 診斷：CI 上 card.spec／guide.spec 出現「Execution context was destroyed」（頁面中途換頁），本機重現不出來。
+// 記下每一次換頁的網址與觸發它的程式位置（呼叫堆疊），印在 CI 紀錄裡，找出是哪支程式換頁；找到根因後移除。
+async function navWatch(page, tag) {
+  const t0 = Date.now(), out = (...a) => console.log('[跳頁記錄]', tag, (Date.now() - t0) + 'ms', ...a);
+  page.on('framenavigated', f => { if (f === page.mainFrame()) out('換頁到', f.url()); });
+  page.on('console', m => { if (/^\[nav\]/.test(m.text())) out('頁面', m.text()); });
+  try {
+    const c = await page.context().newCDPSession(page);
+    await c.send('Page.enable'); await c.send('Network.enable');
+    c.on('Page.frameRequestedNavigation', e => out('要求換頁', e.reason, e.disposition, e.url));
+    c.on('Network.requestWillBeSent', e => {
+      if (e.type !== 'Document') return;
+      const st = (e.initiator && e.initiator.stack && e.initiator.stack.callFrames || []).slice(0, 6).map(x => `${(x.url || '').split('/').pop()}:${x.lineNumber + 1} ${x.functionName || '(匿名)'}`).join(' ← ');
+      out('文件請求', e.request.url, '來源', e.initiator && e.initiator.type, st);
+    });
+  } catch (e) { out('CDP 無法使用', e.message); }
+  await page.addInitScript(() => {
+    addEventListener('beforeunload', () => console.log('[nav] beforeunload ' + location.href + ' ' + (new Error().stack || '').split('\n').slice(1, 6).join(' | ')));
+    addEventListener('hashchange', e => console.log('[nav] hashchange ' + e.newURL));
+  });
+}
+module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch };
