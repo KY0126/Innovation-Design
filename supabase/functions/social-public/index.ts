@@ -3,7 +3,7 @@
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
 // 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、IG_USER_ID、META_TOKEN）。
 // 每天台北 0:00 由 pg_cron（s109-social-daily）呼叫 ?refresh=1，抓一次存進 jjj.social_snapshots；平常只讀最新一筆快照。
-// 抓一年約 10～40 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
+// 抓 10 年約 30 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
 import { createClient } from "npm:@supabase/supabase-js@2";
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767", "http://127.0.0.1:8777"];
 const cors = (req: Request) => {
@@ -40,11 +40,11 @@ async function youtube(chParam: string | null) {
   const ch = (c.items || [])[0];
   if (!ch) return { error: "找不到頻道" };
   const up = ch.contentDetails?.relatedPlaylists?.uploads;
-  // 往回翻上傳清單，直到超過 365 天（最多 20 頁、1000 支）
-  const since = Date.now() - 365 * 864e5;
+  // 往回翻上傳清單，直到超過 10 年（最多 40 頁、2000 支）
+  const since = Date.now() - 120 * 30.4375 * 864e5;
   const vids: string[] = [];
   let tok = "", stop = false;
-  for (let pg = 0; up && pg < 20 && !stop; pg++) {
+  for (let pg = 0; up && pg < 40 && !stop; pg++) {
     const pl = await yt("playlistItems", { part: "contentDetails", playlistId: up, maxResults: "50", ...(tok ? { pageToken: tok } : {}) });
     for (const x of pl.items || []) {
       if (Date.parse(x.contentDetails.videoPublishedAt || "") < since) { stop = true; break; }
@@ -62,8 +62,9 @@ async function youtube(chParam: string | null) {
     });
   }
   all.sort((a, z) => Date.parse(z.at) - Date.parse(a.at));
-  // 依發布時間分 1／3／6／12 個月；觀看數是「到現在的累計」，不是那段期間內新增的觀看
-  const periods = [1, 3, 6, 12].map((m) => {
+  // 依發布時間分 1／3／6／12 個月、3／5／10 年；讚數不到觀看千分之一、觀看過萬的算「廣告投放」（推估，公開資料不標示）；觀看數是「到現在的累計」，不是那段期間內新增的觀看
+  const isAd = (x: any) => (x.views || 0) >= 10000 && (x.likes || 0) / x.views < 0.001;
+  const periods = [1, 3, 6, 12, 36, 60, 120].map((m) => {
     const from = Date.now() - m * 30.4375 * 864e5;
     const L = all.filter((x) => Date.parse(x.at) >= from);
     const sum = (k: string) => L.reduce((t, x) => t + (x[k] || 0), 0);
@@ -75,12 +76,14 @@ async function youtube(chParam: string | null) {
       avg: L.length ? Math.round(views / L.length) : 0, median: med,
       engage: views ? +((likes + comments) / views * 100).toFixed(2) : 0,
       shorts_views: S.reduce((t, x) => t + (x.views || 0), 0),
+      ad: (() => { const A = L.filter(isAd); return { videos: A.length, views: A.reduce((t, x) => t + (x.views || 0), 0) }; })(),
+      organic: (() => { const O = L.filter((x) => !isAd(x)), v = O.reduce((t, x) => t + (x.views || 0), 0), e = O.reduce((t, x) => t + (x.likes || 0) + (x.comments || 0), 0); return { videos: O.length, views: v, engage: v ? +(e / v * 100).toFixed(2) : 0 }; })(),
       top: [...L].sort((a, z) => (z.views || 0) - (a.views || 0)).slice(0, 3).map((x) => ({ id: x.id, title: x.title, at: x.at, views: x.views })),
     };
   });
   return {
     channel: { id, title: ch.snippet.title, handle: ch.snippet.customUrl || null, subs: ch.statistics.hiddenSubscriberCount ? null : n(ch.statistics.subscriberCount), views: n(ch.statistics.viewCount), videos: n(ch.statistics.videoCount) },
-    periods, recent: all.slice(0, 12), year: all,
+    periods, recent: all.slice(0, 12), videos: all, oldest: all.length ? all[all.length - 1].at : null,
   };
 }
 
