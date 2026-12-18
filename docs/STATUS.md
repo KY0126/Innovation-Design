@@ -13,6 +13,13 @@
 - 使用者選：Demo 也全走 Supabase、每位訪客一份示範資料（6 碼配對碼接手機與電腦）、同步做法 A 整份快照（上限 4MB、閒置 30 天刪除）。
 - 分工：前端 S112 同步小標與配對畫面（示意已給使用者）、後端 S113 sync.js（本機分支，未推送）、資料庫 sandbox 快照表草稿（等同意套用）、3D/AR 家的尺寸統一格式草稿。契約與順序：專案檔 integration/。
 
+## 12/18 19:35｜Demo 全走 Supabase 第 2 步：快照同步資料庫＋實用版擋匿名（雲端已套用，PR 等「合併」）
+- 依據：使用者 12/18 選「A 整份快照同步」（上限 4MB、閒置 30 天刪除），19:29 選「兩支都套用，並開 PR」。
+- 雲端 `20261218113336_jjj_demo_snapshot_sync`：`jjj.demo_sandboxes`／`demo_devices`／`demo_pair_codes`／`demo_pair_fails`，只能透過 5 支 rpc（`demo_sandbox_create`、`demo_snapshot_put`、`demo_snapshot_get`、`demo_pair_create`、`demo_pair_join`）存取；裝置密鑰只存 sha256；樂觀鎖、限流、6 碼配對 10 分鐘一次性；`realtime.send` 往公開頻道 `demo:<sandbox_id>` 只送版本號；pg_cron `jjj-demo-sandbox-cleanup` 每天台北 04:00 清除。
+- 雲端 `20261218113413_jjj_block_anonymous`：jjj 69 張表加 restrictive policy `no_anonymous`，`my_role()` 對匿名使用者回 null；收回 anon 對 `user_names`、`wish_support_counts` 的執行權限（`wish_count` 保留給公開揪心願頁）。注意：之後新建的 jjj 表要記得補這條 policy。
+- 驗證：本機 Postgres 16 跑過整套流程與限流；雲端用 anon 身分跑建立→上傳→配對→讀取（交易已還原，沒留資料），讀回 69/69 policy、權限正確。
+- 下一步：後端串的 sync.js 接線（第 3 步）。
+
 ## 12/18 09:00｜S105 揪夜安整合＋商品頁五格＋按鈕文字置中（PR #207，使用者已說「合併」）
 - 依據：示意 S105 v5（https://claude.ai/artifact/RPKXhsgU6pFzFnUuz1G9Lg）；使用者 12/18 選 A 子頁切換並說「一起掃描，一併修改，改完連同前面直接開PR，合併」。
 - 揪夜安頁 x35d：子頁切換（介紹｜選組合｜說明｜評價）＋上一段／下一段；選組合含原方案專區平面圖、評估建議、商品清單收合。方案專區 $3,752 拿掉。
