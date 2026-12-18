@@ -7,6 +7,11 @@
 
 
 
+## 0-S113. 12/18 20:10｜Demo 跨裝置同步：整份快照同步（PR #219 已合併 main e97d096）
+- 程式：`jiujujia/sync.js`（`window.JJJSYNC`：status、ver、last、pairCreate、pairJoin、reset；事件 `jjj-sync`、`jjj:sync`）、`jiujujia/store113.js`（後台 7 個 key 進 admin_docs）。雲端表與 rpc 見 migration `20261218113336_jjj_demo_snapshot_sync.sql`。
+- 新的後台層級 localStorage key 要跨裝置同步，就加進 store113.js 的 KEYS；家庭層級加進 store4.js 的 BIZ。
+- 本機跑 Playwright 要設 `launchOptions.executablePath: '/opt/pw-browsers/chromium'`；e2e 預設不連雲端。細節見 STATUS 同名段。
+
 ## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）
 - 程式：`jiujujia/adm-fx.js`（ADM80.initFX 掛在 adm-s80.js initBI 之後）；每頁渲染後依分頁補圖表與示範資料（T 對照表），原有內容全部保留。
 - 系統設定 10 分頁＝新 4（設定中心、自動化〔單一規則｜循環模組〕、AI 管理、整合）＋原 6；側欄 37 項（新增 培訓與系統›試點專案管理）；業績與分潤獨立頁（含夥伴費率表）；投資效益改名「損益試算（原投資效益）」。
