@@ -11,8 +11,19 @@
 - 已上線：S100 損益試算 #210、S106 數字靠右＋S107 LINE 官方帳號狀況 #211、S108 九大流程成效 #212、C13 line-insight #213（細節見 STATUS）。
 - S109 PR #214（使用者已說「全部照找完再合併」，換帳號時交給另一串合併）：`jiujujia/adm-sp.js`＝活動與文案 › 社群公開數據；Edge Function `supabase/functions/social-public`（YouTube Data API＋IG Business Discovery，只回公開彙總）；pg_cron 每天台北 0:00 存 `jjj.social_snapshots`；C13 已補例外。
 - 金鑰（使用者自己存在 Supabase secrets，不經手）：YOUTUBE_API_KEY、META_TOKEN（60 天長效，約 2027/2/16 到期：Graph Explorer → 權杖資訊 → 以存取權杖工具開啟 → 延長存取權杖）。IG 查詢用使用者的 IG 專業帳號 17841480752301467（掛粉專「揪居家 Demo」）；FB 粉專要審查，使用者決定先不送。
-- 還沒做：競品 IG 帳號（Meta 開發模式每小時上限，撞到 #4 就等一小時）。步驟：部署探測版 social-probe（候選帳號清單 → business_discovery 查）→ 把找到的帳號填進 social-public 的 PEERS.ig → 部署 repo 版 social-public（線上仍是 v13 舊 5 個競品）→ 叫 `?refresh=1`（今天那筆 IG 有錯會自動補抓）→ social-probe 改回 410。容器連不到 supabase.co，要用 SQL `net.http_get` 叫函式、讀 `net._http_response`。
+- 競品 IG（12/18 19:35，分支 `s109-ig` 疊在 PR #214 上，還沒開 PR）：META_TOKEN 12/18 19:00 過期，使用者已換新。帳號從各品牌官網頁尾連結找，再用 social-probe 驗證；PEERS.ig 共 19 個，YouTube 補順發、HOLA。找不到 IG：大同、日立、大金、Dyson、地標、momo、家樂福（改名萬家福）、櫻花、特力屋。social-public v16 已部署；social-probe 已改回 410（v12）。
+- 19:31 的 `?refresh=1` 撞到 Meta 每小時上限（#4），今天快照多數競品 IG 是錯誤；約一小時後要再補抓一次（把今天那筆 body.instagram.error 設值再叫 ?refresh=1），不然就等每天 0:00 排程。
+- 20:45 已補抓成功：19 個競品 IG 都有粉絲數、沒有錯誤（全國電子 IG 7,525）。後台拿掉「Facebook 粉專 先不接」（使用者：FB、Threads 不討論）；「什麼時候發」熱圖數字置中。PR 217 CI 綠，等使用者確認介面再合併（#217→#214→main）。
+- Threads：帳號名＝IG 帳號名。查別人的 Threads 數字要另用 Threads API（profile_lookup＋threads_profile_discovery），一般權限只能查 Meta 自家帳號，要過 App Review，目前沒做。
+- META_TOKEN 新權杖到期日以 Meta 權杖偵錯工具為準；過期時所有 IG 回 #190，畫面沿用舊快照。
 - 下一個新編號 S110。
+
+## 0-同步. 12/18 19:35｜Demo 全走 Supabase、五串分工；S110 專案管理已上線
+- 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
+- 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
+- 資料庫（PR #218 已合併 65b2a2f，雲端已套用）：快照同步 4 表＋5 支 rpc＋每天清除閒置 30 天；jjj 69 張表擋匿名使用者、收回 anon 對 user_names、wish_support_counts 的執行權（wish_count 保留給公開揪心願頁）。之後新建 jjj 表要補 no_anonymous policy。
+- 後端 S113（本機分支未推送）：sync.js 整份快照同步（jjj-sync 事件、JJJSYNC.pairCreate／pairJoin）、store113.js 把後台設定與預約、常見問題存進 admin_docs。
+- 編號：S110＝後台專案管理（PR #215 已合併 c52df51，`adm-pm.js`，存 `jjj_pm`）；S111＝3D/AR 串；S112＝前端同步畫面；S113＝後端 sync.js 快照同步。
 
 ## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）
 - 程式：`jiujujia/adm-fx.js`（ADM80.initFX 掛在 adm-s80.js initBI 之後）；每頁渲染後依分頁補圖表與示範資料（T 對照表），原有內容全部保留。

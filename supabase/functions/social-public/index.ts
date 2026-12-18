@@ -20,35 +20,39 @@ const IG_NAME = "elife_mall";       // 全國電子 IG（12/18 K.Y. 提供 insta
 const CATS = ["電腦資訊", "手機通訊", "大型家電", "視聽娛樂", "冷暖空調", "廚房衛浴", "季節家電", "生活家電", "健康美容", "生活百貨"];
 // 競品（12/18 K.Y.「照這個模式去做」）：group store＝實體通路（跟全國電子最像）、brand＝品牌與電商（規模差很多，只當參考）
 // YouTube 頻道用 search 找到後寫死編號；IG 帳號用 Business Discovery 測通才填（null＝沒有或還沒測）
+// 12/18 19:15 social-probe v8 查 56 個候選：新增 IKEA、蝦皮、林內、小米
+// 12/18 19:30 第二輪：帳號取自各品牌官網頁尾連結，再用 social-probe v11 驗證（帳號名稱都對得上品牌）：新增屈臣氏、康是美、寶雅、好市多、HOLA、原價屋、欣亞、Studio A、中華電信、傑昇、酷澎；
+//   順發、HOLA 的 YouTube 也從官網補上。官網沒掛、猜也找不到的：大同、日立、大金、Dyson、地標、momo、家樂福（已改名萬家福）、櫻花、特力屋
+// Threads 帳號名稱和 IG 相同；查別人的 Threads 要另申請 Threads API 權杖＋threads_profile_discovery，一般權限只能查 Meta 自家帳號、要過審查才能查競品，先不抓
 const PEERS: { key: string; brand: string; group: "self" | "store" | "brand"; cats: string[]; yt: string | null; ig: string | null }[] = [
   { key: "elife_sub", brand: "全國電子（抖出你的全國魂）", group: "self", cats: [], yt: "UCdtyG1DF3gKtK6mxS91CUYw", ig: null },
   { key: "tk3c", brand: "燦坤", group: "store", cats: ["電腦資訊", "大型家電", "視聽娛樂", "冷暖空調", "生活家電"], yt: "UCcUvfyoDHgkavCt4e4dK1Gg", ig: "tk3c_taiwan" },
-  { key: "sunfar", brand: "順發", group: "store", cats: ["電腦資訊"], yt: null, ig: "sunfar3c" },
-  { key: "coolpc", brand: "原價屋", group: "store", cats: ["電腦資訊"], yt: "UCXzaGpgOA4Du1OzWQejxC4Q", ig: null },
-  { key: "sinya", brand: "欣亞數位", group: "store", cats: ["電腦資訊"], yt: "UCGHysm4ODV2o6upZH5USIXw", ig: null },
+  { key: "sunfar", brand: "順發", group: "store", cats: ["電腦資訊"], yt: "UCH4-cd0PkEJg9fjFSn4KZUA", ig: "sunfar3c" },
+  { key: "coolpc", brand: "原價屋", group: "store", cats: ["電腦資訊"], yt: "UCXzaGpgOA4Du1OzWQejxC4Q", ig: "twcoolpc" },
+  { key: "sinya", brand: "欣亞數位", group: "store", cats: ["電腦資訊"], yt: "UCGHysm4ODV2o6upZH5USIXw", ig: "sinya_3c" },
   { key: "senao", brand: "神腦", group: "store", cats: ["手機通訊"], yt: "UCUR0yPZFOmf7maQWGlA6q2w", ig: "senao_tw" },
-  { key: "jyes", brand: "傑昇通信", group: "store", cats: ["手機通訊"], yt: "UC--odB45DVJCfmzkM7twVjg", ig: null },
+  { key: "jyes", brand: "傑昇通信", group: "store", cats: ["手機通訊"], yt: "UC--odB45DVJCfmzkM7twVjg", ig: "jason.is.your.friend" },
   { key: "landtop", brand: "地標網通", group: "store", cats: ["手機通訊"], yt: "UCf4Zb7FlgYbSvIB3wbdBOPg", ig: null },
-  { key: "cht", brand: "中華電信", group: "store", cats: ["手機通訊"], yt: "UCmwrcq1gUOfodbYVkwWAmjA", ig: null },
+  { key: "cht", brand: "中華電信", group: "store", cats: ["手機通訊"], yt: "UCmwrcq1gUOfodbYVkwWAmjA", ig: "cht_official" },
   { key: "tatung", brand: "大同 3C", group: "store", cats: ["大型家電", "冷暖空調"], yt: "UCoDbcj9LB8hD8DjWjWE-5jQ", ig: null },
-  { key: "costco", brand: "好市多", group: "store", cats: ["大型家電", "視聽娛樂", "季節家電"], yt: "UCmLAU6JkcB0K0hcmJnzLb0A", ig: null },
-  { key: "studioa", brand: "Studio A", group: "store", cats: ["視聽娛樂", "電腦資訊"], yt: "UCxjTGtC3U2i_olDygAhXmBQ", ig: null },
+  { key: "costco", brand: "好市多", group: "store", cats: ["大型家電", "視聽娛樂", "季節家電"], yt: "UCmLAU6JkcB0K0hcmJnzLb0A", ig: "costco.taiwan" },
+  { key: "studioa", brand: "Studio A", group: "store", cats: ["視聽娛樂", "電腦資訊"], yt: "UCxjTGtC3U2i_olDygAhXmBQ", ig: "studioa.apple" },
   { key: "carrefour", brand: "家樂福", group: "store", cats: ["季節家電"], yt: null, ig: null },
   { key: "testrite", brand: "特力屋", group: "store", cats: ["廚房衛浴", "生活百貨"], yt: "UCV2Y0KrSXs_hGu8pjrODSSw", ig: null },
-  { key: "hola", brand: "HOLA", group: "store", cats: ["廚房衛浴"], yt: null, ig: null },
-  { key: "watsons", brand: "屈臣氏", group: "store", cats: ["健康美容"], yt: "UC0GK3catH4iYh0FsNk6w12A", ig: null },
-  { key: "cosmed", brand: "康是美", group: "store", cats: ["健康美容"], yt: "UChxPeepBxEzY9pnT4_DsQbg", ig: null },
-  { key: "poya", brand: "寶雅", group: "store", cats: ["健康美容", "生活百貨"], yt: "UCVLisV0OPqm96gLG4JVcZLg", ig: null },
-  { key: "ikea", brand: "IKEA", group: "store", cats: ["生活百貨"], yt: "UC1_smvBtFP2C-f9_DHn-rYw", ig: null },
+  { key: "hola", brand: "HOLA", group: "store", cats: ["廚房衛浴"], yt: "UCCRNZSyRuflFqKc0RN39BKg", ig: "hola.taiwan" },
+  { key: "watsons", brand: "屈臣氏", group: "store", cats: ["健康美容"], yt: "UC0GK3catH4iYh0FsNk6w12A", ig: "watsonstaiwan" },
+  { key: "cosmed", brand: "康是美", group: "store", cats: ["健康美容"], yt: "UChxPeepBxEzY9pnT4_DsQbg", ig: "cosmedtw" },
+  { key: "poya", brand: "寶雅", group: "store", cats: ["健康美容", "生活百貨"], yt: "UCVLisV0OPqm96gLG4JVcZLg", ig: "poyabeauty" },
+  { key: "ikea", brand: "IKEA", group: "store", cats: ["生活百貨"], yt: "UC1_smvBtFP2C-f9_DHn-rYw", ig: "ikea_taiwan" },
   { key: "pchome", brand: "PChome 24h", group: "brand", cats: ["電腦資訊"], yt: "UCb2aGEzl5Ki5juwPolnC-PA", ig: "pchome24h" },
-  { key: "shopee", brand: "蝦皮", group: "brand", cats: ["手機通訊"], yt: "UC9wQHnWHsAzv6TRdG4R86Kg", ig: null },
+  { key: "shopee", brand: "蝦皮", group: "brand", cats: ["手機通訊"], yt: "UC9wQHnWHsAzv6TRdG4R86Kg", ig: "shopee_tw" },
   { key: "momo", brand: "momo", group: "brand", cats: ["視聽娛樂"], yt: "UCz-jZx_QgmZE-sv72CNeeHg", ig: null },
-  { key: "coupang", brand: "酷澎", group: "brand", cats: ["生活百貨"], yt: "UCNCspi7LzWrif84Zx2Uc1ow", ig: null },
+  { key: "coupang", brand: "酷澎", group: "brand", cats: ["生活百貨"], yt: "UCNCspi7LzWrif84Zx2Uc1ow", ig: "coupangtaiwan" },
   { key: "hitachi", brand: "日立家電", group: "brand", cats: ["大型家電", "冷暖空調"], yt: "UCxlZn4nsK1PBEdbEpqWYGAg", ig: null },
   { key: "daikin", brand: "大金空調", group: "brand", cats: ["冷暖空調"], yt: "UClYaM82-RoH_yrx1K_ANWbQ", ig: null },
   { key: "sakura", brand: "櫻花", group: "brand", cats: ["廚房衛浴"], yt: "UCUqpw-Us1KWHsDbgstfjWGA", ig: null },
-  { key: "rinnai", brand: "林內", group: "brand", cats: ["廚房衛浴"], yt: "UCUNE_xneekSCLE382b1YhFg", ig: null },
-  { key: "xiaomi", brand: "小米台灣", group: "brand", cats: ["季節家電", "生活家電"], yt: "UCT4eAtNMoRjs4SKf_YrpoeQ", ig: null },
+  { key: "rinnai", brand: "林內", group: "brand", cats: ["廚房衛浴"], yt: "UCUNE_xneekSCLE382b1YhFg", ig: "rinnai_tw" },
+  { key: "xiaomi", brand: "小米台灣", group: "brand", cats: ["季節家電", "生活家電"], yt: "UCT4eAtNMoRjs4SKf_YrpoeQ", ig: "xiaomi.taiwan" },
   { key: "dyson", brand: "Dyson", group: "brand", cats: ["生活家電"], yt: null, ig: null },
 ];
 const MONTHS = [1, 3, 6, 12, 36, 60, 120];
