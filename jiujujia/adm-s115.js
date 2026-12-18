@@ -1,7 +1,7 @@
 // 揪居家｜S115 分析工作區加社群資料（12/18 使用者「照這樣改完，開 PR 後自動合併」，示意 分析工作區_1～9）
 // 「數據分析 › 分析工作區」上方加「資料」切換：門市評估（原本的）／YouTube hashtag／IG hashtag／貼文內文／留言輿情／競品 IG／競品 YouTube。
 // 只讀 Edge Function social-public 的公開數字（每天台北 0:00 快照），放記憶體，不寫 localStorage、不走 sync.js。
-// 貼文內文、留言、IG 每則 hashtag 要等資料庫 social_posts／social_comments 回補後才有，先顯示「補抓後顯示」，不放示範數字。
+// 貼文內文讀 social-public ?posts=1（逐則，資料庫 social_posts）；留言讀 ?comments=1，Demo 只回彙總、不列逐則與留言者。IG 每則 hashtag 等 META_TOKEN 換新後補抓。
 (function () {
   const A = window.ADM80 = window.ADM80 || {};
   const URL = 'https://mmownoqzrhvgguxpukgl.supabase.co/functions/v1/social-public';
@@ -32,6 +32,11 @@
     fetch(URL).then(r => r.json()).then(j => { D = j && j.ok ? j : null; err = D ? '' : '讀不到社群公開數據'; }).catch(() => { err = '讀不到社群公開數據（網路或權限）'; })
       .finally(() => { loading = false; if (A.biRerender) A.biRerender(); });
   };
+  // 逐則貼文（social-public v17 ?posts=1）與留言彙總（?comments=1，Demo 只回彙總）
+  let PO = null, CM = null; const busy = {};
+  const get = (k, q, set) => { if (busy[k]) return; busy[k] = 1; fetch(URL + q).then(r => r.json()).then(j => set(j && j.ok ? j : { err: '讀不到資料' })).catch(() => set({ err: '讀不到資料（網路或權限）' })).finally(() => { busy[k] = 0; if (A.biRerender) A.biRerender(); }); };
+  const KW = ['開箱', '教學', '怎麼選', '必看', '懶人包', '推薦', '比較', '折', '優惠', '破盤', '限時', '抽', '開幕', '店長', '師傅', '專業', '知識', '省電', '節能', '清洗', '保養', '送禮', 'AI', '原來', '注意'];
+  const FE = [['問句（標題有「？」）', t => /[？?]/.test(t)], ['標題有數字', t => /\d/.test(t)], ['標題 20 字內', t => [...t].length <= 20], ['標題有表情符號', t => /\p{Extended_Pictographic}/u.test(t)], ['3 個以上 hashtag', t => (t.match(/#/g) || []).length >= 3]];
   A.css && A.css(`
 .s115 .src{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}.s115 .src button{border:0;border-left:1px solid var(--line);background:#fff;padding:6px 12px;font-size:13px;cursor:pointer}
 .s115 .src button:first-child{border-left:0}.s115 .src button[aria-pressed=true]{background:#8f5d8a;color:#fff;font-weight:700}
@@ -137,6 +142,41 @@ ${bc}${main}${thru}</div>${panes}</div>`;
   // ---------- 補抓後才有 ----------
   const waitView = (what, lines) => `<div class="panel"><div class="ph">${esc(what)} <small>補抓後顯示</small></div><div class="pb"><div class="empty"><b>還沒有資料</b><br>${lines.map(esc).join('<br>')}</div></div></div>`;
 
+
+  // ---------- 貼文內文（逐則） ----------
+  const textView = () => {
+    if (!PO) { get('po', '?posts=1&acct=elife&src=yt&limit=1000', j => { PO = j; }); return '<div class="panel pb c-mu">貼文內文載入中…</div>'; }
+    if (PO.err) return `<div class="panel pb c-mu">${esc(PO.err)}</div>`;
+    const ps = (PO.posts || []).filter(p => S.ad[p.is_ad_est ? '推估廣告' : '自然內容']);
+    if (!ps.length) return waitView('貼文內文分析', ['還沒有逐則資料，回補完成後會出現。']);
+    const avgV = L => L.length ? L.reduce((a, p) => a + (p.views || 0), 0) / L.length : 0, base = avgV(ps);
+    const ratio = r => `<span style="color:${r >= 1 ? '#D20A3C' : '#0a8a4a'};font-weight:700">${r >= 1 ? '▲' : '▼'} ${f(r, r < 0.1 ? 2 : 1)} 倍</span>`;
+    const txt = p => (p.title || '') + '\n' + (p.body || '');
+    const kw = KW.map(k => { const L = ps.filter(p => txt(p).includes(k)); return { k, L, a: avgV(L) }; }).filter(x => x.L.length >= 3).sort((a, b) => b.a - a.a);
+    const fe = FE.map(([n, fn]) => { const y = ps.filter(p => fn(p.title || '')), no = ps.filter(p => !fn(p.title || '')); return { n, y: y.length, a: avgV(y), b: avgV(no) }; });
+    const cats = {}; ps.forEach(p => { const c = p.product_cat || '未分類'; (cats[c] = cats[c] || []).push(p); });
+    const sel = S.kw ? (kw.find(x => x.k === S.kw) || {}).L || [] : [];
+    const top = kw[0], low = kw[kw.length - 1];
+    return `<div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px">
+<div class="panel" style="grid-column:span 7"><div class="ph">內文關鍵字 × 觀看 <small>全國電子 YouTube ${f(ps.length)} 支（標題＋說明欄）；跟整體平均 ${wan(Math.round(base))} 比；3 支以上才列；點關鍵字看影片</small></div><div class="pb"><table class="t"><thead><tr><th>關鍵字</th><th class="r">影片</th><th class="r">平均觀看</th><th class="r">比整體平均</th></tr></thead><tbody>${kw.map(x => `<tr${S.kw === x.k ? ' style="background:#f6eef7"' : ''}><td><span class="rl" data-s115-kw="${esc(x.k)}">${esc(x.k)}</span></td><td class="r">${x.L.length}</td><td class="r">${wan(Math.round(x.a))}</td><td class="r">${ratio(x.a / base)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="panel" style="grid-column:span 5"><div class="ph">寫法比較 <small>有這種寫法的平均觀看 ÷ 沒有的</small></div><div class="pb"><table class="t"><thead><tr><th>寫法</th><th class="r">影片</th><th class="r">有 vs 沒有</th></tr></thead><tbody>${fe.map(x => `<tr><td>${esc(x.n)}</td><td class="r">${x.y}</td><td class="r">${x.b ? ratio(x.a / x.b) : '—'}</td></tr>`).join('')}</tbody></table>
+<div class="note" style="margin-top:10px;line-height:1.8"><b>揪揪寫法建議</b><br>${top ? `內文提到「${esc(top.k)}」的影片，平均觀看是整體的 ${f(top.a / base, 1)} 倍，可以多做這類主題。` : ''}${low && low !== top ? `<br>「${esc(low.k)}」只有整體的 ${f(low.a / base, low.a / base < 0.1 ? 2 : 1)} 倍，建議換個說法或搭配實用內容。` : ''}<br><span class="c-mu">只看觀看數相關，不代表因果；揪揪只給建議，由行銷決定。</span></div></div></div>
+<div class="panel" style="grid-column:span 12"><div class="ph">依內文判斷的商品種類 <small>資料庫 product_cat（標題＋說明欄規則）</small></div><div class="pb"><table class="t"><thead><tr><th>商品種類</th><th class="r">影片</th><th class="r">平均觀看</th><th class="r">比整體平均</th></tr></thead><tbody>${Object.entries(cats).sort((a, b) => b[1].length - a[1].length).map(([c, L]) => `<tr><td>${esc(c)}</td><td class="r">${L.length}</td><td class="r">${wan(Math.round(avgV(L)))}</td><td class="r">${ratio(avgV(L) / base)}</td></tr>`).join('')}</tbody></table></div></div>
+${S.kw ? `<div class="panel" style="grid-column:span 12"><div class="ph">提到「${esc(S.kw)}」的影片 <small>${sel.length} 支，依觀看排序</small> <button class="b" data-s115-kw="" style="margin-left:auto">收起</button></div><div class="pb"><table class="t"><thead><tr><th>上架</th><th>標題</th><th>商品種類</th><th class="r">觀看</th><th class="r">讚</th></tr></thead><tbody>${sel.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 50).map(p => `<tr><td>${esc((p.at || '').slice(0, 10))}</td><td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(p.title)}</a></td><td>${esc(p.product_cat || '')}</td><td class="r">${f(p.views)}</td><td class="r">${f(p.likes)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}</div>`;
+  };
+  // ---------- 留言輿情（Demo 只看彙總） ----------
+  const cmView = () => {
+    if (!CM) { get('cm', '?comments=1&acct=elife', j => { CM = j; }); return '<div class="panel pb c-mu">留言彙總載入中…</div>'; }
+    if (CM.err) return `<div class="panel pb c-mu">${esc(CM.err)}</div>`;
+    const sm = CM.summary || {}, se = sm.by_sentiment || {}, tp = Object.entries(sm.by_topic || {}).sort((a, b) => b[1] - a[1]);
+    const tot = CM.total || 0, mx = Math.max(1, ...Object.values(se));
+    const COL = { 正面: '#D20A3C', 中立: '#9a8f98', 負面: '#0a8a4a', 未分類: '#d9d2d8' };
+    return `<div class="panel"><div class="ph">留言輿情 <small>全國電子 YouTube 已抓 ${f(tot)} 則留言｜Demo 只看彙總，不列逐則與留言者</small></div><div class="pb">
+<div class="note" style="margin:0 0 6px">情緒分布</div>${['正面', '中立', '負面', '未分類'].map(k => `<div style="display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center;font-size:13px;margin:4px 0"><span>${k}</span><span style="background:#f1eef2;border-radius:4px;height:14px"><i style="display:block;height:14px;border-radius:4px;background:${COL[k]};width:${(se[k] || 0) / mx * 100}%"></i></span><b style="text-align:right">${f(se[k] || 0)}</b></div>`).join('')}
+<div class="note" style="margin:12px 0 6px">主題</div>${tp.length ? tp.map(([k, v]) => `<span class="chip" style="margin:0 6px 6px 0">${esc(k)} ${f(v)}</span>`).join('') : '<span class="c-mu" style="font-size:13px">還沒分類（分類規則補上後顯示）</span>'}
+<div class="empty" style="margin-top:12px">${esc(CM.note || '逐則留言只在實用版後台登入後提供')}</div></div></div>`;
+  };
+
   // ---------- 競品 ----------
   const accts = kind => {
     const self = kind === 'ig' ? { key: 'elife', brand: '全國電子', group: 'self', instagram: D.instagram } : { key: 'elife', brand: '全國電子', group: 'self', youtube: D.youtube };
@@ -179,8 +219,8 @@ ${bc}${main}${thru}</div>${panes}</div>`;
     if (['yt', 'ig', 'peerig', 'peeryt'].includes(S.src)) { if (!D) { load(); return `<div class="panel pb c-mu">${err ? esc(err) : '社群公開數據載入中…'}</div>`; } }
     if (S.src === 'yt') return ytView();
     if (S.src === 'ig') return igView();
-    if (S.src === 'text') return waitView('貼文內文分析', ['要等資料庫 social_posts 建好、回補 10 年貼文內文後才有。', '之後這裡會有：內文關鍵字 × 觀看、寫法比較（問句、表情符號、字數）、揪揪寫法建議、依內文判斷商品種類與型號。']);
-    if (S.src === 'cm') return waitView('留言輿情', ['要等資料庫 social_comments 建好、開始抓留言後才有（留言者只存代碼，不存帳號名稱）。', '之後這裡會有：各帳號情緒、主題 × 情緒、負面留言清單、揪揪輿情摘要。', 'IG 留言只能讀全國電子自己的帳號（要授權）；競品 IG 留言不抓。']);
+    if (S.src === 'text') return textView();
+    if (S.src === 'cm') return cmView();
     if (S.src === 'peerig') return igPeerView();
     if (S.src === 'peeryt') return ytPeerView();
     return '';
@@ -214,6 +254,7 @@ ${bc}${main}${thru}</div>${panes}</div>`;
     if (g('[data-s115-per]', el => { S.per = +el.dataset.s115Per; })) return;
     if (g('[data-s115-acc]', el => { const k = el.dataset.s115Acc; const L = S.acc || null; S.acc = !L ? [k] : L.includes(k) ? (L.length > 1 ? L.filter(x => x !== k) : null) : L.concat(k); })) return;
     if (g('[data-s115-accall]', () => { S.acc = null; })) return;
+    if (g('[data-s115-kw]', el => { const k = el.dataset.s115Kw; S.kw = k && S.kw !== k ? k : ''; })) return;
   });
   document.addEventListener('change', e => {
     const t = e.target; if (!t.closest || !t.closest('.s115')) return;
