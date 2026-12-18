@@ -123,17 +123,23 @@ async function youtube(id: string | null, full: boolean) {
 async function instagram(name: string, full: boolean) {
   const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = (Deno.env.get("META_TOKEN") || "").replace(/\s+/g, "");
   if (!tk) return { error: "META_TOKEN 還沒設定" };
-  // Business Discovery 一次最多拿一頁貼文，用 after 游標往回翻，最多 40 頁、直到超過 10 年
+  // Business Discovery 一次最多拿一頁貼文，用 after 游標往回翻，最多 60 頁、直到超過 10 年
   // caption 只拿來數 hashtag，不存原文
   const since = TEN_Y();
-  let acc: any = null, after = "";
+  let acc: any = null, after = "", lim = 100, partial: string | null = null;
   const posts: any[] = [], seen = new Set<string>();
-  for (let pg = 0; pg < 40; pg++) {
-    const media = `media${after ? `.after(${after})` : ""}.limit(100){id,timestamp,media_type,media_product_type,like_count,comments_count,permalink${full ? ",caption" : ""}}`;
+  for (let pg = 0, tries = 0; pg < 60; pg++) {
+    const media = `media${after ? `.after(${after})` : ""}.limit(${lim}){id,timestamp,media_type,media_product_type,like_count,comments_count,permalink${full ? ",caption" : ""}}`;
     const f = `business_discovery.username(${name}){username,name,followers_count,media_count,${media}}`;
     const r = await fetch(`https://graph.facebook.com/v27.0/${uid}?` + new URLSearchParams({ fields: f, access_token: tk }));
     const j = await r.json();
-    if (!r.ok) { if (!acc) return { error: "Instagram " + r.status + " " + (j.error?.message || "") }; break; }
+    // 中途出錯（多半是回傳太大）就把每頁減半重試同一頁，3 次都不行才停，並標示資料不完整
+    if (!r.ok) {
+      if (!acc) return { error: "Instagram " + r.status + " " + (j.error?.message || "") };
+      if (++tries <= 3) { lim = Math.max(25, lim >> 1); pg--; await new Promise((ok) => setTimeout(ok, 1500)); continue; }
+      partial = "Instagram " + r.status + " " + (j.error?.message || ""); break;
+    }
+    tries = 0;
     const b = j.business_discovery || {};
     acc = acc || { username: b.username, name: b.name, followers: b.followers_count ?? null, posts: b.media_count ?? null };
     const D = b.media?.data || [];
@@ -159,7 +165,7 @@ async function instagram(name: string, full: boolean) {
     return { months: m, posts: L.length, likes, comments, per_post: +per.toFixed(1), per_week: +(L.length / (m * 30.4375 / 7)).toFixed(1), engage: acc?.followers ? +(per / acc.followers * 100).toFixed(2) : 0, by_type: by };
   });
   const oldest = posts.length ? posts[posts.length - 1].at : null;
-  if (!full) return { account: acc, periods, oldest };
+  if (!full) return { account: acc, periods, oldest, partial };
   // 深挖（只給全國電子）：近 12 個月熱圖、各類型平均互動、hashtag 排行、Top 10
   const Y = posts.filter((x) => Date.parse(x.at) >= fromM(12));
   const types: Record<string, { posts: number; per_post: number }> = {};
@@ -170,18 +176,22 @@ async function instagram(name: string, full: boolean) {
   const hashtags = Object.entries(tg).filter(([, v]) => v.posts >= 3).map(([tag, v]) => ({ tag, posts: v.posts, per_post: +(v.e / v.posts).toFixed(1) })).sort((a, b) => b.posts - a.posts).slice(0, 20);
   const strip = (x: any) => ({ at: x.at, type: x.type, likes: x.likes, comments: x.comments, link: x.link });
   return {
-    account: acc, periods, oldest, recent: posts.slice(0, 12).map(strip), posts: posts.map(strip),
+    account: acc, periods, oldest, partial, recent: posts.slice(0, 12).map(strip), posts: posts.map(strip),
     deep: { heat: heat(Y, eng), types, hashtags, top: [...Y].sort((a, b) => eng(b) - eng(a)).slice(0, 10).map(strip) },
   };
 }
 
 // 競品：同樣的期間彙總，YouTube 也分廣告／自然
-async function peers() {
-  return await Promise.all(PEERS.map(async (p) => ({
-    key: p.key, brand: p.brand,
-    youtube: p.yt ? await youtube(p.yt, false).catch((e) => ({ error: String(e.message || e) })) : null,
-    instagram: p.ig ? await instagram(p.ig, false).catch((e) => ({ error: String(e.message || e) })) : null,
-  })));
+// IG 一個一個抓，避免同時打太多次被 Meta 限流
+const err = (e: any) => ({ error: String(e?.message || e) });
+async function fetchLive() {
+  const ytP = Promise.all([youtube(null, true).catch(err), ...PEERS.map((p) => (p.yt ? youtube(p.yt, false).catch(err) : Promise.resolve(null)))]);
+  const igMain = await instagram(IG_NAME, true).catch(err);
+  const igPeers: any[] = [];
+  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false).catch(err) : null);
+  const [y, ...yPeers] = await ytP;
+  const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, youtube: yPeers[i], instagram: igPeers[i] }));
+  return { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: igMain, peers };
 }
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
@@ -189,10 +199,6 @@ const tpeDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10
 let HIST: any[] = [];
 const json2 = (req: Request, body: any, prev: any) => json(req, 200, { ...body, daily: HIST, snapshot_day: body.snapshot_day, prev_day: prev?.day || null, prev: prev ? { subs: prev.body?.youtube?.channel?.subs ?? null, views: prev.body?.youtube?.channel?.views ?? null, videos: prev.body?.youtube?.channel?.videos ?? null } : null });
 
-async function fetchLive() {
-  const [y, i, p] = await Promise.all([youtube(null, true).catch((e) => ({ error: String(e.message || e) })), instagram(IG_NAME, true).catch((e) => ({ error: String(e.message || e) })), peers().catch((e) => [{ error: String(e.message || e) }])]);
-  return { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: i, peers: p };
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
