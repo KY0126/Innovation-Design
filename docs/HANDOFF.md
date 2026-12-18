@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/18 09:15）
+# 揪居家｜最新交接（2026/12/18 18:35）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -6,6 +6,13 @@
 ---
 
 
+
+## 0-S109. 12/18 18:35｜社群公開數據＋S100～S108 後台（換帳號前）
+- 已上線：S100 損益試算 #210、S106 數字靠右＋S107 LINE 官方帳號狀況 #211、S108 九大流程成效 #212、C13 line-insight #213（細節見 STATUS）。
+- S109 PR #214（使用者已說「全部照找完再合併」，換帳號時交給另一串合併）：`jiujujia/adm-sp.js`＝活動與文案 › 社群公開數據；Edge Function `supabase/functions/social-public`（YouTube Data API＋IG Business Discovery，只回公開彙總）；pg_cron 每天台北 0:00 存 `jjj.social_snapshots`；C13 已補例外。
+- 金鑰（使用者自己存在 Supabase secrets，不經手）：YOUTUBE_API_KEY、META_TOKEN（60 天長效，約 2027/2/16 到期：Graph Explorer → 權杖資訊 → 以存取權杖工具開啟 → 延長存取權杖）。IG 查詢用使用者的 IG 專業帳號 17841480752301467（掛粉專「揪居家 Demo」）；FB 粉專要審查，使用者決定先不送。
+- 還沒做：競品 IG 帳號（Meta 開發模式每小時上限，撞到 #4 就等一小時）。步驟：部署探測版 social-probe（候選帳號清單 → business_discovery 查）→ 把找到的帳號填進 social-public 的 PEERS.ig → 部署 repo 版 social-public（線上仍是 v13 舊 5 個競品）→ 叫 `?refresh=1`（今天那筆 IG 有錯會自動補抓）→ social-probe 改回 410。容器連不到 supabase.co，要用 SQL `net.http_get` 叫函式、讀 `net._http_response`。
+- 下一個新編號 S110。
 
 ## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）
 - 程式：`jiujujia/adm-fx.js`（ADM80.initFX 掛在 adm-s80.js initBI 之後）；每頁渲染後依分頁補圖表與示範資料（T 對照表），原有內容全部保留。
