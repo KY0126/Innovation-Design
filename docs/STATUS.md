@@ -26,6 +26,7 @@
 - 新檔 jiujujia/adm-sp.js：「活動與文案」加「社群公開數據」分頁（歸因旁）；讀 Edge Function social-public（每天台北 0:00 存一筆快照）。期間 1／3／6／12 月、3／5／10 年；全國電子：重點卡、廣告與自然（門檻存本機 jjj_sp 可調）、什麼時候發熱圖、影片長度、IG 形式、hashtag、YouTube／IG Top 10（標題可點，≤3 分開 Shorts）、揪揪草稿、每日成長；競品對照：10 類商品篩選、實體通路／品牌與電商兩組、加減競品。
 - Edge Function supabase/functions/social-public（repo 版含 29 個競品分組，競品 IG 只抓 13 個月）；金鑰 YOUTUBE_API_KEY、META_TOKEN（2027/2/16 到期）只在 Supabase secrets。
 - CLAUDE.md C13 補 social-public 例外（使用者同意）。原檔封存 舊版/2026-12-18_S109前/；e2e tests/s109social.spec.js 4 項。
+- 還沒做：競品 IG 帳號（18:25 試探測撞到 Meta 每小時上限）。repo 版函式還沒部署（線上仍是 v13 舊 5 個競品）；下一步：等上限解除後部署探測函式 social-probe 找帳號 → 填進 PEERS 的 ig → 部署 social-public → 叫 ?refresh=1 → social-probe 改回 410。
 
 ## 12/18 15:10｜S108 九大流程成效（PR #212 已合併 main b70b042，Pages 部署成功）
 - 示意 /mnt/project-files/s108-1218/S108_九大流程成效_示意_v2；截圖 S108_實作截圖/。
