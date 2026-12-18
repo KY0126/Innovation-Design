@@ -4,7 +4,7 @@
 // 規則：留言者只存 HMAC 代碼（salt 見下），不存帳號名；IG 留言只能讀自家授權帳號，競品不爬，所以這裡只抓 YouTube 留言。
 // 只接受 pg_cron 帶 x-collect-key 呼叫。呼叫鑰匙與留言者代碼的 salt 都是隨機值，存在 Supabase Vault（social_collect_key、commenter_salt），
 // 用只給 service_role 的 jjj.social_collect_cfg() 讀，不進 GitHub（12/18 使用者選搬到 Vault）；API 金鑰照舊只在 Supabase secrets（YOUTUBE_API_KEY、META_TOKEN）。
-// 用法：?job=yt|ig|cm&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
+// 用法：?job=yt|ig|cm|cls&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const IG_SELF = "17841480752301467";
@@ -55,6 +55,17 @@ const tagsOf = (t: string) => [...new Set(String(t || "").match(/#[^\s#.,!?，�
 const secs = (d: string) => { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ""); return m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : null; };
 const n = (x: any) => (x == null ? null : +x);
 const isAd = (v: number | null, l: number | null) => (v || 0) >= 10000 && (l || 0) / (v || 1) < 0.001;
+
+// 留言情緒與主題：先用關鍵字規則（與分析工作區輿情示意同一套），之後可換 AI；分不出的情緒算「中立」、主題算「其他」
+const NEG = /爛|差勁|很差|太差|失望|生氣|客訴|騙|坑|退貨|退款|壞掉|故障|不推|垃圾|態度|等很久|拖|貴死|雷|後悔|不會再|爛透|噁心|無言|誇張|不爽|投訴/;
+const POS = /讚|推推|推薦|好用|感謝|謝謝|喜歡|超棒|很棒|好棒|優秀|划算|便宜|專業|貼心|滿意|愛了|好看|實用|厲害|必買|值得/;
+const TOPIC: [string, RegExp][] = [
+  ["售後維修", /維修|保固|故障|壞|送修|報修|客服/], ["配送安裝", /安裝|配送|送貨|到貨|師傅|施工|搬/],
+  ["門市服務", /門市|店員|店長|服務|態度|排隊|現場/], ["價格優惠", /價格|價錢|多少錢|優惠|折|便宜|貴|特價|活動|抽獎|贈品|點數/],
+  ["商品詢問", /\?|？|請問|想問|哪裡買|有沒有|可以嗎|差在|推薦哪/], ["商品評價", /好用|難用|品質|效果|耗電|省電|噪音|聲音|畫質|規格/],
+];
+const senti = (t: string) => (NEG.test(t) ? "負面" : POS.test(t) ? "正面" : "中立");
+const topicOf = (t: string) => (TOPIC.find(([, r]) => r.test(t)) || ["其他"])[0];
 
 let QUOTA = 0;
 async function yt(path: string, p: Record<string, string>) {
@@ -155,13 +166,21 @@ async function jobCM(D: any, a: (typeof ACCTS)[0], limit: number) {
       const c = t.snippet.topLevelComment.snippet;
       const who = c.authorChannelId?.value || c.authorDisplayName || "";
       const replied = (t.replies?.comments || []).some((r: any) => r.snippet?.authorChannelId?.value === a.yt);
-      rows.push({ platform: "youtube", post_id: p.post_id, comment_id: t.snippet.topLevelComment.id, commenter_code: who ? await hmac(who) : null, body: c.textDisplay, posted_at: c.publishedAt, likes: c.likeCount ?? 0, replied, fetched_at: new Date().toISOString() });
+      rows.push({ platform: "youtube", post_id: p.post_id, comment_id: t.snippet.topLevelComment.id, commenter_code: who ? await hmac(who) : null, body: c.textDisplay, posted_at: c.publishedAt, likes: c.likeCount ?? 0, replied, sentiment: senti(c.textDisplay || ""), topic: topicOf(c.textDisplay || ""), fetched_at: new Date().toISOString() });
     }
     await upsert(D, "social_comments", rows, "platform,comment_id");
     await D.from("social_posts").update({ comments_fetched_at: new Date().toISOString() }).eq("platform", "youtube").eq("post_id", p.post_id);
     n0 += rows.length; done++;
   }
   return { acct: a.key, videos: done, comments: n0 };
+}
+
+// 補分類：把還沒有情緒的留言用規則補上（一次最多 limit 則）
+async function jobCLS(D: any, limit: number) {
+  const { data, error } = await D.from("social_comments").select("id,body").is("sentiment", null).limit(limit);
+  if (error) throw new Error("social_comments " + error.message);
+  for (const r of data || []) await D.from("social_comments").update({ sentiment: senti(r.body || ""), topic: topicOf(r.body || "") }).eq("id", r.id);
+  return { acct: "_", classified: (data || []).length };
 }
 
 Deno.serve(async (req) => {
@@ -171,6 +190,7 @@ Deno.serve(async (req) => {
   if (!key || !salt || req.headers.get("x-collect-key") !== key) return new Response(JSON.stringify({ error: "不開放" }), { status: 403 });
   SALT = salt;
   const u = new URL(req.url), job = u.searchParams.get("job") || "yt", limit = Math.min(500, +(u.searchParams.get("limit") || 150));
+  if (job === "cls") return new Response(JSON.stringify({ ok: true, job, ...(await jobCLS(D, limit)) }), { headers: { "Content-Type": "application/json" } });
   let acct = u.searchParams.get("acct") || "next";
   const pool = ACCTS.filter((a) => (job === "ig" ? a.ig : a.yt));
   if (acct === "next") {
