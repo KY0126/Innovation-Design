@@ -121,9 +121,40 @@
       { lb: '揪心願', pg: 'adm', nav: { tab: 'wl' }, day: '1', hl: ['~共鳴中@.panel'], say: '揪心願會顯示距離 <b>100 戶門檻</b>還差多少，達到門檻才進入審查。' },
       { lb: '5 個指標', pg: 'adm', nav: { tab: 'kpi' }, day: '1', hl: ['.k5g'], say: '試點追蹤 <b>5 個指標</b>，包括每案服務貢獻、AR 誤差、轉換率、留存率和售後，達標才擴大。' },
     ] },
+    // 12/19 使用者：把 S67／S98 砍掉的經理導覽照現在的後台功能補回來，並新增店長（林店長只看自己門市）
+    hqOps: { n: '預約與派工', sub: '預約、調度板、工單、師傅，同一戶合併到府', as: 'manager@example.com', steps: [
+      { lb: '預約', nav: { tab: 'book' }, day: '1', hl: ['#view'], say: '門市送來的<b>預約與報價請求</b>都在這裡，先確認時段再派工。' },
+      { lb: '調度板', nav: { tab: 'bk' }, day: '1', hl: ['#view'], say: '調度板把同一戶的工作<b>合併成一次到府</b>，拖曳就能換師傅或時段。' },
+      { lb: '工單', nav: { tab: 'wo' }, day: '1', hl: ['#view'], say: '每張工單都看得到<b>狀態、師傅與完工照片</b>，現場差異也從這裡追。' },
+      { lb: '師傅', nav: { tab: 'partner' }, day: '1', hl: ['~師傅名單@.panel'], say: '師傅與外包廠商的<b>名單、證照和工單量</b>在這裡管理。' },
+    ] },
+    hqWish: { n: '揪心願與選品', sub: '看共鳴戶數、審查、選品出題、上市追蹤', as: 'manager@example.com', steps: [
+      { lb: '共鳴', nav: { tab: 'wl' }, day: '1', hl: ['#view .panel'], say: '家人的心願累積到<b>100 戶門檻</b>才進審查，這裡看每個心願還差多少。' },
+      { lb: '選品', nav: { tab: 'wl', sub: '選品與出題' }, day: '1', hl: ['#view .panel'], say: '通過審查的心願由總部<b>選品或出題</b>，對到既有商品、新情境或新服務。' },
+      { lb: '上市', nav: { tab: 'wl', sub: '上市追蹤' }, day: '1', hl: ['#view .panel'], say: '上市後追蹤<b>預購與回饋</b>，回頭通知當初按「我也需要」的家庭。' },
+    ] },
+    hqKpi: { n: '試點成效', sub: '打平線、服務品質、熱區，達標才擴大', as: 'manager@example.com', steps: [
+      { lb: '打平線', nav: { tab: 'kpi' }, day: '1', hl: ['~每月成交組數與打平線@.panel'], say: '每月成交組數和<b>打平線</b>放在一起看，知道離打平還差多少。' },
+      { lb: '服務品質', nav: { tab: 'qual' }, day: '1', hl: ['~一次通過率@.panel'], say: '看<b>一次通過率</b>和各師傅準時率，點師傅可以看他的驗收明細。' },
+      { lb: '熱區', nav: { tab: 'heat' }, day: '1', hl: ['~三民區 86 里@.panel'], say: '熱區地圖看<b>哪些里的需求高</b>，決定下一家門市或下一場活動。' },
+      { lb: '九大流程', nav: { tab: 'ps' }, day: '1', hl: ['~九步 × 家庭分群@.panel'], say: '九大流程從流量到回購一路看，<b>卡在哪一步</b>一眼就知道。' },
+    ] },
+    hqSys: { n: '營運階段與權限', sub: '試點、擴展的功能開關，誰能看、誰能改', as: 'manager@example.com', steps: [
+      { lb: '營運階段', nav: { tab: 'sys', sub: '營運階段' }, day: '1', hl: ['#view .panel'], say: '依<b>營運階段</b>開關功能：試點只開揪夜安，其他情境擴展時再打開。' },
+      { lb: '責任權限', nav: { tab: 'sys', sub: '責任與權限' }, day: '1', hl: ['#view .panel'], say: '每個工作<b>誰負責、誰核准</b>，門市、總部各能看和改什麼都在這張表。' },
+    ] },
+    smAppr: { n: '主管核准', sub: '超額折扣、現場差異超過 500 元由店長核准', as: 'store.mgr@example.com', steps: [
+      { lb: '待確認', nav: { tab: 'appr' }, day: '1', hl: ['~待確認@.panel'], say: '店員送來要<b>主管核准</b>的事都在待確認清單，紅點是還沒處理的。' },
+      { lb: '現場差異', nav: { tab: 'appr' }, day: '1', hl: ['~現場差異｜林媽媽家@.panel'], say: '折讓或加價<b>超過 500 元</b>由店長核准；退回一定要寫原因。' },
+    ] },
+    smStore: { n: '門市今日', sub: '自己門市的預約、派工與服務品質', as: 'store.mgr@example.com', steps: [
+      { lb: '今日總覽', nav: { tab: 'live' }, day: '1', hl: ['#view'], say: '店長只看得到<b>自己門市</b>的案件、工單和售後待辦。' },
+      { lb: '調度板', nav: { tab: 'bk' }, day: '1', hl: ['#view'], say: '今天的工作包和師傅都在調度板，<b>同一戶合併到府</b>。' },
+      { lb: '服務品質', nav: { tab: 'qual' }, day: '1', hl: ['~一次通過率@.panel'], say: '門市的<b>一次通過率</b>和客訴，月底跟總部一起檢討。' },
+    ] },
   };
-  Object.values(FLOWS).forEach(f => f.steps.forEach(s => { s.pg = s.pg || (f.as === 'manager@example.com' ? 'adm' : 'app'); }));
-  const SETS = { 'chen@example.com': ['safety', 'quote', 'warranty', 'repair', 'community', 'points', 'shop'], 'advisor@example.com': ['advAsk', 'advDiff', 'advVisit', 'advisor'], 'tech@example.com': ['techGo', 'techWork', 'techDone'], 'manager@example.com': ['hq'] };
+  Object.values(FLOWS).forEach(f => f.steps.forEach(s => { s.pg = s.pg || (/^(manager|store\.mgr)@/.test(f.as) ? 'adm' : 'app'); }));
+  const SETS = { 'chen@example.com': ['safety', 'quote', 'warranty', 'repair', 'community', 'points', 'shop'], 'advisor@example.com': ['advAsk', 'advDiff', 'advVisit', 'advisor'], 'tech@example.com': ['techGo', 'techWork', 'techDone'], 'manager@example.com': ['hq', 'hqOps', 'hqWish', 'hqKpi', 'hqSys'], 'store.mgr@example.com': ['smAppr', 'smStore'] };
   const HOME = { 'chen@example.com': 'chenHome', 'elder@example.com': 'elderHome', 'advisor@example.com': 'advHome', 'tech@example.com': 'techHome' }; // S93：App 第一層
   const HOMEV = { chenHome: 'home', elderHome: 'eldh', advHome: 'a1', techHome: 't1' };
   // ---------- 樣式（S67 v7；灰字用 #6f676c，字級 12～13px 時對白底對比 ≥ 4.5:1） ----------
@@ -144,6 +175,7 @@
 #jgC .jg-say small{display:block;font-size:13px;color:#6f676c;font-weight:400;margin-top:2px}
 #jgC .jg-say:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-8px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
 #jgC .jg-cards{display:flex;flex-direction:column;gap:22px;margin-top:12px}
+#jgCol.jg-wide{display:flex;flex-direction:column;justify-content:center}#jgCol.jg-wide #jgC .jg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:18px}#jgCol.jg-wide #jgC .jg-cd img,#jgCol.jg-wide #jgC .jg-cd .jg-pl{height:140px}#jgCol.jg-wide #jgC .jg-t{align-items:flex-start;min-height:84px}#jgCol.jg-wide #jgC .jg-skip{margin-top:18px}
 #jgC .jg-cd{display:block;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #jgC .jg-cd img{width:100%;height:100px;object-fit:cover;display:block}
 #jgC .jg-cd .jg-pl{height:100px;background:#FBF3E4;display:flex;align-items:center;justify-content:center}#jgC .jg-cd .jg-pl img{width:76px;height:76px;object-fit:contain}
@@ -263,7 +295,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
   }
   const closeBtn = () => `<button type="button" id="jgX" data-t="close" aria-label="關閉導覽">✕</button>`;
   function placeX() { const x = document.getElementById('jgX'); if (!x) return; const c = clipRect(); x.style.left = c.left + 2 + 'px'; x.style.top = c.top + 2 + 'px'; }
-  function colBox(el) { const c = clipRect(); const w = Math.min(c.right - c.left, 440); Object.assign(el.style, { left: c.left + (c.right - c.left - w) / 2 + 'px', top: c.top + 'px', width: w + 'px', height: c.bottom - c.top + 'px' }); }
+  function colBox(el) { const c = clipRect(); const wide = PAGE !== 'app' && innerWidth >= 900 && mode === 'chooser'; el.classList.toggle('jg-wide', wide); const w = Math.min(c.right - c.left, wide ? 1180 : 440); Object.assign(el.style, { left: c.left + (c.right - c.left - w) / 2 + 'px', top: c.top + 'px', width: w + 'px', height: c.bottom - c.top + 'px' }); }
   function openUI() { ensure(); if (root.hidden) lastFocus = document.activeElement; root.hidden = false; document.body.classList.add('jgOn'); openBtn(false); }
   function hideUI() { LS.del(MINI); if (root) { root.hidden = true; root.innerHTML = ''; root.style.pointerEvents = ''; } document.body.classList.remove('jgOn'); mode = ''; cur = null; }
   const thumb = f => f.img ? `<img src="${IMG}${f.img}" alt="" style="object-position:${f.pos}">` : `<span class="jg-pl"><img src="home/jiujiu_ai.png" alt=""></span>`;
@@ -339,7 +371,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     if (!s.nav) return;
     if (PAGE === 'app' && J()) { const st = s.nav.slice(), last = st.pop(); J().tourGo(st.length ? st : [last], 'parents'); if (st.length) J().go(last); await wait(800); } // go() 會載入該畫面的資料（例：預約時段）
     else if (PAGE === 'con' && window.JCON) { Object.assign(window.JCON.ST, s.nav); window.JCON.render(); await wait(500); }
-    else if (PAGE === 'adm') { const b = document.querySelector(`#nav [data-tab="${s.nav.tab}"]`); if (b) b.click(); else if (window.JJJA) window.JJJA.go(s.nav.tab); await wait(900); }
+    else if (PAGE === 'adm') { const b = document.querySelector(`#nav [data-tab="${s.nav.tab}"]`); if (b) b.click(); else if (window.JJJA) window.JJJA.go(s.nav.tab); await wait(900); if (s.nav.sub) { const t = [...document.querySelectorAll('#view .subt button')].find(x => x.textContent.trim() === s.nav.sub); if (t) { t.click(); await wait(700); } } }
   }
   const circles = (i, N, f) => { const lb = f && f.steps.every(x => x.lb) ? f.steps.map(x => x.lb) : null; return `<ol class="jg-steps${lb ? ' jg-lb' : ''}" aria-label="第 ${i + 1} 步，共 ${N} 步">${Array.from({ length: N }, (_, k) => `${k ? '<li aria-hidden="true"><span class="jg-ln"></span></li>' : ''}<li${lb ? ' class="jg-lbi"' : ''}><i class="jg-c ${k < i ? 'jg-d' : k === i ? 'jg-a' : 'jg-w'}"${k === i ? ' aria-current="step"' : ''}>${k + 1}</i>${lb ? `<small>${lb[k]}</small>` : ''}</li>`).join('')}</ol>`; };
   function bubble(f, i) {
