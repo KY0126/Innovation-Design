@@ -219,6 +219,7 @@ test('S52 會員中心常用格、心願看板、問門市、看大家怎麼說�
   await expect(page.locator('#view [data-s50pv]')).toHaveCount(0); // 預覽列已拿掉
   await expect(page.locator('.aifab:visible')).toHaveCount(1); // 揪揪維持右下圓鈕
   // S93-9：「問門市」「看大家怎麼說」收成「大家怎麼說」討論區，切到「問門市」送出＝建立問門市單，門市回覆前顯示等待中
+  await page.click('#view [role=tab][data-x35t="3"]'); // S105：討論區在「評價」子頁
   await page.click('#view [data-s93disc] [data-s93c="mode|store"]');
   await page.fill('#s93dIn', '老公寓可以裝嗎？'); await page.click('#view [data-s93c="send|yna"]');
   await expect(page.locator('#view')).toContainText('私訊只有你和門市看得到');

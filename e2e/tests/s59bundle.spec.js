@@ -8,9 +8,10 @@ async function openPlan(page) {
   await tapDemo(page, '[data-demo="chen@example.com"]');
   await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me);
   await page.waitForTimeout(800);
-  await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
-  await page.waitForSelector('#view [data-s59]');
+  await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.x35k = 1; window.JJJ.S.s59f = { fold_inc: true, fold_care: true }; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
+  await page.waitForSelector('#view [data-s59]'); // S105：組合包在「選組合」子頁，商品清單先展開
 }
+const tab = (page, k) => page.click(`#view [role=tab][data-x35t="${k}"]`); // S105：加購、陸續開放在「說明」子頁
 const BAR = '#view [data-s59bar]';
 
 test('x35d 三個組合包的價格與預設選第三組', async ({ page }) => {
@@ -69,11 +70,11 @@ test('底欄價格：預設「$3,399 起」，選了組合包就跟著變', asyn
 test('商品特色可展開收合；看商品頁開原型賣場商品頁', async ({ page }) => {
   await openPlan(page);
   const first = page.locator('#view [data-s59inc] .s59pr').first();
+  await expect(first.locator('.fx')).toHaveCount(0); // S105：揪夜安頁商品特色預設收合
+  await first.locator('[data-s59f]').click();
   await expect(first.locator('.fx')).toContainText('人體感應自動亮燈');
   await first.locator('[data-s59f]').click();
   await expect(first.locator('.fx')).toHaveCount(0);
-  await first.locator('[data-s59f]').click();
-  await expect(first.locator('.fx')).toHaveCount(1);
   await first.locator('[data-s59go]').click();
   await expect.poll(() => page.evaluate(() => { const k = window.JJJ.S.stack; return k[k.length - 1] + '|' + window.JJJ.S.esp; })).toBe('esprod|light');
   await expect(page.locator('#view h2')).toContainText('IRIS LED 造型感應燈（電池式）');
@@ -83,6 +84,7 @@ test('商品特色可展開收合；看商品頁開原型賣場商品頁', async
 
 test('加購：暖風機 110V／220V 同價、吸頂燈兩列明細', async ({ page }) => {
   await openPlan(page);
+  await tab(page, 2);
   await page.click('#view details[data-s54k="x_add"] summary'); // S93-12：加購收成展開列
   const add = page.locator('#view [data-s59add]');
   await expect(add).toContainText('$11,650');
@@ -123,6 +125,7 @@ test('截圖：x35d 手機版', async ({ page }) => {
   await page.locator('#view [data-s59]').scrollIntoViewIfNeeded();
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
   await page.screenshot({ path: test.info().outputPath('s59impl_x35d_bundle.png') });
+  await tab(page, 2);
   await page.click('#view details[data-s54k="x_add"] summary');
   await page.evaluate(() => { const b = document.querySelector('#view [data-s59add]'); document.querySelector('#view .scroll').scrollTop = b.offsetTop - 60; });
   await page.screenshot({ path: test.info().outputPath('s59impl_x35d_addon.png') });
