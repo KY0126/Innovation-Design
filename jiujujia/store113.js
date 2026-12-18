@@ -6,7 +6,7 @@
   const S = window.JJJSTORE; if (!S || window.JJJ_LIVE) return;
   const { one, run, persist } = S;
   const W = () => globalThis.__DBW;
-  const KEYS = ['jjj_pm', 'jjj_fx', 'jjj_bi', 'jjj_ps', 'jjj_store_busy', 'jjj_visit_v1', 'jjj_faq_v1'];
+  const KEYS = ['jjj_pm', 'jjj_fx', 'jjj_bi', 'jjj_ps', 'jjj_store_busy', 'jjj_visit_v1', 'jjj_faq_v1', 'jjj_color'];   // jjj_color：S114 總部設的顏色，門市也要看到
   const SQL = `CREATE TABLE IF NOT EXISTS admin_docs (
   k TEXT PRIMARY KEY, data TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))

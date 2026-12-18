@@ -10,7 +10,7 @@ function cloud() {
   const auth = a => { const d = S.devs[a.p_device]; if (!d || d.sid !== a.p_sandbox || d.sec !== a.p_secret) throw 'auth'; return S.boxes[a.p_sandbox]; };
   const fn = {
     demo_sandbox_create(a) { const sid = uid(), did = uid(), sec = uid(); S.boxes[sid] = { ver: 1, snap: a.p_snapshot }; S.devs[did] = { sid, sec }; return { sandbox_id: sid, device_id: did, secret: sec, ver: 1 }; },
-    demo_snapshot_put(a) { const b = auth(a); if (b.ver !== a.p_base_ver) return { ok: false, ver: b.ver, snapshot: b.snap }; b.ver++; b.snap = a.p_snapshot; b.note = a.p_note; return { ok: true, ver: b.ver }; },
+    demo_snapshot_put(a) { const b = auth(a); if (b.ver !== a.p_base_ver) return { ok: false, ver: b.ver, snapshot: b.snap, note: b.note || null }; /* 同雲端 v1.1：衝突回傳也帶 note */ b.ver++; b.snap = a.p_snapshot; b.note = a.p_note; return { ok: true, ver: b.ver }; },
     demo_snapshot_get(a) { const b = auth(a); return { ver: b.ver, snapshot: b.ver === a.p_have_ver ? null : b.snap, note: b.note || null }; },
     demo_pair_create(a) { auth(a); const code = String(100000 + Math.floor(Math.random() * 900000)); S.codes[code] = a.p_sandbox; return { code, expires_at: '' }; },
     demo_pair_join(a) { const sid = S.codes[a.p_code]; if (!sid) return { error: 'code' }; delete S.codes[a.p_code]; const did = uid(), sec = uid(); S.devs[did] = { sid, sec }; return { sandbox_id: sid, device_id: did, secret: sec, ver: S.boxes[sid].ver }; },
@@ -58,7 +58,7 @@ test('第一次開 Demo 用本機資料建 sandbox；配對碼加入另一台；
   await expect.poll(() => has(B.page, '同步測試：A 寫入'), { timeout: 10000 }).toBe(true);
   // B 收到「誰改了什麼」：A 的裝置、寫入的 /api 路徑
   const ev = await B.page.evaluate(() => window.__ev.filter(d => d.what.length && !d.mine).pop());
-  expect(ev.state).toBe('ok'); expect(ev.dev).toMatch(/電腦/); expect(ev.what.join()).toMatch(/POST \/api\/tech\/orders\/\d+\/diffs/);
+  expect(ev.state).toBe('ok'); expect(ev.dev).toMatch(/電腦/); expect(ev.who).not.toBe('');   // 用 /api/auth/login 登入（不經 App 畫面）也要有名字 expect(ev.what.join()).toMatch(/POST \/api\/tech\/orders\/\d+\/diffs/);
   expect(await B.page.evaluate(() => window.JJJSYNC.pairJoin('000000').then(() => 'ok', e => e.code))).toBe('code');
   expect(A.errs.concat(B.errs)).toEqual([]);
   await A.ctx.close(); await B.ctx.close();
