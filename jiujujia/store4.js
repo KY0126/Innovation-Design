@@ -324,12 +324,12 @@ CREATE TABLE IF NOT EXISTS svc_events (
       const hrs = {}; for (const e of ev) { const k = e.hid + '|' + e.id; hrs[k] = hrs[k] || {}; hrs[k][e.action] = e.at; }
       const L = list(scopeOf(u)).filter(o => o.kind !== 'ask').map(o => { const t = hrs[o.hid + '|' + o.id] || {}, h = t.arrive && t.done ? Math.max(0, (new Date(t.done.replace(' ', 'T')) - new Date(t.arrive.replace(' ', 'T'))) / 36e5) : null; return { no: o.no || o.created, household: o.household, store: o.store, type: o.type, title: o.title, hours: h == null ? null : Math.round(h * 10) / 10, done: o.done || o.step >= 7 }; });
       // 12/08 S43：沒填過參數時先帶示範值（使用者 12/08 同意：工時單價 450、設備毛利率 20%、停損 1,000）
-      const demo = !Object.keys(P).length; if (demo) Object.assign(P, FIN_DEMO);
+      const demo = !Object.keys(P).length; if (demo) Object.assign(P, FIN_DEMO, { margin: pfGet().margin }); // S106：設備毛利率預設讀損益試算
       return J({ params: P, demo, orders: L, installs: finInstalls(u) });
     }],
     // 12/08 S44：試點指標「回應評審的 5 個指標」、師傅別成本、AI 陪練（店員成交）
     ['GET', /^\/api\/admin\/pilot5$/, ['hq'], (u) => {
-      const P = Object.assign({}, FIN_DEMO, parse((one("SELECT value FROM config WHERE key='fin_params'") || {}).value || '{}') || {});
+      const P = Object.assign({}, FIN_DEMO, { margin: pfGet().margin }, parse((one("SELECT value FROM config WHERE key='fin_params'") || {}).value || '{}') || {});
       const ins = finInstalls(u).filter(r => r.once > 0), con = ins.map(r => finCalc(r, P, 'c'));
       const ar = [];
       for (const h of all("SELECT a.household_id AS hid, a.measures FROM assessments a WHERE a.id IN (SELECT MAX(id) FROM assessments GROUP BY household_id)")) {

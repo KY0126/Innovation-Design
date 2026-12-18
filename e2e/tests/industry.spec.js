@@ -71,7 +71,7 @@ test('主管核准：折讓超過門檻送主管，核准後家人看得到；�
   await page.locator('#view tr', { hasText: '取消預約' }).first().locator('[data-apr$="|no"]').click();
   await expect(page.locator('#view')).toContainText('待核准｜0 件');
   await page.fill('[data-aprr=discount]', '1000'); await page.click('[data-aprsave]');
-  await expect(page.locator('[data-aprr=discount]')).toHaveValue('1000');
+  await expect(page.locator('[data-aprr=discount]')).toHaveValue('1,000'); // S106 千分位
   await fam(page);
   const O = JSON.parse(await page.evaluate(() => localStorage.getItem('jjj_rb'))).orders;
   expect(O.find(o => o.id === 'S1').discount.amount).toBe(800);
@@ -94,7 +94,7 @@ test('服務包價格：預設示範價各端一致，總部改了家人 App 跟
   await as(page, 'manager@example.com', '/jiujujia/admin.html');
   await page.click('#nav [data-tab="pkp"]');
   await page.fill('[data-pkp=std]', '2800'); await page.click('[data-pkpsave]');
-  await expect(page.locator('[data-pkp=std]')).toHaveValue('2800');
+  await expect(page.locator('[data-pkp=std]')).toHaveValue('2,800'); // S106 千分位
   await as(page, 'advisor@example.com', '/jiujujia/consultant.html');
   await page.click('#nav [data-v="prod"]');
   await expect(page.locator('#view')).toContainText('安裝與設定 $2,800');

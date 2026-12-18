@@ -91,7 +91,7 @@ ${G.map(([i, t, L]) => `<div class="pfsec"><div class="st"><span class="pfnum">$
     const rerender = keep => { const y = scrollY; X.hqRender(); scrollTo(0, y); if (keep) { const n = document.getElementById('pf-' + keep); if (n) n.focus(); } };
     document.addEventListener('input', e => {
       const k = e.target && e.target.dataset && e.target.dataset.pf; if (!k || !LD.pfD) return;
-      const n = Number(e.target.value); if (e.target.value === '' || !Number.isFinite(n) || n < 0) return;
+      const n = Number(e.target.value.replace(/,/g, '')); if (e.target.value === '' || !Number.isFinite(n) || n < 0) return;
       LD.pfD[k] = n; LD.pfPre = 'edit'; rerender(k);
     });
     document.addEventListener('click', async e => {
