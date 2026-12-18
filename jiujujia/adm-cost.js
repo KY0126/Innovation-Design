@@ -1,5 +1,5 @@
 // 揪居家｜S80 成本與試點成效的新分頁（V3-7 第 4 版）：負荷分析（每月負荷表＋旺季一週排班表）、ADKAR 導入、業績與分潤。
-// 試點成效、改善選項統計、投資效益、供應商端（示意）、夥伴費率表維持原樣。數字都是〔假設〕，等實際數字再換。
+// 試點成效、改善選項統計、損益試算（S100，adm-pf.js）、供應商端（示意）、夥伴費率表維持原樣。數字都是〔假設〕，等實際數字再換。
 (function () {
   const A = window.ADM80 = window.ADM80 || {};
   A.css(`
@@ -24,11 +24,18 @@
 `);
   A.initCost = function (X) {
     const { V } = X;
-    const LOAD = `<div class="panel"><div class="ph">高雄民族店｜每月負荷 <small>每月成交 53～76 組〔假設〕</small></div><div style="overflow-x:auto"><table><thead><tr><th>人力</th><th class="r">需要</th><th class="r">可用</th><th class="r">負荷</th><th class="c">燈號</th><th>判斷</th></tr></thead><tbody>
-<tr><td>門市店員工時</td><td class="r">62～89 小時</td><td class="r">80 小時（0.5 位）</td><td class="r">77%～111%</td><td class="c"><span class="dotY">●</span> <span class="dotR">●</span></td><td>黃～紅：旺季要排支援店員</td></tr>
-<tr><td>售後追蹤戶數</td><td class="r">37～53 戶</td><td class="r">40 戶（上限）</td><td class="r">93%～133%</td><td class="c"><span class="dotY">●</span> <span class="dotR">●</span></td><td>超過上限：滿 1 年、滿 2 年改由揪揪提醒</td></tr>
-<tr><td>師傅</td><td class="r">1.0～1.5 人</td><td class="r">1 人（吳師傅）</td><td class="r">100%～150%</td><td class="c"><span class="dotR">●</span></td><td>外包廠商 A 補 0.5 人</td></tr></tbody></table></div>
-<div class="pb c-mu" style="font-size:13px">燈號：<span class="dotY">●</span> 黃＝負荷 80%～100%｜<span class="dotR">●</span> 紅＝超過 100%（連續 2 週就加人）〔假設〕</div></div>`;
+    // S100：組數範圍讀損益試算（打平組數～保守毛利 20% 打平組數），總部改數字這裡一起變
+    const LOAD = () => {
+      const P = (window.JJJFS && window.JJJFS.pf) ? window.JJJFS.pf() : null, R = P && A.pfCalc ? A.pfCalc(P) : null;
+      const lo = R && R.beNow ? R.beNow : 53, hi = R && R.beSafe ? Math.max(R.beSafe, lo) : 76, rg = (a, b, u, d) => { const x = (+a).toFixed(d || 0), y = (+b).toFixed(d || 0); return x === y ? x + u : x + (u === '%' ? '%' : '') + '～' + y + u; };
+      const dot = p => p > 100 ? '<span class="dotR">●</span>' : p >= 80 ? '<span class="dotY">●</span>' : '<span class="c-ok">●</span>', dots = (a, b) => dot(a) === dot(b) ? dot(a) : dot(a) + ' ' + dot(b);
+      const row = (n, a, b, u, cap, capT, d, fix) => { const pa = Math.round(a / cap * 100), pb = Math.round(b / cap * 100); return `<tr><td>${n}</td><td class="r">${rg(a, b, u, d)}</td><td class="r">${capT}</td><td class="r">${rg(pa, pb, '%')}</td><td class="c">${dots(pa, pb)}</td><td>${pb > 100 ? fix : '負荷可承受'}</td></tr>`; };
+      return `<div class="panel"><div class="ph">高雄民族店｜每月負荷 <small>每月成交 ${rg(lo, hi, ' 組')}〔損益試算：打平～保守毛利 20% 打平〕</small></div><div style="overflow-x:auto"><table><thead><tr><th>人力</th><th class="r">需要</th><th class="r">可用</th><th class="r">負荷</th><th class="c">燈號</th><th>判斷</th></tr></thead><tbody>
+${row('門市店員工時', lo * 1.17, hi * 1.17, ' 小時', 80, '80 小時（0.5 位）', 0, '黃～紅：旺季要排支援店員')}
+${row('售後追蹤戶數', lo * 0.7, hi * 0.7, ' 戶', 40, '40 戶（上限）', 0, '超過上限：滿 1 年、滿 2 年改由揪揪提醒')}
+${row('師傅', lo / 53, hi / 53, ' 人', 1, '1 人（吳師傅）', 1, '外包廠商 A 補 ' + Math.max(0.5, Math.ceil((hi / 53 - 1) * 2) / 2).toFixed(1) + ' 人')}</tbody></table></div>
+<div class="pb c-mu" style="font-size:13px">燈號：<span class="dotY">●</span> 黃＝負荷 80%～100%｜<span class="dotR">●</span> 紅＝超過 100%（連續 2 週就加人）〔假設〕｜組數跟著「損益試算」的設定變動</div></div>`;
+    };
     const D = [['一', '1/25'], ['二', '1/26'], ['三', '1/27'], ['四', '1/28'], ['五', '1/29'], ['六', '1/30'], ['日', '1/31']];
     const Q = [3.5, 3.5, 3.5, 3.5, 4, 6, 6];
     const stNeed = Q.map(q => q * 70 / 60), tcNeed = Q.map(q => Math.ceil(q / 2.5));
@@ -52,7 +59,7 @@ ${ROWS.map(([n, r, c, t]) => `<tr><td class="who"><b>${n}</b><span>${r}</span></
 </tbody></table></div>
 <div class="sgl"><span><i style="background:#EEF2F8;border-left:3px solid #7F95B8"></i>門市店員班</span><span><i style="background:#EEF5F0;border-left:3px solid #6FA284"></i>師傅班</span><span><i style="background:#FBF4E8;border-left:3px solid #C79A4B"></i>外包廠商</span><span><i style="border:1.5px dashed #D4003C"></i>待補（已排少於需要）</span><span>休＝排休</span></div>
 <div class="c-mu" style="font-size:13px;margin-top:6px">需要怎麼算：門市店員＝案量 × 70 分；師傅＝案量 ÷ 每人每天 2.5 案，無條件進位。案量、班別與 2.5 案都是〔假設〕；門市店員只算揪居家工時。</div></div></div>`;
-    V.load = () => LOAD + GRID;
+    V.load = () => LOAD() + GRID;
     const AD = ['知道', '願意', '會用', '做得到', '持續用'];
     const ADR = [['門市店員', 3, ['晨會說明為什麼做', '業績歸原門市', '居安規劃認證', '陪同 3 戶評估', '每月複盤']], ['店長', 2, ['區域會議說明', '門市 KPI 納入', '學會核准與看負荷', '每週看待確認', '季檢討']], ['師傅', 3, ['工單 App 說明', '完工三樣有獎勵', '揪夜安認證', '完工三樣一次齊', '每月抽查']], ['總部', 2, ['試點目標說明', '預算與停損', '看試點成效', '跨店轉單', '擴展期決策']]];
     V.adkar = () => `<div class="panel"><div class="ph">ADKAR 導入步驟 <small>試點第 1 季〔假設〕</small></div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>角色</th>${AD.map((a, i) => `<th>${A.pc(i + 1)} ${a}</th>`).join('')}</tr></thead><tbody>
