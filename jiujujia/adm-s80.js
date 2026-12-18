@@ -241,6 +241,7 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
     if (A.initPF) A.initPF(X);
     if (A.initLine) A.initLine(X);
     if (A.initPS) A.initPS(X);
+    if (A.initSP) A.initSP(X);
     if (A.initFX) A.initFX(X);
     if (A.initNum) A.initNum(X);
     X.nav();
