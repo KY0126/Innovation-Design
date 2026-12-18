@@ -10,6 +10,16 @@
 - 介面規格：專案檔 `backend/Demo轉接層_介面_v1.md`（v1.1 含 p_note）。
 - 之後要做：前端 S112 同步小標與配對畫面；Pages 部署後整合串用線上版實機測；容器測試留下 1 筆 sandbox（69890e55…），30 天排程會清。
 
+## 12/18 20:30｜S111 家的尺寸收成一份（Demo 全走 Supabase 第 4 步；PR 等「合併」）
+- 依據：示意 S111（https://claude.ai/artifact/QVVGbfjij9ZEDjHD5VA5RU），S111-1、S111-2、S111-3 第 4 版；使用者 12/18 19:52 選「照這樣改，開始改程式」；床到浴室改存公分（12/18 19:24 選）。格式草稿 `/mnt/project-files/3dar/家的尺寸統一格式_草稿_v1.md`（資料庫串已對表）。
+- 新檔 `jiujujia/store14.js`：本機表 `home_dims`（一個數字一列：key、value〔公分〕、room、sku、src、by_role、by_user、at、superseded）＋`GET／POST /api/home/dims/:hid`；目前值＝店員丈量 > AR > 拍照 > 手動，再看最新；家人不能存「店員丈量」；師傅只讀。實用版不載入（等雲端 `jjj.home_dims`）。
+- 新檔 `jiujujia/dims.js`：來源標籤、公版推估（A～G 示意值，待使用者確認數字）、量測結果清單。
+- S111-1／S111-2：`app.html` measRows、`diag5.js` 尺寸分頁每列標「怎麼量的｜誰｜哪天」，沒量的顯示公版推估灰字＋說明＋「去量還沒量的 N 項」；`ar.js` 按「使用這個數字」、`app.html`／`s70.js` 送出評估時存進 home_dims。
+- S111-3：`shopar.js` 量過的家先顯示「上次量的」尺寸卡（牆寬、天花板、上方留空、離地、距牆角、冷氣寬×高×深、放得下）；「開相機 AR 放放看」帶入天花板高度，點牆腳就放上去；「重新量」回原本三種方式；「不在現場？…」直接看結果；AR 畫面加商品尺寸藍色標籤；存到我家時寫進 home_dims，拿掉 `jjj_es_meas`。
+- 沒做（另案）：舊的 assessments.measures 與 backend.js（編譯檔、沒有原始碼）仍用 bed_bath_m 公尺，畫面與 home_dims 一律換算成公分；門市電腦版（consultant.html）還沒顯示來源標籤；房間目前固定「臥室」，「換別的房間」未做。
+- 原檔封存：`jiujujia/舊版/2026-12-18_S111前/`（app.html、ar.js、diag5.js、s70.js、shopar.js）。
+- 測試：新增 `e2e/tests/s111.spec.js` 3 項。
+- 20:45 追加（使用者回「好」，示意 S111-5、S111-6 在 /mnt/project-files/3dar/）：門市店員端「量測與問卷」每項標來源、可「填店員丈量」（consultant.html 載 dims.js，掛 window.JJJDIMS）；AR 放現場尺寸存到「存到我家」選的家與空間，上次量的卡量過多房間時可換房間；Demo 的夜燈數量（card9、s89）與公版判斷（tpl）先讀 home_dims 的 bed_bath_cm。實用版與 backend.js 仍用 bed_bath_m，等雲端 home_dims 再改。原檔封存 `jiujujia/舊版/2026-12-18_S111-5-6前/`。測試 s111 共 6 項。
 
 ## 12/18 19:35｜S110 後台專案管理（PR #215 已合併 main c52df51）
 - 給總部行銷企劃、AI 創新應用工程師用；示意 v5（專案檔 pm-1218/），使用者 18:35「照這樣改」。

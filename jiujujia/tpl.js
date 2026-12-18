@@ -48,11 +48,12 @@
   }
   // 12/15 S73 揪揪幫我挑：不另做問卷，從 S70 揪揪居家評估的描述、照片、AR 量測推出 3 個格局條件，再用 recommend() 從公版庫挑（Demo 用關鍵字規則，C13）
   const QN = { type: Object.fromEntries(QS[0][2]), fl: Object.fromEntries(QS[1][2]), dist: { near: '臥室到浴室 2 公尺內', mid: '臥室到浴室 3～5 公尺', far: '臥室到浴室 5 公尺以上' } };
+  const bbM = m => (J.DIMS ? J.DIMS.bedBathM(m) : (m && +m.bed_bath_m > 0 ? +m.bed_bath_m : null)); // S111：先讀 home_dims（公分）
   function infer(text, m) {
     const t = text || '', q = { type: 'apt', fl: 'no', dist: 'mid' };
     if (/透天/.test(t)) q.type = 'house'; else if (/社宅|套房|小宅|小坪/.test(t)) q.type = 'small'; else if (/大樓/.test(t)) q.type = 'elev';
     if (/一樓|1\s*樓/.test(t) && !/[2-9]\s*樓|十/.test(t)) q.fl = '1'; else if (/有電梯|電梯大樓/.test(t) || (q.type === 'elev' && !/沒電梯/.test(t))) q.fl = 'el'; else q.fl = q.type === 'house' && /一樓|樓下/.test(t) ? '1' : 'no';
-    const d = m && +m.bed_bath_m;
+    const d = bbM(m);
     if (d) q.dist = d <= 2 ? 'near' : d <= 5 ? 'mid' : 'far'; else if (/幾步|很近|旁邊/.test(t)) q.dist = 'near'; else if (/很遠|樓下|樓上/.test(t)) q.dist = 'far'; else q.distGuess = true; // 沒量也沒說：距離只是預設值，不算「像在」
     return q;
   }
@@ -62,7 +63,7 @@
     const s = S.s70 || {}, m = S.meas || null, q = infer(s.text, m), r = recommend(q), P = get(r.pick);
     const like = [], diff = [];
     [['type', P.type], ['fl', P.fl]].concat(q.distGuess ? [] : [['dist', P.dist]]).forEach(([k, v]) => (q[k] === v ? like : diff).push(QN[k][q[k]]));
-    if (m && +m.bed_bath_m) diff.push(`你家床到浴室 ${(+m.bed_bath_m).toFixed(1)} 公尺（AR 實測），公版${P.route}；到府量測後修正`);
+    if (bbM(m)) diff.push(`你家床到浴室 ${bbM(m).toFixed(1)} 公尺（AR 實測），公版${P.route}；到府量測後修正`);
     else if (!diff.length) diff.push('尺寸還沒量，到府量測後修正');
     return { q, P, near: r.near && get(r.near), like, diff };
   }
@@ -151,7 +152,7 @@
     const R = fromS70(true), P = R.P;
     return `${J.hdr('揪揪幫我挑')}<div class="scroll s70sc" style="padding-top:12px">
       <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">${s70done() ? '從你做的揪揪居家評估，最像的是這一款：' : '先用示範資料挑，最像的是這一款：'}</div></div>
-        <div class="tplsrc">來源：揪揪居家評估的描述${Object.keys((S.s70 || {}).photos || {}).length ? '、照片' : ''}${S.meas && S.meas.bed_bath_m ? '、AR 量測' : ''}</div>
+        <div class="tplsrc">來源：揪揪居家評估的描述${Object.keys((S.s70 || {}).photos || {}).length ? '、照片' : ''}${bbM(S.meas) ? '、AR 量測' : ''}</div>
         <div class="tplrecn" style="margin-top:12px">${P.no}｜${esc(P.name)} ${P.role ? `<span class="tplrole">${P.role}</span>` : ''}</div>
         ${R.near ? `<div class="tplnote" style="margin:8px 0">你家最像「${esc(R.near.name)}」，這款還沒開放，先用最接近的「${esc(P.name)}」；門市店員到府會再確認。</div>` : ''}
         <img class="tplimg" src="${IMG(P.id, '3d')}" alt="${esc(P.name)} 3D 示意" style="margin-top:8px">
@@ -215,7 +216,7 @@
     const alts = [R.near, ...TPL.filter(t => t.open && t.id !== P.id)].filter(Boolean).filter((t, i, a) => a.indexOf(t) === i).slice(0, 2);
     const best = `<button type="button" class="tplsw-best${sel === P.id ? ' on' : ''}" data-tplsw="sel|${P.id}" aria-pressed="${sel === P.id}"><img src="${IMG(P.id, '2d')}" alt="${esc(P.name)}的平面圖">
       <span><small>揪揪覺得最像</small><b>${esc(P.no || P.id)}｜${esc(P.name)}</b><span class="tplsw-ch">${R.like.map(x => `<i class="ok">${esc(x)}</i>`).join('')}${R.q.distGuess ? '<i>臥室到浴室：還不確定</i>' : ''}</span>
-      <small>依你在說說看講的${Object.keys((S.s70 || {}).photos || {}).length ? '與照片' : ''}${S.meas && S.meas.bed_bath_m ? '、AR 量測' : ''}</small></span></button>`;
+      <small>依你在說說看講的${Object.keys((S.s70 || {}).photos || {}).length ? '與照片' : ''}${bbM(S.meas) ? '、AR 量測' : ''}</small></span></button>`;
     const alt = t => t.open
       ? `<button type="button" class="tplsw-alt${sel === t.id ? ' on' : ''}" data-tplsw="sel|${t.id}" aria-pressed="${sel === t.id}"><span>${esc(t.no || t.id)}｜${esc(t.name)}</span><b>${sel === t.id ? '已選' : '選這個'}</b></button>`
       : `<div class="tplsw-alt dev"><span>${esc(t.no || t.id)}｜${esc(t.name)}</span><small>陸續開放</small></div>`;

@@ -133,7 +133,7 @@
 .xrov2 .hit{position:absolute;inset:0}.xrov2 .cx{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-14px 0 0 -14px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none;pointer-events:none}
 .xrov2 .ch{position:absolute;left:12px;right:12px;top:78px;display:flex;gap:6px;flex-wrap:wrap}.xrov2 .ch span{border-radius:12px;padding:3px 9px;font-size:12px;font-weight:700}.xrov2 .ch .ok{background:#E3F1E8;color:#1E6B3A}.xrov2 .ch .wait{background:#FBF0D9;color:#7A5300}.xrov2 .ch .nx{background:#fff;color:#3A3333}
 .xrov2 .i{top:auto;bottom:118px}.xrov2 .i .red{color:#A3122A;font-weight:700}.xrov2 .md{right:12px}.xrov2 .md .lnk{margin-left:auto;background:rgba(255,211,77,.95);color:#3A3333;font-weight:700}
-.xrov2 .lb,.xrov2 .yl,.xrov2 .tip{position:absolute;transform:translate(-50%,-50%);border-radius:8px;white-space:nowrap;display:none;pointer-events:none}.xrov2 .lb{background:#fff;color:#1F1A1A;padding:3px 8px;font-size:12px;font-weight:700}.xrov2 .lb.red{background:#FBE3E6;color:#A3122A}
+.xrov2 .lb,.xrov2 .yl,.xrov2 .tip{position:absolute;transform:translate(-50%,-50%);border-radius:8px;white-space:nowrap;display:none;pointer-events:none}.xrov2 .lb{background:#fff;color:#1F1A1A;padding:3px 8px;font-size:12px;font-weight:700}.xrov2 .lb.red{background:#FBE3E6;color:#A3122A}.xrov2 .lb.pd{background:#7FE3FF;color:#0B2A33}
 .xrov2 .yl{background:#FFD34D;color:#3A3333;padding:2px 7px;font-size:11.5px}.xrov2 .tip{background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;font-size:11px}
 .xrov2 .bt .s:disabled{background:#E9A3B0}
 .xrov2 .sh{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none}.xrov2 .sh .bx{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;color:#1F1A1A;border-radius:18px;padding:14px 14px 16px;font-size:13px}
@@ -149,11 +149,22 @@
   const head = (t, pick) => `<div class="top"><button class="back" data-ea="back" aria-label="返回上一頁">‹ 返回</button><h1>${t}</h1><button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>`;
   function saveHome(extra) {
     const p = P(), H = LS('jjj_es_home') || []; if (!H.includes(p.sku)) H.push(p.sku); LS('jjj_es_home', H);
-    LS('jjj_es_meas', Object.assign(LS('jjj_es_meas') || {}, { [p.sku]: Object.assign({ at: new Date().toISOString().slice(0, 16) }, extra || {}) }));
+    // S111（12/18）：量到的尺寸改存進這個家的 home_dims（store14.js），不再只存這台手機（原 jjj_es_meas）
+    const xx = extra || {}, DM = J.DIMS, hid = S.hh && S.hh.household && S.hh.household.id;
+    // S111-6：尺寸存到「存到我家」選的家與空間（原本固定臥室）；沒有抽屜才直接存臥室
+    const dimsTo = (h, room) => {
+      if (!DM || !h) return;
+      const ms = xx.how === 'AR' ? 'ar' : /照片/.test(xx.how || '') ? 'photo' : 'manual', it = []; // 牆寬、天花板（非 AR）是手動輸入的
+      const put = (key, v, src, sku) => { if (v != null && isFinite(+v) && +v > 0) it.push({ key, value: +v, src, room, sku: sku || null }); };
+      put('wall_w_cm', xx.wall, 'manual'); put('ceil_cm', xx.ceil, xx.how === 'AR' ? 'ar' : 'manual');
+      put('corner_cm', xx.corner, ms); put('top_gap_cm', xx.top, ms, p.sku); put('floor_gap_cm', xx.floor, ms, p.sku);
+      if (it.length) return DM.save(h, it).then(() => { if (S.ea) S.ea.room = room; }).catch(() => null);
+    };
     // S89：改開共用「存到我家」抽屜，存進我家清單（門市店員看得到）；AR 量到的尺寸一起存
-    const x = extra || {}, J9 = window.JJJ && window.JJJ.S89, sp = J9 && J9.SPACES.includes(x.room) ? x.room : '臥室';
-    if (J9) J9.open({ sku: p.sku, src: 'AR 量好', space: sp, qty: 1, edit: true, meas: { wall: x.wall || null, top: x.top != null ? x.top : null, ceil: x.ceil || null } });
-    else toast('已存到我家');
+    const x = extra || {}, J9 = window.JJJ && window.JJJ.S89, sp = J9 && J9.SPACES.includes(x.room) ? x.room : (S.ea && S.ea.room && J9 && J9.SPACES.includes(S.ea.room) ? S.ea.room : '臥室');
+    const meas = { wall: x.wall || null, top: x.top != null ? x.top : null, ceil: x.ceil || null };
+    if (J9) J9.open({ sku: p.sku, src: 'AR 量好', space: sp, qty: 1, edit: true, meas, dims: true, done: async (r, o) => { if (r && !r.removed) await dimsTo((r.hid || (o && o.hid) || hid), (r.space || (o && o.space) || sp)); render(); } });
+    else { dimsTo(hid, '臥室'); toast('已存到我家'); }
   }
 
   // =====================================================================
@@ -201,7 +212,7 @@
     ov.innerHTML = `<div class="hit" id="eaxHit"></div><div class="cx" id="eaxCX"></div>
     <div class="t" id="eaxT">先往下照<b>地面</b>，左右慢慢移動；找到地面後再抬起來對牆</div>
     <div class="ch" id="eaxCH"><span id="eaxF" class="wait">地面：還在找</span><span id="eaxN" class="nx">下一步：點牆腳</span></div>
-    <div class="lb" id="eaxLG"></div><div class="lb" id="eaxLF"></div><div class="yl" id="eaxLC"></div><div class="tip" id="eaxTP"></div><div class="yl" id="eaxYL"></div><div class="lb" id="eaxLH"></div>
+    <div class="lb" id="eaxLG"></div><div class="lb" id="eaxLF"></div><div class="yl" id="eaxLC"></div><div class="tip" id="eaxTP"></div><div class="yl" id="eaxYL"></div><div class="lb" id="eaxLH"></div><div class="lb pd" id="eaxPW"></div><div class="lb pd" id="eaxPH"></div>
     <div class="md"><button id="eaxB" class="lnk">整面牆腳都被擋住？</button></div>
     <div class="i" id="eaxI"></div>
     <div class="bt"><button class="x" id="eaxX">取消</button><button class="s" id="eaxS" disabled>下一步</button></div>
@@ -211,7 +222,9 @@
       <button class="g" id="eaxC">回去點牆腳</button></div></div>`;
     return ov;
   };
-  async function startXR() {
+  // S111（12/18）：pre＝{ ceil: 公尺 }，帶入上次量的天花板高度，點完牆腳直接放冷氣，不用再量
+  async function startXR(pre) {
+    const PRE = pre && pre.ceil >= 2 && pre.ceil <= 4 ? pre : null;
     const [THREE, M] = await T3();
     const A = M.ARW, SIZE = SZ(), [W, H] = SIZE.map((v) => v / 100), cm = (m) => Math.round(m * 100);
     const ov = xrOverlayEl(); document.body.appendChild(ov);
@@ -244,12 +257,12 @@
     const X = { phase: 'floor', floorY: null, nF: 0, hit: null, kind: null, B: null, N: null, SD: null, cornerT: null, ceilH: null, rulerH: 2.4, x: 0, bottom: 0, atTop: false, camPos: new THREE.Vector3(), camDir: new THREE.Vector3() };
     const setT = (h) => { $('eaxT').innerHTML = h; };
     const btn = (x, sTxt, on) => { $('eaxX').textContent = x; $('eaxS').textContent = sTxt; $('eaxS').disabled = !on; };
-    const hideLabels = () => ['eaxLG', 'eaxLF', 'eaxLC', 'eaxTP', 'eaxYL', 'eaxLH'].forEach((k) => { $(k).style.display = 'none'; });
+    const hideLabels = () => ['eaxLG', 'eaxLF', 'eaxLC', 'eaxTP', 'eaxYL', 'eaxLH', 'eaxPW', 'eaxPH'].forEach((k) => { $(k).style.display = 'none'; });
     const info = () => {
       let t = '';
       if (X.phase === 'placed') { const g = cm(A.gap(X.ceilH, X.bottom, H)), d = A.distCorner(X.x, X.cornerT, W); t = `離地 ${X.bottom.toFixed(2)} m｜上方留空 <span class="${X.atTop ? 'red' : ''}">${g}</span> cm${d != null ? `｜距牆角 ${cm(d)} cm` : ''}<br>`; }
       else if (X.ceilH != null) t = `天花板 ${X.ceilH.toFixed(2)} m<br>`;
-      $('eaxI').innerHTML = `${t}機身 ${SIZE.join('×')} cm｜臥室 ${roomOf()} 坪`;
+      $('eaxI').innerHTML = `${t}機身 ${SIZE.join('×')} cm｜${esc((S.ea && S.ea.room) || '臥室')} ${roomOf()} 坪`;
     };
     const phase = (p) => {
       X.phase = p; hideLabels(); $('eaxCX').style.display = p === 'height' ? 'block' : 'none';
@@ -257,7 +270,7 @@
       $('eaxB').style.display = (p === 'base' || p === 'side') ? '' : 'none';
       rod.visible = p === 'height'; dotT.visible = p === 'height';
       if (p === 'floor') { setT('先往下照<b>地面</b>，左右慢慢移動；找到地面後再抬起來對牆'); btn('取消', '下一步', !!X.nF); }
-      if (p === 'base') { setT('準心對準<b>牆和地板的交界</b>，按「這裡是牆腳」；被床或櫃子擋住，點同一面牆看得到的地方就可以'); btn('取消', '這裡是牆腳', false); sideLine.visible = false; baseLine.visible = false; dotB.visible = false; corner.visible = false; }
+      if (p === 'base') { setT((PRE ? `<b>已帶入上次量的尺寸</b>（天花板 ${PRE.ceil.toFixed(2)} m）：` : '') + '準心對準<b>牆和地板的交界</b>，按「這裡是牆腳」；被床或櫃子擋住，點同一面牆看得到的地方就可以'); btn('取消', '這裡是牆腳', false); sideLine.visible = false; baseLine.visible = false; dotB.visible = false; corner.visible = false; }
       if (p === 'side') { setT('再點一下<b>旁邊那面牆的牆腳</b>（例如窗戶那一側），用來量冷氣離牆角多遠'); btn('略過', '這裡是旁邊牆腳', false); }
       if (p === 'height') { setT('手機慢慢往上抬，畫面中間的圈對到<b>天花板交界</b>，按「這裡是天花板」'); btn('重點牆腳', '這裡是天花板', true); sideLine.visible = false; }
       if (p === 'placed') { setT('<b>已照量到的高度放好</b>｜上下、左右拖曳選位置'); btn('重新量', '存到我家', true); ret.visible = false; }
@@ -284,7 +297,7 @@
     };
     $('eaxS').onclick = () => {
       if (X.phase === 'floor') { phase('base'); return; }
-      if (X.phase === 'base') { if (X.kind === 'floor') { setBase(X.hit.pos); phase('side'); } else toast('準心還沒落在地面上'); return; }
+      if (X.phase === 'base') { if (X.kind === 'floor') { setBase(X.hit.pos); if (PRE) { X.ceilH = PRE.ceil; startPlaced(); toast(`已帶入上次量的天花板 ${PRE.ceil.toFixed(2)} m`); } else phase('side'); } else toast('準心還沒落在地面上'); return; }
       if (X.phase === 'side') {
         if (X.kind !== 'floor') { toast('準心還沒落在地面上'); return; }
         const t = A.cornerT(X.B, X.SD, X.hit.pos, W); if (t == null) { toast('這一點離牆腳太近，請點旁邊那面牆的牆腳'); return; }
@@ -369,6 +382,9 @@
         showAt($('eaxLG'), top.clone().addScaledVector(X.SD, -W / 2 - 0.25).addScaledVector(UP, g / 2), `上方留空 ${cm(g)} cm`);
         showAt($('eaxLF'), X.B.clone().addScaledVector(X.SD, X.x + 0.15).addScaledVector(UP, X.bottom / 2), `離地 ${X.bottom.toFixed(2)} m`);
         showAt($('eaxTP'), top.clone().addScaledVector(UP, -H - 0.12), '上下、左右拖曳，數字跟著變');
+        // S111：商品尺寸（固定，藍色），和現場量的（白／黃，跟著拖曳變）分開
+        showAt($('eaxPW'), top.clone().addScaledVector(UP, -H - 0.3), `寬 ${SIZE[0]} cm`);
+        showAt($('eaxPH'), top.clone().addScaledVector(X.SD, W / 2 + 0.28).addScaledVector(UP, -H / 2), `高 ${SIZE[1]}｜深 ${SIZE[2]} cm`);
         const dc = A.distCorner(X.x, X.cornerT, W);
         if (dc != null) {
           const sgn = X.cornerT >= 0 ? 1 : -1, y = X.bottom + H / 2, a = X.B.clone().addScaledVector(X.SD, X.x + sgn * W / 2).addScaledVector(UP, y), c2 = X.B.clone().addScaledVector(X.SD, X.cornerT).addScaledVector(UP, y);
@@ -423,13 +439,37 @@
   // =====================================================================
   // 畫面
   // =====================================================================
+  // S111-3（12/18 示意 S111-3 第 4 版）：同一個家量過這面牆，先顯示「上次量的」尺寸卡；開 AR 直接帶入天花板高度，不用重量
+  // S111-6：這個家量過牆寬或天花板的房間（照 S89 空間順序）
+  const roomsOf = (hid) => { const L = (J.DIMS.cache[hid] || []).filter(d => d.room && (d.key === 'wall_w_cm' || d.key === 'ceil_cm')).map(d => d.room), O = ['臥室', '走道', '浴室', '客廳', '還沒想好']; return [...new Set(L)].sort((a, b) => (O.indexOf(a) + 1 || 99) - (O.indexOf(b) + 1 || 99)); };
+  function reuseHTML(p) {
+    const DM = J.DIMS, hh = S.hh && S.hh.household, hid = hh && hh.id; if (!DM || !hid || S.ea.reuse === 'no') return '';
+    if (!DM.load(hid, () => render())) return '';
+    const rms = roomsOf(hid); if (!rms.length) return '';
+    const rm = rms.includes(S.ea.room) ? S.ea.room : rms.includes('臥室') ? '臥室' : rms[0]; S.ea.room = rm;
+    const g = (k, sku) => DM.find(hid, k, rm, sku || null);
+    const wall = g('wall_w_cm'), ceil = g('ceil_cm'); if (!wall && !ceil) return '';
+    const top = g('top_gap_cm', p.sku), fl = g('floor_gap_cm', p.sku), cor = g('corner_cm'), [w, h, d] = p.size;
+    const ok = (!wall || wall.value >= w + 20) && (!ceil || ceil.value >= 220);
+    const last = [ceil, wall, top, fl, cor].filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+    const r = (l, v) => `<div style="display:flex;justify-content:space-between;font-size:15px;line-height:1.7"><span>${l}</span><b>${v}</b></div>`;
+    return `<div class="eareuse" data-eareuse="1" style="background:#fff;border:1px solid #D9D2CF;border-radius:14px;padding:12px 14px;margin-bottom:10px">
+      <div style="font-size:14px;color:#6B6262">${esc((hh.elder_name || '長輩').replace(/家$/, ''))}家・${esc(rm)}　上次量的（${esc(String(last.at).slice(5, 10).replace('-', '/'))}）</div>
+      ${rms.length > 1 ? `<div class="earooms" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 6px;font-size:13px;color:#6B6262">量過的房間${rms.map(x => `<button type="button" data-earoom="${esc(x)}" aria-pressed="${x === rm}" style="padding:3px 12px;border-radius:999px;font-size:14px;border:1.5px solid ${x === rm ? '#D4003C' : '#D9D2CF'};color:${x === rm ? '#D4003C' : '#222'};background:${x === rm ? '#FFF1F4' : '#fff'};font-weight:${x === rm ? 700 : 400};width:auto;min-height:0;display:inline-block">${esc(x)}</button>`).join('')}</div>` : ''}
+      ${wall ? r('這面牆寬', `${wall.value} cm`) : ''}${ceil ? r('天花板高度', `${ceil.value} cm`) : ''}${top ? r('上方留空', `${top.value} cm`) : ''}${fl ? r('離地（冷氣下緣）', `${(fl.value / 100).toFixed(2)} m`) : ''}${cor ? r('距牆角', `${cor.value} cm`) : ''}
+      <div style="border-top:1px dashed #D9D2CF;margin:6px 0 4px"></div>${r(`冷氣：${esc((p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] || '這台')}`, `${w} × ${h} × ${d} cm`)}<div style="text-align:right;font-size:12px;color:#6B6262">寬 × 高 × 深（室內機）</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">${DM.tag(last.src, last.by_role, last.at)}<span style="font-size:13px;color:${ok ? '#1F6B3A' : '#A3122A'}">${ok ? '✓ 放得下' : '可能放不下，請門市店員到府確認'}</span></div></div>
+      <button class="${xrOK && ceil ? 'rec' : ''}" data-ea="xrre" ${xrOK && ceil ? '' : 'disabled'}><span style="flex:1"><b>開相機 AR 放放看</b><small>${!ceil ? '上次沒有量天花板，請按「重新量」' : xrOK ? `帶入上次量的天花板 ${(ceil.value / 100).toFixed(2)} m，點牆腳就放上去，不用再量` : '這台手機不支援（Android Chrome 才能用）'}</small></span><span class="st">${xrOK && ceil ? '建議' : '不能用'}</span></button>
+      <button data-ea="reno"><span style="flex:1"><b>重新量</b><small>牆不一樣、或家具搬過了</small></span><span class="st">選擇</span></button>
+      <button data-ea="look" style="justify-content:center;border:0;background:none;text-decoration:underline;color:#4A4242;padding:6px">不在現場？不開相機，只看放不放得下</button>`;
+  }
   V.esar = () => {
     const ea = S.ea || (S.ea = { mode: 'pick', ph: { step: 'ruler', ruler: [], ref: REF_CM }, man: { room: '', wall: '', ceil: '', how: null, hs: 0 }, res: { src: 'tpl', wall: [] } });
     const p = P(), ph = ea.ph, man = ea.man, res = ea.res;
     if (!man.room) { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; man.room = (a && a.room_ping) || 4.2; man.roomFrom = true; }
     // ---- 選方式 ----
     if (ea.mode === 'pick') {
-      return `${head('AR 放現場', 1)}<div class="scroll" style="padding-top:12px;background:#F4F2F0"><div class="s54hero"><div data-es3d="1" style="height:200px;position:relative"></div></div><div class="s54cap">示意模型；正式版沿用「AR 家的魔法秀」模型，需全國電子授權</div><div class="s54sec"><div class="t">${esc(p.n.replace(/\s+[A-Z0-9-]{4,}$/, ''))}</div><p class="d">${esc((p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] || '')}${(p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] ? '｜' : ''}機身 ${p.size.join('×')} cm<br>照實際大小放進${EN()}家</p></div><div class="eapick">
+      return `${head('AR 放現場', 1)}<div class="scroll" style="padding-top:12px;background:#F4F2F0"><div class="s54hero"><div data-es3d="1" style="height:200px;position:relative"></div></div><div class="s54cap">示意模型；正式版沿用「AR 家的魔法秀」模型，需全國電子授權</div><div class="s54sec"><div class="t">${esc(p.n.replace(/\s+[A-Z0-9-]{4,}$/, ''))}</div><p class="d">${esc((p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] || '')}${(p.n.match(/\s([A-Z0-9-]{4,})$/) || [])[1] ? '｜' : ''}機身 ${p.size.join('×')} cm<br>照實際大小放進${EN()}家</p></div>${(() => { const RU = reuseHTML(p); return RU ? `<div class="eapick">${RU}</div><div class="eapick" style="display:none">` : '<div class="eapick">'; })()}
         <button data-ea="xr" class="${xrOK ? 'rec' : ''}" ${xrOK ? '' : 'disabled'}><span style="flex:1"><b>開相機 AR</b><small>${xrOK ? '冷氣照實際大小貼在牆上，可以量上方留空、離地' : '這台手機不支援（Android Chrome 才能用）'}</small></span><span class="st">${xrOK ? '建議' : '不能用'}</span></button>
         <label class="pb ${xrOK ? '' : 'rec'}" data-eapb="1"><input type="file" accept="image/*" capture="environment" data-eaf="ruler" hidden><span style="flex:1"><b>拍照擺放</b><small>牆邊放一把尺拍一張，點尺上兩個刻度定比例（iPhone 也能用）</small></span><span class="st">${xrOK ? '選擇' : '建議'}</span></label>
         <button data-ea="man"><span style="flex:1"><b>手動輸入尺寸</b><small>開不了相機時，用捲尺量 3 個數字</small></span><span class="st">選擇</span></button></div>
@@ -541,12 +581,23 @@
     render(); const s2 = document.querySelector('#view .scroll'); if (s2) s2.scrollTop = y; const n = document.querySelector(`[data-eam="${k}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { } }
   }, true);
 
+  // S111-6：上次量的卡換房間
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-earoom]'); if (!t || !S.ea) return; e.stopPropagation(); S.ea.room = t.dataset.earoom; render(); }, true);
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ea]'); if (!t || t.disabled || !S.ea) return;
     const a = t.dataset.ea, ea = S.ea;
     e.stopPropagation();
     if (a === 'back') { if (ea.mode === 'pick') { S.stack.pop(); render(); } else if (ea.mode === 'res') { ea.mode = 'man'; render(); } else { ea.mode = 'pick'; render(); } return; }
     if (a === 'xr') { startXR().catch((er) => toast('開不了 AR：' + er.message)); return; }
+    // S111-3：上次量的尺寸卡
+    if (a === 'xrre' || a === 'look') {
+      const DM = J.DIMS, hid = S.hh && S.hh.household && S.hh.household.id, g = (k) => DM && hid && DM.find(hid, k, ea.room || '臥室', null), c = g('ceil_cm'), w = g('wall_w_cm');
+      if (a === 'xrre') { startXR(c ? { ceil: c.value / 100 } : null).catch((er) => toast('開不了 AR：' + er.message)); return; }
+      ea.man.wall = w ? String(w.value) : ''; ea.man.ceil = c ? String(c.value) : '';
+      if (w && c) { ea.mode = 'res'; ea.res.src = 'tpl'; ea.res.tac = null; } else ea.mode = 'man';
+      render(); return;
+    }
+    if (a === 'reno') { ea.reuse = 'no'; render(); return; }
     if (a === 'man') { ea.mode = 'man'; render(); return; }
     if (a === 'pick') { ea.mode = 'pick'; render(); return; }
     if (a === 'how') { ea.man.how = t.dataset.k; ea.man.hs = 0; howSheet(); return; }
