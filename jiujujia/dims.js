@@ -2,7 +2,7 @@
 // 讀寫 /api/home/dims/:hid（store14.js），畫數字旁的來源標籤（S111-1）、沒量的項目用公版推估（S111-2）。
 // 長度一律存公分；「床邊到浴室門口」畫面仍顯示公尺（bed_bath_cm ÷ 100）。
 (function () {
-  const J = window.JJJ = window.JJJ || {};
+  const J = window.JJJ || {}; // 門市店員端沒有 App 的 window.JJJ：不要建一個空的（其他模組靠它判斷是不是 App），改掛 window.JJJDIMS
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CACHE = {}, PEND = {};
   // 公版推估（示意值，量了就換掉）：依「認識你的家」選的公版；沒選用 A（長輩家）
@@ -21,7 +21,7 @@
   const md = at => { const m = String(at || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${+m[1]}/${+m[2]}` : ''; };
   const hidNow = () => { const S = window.JJJAPP && window.JJJAPP.S; return S && S.hh && S.hh.household ? S.hh.household.id : null; };
   const tplNow = () => { const S = window.JJJAPP && window.JJJAPP.S; const t = (S && S.tpl) || (() => { try { return localStorage.getItem('jjj_tpl'); } catch (e) { return null; } })(); return EST[t] ? t : 'A'; };
-  const api = (p, o) => (J.api ? J.api(p, o) : fetch('/api' + p, o && o.body ? { method: o.method, body: JSON.stringify(o.body) } : o).then(r => r.json()));
+  const api = (p, o) => (J.api ? J.api(p, o) : fetch('/api' + p, { method: (o && o.method) || 'GET', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: o && o.body ? JSON.stringify(o.body) : undefined }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '存不進去'); return d; }));
   function load(hid, cb) {
     if (!hid) return null; if (CACHE[hid]) return CACHE[hid];
     if (!PEND[hid]) PEND[hid] = api('/home/dims/' + hid).then(r => { CACHE[hid] = r.dims || []; if (cb) cb(); }).catch(() => { CACHE[hid] = []; });
@@ -70,5 +70,11 @@
     const note = miss ? `<div class="dimnote" style="background:#F6F3F1;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:.9em;line-height:1.6;color:#4A4242">灰字是照公版先估的，燈號和夜燈數量先照這個算；量了更準。</div>` : '';
     return { html, note, miss };
   }
-  J.DIMS = { EST, ROWS, load, save, saveMeas, find, tag, rows, listHTML, tplNow, hidNow, cache: CACHE, clear: hid => { delete CACHE[hid]; delete PEND[hid]; } };
+  // 床邊到浴室（公尺）：先看 home_dims 的 bed_bath_cm，沒有才用舊的 assessments.measures.bed_bath_m（S111，12/18 使用者「好」）
+  function bedBathM(m, hid) {
+    const h = hid || hidNow(); if (h) load(h); const d = h && find(h, 'bed_bath_cm');
+    if (d && +d.value > 0) return Math.round(d.value) / 100;
+    const v = m && +m.bed_bath_m; return v > 0 ? v : null;
+  }
+  window.JJJDIMS = J.DIMS = { bedBathM, EST, ROWS, load, save, saveMeas, find, tag, rows, listHTML, tplNow, hidNow, cache: CACHE, clear: hid => { delete CACHE[hid]; delete PEND[hid]; } };
 })();

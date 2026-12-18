@@ -12,6 +12,7 @@
 - 沒做（另案）：舊的 assessments.measures 與 backend.js（編譯檔、沒有原始碼）仍用 bed_bath_m 公尺，畫面與 home_dims 一律換算成公分；門市電腦版（consultant.html）還沒顯示來源標籤；房間目前固定「臥室」，「換別的房間」未做。
 - 原檔封存：`jiujujia/舊版/2026-12-18_S111前/`（app.html、ar.js、diag5.js、s70.js、shopar.js）。
 - 測試：新增 `e2e/tests/s111.spec.js` 3 項。
+- 20:45 追加（使用者回「好」，示意 S111-5、S111-6 在 /mnt/project-files/3dar/）：門市店員端「量測與問卷」每項標來源、可「填店員丈量」（consultant.html 載 dims.js，掛 window.JJJDIMS）；AR 放現場尺寸存到「存到我家」選的家與空間，上次量的卡量過多房間時可換房間；Demo 的夜燈數量（card9、s89）與公版判斷（tpl）先讀 home_dims 的 bed_bath_cm。實用版與 backend.js 仍用 bed_bath_m，等雲端 home_dims 再改。原檔封存 `jiujujia/舊版/2026-12-18_S111-5-6前/`。測試 s111 共 6 項。
 
 ## 12/18 19:35｜S110 後台專案管理（PR #215 已合併 main c52df51）
 - 給總部行銷企劃、AI 創新應用工程師用；示意 v5（專案檔 pm-1218/），使用者 18:35「照這樣改」。

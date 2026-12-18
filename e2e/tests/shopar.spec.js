@@ -42,6 +42,7 @@ test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 
   await c.click({ position: { x: b.width * 0.5, y: b.height * 0.95 } });
   await expect(page.locator('.eahint')).toContainText('上方留空');
   await page.click('[data-ea="save"]');
+  await page.click('#s89sheet [data-s89="ok"]'); // S111-6：尺寸存到抽屜選的空間
   const fl = await dimsOf(page, 'floor_gap_cm', 'ac_hi36');
   expect(fl && fl.src).toBe('photo'); expect(typeof fl.value).toBe('number');
   expect(errs).toEqual([]);
@@ -70,6 +71,7 @@ test('手動輸入：每格有半遮罩「怎麼量」3 步；結果擺進公版
   await expect(page.locator('.eares')).toContainText('偏大一級');
   await expect(page.locator('[data-ea="src"][data-v="tpl"]')).toHaveAttribute('aria-pressed', 'true');
   await page.click('[data-ea="save"]');
+  await page.click('#s89sheet [data-s89="ok"]');
   const w = await dimsOf(page, 'wall_w_cm');
   expect(w && w.src).toBe('manual'); expect(w.value).toBe(320);
   expect(errs).toEqual([]);
