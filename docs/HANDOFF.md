@@ -10,6 +10,8 @@
 ## 0-同步. 12/18 19:35｜Demo 全走 Supabase、五串分工；S110 專案管理已上線
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
 - 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
+- 資料庫（PR #218 已合併 65b2a2f，雲端已套用）：快照同步 4 表＋5 支 rpc＋每天清除閒置 30 天；jjj 69 張表擋匿名使用者、收回 anon 對 user_names、wish_support_counts 的執行權（wish_count 保留給公開揪心願頁）。之後新建 jjj 表要補 no_anonymous policy。
+- 後端 S113（本機分支未推送）：sync.js 整份快照同步（jjj-sync 事件、JJJSYNC.pairCreate／pairJoin）、store113.js 把後台設定與預約、常見問題存進 admin_docs。
 - 編號：S110＝後台專案管理（PR #215 已合併 c52df51，`adm-pm.js`，存 `jjj_pm`）；S111＝3D/AR 串；S112＝前端同步畫面；S113＝後端 sync.js 快照同步。
 
 ## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）
