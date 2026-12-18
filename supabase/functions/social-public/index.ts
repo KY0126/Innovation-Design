@@ -120,9 +120,13 @@ async function youtube(id: string | null, full: boolean) {
   };
 }
 
-async function instagram(name: string, full: boolean) {
+// prev：前一次快照的同帳號資料。有舊資料時只重抓近 13 個月（讚數還會變），更早的貼文沿用舊快照，
+// 每天只要打幾次 API；Meta 開發模式每小時有呼叫上限（#4），全部重翻會被擋
+async function instagram(name: string, full: boolean, prev: any) {
   const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = (Deno.env.get("META_TOKEN") || "").replace(/\s+/g, "");
   if (!tk) return { error: "META_TOKEN 還沒設定" };
+  const old0: any[] = Array.isArray(prev?.posts) && prev.posts.length && prev.posts[0].id ? prev.posts : [];
+  const cut = old0.length ? fromM(13) : 0;
   // Business Discovery 一次最多拿一頁貼文，用 after 游標往回翻，最多 60 頁、直到超過 10 年
   // caption 只拿來數 hashtag，不存原文
   const since = TEN_Y();
@@ -135,7 +139,8 @@ async function instagram(name: string, full: boolean) {
     const j = await r.json();
     // 中途出錯（多半是回傳太大）就把每頁減半重試同一頁，3 次都不行才停，並標示資料不完整
     if (!r.ok) {
-      if (!acc) return { error: "Instagram " + r.status + " " + (j.error?.message || "") };
+      // 第一頁就失敗：有舊快照就沿用並標 stale，沒有才回錯誤
+      if (!acc) return prev && !prev.error ? { ...prev, stale: "Instagram " + r.status + " " + (j.error?.message || "") } : { error: "Instagram " + r.status + " " + (j.error?.message || "") };
       if (++tries <= 3) { lim = Math.max(25, lim >> 1); pg--; await new Promise((ok) => setTimeout(ok, 1500)); continue; }
       partial = "Instagram " + r.status + " " + (j.error?.message || ""); break;
     }
@@ -146,13 +151,15 @@ async function instagram(name: string, full: boolean) {
     let old = false, fresh = 0;
     // 翻頁會重複回傳同一則，用貼文 id 去重；整頁都看過就停
     for (const m of D) {
-      if (Date.parse(m.timestamp) < since) { old = true; break; }
+      if (Date.parse(m.timestamp) < Math.max(since, cut)) { old = true; break; }
       if (seen.has(m.id)) continue; seen.add(m.id); fresh++;
-      posts.push({ at: m.timestamp, type: m.media_product_type === "REELS" ? "REELS" : m.media_type, likes: m.like_count ?? null, comments: m.comments_count ?? null, link: m.permalink || null, tags: full ? [...new Set(String(m.caption || "").match(/#[^\s#.,!?，。！？、]+/g) || [])].slice(0, 30) : undefined });
+      posts.push({ id: m.id, at: m.timestamp, type: m.media_product_type === "REELS" ? "REELS" : m.media_type, likes: m.like_count ?? null, comments: m.comments_count ?? null, link: m.permalink || null, tags: full ? [...new Set(String(m.caption || "").match(/#[^\s#.,!?，。！？、]+/g) || [])].slice(0, 30) : undefined });
     }
     after = b.media?.paging?.cursors?.after || "";
     if (old || !after || !D.length || !fresh) break;
   }
+  // 沒翻完（partial）就不沿用，避免中間缺一段；有翻到 13 個月前才接上舊快照
+  if (cut && !partial) for (const x of old0) if (Date.parse(x.at) < cut && Date.parse(x.at) >= since && !seen.has(x.id)) posts.push(x);
   posts.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const eng = (x: any) => (x.likes || 0) + (x.comments || 0);
   // 依發布時間分組；讚與留言是到今天的累計；互動率＝平均每則（讚＋留言）÷ 目前粉絲數
@@ -165,7 +172,8 @@ async function instagram(name: string, full: boolean) {
     return { months: m, posts: L.length, likes, comments, per_post: +per.toFixed(1), per_week: +(L.length / (m * 30.4375 / 7)).toFixed(1), engage: acc?.followers ? +(per / acc.followers * 100).toFixed(2) : 0, by_type: by };
   });
   const oldest = posts.length ? posts[posts.length - 1].at : null;
-  if (!full) return { account: acc, periods, oldest, partial };
+  const slim = (x: any) => ({ id: x.id, at: x.at, type: x.type, likes: x.likes, comments: x.comments });
+  if (!full) return { account: acc, periods, oldest, partial, posts: posts.map(slim) };
   // 深挖（只給全國電子）：近 12 個月熱圖、各類型平均互動、hashtag 排行、Top 10
   const Y = posts.filter((x) => Date.parse(x.at) >= fromM(12));
   const types: Record<string, { posts: number; per_post: number }> = {};
@@ -174,7 +182,7 @@ async function instagram(name: string, full: boolean) {
   const tg: Record<string, { posts: number; e: number }> = {};
   for (const x of Y) for (const h of x.tags || []) { const t = tg[h] ||= { posts: 0, e: 0 }; t.posts++; t.e += eng(x); }
   const hashtags = Object.entries(tg).filter(([, v]) => v.posts >= 3).map(([tag, v]) => ({ tag, posts: v.posts, per_post: +(v.e / v.posts).toFixed(1) })).sort((a, b) => b.posts - a.posts).slice(0, 20);
-  const strip = (x: any) => ({ at: x.at, type: x.type, likes: x.likes, comments: x.comments, link: x.link });
+  const strip = (x: any) => ({ id: x.id, at: x.at, type: x.type, likes: x.likes, comments: x.comments, link: x.link });
   return {
     account: acc, periods, oldest, partial, recent: posts.slice(0, 12).map(strip), posts: posts.map(strip),
     deep: { heat: heat(Y, eng), types, hashtags, top: [...Y].sort((a, b) => eng(b) - eng(a)).slice(0, 10).map(strip) },
@@ -184,11 +192,11 @@ async function instagram(name: string, full: boolean) {
 // 競品：同樣的期間彙總，YouTube 也分廣告／自然
 // IG 一個一個抓，避免同時打太多次被 Meta 限流
 const err = (e: any) => ({ error: String(e?.message || e) });
-async function fetchLive() {
+async function fetchLive(prevBody: any) {
   const ytP = Promise.all([youtube(null, true).catch(err), ...PEERS.map((p) => (p.yt ? youtube(p.yt, false).catch(err) : Promise.resolve(null)))]);
-  const igMain = await instagram(IG_NAME, true).catch(err);
+  const igMain = await instagram(IG_NAME, true, prevBody?.instagram).catch(err);
   const igPeers: any[] = [];
-  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false).catch(err) : null);
+  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false, (prevBody?.peers || []).find((x: any) => x?.key === p.key)?.instagram).catch(err) : null);
   const [y, ...yPeers] = await ytP;
   const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, youtube: yPeers[i], instagram: igPeers[i] }));
   return { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: igMain, peers };
@@ -198,7 +206,6 @@ const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPAB
 const tpeDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 let HIST: any[] = [];
 const json2 = (req: Request, body: any, prev: any) => json(req, 200, { ...body, daily: HIST, snapshot_day: body.snapshot_day, prev_day: prev?.day || null, prev: prev ? { subs: prev.body?.youtube?.channel?.subs ?? null, views: prev.body?.youtube?.channel?.views ?? null, videos: prev.body?.youtube?.channel?.videos ?? null } : null });
-
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -210,9 +217,12 @@ Deno.serve(async (req) => {
   const { data: hist } = await D.from("social_snapshots").select("day,subs:body->youtube->channel->subs,views:body->youtube->channel->views,ig:body->instagram->account->followers").order("day", { ascending: false }).limit(400);
   const cur = last?.[0], prev = last?.[1];
   HIST = (hist || []).reverse();
-  // 台北換日後第一次 ?refresh=1 才重抓（一天最多抓一次）；沒有任何快照時也抓
-  if (cur && (cur.day === tpeDay() || u.searchParams.get("refresh") !== "1")) return json2(req, { ...cur.body, snapshot_day: cur.day }, prev);
-  const body = await fetchLive();
+  // 台北換日後第一次 ?refresh=1 才重抓（一天最多抓一次）；沒有任何快照時也抓；今天那筆 IG 抓失敗的話，?refresh=1 可再補抓
+  const igBad = !!cur?.body?.instagram?.error;
+  if (cur && ((cur.day === tpeDay() && !igBad) || u.searchParams.get("refresh") !== "1")) return json2(req, { ...cur.body, snapshot_day: cur.day }, prev);
+  // 找最近一筆有 IG 資料的快照當底（今天那筆被刪掉重抓時也能沿用）
+  const { data: base } = await D.from("social_snapshots").select("body").not("body->instagram->account", "is", null).order("day", { ascending: false }).limit(1);
+  const body = await fetchLive(base?.[0]?.body || cur?.body);
   if ((body.youtube as any).error) return cur ? json2(req, { ...cur.body, snapshot_day: cur.day, refresh_error: (body.youtube as any).error }, prev) : json(req, 200, body);
   const day = tpeDay();
   await D.from("social_snapshots").upsert({ day, taken_at: new Date().toISOString(), body }, { onConflict: "day" });
