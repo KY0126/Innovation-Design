@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/18 09:00）
+# 揪居家｜最新交接（2026/12/18 09:15）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -6,6 +6,12 @@
 ---
 
 
+
+## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）
+- 程式：`jiujujia/adm-fx.js`（ADM80.initFX 掛在 adm-s80.js initBI 之後）；每頁渲染後依分頁補圖表與示範資料（T 對照表），原有內容全部保留。
+- 系統設定 10 分頁＝新 4（設定中心、自動化〔單一規則｜循環模組〕、AI 管理、整合）＋原 6；側欄 37 項（新增 培訓與系統›試點專案管理）；業績與分潤獨立頁（含夥伴費率表）；投資效益改名「損益試算（原投資效益）」。
+- Demo 設定存 localStorage `jjj_fx`；正式版要改存 Supabase。示意與截圖：/mnt/project-files/admin-fix-1218/（專案檔，不在 repo）。
+- 還沒做：S100 損益試算組合包模型（等「照這樣改」）。
 
 ## 0-S105. 12/18 09:00｜揪夜安整合＋商品頁五格＋按鈕文字置中（PR #207）
 - 程式：`jiujujia/scen.js`（x35go/x35pg 子頁切換、plan59 平面圖、detail59 收合）、`shop.js`（方案專區拿掉、M3D/LIT/CARE、ncmp 比較、.esgo 連結卡、JJJCART.put）、`prow.js`（hero 五格）、`shopar.js`（buildNight 3D 外型）、`card9.js`（拿掉 .c9ent）、`guide.js`（shop 導覽 4 站）、`app.html`（按鈕置中、導覽列光暈）。
