@@ -146,5 +146,5 @@ test('電腦版（消費者端外框）：登入頁沒有導覽；登入後導�
   const shell = await page.locator('#view').boundingBox(), bb = await page.locator('#jgB').boundingBox();
   expect(bb.x).toBeGreaterThanOrEqual(shell.x - 1); expect(bb.x + bb.width).toBeLessThanOrEqual(shell.x + shell.width + 1);
   await expect(page.locator('#jg, .jgb')).toHaveCount(0);
-  expect(await page.evaluate(() => Object.keys(JJJGUIDE.flows))).toEqual(['chenHome', 'elderHome', 'advHome', 'techHome', 'safety', 'quote', 'warranty', 'repair', 'community', 'points', 'shop', 'advAsk', 'advDiff', 'advVisit', 'advisor', 'techGo', 'techWork', 'techDone', 'hq']);
+  expect(await page.evaluate(() => Object.keys(JJJGUIDE.flows))).toEqual(['chenHome', 'elderHome', 'advHome', 'techHome', 'safety', 'quote', 'warranty', 'repair', 'community', 'points', 'shop', 'advAsk', 'advDiff', 'advVisit', 'advisor', 'techGo', 'techWork', 'techDone', 'hq', 'hqOps', 'hqWish', 'hqKpi', 'hqSys', 'smAppr', 'smStore']);
 });
