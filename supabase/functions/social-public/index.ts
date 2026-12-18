@@ -13,7 +13,7 @@ const cors = (req: Request) => {
 const json = (req: Request, status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "max-age=600" } });
 
 const YT_Q = "全國電子";            // 找頻道用的關鍵字（頻道名要含這幾個字）
-const IG_NAME = "elifemall";        // 對方 IG 帳號名稱，之後確認正確帳號再改
+const IG_NAME = "elife_mall";       // 全國電子 IG（12/18 K.Y. 提供 instagram.com/elife_mall）
 
 async function yt(path: string, p: Record<string, string>) {
   const key = Deno.env.get("YOUTUBE_API_KEY")!;
