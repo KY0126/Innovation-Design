@@ -62,9 +62,9 @@ test('側欄：標題兩行不斷行；32 項全部看得到（不收合）；�
   expect(lg.lines).toEqual(['揪居家', '企業營運資訊平台']); expect(lg.w).toBeLessThan(lg.sw);
   const vis = await page.$$eval('#nav button[data-tab]', bs => bs.every(b => b.getClientRects().length > 0 && getComputedStyle(b).display !== 'none'));
   expect(vis).toBe(true);
-  // 原本的分頁：服務單與同意、服務地圖、揪心願、人員與夥伴、服務包價格、推薦碼、活動成效、夥伴費率表、店頭商品卡列印
-  for (const [k, t] of [['svc', '服務單與同意'], ['ops', '服務地圖'], ['wl', '揪心願'], ['partner', '人員與夥伴'], ['pkp', '方案與報價'], ['ref', '推薦碼'], ['kidkpi', '活動成效'], ['ptier', '夥伴費率表'], ['shelf', '店頭商品卡列印']]) {
-    await go(page, k); await expect(page.locator('#title')).toContainText(t === '人員與夥伴' ? '人員與夥伴' : t);
+  // 原本的分頁都還進得去（12/18 ④ 標題拿掉括號舊名：訂單、路線、評價回饋、師傅與外包廠商、活動與文案）
+  for (const [k, t] of [['svc', '訂單'], ['ops', '路線'], ['wl', '評價回饋'], ['partner', '師傅與外包廠商'], ['pkp', '方案與報價'], ['ref', '推薦碼'], ['kidkpi', '活動與文案'], ['ptier', '夥伴費率表'], ['shelf', '店頭商品卡列印']]) {
+    await go(page, k); await expect(page.locator('#title')).toContainText(t);
   }
   expect(errs).toEqual([]);
 });
@@ -102,7 +102,7 @@ test('調度板：左欄 3 個分頁、與右欄同高；有長輩同意／地�
 test('責任與權限：系統設定原 5 個分頁都在，第 6 個是責任與權限，4 個內頁、家人不寫家屬', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page); await go(page, 'sys');
-  await expect(page.locator('#view .subt button')).toHaveText(['資料流與系統狀態', '常見問題', '情境模板與規則', '營運階段', '關於系統（說明）', '責任與權限']);
+  await expect(page.locator('#view .subt button')).toHaveText(['資料流與系統狀態', '設定中心', '自動化', 'AI 管理', '整合', '常見問題', '情境模板與規則', '營運階段', '關於系統（說明）', '責任與權限']); // 12/18 加 4 個，原 6 個都在
   await page.click('#view .subt [data-tab="rbac"]');
   await expect(page.locator('[data-a80rb]')).toHaveText(['角色定義', 'RACI 責任矩陣', '權限矩陣', '通用規則與待確認']);
   await expect(page.locator('#view tbody tr')).toHaveCount(10);
@@ -134,12 +134,12 @@ test('知識庫：種類篩選、新欄位、用到的地方；待補的 AI 草�
 test('成本與試點成效：分頁列、排班表（週六少 1 位師傅）、ADKAR、業績與分潤；原分頁保留', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page); await go(page, 'kpi');
-  await expect(page.locator('#view .subt button')).toHaveText(['試點成效', '負荷分析', 'ADKAR 導入', '業績與分潤', '改善選項統計', '投資效益', '供應商端（示意）', '夥伴費率表']);
+  await expect(page.locator('#view .subt button')).toHaveText(['試點成效', '負荷分析', 'ADKAR 導入', '改善選項統計', '損益試算（原投資效益）', '供應商端（示意）']); // 12/18 ⑦ 業績與分潤、夥伴費率表搬到「業績歸屬與拆帳」
   await page.click('#view .subt [data-tab="load"]');
   await expect(page.locator('#sched tbody tr')).toHaveCount(9); await expect(page.locator('#sched')).toContainText('週六少 1 位師傅'); await expect(page.locator('#sched .lack')).toHaveCSS('color', 'rgb(212, 0, 60)'); await expect(page.locator('#sched thead th')).toHaveCount(9);
   await expect(page.locator('#view')).toContainText('77%～111%');
   await page.click('#view .subt [data-tab="adkar"]'); await expect(page.locator('#view .pc.dn').first()).toBeVisible(); await expect(page.locator('#view .pc.on').first()).toBeVisible();
-  await page.click('#view .subt [data-tab="split"]'); await expect(page.locator('#view')).toContainText('業績跟著家庭走');
+  await go(page, 'split'); await expect(page.locator('#view')).toContainText('業績跟著家庭走'); await expect(page.locator('#view .subt')).toContainText('夥伴費率表');
   expect(errs).toEqual([]);
 });
 
