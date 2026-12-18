@@ -1,5 +1,5 @@
 const { test } = require('playwright/test');
-const { expect, fresh, tapDemo, navWatch } = require('./helpers');
+const { expect, fresh, tapDemo } = require('./helpers');
 // 以另一個角色查詢資料：開第二個分頁（同一個瀏覽器，資料共用），查完把登入換回原本的人
 async function peek(page, email, path) {
   const ctx = page.context();
@@ -33,7 +33,6 @@ async function asApp(page, email) { await logout(page); await page.goto('/jiujuj
 test('資料串接（原完整版導覽代按的動作）：家人送出、門市店員報價、師傅回報差異與驗收、李小姐一鍵預約，各端即時看到', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   test.setTimeout(300_000);
-  await navWatch(page, 'guide 資料串接');
   const errs = await fresh(page);
   const S = {}, ui = {};
   await asApp(page, 'chen@example.com');

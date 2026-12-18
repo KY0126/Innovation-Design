@@ -1,11 +1,10 @@
 // 12/05 S13 定稿：3D 場景 → 商品小卡 → AR；小卡價格與線上購物同一份；加入我家；門市 QR／LINE 固定連結
 const { test } = require('playwright/test');
-const { fresh, expect, tapDemo, navWatch } = require('./helpers');
+const { fresh, expect, tapDemo } = require('./helpers');
 const logout = page => page.evaluate(async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }); });
 
 test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格與線上購物同一份；更換空間後加入我家，存進資料庫；3D 看看開擺擺看與 AR', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
-  await navWatch(page, 'card S13');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
