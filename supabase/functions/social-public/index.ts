@@ -1,7 +1,7 @@
 // 揪居家 S109：全國電子社群公開數據（12/18 K.Y.「甲、乙都做」）
 // 甲 YouTube：用 YouTube Data API 讀公開的訂閱數、總觀看、最近影片的觀看／按讚／留言數。
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
-// 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、META_TOKEN；META_TOKEN 是 60 天長效權杖，到期要重拿）。
+// 只回公開數字與官方帳號貼文內文（S115 ?posts=1）；留言只回彙總（?comments=1），不回逐則留言與個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、META_TOKEN；META_TOKEN 是 60 天長效權杖，到期要重拿）。
 // 每天台北 0:00 由 pg_cron（s109-social-daily）呼叫 ?refresh=1，抓一次存進 jjj.social_snapshots；平常只讀最新一筆快照。
 // 全國電子＋約 25 個競品頻道抓 10 年約 1,000 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -236,11 +236,51 @@ const tpeDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10
 let HIST: any[] = [];
 const json2 = (req: Request, body: any, prev: any) => json(req, 200, { ...body, daily: HIST, snapshot_day: body.snapshot_day, prev_day: prev?.day || null, prev: prev ? { subs: prev.body?.youtube?.channel?.subs ?? null, views: prev.body?.youtube?.channel?.views ?? null, videos: prev.body?.youtube?.channel?.videos ?? null } : null });
 
+// S115（12/18）：給後台「分析工作區」讀逐則資料（jjj.social_posts／social_comments 由 social-collect 回補）。
+// ?posts=1：官方帳號的逐則貼文與影片（本來就公開的內容），內文截 500 字。
+// ?comments=1：只回彙總（情緒、主題、總數），不回逐則留言與留言者代碼（C13：只在企業後台分析、不對外公開；12/18 決策卡）。
+const SRC: Record<string, string> = { yt: "youtube", ig: "instagram" };
+async function posts(req: Request, D: any, u: URL) {
+  const limit = Math.min(1000, Math.max(1, +(u.searchParams.get("limit") || 1000))), offset = Math.max(0, +(u.searchParams.get("offset") || 0));
+  let q = D.from("social_posts").select("post_id,platform,account_key,posted_at,kind,title,body,tags,hashtags,product_cat,views,likes,comments,is_ad_est", { count: "exact" });
+  const acct = u.searchParams.get("acct"), src = SRC[u.searchParams.get("src") || ""], since = u.searchParams.get("since");
+  if (acct) q = q.eq("account_key", acct);
+  if (src) q = q.eq("platform", src);
+  if (since && /^\d{4}-\d{2}-\d{2}$/.test(since)) q = q.gte("posted_at", since);
+  const { data, count, error } = await q.order("posted_at", { ascending: false }).range(offset, offset + limit - 1);
+  if (error) return json(req, 500, { ok: false, error: error.message });
+  return json(req, 200, { ok: true, total: count ?? 0, posts: (data || []).map((r: any) => ({
+    id: r.post_id, src: r.platform === "youtube" ? "yt" : "ig", acct: r.account_key, at: r.posted_at, kind: r.kind, title: r.title,
+    body: r.body ? String(r.body).slice(0, 500) : null, tags: r.tags || [], hashtags: r.hashtags || [], product_cat: r.product_cat,
+    views: r.views, likes: r.likes, comments: r.comments, is_ad_est: r.is_ad_est,
+  })) });
+}
+async function comments(req: Request, D: any, u: URL) {
+  const acct = u.searchParams.get("acct");
+  const base = () => { let q = D.from("social_comments").select("id,social_posts!inner(account_key)", { count: "exact", head: true }); return acct ? q.eq("social_posts.account_key", acct) : q; };
+  const { count: total, error } = await base();
+  if (error) return json(req, 500, { ok: false, error: error.message });
+  const by_sentiment: Record<string, number> = {};
+  for (const s of ["正面", "中立", "負面"]) by_sentiment[s] = (await base().eq("sentiment", s)).count ?? 0;
+  by_sentiment["未分類"] = (await base().is("sentiment", null)).count ?? 0;
+  const by_topic: Record<string, number> = {};
+  for (let off = 0; off < 20000; off += 1000) {
+    let q = D.from("social_comments").select("topic,social_posts!inner(account_key)").not("topic", "is", null);
+    if (acct) q = q.eq("social_posts.account_key", acct);
+    const { data } = await q.range(off, off + 999);
+    for (const r of data || []) by_topic[r.topic] = (by_topic[r.topic] || 0) + 1;
+    if (!data || data.length < 1000) break;
+  }
+  return json(req, 200, { ok: true, total: total ?? 0, summary: { by_sentiment, by_topic }, comments: [], note: "逐則留言只在實用版後台登入後提供" });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "GET") return json(req, 405, { error: "只能讀" });
   const u = new URL(req.url);
   const D = db();
+  if (u.searchParams.get("posts") === "1") return posts(req, D, u);
+  if (u.searchParams.get("comments") === "1") return comments(req, D, u);
   const { data: last } = await D.from("social_snapshots").select("day,taken_at,body").order("day", { ascending: false }).limit(2);
   // 每日曲線：每天快照的訂閱、總觀看、IG 粉絲（最多 400 天）
   const { data: hist } = await D.from("social_snapshots").select("day,subs:body->youtube->channel->subs,views:body->youtube->channel->views,ig:body->instagram->account->followers").order("day", { ascending: false }).limit(400);
