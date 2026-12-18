@@ -123,11 +123,13 @@ body:has(.d5bar) #jgOpen{bottom:150px!important;top:auto}body:has(.d5bg) #jgOpen
         <div class="d5h"><b>之後可以加</b></div>${moreCard()}
         <div class="d5l"><div class="d5r"><span><b>想比較其他做法？</b><small>選改善方式（四類做法）</small></span><button class="a" data-go="optA" style="border:0;background:none;font:inherit;font-weight:700;color:#D6003A;padding:0;margin:0;min-height:0">去比較</button></div></div>`;
     } else {
-      const R = [['corridor_cm', '床邊到浴室走道寬', 'cm'], ['threshold_cm', '浴室門檻高度', 'cm'], ['bed_bath_m', '床邊到浴室門口', '公尺'], ['outlets', '沿路可用插座', '個']].filter(([k]) => m[k] != null);
-      body = `<div class="d5h"><b>AR 量到的尺寸</b><small>${esc(String(as.created_at || '').slice(0, 10).replace(/-/g, '/'))} 量</small></div>
-        <div class="d5l" data-d5size="1">${R.length ? R.map(([k, l, u]) => `<div class="d5r"><span>${l} <span class="tag" style="font-size:11px">AR 量</span></span><b>約 ${esc(String(m[k]))} ${u}</b></div>`).join('') : '<div class="d5r"><span class="muted">這次沒有 AR 量測，可以重新量測</span></div>'}</div>
+      // S111（12/18）：每個數字下面標「怎麼量的｜誰｜哪天」；沒量的用公版推估（灰字），資料讀 home_dims（dims.js）
+      const DM = J.DIMS, R = DM ? DM.rows(m, S.measSrc, { rerender: () => render(), defSrc: 'ar' }) : [], miss = R.filter(r => r.est).length;
+      body = `<div class="d5h"><b>量到的尺寸</b><small>${esc(String(as.created_at || '').slice(0, 10).replace(/-/g, '/'))} 評估</small></div>
+        <div class="d5l" data-d5size="1">${R.length ? R.map(r => `<div class="d5r dimrow" data-dimk="${r.k}"><span>${r.l}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><b${r.est ? ' style="color:#6B6262"' : ''}>${esc(r.shown)} ${r.u}</b>${r.tag}</span></div>`).join('') : '<div class="d5r"><span class="muted">這次沒有 AR 量測，可以重新量測</span></div>'}</div>
+        ${miss ? `<div class="pad dimnote" style="padding-top:8px"><div style="background:#F6F3F1;border-radius:12px;padding:8px 12px;font-size:.9em;line-height:1.6;color:#4A4242">灰字是照公版先估的，燈號和夜燈數量先照這個算；量了更準。</div></div>` : ''}
         <p class="muted pad" style="font-size:.85em">送門市店員報價時一起帶給門市店員；到府時師傅會再覆核。</p>
-        <div class="pad"><button class="btn ghost" data-d5="ar">重新量測</button><button class="btn ghost" data-a="redo">重做一次評估</button></div>`;
+        <div class="pad">${miss ? `<button class="btn" data-d5="ar">去量還沒量的 ${miss} 項</button>` : ''}<button class="btn ghost" data-d5="ar">重新量測</button><button class="btn ghost" data-a="redo">重做一次評估</button></div>`;
     }
     return `${head('診斷結果')}${tabs}<div class="scroll" style="padding-top:0">${body}<div style="height:12px"></div></div>${bar()}${sheet(as)}`;
   };

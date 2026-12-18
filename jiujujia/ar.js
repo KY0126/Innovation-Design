@@ -180,6 +180,7 @@
     else if (d.aruse) {
       const v = fmtVal(a.k, a.val);
       S.meas[a.k] = String(v); S.measSrc = Object.assign({}, S.measSrc, { [a.k]: a.mode }); S.armode = 'manual';
+      if (J.DIMS && S.hh && S.hh.household) J.DIMS.saveMeas(S.hh.household.id, { [a.k]: v }, { [a.k]: a.mode }); // S111：量到就存進這個家的尺寸（記來源）
       a.step = 'pick'; img = null; toast('已帶入：' + FIELDS.find(f => f[0] === a.k)[1].split('｜')[1] + ' ' + v + ' ' + unit(a.k));
       const i = J.S.stack.lastIndexOf('ar'); if (i >= 0) J.S.stack = J.S.stack.slice(0, i + 1); else J.S.stack.pop(); render();
     }

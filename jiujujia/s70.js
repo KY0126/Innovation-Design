@@ -80,6 +80,7 @@
     const R = (S.cfg && S.cfg.measure_range) || null, m = {};
     for (const k in (S.meas || {})) { const v = S.meas[k]; if (v === '' || v == null) continue; const n = Number(v); if (!isFinite(n) || (R && R[k] && (n < R[k][0] || n > R[k][1]))) continue; m[k] = v; }
     const d = await J.api('/assessments', { method: 'POST', body: { answers: answers(), measures: m, filled_by: 'child', duration_s: S.d0 ? Math.round((Date.now() - S.d0) / 1000) : 240 } });
+    if (J.DIMS && S.hh && S.hh.household) await J.DIMS.saveMeas(S.hh.household.id, m, S.measSrc); // S111：評估送出時把量測存進這個家的尺寸
     J.applyHome(d); if (J.clearDraft) J.clearDraft();
   }
   // 導覽與直接開啟某一頁時，補齊示範資料（不覆蓋使用者已填的）
