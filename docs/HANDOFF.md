@@ -1,4 +1,4 @@
-# 揪居家｜最新交接（2026/12/18 09:15）
+# 揪居家｜最新交接（2026/12/18 18:35）
 
 > 這是唯一的交接入口（C15）：每完成一段就更新本檔與 `docs/STATUS.md`（W8）；舊交接在 `docs/handoff_old/`，不再修改。
 > 新視窗開工順序：`CLAUDE.md` → **本檔** → `docs/STATUS.md` → 要接的任務所需檔案。讀完先回報「停在哪一步」，使用者確認才動手（W6）。
@@ -11,6 +11,17 @@
 - 程式：`jiujujia/sync.js`（`window.JJJSYNC`：status、ver、last、pairCreate、pairJoin、reset；事件 `jjj-sync`、`jjj:sync`）、`jiujujia/store113.js`（後台 7 個 key 進 admin_docs）。雲端表與 rpc 見 migration `20261218113336_jjj_demo_snapshot_sync.sql`。
 - 新的後台層級 localStorage key 要跨裝置同步，就加進 store113.js 的 KEYS；家庭層級加進 store4.js 的 BIZ。
 - 本機跑 Playwright 要設 `launchOptions.executablePath: '/opt/pw-browsers/chromium'`；e2e 預設不連雲端。細節見 STATUS 同名段。
+
+## 0-S109. 12/18 18:35｜社群公開數據＋S100～S108 後台（換帳號前）
+- 已上線：S100 損益試算 #210、S106 數字靠右＋S107 LINE 官方帳號狀況 #211、S108 九大流程成效 #212、C13 line-insight #213（細節見 STATUS）。
+- S109 PR #214（使用者已說「全部照找完再合併」，換帳號時交給另一串合併）：`jiujujia/adm-sp.js`＝活動與文案 › 社群公開數據；Edge Function `supabase/functions/social-public`（YouTube Data API＋IG Business Discovery，只回公開彙總）；pg_cron 每天台北 0:00 存 `jjj.social_snapshots`；C13 已補例外。
+- 金鑰（使用者自己存在 Supabase secrets，不經手）：YOUTUBE_API_KEY、META_TOKEN（60 天長效，約 2027/2/16 到期：Graph Explorer → 權杖資訊 → 以存取權杖工具開啟 → 延長存取權杖）。IG 查詢用使用者的 IG 專業帳號 17841480752301467（掛粉專「揪居家 Demo」）；FB 粉專要審查，使用者決定先不送。
+- 競品 IG（12/18 19:35，分支 `s109-ig` 疊在 PR #214 上，還沒開 PR）：META_TOKEN 12/18 19:00 過期，使用者已換新。帳號從各品牌官網頁尾連結找，再用 social-probe 驗證；PEERS.ig 共 19 個，YouTube 補順發、HOLA。找不到 IG：大同、日立、大金、Dyson、地標、momo、家樂福（改名萬家福）、櫻花、特力屋。social-public v16 已部署；social-probe 已改回 410（v12）。
+- 19:31 的 `?refresh=1` 撞到 Meta 每小時上限（#4），今天快照多數競品 IG 是錯誤；約一小時後要再補抓一次（把今天那筆 body.instagram.error 設值再叫 ?refresh=1），不然就等每天 0:00 排程。
+- 20:45 已補抓成功：19 個競品 IG 都有粉絲數、沒有錯誤（全國電子 IG 7,525）。後台拿掉「Facebook 粉專 先不接」（使用者：FB、Threads 不討論）；「什麼時候發」熱圖數字置中。PR 217 CI 綠，等使用者確認介面再合併（#217→#214→main）。
+- Threads：帳號名＝IG 帳號名。查別人的 Threads 數字要另用 Threads API（profile_lookup＋threads_profile_discovery），一般權限只能查 Meta 自家帳號，要過 App Review，目前沒做。
+- META_TOKEN 新權杖到期日以 Meta 權杖偵錯工具為準；過期時所有 IG 回 #190，畫面沿用舊快照。
+- 下一個新編號 S110。
 
 ## 0-同步. 12/18 19:35｜Demo 全走 Supabase、五串分工；S110 專案管理已上線
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
