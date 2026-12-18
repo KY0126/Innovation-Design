@@ -162,6 +162,11 @@ CREATE TABLE IF NOT EXISTS svc_events (
   function applyApproved(h, id, kind, amt, by) { return patch(h, id, o => { o.pending = null; if (kind === 'cancel') o.cancel = { at: now(), by }; if (kind === 'discount') o.discount = { amount: amt, by, at: now() }; }); }
   // 服務包價格：預設為同業參考的示範價（12/04 使用者同意「先寫再讓管理端改」），總部在企業管理端「服務包價格」修改
   const PK0 = { std: 2500, add_light: 300, add_strip: 250, add_btn: 300, add_door: 300, fix_visit: 0, fix_rail: 800, fix_ramp: 600, fix_floor: 0, base: 750 };
+  // S100 損益試算：參數由總部改、店長只能看；每次儲存留修改紀錄（config pf、pf_log）
+  const PF0 = { price: 5029, list: 5628, margin: 25, wage: 945, capital: 130, care: 1200, f_staff: 29700, f_plat: 10000, f_event: 8000, f_dep: 1700, hq_dev: 140, hq_sec: 25, hq_res: 25, stores: 3, sets: 100, stop3: 20, stop6: 38, expand: 53 };
+  const PFN = { price: '組合包售價', list: '商品原價合計', margin: '設備毛利率', wage: '師傅工資', capital: '資金成本（以租代買）', care: '加購保養毛利', f_staff: '門市店員（0.5 人）', f_plat: '平台維運分攤', f_event: '集客活動', f_dep: '情境角折舊', hq_dev: '系統開發', hq_sec: '資安與個資', hq_res: '預備金', stores: '推廣店數', sets: '每店每月預估組數', stop3: '第 3 月停損組數', stop6: '第 6 月停損組數', expand: '擴大推廣組數' };
+  const pfGet = () => Object.assign({}, PF0, parse((one("SELECT value FROM config WHERE key='pf'") || {}).value || '{}') || {});
+  const pfLog = () => parse((one("SELECT value FROM config WHERE key='pf_log'") || {}).value || '[]') || [];
   const pkPrices = () => Object.assign({}, PK0, parse((one("SELECT value FROM config WHERE key='pk_prices'") || {}).value || '{}') || {});
   const REPLY = { ok: '可以修', ws: '可以修', no: '不建議修，建議比較換新', ans: '已回覆' };
 
@@ -230,6 +235,25 @@ CREATE TABLE IF NOT EXISTS svc_events (
       } else return ERR('不支援的動作', 400);
       run('INSERT INTO care_followups(household_id,device_id,action,by_id,at) VALUES(?,?,?,?,?)', [d.household_id, d.id, b.a, u.id, now()]); persist();
       return J({ ok: true });
+    }],
+    ['GET', /^\/api\/admin\/pf$/, ['hq'], (u) => J({ pf: pfGet(), defaults: PF0, names: PFN, log: pfLog(), can_edit: !u.store })],
+    ['PUT', /^\/api\/admin\/pf$/, ['hq'], (u, m, b) => {
+      if (u.store) return ERR('損益試算的數字由總部設定，店長只能看', 403);
+      const P = pfGet(), ch = [];
+      for (const k of Object.keys(PF0)) {
+        if (b[k] === undefined || b[k] === '') continue; const n = Number(b[k]);
+        if (!Number.isFinite(n) || n < 0 || n > 10000000) return ERR(PFN[k] + '要是 0 以上的數字', 400);
+        if (k === 'margin' && n > 90) return ERR('設備毛利率要在 0～90% 之間', 400);
+        if (['stores', 'sets', 'stop3', 'stop6', 'expand'].includes(k) && !Number.isInteger(n)) return ERR(PFN[k] + '要是整數', 400);
+        if (n !== P[k]) { ch.push(PFN[k] + ' 由 ' + P[k] + ' 改為 ' + n); P[k] = n; }
+      }
+      const who = (one('SELECT name FROM users WHERE id=?', [u.id]) || {}).name || '總部';
+      const note = b.preset === 'plan' ? '套用計畫書基準' : b.preset === 'safe' ? '套用保守（毛利 20%）' : '';
+      if (!ch.length && !note) return J({ ok: true, pf: P, log: pfLog(), changed: 0 });
+      const L = pfLog(); L.unshift({ at: now().slice(0, 16), by: who, what: [note].concat(ch).filter(Boolean).join('；') }); L.length = Math.min(L.length, 30);
+      const up = "INSERT INTO config(key,value,updated_at) VALUES(?,?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at";
+      run(up, ['pf', JSON.stringify(P)]); run(up, ['pf_log', JSON.stringify(L)]); persist();
+      return J({ ok: true, pf: P, log: L, changed: ch.length });
     }],
     ['GET', /^\/api\/pk-prices$/, 'any', () => J({ prices: pkPrices(), defaults: PK0 })],
     ['PUT', /^\/api\/admin\/pk-prices$/, ['hq'], (u, m, b) => {
@@ -334,5 +358,5 @@ CREATE TABLE IF NOT EXISTS svc_events (
   ], seed);
   ensureT();
 
-  window.JJJFS = { pkPrices: () => { try { ensureT(); return pkPrices(); } catch (e) { return Object.assign({}, PK0); } }, BIZ, hid, user: () => CUR, isElder: () => isElder(CUR), isMgr: () => isMgr(CUR), pending: () => { const h = hid(); return h == null ? [] : pending(h); }, raw };
+  window.JJJFS = { pf: () => { try { ensureT(); return pfGet(); } catch (e) { return Object.assign({}, PF0); } }, pfDefaults: () => Object.assign({}, PF0), pkPrices: () => { try { ensureT(); return pkPrices(); } catch (e) { return Object.assign({}, PK0); } }, BIZ, hid, user: () => CUR, isElder: () => isElder(CUR), isMgr: () => isMgr(CUR), pending: () => { const h = hid(); return h == null ? [] : pending(h); }, raw };
 })();

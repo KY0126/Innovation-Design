@@ -1,22 +1,44 @@
-// 決選對齊：企業管理端「投資效益」財務模擬與 App 階段路線
+// 決選對齊：企業管理端「損益試算」（原投資效益）財務模擬與 App 階段路線
 const { test } = require('@playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
-test('投資效益：基準情境與計畫書一致（194 戶、第 11 月轉正、第 27 月回本），拖動參數會重算', async ({ page }, info) => {
+// S100（12/18 K.Y.「照這樣改」）：投資效益改成損益試算組合包模型；總部改數字存後端、留紀錄，負荷分析一起變，店長只能看
+test('損益試算：計畫書基準 933 元／打平 53 組／回收 15 個月；總部改數字存檔留紀錄、負荷分析同步；店長只能看', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForTimeout(2500);
-  await page.evaluate(() => window.JJJA.go('vc')); await page.waitForTimeout(500);
-  const v = page.locator('#view');
-  await expect(v).toContainText('194 戶（加店員後 310 戶）');
-  await expect(v).toContainText('第 11 月');
-  await expect(v).toContainText('第 27 月');
-  await expect(v).toContainText('−22.4 萬');
-  await page.locator('#fm-n').fill('30'); await page.waitForTimeout(300);
-  await expect(v).toContainText('第 17 月');
-  await page.click('[data-a="fmReset"]');
-  await expect(v).toContainText('第 27 月');
+  await page.evaluate(() => window.JJJA.go('vc')); await page.waitForSelector('[data-pf-root]');
+  await expect(page.locator('#title')).toHaveText('損益試算');
+  await expect(page.locator('[data-pfk="c"]')).toContainText('933');
+  await expect(page.locator('[data-pfk="be"]')).toContainText('53');
+  await expect(page.locator('[data-pfk="pay"]')).toContainText('15');
+  await expect(page.locator('#view')).toContainText('保守毛利 20% 時要 76 組');
+  await expect(page.locator('#view')).toContainText('推到 20 家約 3 個月');
+  await expect(page.locator('.pfhm td.cur')).toHaveCount(2);
+  await page.click('[data-pfpre="safe"]'); await expect(page.locator('[data-pfk="be"]')).toContainText('76');
+  await page.click('[data-pfpre="cur"]');
+  await page.locator('#pf-sets').fill('80'); await expect(page.locator('[data-pfk="pay"]')).toContainText('26');
+  await page.click('[data-pfsave]'); await expect(page.locator('[data-pflog]')).toContainText('每店每月預估組數 由 100 改為 80');
+  await page.locator('#pf-margin').fill('20'); await page.click('[data-pfsave]');
+  await page.evaluate(() => window.JJJA.go('load')); await expect(page.locator('#view')).toContainText('每月成交 76 組');
+  await page.evaluate(() => window.JJJA.go('vc')); await page.waitForSelector('[data-pf-root]');
+  await page.click('[data-pfreset]'); await page.click('[data-pfsave]'); await expect(page.locator('[data-pflog]')).toContainText('套用計畫書基準');
+  await page.evaluate(() => window.JJJA.go('load')); await expect(page.locator('#view')).toContainText('每月成交 53～76 組');
+  expect(errs).toEqual([]);
+});
+
+test('損益試算：店長只能看，不能存', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await fresh(page);
+  await page.goto('/jiujujia/admin.html');
+  await tapDemo(page, '#gate [data-demo="store.mgr@example.com"]'); await page.waitForTimeout(2500);
+  await page.evaluate(() => window.JJJA.go('vc')); await page.waitForSelector('[data-pf-root]');
+  await expect(page.locator('#pf-sets')).toBeDisabled();
+  await expect(page.locator('[data-pfsave]')).toHaveCount(0);
+  await expect(page.locator('#view')).toContainText('店長只能看');
+  const r = await page.evaluate(() => fetch('/api/admin/pf', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ sets: 10 }) }).then(x => x.status));
+  expect(r).toBe(403);
   expect(errs).toEqual([]);
 });
 

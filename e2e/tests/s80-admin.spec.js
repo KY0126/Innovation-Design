@@ -137,7 +137,7 @@ test('成本與試點成效：分頁列、排班表（週六少 1 位師傅）�
   await expect(page.locator('#view .subt button')).toHaveText(['試點成效', '負荷分析', 'ADKAR 導入', '改善選項統計', '損益試算（原投資效益）', '供應商端（示意）']); // 12/18 ⑦ 業績與分潤、夥伴費率表搬到「業績歸屬與拆帳」
   await page.click('#view .subt [data-tab="load"]');
   await expect(page.locator('#sched tbody tr')).toHaveCount(9); await expect(page.locator('#sched')).toContainText('週六少 1 位師傅'); await expect(page.locator('#sched .lack')).toHaveCSS('color', 'rgb(212, 0, 60)'); await expect(page.locator('#sched thead th')).toHaveCount(9);
-  await expect(page.locator('#view')).toContainText('77%～111%');
+  await expect(page.locator('#view')).toContainText('78%～111%'); // S100：負荷改由損益試算的打平組數算（53～76 組）
   await page.click('#view .subt [data-tab="adkar"]'); await expect(page.locator('#view .pc.dn').first()).toBeVisible(); await expect(page.locator('#view .pc.on').first()).toBeVisible();
   await go(page, 'split'); await expect(page.locator('#view')).toContainText('業績跟著家庭走'); await expect(page.locator('#view .subt')).toContainText('夥伴費率表');
   expect(errs).toEqual([]);
