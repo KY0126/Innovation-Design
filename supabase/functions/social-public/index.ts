@@ -3,7 +3,7 @@
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
 // 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、META_TOKEN；META_TOKEN 是 60 天長效權杖，到期要重拿）。
 // 每天台北 0:00 由 pg_cron（s109-social-daily）呼叫 ?refresh=1，抓一次存進 jjj.social_snapshots；平常只讀最新一筆快照。
-// 全國電子＋競品 6 個頻道抓 10 年約 200 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
+// 全國電子＋約 25 個競品頻道抓 10 年約 1,000 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
 import { createClient } from "npm:@supabase/supabase-js@2";
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767", "http://127.0.0.1:8777"];
 const cors = (req: Request) => {
@@ -16,14 +16,40 @@ const YT_Q = "全國電子";            // 找頻道用的關鍵字（頻道名�
 // 我們自己的 IG 專業帳號 kky.0126（掛在「揪居家 Demo」粉專），Business Discovery 要從它查別人；編號不是金鑰
 const IG_SELF = "17841480752301467";
 const IG_NAME = "elife_mall";       // 全國電子 IG（12/18 K.Y. 提供 instagram.com/elife_mall）
-// 競品與全國電子其他頻道（12/18 K.Y. 選「丙：甲乙都做」；帳號用公開搜尋與 Business Discovery 確認過）
-// 只抓期間彙總與熱圖，不留每支影片清單；順發沒有官方 YouTube、Studio A 沒找到 IG
-const PEERS = [
-  { key: "elife_sub", brand: "全國電子（抖出你的全國魂）", yt: "UCdtyG1DF3gKtK6mxS91CUYw", ig: null },
-  { key: "tk3c", brand: "燦坤", yt: "UCcUvfyoDHgkavCt4e4dK1Gg", ig: "tk3c_taiwan" },
-  { key: "senao", brand: "神腦", yt: "UCUR0yPZFOmf7maQWGlA6q2w", ig: "senao_tw" },
-  { key: "sunfar", brand: "順發", yt: null, ig: "sunfar3c" },
-  { key: "studioa", brand: "Studio A", yt: "UCxjTGtC3U2i_olDygAhXmBQ", ig: null },
+// 全國電子賣的 10 類商品（官網精選商品分類）；競品依類別分組，畫面可篩選
+const CATS = ["電腦資訊", "手機通訊", "大型家電", "視聽娛樂", "冷暖空調", "廚房衛浴", "季節家電", "生活家電", "健康美容", "生活百貨"];
+// 競品（12/18 K.Y.「照這個模式去做」）：group store＝實體通路（跟全國電子最像）、brand＝品牌與電商（規模差很多，只當參考）
+// YouTube 頻道用 search 找到後寫死編號；IG 帳號用 Business Discovery 測通才填（null＝沒有或還沒測）
+const PEERS: { key: string; brand: string; group: "self" | "store" | "brand"; cats: string[]; yt: string | null; ig: string | null }[] = [
+  { key: "elife_sub", brand: "全國電子（抖出你的全國魂）", group: "self", cats: [], yt: "UCdtyG1DF3gKtK6mxS91CUYw", ig: null },
+  { key: "tk3c", brand: "燦坤", group: "store", cats: ["電腦資訊", "大型家電", "視聽娛樂", "冷暖空調", "生活家電"], yt: "UCcUvfyoDHgkavCt4e4dK1Gg", ig: "tk3c_taiwan" },
+  { key: "sunfar", brand: "順發", group: "store", cats: ["電腦資訊"], yt: null, ig: "sunfar3c" },
+  { key: "coolpc", brand: "原價屋", group: "store", cats: ["電腦資訊"], yt: "UCXzaGpgOA4Du1OzWQejxC4Q", ig: null },
+  { key: "sinya", brand: "欣亞數位", group: "store", cats: ["電腦資訊"], yt: "UCGHysm4ODV2o6upZH5USIXw", ig: null },
+  { key: "senao", brand: "神腦", group: "store", cats: ["手機通訊"], yt: "UCUR0yPZFOmf7maQWGlA6q2w", ig: "senao_tw" },
+  { key: "jyes", brand: "傑昇通信", group: "store", cats: ["手機通訊"], yt: "UC--odB45DVJCfmzkM7twVjg", ig: null },
+  { key: "landtop", brand: "地標網通", group: "store", cats: ["手機通訊"], yt: "UCf4Zb7FlgYbSvIB3wbdBOPg", ig: null },
+  { key: "cht", brand: "中華電信", group: "store", cats: ["手機通訊"], yt: "UCmwrcq1gUOfodbYVkwWAmjA", ig: null },
+  { key: "tatung", brand: "大同 3C", group: "store", cats: ["大型家電", "冷暖空調"], yt: "UCoDbcj9LB8hD8DjWjWE-5jQ", ig: null },
+  { key: "costco", brand: "好市多", group: "store", cats: ["大型家電", "視聽娛樂", "季節家電"], yt: "UCmLAU6JkcB0K0hcmJnzLb0A", ig: null },
+  { key: "studioa", brand: "Studio A", group: "store", cats: ["視聽娛樂", "電腦資訊"], yt: "UCxjTGtC3U2i_olDygAhXmBQ", ig: null },
+  { key: "carrefour", brand: "家樂福", group: "store", cats: ["季節家電"], yt: null, ig: null },
+  { key: "testrite", brand: "特力屋", group: "store", cats: ["廚房衛浴", "生活百貨"], yt: "UCV2Y0KrSXs_hGu8pjrODSSw", ig: null },
+  { key: "hola", brand: "HOLA", group: "store", cats: ["廚房衛浴"], yt: null, ig: null },
+  { key: "watsons", brand: "屈臣氏", group: "store", cats: ["健康美容"], yt: "UC0GK3catH4iYh0FsNk6w12A", ig: null },
+  { key: "cosmed", brand: "康是美", group: "store", cats: ["健康美容"], yt: "UChxPeepBxEzY9pnT4_DsQbg", ig: null },
+  { key: "poya", brand: "寶雅", group: "store", cats: ["健康美容", "生活百貨"], yt: "UCVLisV0OPqm96gLG4JVcZLg", ig: null },
+  { key: "ikea", brand: "IKEA", group: "store", cats: ["生活百貨"], yt: "UC1_smvBtFP2C-f9_DHn-rYw", ig: null },
+  { key: "pchome", brand: "PChome 24h", group: "brand", cats: ["電腦資訊"], yt: "UCb2aGEzl5Ki5juwPolnC-PA", ig: "pchome24h" },
+  { key: "shopee", brand: "蝦皮", group: "brand", cats: ["手機通訊"], yt: "UC9wQHnWHsAzv6TRdG4R86Kg", ig: null },
+  { key: "momo", brand: "momo", group: "brand", cats: ["視聽娛樂"], yt: "UCz-jZx_QgmZE-sv72CNeeHg", ig: null },
+  { key: "coupang", brand: "酷澎", group: "brand", cats: ["生活百貨"], yt: "UCNCspi7LzWrif84Zx2Uc1ow", ig: null },
+  { key: "hitachi", brand: "日立家電", group: "brand", cats: ["大型家電", "冷暖空調"], yt: "UCxlZn4nsK1PBEdbEpqWYGAg", ig: null },
+  { key: "daikin", brand: "大金空調", group: "brand", cats: ["冷暖空調"], yt: "UClYaM82-RoH_yrx1K_ANWbQ", ig: null },
+  { key: "sakura", brand: "櫻花", group: "brand", cats: ["廚房衛浴"], yt: "UCUqpw-Us1KWHsDbgstfjWGA", ig: null },
+  { key: "rinnai", brand: "林內", group: "brand", cats: ["廚房衛浴"], yt: "UCUNE_xneekSCLE382b1YhFg", ig: null },
+  { key: "xiaomi", brand: "小米台灣", group: "brand", cats: ["季節家電", "生活家電"], yt: "UCT4eAtNMoRjs4SKf_YrpoeQ", ig: null },
+  { key: "dyson", brand: "Dyson", group: "brand", cats: ["生活家電"], yt: null, ig: null },
 ];
 const MONTHS = [1, 3, 6, 12, 36, 60, 120];
 const TEN_Y = () => Date.now() - 120 * 30.4375 * 864e5;
@@ -122,14 +148,14 @@ async function youtube(id: string | null, full: boolean) {
 
 // prev：前一次快照的同帳號資料。有舊資料時只重抓近 13 個月（讚數還會變），更早的貼文沿用舊快照，
 // 每天只要打幾次 API；Meta 開發模式每小時有呼叫上限（#4），全部重翻會被擋
-async function instagram(name: string, full: boolean, prev: any) {
+async function instagram(name: string, full: boolean, prev: any, months = 120) {
   const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = (Deno.env.get("META_TOKEN") || "").replace(/\s+/g, "");
   if (!tk) return { error: "META_TOKEN 還沒設定" };
   const old0: any[] = Array.isArray(prev?.posts) && prev.posts.length && prev.posts[0].id ? prev.posts : [];
   const cut = old0.length ? fromM(13) : 0;
   // Business Discovery 一次最多拿一頁貼文，用 after 游標往回翻，最多 60 頁、直到超過 10 年
   // caption 只拿來數 hashtag，不存原文
-  const since = TEN_Y();
+  const since = Math.max(TEN_Y(), fromM(months));
   let acc: any = null, after = "", lim = 100, partial: string | null = null;
   const posts: any[] = [], seen = new Set<string>();
   for (let pg = 0, tries = 0; pg < 60; pg++) {
@@ -189,17 +215,16 @@ async function instagram(name: string, full: boolean, prev: any) {
   };
 }
 
-// 競品：同樣的期間彙總，YouTube 也分廣告／自然
-// IG 一個一個抓，避免同時打太多次被 Meta 限流
+// 競品：同樣的期間彙總，YouTube 也分廣告／自然；競品 IG 只抓近 13 個月（夠算 1～12 月），一個一個抓，避免撞到 Meta 每小時上限
 const err = (e: any) => ({ error: String(e?.message || e) });
 async function fetchLive(prevBody: any) {
   const ytP = Promise.all([youtube(null, true).catch(err), ...PEERS.map((p) => (p.yt ? youtube(p.yt, false).catch(err) : Promise.resolve(null)))]);
   const igMain = await instagram(IG_NAME, true, prevBody?.instagram).catch(err);
   const igPeers: any[] = [];
-  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false, (prevBody?.peers || []).find((x: any) => x?.key === p.key)?.instagram).catch(err) : null);
+  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false, null, 13).catch(err) : null);
   const [y, ...yPeers] = await ytP;
-  const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, youtube: yPeers[i], instagram: igPeers[i] }));
-  return { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: igMain, peers };
+  const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, group: p.group, cats: p.cats, youtube: yPeers[i], instagram: igPeers[i] }));
+  return { ok: true, fetched_at: new Date().toISOString(), cats: CATS, youtube: y, instagram: igMain, peers };
 }
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
