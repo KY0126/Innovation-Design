@@ -175,7 +175,7 @@
 #jgC .jg-say small{display:block;font-size:13px;color:#6f676c;font-weight:400;margin-top:2px}
 #jgC .jg-say:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-8px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
 #jgC .jg-cards{display:flex;flex-direction:column;gap:22px;margin-top:12px}
-#jgCol.jg-wide{display:flex;flex-direction:column;justify-content:center}#jgCol.jg-wide #jgC .jg-cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,250px);justify-content:center;gap:18px;margin-top:18px}#jgCol.jg-wide #jgC .jg-cd img,#jgCol.jg-wide #jgC .jg-cd .jg-pl{height:140px}#jgCol.jg-wide #jgC .jg-t{align-items:flex-start;min-height:84px}#jgCol.jg-wide #jgC .jg-skip{margin-top:18px}
+#jgCol.jg-wide{display:flex;flex-direction:column;justify-content:center}#jgCol.jg-wide #jgC .jg-cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px;margin-top:20px}#jgCol.jg-wide #jgC{width:100%;max-width:none}#jgCol.jg-wide #jgC .jg-cd img,#jgCol.jg-wide #jgC .jg-cd .jg-pl{height:clamp(160px,calc(100vh - 400px),460px)}#jgCol.jg-wide #jgC .jg-nm{font-size:17px}#jgCol.jg-wide #jgC .jg-nm small{font-size:13.5px}#jgCol.jg-wide #jgC .jg-t{align-items:flex-start;min-height:84px}#jgCol.jg-wide #jgC .jg-skip{margin-top:18px}
 #jgC .jg-cd{display:block;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #jgC .jg-cd img{width:100%;height:100px;object-fit:cover;display:block}
 #jgC .jg-cd .jg-pl{height:100px;background:#FBF3E4;display:flex;align-items:center;justify-content:center}#jgC .jg-cd .jg-pl img{width:76px;height:76px;object-fit:contain}
@@ -295,7 +295,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
   }
   const closeBtn = () => `<button type="button" id="jgX" data-t="close" aria-label="關閉導覽">✕</button>`;
   function placeX() { const x = document.getElementById('jgX'); if (!x) return; const c = clipRect(); x.style.left = c.left + 2 + 'px'; x.style.top = c.top + 2 + 'px'; }
-  function colBox(el) { const c = clipRect(); const wide = PAGE !== 'app' && innerWidth >= 900 && mode === 'chooser'; el.classList.toggle('jg-wide', wide); const w = Math.min(c.right - c.left, wide ? 1180 : 440); Object.assign(el.style, { left: c.left + (c.right - c.left - w) / 2 + 'px', top: c.top + 'px', width: w + 'px', height: c.bottom - c.top + 'px' }); }
+  function colBox(el) { const c = clipRect(); const wide = PAGE !== 'app' && innerWidth >= 900 && mode === 'chooser'; el.classList.toggle('jg-wide', wide); const w = wide ? c.right - c.left : Math.min(c.right - c.left, 440); Object.assign(el.style, { left: c.left + (c.right - c.left - w) / 2 + 'px', top: c.top + 'px', width: w + 'px', height: c.bottom - c.top + 'px' }); }
   function openUI() { ensure(); if (root.hidden) lastFocus = document.activeElement; root.hidden = false; document.body.classList.add('jgOn'); openBtn(false); }
   function hideUI() { LS.del(MINI); if (root) { root.hidden = true; root.innerHTML = ''; root.style.pointerEvents = ''; } document.body.classList.remove('jgOn'); mode = ''; cur = null; }
   const thumb = f => f.img ? `<img src="${IMG}${f.img}" alt="" style="object-position:${f.pos}">` : `<span class="jg-pl"><img src="home/jiujiu_ai.png" alt=""></span>`;
