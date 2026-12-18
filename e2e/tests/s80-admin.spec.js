@@ -99,17 +99,17 @@ test('調度板：左欄 3 個分頁、與右欄同高；有長輩同意／地�
   expect(errs).toEqual([]);
 });
 
-test('責任與權限：系統設定原 5 個分頁都在，第 6 個是責任與權限，4 個內頁、家人不寫家屬', async ({ page }, info) => {
+test('責任與權限：系統設定原 5 個分頁都在，第 6 個是責任與權限，5 個內頁、家人不寫家屬', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page); await go(page, 'sys');
   await expect(page.locator('#view .subt button')).toHaveText(['資料流與系統狀態', '設定中心', '自動化', 'AI 管理', '整合', '常見問題', '情境模板與規則', '營運階段', '關於系統（說明）', '責任與權限']); // 12/18 加 4 個，原 6 個都在
   await page.click('#view .subt [data-tab="rbac"]');
-  await expect(page.locator('[data-a80rb]')).toHaveText(['角色定義', 'RACI 責任矩陣', '權限矩陣', '通用規則與待確認']);
+  await expect(page.locator('[data-a80rb]')).toHaveText(['角色定義', 'RACI 責任矩陣', '權限矩陣', '專案管理', '通用規則與待確認']); // S114 加「專案管理」
   await expect(page.locator('#view tbody tr')).toHaveCount(10);
   await page.click('[data-a80rb="RACI 責任矩陣"]'); await expect(page.locator('#view')).toContainText('在家 AR 量測、拍照'); await expect(page.locator('#view')).toContainText('1966 轉介說明與進度');
   expect(await page.locator('#view tbody tr:not(.grph)').count()).toBe(21);
   await expect(page.locator('#view thead')).toContainText('家人'); await expect(page.locator('#view .v5a').first()).toBeVisible();
-  await page.click('[data-a80rb="權限矩陣"]'); expect(await page.locator('#view tbody tr:not(.grph)').count()).toBe(32);
+  await page.click('[data-a80rb="權限矩陣"]'); expect(await page.locator('#view tbody tr:not(.grph)').count()).toBe(33); // S114 加 33 專案管理
   await page.click('[data-a80rb="通用規則與待確認"]'); await expect(page.locator('#view')).toContainText('揪揪 AI 沒有核准和送出的權限'); await expect(page.locator('#view')).toContainText('調度中心是全國電子自有，還是外包');
   await expect(page.locator('#view')).not.toContainText('家屬');
   expect(errs).toEqual([]);

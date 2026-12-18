@@ -21,6 +21,17 @@
 - 測試：新增 `e2e/tests/s111.spec.js` 3 項。
 - 20:45 追加（使用者回「好」，示意 S111-5、S111-6 在 /mnt/project-files/3dar/）：門市店員端「量測與問卷」每項標來源、可「填店員丈量」（consultant.html 載 dims.js，掛 window.JJJDIMS）；AR 放現場尺寸存到「存到我家」選的家與空間，上次量的卡量過多房間時可換房間；Demo 的夜燈數量（card9、s89）與公版判斷（tpl）先讀 home_dims 的 bed_bath_cm。實用版與 backend.js 仍用 bed_bath_m，等雲端 home_dims 再改。原檔封存 `jiujujia/舊版/2026-12-18_S111-5-6前/`。測試 s111 共 6 項。
 
+## 12/18 21:05｜S112 已同步小標與加到另一台裝置（PR #221，等使用者看截圖說「合併」）
+- 示意 https://claude.ai/artifact/KjFERuUXSGDgmnGxqavuEC，使用者 20:51 在整合串回「照這樣改」；20:45 問手機小標會不會擋字，所以手機版改放每頁內容最上面獨立一行（不壓頁首、不蓋字），企業平台照示意放標題旁。
+- 新檔 `jiujujia/s112.js`（app、admin、consultant 都在 sync.js 後載入，?v=20261218s112）：讀 sync.js 的 jjj-sync 事件；三種狀態（已同步／同步中／沒同步・重試）；別台更新跳提示條；家人與設定「加到另一台裝置」顯示 6 碼（JJJSYNC.pairCreate）；登入頁「展示用」輸入 6 碼（pairJoin）。sync.js 沒啟用（實用版、?nosync=1、自動化測試）時不顯示。
+- 測試：新增 s112sync.spec.js 4 項；s113、s111-sync、auth、entry、consultant 27 項過；check 46 項過；真雲端兩台配對實測通過（錯碼有提示，對的碼接上同一版）。截圖 /mnt/project-files/frontend/S112/impl/。
+
+## 12/18 20:50｜S114 專案管理的責任與權限（PR 等使用者看截圖後說「合併」）
+- 示意 v6（/mnt/project-files/frontend/S114/），使用者 20:35「照這樣改」。
+- 新檔 `jiujujia/adm-pmrb.js`：系統設定 › 責任與權限 加「專案管理」分頁（RACI＋權限，欄位：子女、長輩、門市店員、（門市店長）、總部、技師；列依系統功能分組，同專案管理頁由上到下）；RACI 與權限矩陣整格塗底色、字置中，權限代號改全名（新增、修改、核准…）；設定中心加「顏色」（紫／紅／藍色系或逐格改，留修改紀錄，總部和門市都可改〔12/18 20:51 使用者〕；Demo 存 localStorage `jjj_color`，還沒進 S113 快照同步的後台 key）。
+- `adm-rbac.js` 權限矩陣加第 33 項「專案管理」；`adm-pm.js` 門市店長只能檢視（可留言），頁上有身分說明與「看權限說明 ›」；`admin.html` 把登入者放到 `window.JJJ_ME` 給外掛腳本判斷身分（原本 adm-pm.js 讀不到 IIFE 內的 ME）；版號 ?v=20261218s114。原檔封存 `舊版/2026-12-18_S114前/`。
+- 測試：新增 s114rb.spec.js 2 項；s80-admin 改成 5 個內頁、33 項；s110pm、fx1218、rbac、admin 相關 19 項過，check 46 項過。
+
 ## 12/18 19:35｜S110 後台專案管理（PR #215 已合併 main c52df51）
 - 給總部行銷企劃、AI 創新應用工程師用；示意 v5（專案檔 pm-1218/），使用者 18:35「照這樣改」。
 - 新檔 `jiujujia/adm-pm.js`：全部專案／行銷檔期／AI 導入三分頁，任務表（表格、看板、時間軸、我的任務）、前置任務、工作量上限、自動化提醒（不對外發訊）；Demo 存 localStorage `jjj_pm`（快照同步 S111 要一併帶上）。
