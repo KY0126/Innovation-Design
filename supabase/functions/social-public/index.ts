@@ -2,7 +2,7 @@
 // 甲 YouTube：用 YouTube Data API 讀公開的訂閱數、總觀看、最近影片的觀看／按讚／留言數。
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
 // 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、IG_USER_ID、META_TOKEN）。
-// 結果快取 6 小時，YouTube 每天免費 1 萬單位，這樣一天用不到 100 單位。
+// 結果快取 6 小時；抓一年約 10～40 單位，YouTube 每天免費 1 萬單位。
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767", "http://127.0.0.1:8777"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
@@ -38,17 +38,47 @@ async function youtube(chParam: string | null) {
   const ch = (c.items || [])[0];
   if (!ch) return { error: "找不到頻道" };
   const up = ch.contentDetails?.relatedPlaylists?.uploads;
-  const pl = up ? await yt("playlistItems", { part: "contentDetails", playlistId: up, maxResults: "12" }) : { items: [] };
-  const ids = (pl.items || []).map((x: any) => x.contentDetails.videoId).join(",");
-  const v = ids ? await yt("videos", { part: "snippet,statistics,contentDetails", id: ids }) : { items: [] };
+  // 往回翻上傳清單，直到超過 365 天（最多 20 頁、1000 支）
+  const since = Date.now() - 365 * 864e5;
+  const vids: string[] = [];
+  let tok = "", stop = false;
+  for (let pg = 0; up && pg < 20 && !stop; pg++) {
+    const pl = await yt("playlistItems", { part: "contentDetails", playlistId: up, maxResults: "50", ...(tok ? { pageToken: tok } : {}) });
+    for (const x of pl.items || []) {
+      if (Date.parse(x.contentDetails.videoPublishedAt || "") < since) { stop = true; break; }
+      vids.push(x.contentDetails.videoId);
+    }
+    tok = pl.nextPageToken || ""; if (!tok) break;
+  }
   const n = (x: any) => (x == null ? null : +x);
+  const all: any[] = [];
+  for (let i = 0; i < vids.length; i += 50) {
+    const v = await yt("videos", { part: "snippet,statistics,contentDetails", id: vids.slice(i, i + 50).join(",") });
+    for (const x of v.items || []) all.push({
+      id: x.id, title: x.snippet.title, at: x.snippet.publishedAt, sec: secs(x.contentDetails.duration),
+      views: n(x.statistics.viewCount), likes: n(x.statistics.likeCount), comments: n(x.statistics.commentCount),
+    });
+  }
+  all.sort((a, z) => Date.parse(z.at) - Date.parse(a.at));
+  // 依發布時間分 1／3／6／12 個月；觀看數是「到現在的累計」，不是那段期間內新增的觀看
+  const periods = [1, 3, 6, 12].map((m) => {
+    const from = Date.now() - m * 30.4375 * 864e5;
+    const L = all.filter((x) => Date.parse(x.at) >= from);
+    const sum = (k: string) => L.reduce((t, x) => t + (x[k] || 0), 0);
+    const S = L.filter((x) => (x.sec ?? 999) <= 180);
+    const views = sum("views"), likes = sum("likes"), comments = sum("comments");
+    const med = L.length ? [...L].map((x) => x.views || 0).sort((a, z) => a - z)[Math.floor(L.length / 2)] : 0;
+    return {
+      months: m, videos: L.length, shorts: S.length, views, likes, comments,
+      avg: L.length ? Math.round(views / L.length) : 0, median: med,
+      engage: views ? +((likes + comments) / views * 100).toFixed(2) : 0,
+      shorts_views: S.reduce((t, x) => t + (x.views || 0), 0),
+      top: [...L].sort((a, z) => (z.views || 0) - (a.views || 0)).slice(0, 3).map((x) => ({ id: x.id, title: x.title, at: x.at, views: x.views })),
+    };
+  });
   return {
     channel: { id, title: ch.snippet.title, handle: ch.snippet.customUrl || null, subs: ch.statistics.hiddenSubscriberCount ? null : n(ch.statistics.subscriberCount), views: n(ch.statistics.viewCount), videos: n(ch.statistics.videoCount) },
-    recent: (v.items || []).map((x: any) => ({
-      id: x.id, title: x.snippet.title, at: x.snippet.publishedAt, dur: x.contentDetails.duration,
-      sec: secs(x.contentDetails.duration),
-      views: n(x.statistics.viewCount), likes: n(x.statistics.likeCount), comments: n(x.statistics.commentCount),
-    })),
+    periods, recent: all.slice(0, 12), year: all,
   };
 }
 
