@@ -13,6 +13,7 @@
 - 金鑰（使用者自己存在 Supabase secrets，不經手）：YOUTUBE_API_KEY、META_TOKEN（60 天長效，約 2027/2/16 到期：Graph Explorer → 權杖資訊 → 以存取權杖工具開啟 → 延長存取權杖）。IG 查詢用使用者的 IG 專業帳號 17841480752301467（掛粉專「揪居家 Demo」）；FB 粉專要審查，使用者決定先不送。
 - 競品 IG（12/18 19:35，分支 `s109-ig` 疊在 PR #214 上，還沒開 PR）：META_TOKEN 12/18 19:00 過期，使用者已換新。帳號從各品牌官網頁尾連結找，再用 social-probe 驗證；PEERS.ig 共 19 個，YouTube 補順發、HOLA。找不到 IG：大同、日立、大金、Dyson、地標、momo、家樂福（改名萬家福）、櫻花、特力屋。social-public v16 已部署；social-probe 已改回 410（v12）。
 - 19:31 的 `?refresh=1` 撞到 Meta 每小時上限（#4），今天快照多數競品 IG 是錯誤；約一小時後要再補抓一次（把今天那筆 body.instagram.error 設值再叫 ?refresh=1），不然就等每天 0:00 排程。
+- 20:45 已補抓成功：19 個競品 IG 都有粉絲數、沒有錯誤（全國電子 IG 7,525）。後台拿掉「Facebook 粉專 先不接」（使用者：FB、Threads 不討論）；「什麼時候發」熱圖數字置中。PR 217 CI 綠，等使用者確認介面再合併（#217→#214→main）。
 - Threads：帳號名＝IG 帳號名。查別人的 Threads 數字要另用 Threads API（profile_lookup＋threads_profile_discovery），一般權限只能查 Meta 自家帳號，要過 App Review，目前沒做。
 - META_TOKEN 新權杖到期日以 Meta 權杖偵錯工具為準；過期時所有 IG 回 #190，畫面沿用舊快照。
 - 下一個新編號 S110。
