@@ -72,7 +72,7 @@
   const LB = { '文案': ['#e9e1f0', '#6b3f8a'], '設計': ['#fde3d6', '#9a4a20'], '社群': ['#dbeaf7', '#2c5d8a'], '跨部門': ['#e3f1df', '#3b6e2e'], 'AI': ['#e6e9f7', '#3c4a8f'] };
   const COL = ['#8E5A8A', '#5A7A8E', '#B5735A', '#6E8E5A', '#4F6FA8', '#A85A72', '#7A6E5A', '#5A8E86'];
   const ppl = id => S.people.find(p => p.id === id);
-  const pname = id => (ppl(id) || {}).name || '－';
+  const pname = id => (ppl(id) || {}).name || (/^@/.test(id || '') ? id.slice(1) : '－'); // S114：門市店長留言存成「@姓名」
   const prole = id => (ppl(id) || {}).role || '－';
   const pcol = id => COL[Math.max(0, S.people.findIndex(p => p.id === id)) % COL.length];
   const pill = (t, c) => '<span class="pmp" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(t) + '</span>';
@@ -218,6 +218,7 @@
     if (!tasksOf(curP().id).some(k => k.id === S.sel)) S.sel = (tasksOf(curP().id)[0] || {}).id || '';
     v.innerHTML = tabs + '<div id="pmroot">' + kpis() + row(projList()) + row(tasks()) + row(workload(), rules()) + (S.tab !== 'ai' ? mkt() : '') + (S.tab !== 'mkt' ? ai() : '') + decisions() + '</div>';
     bind(v);
+    if (RO()) ro(v);
   }
   const rerender = () => { save(); render(); };
 
@@ -253,11 +254,21 @@
     toast('已從範本建立「' + tp.name + ' ' + n + '」，' + tp.items.length + ' 項任務' + (ruleOn('tpl') ? '已依職位指派' : ''));
   }
 
+  // S114：門市帳號（店長）進專案管理只能檢視、在任務留言；權限見 系統設定 › 責任與權限 › 專案管理（adm-pmrb.js）
+  const RO = () => !!(window.JJJ_ME && window.JJJ_ME.store);
+  function ro(v) {
+    v.querySelectorAll('select,input,textarea').forEach(el => { if (el.id !== 'pmcmi') { el.disabled = true; el.title = '門市帳號只能檢視'; } });
+    v.querySelectorAll('#pmtpl,[data-a="new"],[data-rm],[data-a="dec"]').forEach(el => { el.hidden = true; el.style.display = 'none'; });
+    v.querySelectorAll('[data-rule]').forEach(el => { el.disabled = true; el.setAttribute('aria-disabled', 'true'); });
+    const sub = v.querySelector('.subt');
+    if (sub && !v.querySelector('#pmro')) sub.insertAdjacentHTML('afterend', '<div id="pmro" role="note" style="margin:0 0 12px;padding:10px 14px;border-radius:8px;background:#F1E8F0;border:1px solid #D9C2D6;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>你的身分：門市店長（' + esc((window.JJJ_ME && window.JJJ_ME.name) || '') + '）</b><span class="c-mu">只能檢視本店相關的檔期和待辦，可以在任務留言；要改請找行銷企劃。</span><a data-pmrb="1" style="margin-left:auto;color:#D20A3C;font-weight:700;cursor:pointer">看權限說明 ›</a></div>');
+  }
   function bind(v) {
     const root = v;
     root.onclick = e => {
       const b = e.target.closest('[data-pt],[data-v],[data-p],[data-t],[data-a],[data-rule],[data-rm]'); if (!b) return;
       if (e.target.closest('select,input,label')) return;
+      if (RO() && (b.dataset.a || b.dataset.rule || b.dataset.rm)) { toast('門市帳號只能檢視，可以在任務留言'); return; }
       const t = S.tasks.find(k => k.id === S.sel);
       if (b.dataset.pt) { S.tab = b.dataset.pt; return rerender(); }
       if (b.dataset.v) { S.view = b.dataset.v; return rerender(); }
@@ -271,6 +282,7 @@
       if (a === 'dec') { const txt = (document.getElementById('pmdt') || {}).value || ''; if (!txt.trim()) { toast('請先寫決定了什麼'); return; } const w = document.getElementById('pmdw').value; S.dec.unshift([T0, document.getElementById('pmdp').value, txt.trim(), prole(w), w]); toast('已記一筆決定'); return rerender(); }
     };
     root.onchange = e => {
+      if (RO()) return;
       const el = e.target, d = el.dataset, t = S.tasks.find(k => k.id === S.sel);
       if (d.pr) { const p = S.projects.find(k => k.id === d.pr); p.role = el.value; if (prole(p.who) !== p.role) p.who = (S.people.find(x => x.role === p.role) || {}).id || ''; return rerender(); }
       if (d.pw) { S.projects.find(k => k.id === d.pw).who = el.value; return rerender(); }
@@ -289,12 +301,13 @@
     };
     root.onkeydown = e => {
       if (e.key !== 'Enter' || e.isComposing) return;
+      if (RO() && e.target.id !== 'pmcmi') return;
       const t = S.tasks.find(k => k.id === S.sel), val = (e.target.value || '').trim(); if (!val) return;
       if (e.target.id === 'pmnewi') { const p = curP(); const id = 't' + Date.now().toString(36); S.tasks.push({ id, pid: p.id, name: val, lb: [], who: [], pre: '', st: '未開始', due: p.date || add(T0, 7), pri: '中', rev: '', subs: [], cm: [] }); S.sel = id; toast('已新增任務，記得指派給人'); return rerender(); }
       if (!t) return;
       if (e.target.id === 'pmsubi') { t.subs.push([val, 0]); return rerender(); }
       if (e.target.id === 'pmcmi') {
-        const who = 'u7'; t.cm.push([who, md(T0), val]);
+        const who = RO() ? '@' + ((window.JJJ_ME && window.JJJ_ME.name) || '門市') : 'u7'; t.cm.push([who, md(T0), val]);
         const at = (val.match(/@(\S+)/g) || []).map(s => s.slice(1)).filter(n => S.people.some(p => p.name === n));
         if (at.length) toast('已通知 ' + at.join('、'));
         return rerender();
