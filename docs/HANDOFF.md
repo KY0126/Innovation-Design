@@ -23,7 +23,11 @@
 - META_TOKEN 新權杖到期日以 Meta 權杖偵錯工具為準；過期時所有 IG 回 #190，畫面沿用舊快照。
 - 下一個新編號 S110。
 
-## 0-同步. 12/18 19:35｜Demo 全走 Supabase、五串分工；S110 專案管理已上線
+## 0-同步. 12/18 22:20｜Demo 全走 Supabase 已上線（main a692b69）、五串分工
+- 已合併：C13 #216、資料庫 #218（sandbox 快照表＋擋匿名）、S113 sync.js #219、S111 家的尺寸 home_dims #222（27fbd41）、S112 已同步小標與配對＋S114 專案管理權限 #221（a692b69）、S109 社群 #214（2156b1c）。
+- 整合串 12/18 用 main 的程式接真雲端實測四台（家人 iPhone、門市電腦、師傅手機、總部後台）：師傅回報差異 4 秒內其他三台看到、總部設定 1 秒內門市看到、錯誤 0。
+- 載入順序（四個入口）：…store95 → store14 → store113 → sync.js → s112.js；新後台層級 localStorage key 要加進 store113 的 admin_docs 才會同步。
+- 待做：後端 S113b（同步通知 who 改讀 /api/me、admin_docs 加 jjj_color〔門市與總部都可改〕）。
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
 - 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
 - 資料庫（PR #218 已合併 65b2a2f，雲端已套用）：快照同步 4 表＋5 支 rpc＋每天清除閒置 30 天；jjj 69 張表擋匿名使用者、收回 anon 對 user_names、wish_support_counts 的執行權（wish_count 保留給公開揪心願頁）。之後新建 jjj 表要補 no_anonymous policy。
