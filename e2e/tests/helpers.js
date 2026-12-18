@@ -2,6 +2,7 @@ const { expect } = require('playwright/test');
 // 每個測試前：清空示範資料、關閉自動導覽，收集頁面錯誤與對話框
 async function fresh(page, guideOff = true) {
   const errs = [];
+  try { await navWatch(page, require('playwright/test').test.info().title.slice(0, 40), true); } catch (e) { }
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/index.html');
@@ -35,8 +36,14 @@ async function seedDiff(page, text = '浴室門是推拉門，感應器改用夾
 }
 // 12/18 診斷：CI 上 card.spec／guide.spec 出現「Execution context was destroyed」（頁面中途換頁），本機重現不出來。
 // 記下每一次換頁的網址與觸發它的程式位置（呼叫堆疊），印在 CI 紀錄裡，找出是哪支程式換頁；找到根因後移除。
-async function navWatch(page, tag) {
-  const t0 = Date.now(), out = (...a) => console.log('[跳頁記錄]', tag, (Date.now() - t0) + 'ms', ...a);
+// quiet＝true：先記在記憶體，只有測試失敗時才印出（fresh() 對每個測試都會開，抓偶發的「Execution context was destroyed」）
+async function navWatch(page, tag, quiet) {
+  const t0 = Date.now(), buf = [];
+  const out = (...a) => { const l = ['[跳頁記錄]', tag, (Date.now() - t0) + 'ms', ...a]; if (quiet) buf.push(l.join(' ')); else console.log(...l); };
+  if (quiet) {
+    let info = null; try { info = require('playwright/test').test.info(); } catch (e) { }
+    page.on('close', () => { if (info && info.status !== info.expectedStatus) for (const l of buf) console.log(l); });
+  }
   page.on('framenavigated', f => { if (f === page.mainFrame()) out('換頁到', f.url()); });
   page.on('console', m => { if (/^\[nav\]/.test(m.text())) out('頁面', m.text()); });
   try {
@@ -52,6 +59,7 @@ async function navWatch(page, tag) {
   await page.addInitScript(() => {
     addEventListener('beforeunload', () => console.log('[nav] beforeunload ' + location.href + ' ' + (new Error().stack || '').split('\n').slice(1, 6).join(' | ')));
     addEventListener('hashchange', e => console.log('[nav] hashchange ' + e.newURL));
+    addEventListener('pagehide', e => console.log('[nav] pagehide persisted=' + e.persisted + ' ' + location.href));
   });
 }
 module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch };
