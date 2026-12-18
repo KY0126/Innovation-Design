@@ -198,12 +198,8 @@
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { keep = null; }, true));
 
   // ---------- 線上購物商品頁：揪夜安商品加「在長輩家擺擺看」（12/06 S15 定稿：原本 3D 看看／在我家看看／放在長輩家 3D 收成一顆，見 bb15.js） ----------
+  // 12/18 S105：商品頁改用五格，「放進我家」就是擺擺看，這顆入口不再加（點擊處理保留給其他頁）
   J.JJJHOOK_C9 = 1;
-  window.JJJHOOKS.push((v, el) => {
-    if (v !== 'esprod' || !S.esp || !INFO[S.esp] || el.querySelector('.c9ent')) return;
-    const at = el.querySelector('.espd'); if (!at) return;
-    at.insertAdjacentHTML('beforebegin', `<div class="c9ent"><button type="button" data-c9e="bb">在長輩家擺擺看</button></div>`);
-  });
   view.addEventListener('click', e => {
     const t = e.target.closest('[data-c9e]'); if (!t) return; e.stopPropagation();
     const c = C(); c.sku = S.esp; if (t.dataset.c9e === 'bb') { if (J.openBB) J.openBB({ sku: S.esp }); return; }

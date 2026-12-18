@@ -20,7 +20,7 @@ test('點遮罩上的按鈕位置不會往下走、頁面也不換畫面；按�
   expect((await st(page)).step, '點遮罩不前進').toBe(0);
   expect(await page.evaluate(() => JJJ.S.stack.join('>')), '頁面沒有跳到會員中心').not.toContain('m1');
   await page.click('#jgB [data-t="next"]'); await step(page, 1);
-  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　2／3');
+  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　2／4');
   expect(errs).toEqual([]);
 });
 test('關掉後在同一頁按導覽，回到這個功能的導覽第 1 步；重新整理會接續同一步', async ({ page }, info) => {
@@ -29,13 +29,13 @@ test('關掉後在同一頁按導覽，回到這個功能的導覽第 1 步；�
   await openShop(page);
   await step(page, 0); await page.click('#jgB [data-t="next"]'); await step(page, 1);
   await page.reload(); await step(page, 1);
-  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　2／3');
+  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　2／4');
   await page.click('#jgX');
   await expect(page.locator('#jgRoot')).toBeHidden();
   await page.evaluate(() => { JJJ.S.stack = ['home', 'eshop']; JJJ.render(); }); await page.waitForTimeout(600);
   await page.evaluate(() => JJJGUIDE.start());
   await step(page, 0);
-  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　1／3');
+  await expect(page.locator('#jgB .jg-h span')).toHaveText('線上購物　1／4');
 });
 test('企業管理端：沒登入時選「營運總覽」，先用總部示範帳號登入再開始', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');

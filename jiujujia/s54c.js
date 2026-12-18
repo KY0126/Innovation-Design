@@ -237,7 +237,7 @@
       const row = view.querySelector('[data-s54ask] [data-s50="prodf|yna"]'); if (!row) return;
       const card = row.closest('[data-s54ask]'); row.remove();
       card.insertAdjacentHTML('beforebegin', reviewsBlock());
-      const tb = view.querySelector('[data-x35t="3"]'); if (tb) tb.textContent = `評價 ${avg.toFixed(1)}★`; // 家人新寫的評價算進平均
+      // S105：分頁只寫「評價」，星等留在評價段裡
       if (st.pvi != null) view.insertAdjacentHTML('beforeend', pvSheet());
     }
     if (v === 'wall') { const sc = view.querySelector('.scroll'), bar = view.querySelector('.s54ccta'), fab = view.querySelector('.aifab'); if (sc) sc.style.paddingBottom = '0'; if (bar && fab) { const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect(); fab.style.bottom = Math.max(8, Math.round(vb.bottom - bb.bottom + (bb.height - 62) / 2)) + 'px'; } }
@@ -256,8 +256,8 @@
     if (a === 'tw') { st.tw = x; save(); rr(); return; }
     if (a === 'spv') { st.spv = x; save(); rr(); return; }
     if (a === 'brand') { st.brand = x; save(); rr(); return; }
-    if (a === 'plan') { S.scen = 0; go('x35d'); return; }
-    if (a === 'zone') { S.scen = 0; go('x35d'); return; }
+    if (a === 'plan') { S.scen = 0; S.x35k = 0; go('x35d'); return; }
+    if (a === 'zone') { S.scen = 0; S.x35k = 1; go('x35d'); return; }
     if (a === 'award') { go('award'); return; }
     if (a === 'star') { st.star = +x === st.star ? 0 : +x; save(); rr(); return; }
     if (a === 'rall') { rAll = 1; const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; rr(); const n = document.querySelector('#view .scroll'); if (n) n.scrollTop = y; return; }

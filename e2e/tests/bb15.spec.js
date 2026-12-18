@@ -8,7 +8,7 @@ test('S15 從線上購物商品頁進擺擺看：商品放到建議位置、拖�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page); await login(page);
   await page.evaluate(() => { const J = window.JJJ; J.S.esp = 'light'; J.S.stack = ['home', 'esprod']; J.render(); }); await page.waitForTimeout(800);
-  await page.click('[data-c9e="bb"]'); await page.waitForTimeout(1500);
+  await page.click('#view .prow [data-prowbb="light"]'); await page.waitForTimeout(1500);
   await expect(page.locator('#bb15')).toHaveAttribute('data-tpl', 'A');
   await expect(page.locator('#view .top h1')).toContainText('林媽媽家');
   await expect(page.locator('[data-bb="sheet"]')).toContainText('IRIS LED 造型感應燈（電池式）');
