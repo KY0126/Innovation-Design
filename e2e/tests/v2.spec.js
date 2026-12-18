@@ -134,7 +134,7 @@ test('⑤ 揪心願：創作 4 步（含自訂零件）、我也需要只限訂�
   await page.evaluate(() => window.JJJA.go('wpick')); await page.waitForTimeout(1000);
   await expect(page.locator('#view')).toContainText('可調光床底燈條');
   await page.click('.subt [data-tab="wl"]'); await page.waitForTimeout(800);
-  await expect(page.locator('#title')).toHaveText('揪心願');
+  await expect(page.locator('#title')).toHaveText('評價回饋'); // 12/18 ③ 標題跟側欄一致
   await expect(page.locator('#view')).toContainText('共鳴中｜');
   await page.click(`[data-wst2="${dim.id}|審查中"]`); await page.waitForTimeout(500);
   await page.click(`[data-wst2="${dim.id}|評估中"]`); await page.waitForTimeout(500);
