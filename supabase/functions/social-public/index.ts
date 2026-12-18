@@ -2,7 +2,9 @@
 // 甲 YouTube：用 YouTube Data API 讀公開的訂閱數、總觀看、最近影片的觀看／按讚／留言數。
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
 // 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、IG_USER_ID、META_TOKEN）。
-// 結果快取 6 小時；抓一年約 10～40 單位，YouTube 每天免費 1 萬單位。
+// 每天台北 0:00 由 pg_cron（s109-social-daily）呼叫 ?refresh=1，抓一次存進 jjj.social_snapshots；平常只讀最新一筆快照。
+// 抓一年約 10～40 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
+import { createClient } from "npm:@supabase/supabase-js@2";
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767", "http://127.0.0.1:8777"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
@@ -11,7 +13,7 @@ const cors = (req: Request) => {
 const json = (req: Request, status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "max-age=600" } });
 
 const YT_Q = "全國電子";            // 找頻道用的關鍵字（頻道名要含這幾個字）
-const IG_NAME = "elifemall";        // 對方 IG 帳號名稱，之後確認正確帳號再改（可用 ?ig= 覆寫，只收英數底線點）
+const IG_NAME = "elifemall";        // 對方 IG 帳號名稱，之後確認正確帳號再改
 
 async function yt(path: string, p: Record<string, string>) {
   const key = Deno.env.get("YOUTUBE_API_KEY")!;
@@ -96,18 +98,27 @@ async function instagram(name: string) {
   };
 }
 
-const CACHE = new Map<string, { at: number; body: unknown }>();
+const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
+const tpeDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const json2 = (req: Request, body: any, prev: any) => json(req, 200, { ...body, snapshot_day: body.snapshot_day, prev_day: prev?.day || null, prev: prev ? { subs: prev.body?.youtube?.channel?.subs ?? null, views: prev.body?.youtube?.channel?.views ?? null, videos: prev.body?.youtube?.channel?.videos ?? null } : null });
+
+async function fetchLive(ch: string | null, ig: string) {
+  const [y, i] = await Promise.all([youtube(ch).catch((e) => ({ error: String(e.message || e) })), instagram(ig).catch((e) => ({ error: String(e.message || e) }))]);
+  return { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: i };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "GET") return json(req, 405, { error: "只能讀" });
   const u = new URL(req.url);
-  const ch = /^UC[\w-]{22}$/.test(u.searchParams.get("channel") || "") ? u.searchParams.get("channel") : null;
-  const ig = /^[\w.]{1,30}$/.test(u.searchParams.get("ig") || "") ? u.searchParams.get("ig")! : IG_NAME;
-  const k = (ch || "") + "|" + ig;
-  const hit = CACHE.get(k);
-  if (hit && Date.now() - hit.at < 6 * 3600e3) return json(req, 200, hit.body);
-  const [y, i] = await Promise.all([youtube(ch).catch((e) => ({ error: String(e.message || e) })), instagram(ig).catch((e) => ({ error: String(e.message || e) }))]);
-  const body = { ok: true, fetched_at: new Date().toISOString(), youtube: y, instagram: i };
-  if (!(y as any).error) { if (CACHE.size > 20) CACHE.clear(); CACHE.set(k, { at: Date.now(), body }); }
-  return json(req, 200, body);
+  const D = db();
+  const { data: last } = await D.from("social_snapshots").select("day,taken_at,body").order("day", { ascending: false }).limit(2);
+  const cur = last?.[0], prev = last?.[1];
+  // 台北換日後第一次 ?refresh=1 才重抓（一天最多抓一次）；沒有任何快照時也抓
+  if (cur && (cur.day === tpeDay() || u.searchParams.get("refresh") !== "1")) return json2(req, { ...cur.body, snapshot_day: cur.day }, prev);
+  const body = await fetchLive(null, IG_NAME);
+  if ((body.youtube as any).error) return cur ? json2(req, { ...cur.body, snapshot_day: cur.day, refresh_error: (body.youtube as any).error }, prev) : json(req, 200, body);
+  const day = tpeDay();
+  await D.from("social_snapshots").upsert({ day, taken_at: new Date().toISOString(), body }, { onConflict: "day" });
+  return json2(req, { ...body, snapshot_day: day }, cur && cur.day !== day ? cur : prev);
 });
