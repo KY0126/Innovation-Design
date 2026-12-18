@@ -25,7 +25,7 @@ test('陸續開放頁、標題、補圖表；原有內容保留', async ({ page 
   await tab(page, 'kpi'); await expect(page.locator('#view .subt')).toContainText('損益試算（原投資效益）'); await expect(page.locator('#view .subt')).not.toContainText('業績與分潤');
   await tab(page, 'split'); await expect(page.locator('#view .subt button')).toHaveText(['業績與分潤', '夥伴費率表']); await expect(page.locator('#view')).toContainText('鑽到明細');
   await tab(page, 'kidkpi'); await expect(page.locator('#view')).toContainText('成效分析'); await expect(page.locator('#view')).toContainText('文案流量預測'); await expect(page.locator('#view')).toContainText('各場次');
-  await tab(page, 'pm'); await expect(page.locator('#title')).toHaveText('試點專案管理'); await expect(page.locator('#view')).toContainText('任務看板');
+  await tab(page, 'pm'); await expect(page.locator('#title')).toHaveText('專案管理'); await expect(page.locator('#view')).toContainText('任務｜');
   expect(errs).toEqual([]);
 });
 
