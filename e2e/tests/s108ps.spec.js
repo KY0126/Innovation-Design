@@ -46,6 +46,21 @@ test('門檻設定：總部要寫原因才能存、留紀錄、數字跟著變�
   await page.click('#nav [data-tab="seg"]'); await expect(page.locator('[data-ps-link]')).toBeVisible();
   expect(errs).toEqual([]);
 });
+test('家庭分群：切換群組、R×F 格子、九步比較、家庭清單只有代號、勾選建立草稿', async ({ page }) => {
+  const errs = await hq(page);
+  await page.click('#nav [data-tab="ps"]'); await page.click('#view .subt button:has-text("家庭分群")');
+  await expect(page.locator('[data-ps-rf] td[data-psseg]').first()).toBeVisible();
+  await page.click('[data-ps-segtabs] [data-psseg="wake"]');
+  await expect(page.locator('[data-ps-strip]')).toContainText('需喚醒在第 8 步「貼心提醒」差最多');
+  await expect(page.locator('[data-ps-rf] td.on').first()).toBeVisible();
+  await page.click('[data-ps-rfmtable] tr[data-psseg="risk"]');
+  await expect(page.locator('[data-ps-list]')).toContainText('流失風險 家庭清單');
+  await expect(page.locator('[data-ps-list]')).toContainText('KH-');
+  await expect(page.locator('[data-ps-list]')).not.toContainText(/09\d{8}|U[0-9a-f]{32}/);
+  await page.locator('[data-pschk]').first().check(); await page.click('[data-ps-listdraft]');
+  await expect(page.locator('body')).toContainText('已為 1 戶建立草稿');
+  expect(errs).toEqual([]);
+});
 test('門市店長只能看門檻', async ({ page }) => {
   await hq(page, 'store.mgr@example.com');
   await page.click('#nav [data-tab="ps"]'); await page.click('#view .subt button:has-text("指標與門檻設定")');

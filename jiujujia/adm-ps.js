@@ -142,13 +142,40 @@
         ${co.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td>${r[2].map(x => x == null ? '<td></td>' : `<td class="r" style="background:rgba(143,93,138,${(0.08 + x / 100 * 0.75).toFixed(2)});color:${x > 55 ? '#fff' : 'var(--ink)'}">${x}%</td>`).join('')}</tr>`).join('')}</table><div class="pssub" style="margin-top:6px">試點才開始幾個月，第 6 個月還沒有資料；目前是示範</div></div></div>`;
     }
     V.psseg = function () {
-      const fx = F(), d = load(), cfg = d.cfg, st = (STORES.find(x => x[0] === fx.st) || STORES[0])[2], CH = window.CH;
+      const fx = F(), d = load(), cfg = d.cfg, st = (STORES.find(x => x[0] === fx.st) || STORES[0])[2], CH = window.CH, sg = fx.seg || 'all';
+      const SEGN = { all: '全部', vip: '高價值', rise: '潛力新星', wake: '需喚醒', risk: '流失風險' };
+      const segCount = k => k === 'all' ? Math.round(RFM.reduce((a, r) => a + r[2], 0) * st) : Math.round(RFM.find(r => r[0] === k)[2] * st);
+      const tabs = `<div class="panel psflt" data-ps-segtabs><span class="psl">看哪一群</span>${Object.keys(SEGN).map(k => `<button type="button" class="b pschip${sg === k ? ' on' : ''}" data-psseg="${k}">${SEGN[k]} <small style="opacity:.8">${f(segCount(k))}</small></button>`).join('')}<span style="flex:1"></span><span class="psl">點格子、四群表或這裡都會切換，下面三區一起變</span></div>`;
+      const Rl = [`30 天內`, `31～${cfg.r_days} 天`, `${cfg.r_days + 1}～180 天`, '181～365 天', '超過 1 年'], Fl = ['1 次', '2 次', '3 次', '4 次', '5 次以上'];
+      const GM = [[96, 58, 22, 9, 4], [88, 41, 18, 7, 3], [120, 30, 11, 4, 2], [140, 22, 6, 2, 1], [94, 12, 3, 1, 0]];
+      const segOf = (r, c) => (r <= 1 && c >= 2) ? 'vip' : (r === 0 && c <= 1) ? 'rise' : (r >= 2 && r <= 3 && c <= 1) ? 'wake' : r === 4 ? 'risk' : '';
+      const grid = `<div class="panel s6" data-ps-rf><div class="ph">R × F 格子圖 <small>列＝最近一次服務（R），欄＝服務次數（F）；顏色＝戶數，外框＝選中的那群</small></div><div class="pb"><table class="psrf"><tr><th></th>${Fl.map(x => `<th>${x}</th>`).join('')}</tr>${GM.map((row, r) => `<tr><th class="r">${Rl[r]}</th>${row.map((v0, c) => { const v = Math.round(v0 * st), s0 = segOf(r, c); return `<td${s0 ? ` data-psseg="${s0}"` : ''} class="${sg !== 'all' && s0 === sg ? 'on' : ''}" style="background:rgba(143,93,138,${(0.06 + v0 / 140 * 0.8).toFixed(2)});color:${v0 / 140 > .5 ? '#fff' : 'var(--ink)'}"><b>${f(v)}</b><div>${s0 ? SEGN[s0] : ''}</div></td>`; }).join('')}</tr>`).join('')}</table><div class="pssub" style="margin-top:6px">四群的切法（天數、金額）在「指標與門檻設定」修改；M 累計金額用來分出高價值</div></div></div>`;
+      const rq = RFM.map(r => `<tr data-psseg="${r[0]}"${sg === r[0] ? ' class="on"' : ''}><td><b>${r[1]}</b></td><td class="r">${f(Math.round(r[2] * st))}</td><td>${{ vip: '專屬保養方案、邀請推薦新家庭', rise: '第 30 天關心、介紹第二件', wake: 'LINE 保養提醒＋免費檢查券', risk: '保固到期前門市店員來電' }[r[0]]}</td><td class="r">第 ${{ vip: 9, rise: 8, wake: 8, risk: 6 }[r[0]]} 步</td></tr>`).join('');
+      const rfmT = `<div class="panel s6" data-ps-rfmtable><div class="ph">RFM 四群與建議動作 <small>F 用服務次數（家電一買好幾年）</small></div><div class="pb"><table class="pst psrfmt"><tr><th style="text-align:left">分群</th><th class="r">戶數</th><th style="text-align:left">建議動作</th><th class="r">對應步驟</th></tr>${rq}</table></div></div>`;
+      const ALL = NES[2][3], SR = sg === 'all' ? null : RFM.find(r => r[0] === sg)[3];
+      const cl = x => x == null ? '<td></td>' : `<td class="r" style="background:rgba(143,93,138,${(0.08 + x / 100 * 0.75).toFixed(2)});color:${x > 55 ? '#fff' : 'var(--ink)'}">${x}%</td>`;
+      let worst = 1; if (SR) for (let i = 1; i < 9; i++) if (SR[i] - ALL[i] < SR[worst] - ALL[worst]) worst = i;
+      const ACT = { vip: '邀請推薦新家庭', rise: '第 30 天關心、介紹第二件', wake: 'LINE 保養提醒＋免費檢查券', risk: '保固到期前門市店員來電' };
+      const strip = `<div class="panel" data-ps-strip><div class="ph">${SEGN[sg]} 在九步走到哪 <small>${SR ? '跟全部家庭比；差最多的一步標紅' : '選一群就能跟全部家庭比較'}</small></div><div class="pb" style="overflow-x:auto"><table class="psheat"><tr><th></th>${STEPS.map((x, i) => `<th>${i + 1} ${x[0]}</th>`).join('')}</tr>
+        ${SR ? `<tr><td><b>${SEGN[sg]}</b></td>${SR.map(cl).join('')}</tr>` : ''}<tr><td class="psl">全部</td>${ALL.map(cl).join('')}</tr>
+        ${SR ? `<tr><td class="psl">差距</td>${SR.map((x, i) => { const dd = x - ALL[i]; return `<td class="r"${i === worst ? ` style="color:${R};font-weight:700"` : ''}>${dd === 0 ? '—' : (dd > 0 ? '+' : '') + dd + '%'}</td>`; }).join('')}</tr>` : ''}</table>
+        ${SR ? `<div style="font-size:12.5px;margin-top:8px">${SEGN[sg]}在第 ${worst + 1} 步「${STEPS[worst][0]}」差最多（${SR[worst] - ALL[worst]}%）。建議：${ACT[sg]}。</div><div style="margin-top:6px"><button type="button" class="b" data-ps-go="ps">在九大流程總覽看</button></div>` : ''}</div></div>`;
+      // 家庭清單（示範；只有代號）
+      const own = X.me && X.me.store ? '民族店' : null, SN = ['民族店', '澄清店', '三民中華店'], SC = { 民族店: 'MZ', 澄清店: 'CC', 三民中華店: 'ZH' };
+      const why = { vip: [9, '可邀請推薦'], rise: [8, '第 30 天還沒關心'], wake: [8, '保養提醒沒開'], risk: [9, '保固剩 2 個月'] };
+      const keys = sg === 'all' ? ['wake', 'risk', 'rise', 'vip'] : [sg];
+      let rows = []; keys.forEach((k, ki) => { for (let j = 0; j < 6; j++) { const store = SN[(j + ki) % 3]; if (own && store !== own) continue; if (fx.st !== 'all' && store !== (STORES.find(x => x[0] === fx.st) || [0, ''])[1]) continue; const n = 100 + ((ki * 37 + j * 53) % 400); rows.push([`KH-${SC[store]}-0${n}`, store, k === 'rise' ? 12 + j * 3 : k === 'vip' ? 20 + j * 9 : k === 'risk' ? 380 + j * 11 : cfg.sleep + 8 + j * 9, k === 'vip' ? 3 + (j % 3) : 1, k === 'vip' ? 21000 + j * 1500 : 3399 + j * 820, why[k][0], why[k][1], k]); } });
+      rows = rows.slice(0, 8); const total = sg === 'all' ? segCount('all') : segCount(sg);
+      const chk = LD.psChk = LD.psChk || {};
+      const list = `<div class="panel" data-ps-list style="margin-top:12px"><div class="ph">${SEGN[sg]} 家庭清單 <small>${f(total)} 戶；只顯示家庭代號，不顯示姓名、電話、LINE ID${own ? '；門市帳號只看自己門市' : ''}</small><span style="flex:1"></span><button type="button" class="b" data-ps-listdraft>勾選的建立草稿</button><button type="button" class="b" data-ps-export>⋯ 匯出代號</button></div><div class="pb"><table class="pst"><tr><th></th><th style="text-align:left">家庭代號</th><th style="text-align:left">門市</th><th class="r">幾天沒互動</th><th class="r">服務次數</th><th class="r">累計金額</th><th class="r">卡在第幾步</th><th style="text-align:left">原因</th><th style="text-align:left">建議動作</th></tr>
+        ${rows.map(r => `<tr><td><input type="checkbox" data-pschk="${r[0]}"${chk[r[0]] ? ' checked' : ''} aria-label="勾選 ${r[0]}"></td><td><a href="#hh" style="color:${P}">${r[0]}</a></td><td>${r[1]}</td><td class="r">${f(r[2])}</td><td class="r">${f(r[3])}</td><td class="r">${f(r[4])}</td><td class="r">第 ${r[5]} 步</td><td>${r[6]}</td><td>${ACT[r[7]]}</td></tr>`).join('')}</table>
+        <div class="pssub" style="display:flex;justify-content:space-between;margin-top:8px"><span>依「卡在第幾步」排序；示範資料</span><span>第 1～${rows.length} 筆，共 ${f(total)} 筆</span></div></div></div>`;
       const nesBar = CH ? CH.panel('NES 生命週期', `戶數；沉睡＝${cfg.sleep} 天沒互動（可在設定修改）`, CH.hbar(NES.map(g => [g[1], Math.round(g[2] * st)]), { max: Math.round(6640 * st), u: ' 戶', hi: [1] }), 's6') : '';
       const flow = `<div class="panel s6" data-ps-flow><div class="ph">本月流動 <small>示範</small></div><div class="pb"><table class="pst"><tr><th style="text-align:left">從</th><th style="text-align:left">到</th><th class="r">戶數</th><th class="r">比例</th></tr>
         <tr><td>未成交</td><td>新客 N</td><td class="r">${f(168 * st)}</td><td class="r">2.5%</td></tr><tr><td>新客 N</td><td>既有客 E（第二次服務）</td><td class="r">${f(30 * st)}</td><td class="r">${f(cfg.repeat)}%</td></tr>
         <tr><td>既有客 E</td><td>沉睡客 S</td><td class="r">${f(61 * st)}</td><td class="r" style="color:${R}">${f(cfg.churn)}%</td></tr><tr><td>沉睡客 S</td><td>既有客 E（喚醒）</td><td class="r">${f(23 * st)}</td><td class="r">5.9%</td></tr></table></div></div>`;
-      const rq = RFM.map(r => `<tr><td><b>${r[1]}</b></td><td class="r">${f(Math.round(r[2] * st))}</td><td>${{ vip: '專屬保養方案、邀請推薦新家庭', rise: '第 30 天關心、介紹第二件', wake: 'LINE 保養提醒＋免費檢查券', risk: '保固到期前門市店員來電' }[r[0]]}</td><td class="r">第 ${{ vip: 9, rise: 8, wake: 8, risk: 6 }[r[0]]} 步</td></tr>`).join('');
-      return `<div class="bi" data-ps-root>${filters(fx, 1)}<div class="g12">${nesBar}${flow}</div><div class="g12"><div class="panel s6" data-ps-rfmtable><div class="ph">RFM 四群與建議動作 <small>R 最近一次服務｜F 服務次數（家電一買好幾年，用服務次數）｜M 累計金額</small></div><div class="pb"><table class="pst"><tr><th style="text-align:left">分群</th><th class="r">戶數</th><th style="text-align:left">建議動作（建立草稿送自動化中心）</th><th class="r">對應步驟</th></tr>${rq}</table></div></div>${cohort('s6')}</div></div>`;
+      LD.psRows = rows.map(r => r[0]);
+      return `<div class="bi" data-ps-root>${filters(fx, 1)}${tabs}<div class="g12">${grid}${rfmT}</div>${strip}<div class="g12" style="margin-top:12px">${nesBar}${flow}</div><div class="g12">${cohort('s6')}</div>${list}</div>`;
     };
     V.psset = function () {
       const d = load(), ed = canEdit();
@@ -169,9 +196,13 @@
 
     // 事件
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-psf],[data-psstep],[data-psrow],[data-psop],[data-pssave],[data-psreset],[data-ps-heat],[data-ps-go]'); if (!t || !t.closest('#view')) return;
+      const t = e.target.closest('[data-psf],[data-psstep],[data-psrow],[data-psop],[data-pssave],[data-psreset],[data-ps-heat],[data-ps-go],[data-psseg],[data-pschk],[data-ps-listdraft],[data-ps-export]'); if (!t || !t.closest('#view')) return;
       const fx = F();
       if (t.matches('button[data-psf]')) { const k = t.dataset.psf, v = t.dataset.psv; fx[k] = k === 'per' ? Number(v) : v; return X.hqRender(); }
+      if (t.dataset.psseg) { fx.seg = t.dataset.psseg; return X.hqRender(); }
+      if (t.dataset.pschk) { const c = LD.psChk = LD.psChk || {}; c[t.dataset.pschk] = t.checked; return; }
+      if (t.matches('[data-ps-listdraft]')) { const c = LD.psChk || {}, n = (LD.psRows || []).filter(k => c[k]).length; if (!n) { X.toast('請先勾選家庭'); return; } const d = load(); d.ops['list_' + Date.now()] = 'draft'; save(d); (LD.psRows || []).forEach(k => { delete c[k]; }); X.toast('已為 ' + n + ' 戶建立草稿，送到「系統設定 › 自動化」等店長核准'); return X.hqRender(); }
+      if (t.matches('[data-ps-export]')) { const rows = LD.psRows || []; try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff家庭代號\n' + rows.join('\n')], { type: 'text/csv' })); a.download = '家庭分群_代號.csv'; a.click(); } catch (err) { /* 不支援下載就只提示 */ } X.toast('已匯出 ' + rows.length + ' 筆家庭代號（不含個資）'); return; }
       if (t.dataset.psstep != null) { fx.step = Number(t.dataset.psstep); return X.hqRender(); }
       if (t.dataset.psrow) { fx.nes = fx.nes === t.dataset.psrow ? 'all' : t.dataset.psrow; return X.hqRender(); }
       if (t.dataset.psop) { const d = load(), v = t.dataset.psdo; if (v === 'undo') delete d.ops[t.dataset.psop]; else d.ops[t.dataset.psop] = v; save(d); if (v === 'draft') X.toast('已建立草稿，送到「系統設定 › 自動化」等店長核准'); return X.hqRender(); }
@@ -202,6 +233,7 @@
       '.psheat{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}.psheat th{color:var(--muted);font-weight:500}.psheat td{padding:6px 10px;font-variant-numeric:tabular-nums}.psheat tr[data-psrow]{cursor:pointer}.psheat tr.on td:first-child{color:#8f5d8a}' +
       '.psrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.psrow b{font-variant-numeric:tabular-nums}' +
       '.psq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.psq>div{border:1px solid var(--line);border-radius:8px;padding:10px}.psop{border-bottom:1px solid var(--line);padding:8px 0}' +
+      '.psrf{width:100%;border-collapse:separate;border-spacing:4px;font-size:12.5px}.psrf th{color:var(--muted);font-weight:500;white-space:nowrap}.psrf td{height:50px;text-align:center;border-radius:6px;cursor:default}.psrf td[data-psseg]{cursor:pointer}.psrf td b{font-size:15px}.psrf td div{font-size:10.5px;opacity:.85}.psrf td.on{outline:2.5px solid #8f5d8a}.psrfmt tr[data-psseg]{cursor:pointer}.psrfmt tr.on td{background:#f4eef3}' +
       '.pst{width:100%;border-collapse:collapse;font-size:12.5px}.pst th{color:var(--muted);font-weight:500;padding:4px}.pst td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:middle}' +
       '@media (max-width:1100px){.ps9,.psph{grid-template-columns:repeat(3,minmax(0,1fr))}.psph div{grid-column:auto!important}.psg7{grid-template-columns:repeat(2,minmax(0,1fr))}}';
     document.head.appendChild(css);
