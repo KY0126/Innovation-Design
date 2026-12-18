@@ -2,8 +2,8 @@
 // 把全國電子與競品官方帳號近 10 年的每支 YouTube 影片／每則 IG 貼文（標題、內文、說明欄、標籤、hashtag、數字）
 // 寫進 jjj.social_posts，YouTube 留言寫進 jjj.social_comments。給後台「數據分析 › 分析工作區」用。
 // 規則：留言者只存 HMAC 代碼（salt 見下），不存帳號名；IG 留言只能讀自家授權帳號，競品不爬，所以這裡只抓 YouTube 留言。
-// 只接受 pg_cron 帶 x-collect-key 呼叫。呼叫鑰匙與留言者代碼的 salt 都是隨機值，存在 jjj.social_collect_log 的 job='_cfg' 那一列
-// （只有 service_role 讀得到，不進 GitHub）；API 金鑰照舊只在 Supabase secrets（YOUTUBE_API_KEY、META_TOKEN）。
+// 只接受 pg_cron 帶 x-collect-key 呼叫。呼叫鑰匙與留言者代碼的 salt 都是隨機值，存在 Supabase Vault（social_collect_key、commenter_salt），
+// 用只給 service_role 的 jjj.social_collect_cfg() 讀，不進 GitHub（12/18 使用者選搬到 Vault）；API 金鑰照舊只在 Supabase secrets（YOUTUBE_API_KEY、META_TOKEN）。
 // 用法：?job=yt|ig|cm&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -166,8 +166,8 @@ async function jobCM(D: any, a: (typeof ACCTS)[0], limit: number) {
 
 Deno.serve(async (req) => {
   const D = db();
-  const { data: cfg } = await D.from("social_collect_log").select("result").eq("job", "_cfg").eq("account_key", "_").maybeSingle();
-  const key = cfg?.result?.key, salt = cfg?.result?.salt;
+  const { data: cfg } = await D.rpc("social_collect_cfg");
+  const key = cfg?.key, salt = cfg?.salt;
   if (!key || !salt || req.headers.get("x-collect-key") !== key) return new Response(JSON.stringify({ error: "不開放" }), { status: 403 });
   SALT = salt;
   const u = new URL(req.url), job = u.searchParams.get("job") || "yt", limit = Math.min(500, +(u.searchParams.get("limit") || 150));
