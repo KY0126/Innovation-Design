@@ -19,7 +19,7 @@ test('門市店員電腦版：4 組 16 項（會員查詢改由上方搜尋；S6
   await expect(page.locator('#gate')).toBeVisible();
   expect(errs).toEqual([]);
 });
-test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九大流程成效；S101～S104 加數據分析 4 項；12/18 加試點專案管理）、無收合與數字，子頁面走頁內分頁，連結搬到上方「開啟其他端」', async ({ page }) => {
+test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九大流程成效；S101～S104 加數據分析 4 項；12/18 加試點專案管理，S110 改名專案管理並移到工作台）、無收合與數字，子頁面走頁內分頁，連結搬到上方「開啟其他端」', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
   await expect(page.locator('#nav .grp')).toHaveText(['工作台', '家庭與客戶', '銷售與方案', '派工與施工', '售後關心', '行銷與成長', '營運與財務', '數據分析', '培訓與系統']);
@@ -27,7 +27,7 @@ test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九�
   await expect(page.locator('#nav [data-tog]')).toHaveCount(0);
   await expect(page.locator('#nav .n')).toHaveCount(0);
   await expect(page.locator('#nav button[data-tab]')).toHaveCount(38);
-  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包廠商', '完工驗收', '售後待辦', '報修與客服', '1966 轉介進度', '分群', '活動與文案', '推播規則', '評價回饋', '周邊好禮', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '九大流程成效', '營運儀表板', '服務品質', 'AI 成效', '公式與預測', '趨勢探索', '熱區地圖', '分析工作區', '培訓與認證', '系統設定', '試點專案管理']);
+  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '專案管理', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包廠商', '完工驗收', '售後待辦', '報修與客服', '1966 轉介進度', '分群', '活動與文案', '推播規則', '評價回饋', '周邊好禮', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '九大流程成效', '營運儀表板', '服務品質', 'AI 成效', '公式與預測', '趨勢探索', '熱區地圖', '分析工作區', '培訓與認證', '系統設定']);
   await expect(page.locator('.side', { hasText: '連結' }).locator('.grp', { hasText: '連結' })).toHaveCount(0);
   // 子頁面從頁內分頁進入，父項維持高亮
   await page.click('#nav [data-tab="wl"]');
