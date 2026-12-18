@@ -90,17 +90,37 @@ async function youtube(chParam: string | null) {
 }
 
 async function instagram(name: string) {
-  const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = Deno.env.get("META_TOKEN");
+  const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = (Deno.env.get("META_TOKEN") || "").replace(/\s+/g, "");
   if (!tk) return { error: "META_TOKEN 還沒設定" };
-  const f = `business_discovery.username(${name}){username,name,followers_count,media_count,media.limit(12){timestamp,media_type,like_count,comments_count}}`;
-  const r = await fetch(`https://graph.facebook.com/v27.0/${uid}?` + new URLSearchParams({ fields: f, access_token: tk }));
-  const j = await r.json();
-  if (!r.ok) return { error: "Instagram " + r.status + " " + (j.error?.message || "") };
-  const b = j.business_discovery || {};
-  return {
-    account: { username: b.username, name: b.name, followers: b.followers_count ?? null, posts: b.media_count ?? null },
-    recent: (b.media?.data || []).map((m: any) => ({ at: m.timestamp, type: m.media_type, likes: m.like_count ?? null, comments: m.comments_count ?? null })),
-  };
+  // Business Discovery 一次最多拿一頁貼文，用 after 游標往回翻，最多 30 頁、直到超過 10 年
+  const since = Date.now() - 120 * 30.4375 * 864e5;
+  let acc: any = null, after = "";
+  const posts: any[] = [];
+  for (let pg = 0; pg < 30; pg++) {
+    const media = `media${after ? `.after(${after})` : ""}.limit(100){timestamp,media_type,media_product_type,like_count,comments_count}`;
+    const f = `business_discovery.username(${name}){username,name,followers_count,media_count,${media}}`;
+    const r = await fetch(`https://graph.facebook.com/v27.0/${uid}?` + new URLSearchParams({ fields: f, access_token: tk }));
+    const j = await r.json();
+    if (!r.ok) { if (!acc) return { error: "Instagram " + r.status + " " + (j.error?.message || "") }; break; }
+    const b = j.business_discovery || {};
+    acc = acc || { username: b.username, name: b.name, followers: b.followers_count ?? null, posts: b.media_count ?? null };
+    const D = b.media?.data || [];
+    let old = false;
+    for (const m of D) { if (Date.parse(m.timestamp) < since) { old = true; break; } posts.push({ at: m.timestamp, type: m.media_product_type === "REELS" ? "REELS" : m.media_type, likes: m.like_count ?? null, comments: m.comments_count ?? null }); }
+    after = b.media?.paging?.cursors?.after || "";
+    if (old || !after || !D.length) break;
+  }
+  // 依發布時間分 1／3／6／12 個月、3／5／10 年；讚與留言是到今天的累計；互動率＝平均每則（讚＋留言）÷ 目前粉絲數
+  const periods = [1, 3, 6, 12, 36, 60, 120].map((m) => {
+    const from = Date.now() - m * 30.4375 * 864e5;
+    const L = posts.filter((x) => Date.parse(x.at) >= from);
+    const likes = L.reduce((t, x) => t + (x.likes || 0), 0), comments = L.reduce((t, x) => t + (x.comments || 0), 0);
+    const by: Record<string, number> = {};
+    for (const x of L) by[x.type] = (by[x.type] || 0) + 1;
+    const per = L.length ? (likes + comments) / L.length : 0;
+    return { months: m, posts: L.length, likes, comments, per_post: +per.toFixed(1), engage: acc?.followers ? +(per / acc.followers * 100).toFixed(2) : 0, by_type: by };
+  });
+  return { account: acc, periods, recent: posts.slice(0, 12), posts, oldest: posts.length ? posts[posts.length - 1].at : null };
 }
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
