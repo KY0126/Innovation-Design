@@ -26,7 +26,7 @@ test('已同步小標三種狀態、不壓頁首；別台更新跳提示；顯�
   await sy(page, { state: 'ok', ver: 3 });
   const b = page.locator('.sybar [data-syb]');
   await expect(b).toHaveText('已同步');
-  const top = await page.locator('.top').boundingBox(), bb = await b.boundingBox();
+  const top = await page.locator('.top:visible').last().boundingBox(), bb = await b.boundingBox();
   expect(bb.y).toBeGreaterThanOrEqual(top.y + top.height); // 在頁首下面，不壓頁首
   await sy(page, { state: 'ing', ver: 3 }); await expect(b).toHaveText('同步中');
   await sy(page, { state: 'ng', ver: 3 }); await expect(b).toHaveText('沒同步・重試');
