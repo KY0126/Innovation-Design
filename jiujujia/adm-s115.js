@@ -99,22 +99,20 @@
     if (rd === 'tag') {
       const pts = Object.keys(g).map(k => ({ k, n: g[k].length, a: g[k].reduce((s2, r) => s2 + (r.v.views || 0), 0) / g[k].length })).filter(x => x.a > 0);
       if (pts.length >= 4) {
+        // 平均觀看排行（取代四象限）：比中位數，高於紅、低於綠（股票漲跌配色）；用了 3 支以上算常用
         const med = L => { const z = L.slice().sort((x, y) => x - y); return z[Math.floor(z.length / 2)]; };
-        const mn = med(pts.map(x => x.n)), ma = med(pts.map(x => x.a)), W = 640, H = 280, L0 = 56, B0 = 34;
-        const lx = n => Math.log2(n + 1), ly = v => Math.log10(Math.max(10, v));
-        const x0 = 0, x1 = lx(Math.max(...pts.map(x => x.n)) + 1), y0 = Math.floor(ly(Math.min(...pts.map(x => x.a)))), y1 = Math.ceil(ly(Math.max(...pts.map(x => x.a))));
-        const X = n => L0 + (lx(n) - x0) / (x1 - x0) * (W - L0 - 16), Y = a => H - B0 - (ly(a) - y0) / Math.max(.01, y1 - y0) * (H - B0 - 14);
-        const xt = [1, 2, 5, 10, 20, 50].filter(n => lx(n) <= x1), yt = []; for (let e = y0; e <= y1; e++) yt.push(Math.pow(10, e));
-        const best = pts.slice().sort((a, b) => b.a - a.a).slice(0, 3).concat(pts.slice().sort((a, b) => b.n - a.n).slice(0, 2));
-        const QB = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-        quad = `<div class="panel" style="margin-bottom:10px"><div class="ph">hashtag 四象限 <small>橫軸：用了幾支；縱軸：平均觀看；虛線＝中位數；點圓點看影片</small></div><div class="pb"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:300px">
-${QB(L0, 14, X(mn) - L0, Y(ma) - 14, '#faf6fb')}${QB(X(mn), 14, W - 16 - X(mn), Y(ma) - 14, '#f3ebf6')}${QB(L0, Y(ma), X(mn) - L0, H - B0 - Y(ma), '#fcfbfc')}${QB(X(mn), Y(ma), W - 16 - X(mn), H - B0 - Y(ma), '#f7f4f8')}
-${yt.map(v => `<line x1="${L0}" x2="${W - 16}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece8ee"/><text x="${L0 - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#888">${wan(v)}</text>`).join('')}
-${xt.map(n => `<text x="${X(n)}" y="${H - B0 + 16}" text-anchor="middle" font-size="11" fill="#888">${n}</text>`).join('')}<text x="${W - 16}" y="${H - 4}" text-anchor="end" font-size="11" fill="#888">用了幾支 →</text>
-<line x1="${X(mn)}" y1="14" x2="${X(mn)}" y2="${H - B0}" stroke="#a99aae" stroke-dasharray="4 3"/><line x1="${L0}" y1="${Y(ma)}" x2="${W - 16}" y2="${Y(ma)}" stroke="#a99aae" stroke-dasharray="4 3"/>
-<text x="${W - 22}" y="30" text-anchor="end" font-size="12" font-weight="700" fill="#6b3f67">常用又高｜繼續用</text><text x="${L0 + 6}" y="30" font-size="12" font-weight="700" fill="#6b3f67">少用但高｜可以多用</text><text x="${W - 22}" y="${H - B0 - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#999">常用但低｜考慮換掉</text>
-${pts.map(x => `<circle cx="${X(x.n)}" cy="${Y(x.a)}" r="6" fill="${x.a >= ma ? '#8a46a8' : '#c9b3d3'}" fill-opacity=".85" stroke="#fff" stroke-width="1.5" data-s115-cell="${esc(x.k)}|" style="cursor:pointer"><title>${esc(x.k)}｜${x.n} 支｜平均 ${wan(Math.round(x.a))}</title></circle>`).join('')}
-${[...new Set(best)].map((x, i) => `<text x="${X(x.n) + 9}" y="${Y(x.a) + 4 + (i % 2 ? 10 : 0)}" font-size="11.5" fill="#4a2a47" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(x.k)}</text>`).join('')}</svg></div></div>`;
+        const ma = med(pts.map(x => x.a)), MN = 3, lg = v => Math.log10(Math.max(10, v));
+        const R = Math.max(.01, ...pts.map(x => Math.abs(lg(x.a) - lg(ma)))), pc = v => 50 + (lg(v) - lg(ma)) / R * 46;
+        const UP = '#D20A3C', DN = '#0a8a4a';
+        const act = x => x.a >= ma ? (x.n >= MN ? ['繼續用', '#6b3f67', '#f3ebf6'] : ['可以多用', UP, '#fde8ec']) : (x.n >= MN ? ['考慮換掉', DN, '#e5f5ec'] : ['少用又低', '#888', '#f2f2f2']);
+        const GC = 'grid-template-columns:minmax(90px,150px) 44px minmax(160px,1fr) 64px 76px;gap:10px';
+        const row = x => { const [t, c, bg] = act(x), v = pc(x.a), up = x.a >= ma, col = up ? UP : DN, r = Math.max(4, Math.min(9, 3 + Math.sqrt(x.n) * 1.6));
+          return `<div class="rk" data-s115-cell="${esc(x.k)}|" style="display:grid;${GC};align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid #f1eef2;cursor:pointer" title="${esc(x.k)}｜${x.n} 支｜平均 ${wan(Math.round(x.a))}"><span style="font-weight:600;color:#4a2a47">${esc(x.k)}</span><span class="c-mu" style="text-align:right">${x.n} 支</span><span style="position:relative;height:20px"><i style="position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px dashed #a99aae"></i><i style="position:absolute;top:9px;height:2px;left:${Math.min(v, 50)}%;width:${Math.abs(v - 50)}%;background:${col}"></i><i style="position:absolute;top:${10 - r}px;left:calc(${v}% - ${r}px);width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${col};border:1.5px solid #fff;box-shadow:0 0 0 1px ${col}"></i></span><b style="text-align:right;color:${col}">${wan(Math.round(x.a))}</b><span style="justify-self:start;font-size:12px;font-weight:700;color:${c};background:${bg};border-radius:10px;padding:2px 9px;white-space:nowrap">${t}</span></div>`; };
+        const SR = pts.slice().sort((x, y) => y.a - x.a), all = S.all.rank || SR.length <= 12;
+        const body = all ? SR.map(row).join('') : SR.slice(0, 8).map(row).join('') + `<div style="text-align:center;padding:4px"><button class="b" data-s115-all="rank">⋯ 中間 ${SR.length - 12} 個，看全部 ⋯</button></div>` + SR.slice(-4).map(row).join('');
+        quad = `<div class="panel" style="margin-bottom:10px"><div class="ph">hashtag 平均觀看排行 <small>虛線＝中位數 ${wan(Math.round(ma))}；圓點越大＝用越多支</small></div><div class="pb">
+<div style="display:grid;${GC};font-size:12px;color:#888;padding-bottom:4px;border-bottom:1px solid #e5dfe7"><span>hashtag</span><span style="text-align:right">支數</span><span style="display:flex;justify-content:space-between;white-space:nowrap"><span style="color:${DN}">▼ 低於</span><span style="color:${UP}">高於 ▲</span></span><span style="text-align:right">平均觀看</span><span>建議</span></div>${body}${all && SR.length > 12 ? `<div style="text-align:center;padding:4px"><button class="b" data-s115-all="rank">收合</button></div>` : ''}
+<div style="display:flex;gap:14px;margin-top:10px;font-size:12px;color:#666;flex-wrap:wrap"><span><b style="color:#6b3f67">繼續用</b>＝常用、觀看高</span><span><b style="color:${UP}">可以多用</b>＝少用、觀看高</span><span><b style="color:${DN}">考慮換掉</b>＝常用、觀看低</span><span><b style="color:#888">少用又低</b></span><span>（用了 ${MN} 支以上算常用）</span></div></div></div>`;
       }
     }
     if (S.vis === 'bar') {
