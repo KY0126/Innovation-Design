@@ -58,7 +58,7 @@ test('第一次開 Demo 用本機資料建 sandbox；配對碼加入另一台；
   await expect.poll(() => has(B.page, '同步測試：A 寫入'), { timeout: 10000 }).toBe(true);
   // B 收到「誰改了什麼」：A 的裝置、寫入的 /api 路徑
   const ev = await B.page.evaluate(() => window.__ev.filter(d => d.what.length && !d.mine).pop());
-  expect(ev.state).toBe('ok'); expect(ev.dev).toMatch(/電腦/); expect(ev.what.join()).toMatch(/POST \/api\/tech\/orders\/\d+\/diffs/);
+  expect(ev.state).toBe('ok'); expect(ev.dev).toMatch(/電腦/); expect(ev.who).not.toBe('');   // 用 /api/auth/login 登入（不經 App 畫面）也要有名字 expect(ev.what.join()).toMatch(/POST \/api\/tech\/orders\/\d+\/diffs/);
   expect(await B.page.evaluate(() => window.JJJSYNC.pairJoin('000000').then(() => 'ok', e => e.code))).toBe('code');
   expect(A.errs.concat(B.errs)).toEqual([]);
   await A.ctx.close(); await B.ctx.close();

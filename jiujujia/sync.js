@@ -31,7 +31,11 @@
     const n = note || api.last || {};
     dispatchEvent(new CustomEvent('jjj-sync', { detail: { state, status: st, ver: v, who: n.who || '', dev: n.dev || '', what: n.what || [], mine: !!n.mine } }));
   }
-  function me() { try { const m = window.JJJAPP && window.JJJAPP.S && window.JJJAPP.S.me; return (m && m.name) || ''; } catch (e) { return ''; } }
+  // 誰改的：向 Demo 資料庫問目前登入者（/api/me），App、門市、師傅、總部頁都拿得到；問不到才用 App 畫面上的登入資訊
+  async function me() {
+    try { const S = window.JJJSTORE; const u = S && S.me && await S.me(); if (u && u.name) return u.name; } catch (e) {}
+    try { const m = window.JJJAPP && window.JJJAPP.S && window.JJJAPP.S.me; return (m && m.name) || ''; } catch (e) { return ''; }
+  }
 
   // ---------- 雲端 rpc ----------
   async function rpc(fn, args) {
@@ -92,7 +96,7 @@
         const snap = await pack(db64);
         if (snap.length > CFG.max) { set('too_big'); return; }
         const what = [...new Set(queue.slice(0, sent).map(x => x.t === 'api' ? x.m + ' ' + String(x.u).replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') : 'SET ' + x.k))].slice(-5);
-        const note = { who: me(), dev: label(), what };
+        const note = { who: await me(), dev: label(), what };
         const r = await rpc('demo_snapshot_put', { p_sandbox: C.sid, p_device: C.did, p_secret: C.sec, p_base_ver: C.ver, p_snapshot: snap, p_note: note });
         if (r && r.ok) { C.ver = r.ver; last = db64; C.dirty = queue.length > sent ? 1 : 0; save(); queue.splice(0, sent); set(queue.length ? 'pushing' : 'synced', Object.assign({ mine: true }, note)); if (queue.length) schedule(); return; }
         // 衝突：別台先改了 → 換成新版，再把本機還沒上傳的寫入重播一次，然後再傳
