@@ -39,7 +39,7 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   expect(errs).toEqual([]);
 });
 
-test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到同一張小卡；線上購物商品頁有「在長輩家擺擺看」入口', async ({ page }, info) => {
+test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到同一張小卡；線上購物商品頁五格的「放進我家」開擺擺看', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html#p=light&s=mz'); await page.waitForTimeout(1200);
@@ -51,9 +51,10 @@ test('S13 門市 QR／LINE 固定連結：未登入先登入，登入後回到�
   await expect(page.locator('#view')).toContainText('$597');
   await expect(page.locator('[data-c9line="light|mz"]')).toHaveText('用 LINE 傳送');
   await page.evaluate(() => { const J = window.JJJ; J.S.esp = 'light'; J.S.stack = ['home', 'esprod']; J.render(); }); await page.waitForTimeout(800);
-  // 12/06 S15：三顆入口收成「在長輩家擺擺看」
-  await expect(page.locator('.c9ent button')).toHaveText(['在長輩家擺擺看']);
-  await page.click('[data-c9e="bb"]'); await page.waitForTimeout(1200);
+  // 12/18 S105：商品頁改用五格，「放進我家」就是擺擺看（原本的「在長輩家擺擺看」入口拿掉）
+  await expect(page.locator('.c9ent')).toHaveCount(0);
+  await expect(page.locator('#view .prow.hero .pg button')).toHaveText(['3D 看看', 'AR 放現場', '放進我家', '比較同類', '分享給家人']);
+  await page.click('#view .prow [data-prowbb="light"]'); await page.waitForTimeout(1200);
   await expect(page.locator('#bb15')).toBeVisible();
   // 不是家庭帳號不能存到長輩家
   await logout(page);

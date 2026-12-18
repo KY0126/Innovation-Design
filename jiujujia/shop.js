@@ -166,7 +166,7 @@
 .esvolt{display:inline-flex;border:1px solid #D6D0CA;border-radius:8px;overflow:hidden;margin:8px 0 4px}.esvolt button{border:0;background:#fff;padding:4px 14px;font-size:.88em}.esvolt button[aria-pressed=true]{background:#D4003C;color:#fff}.esft{font-size:.84em;color:#555;line-height:1.5;margin-top:6px}
 .esks{display:flex;gap:6px;margin-top:8px}.esks div{flex:1;border:1px solid #eee;border-radius:8px;padding:6px;text-align:center;font-size:.75em;color:#666}.esks b{display:block;font-size:1.15em;color:#222}
 .espt{display:inline-block;font-size:.72em;color:#fff;background:#1D2433;border-radius:6px;padding:1px 6px}.esev{display:inline-block;font-size:.76em;color:#2E7D4F;background:#EEF8F1;border-radius:6px;padding:2px 7px;margin-top:6px}
-.esfit{margin:10px 20px 0;background:#fff;border-radius:12px;padding:12px;border:1.5px solid #D4003C}.esfit h4{font-size:1em}.esfit .rs2{display:flex;gap:10px;align-items:center;margin-top:8px;background:#FFF8E6;border-radius:10px;padding:8px}.esfit .rs2 b{color:#8A5A00;white-space:nowrap}.esfit .rs2 span{font-size:.82em;line-height:1.5}
+.esfit{margin:10px 20px 0;background:#fff;border-radius:12px;padding:12px;border:1.5px solid #D4003C}.esfit h4{font-size:1em;margin:0 0 2px}.esfit .rs2{display:flex;gap:10px;align-items:center;margin-top:8px;background:#FFF8E6;border-radius:10px;padding:8px}.esfit .rs2 b{color:#8A5A00;white-space:nowrap}.esfit .rs2 span{font-size:.82em;line-height:1.5}
 .esfit .mp{display:flex;gap:8px;margin-top:8px;font-size:.78em;color:#666}.esfit .mp div{flex:1;background:#F6F4F1;border-radius:8px;padding:6px;text-align:center}.esfit .mp b{display:block;font-size:1.15em;color:#222}
 .esfit .bt{display:flex;gap:8px;margin-top:10px}.esfit .bt button{flex:1;border-radius:20px;padding:8px;font:inherit;font-size:.9em;font-weight:700;cursor:pointer}.esfit .bt .a{background:#D4003C;color:#fff;border:0}.esfit .bt .b{border:1.5px solid #D4003C;color:#D4003C;background:#fff}
 .esfit .nt{font-size:.75em;color:#888;margin-top:6px}
@@ -181,8 +181,11 @@
 .estz .sv{flex:1;font-size:.78em;color:#C9CCD6;line-height:1.4}.estz .sv b{color:#fff;font-size:1.3em}.estz .sv i{font-style:normal;color:#FF8FA9;font-weight:700;margin-left:4px}
 .estz .ex{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;background:#fff;color:#D4003C;font:inherit;font-weight:700;padding:11px 0;border:0;border-top:1px solid #eee;cursor:pointer}
 .estz .scn{position:relative;margin:12px 0 2px;border-radius:12px;overflow:hidden;background:#F4F1EC}.estz .scn img{width:100%;display:block}
-.espin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#D4003C;color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:21px;border:2px solid #fff;box-shadow:0 0 0 4px rgba(212,0,60,.28)}
-.espin i{position:absolute;left:28px;top:-1px;white-space:nowrap;font-style:normal;font-size:11.5px;color:#1D2433;background:rgba(255,255,255,.96);border-radius:6px;padding:0 6px;line-height:21px;box-shadow:0 1px 3px rgba(0,0,0,.2)}.espin i small{font-weight:400;color:#888;margin-left:4px;font-size:10.5px}
+.espin{position:absolute;display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;margin:-13px 0 0 -13px;padding:0;border-radius:50%;background:#D4003C;color:#fff;font-size:13px;font-weight:700;line-height:1;border:2px solid #fff;box-shadow:0 0 0 3px #F6C4D1,0 1px 4px 3px rgba(0,0,0,.18)}
+.espin i{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;font-style:normal;font-size:11.5px;color:#1D2433;background:rgba(255,255,255,.96);border-radius:6px;padding:0 6px;line-height:21px;box-shadow:0 1px 3px rgba(0,0,0,.2)}.espin i small{font-weight:400;color:#888;margin-left:4px;font-size:10.5px}
+.esgo{display:flex;gap:12px;align-items:center;width:calc(100% - 40px);margin:12px 20px 0;padding:12px;border:0;border-radius:14px;background:linear-gradient(120deg,#1D2433,#3A2F4A);color:#fff;font:inherit;text-align:left;cursor:pointer}.esgo img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#fff;flex:none}.esgo .m{flex:1;min-width:0}.esgo small{display:block;font-size:.76em;color:#F2D3A0}.esgo b{display:block;font-size:1.02em;margin:2px 0}.esgo span{display:block;font-size:.8em;color:#C9CCD6;line-height:1.45}.esgo em{font-style:normal;font-weight:700;white-space:nowrap}
+.es3dsw{position:absolute;top:10px;right:10px;display:flex;background:rgba(255,255,255,.92);border-radius:16px;padding:3px;z-index:2}.es3dsw button{border:0;background:none;font:inherit;font-size:12.5px;padding:3px 10px;border-radius:13px;color:#555;text-align:center;cursor:pointer}.es3dsw button[aria-pressed=true]{background:#D4003C;color:#fff}.es3dsz{position:absolute;top:10px;left:10px;font-size:12px;color:#555;background:rgba(255,255,255,.92);border-radius:10px;padding:2px 9px;z-index:2}
+.esncmp table{width:100%;border-collapse:collapse;font-size:.84em}.esncmp td,.esncmp th{border-top:1px solid #eee;padding:8px 4px;text-align:left;vertical-align:top}.esncmp th{color:#888;font-weight:400;white-space:nowrap}.esncmp img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#F6F4F1}.esncmp tr.me td{background:#FFF5F7}
 .estz .cap{position:absolute;left:8px;bottom:8px;font-size:11px;color:#444;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 7px}
 .estz .sb2{font-size:.86em;color:#333;padding:12px 12px 0}
 .escards{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px}
@@ -231,7 +234,7 @@
     return shell(top('線上購物', { back: S.stack.length > 1 }) + demo(),
       `<div class="esbn"><b>年終家電回饋</b><span>指定冷氣、冰箱、洗衣機</span><img src="${A}02.jpg" alt=""></div>
       <div class="esw3"><div>空調延長保固<b>8 年</b></div><div>冰箱延長保固<b>5 年</b></div><div>洗衣機延長保固<b>5 年</b></div></div>
-      <button class="esyb" data-esp="light" data-esz="1"><img src="${A}07.jpg" alt=""><span><b>幫爸媽家選｜揪夜安方案專區</b><span>夜燈、扶手、止滑，依評估一次選好，最多 85 折</span></span><em>去看看 ›</em></button>
+      <button class="esyb" data-esx="1"><img src="home/tpl/A_3d.jpg" alt="${EN()}家公版"><span><b>揪夜安｜臥室到浴室</b><span>依${EN()}家評估選組合，含師傅到府設定</span></span><em>去看看 ›</em></button>
       <div class="essec"><h4>本週活動<small>看全部 ›</small></h4><div class="eschip"><button aria-pressed="true" data-escat="ac">空調每週爆品</button><button data-escat="ac">冷暖空調</button><button data-esp="wm_wh10">洗衣機回饋</button><button data-esp="tv_he43">電視速達</button></div><div class="esrow">${hot.map((p) => card(p)).join('')}</div></div>
       <div class="essec"><h4>購物排行榜<small>Top 20 ›</small></h4><div class="esrow">${rank.map((p) => card(p)).join('')}</div></div><div style="height:12px"></div>`);
   };
@@ -261,44 +264,33 @@
     return { lv: '適合', txt: `這間 ${ROOM} 坪，${p.kw}kW（${p.fit[0]}～${p.fit[1]} 坪）剛好。` };
   }
   const inNight = (sku) => NIGHT.items.some((x) => x.sku === sku);
-  function nightZone(p) {
-    const sel = S.esnsel || (S.esnsel = Object.fromEntries(NIGHT.items.map((x) => [x.sku, !x.opt])));
-    const L = NIGHT.items.filter((x) => sel[x.sku]).map((x) => ({ sku: x.sku, qty: x.q })), c = combo(L);
-    const best = combo(NIGHT.items.filter((x) => !x.opt).map((x) => ({ sku: x.sku, qty: x.q })));
-    const per = [1, 2, 3].map((i) => NIGHT.items.filter((x) => !x.opt && x.pin.includes(i)).length);
-    if (!S.esz) {
-      return { html: `<div class="estz" id="esZone"><div class="hd"><span class="tg2">揪夜安方案專區</span><span class="in">這件也在方案裡</span><h3>揪夜安｜臥室到浴室 ${NIGHT.items.length} 件一組</h3><p>依${EN()}家評估挑好，晚上起身一路有光、不滑倒</p>
-        <div class="r3"><div class="stk">${NIGHT.items.slice(0, 4).map((x) => `<img src="${BY[x.sku].img}" alt="">`).join('')}</div><div class="sv">任選 2 件起有折扣，最多 85 折<br>建議 ${best.n} 件組合 <b>${$(best.sum - best.off)}</b><i>省 ${$(best.off)}</i></div></div></div>
-        <button class="ex" data-esz="1" aria-expanded="false">看方案內容與長輩家情境 ⌄</button></div>`, foot: null };
-    }
-    const pins = NIGHT.pins.map(([n, x, y], i) => `<div class="espin" style="left:${x}%;top:${y}%">${i + 1}<i><b>${n}</b><small>${per[i]} 件</small></i></div>`).join('');
-    const cards = NIGHT.items.map((x) => { const q = BY[x.sku], on = !!sel[x.sku]; return `<button class="escd" data-esn="${x.sku}" aria-pressed="${on}">${x.sku === p.sku ? '<span class="me">這件</span>' : ''}<span class="k">${on ? '✓' : ''}</span><img src="${q.img}" alt=""><span class="loc">${x.pin.map((i) => `<span class="pn">${i}</span>`).join('')}${x.pin.length > 1 ? '各 1 顆' : NIGHT.pins[x.pin[0] - 1][0]}</span><b>${esc(q.n.replace('（背膠免鑽孔）', '').replace('（含師傅安裝）', ''))}${x.q > 1 ? ' ×' + x.q : ''}</b><small>${esc(x.why)}</small><em>${$(q.price * x.q)}</em></button>`; }).join('');
-    const tiers = TIERS.map((t, i) => { const nx = TIERS[i + 1], on = c.tier && c.tier[0] === t[0], isNext = c.next && c.next[0] === t[0]; return `<span class="${on ? 'on' : isNext ? 'nx' : ''}"><b>${t[0]}${nx && nx[0] - 1 > t[0] ? '～' + (nx[0] - 1) : ''} 件</b>${t[2]}</span>`; }).join('');
-    const miss = c.next && c.next[0] - c.n === 1 ? NIGHT.items.find((x) => !sel[x.sku]) : null;
-    return {
-      html: `<div class="estz" id="esZone"><div class="hd"><span class="tg2">揪夜安方案專區</span><span class="in">依${EN()}家評估</span><h3>揪夜安｜臥室到浴室</h3><p>晚上起身，從床邊到浴室一路有光、不滑倒</p>
-        <div class="scn"><img src="${NIGHT.img}" alt="長輩家公版：臥室、走道、浴室">${pins}<div class="cap">長輩家公版｜臥室出門經走道約 4～5 公尺</div></div></div>
-        <div class="sb2">已依評估勾好，可以取消；起身扶手為加購</div><div class="escards">${cards}</div>
-        <div class="estiers">${tiers}</div>${miss ? `<div class="eshint">再加${esc(BY[miss.sku].n.replace('（含師傅安裝）', ''))}就是 ${c.next[0]} 件，整組 ${c.next[2]}</div>` : c.next ? `<div class="eshint">再選 ${c.next[0] - c.n} 件就 ${c.next[2]}</div>` : ''}
-        <button class="escl" data-esz="0" aria-expanded="true">收合方案 ︿</button></div>`,
-      foot: `<div class="essbar"><div class="l">已選 ${c.n} 件 ${c.off ? `<s>${$(c.sum)}</s>` : ''}<br>${c.off ? '組合價' : '小計'}<b>${$(c.sum - c.off)}</b>${c.off ? `<i>省 ${$(c.off)}</i>` : ''}</div><button data-esadd="night" ${c.n ? '' : 'disabled'}>${c.n} 件加入購物車</button></div>`,
-    };
+  // S105：揪夜安方案專區收掉（平面圖搬到揪夜安頁「選組合」）；商品頁改放連結卡，比較同類用這張表
+  const M3D = ['light', 'strip', 'mat', 'rail', 'wizsensor', 'wizbulb', 'callbell'], LIT = ['light', 'strip', 'wizbulb'], CARE = ['wizsensor', 'wizbulb'];
+  const NOTE = { wizsensor: '配燈帶、球泡，有人走過自動開燈', wizbulb: '裝在浴室或走道燈座，夜間調暗光' };
+  function ncmp(p) {
+    const L = NIGHT.items.map((x) => [x.sku, x.why]).concat(CARE.map((k) => [k, NOTE[k]]));
+    return `<div class="card esncmp" id="esNcmp" style="margin:12px 20px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b>揪夜安商品比較</b><button type="button" data-es="ncmp" style="border:0;background:none;font:inherit;color:#888;padding:4px">收合 ︿</button></div>
+      <table><tr><th></th><th>商品</th><th>用在哪</th><th>價格</th></tr>${L.map(([k, w]) => { const q = BY[k]; return q ? `<tr class="${k === p.sku ? 'me' : ''}"><td><img src="${q.img}" alt=""></td><td>${esc(q.n.replace('（含師傅安裝）', ''))}${k === p.sku ? '<br><small style="color:#D4003C">這件</small>' : ''}</td><td>${esc(w)}</td><td>${$(q.price)}${q.inst ? '<br><small style="color:#888">含安裝</small>' : ''}</td></tr>` : ''; }).join('')}</table></div>`;
   }
   const ACC = [['spec', '商品規格'], ['ship', '配送與安裝'], ['wty', '保固與維修']];
   V.esprod = () => {
     const p = BY[S.esp] || BY.ac_hi36, f = fitOf(p), acc = S.esacc || (S.esacc = {});
     const head = top('商品', { ph: '搜尋' }) + demo(p.cat === 'care' ? '價格沿用原型揪居家商品清單' : '');
-    let body = S.es3d && p.cat === 'ac' ? `<div class="es3d" data-es3d="${p.sku}"><span class="es3dh">手指拖曳旋轉・雙指縮放</span></div>` : `<div class="espi"><img src="${p.img}" alt=""><i>1／${p.fit ? 6 : 4}</i></div>`;
+    let body = S.es3d && (p.cat === 'ac' || M3D.includes(p.sku)) ? `<div class="es3d" data-es3d="${p.sku}"><span class="es3dh">手指拖曳旋轉・雙指縮放</span>${p.cat === 'ac' ? '' : `<span class="es3dsz">尺寸照商品規格</span>${LIT.includes(p.sku) ? `<div class="es3dsw" role="group" aria-label="開關燈"><button type="button" data-es="lit1" aria-pressed="${!S.es3doff}">亮燈</button><button type="button" data-es="lit0" aria-pressed="${!!S.es3doff}">關燈</button></div>` : ''}`}</div>` : `<div class="espi"><img src="${p.img}" alt=""><i>1／${p.fit ? 6 : 4}</i></div>`;
     // S81-P：共用商品動作列（樣式 B）
-    if (p.cat === 'ac') body += window.JJJPROW ? window.JJJPROW.html({ '3D 看看': 'data-es="3d"', 'AR 放現場': 'data-es="ar"', 放進我家: 'data-es="fit"', 比較同類: 'data-go="cmp3" data-k="ac"', 分享給家人: 'data-go="share"' }, { label: { '3D 看看': S.es3d ? '看照片' : '3D 看看' }, pressed: { '3D 看看': !!S.es3d } })
-      : `<div class="esarb"><button data-es="3d" class="${S.es3d ? 'on' : ''}" aria-pressed="${!!S.es3d}">${S.es3d ? '看照片' : '3D 看看'}</button><button data-es="ar">AR 放現場</button><button class="m" data-es="fit">放進我家</button></div>`;
+    // S105：每個商品頁都用同一組五格（照片上不另放 AR 鈕）；揪夜安商品的「放進我家」開擺擺看
+    const BB = ['light', 'strip', 'rail', 'mat'], A5 = p.cat === 'ac' ? { '3D 看看': 'data-es="3d"', 'AR 放現場': 'data-es="ar"', 放進我家: 'data-es="fit"', 比較同類: 'data-go="cmp3" data-k="ac"', 分享給家人: 'data-go="share"' }
+      : Object.assign(M3D.includes(p.sku) ? { '3D 看看': 'data-es="3d"' } : {}, { 'AR 放現場': 'data-es="ar"', 放進我家: `data-prowbb="${BB.includes(p.sku) ? p.sku : ''}"`, 比較同類: inNight(p.sku) || CARE.includes(p.sku) ? 'data-es="ncmp"' : '', 分享給家人: 'data-go="share"' });
+    Object.keys(A5).forEach((k) => { if (!A5[k]) delete A5[k]; });
+    if (window.JJJPROW) body += window.JJJPROW.html(A5, { hero: 1, label: { '3D 看看': S.es3d ? '看照片' : '3D 看看' }, pressed: { '3D 看看': !!S.es3d } });
     body += `<div class="espd">${p.br ? `<div class="br">${esc(p.br)}${p.no ? '｜商品貨號 ' + p.no : ''}</div>` : p.on ? `<div class="br">官網：${esc(p.on)}｜商品貨號 ${p.no}</div>` : ''}${inNight(p.sku) ? '<span class="espt">揪夜安方案商品</span>' : ''}<h2>${esc(p.n)}</h2>${p.tags ? `<div class="tgs">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="espr">${p.was ? `<s>${$(p.was)}</s>` : ''}<b>${$(p.price)}</b></div>${p.spec ? `<div class="esks">${p.spec.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>` : ''}
       ${p.volts ? `<div class="esvolt" data-esvoltbox="1">${p.volts.map((v, i) => `<button type="button" data-esvolt="${i}" aria-pressed="${(S.esvolt | 0) === i}">${v[0]}</button>`).join('')}</div><div class="esft">${p.volts[S.esvolt | 0][1]}｜商品編號 ${p.volts[S.esvolt | 0][2]}｜${p.volts[S.esvolt | 0][3]}（兩種電壓同價）</div>` : p.ft ? `<div class="esft">${p.ft}</div>` : ''}${p.sku === 'ceiling' ? '<div class="esft">吸頂燈 $1,110＋師傅安裝 $800；第二盞起安裝 $600</div>' : ''}${p.sku === 'light' ? `<span class="esev">${EN()}家評估：臥室到浴室建議 3 顆</span>` : ''}</div>`;
     let foot = `<div class="esab"><button class="a" data-esadd="${p.sku}">加入購物車</button><button class="b" data-esbuy="${p.sku}">直接購買</button></div>`;
     if (f) body += `<div class="esfit" id="esFit"><h4>放進我家｜${EN()}家 臥室</h4><div class="mp"><div>臥室大小<b>${ROOM} 坪</b>AR 量測</div><div>這台適合<b>${p.fit[0]}～${p.fit[1]} 坪</b>${p.kw}kW</div></div>
-      <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}<button class="a" data-es="ar">AR 放現場看看</button></div><div class="nt">依房間尺寸估算，最後以師傅到府確認為準</div></div>`;
-    if (inNight(p.sku)) { const z = nightZone(p); body += z.html; if (z.foot) foot = z.foot; }
+      <div class="rs2"><b>${f.lv}</b><span>${f.txt}</span></div><div class="bt">${f.alt ? `<button class="b" data-esp="${f.alt.sku}">看 ${f.alt.kw}kW</button>` : ''}</div><div class="nt">依房間尺寸估算，最後以師傅到府確認為準</div></div>`;
+    if (inNight(p.sku) || CARE.includes(p.sku)) body += `<button type="button" class="esgo" data-esx="1"><img src="home/tpl/A_3d.jpg" alt="${EN()}家公版"><span class="m"><small>這件在揪夜安組合裡</small><b>揪夜安｜臥室到浴室</b><span>夜燈組 $3,399 起，含師傅到府設定</span></span><em>看組合 ›</em></button>`;
+    if (S.esnc) body += ncmp(p);
     body += `<div class="esacc">${ACC.map(([k, l]) => `<div><button data-esacc="${k}" aria-expanded="${!!acc[k]}">${l}<span>${acc[k] ? '－' : '＋'}</span></button>${acc[k] ? `<p>${k === 'spec' ? (p.size ? `機身 ${p.size.join('×')} cm（寬×高×深）；` : '') + (p.spec ? p.spec.map(([a, b]) => a + ' ' + b).join('；') : '詳細規格請洽門市店員') : k === 'ship' ? (p.inst ? '師傅到府安裝，<b>結帳時可選安裝時段</b>，不用等門市來電。' : '宅配到府，約 2～3 個工作天。') : (p.cat === 'care' ? '揪夜安設備由綁定門市負責保固與檢修。' : '原廠保固；裝好後自動放進「家電檔案」，到期前會提醒。')}</p>` : ''}</div>`).join('')}</div><div style="height:12px"></div>`;
     return shell(head, body, foot);
   };
@@ -374,17 +366,15 @@
     // 其他頁面的「加入購物車」也進同一個購物車（訪客購物車存瀏覽器；登入後用新的下單 API）
     const ac = e.target.closest('[data-addcart]');
     if (ac) { e.stopPropagation(); e.preventDefault(); const [sku, src] = ac.dataset.addcart.split('|'); addItems([{ sku, qty: 1 }], src); S.esc = { step: 0 }; S.stack.push('escart'); render(); toast('已加入購物車'); return; }
-    const t = e.target.closest('[data-es],[data-esp],[data-escat],[data-esf],[data-esz],[data-esn],[data-esadd],[data-esbuy],[data-esacc],[data-esq],[data-esup],[data-esslot],[data-esnext],[data-espay],[data-esdone],[data-esvolt]');
+    const t = e.target.closest('[data-es],[data-esp],[data-escat],[data-esf],[data-esx],[data-esadd],[data-esbuy],[data-esacc],[data-esq],[data-esup],[data-esslot],[data-esnext],[data-espay],[data-esdone],[data-esvolt]');
     if (!t || t.disabled) return; e.stopPropagation(); const d = t.dataset;
     if (d.esvolt != null) { S.esvolt = +d.esvolt; keep(); return; }
-    if (d.esp) { S.esp = d.esp; S.esvolt = 0; S.esacc = {}; S.es3d = false; if (d.esz) S.esz = true; else if (!inNight(d.esp)) S.esz = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); if (d.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start' }); }, 30); return; }
+    if (d.esp) { S.esp = d.esp; S.esvolt = 0; S.esacc = {}; S.es3d = false; S.esnc = false; if (S.stack[S.stack.length - 1] === 'esprod') { render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; } else go('esprod'); return; }
     if (d.escat) { go('escat'); return; }
     if (d.esf) { const [k, v] = d.esf.split('|'), f = S.esf; if (k === 'g1') f.g1 = !f.g1; else f[k] = f[k] === v ? '' : v; keep(); return; }
-    if (d.esz !== undefined) { S.esz = d.esz === '1'; keep(); if (S.esz) setTimeout(() => { const z = document.getElementById('esZone'); if (z) z.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); return; }
-    if (d.esn) { S.esnsel[d.esn] = !S.esnsel[d.esn]; keep(); return; }
+    if (d.esx) { S.scen = 0; S.x35k = 1; go('x35d'); return; }
     if (d.esadd) {
-      if (d.esadd === 'night') { const L = NIGHT.items.filter((x) => S.esnsel[x.sku]).map((x) => ({ sku: x.sku, qty: x.q })); addItems(L, '揪夜安方案專區'); toast(`已加入 ${L.length} 件，組合優惠在購物車自動計算`); }
-      else { addItems([{ sku: d.esadd, qty: 1 }], '線上購物'); toast('已加入購物車'); }
+      addItems([{ sku: d.esadd, qty: 1 }], '線上購物'); toast('已加入購物車');
       keep(); return;
     }
     if (d.esbuy) { addItems([{ sku: d.esbuy, qty: 1 }], '線上購物'); S.esc = { step: 0 }; go('escart'); return; }
@@ -411,6 +401,8 @@
     if (a === 'home') { openShop(); return; }
     if (a === 'fit') { const z = document.getElementById('esFit'); if (z) { z.scrollIntoView({ block: 'center', behavior: 'smooth' }); z.animate([{ boxShadow: '0 0 0 0 rgba(212,0,60,.5)' }, { boxShadow: '0 0 0 10px rgba(212,0,60,0)' }], { duration: 900 }); } return; }
     if (a === '3d') { S.es3d = !S.es3d; keep(); return; }
+    if (a === 'lit0' || a === 'lit1') { S.es3doff = a === 'lit0'; keep(); return; }
+    if (a === 'ncmp') { S.esnc = !S.esnc; keep(); if (S.esnc) setTimeout(() => { const z = document.getElementById('esNcmp'); if (z) z.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); return; }
     if (a === 'ar') { S.ea = null; go('esar'); return; }
     if (a === 'rear') { toast('移動手機對準牆面，重新偵測'); return; }
     if (a === 'save') {
@@ -424,5 +416,5 @@
   document.addEventListener('input', (e) => { const t = e.target.closest('[data-esfm]'); if (t && S.esc && S.esc.f) S.esc.f[t.dataset.esfm] = t.value; }, true);
 
   // 其他模組呼叫 JJJCART.addCart（例：擺擺看「我想買的」）也進同一個購物車
-  window.JJJCART = Object.assign(window.JJJCART || {}, { addCart: async (items, src) => { addItems(items, src); S.esc = { step: 0 }; S.stack.push('escart'); render(); toast('已加入購物車'); }, open: openShop });
+  window.JJJCART = Object.assign(window.JJJCART || {}, { addCart: async (items, src) => { addItems(items, src); S.esc = { step: 0 }; S.stack.push('escart'); render(); toast('已加入購物車'); }, open: openShop, count: cnt, put: (items) => addItems(items, '線上購物') }); // count／put：購物導覽示範結帳時放進感應夜燈（S105）
 })();

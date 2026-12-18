@@ -213,11 +213,13 @@
       <div class="ac"><button type="button" data-s59f="${key}" aria-expanded="${!!on}">商品特色 ${on ? '▴' : '▾'}</button><button type="button" data-s59go="${k}">看商品頁 ›</button></div>${on ? `<div class="fx">${x.ft}</div>` : ''}</div><div class="pp">$${$n(price)}${q > 1 ? `<small>×${q}</small>` : ''}</div></div>`;
   };
   // S63：組合包細項（這一組包含、關懷設備、合計）抽成共用，家人 App 方案頁與門市店員報價頁（app.html a4）同一份
-  const detail59 = (i) => {
+  const detail59 = (i, fold) => {
     const b = B59[i], merch = b.items.reduce((a, [k, q]) => a + IT59[k].p * q, 0) + CARE59.reduce((a, k) => a + IT59[k].p, 0);
-    return `<div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light')).join('')}</div>
-      <div class="s59box" data-s59care="1"><b>起身感應與呼叫鈴（每一組都有）</b>${CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0)).join('')}
-        <div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div></div>
+    // S105：在揪夜安頁先收合，點開才看商品與商品頁連結（fold_inc／fold_care 存在 S.s59f）
+    const op = (key) => !fold || !!fo59()[key], fb = (key, n) => fold ? `<button type="button" class="s59fold" data-s59f="${key}" aria-expanded="${op(key)}">${n} 件商品，點開看內容和商品頁<em>${op(key) ? '收合 ︿' : '展開 ⌄'}</em></button>` : '';
+    return `<div class="s59box" data-s59inc="1"><b>這一組包含（${b.n}）</b>${fb('fold_inc', b.items.length)}${op('fold_inc') ? b.items.map(([k, q], n) => pr59(k, 'i_' + k, q, IT59[k].p, n === 0 && k === 'light' && !fold)).join('') : ''}</div>
+      <div class="s59box" data-s59care="1"><b>起身感應與呼叫鈴（每一組都有）</b>${fb('fold_care', CARE59.length)}${op('fold_care') ? CARE59.map((k, n) => pr59(k, 'c_' + k, 1, IT59[k].p, n === 0 && !fold)).join('') : ''}
+        ${op('fold_care') ? `<div class="rs" style="padding:8px 0">感應器和球泡需要家中有 Wi‑Fi，居家評估時由師傅確認；沒有 Wi‑Fi 可先不含（組合價減 $1,618），呼叫鈴、夜燈、防滑、扶手照裝。</div>` : ''}</div>
       <div class="s59box" data-s59sum="1"><div class="sum"><span>商品合計</span><span>$${$n(merch)}</span></div><div class="sum"><span>組合價折抵（3 件以上約 9 折）</span><span>－$${$n(b.off)}</span></div>${b.inst ? `<div class="sum"><span>扶手師傅安裝</span><span>＋$${$n(b.inst)}</span></div>` : ''}<div class="sum"><span>師傅到府設定 <s style="color:#999">$500</s></span><span>免收</span></div><div class="sum t"><span>組合價</span><span style="color:#D4003C">$${$n(b.price)}</span></div></div>`;
   };
   J.bundleDetail = i => `<div class="s59 s63dt" data-s63detail="1">${detail59(i)}</div>`;
@@ -240,12 +242,21 @@
       ${[['揪夜安安心會員', '每月收費：設備保養、耗材換新、會員價'], ['保全加購', '與保全合作，24 小時有人回應'], ['居家安全規劃', '1966 長照特約，協助申請補助'], ['選配：門口影像', '長輩同意才裝；只看門口、不錄臥室與浴室、可隨時關閉、家人看得到誰看過']].map(([n, d]) => hid(n, d)).join('')}
     </div>`;
   };
+  // S105：原方案專區的長輩家公版平面圖搬到「選組合」最上方；每個點的件數跟著選的組合變
+  const plan59 = (i) => {
+    const SH = window.JJJSHOP; if (!SH || !SH.NIGHT) return '';
+    const N = SH.NIGHT, has = new Set(B59[i].items.map(x => x[0]).concat(CARE59)), per = [1, 2, 3].map(n => N.items.filter(x => has.has(x.sku) && x.pin.includes(n)).length);
+    const en = (S.ctx && S.ctx.elder) || '林媽媽';
+    return `<div class="s59plan" data-s59plan="1"><div class="hd"><b>依${en}家評估</b><span>共 ${B59[i].items.length + CARE59.length} 件</span></div>
+      <div class="scn"><img src="${N.img}" alt="長輩家公版：臥室、走道、浴室">${N.pins.map(([n, x, y], k) => `<div class="espin" style="left:${x}%;top:${y}%">${k + 1}<i><b>${n}</b><small>${per[k]} 件</small></i></div>`).join('')}</div>
+      <div class="cap">長輩家公版｜臥室出門經走道約 4～5 公尺</div></div>`;
+  };
   const bundle59 = (c) => {
     const i = sel59(), b = B59[i];
-    return `<div class="s59" data-s59="1">
+    return `<div class="s59" data-s59="1">${plan59(i)}
       <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定 原價 $500，組合包免收</div>
-      ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b><small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b><small data-s63m="1">或每月 $${x.rent} × 24 期</small></span></button>`).join('')}
-      ${detail59(i)}
+      ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b>${k === 2 ? '<span class="s59tag">評估建議</span>' : ''}<small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b><small data-s63m="1">或每月 $${x.rent} × 24 期</small></span></button>`).join('')}
+      ${detail59(i, true)}
       <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>使用方式：${c.rule}</div>
     </div>`;
   };
@@ -271,33 +282,33 @@
 .s59addw .s59pr:first-child{border-top:0}.s59soon{padding-bottom:10px}.s59soon .s59c:first-child{margin-top:0}
 #view .scroll:has(> .x35bar){padding-bottom:16px!important}
 .x35bar{flex-wrap:nowrap;gap:8px;padding:10px 14px 28px}.x35bar .s54bl b{font-size:17px}.x35bar .btn{padding:0 12px!important;font-size:14px;border-radius:22px}.x35bar .btn.ghost{background:#fff;color:#C8102E;border:1.5px solid #C8102E}
+.scroll[data-x35k="0"]>:is([data-s59],[data-s54acc],[data-s54crev],[data-s93disc],[data-s54ask]){display:none!important}.scroll[data-x35k="1"]>:is([data-x35sec],.s54cap,.s54sec,[data-s54spec],[data-s54acc],[data-s54crev],[data-s93disc],[data-s54ask]){display:none!important}.scroll[data-x35k="2"]>:is([data-x35sec],.s54cap,.s54sec,[data-s54spec],[data-s59],[data-s54crev],[data-s93disc],[data-s54ask]){display:none!important}.scroll[data-x35k="3"]>:is([data-x35sec],.s54cap,.s54sec,[data-s54spec],[data-s59],[data-s54acc]){display:none!important}.x35pg{display:flex;justify-content:space-between;margin:28px 16px 84px;padding:12px 4px 0;border-top:1px solid #E5DED9}.x35pg button{border:0;background:none;padding:4px 0;font:inherit;font-size:13px;color:#8a8287;cursor:pointer;text-align:left}.x35pg button[data-x35nx]{text-align:right}.x35pg b{display:block;font-size:15px;color:#3D3A40;margin-top:2px}.x35pg button[data-x35nx] b{color:#D4003C}.s59plan{margin:4px 0 22px}.s59plan .hd{display:flex;justify-content:space-between;align-items:baseline}.s59plan .hd b{font-size:1.05em}.s59plan .hd span{font-size:.82em;color:#6f676c}.s59plan .scn{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#F4F1EC}.s59plan .scn img{width:100%;display:block}.s59plan .cap{font-size:.8em;color:#6f676c;padding:6px 2px 0}.s59plan .espin:nth-child(3) i{left:auto;right:30px}.s59tag{display:inline-block;margin:3px 0 1px;font-size:.78em;font-weight:700;color:#D4003C;border:1.5px solid #D4003C;border-radius:10px;padding:0 7px;line-height:1.6}.s59fold{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:8px 0 2px;border:0;border-top:1px solid #F0ECE8;background:none;font:inherit;font-size:.92em;color:#6f676c;cursor:pointer;text-align:left}.s59fold em{font-style:normal;font-weight:700;color:#D4003C;white-space:nowrap}
 .s59 .sum{display:flex;justify-content:space-between;padding:4px 0;font-size:.9em}.s59 .sum.t{font-weight:700;border-top:1px solid #eee;padding-top:8px;margin-top:4px}`;
     document.head.appendChild(st);
   }
   // S93-12：頁內分頁（黏在頂列下方），點了跳到該段；滑動時亮目前那段
-  const X35TAB = [['介紹', '[data-x35sec="0"]'], ['選組合', '[data-s59]'], ['說明', '[data-s54acc]'], ['評價 4.5★', '[data-s54crev],[data-s54ask]']]; // 照頁面由上到下的順序
-  let x35lock = [0, 0]; // 按分頁後的捲動不要被自動判斷蓋掉（跳到最後一段時頁面捲不到頂）
-  const x35y = (sc, el) => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  const X35TAB = [['介紹', '[data-x35sec="0"]'], ['選組合', '[data-s59]'], ['說明', '[data-s54acc]'], ['評價', '[data-s54crev],[data-s54ask]']]; // 照頁面由上到下的順序
+  // S105（12/18 K.Y. 選 A）：分頁切換成子頁，只顯示那一段；最後放上一段／下一段文字連結
+  const X35N = X35TAB.map(x => x[0]);
   const x35on = (k) => document.querySelectorAll('#view [data-x35t]').forEach((b, n) => { b.classList.toggle('on', n === k); b.setAttribute('aria-selected', n === k); });
+  const x35pg = (k) => `${k > 0 ? `<button type="button" data-x35t="${k - 1}" data-x35pv="1">上一段<b>‹ ${X35N[k - 1]}</b></button>` : '<span></span>'}${k < 3 ? `<button type="button" data-x35t="${k + 1}" data-x35nx="1">下一段<b>${X35N[k + 1]} ›</b></button>` : '<span></span>'}`;
+  const x35go = (k) => { S.x35k = k; const sc = document.querySelector('#view .scroll'); if (!sc) return; sc.dataset.x35k = k; sc.scrollTop = 0; x35on(k); const pg = sc.querySelector('[data-x35pg]'); if (pg) pg.innerHTML = x35pg(k); };
   document.addEventListener('click', e => {
     const t = e.target.closest('#view [data-x35t]'); if (!t) return;
-    const k = +t.dataset.x35t, sc = document.querySelector('#view .scroll'), el = sc && sc.querySelector(X35TAB[k][1]), tb = sc && sc.querySelector('[data-x35tab]');
-    if (!el) return; x35lock = [k, Date.now()]; sc.scrollTop = k ? x35y(sc, el) - tb.offsetHeight - 4 : 0; x35on(k);
+    x35go(+t.dataset.x35t);
   });
-  (window.JJJHOOKS = window.JJJHOOKS || []).push((v, view) => {
-    if (v !== 'x35d') return; const sc = view.querySelector('.scroll'), tb = sc && sc.querySelector('[data-x35tab]'); if (!tb) return;
-    sc.addEventListener('scroll', () => { if (Date.now() - x35lock[1] < 900) return x35on(x35lock[0]); const y = sc.scrollTop + tb.offsetHeight + 8; let on = 0; X35TAB.forEach(([, q], k) => { const el = sc.querySelector(q); if (k && el && x35y(sc, el) <= y) on = k; }); x35on(on); }, { passive: true });
-  });
+  const x35k = () => (S.x35k >= 0 && S.x35k <= 3 ? S.x35k : 0);
   const planPage = c => {
     const K = window.JJJS54, b = B59[sel59()];
-    return `${hdr(c.k.split('｜')[0])}<div class="scroll" style="padding-top:0">
-      <div class="x35tab" data-x35tab="1" role="tablist">${X35TAB.map(([t, sel], k) => `<button type="button" data-x35t="${k}" class="${k ? '' : 'on'}" aria-selected="${!k}">${t}</button>`).join('')}</div>
+    return `${hdr(c.k.split('｜')[0])}<div class="scroll" style="padding-top:0" data-x35k="${x35k()}">
+      <div class="x35tab" data-x35tab="1" role="tablist">${X35TAB.map(([t], k) => `<button type="button" role="tab" data-x35t="${k}" class="${k === x35k() ? 'on' : ''}" aria-selected="${k === x35k()}">${t}</button>`).join('')}</div>
       <div class="s54hero" data-x35sec="0"><div style="height:190px;background:#EEE url(home/${c.img[0]}) ${c.img[2]}/${c.img[1]} no-repeat"></div></div><div class="s54cap">${K.CAP}</div>
       ${K.head(c.k, c.t, c.s)}
       ${K.spec([['預計施工時間', '約半天'], ['最快可預約', '12/16 起'], ['保固', '設備 5 年'], ['施工方式', '依項目：背膠或鑽孔，先報價經同意才施工']])}
       ${bundle59(c)}
       ${K.acc([['x_add', '加購（不算在組合包）', '暖風機、吸頂燈', addOn59()], ['x_soon', '陸續開放（4）', '安心會員、保全…', soon59()], ['x_exc', '不包含與加價條件', '需改電線或打孔 +300 起', '泥作、木作、油漆、隔間與電路重拉不包含。需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工；需改電線或打孔 +300 起。'], ['x_flow', '服務流程', '', K.flow()], ['x_faq', '常見問題', '', K.faq()]])}
       <div class="card" data-s54ask="1" style="padding-top:2px;padding-bottom:2px"><button type="button" class="s54lk" data-s50="prodf|yna">賣場評價 4.5（26）<span>查看全部</span></button><button type="button" class="s54lk" data-s50="chatp|yna">問門市｜一對一私訊<span>王小明｜高雄民族店</span></button></div>
+      <div class="x35pg" data-x35pg="1">${x35pg(x35k())}</div>
       ${K.bar(`<b data-s59bar="1">${S.s59b == null ? `組合價 $${$n(B59[0].price)} 起` : `組合價 $${$n(b.price)}`}</b>一次付清，不收月費`, '<button class="btn ghost" data-go="b1" data-x35diag="1">免費診斷</button><button class="btn" data-go="b4">請店員報價</button>').replace('class="s54bar"', 'class="s54bar x35bar"')}</div>`;
   };
   V.x35d = () => { const c = SC[S.scen | 0] || SC[0]; if (c.open && window.JJJS54) return planPage(c); return `${hdr(c.open ? '情境方案' : '情境方案（陸續開放）')}<div class="scroll" style="padding-top:12px">${card(c)}</div>`; };
@@ -309,7 +320,7 @@
     if (d.s59b != null) { S.s59b = +d.s59b; return keep59(); }
     if (d.s59v != null) { S.s59v = +d.s59v; return keep59(); }
     if (d.s59f) { const f = fo59(), cur = f[d.s59f] != null ? f[d.s59f] : t.getAttribute('aria-expanded') === 'true'; f[d.s59f] = !cur; return keep59(); }
-    if (d.s59go) { S.esp = d.s59go; S.esacc = {}; S.esvolt = d.s59go === 'heater' ? (S.s59v | 0) : 0; return J.go('esprod'); }
+    if (d.s59go) { S.esp = d.s59go; S.esacc = {}; S.esvolt = d.s59go === 'heater' ? (S.s59v | 0) : 0; if (!S.me && S.guest) { S.stack.push('esprod'); J.render(); const sc = document.querySelector('#view .scroll'); if (sc) sc.scrollTop = 0; return; } return J.go('esprod'); } // S105：訪客也能從組合清單看商品頁
   });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-scen],[data-scenmore],[data-scmode],[data-scq],[data-screc],[data-scredo],[data-scsh],[data-scf],[data-scsclr],[data-scx],[data-scsort],[data-schot]'); if (!t || t.disabled) return;

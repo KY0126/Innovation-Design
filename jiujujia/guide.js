@@ -77,9 +77,10 @@
     ] },
     // S93-10：線上購物照「依空間逛」的點擊順序
     shop: { n: '線上購物', sub: '依空間逛、看方案與評價、擺擺看、結帳用點數', img: '67_導覽_購物會員_v1.jpg', pos: 'center 45%', as: 'chen@example.com', on: ['eshop'], steps: [
-      { lb: '揪夜安', nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('space'); J().render(); } }, hl: ['#view [data-s54c="plan"]'], say: '目前開放的空間是<b>揪夜安</b>，範圍是臥室到浴室。', act: '點「揪夜安」。' },
-      { lb: '評價與發問', pre: () => { const S = J().S; S.esp = 'light'; S.esz = false; S.es3d = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['.esab'], say: '往下滑可以看<b>其他人的評價</b>，也可以公開發問或私訊門市。', act: '決定後點「加入購物車」。' },
-      { lb: '結帳', pre: () => { J().tourGo(['home', 'eshop', 'escart'], 'parents'); }, hl: ['#view .scroll'], say: '結帳時可以使用<b>會員點數和折價券</b>。', act: '點「結帳」。' },
+      { lb: '揪夜安', nav: ['home', 'eshop'], pre: () => { const c = window.JJJS54C; if (c && c.tab) { c.tab('space'); J().render(); } }, hl: ['#view [data-s54c="plan"]'], say: '目前開放的空間是<b>揪夜安</b>，範圍是臥室到浴室。', act: '點「揪夜安」，到「選組合」展開商品清單，再點「看商品頁」。' },
+      { lb: '先放家裡看', pre: () => { const S = J().S; S.esp = 'light'; S.es3d = false; S.esnc = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['#view .prow .pg'], say: '買之前可以先在家裡看看。<b>AR 放現場</b>用相機量尺寸，「放進我家」看擺好的樣子，也能分享給家人一起看。', act: '點「AR 放現場」。' },
+      { lb: '評價與發問', pre: () => { const S = J().S; S.esp = 'light'; S.es3d = false; J().tourGo(['home', 'eshop', 'x35d', 'esprod'], 'parents'); }, hl: ['#view .esab [data-esadd]'], say: '往下滑可以看<b>其他人的評價</b>，也可以公開發問或私訊門市。', act: '決定後點「加入購物車」。' },
+      { lb: '結帳', pre: () => { const C = window.JJJCART; if (C && C.count && !C.count()) C.put([{ sku: 'light', qty: 1 }]); J().tourGo(['home', 'eshop', 'escart'], 'parents'); }, hl: ['#view .scroll'], say: '結帳時可以使用<b>會員點數和折價券</b>。', act: '點「結帳」。' },
     ] },
     // ---------- S97 第二層（門市店員）：開始問診、現場差異、今日到府 ----------
     advAsk: { n: '開始問診', sub: '讀燈號、補現場待確認，交給長輩大字確認', as: 'advisor@example.com', on: ['a2'], ctx: 1, steps: [

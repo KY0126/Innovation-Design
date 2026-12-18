@@ -13,7 +13,12 @@
 - Demo 設定存 localStorage `jjj_fx`；正式版要改存 Supabase。示意與截圖：/mnt/project-files/admin-fix-1218/（專案檔，不在 repo）。
 - 還沒做：S100 損益試算組合包模型（等「照這樣改」）。
 
-## 0-S98. 12/17 22:40｜導覽改版：核心停點、收成一條、里程碑提示、歡迎卡（PR 等「合併」）
+## 0-S105. 12/18 09:00｜揪夜安整合＋商品頁五格＋按鈕文字置中（PR #207）
+- 程式：`jiujujia/scen.js`（x35go/x35pg 子頁切換、plan59 平面圖、detail59 收合）、`shop.js`（方案專區拿掉、M3D/LIT/CARE、ncmp 比較、.esgo 連結卡、JJJCART.put）、`prow.js`（hero 五格）、`shopar.js`（buildNight 3D 外型）、`card9.js`（拿掉 .c9ent）、`guide.js`（shop 導覽 4 站）、`app.html`（按鈕置中、導覽列光暈）。
+- 訪客不能用 J.go 開非 GUEST_OK 的頁；從線上購物開的頁要像 shop.js 那樣直接 S.stack.push。
+- 待做：S105 之後的新題目用編號 S106。
+
+## 0-S98. 12/17 22:40｜導覽改版：核心停點、收成一條、里程碑提示、歡迎卡（PR #205 已合併 main 9ad2551）
 - 程式：`jiujujia/guide.js`（FLOWS 只留核心停點、bubble 兩顆按鈕、mini()/chk() 收成一條、stageFlow() 依階段開導覽）、新檔 `jiujujia/s98.js`（JJJS98：milestones、welcome）。
 - 等使用者：PR「合併」。之後要做：揪夜安橫幅與依空間逛整合成同一頁、商品頁五個功能強調（使用者選方案 C：照片上加 AR 鈕＋五格光暈紅點＋購物導覽多停一次），先畫示意。
 
