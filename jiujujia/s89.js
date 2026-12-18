@@ -13,7 +13,7 @@
   const BBSKU = ['light', 'strip', 'rail', 'mat'];   // 擺擺看商品盤有的
   const PINSP = { light: '走道', strip: '浴室', mat: '浴室', rail: '臥室', btn: '臥室' };
   const unit = sku => sku === 'light' ? '顆' : /^ac/.test(sku) ? '台' : '件';
-  const lenM = () => { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; const v = a && +(a.bed_bath_m || a.corridor_m); return v > 0 ? v : 4.2; };
+  const lenM = () => { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; const v = (J.DIMS && J.DIMS.bedBathM(a)) || (a && +(a.bed_bath_m || a.corridor_m)); return v > 0 ? v : 4.2; }; // S111：先讀 home_dims（公分）
   const sug = sku => sku === 'light' ? Math.max(1, Math.ceil(lenM() / 1.5)) : 1;
   const app = () => document.getElementById('app') || document.body;
   const toast = m => (J.toast ? J.toast(m) : window.toast && window.toast(m));
@@ -56,7 +56,7 @@
       ${H.length > 1 || !edit ? `<div class="s89lb">存到哪個家</div><div class="s89ch">${H.map(h => `<button type="button" class="${h.id === o.hid ? 'on' : ''}" data-s89h="${h.id}" ${edit ? 'disabled' : ''}>${esc(h.name)}</button>`).join('')}</div>` : ''}
       <div class="s89lb">放在哪個空間</div><div class="s89ch">${SPACES.map(x => `<button type="button" class="${x === o.space ? 'on' : ''}" data-s89s="${x}">${x}</button>`).join('')}</div>
       <div class="s89lb">數量</div><div class="s89qt"><span class="s89st" role="group" aria-label="數量（${u}）"><button type="button" data-s89="m" aria-label="減少" ${o.qty <= 1 ? 'disabled' : ''}>－</button><b data-s89q aria-live="polite">${o.qty}</b><button type="button" data-s89="p" aria-label="增加" ${o.qty >= 9 ? 'disabled' : ''}>＋</button></span>${tip}</div>
-      ${mt ? `<div class="s89ms">AR 量到的尺寸一起存：${esc(mt)}</div>` : ''}
+      ${mt ? `<div class="s89ms">量到的尺寸一起存到<b>「${esc(((H.find(h => h.id === o.hid) || {}).name || '') + '・' + o.space)}」</b>：${esc(mt)}${o.dims ? '<br><span style="color:#6B6262">換空間，尺寸就跟著存到那個空間；下次開 AR 放現場會帶出來</span>' : ''}</div>` : ''}
       <button type="button" class="s89go" data-s89="ok">${edit ? '更新' : '存起來'}</button>
       ${edit ? '<button type="button" class="s89rm" data-s89="rm">從我家清單移除</button>' : ''}`;
   }
@@ -76,7 +76,7 @@
       if (a === 'rm') { await api('/home/picks/' + o.id, { method: 'DELETE' }); r = { removed: 1 }; snack('已從我家清單移除', false); }
       else if (o.id) { r = await api('/home/picks/' + o.id, { method: 'PATCH', body: { space: o.space, qty: o.qty } }); snack(`已更新 ${hm.name || ''}・${o.space}（${o.qty} ${u}）`); }
       else { r = await api('/home/picks', { method: 'POST', body: { sku: o.sku, household_id: o.hid, space: o.space, qty: o.qty, src: o.src || '小卡', meas: o.meas || null } }); snack(`已存到 ${r.home}・${r.space}（${r.qty} ${u}）`); }
-      const done = o.done; close(); if (done) await done(r); else render();
+      const done = o.done, oo = Object.assign({}, o); close(); if (done) await done(r, oo); else render();
     } catch (er) { t.disabled = false; toast(er.message || '存不進去，請再試一次'); }
   }
   // 開抽屜：沒登入家庭帳號就提示

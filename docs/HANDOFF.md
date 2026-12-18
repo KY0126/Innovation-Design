@@ -7,6 +7,11 @@
 
 
 
+## 0-S113. 12/18 20:10｜Demo 跨裝置同步：整份快照同步（PR #219 已合併 main e97d096）
+- 程式：`jiujujia/sync.js`（`window.JJJSYNC`：status、ver、last、pairCreate、pairJoin、reset；事件 `jjj-sync`、`jjj:sync`）、`jiujujia/store113.js`（後台 7 個 key 進 admin_docs）。雲端表與 rpc 見 migration `20261218113336_jjj_demo_snapshot_sync.sql`。
+- 新的後台層級 localStorage key 要跨裝置同步，就加進 store113.js 的 KEYS；家庭層級加進 store4.js 的 BIZ。
+- 本機跑 Playwright 要設 `launchOptions.executablePath: '/opt/pw-browsers/chromium'`；e2e 預設不連雲端。細節見 STATUS 同名段。
+
 ## 0-S109. 12/18 18:35｜社群公開數據＋S100～S108 後台（換帳號前）
 - 已上線：S100 損益試算 #210、S106 數字靠右＋S107 LINE 官方帳號狀況 #211、S108 九大流程成效 #212、C13 line-insight #213（細節見 STATUS）。
 - S109 PR #214（使用者已說「全部照找完再合併」，換帳號時交給另一串合併）：`jiujujia/adm-sp.js`＝活動與文案 › 社群公開數據；Edge Function `supabase/functions/social-public`（YouTube Data API＋IG Business Discovery，只回公開彙總）；pg_cron 每天台北 0:00 存 `jjj.social_snapshots`；C13 已補例外。
@@ -22,7 +27,7 @@
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
 - 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
 - 資料庫（PR #218 已合併 65b2a2f，雲端已套用）：快照同步 4 表＋5 支 rpc＋每天清除閒置 30 天；jjj 69 張表擋匿名使用者、收回 anon 對 user_names、wish_support_counts 的執行權（wish_count 保留給公開揪心願頁）。之後新建 jjj 表要補 no_anonymous policy。
-- 後端 S113（本機分支未推送）：sync.js 整份快照同步（jjj-sync 事件、JJJSYNC.pairCreate／pairJoin）、store113.js 把後台設定與預約、常見問題存進 admin_docs。
+- 後端 S113（PR #219 已合併 e97d096，見 0-S113）：sync.js 整份快照同步（jjj-sync 事件、JJJSYNC.pairCreate／pairJoin）、store113.js 把後台設定與預約、常見問題存進 admin_docs。
 - 編號：S110＝後台專案管理（PR #215 已合併 c52df51，`adm-pm.js`，存 `jjj_pm`）；S111＝3D/AR 串；S112＝前端同步畫面；S113＝後端 sync.js 快照同步。
 
 ## 0-FX. 12/18 09:15｜後台其他頁修正 ①～㉓（PR #208 已合併 main e6fc526；S101～S104 PR #206 已合併 310821d）

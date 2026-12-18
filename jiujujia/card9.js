@@ -30,7 +30,7 @@
   // LINE 內建瀏覽器開不了 AR 快速查看，連結加 openExternalBrowser=1 改用手機的瀏覽器開
   const linkOf = (sku, store) => location.origin + location.pathname + '?openExternalBrowser=1#p=' + sku + (store ? '&s=' + store : '');
   const elder = () => { if (!S.me) return '長輩家'; const d = C().d, H = d && d.homes, h = H && (H.find(x => x.id === C().hid) || H[0]); return h ? h.name : (J.homeInfo ? J.homeInfo('parents').name : '長輩家'); };
-  const lenM = () => { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; const v = a && +(a.bed_bath_m || a.corridor_m); return v > 0 ? v : 4.2; };
+  const lenM = () => { const a = S.hh && S.hh.assessment && S.hh.assessment.measures; const v = (J.DIMS && J.DIMS.bedBathM(a)) || (a && +(a.bed_bath_m || a.corridor_m)); return v > 0 ? v : 4.2; }; // S111：先讀 home_dims（公分）
 
   async function loadCard(sku) {
     const c = C(); c.sku = sku;

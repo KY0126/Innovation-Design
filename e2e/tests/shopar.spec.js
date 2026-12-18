@@ -18,6 +18,12 @@ test('3D 看看：商品頁直接用 three.js 模型，可拖曳旋轉', async (
   expect(errs).toEqual([]);
 });
 
+// S111：量到的尺寸改存這個家的 home_dims（/api/home/dims），不再存這台手機的 jjj_es_meas
+const dimsOf = async (page, key, sku) => { await page.waitForTimeout(300); return page.evaluate(async ([k, sku]) => {
+  const r = await fetch('/api/home/dims/' + window.JJJ.S.hh.household.id); const d = (await r.json()).dims || [];
+  return d.find(x => x.key === k && (sku ? x.sku === sku : true)) || null;
+}, [key, sku || null]); };
+
 test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 → 拖曳 → 量高度 → 存到我家', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await toAC(page);
@@ -36,9 +42,9 @@ test('AR 放現場：不支援 WebXR 的手機改用拍照擺放；尺定比例 
   await c.click({ position: { x: b.width * 0.5, y: b.height * 0.95 } });
   await expect(page.locator('.eahint')).toContainText('上方留空');
   await page.click('[data-ea="save"]');
-  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_es_meas')));
-  expect(m.ac_hi36.how).toBe('照片＋尺');
-  expect(typeof m.ac_hi36.floor).toBe('number');
+  await page.click('#s89sheet [data-s89="ok"]'); // S111-6：尺寸存到抽屜選的空間
+  const fl = await dimsOf(page, 'floor_gap_cm', 'ac_hi36');
+  expect(fl && fl.src).toBe('photo'); expect(typeof fl.value).toBe('number');
   expect(errs).toEqual([]);
 });
 
@@ -65,8 +71,9 @@ test('手動輸入：每格有半遮罩「怎麼量」3 步；結果擺進公版
   await expect(page.locator('.eares')).toContainText('偏大一級');
   await expect(page.locator('[data-ea="src"][data-v="tpl"]')).toHaveAttribute('aria-pressed', 'true');
   await page.click('[data-ea="save"]');
-  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_es_meas')));
-  expect(m.ac_hi36.how).toBe('手動'); expect(m.ac_hi36.wall).toBe(320);
+  await page.click('#s89sheet [data-s89="ok"]');
+  const w = await dimsOf(page, 'wall_w_cm');
+  expect(w && w.src).toBe('manual'); expect(w.value).toBe(320);
   expect(errs).toEqual([]);
 });
 

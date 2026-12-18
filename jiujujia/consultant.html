@@ -5,7 +5,7 @@
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261209u"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96b"></script><script src="store3.js?v=20261217s96b"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store113.js?v=20261218s113"></script><script src="sync.js?v=20261218s113"></script><script src="s112.js?v=20261218s112"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96b"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store14.js?v=20261218s111"></script><script src="store113.js?v=20261218s113"></script><script src="sync.js?v=20261218s113"></script><script src="s112.js?v=20261218s112"></script><script src="dims.js?v=20261218s111b"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96b"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜門市店員端</title>
@@ -288,12 +288,26 @@ function tSum(p){const pl=p.plan||{};return `<div class="grid"><div class="panel
  <tr><th>方案</th><td>${p.plan?`揪夜安組合包｜${bundleOf(pl)[0]}　一次付清 NT$${bundleOf(pl)[1].toLocaleString()}${payOf63(pl)}｜不收月費、設定費免收（示範資料）`:'尚未建立'}</td></tr></table></div></div>
  <div class="panel"><div class="ph">接手方式</div><div class="pb">${(()=>{const k=p.phase>=9?10:p.phase>=3?8:p.phase>=2?7:p.phase>=1?2:0,pl=p.plan||{},D={6:mdx(pl.created_at),7:mdx(pl.confirmed_at)};return JT(['分享規劃成果','確認權限','討論需求','解讀 揪揪評估','必要時現場核對','商品與改善方式','整合報價','長輩本人確認','協調施工','驗收與售後'].map((t,i)=>i<k?['dn',D[i]||'',(i+1)+' '+t]:i===k?['cu','現在',(i+1)+' '+t+'｜進行中',i===8?'施工師傅先做，安裝師傅再安裝':'']:['td','',(i+1)+' '+t]))})()}
  <p class="mu sm" style="margin:10px 0 0">消費者未存入「長輩家」或「我家」的成果，店員不能自行加入家庭履歷；需保存時須明確告知並取得授權。</p></div></div></div>`}
+// S111-5（12/18 使用者「好」）：尺寸標「怎麼量的｜誰｜哪天」，到府量了可填店員丈量（店員丈量最優先）
+const DIML={corridor_cm:['走道寬','cm'],threshold_cm:['浴室門檻','cm'],bed_bath_cm:['床邊到浴室','公尺'],outlets:['沿路插座','個']};
+function dimRows(p,m){const D=window.JJJDIMS;if(!D)return `<tr><th>走道寬</th><td>${m.corridor_cm} cm</td></tr><tr><th>浴室門檻</th><td>${m.threshold_cm} cm</td></tr><tr><th>床邊到浴室</th><td>約 ${m.bed_bath_m} 公尺</td></tr><tr><th>沿路插座</th><td>${m.outlets} 個</td></tr>`;
+ return D.rows(m,null,{hid:p.household_id,defSrc:'ar',rerender:render}).map(r=>{const L=DIML[r.k],v=r.k==='bed_bath_cm'?`約 ${Math.round(r.v/10)/10} 公尺`:`${r.v} ${L[1]}`;return `<tr data-dimk="${r.k}"><th>${L[0]}</th><td><span${r.est?' style="color:#6B6262"':''}>${esc(v)}</span><br>${r.tag}</td></tr>`}).join('')}
+function dimEdit(p){const D=window.JJJDIMS;if(!D)return '';const hid=p.household_id;
+ if(ST.dimEd!==hid)return `<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="b" data-dimed="${hid}">到府量了？填店員丈量</button><span class="mu sm">填了以後，App 和師傅端都改用你量的數字</span></div>`;
+ const R=D.rows((p.assessment||{}).measures||{},null,{hid}),val=k=>{const r=R.find(x=>x.k===k&&!x.est);return r?(k==='bed_bath_cm'?Math.round(r.v/10)/10:r.v):''};
+ return `<div class="dimed" style="margin-top:10px;border:1px solid #D9D2CF;border-radius:10px;padding:10px 12px"><b>店員丈量</b><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:6px">${Object.entries(DIML).map(([k,[l,u]])=>`<label for="dim_${k}">${l}（${u}）</label><input id="dim_${k}" data-dimin="${k}" type="number" step="${k==='bed_bath_cm'?'0.1':'1'}" min="0" value="${val(k)}" style="max-width:140px">`).join('')}</div>
+ <div style="margin-top:8px;display:flex;gap:8px"><button class="b pri" data-dimsave="${hid}">存店員丈量</button><button class="b" data-dimed="">取消</button></div></div>`}
+document.addEventListener('click',async e=>{const ed=e.target.closest('[data-dimed]');if(ed){ST.dimEd=ed.dataset.dimed?+ed.dataset.dimed:null;render();return}
+ const sv=e.target.closest('[data-dimsave]');if(!sv||sv.disabled)return;const hid=+sv.dataset.dimsave,items=[];
+ document.querySelectorAll('[data-dimin]').forEach(i=>{if(i.value==='')return;const k=i.dataset.dimin,n=Number(i.value);if(!isFinite(n))return;items.push({key:k,value:k==='bed_bath_cm'?Math.round(n*100):n,src:'staff'})});
+ if(!items.length){sv.textContent='請至少填一項';return}sv.disabled=true;
+ try{await JJJDIMS.save(hid,items);ST.dimEd=null;render()}catch(er){sv.disabled=false;sv.textContent='存不進去：'+(er.message||'請再試一次')}});
 function tAI(p){const a=p.assessment;if(!a)return '<div class="note">家庭尚未完成 AR 量測與 揪揪評估。</div>';const m=a.measures||{},A=a.answers||{};
  return `<div class="grid"><div class="panel"><div class="ph">AI 智慧分析與改善建議 <small>依明確規則判斷燈號</small></div><div class="pb"><table><tr><th>空間</th><th>燈號</th><th>分析理由</th></tr>
  ${a.lights.map(([n,l,w])=>`<tr><td>${esc(n)}</td><td><span class="dot" style="background:${LC[l][1]}"></span>${LC[l][0]}</td><td>${esc(w)}</td></tr>`).join('')}</table>
  <p class="mu sm">規則：門檻高差 ≤ 0.5 cm 綠燈、0.5–3 cm 黃燈、＞ 3 cm 紅燈；走道昏暗合併門檻或寬度小於 80 cm 判為紅燈。燈號只協助排序，不取代專業評估。</p></div></div>
- <div class="panel"><div class="ph">AR 量測與問卷</div><div class="pb"><table><tr><th>走道寬</th><td>${m.corridor_cm} cm</td></tr><tr><th>浴室門檻</th><td>${m.threshold_cm} cm</td></tr><tr><th>床邊到浴室</th><td>約 ${m.bed_bath_m} 公尺</td></tr><tr><th>沿路插座</th><td>${m.outlets} 個</td></tr>
- ${Object.entries(A).map(([k,v])=>`<tr><th>${({live:'獨居時間',night:'夜間起床',light:'走道照明',phone:'手機能力',worry:'最擔心'})[k]||k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></div>
+ <div class="panel"><div class="ph">量測與問卷</div><div class="pb"><table>${dimRows(p,m)}
+ ${Object.entries(A).map(([k,v])=>`<tr><th>${({live:'獨居時間',night:'夜間起床',light:'走道照明',phone:'手機能力',worry:'最擔心'})[k]||k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${dimEdit(p)}</div></div>
  <div class="panel"><div class="ph">待現場確認</div><div class="pb"><div class="item"><span class="t">門檻實際高度與門框材質</span><span class="tag am">師傅核對</span></div><div class="item"><span class="t">插座是否被家具擋住</span><span class="tag am">師傅核對</span></div><div class="item"><span class="t">地面材質與止滑係數</span><span class="tag am">AI 無法可靠判定</span></div>
  <p class="mu sm">AI 初始分析、使用者修正與師傅現場核對分開保存，用來計算「AI 分析結果與現場核對一致率」。</p></div></div></div>`}
 function tSpace(p){const created=(p.assessment||{}).created_at||'2026-10-17 21:10:00';
