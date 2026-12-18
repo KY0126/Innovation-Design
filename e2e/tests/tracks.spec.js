@@ -5,7 +5,7 @@ const { expect, fresh, tapDemo } = require('./helpers');
 // （手機版與選功能、看完畫面由 flow-tour.spec.js 測）
 const meEmail = page => page.evaluate(async () => { const r = await fetch('/api/me', { headers: { 'X-JJJ': '1' } }); const j = await r.json().catch(() => ({})); return j.user && j.user.email; });
 for (const [role, email, url, flows] of [
-  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 3], ['safety', 5], ['quote', 3], ['warranty', 2], ['repair', 2], ['community', 2], ['points', 2], ['shop', 3]]],
+  ['家庭', 'chen@example.com', '/jiujujia/app.html', [['chenHome', 3], ['safety', 5], ['quote', 3], ['warranty', 2], ['repair', 2], ['community', 2], ['points', 2], ['shop', 4]]],
   ['長輩本人', 'elder@example.com', '/jiujujia/app.html', [['elderHome', 2]]],
   ['門市店員', 'advisor@example.com', '/jiujujia/app.html', [['advHome', 2], ['advAsk', 3], ['advDiff', 2], ['advVisit', 2], ['advisor', 4]]],
   ['師傅', 'tech@example.com', '/jiujujia/app.html', [['techHome', 2], ['techGo', 3], ['techWork', 2], ['techDone', 2]]],

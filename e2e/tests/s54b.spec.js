@@ -125,6 +125,7 @@ test('B6/B7 依空間逛卡片有星等分布與看方案；方案頁賣場評�
   await page.click('#view [data-s54c="spv|c"]');
   await page.click('#view .tplc[data-s54c="plan"]');
   await expect(page.locator('#view .top h1')).toHaveText('揪夜安'); // S93-12：標題改方案名
+  await page.click('#view [data-x35t="3"]'); // S105：評價在「評價」子頁
   await expect(page.locator('#view [data-s54crev]')).toContainText('大家常提到');
   await expect(page.locator('#view [data-s54crev]')).toContainText('揪揪整理自 26 則評價，AI 產生，可能有誤');
   await expect(page.locator('#view')).not.toContainText('看大家怎麼說');

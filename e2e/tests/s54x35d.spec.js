@@ -20,12 +20,13 @@ test('x35d 組合包 9 列商品圖與型號，揪問 AI 在底欄上方靠右',
   await tapDemo(page, '[data-demo="chen@example.com"]');
   await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me);
   await page.waitForTimeout(800);
-  await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
+  // S105：商品清單在「選組合」子頁先收合，這裡先展開；加購在「說明」子頁
+  await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.x35k = 1; window.JJJ.S.s59f = { fold_inc: true, fold_care: true }; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
   await page.waitForTimeout(600);
-  await page.click('#view details[data-s54k="x_add"] summary');
   const rows = page.locator('#view .s59pr');
   await expect(rows).toHaveCount(9);
   for (let i = 0; i < 9; i++) {
+    if (i === 7) { await page.click('#view [data-x35t="2"]'); await page.click('#view details[data-s54k="x_add"] summary'); }
     const r = rows.nth(i);
     await expect(r.locator('.nm')).toContainText(ROWS[i][0]);
     await expect(r.locator('.md')).toContainText(ROWS[i][1]);
@@ -54,10 +55,19 @@ test('S93-12：頁內分頁跳段、評價先 2 則再看全部', async ({ page 
   await page.waitForFunction(() => window.JJJ && window.JJJ.S && window.JJJ.S.me);
   await page.waitForTimeout(800);
   await page.evaluate(() => { window.JJJ.S.scen = 0; window.JJJ.S.stack = ['home']; window.JJJ.go('x35d'); });
-  await expect(page.locator('#view [data-x35t]')).toHaveText(['介紹', '選組合', '說明', '評價 4.5★']);
+  // S105：分頁切換成子頁，只顯示那一段；分頁只寫「評價」；最後有上一段／下一段
+  await expect(page.locator('#view [role=tab][data-x35t]')).toHaveText(['介紹', '選組合', '說明', '評價']);
+  await expect(page.locator('#view [data-s59]')).toBeHidden();
+  await page.click('#view [data-x35nx]');
+  await expect(page.locator('#view [data-x35t="1"]')).toHaveClass(/on/);
+  await expect(page.locator('#view [data-s59]')).toBeVisible();
+  await expect(page.locator('#view [data-x35sec]')).toBeHidden();
+  await expect(page.locator('#view [data-x35pg]')).toContainText('上一段‹ 介紹');
   await page.click('#view [data-x35t="3"]');
   await expect(page.locator('#view [data-x35t="3"]')).toHaveClass(/on/);
   await expect(page.locator('#view [data-s54crev]')).toBeInViewport();
+  await expect(page.locator('#view [data-s59]')).toBeHidden();
+  await expect(page.locator('#view [data-x35nx]')).toHaveCount(0);
   await expect(page.locator('#view .s54crv')).toHaveCount(2);
   await page.click('#view .s54cmore');
   await expect(page.locator('#view .s54crv')).toHaveCount(6);

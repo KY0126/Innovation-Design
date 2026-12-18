@@ -53,6 +53,20 @@
   // ① 3D 看看：商品頁的 data-es3d 容器
   // =====================================================================
   let m3 = null;
+  // S105：揪夜安商品的簡單 3D 外型（示意，不是廠商 3D 檔；比例照商品規格），可開關燈
+  function buildNight(THREE, sku, lit) {
+    const g = new THREE.Group(), mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o));
+    const glow = (c) => mat(lit ? 0xfff1c9 : c, { emissive: lit ? 0xffd27a : 0x000000, emissiveIntensity: lit ? 1.1 : 0, roughness: 0.3 });
+    const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.rotation.z = rz; g.add(o); return o; };
+    if (sku === 'light') { add(new THREE.BoxGeometry(1.2, 0.8, 0.28), mat(0xf6f6f4)); add(new THREE.BoxGeometry(1.06, 0.5, 0.02), glow(0xe9e9e6), 0, 0.08, 0.15); add(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 32), mat(0xcfcfcc, { roughness: 0.2 }), -0.05, -0.25, 0.155, Math.PI / 2); }
+    else if (sku === 'strip') { add(new THREE.BoxGeometry(1.9, 0.07, 0.03), glow(0xdedbd6), 0, 0.1, 0); add(new THREE.BoxGeometry(0.22, 0.12, 0.06), mat(0x2b2b2b), -0.6, -0.25, 0); add(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 12), mat(0x333333), -0.82, -0.05, 0, 0, 0.9); }
+    else if (sku === 'mat') { add(new THREE.BoxGeometry(1.5, 0.04, 0.95), mat(0xcfd8dc)); for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12), mat(0xb7c3c8), i * 0.11, 0.03, j * 0.1); g.rotation.x = 0.5; }
+    else if (sku === 'rail') { add(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 24), mat(0xc9ccd1, { metalness: 0.6, roughness: 0.25 }), 0, 0, 0.18, 0, Math.PI / 2); [-0.62, 0.62].forEach((x) => { add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 16), mat(0xc9ccd1, { metalness: 0.6, roughness: 0.25 }), x, 0, 0.09, Math.PI / 2); add(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 24), mat(0xd8dade, { metalness: 0.5 }), x, 0, 0, Math.PI / 2); }); }
+    else if (sku === 'wizsensor') { add(new THREE.BoxGeometry(0.6, 0.6, 0.2), mat(0xf4f4f2)); add(new THREE.SphereGeometry(0.16, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xeeeeec, { roughness: 0.15 }), 0, 0.02, 0.1, Math.PI / 2); }
+    else if (sku === 'wizbulb') { add(new THREE.SphereGeometry(0.42, 40, 24), glow(0xf3f3f0), 0, 0.25, 0); add(new THREE.CylinderGeometry(0.2, 0.26, 0.28, 32), mat(0xf4f4f2), 0, -0.2, 0); add(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 24), mat(0xb9b9b9, { metalness: 0.7, roughness: 0.3 }), 0, -0.46, 0); }
+    else if (sku === 'callbell') { add(new THREE.BoxGeometry(0.5, 0.62, 0.14), mat(0xf4f4f2), -0.42, 0, 0); add(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 32), mat(0xD4003C), -0.42, 0.02, 0.09, Math.PI / 2); add(new THREE.BoxGeometry(0.62, 0.8, 0.2), mat(0xeceae6), 0.42, 0, 0); add(new THREE.BoxGeometry(0.4, 0.22, 0.01), mat(0x9a9a9a), 0.42, 0.18, 0.105); }
+    return g;
+  }
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => {
     const h = el.querySelector('[data-es3d]'); if (!h) return;
     T3().then(([THREE, M]) => {
@@ -61,9 +75,11 @@
       const r = new THREE.WebGLRenderer({ alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping;
       h.prepend(r.domElement);
       const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff8ee, 0xb0a690, 1.9)); const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(2, 2, 2.5); sc.add(dl);
-      const ac = M.buildAC(THREE, SZ()); ac.position.set(0, 0, -0.12); sc.add(ac);
+      const ns = BY[h.dataset.es3d] && !BY[h.dataset.es3d].size ? h.dataset.es3d : null; // 冷氣以外：揪夜安商品外型
+      const ac = ns ? buildNight(THREE, ns, !S.es3doff) : M.buildAC(THREE, SZ()); if (ns) ac.scale.setScalar(0.62); else ac.position.set(0, 0, -0.12); sc.add(ac);
+      if (ns && !S.es3doff && ['light', 'strip', 'wizbulb'].includes(ns)) { const pl = new THREE.PointLight(0xffc870, 2.2, 3); pl.position.set(0, 0, 0.8); sc.add(pl); }
       const cam = new THREE.PerspectiveCamera(32, W / H, 0.05, 20);
-      const st = { yaw: -0.55, pitch: 0.06, dist: 1.9 };
+      const st = { yaw: ns ? -0.45 : -0.55, pitch: ns ? 0.12 : 0.06, dist: ns ? 2.1 : 1.9 };
       const draw = () => { cam.position.set(Math.sin(st.yaw) * st.dist * Math.cos(st.pitch), Math.sin(st.pitch) * st.dist, Math.cos(st.yaw) * st.dist * Math.cos(st.pitch)); cam.lookAt(0, -0.02, 0); ac.rotation.y = 0; r.render(sc, cam); };
       draw();
       const pts = new Map(); let pd = 0;

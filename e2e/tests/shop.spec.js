@@ -26,15 +26,20 @@ test('訪客也能逛線上購物、放購物車；去結帳才要登入', async
   await page.click('[data-a=guest]');
   await page.click('nav.nav [data-nav="cart"]');
   await expect(page.locator('.esbn')).toContainText('年終家電回饋');
+  // 12/18 S105：橫幅開揪夜安頁的「選組合」；商品清單先收合，點開才看商品頁
   await page.click('.esyb');
+  await expect(page.locator('#view [data-x35t="1"]')).toHaveClass(/on/);
+  await page.click('#view [data-s59f="fold_inc"]');
+  await page.locator('#view [data-s59go="light"]').first().click();
   await expect(page.locator('.espt')).toHaveText('揪夜安方案商品');
-  await expect(page.locator('#esZone')).toContainText('揪夜安方案專區');
-  await page.click('[data-esadd="night"]');
+  await expect(page.locator('#view .esgo')).toContainText('這件在揪夜安組合裡');
+  await expect(page.locator('#esZone')).toHaveCount(0);
+  await page.click('.esab [data-esadd="light"]');
   await page.click('[data-es="cart"]');
   await expect(page.locator('.esgst')).toContainText('還沒登入也可以先放購物車');
   await page.click('[data-esnext="1"]');
   await expect(page.locator('#gsheet')).toContainText('登入後就能結帳');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_ecart')).length)).toBe(4);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_ecart')).length)).toBe(1);
   expect(errs).toEqual([]);
 });
 
@@ -62,23 +67,20 @@ test('冷氣：分類坪數篩選 → 商品頁適配判斷「偏大一級」→
   expect(errs).toEqual([]);
 });
 
-test('揪夜安方案專區：預設收合、展開看長輩家公版情境；4 件 9 折 → 購物車提示再加扶手 85 折 → 下單、折扣與家電檔案', async ({ page }) => {
+test('揪夜安頁選組合：林媽媽家平面圖（原方案專區）與評估建議；購物車 4 件 9 折 → 提示再加扶手 85 折 → 下單、折扣與家電檔案', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.click('nav.nav [data-nav="cart"]');
+  await expect(page.locator('.esyb')).toContainText('揪夜安｜臥室到浴室');
+  expect(await page.locator('.esyb img').getAttribute('src')).toBe('home/tpl/A_3d.jpg');
   await page.click('.esyb');
-  await page.click('[data-esz="0"]');
-  await expect(page.locator('#esZone .ex')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#esZone')).toContainText('最多 85 折');
-  await expect(page.locator('#esZone')).toContainText('$3,752');
-  await page.click('#esZone .ex');
-  await expect(page.locator('#esZone .espin')).toHaveCount(3);
-  await expect(page.locator('#esZone .cap')).toContainText('長輩家公版｜臥室出門經走道約 4～5 公尺');
-  expect(await page.locator('#esZone .scn img').getAttribute('src')).toBe('home/tpl/A_plan.jpg');
-  await expect(page.locator('.estiers .on')).toContainText('9 折');
-  await expect(page.locator('.essbar')).toContainText('$3,752');
-  await page.click('[data-esadd="night"]');
+  await expect(page.locator('#view .s59plan .espin')).toHaveCount(3);
+  await expect(page.locator('#view .s59plan .cap')).toContainText('長輩家公版｜臥室出門經走道約 4～5 公尺');
+  expect(await page.locator('#view .s59plan .scn img').getAttribute('src')).toBe('home/tpl/A_plan.jpg');
+  await expect(page.locator('#view .s59c.on .s59tag')).toHaveText('評估建議');
+  // 原方案專區的 4 件（感應夜燈 ×3、呼叫鈴、燈帶、止滑墊）改從購物車放入，組合優惠一樣在購物車算
+  await page.evaluate(() => { localStorage.setItem('jjj_ecart', JSON.stringify([{ sku: 'light', qty: 3 }, { sku: 'callbell', qty: 1 }, { sku: 'strip', qty: 1 }, { sku: 'mat', qty: 1 }].map(x => Object.assign(x, { src: '線上購物' })))); const J = window.JJJAPP; J.S.esc = { step: 0 }; J.S.stack = ['home', 'eshop', 'escart']; J.render(); });
+  await page.waitForTimeout(500);
   // 加一台冷氣（要安裝時段）
-  await page.click('[data-es="cart"]');
   await expect(page.locator('#esCombo')).toContainText('4 件 9 折');
   await expect(page.locator('#esCombo .up')).toContainText('再省 $433');
   await expect(page.locator('.essum .dc')).toContainText('－NT$417');

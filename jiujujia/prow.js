@@ -20,6 +20,11 @@
 .prow .pg button:first-child{border-left:0}
 .prow .pg button[aria-pressed="true"]{color:#C8102E;font-weight:700}
 .prow svg{display:block}
+.prow.hero .pt b{color:#3D3A40;margin-right:10px}
+.prow.hero .ic{position:relative;display:grid;place-items:center;width:28px;height:28px}
+.prow.hero .ic::before{content:"";position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(228,72,112,.30),rgba(228,72,112,.12) 60%,rgba(228,72,112,0));pointer-events:none}
+.prow.hero .ic::after{content:"";position:absolute;right:-6px;top:-4px;width:8px;height:8px;border-radius:50%;background:#E0263C;box-shadow:0 0 0 2px #fff}
+.prow.hero .ic svg{position:relative}
 @media (max-width:359px){.prow .pg button{font-size:11.5px}}`;
   document.head.appendChild(css);
   const svg = k => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="#9A9A9A">${G[k][0]}</g><g stroke="#C8102E">${G[k][1]}</g></svg>`;
@@ -29,7 +34,9 @@
     const K = ORDER.filter(k => acts[k]);
     if (!K.length) return '';
     const lb = opt.label || {}, pr = opt.pressed || {};
-    return `<div class="prow" role="group" aria-label="商品動作">${opt.title ? `<div class="pt">${opt.title}</div>` : ''}<div class="pg" style="grid-template-columns:repeat(${K.length},1fr)">${K.map(k => `<button type="button" ${acts[k]}${pr[k] ? ' aria-pressed="true"' : ''}>${svg(k)}${lb[k] || k}</button>`).join('')}</div></div>`;
+    // opt.hero（S105 商品頁）：上方一句說明＋圖示粉色光暈與紅點（紅點＝揪居家新增），光暈與紅點都對準圖示中心
+    const title = opt.hero ? '<b>買之前，先放到家裡看看</b>用手機鏡頭就能看' : opt.title;
+    return `<div class="prow${opt.hero ? ' hero' : ''}" role="group" aria-label="商品動作">${title ? `<div class="pt">${title}</div>` : ''}<div class="pg" style="grid-template-columns:repeat(${K.length},1fr)">${K.map(k => `<button type="button" ${acts[k]}${pr[k] ? ' aria-pressed="true"' : ''}>${opt.hero ? `<span class="ic">${svg(k)}</span>` : svg(k)}${lb[k] || k}</button>`).join('')}</div></div>`;
   }
   // AR 放現場（沒有專屬 AR 頁的商品）：Demo 只示意開相機
   document.addEventListener('click', e => {
