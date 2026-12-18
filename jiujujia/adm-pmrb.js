@@ -3,7 +3,7 @@
 //    左邊的列照專案管理頁的系統功能分組，順序同頁面由上到下。
 // 2. 整格上底色（同「什麼時候發」熱力圖）：紫色同色系 5 階，RACI 與權限共用；原本的 RACI 責任矩陣、權限矩陣分頁也一起套用，
 //    權限代號寫成完整的詞（看→檢視、增→新增、改→修改、核→核准、匯→匯出）。
-// 3. 設定中心最下面加「顏色」：總部可以選色系（紫、紅、藍）或逐格改，改了全平台一起換並留修改紀錄；字和底色對比不夠時提醒。
+// 3. 設定中心最下面加「顏色」：總部與門市都可以選色系（12/18 使用者：門市跟總部都可以改）（紫、紅、藍）或逐格改，改了全平台一起換並留修改紀錄；字和底色對比不夠時提醒。
 //    Demo 存本機 localStorage「jjj_color」；之後跟著快照同步存雲端（S113）。
 (function () {
   'use strict';
@@ -66,7 +66,8 @@
     ['決策紀錄', [
       ['記錄與拍板', '', '', 'I', 'A／R', 'I']]],
     ['設定中心 › 人員與職位、自動化規則、顏色', [
-      ['名單、規則開關、顏色', '', '', '', 'A／R（總部管理者）', '']]]
+      ['名單、規則開關', '', '', '', 'A／R（總部管理者）', ''],
+      ['顏色', '', '', 'R（店員、店長都可改）', 'A／R', '']]]
   ];
   // ---------- 專案管理權限 ----------
   const PC = ['子女', '長輩', '門市店員', '門市店長', '總部', '技師'];
@@ -93,7 +94,8 @@
     ['決策紀錄', [
       ['記錄與拍板', '－', '－', '檢視', '檢視', '新增、核准', '檢視']]],
     ['設定中心', [
-      ['人員與職位、自動化規則、顏色', '－', '－', '－', '－', '修改（總部管理者）', '－']]]
+      ['人員與職位、自動化規則', '－', '－', '－', '－', '修改（總部管理者）', '－'],
+      ['顏色', '－', '－', '修改', '修改', '修改', '－']]]
   ];
 
   // ---------- 格子 ----------
@@ -162,11 +164,11 @@
   // ---------- 設定中心 › 顏色 ----------
   function colorPanel() {
     const v = document.getElementById('view'); if (!v || v.querySelector('#pmColor')) return;
-    const hq = !!(window.JJJ_ME && window.JJJ_ME.role === 'hq' && !window.JJJ_ME.store);
+    const hq = !!window.JJJ_ME; // 門市與總部都可以改（12/18 使用者）
     const rows = KEYS.map(([k, g, t]) => { const c = CO.c[k], low = ratio(c, ink(c)) < 4.5;
       return `<tr><td>${g}</td><td>${E(t)}</td><td><span style="display:inline-flex;align-items:center;gap:8px"><input type="color" data-rbk="${E(k)}" value="${c}" aria-label="${E(t)} 的顏色"${hq ? '' : ' disabled'}><code>${c.toUpperCase()}</code></span></td><td><span style="display:inline-block;min-width:34px;padding:3px 10px;border-radius:6px;font-weight:700;text-align:center;${fill(k)}">${E(g === 'RACI' ? k : t)}</span>${low ? ' <span class="rbwarn">字和底色對比不夠，可能看不清楚</span>' : ''}</td></tr>`; }).join('');
     const log = CO.log.slice(-5).reverse().map(x => `<li>${E(x[0])}｜${E(x[1])}｜${E(x[2])}</li>`).join('');
-    const html = `<div class="bi" id="pmColor"><div class="g12"><div class="panel s12"><div class="ph">顏色 <small>責任與權限的 RACI、權限整格底色；總部管理者可改，改了全平台一起換，留修改紀錄</small></div><div class="pb">
+    const html = `<div class="bi" id="pmColor"><div class="g12"><div class="panel s12"><div class="ph">顏色 <small>責任與權限的 RACI、權限整格底色；總部和門市都可以改，改了全平台一起換，留修改紀錄</small></div><div class="pb">
       <div class="rbset"><b>色系</b>${Object.keys(SETS).map(n => `<button type="button" data-rbset="${n}" aria-pressed="${CO.set === n}"${hq ? '' : ' disabled'}>${n}${n === '紫' ? '（同數據分析、熱力圖）' : n === '紅' ? '（同主色）' : ''}</button>`).join('')}<button type="button" aria-pressed="${CO.set === '自訂'}" disabled>自訂</button><span class="c-mu">選色系會自動配好深淺 5 階，也可以逐格改</span></div>
       <div style="overflow-x:auto"><table><thead><tr><th>用在哪</th><th>代號</th><th>顏色</th><th>預覽</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="b" type="button" data-rbreset="1"${hq ? '' : ' disabled'}>還原預設</button><span class="c-mu" style="font-size:12.5px">${hq ? '改了立即套用；字和底色對比不夠時會提醒' : '門市帳號只能檢視'}</span></div>

@@ -24,7 +24,7 @@ test('責任與權限多一個「專案管理」分頁：四端欄位、依系�
   expect(errs).toEqual([]);
 });
 
-test('總部可在設定中心換色系，店長只能檢視專案管理', async ({ page }) => {
+test('總部和門市都可在設定中心換色系，店長只能檢視專案管理', async ({ page }) => {
   let errs = await login(page, 'manager@example.com');
   await sys(page, '設定中心');
   await page.click('#pmColor [data-rbset="藍"]');
@@ -36,6 +36,13 @@ test('總部可在設定中心換色系，店長只能檢視專案管理', async
   await page.click('#nav [data-tab="pm"]');
   await expect(page.locator('#pmro')).toContainText('門市店長');
   await expect(page.locator('#view select:not([disabled])')).toHaveCount(0);
+  // 12/18 使用者：顏色門市跟總部都可以改
+  await sys(page, '設定中心');
+  await expect(page.locator('#pmColor [data-rbset="紅"]')).toBeEnabled();
+  await page.click('#pmColor [data-rbset="紅"]');
+  await expect(page.locator('#pmColor')).toContainText('色系改成紅');
+  await page.click('#pmColor [data-rbreset]');
+  await page.click('#nav [data-tab="pm"]');
   await page.click('#pmro [data-pmrb]');
   await expect(page.locator('#title')).toHaveText('責任與權限');
   await expect(page.locator('[data-a80rb="專案管理"][aria-selected="true"]')).toHaveCount(1);
