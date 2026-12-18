@@ -10,7 +10,7 @@ function cloud() {
   const auth = a => { const d = S.devs[a.p_device]; if (!d || d.sid !== a.p_sandbox || d.sec !== a.p_secret) throw 'auth'; return S.boxes[a.p_sandbox]; };
   const fn = {
     demo_sandbox_create(a) { const sid = uid(), did = uid(), sec = uid(); S.boxes[sid] = { ver: 1, snap: a.p_snapshot }; S.devs[did] = { sid, sec }; return { sandbox_id: sid, device_id: did, secret: sec, ver: 1 }; },
-    demo_snapshot_put(a) { const b = auth(a); if (b.ver !== a.p_base_ver) return { ok: false, ver: b.ver, snapshot: b.snap }; b.ver++; b.snap = a.p_snapshot; b.note = a.p_note; return { ok: true, ver: b.ver }; },
+    demo_snapshot_put(a) { const b = auth(a); if (b.ver !== a.p_base_ver) return { ok: false, ver: b.ver, snapshot: b.snap, note: b.note || null };   // 同雲端 v1.1：衝突回傳也帶 note b.ver++; b.snap = a.p_snapshot; b.note = a.p_note; return { ok: true, ver: b.ver }; },
     demo_snapshot_get(a) { const b = auth(a); return { ver: b.ver, snapshot: b.ver === a.p_have_ver ? null : b.snap, note: b.note || null }; },
     demo_pair_create(a) { auth(a); const code = String(100000 + Math.floor(Math.random() * 900000)); S.codes[code] = a.p_sandbox; return { code, expires_at: '' }; },
     demo_pair_join(a) { const sid = S.codes[a.p_code]; if (!sid) return { error: 'code' }; delete S.codes[a.p_code]; const did = uid(), sec = uid(); S.devs[did] = { sid, sec }; return { sandbox_id: sid, device_id: did, secret: sec, ver: S.boxes[sid].ver }; },
