@@ -23,13 +23,13 @@ function cloud() {
   return S;
 }
 
-async function device(browser, S) {
+async function device(browser, S, path = '/jiujujia/app.html') {
   const ctx = await browser.newContext();
   await ctx.addInitScript(() => { window.JJJSYNC_CFG = { force: true, realtime: false, poll: 400, debounce: 150 }; try { localStorage.setItem('jjj_g_off', '1'); } catch (e) {} });
   await ctx.route(RPC, S.route);
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.dismiss());
-  await page.goto('/jiujujia/app.html');
+  await page.goto(path);
   await page.waitForFunction(() => window.JJJSYNC && window.JJJSYNC.status === 'synced', null, { timeout: 20000 });
   return { ctx, page, errs };
 }
@@ -74,6 +74,23 @@ test('兩台同時寫入：衝突時在新版上重播，兩筆都留下、版�
   for (const d of [A, B]) for (const t of ['衝突測試 A', '衝突測試 B'])
     await expect.poll(() => has(d.page, t), { timeout: 15000 }).toBe(true);
   await expect.poll(async () => (await A.page.evaluate(() => window.JJJSYNC.ver)) === (await B.page.evaluate(() => window.JJJSYNC.ver)), { timeout: 10000 }).toBe(true);
+  await A.ctx.close(); await B.ctx.close();
+});
+
+test('後台設定（admin_docs）：A 台改了，B 台看得到；瀏覽器不再留這些 key', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const S = cloud();
+  const A = await device(browser, S, '/jiujujia/admin.html'), B = await device(browser, S, '/jiujujia/admin.html');
+  const { code } = await A.page.evaluate(() => window.JJJSYNC.pairCreate());
+  await B.page.evaluate(c => window.JJJSYNC.pairJoin(c), code);
+  const v = JSON.stringify({ s113: Date.now() });
+  await A.page.evaluate(v => { localStorage.setItem('jjj_fx', v); localStorage.setItem('jjj_pm', v); }, v);
+  for (const k of ['jjj_fx', 'jjj_pm'])
+    await expect.poll(() => B.page.evaluate(k => localStorage.getItem(k), k), { timeout: 10000 }).toBe(v);
+  // 值存在資料庫的 admin_docs，不在瀏覽器 localStorage 本身
+  expect(await A.page.evaluate(() => Object.keys(localStorage).filter(k => ['jjj_fx', 'jjj_pm'].includes(k)))).toEqual([]);
+  expect(await B.page.evaluate(() => globalThis.__DBW.prepare("SELECT count(*) AS n FROM admin_docs WHERE k IN ('jjj_fx','jjj_pm')").get().n)).toBe(2);
+  expect(A.errs.concat(B.errs)).toEqual([]);
   await A.ctx.close(); await B.ctx.close();
 });
 
