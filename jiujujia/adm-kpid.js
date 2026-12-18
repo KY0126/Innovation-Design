@@ -1,6 +1,6 @@
 /* KPI 卡「比上月」增減標籤（2026/12/18 使用者「照這樣改」）
    漲紅 ▲、跌綠 ▼，跟台股一樣；只看數字方向，不代表好壞。
-   格式：▲2　上月 90%（比率只寫差幾點，旁邊寫上月的值，避免被看成相對漲幅） */
+   格式照示意：「▲2 個百分點　比上月」；件數寫「▼1 件　比上月」（12/19 使用者確認用百分點） */
 (function () {
   const css = document.createElement('style');
   css.textContent = '.kpid{display:inline-block;font-size:14px;font-weight:700;line-height:1.5;margin-left:10px;padding:1px 7px;border-radius:6px;vertical-align:middle;white-space:nowrap}'
@@ -11,7 +11,7 @@
   // diff：差多少（已是要顯示的數字）；unit：差值單位（比率留空）；prev：上月的值（含單位的字）
   const h = (diff, unit, prev) => {
     const n = Number(diff), c = n > 0 ? 'up' : n < 0 ? 'dn' : 'eq', a = n > 0 ? '▲' : n < 0 ? '▼' : '－';
-    return '<span class="kpid ' + c + '" data-kpid="1">' + a + (n ? Math.abs(n) : 0) + (unit ? ' ' + unit : '') + '</span><span class="kpidp">上月 ' + prev + '</span>';
+    return '<span class="kpid ' + c + '" data-kpid="1">' + a + (n ? Math.abs(n) : 0) + (unit ? ' ' + unit : '') + '</span><span class="kpidp" title="上月 ' + prev + '">比上月</span>';
   };
   const title = () => (document.getElementById('title') || {}).textContent || '';
   const card = lbl => [...document.querySelectorAll('#view .pb.k')].find(k => { const l = k.querySelector('.l'); return l && l.textContent.trim() === lbl; });
@@ -26,8 +26,8 @@
     const t = title();
     if (t === '服務品質') {
       // 一次通過率：上月取自同頁「一次通過率」每月折線（11 月 90%）；其餘為示範值
-      put(card('一次通過率'), 2, '', '90%');
-      put(card('準時到場'), 1, '', '90%');
+      put(card('一次通過率'), 2, '個百分點', '90%');
+      put(card('準時到場'), 1, '個百分點', '90%');
       put(card('評估抽查合格'), -1, '件', '13／15');
       put(card('客訴'), -2, '件', '3');
     }
@@ -42,7 +42,7 @@
       const k = card('採用＋修改後採用'); if (k && !k.querySelector('[data-kpid]')) {
         const x = k.querySelector('.x'), m = x && x.textContent.match(/比上月 ▲(\d+)/);
         const cur = parseInt(k.querySelector('.v').textContent, 10);
-        if (m) put(k, +m[1], '', (cur - m[1]) + '%', '');
+        if (m) put(k, +m[1], '個百分點', (cur - m[1]) + '%', '');
       }
     }
   };
