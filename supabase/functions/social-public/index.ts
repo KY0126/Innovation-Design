@@ -1,7 +1,7 @@
 // 揪居家 S109：全國電子社群公開數據（12/18 K.Y.「甲、乙都做」）
 // 甲 YouTube：用 YouTube Data API 讀公開的訂閱數、總觀看、最近影片的觀看／按讚／留言數。
 // 乙 Instagram：用我們自己的 IG 專業帳號做 Business Discovery，讀對方公開的粉絲數與最近貼文的讚／留言數（金鑰設好才會有）。
-// 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、IG_USER_ID、META_TOKEN）。
+// 只回公開彙總數字，不回任何留言內容或個人資料；金鑰只從 Supabase secrets 讀（YOUTUBE_API_KEY、META_TOKEN；META_TOKEN 是 60 天長效權杖，到期要重拿）。
 // 每天台北 0:00 由 pg_cron（s109-social-daily）呼叫 ?refresh=1，抓一次存進 jjj.social_snapshots；平常只讀最新一筆快照。
 // 抓 10 年約 30 單位，YouTube 每天免費 1 萬單位；台北同一天只抓一次，別人亂按也不會多花額度。
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -13,6 +13,8 @@ const cors = (req: Request) => {
 const json = (req: Request, status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "max-age=600" } });
 
 const YT_Q = "全國電子";            // 找頻道用的關鍵字（頻道名要含這幾個字）
+// 我們自己的 IG 專業帳號 kky.0126（掛在「揪居家 Demo」粉專），Business Discovery 要從它查別人；編號不是金鑰
+const IG_SELF = "17841480752301467";
 const IG_NAME = "elife_mall";       // 全國電子 IG（12/18 K.Y. 提供 instagram.com/elife_mall）
 
 async function yt(path: string, p: Record<string, string>) {
@@ -88,10 +90,10 @@ async function youtube(chParam: string | null) {
 }
 
 async function instagram(name: string) {
-  const uid = Deno.env.get("IG_USER_ID"), tk = Deno.env.get("META_TOKEN");
-  if (!uid || !tk) return { error: "IG 金鑰還沒設定（要先建 Meta App 與我們自己的 IG 專業帳號）" };
+  const uid = Deno.env.get("IG_USER_ID") || IG_SELF, tk = Deno.env.get("META_TOKEN");
+  if (!tk) return { error: "META_TOKEN 還沒設定" };
   const f = `business_discovery.username(${name}){username,name,followers_count,media_count,media.limit(12){timestamp,media_type,like_count,comments_count}}`;
-  const r = await fetch(`https://graph.facebook.com/v21.0/${uid}?` + new URLSearchParams({ fields: f, access_token: tk }));
+  const r = await fetch(`https://graph.facebook.com/v27.0/${uid}?` + new URLSearchParams({ fields: f, access_token: tk }));
   const j = await r.json();
   if (!r.ok) return { error: "Instagram " + r.status + " " + (j.error?.message || "") };
   const b = j.business_discovery || {};
