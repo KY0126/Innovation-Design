@@ -122,7 +122,7 @@
     const set = SUBS.filter(x => f[x.key]);
     // 已選條件排成一行（放不下可左右滑），只寫條件本身；「清除全部」靠右
     const chips = set.length ? `<div class="tplap"><div class="tplaps">${set.map(x => { const v = esc(x.opts.find(o => o[0] === f[x.key])[1]); return `<button data-tplx="${x.key}" aria-label="移除${x.label}：${v}">${v} ×</button>`; }).join('')}</div><button class="clr" data-tplx="all">清除全部</button></div>` : '';
-    const note = '<div class="tplsort">依三民區 2026 成交占比排序：大樓→透天→公寓</div>';
+    const note = '<div class="tplsort">依三民區 2026 成交占比排序：'+G20.st('大樓｜透天｜公寓')+'</div>';
     const grid = A => A.length ? `<div class="tplg">${A.map(t => card(t, pick)).join('')}</div>` : '<div class="card muted">沒有符合的公版，請放寬條件。</div>';
     // 12/02 第3版：拿掉分段控制，改由分區標題帶款數（已開放（2）／陸續開放（5））
     const more = !S.tplMore && D.length > 2;

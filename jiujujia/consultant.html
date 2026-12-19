@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
+<script src="g20.js?v=20261219g20"></script><script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261214rv"></script>
 <script src="store.js?v=20261209u"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96b"></script><script src="store3.js?v=20261217s96b"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
@@ -275,7 +275,7 @@ function vCases(){if(!ST.acases){if(!ST.acLoading){ST.acLoading=1;api('/advisor/
  </tbody></table><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="mu">第 ${page}／${pageCount} 頁，共 ${total} 件</span><span style="display:flex;gap:6px"><button class="b" data-acpage="${page-1}" ${page<=1?'disabled':''}>上一頁</button><button class="b" data-acpage="${page+1}" ${page>=pageCount?'disabled':''}>下一頁</button></span></div></div></div>`}
 function sel(hid){return SEL[hid]||(SEL[hid]={'走道':[1],'浴室':[0],'浴室門':[]})}
 function chosen(hid){const s=sel(hid);return Object.keys(OPTS).flatMap(sp=>(s[sp]||[]).map(i=>Object.assign({sp},OPTS[sp].items[i])))}
-function lifecyclePanel(p){const l=ST.lifecycle[p.household_id]||{},q=quotes(p.household_id),pv=p.pv||{},arch=!!l.archived,latest=q[0];return `<div class="panel" style="margin-top:12px;border-left:4px solid ${arch?'#777':'var(--brand,#D4003C)'}"><div class="ph">案件狀態與操作 <small>${arch?'已封存｜歷程保留':'可操作範圍依目前案件階段與角色顯示'}</small></div><div class="pb"><div class="sm mu">流程：待問診 → 待報價 → 待長輩確認 → 施工中 → 售後</div><table><tr><th>目前狀態</th><td><span class="tag ${arch?'gray':' '+stage(p)[1]}">${esc(arch?'已封存':stage(p)[0])}</span></td></tr><tr><th>報價版本</th><td>${latest?`v${latest.v}｜${esc(latest.status||'已送出')}；送出後不可覆蓋，只能建立新版本`:'尚未送出；送出後會建立 v1'}</td></tr><tr><th>圖面版本</th><td>${pv.ver?`v${pv.ver}｜${esc(pv.status||'草稿')}${pv.status&&pv.status!=='草稿'?'；修改後只能建立新版本':''}`:'尚未建立'}</td></tr></table><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${arch?'<button class="b pri" data-case-action="reopen_aftercare">重新開啟售後</button>':'<button class="b" data-case-action="archive">封存案件</button>'}</div><p class="mu sm" style="margin:8px 0 0">封存只從預設案件清單隱藏，不刪除報價、圖面、預約、施工與售後歷程。</p></div></div>`}
+function lifecyclePanel(p){const l=ST.lifecycle[p.household_id]||{},q=quotes(p.household_id),pv=p.pv||{},arch=!!l.archived,latest=q[0];return `<div class="panel" style="margin-top:12px;border-left:4px solid ${arch?'#777':'var(--brand,#D4003C)'}"><div class="ph">案件狀態與操作 <small>${arch?'已封存｜歷程保留':'可操作範圍依目前案件階段與角色顯示'}</small></div><div class="pb"><div class="sm mu">流程：${G20.st('待問診｜待報價｜待長輩確認｜施工中｜售後')}</div><table><tr><th>目前狀態</th><td><span class="tag ${arch?'gray':' '+stage(p)[1]}">${esc(arch?'已封存':stage(p)[0])}</span></td></tr><tr><th>報價版本</th><td>${latest?`v${latest.v}｜${esc(latest.status||'已送出')}；送出後不可覆蓋，只能建立新版本`:'尚未送出；送出後會建立 v1'}</td></tr><tr><th>圖面版本</th><td>${pv.ver?`v${pv.ver}｜${esc(pv.status||'草稿')}${pv.status&&pv.status!=='草稿'?'；修改後只能建立新版本':''}`:'尚未建立'}</td></tr></table><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${arch?'<button class="b pri" data-case-action="reopen_aftercare">重新開啟售後</button>':'<button class="b" data-case-action="archive">封存案件</button>'}</div><p class="mu sm" style="margin:8px 0 0">封存只從預設案件清單隱藏，不刪除報價、圖面、預約、施工與售後歷程。</p></div></div>`}
 function vCase(){const p=ST.plans[ST.hid];if(!p)return '找不到案件';const [sg,cl]=stage(p);
  return `<button class="b" data-v="cases">‹ 案件列表</button>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><h2 style="margin:0;font-size:20px">${esc(p.household)}</h2><span class="tag ${ST.lifecycle[p.household_id]&&ST.lifecycle[p.household_id].archived?'gray':cl}">${esc(ST.lifecycle[p.household_id]&&ST.lifecycle[p.household_id].archived?'已封存':sg)}</span><span class="mu">${esc(p.elder_note||'')}</span></div>
@@ -454,7 +454,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 })();
 </script>
 <script src="course-data.js?v=20261214rv"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261217s96b"></script><script src="fs-adv.js?v=20261217s93b"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261219g2"></script><script src="s50d.js?v=20261213d"></script><script src="visit-staff.js?v=20261217s96b"></script><script src="s61d.js?v=20261213a"></script>
+<script src="guide.js?v=20261219g2"></script><script src="s50d.js?v=20261213d"></script><script src="visit-staff.js?v=20261219g20"></script><script src="s61d.js?v=20261213a"></script>
 <script src="s85.js?v=20261217s92"></script>
 </body>
 </html>

@@ -189,7 +189,7 @@
     const dot = (x, y, col) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = lw * 0.8; g.strokeStyle = '#fff'; g.stroke(); };
     const line = (P, col, dash) => { g.save(); g.setLineDash(dash ? [6 * u, 4 * u] : []); g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.strokeStyle = col; g.lineWidth = lw; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 2 * u; g.stroke(); g.restore(); };
     const label = (t, x, y, red) => { g.font = `${fs}px "Noto Sans TC",sans-serif`; const w = g.measureText(t).width + 12 * u, h = fs + 8 * u; const X = Math.min(W - w - 4 * u, Math.max(4 * u, x)); g.fillStyle = red ? '#D4003C' : 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect ? g.roundRect(X, y - h / 2, w, h, 6 * u) : g.rect(X, y - h / 2, w, h); g.fill(); g.fillStyle = red ? '#fff' : '#222'; g.textBaseline = 'middle'; g.fillText(t, X + 6 * u, y); };
-    if (o.ruler) { o.ruler.forEach(([x, y]) => dot(x, y, '#2E7D4F')); if (o.ruler.length === 2) { line(o.ruler, '#2E7D4F'); label(`尺上兩點＝${o.ref} cm`, o.ruler[0][0], o.ruler[0][1] + 18 * u); } }
+    if (o.ruler) { o.ruler.forEach(([x, y]) => dot(x, y, '#2E7D4F')); if (o.ruler.length === 2) { line(o.ruler, '#2E7D4F'); label(`尺上兩點 ${o.ref} cm`, o.ruler[0][0], o.ruler[0][1] + 18 * u); } }
     if (o.wall) { o.wall.forEach(([x, y]) => dot(x, y, '#2E7D4F')); if (o.wall.length === 2) { line(o.wall, '#2E7D4F', true); label(`牆寬 ${o.wallCm} cm（定比例）`, (o.wall[0][0] + o.wall[1][0]) / 2 - 60 * u, Math.min(o.wall[0][1], o.wall[1][1]) - 14 * u); } }
     if (o.ac && o.pxcm && acImg) {
       const aw = acImg._wcm * o.pxcm, ah = acImg._hcm * o.pxcm, x = o.ac.x - aw / 2, y = o.ac.y - acImg._topcm * o.pxcm;

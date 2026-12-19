@@ -55,7 +55,7 @@
     const rows = base.map(([q, a, b, c]) => `<tr><td>${esc(q)}</td><td>${a + (n[q] || 0)}</td><td>${b}</td><td>${c}</td><td><button class="b" data-vst="plus|${esc(q)}" title="現場被問時按一下">＋1</button><small class="mu" style="display:block;font-size:11px;margin-top:2px;white-space:nowrap">現場被問時按一下</small></td></tr>`).concat(ys.map(q => `<tr><td>${esc(q)}</td><td>${4 + (n[q] || 0)}</td><td>—</td><td>—</td><td>${tagS('客人問過，待補答案', 'y')}</td></tr>`));
     if (!ys.length) rows.push(`<tr><td>夜燈可以插在延長線上嗎？</td><td>4</td><td>—</td><td>—</td><td>${tagS('客人問過，待補答案', 'y')}</td></tr>`);
     return `<div class="panel"><div class="ph">常見問題 <small>客人問過的題目</small></div><div class="pb"><table class="actbl"><thead><tr><th>題目</th><th>被問</th><th>點開</th><th>點開後仍預約</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
-      <div class="mu" style="margin-top:10px">被問＝線上次數（系統自動算）＋門市現場按「＋1」記錄的次數；被問次數決定 App「其他人也問」的順序；揪揪答不了的題自動進來，補好答案、店長審核後上架；數字是示範值</div><div style="margin-top:10px">${bt('list', '回預約與來客')}</div></div></div>`;
+      <div class="mu" style="margin-top:10px">被問：線上次數（系統自動算）＋門市現場按「＋1」記錄的次數；被問次數決定 App「其他人也問」的順序；揪揪答不了的題自動進來，補好答案、店長審核後上架；數字是示範值</div><div style="margin-top:10px">${bt('list', '回預約與來客')}</div></div></div>`;
   }
   const v0 = window.JCONV;
   window.JCONV = function (k) {

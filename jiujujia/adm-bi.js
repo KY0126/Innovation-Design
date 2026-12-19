@@ -120,7 +120,7 @@
       const body = {
         f1: `<table class="t"><tr><th>家庭</th><th>報價</th><th class="r">天數</th></tr><tr><td>黃先生家</td><td>夜燈＋扶手</td><td class="r">5</td></tr><tr><td>周先生家</td><td>浴室止滑</td><td class="r">4</td></tr><tr><td>何小姐家</td><td>揪夜安組合</td><td class="r">3</td></tr></table>`,
         f2: `<div class="k"><div class="v">37<small>戶</small></div><div class="x">冷氣或冰箱滿 8 年；名單只給店長看</div></div>`,
-        f3: `<div class="k"><div class="v">62 → 31<small>分</small></div><div class="x">已完工 18 戶的平均風險分數（越低越安全）</div></div>`,
+        f3: `<div class="k"><div class="v"><span class="g20old" style="font-size:.6em">62</span>31<small>分</small></div><div class="x">已完工 18 戶的平均風險分數（越低越安全）</div></div>`,
         f4: `<div class="k"><div class="v">12<small>／15 件合格</small></div><div class="x">本月抽查；不合格 3 件已退回補拍</div></div>`,
         f5: `<table class="t"><tr><th>天數</th><th class="r">筆數</th><th class="r">金額</th></tr><tr><td>30 天內</td><td class="r">8</td><td class="r">NT$41,200</td></tr><tr><td>31～60 天</td><td class="r">2</td><td class="r">NT$9,800</td></tr><tr><td>60 天以上</td><td class="r">0</td><td class="r">—</td></tr></table>`,
         f6: `<div class="aibox"><em>澄清店</em> 本週評估數比過去 4 週平均少 <b style="color:var(--brand)">32%</b>，主因是週三、週四沒有排門市活動。</div>`,

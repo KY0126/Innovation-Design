@@ -199,7 +199,7 @@
       <div class="muted" style="font-size:.88em">${esc(o.household)}｜輸入後才看得到今天的施工步驟</div>
       <div id="rwErr" role="alert" style="color:var(--brand-ink,#993556);min-height:1.4em;margin-top:6px"></div>
       <div class="pad"><button class="btn" data-a="rwCode">確認</button><button class="btn ghost" data-a="rwFill" style="margin-top:8px">示範：帶入長輩手機上的號碼</button>
-      <div class="rs" style="margin-top:8px">完工送出＋長輩逐區驗收＝打卡下班</div></div></div></div>`;
+      <div class="rs" style="margin-top:8px">完工送出＋長輩逐區驗收，就是打卡下班</div></div></div></div>`;
   };
 
   // ---------- 掛在既有畫面上的卡片 ----------

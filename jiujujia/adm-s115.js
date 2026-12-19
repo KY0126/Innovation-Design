@@ -110,9 +110,9 @@
           return `<div class="rk" data-s115-cell="${esc(x.k)}|" style="display:grid;${GC};align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid #f1eef2;cursor:pointer" title="${esc(x.k)}｜${x.n} 支｜平均 ${wan(Math.round(x.a))}"><span style="font-weight:600;color:#4a2a47">${esc(x.k)}</span><span class="c-mu" style="text-align:right">${x.n} 支</span><span style="position:relative;height:20px"><i style="position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px dashed #a99aae"></i><i style="position:absolute;top:9px;height:2px;left:${Math.min(v, 50)}%;width:${Math.abs(v - 50)}%;background:${col}"></i><i style="position:absolute;top:${10 - r}px;left:calc(${v}% - ${r}px);width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${col};border:1.5px solid #fff;box-shadow:0 0 0 1px ${col}"></i></span><b style="text-align:right;color:${col}">${wan(Math.round(x.a))}</b><span style="justify-self:start;font-size:12px;font-weight:700;color:${c};background:${bg};border-radius:10px;padding:2px 9px;white-space:nowrap">${t}</span></div>`; };
         const SR = pts.slice().sort((x, y) => y.a - x.a), all = S.all.rank || SR.length <= 12;
         const body = all ? SR.map(row).join('') : SR.slice(0, 8).map(row).join('') + `<div style="text-align:center;padding:4px"><button class="b" data-s115-all="rank">⋯ 中間 ${SR.length - 12} 個，看全部 ⋯</button></div>` + SR.slice(-4).map(row).join('');
-        quad = `<div class="panel" style="margin-bottom:10px"><div class="ph">hashtag 平均觀看排行 <small>虛線＝中位數 ${wan(Math.round(ma))}；圓點越大＝用越多支</small></div><div class="pb">
+        quad = `<div class="panel" style="margin-bottom:10px"><div class="ph">hashtag 平均觀看排行 <small>虛線：中位數 ${wan(Math.round(ma))}；圓點越大代表用越多支</small></div><div class="pb">
 <div style="display:grid;${GC};font-size:12px;color:#888;padding-bottom:4px;border-bottom:1px solid #e5dfe7"><span>hashtag</span><span style="text-align:right">支數</span><span style="display:flex;justify-content:space-between;white-space:nowrap"><span style="color:${DN}">▼ 低於</span><span style="color:${UP}">高於 ▲</span></span><span style="text-align:right">平均觀看</span><span>建議</span></div>${body}${all && SR.length > 12 ? `<div style="text-align:center;padding:4px"><button class="b" data-s115-all="rank">收合</button></div>` : ''}
-<div style="display:flex;gap:14px;margin-top:10px;font-size:12px;color:#666;flex-wrap:wrap"><span><b style="color:#6b3f67">繼續用</b>＝常用、觀看高</span><span><b style="color:${UP}">可以多用</b>＝少用、觀看高</span><span><b style="color:${DN}">考慮換掉</b>＝常用、觀看低</span><span><b style="color:#888">少用又低</b></span><span>（用了 ${MN} 支以上算常用）</span></div></div></div>`;
+<div style="display:flex;gap:14px;margin-top:10px;font-size:12px;color:#666;flex-wrap:wrap"><span><b style="color:#6b3f67">繼續用</b>：常用、觀看高</span><span><b style="color:${UP}">可以多用</b>：少用、觀看高</span><span><b style="color:${DN}">考慮換掉</b>：常用、觀看低</span><span><b style="color:#888">少用又低</b></span><span>（用了 ${MN} 支以上算常用）</span></div></div></div>`;
       }
     }
     if (S.vis === 'bar') {
@@ -138,7 +138,7 @@
 <div class="note" style="margin:0 0 4px">Slice（這一頁）</div><select class="fld" data-s115-year style="width:100%"><option value="">全部年份</option>${years.map(y => `<option ${S.year === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
 <div class="note" style="margin:10px 0 4px">Dice（多選）內容</div><div class="chips">${Object.keys(S.ad).map(k => `<button class="chip" data-s115-ad="${k}" aria-pressed="${S.ad[k]}">${k}</button>`).join('')}</div>
 <div class="note" style="margin:10px 0 4px">商品種類</div><div class="chips">${cats.map(c => `<button class="chip" data-s115-cat="${esc(c)}" aria-pressed="${!S.cats.length || S.cats.includes(c)}">${esc(c)}</button>`).join('')}</div>
-<div class="note" style="margin:10px 0 4px">往下鑽（Drill-down）</div><div style="font-size:12.5px;color:#666">點列名稱：類型 → hashtag、年 → 季 → 月</div>
+<div class="note" style="margin:10px 0 4px">往下鑽（Drill-down）</div><div style="font-size:12.5px;color:#666">點列名稱：${G20.st('類型｜hashtag')}　${G20.st('年｜季｜月')}</div>
 <label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px"><input type="checkbox" data-s115-across ${S.across ? 'checked' : ''}>對照 IG 互動（Drill-across）</label></div>
 <div class="pane"><h4>圖表類型</h4><div class="vb">${[['bar', '長條'], ['table', '表格'], ['matrix', '矩陣']].map(([k, n]) => `<button data-s115-vis="${k}" aria-pressed="${S.vis === k}">${n}</button>`).join('')}</div>
 <button class="b" data-s115-pivot="1" style="margin-top:10px;width:100%">⇄ 列欄互換（Pivot）</button></div>
@@ -160,7 +160,7 @@ ${bc}${quad}${main}${thru}</div>${panes}</div>`;
     const tk = Object.keys(by).sort((a, b) => by[b].reduce((s, h) => s + h.posts, 0) - by[a].reduce((s, h) => s + h.posts, 0));
     const mx = Math.max(1, ...H.map(h => h.per_post));
     const open = S.path.length ? S.path[0].key : '';
-    return `<div class="panel"><div class="ph">IG hashtag，依類型 <small>全國電子 @${esc((ig.account || {}).username || '')}｜近 12 月用過最多的 ${H.length} 個 hashtag｜每則互動＝讚＋留言；IG 平均 ${f(avg, 1)}</small></div><div class="pb">
+    return `<div class="panel"><div class="ph">IG hashtag，依類型 <small>全國電子 @${esc((ig.account || {}).username || '')}｜近 12 月用過最多的 ${H.length} 個 hashtag｜每則互動：讚＋留言；IG 平均 ${f(avg, 1)}</small></div><div class="pb">
 <table class="t mx"><thead><tr><th>hashtag 類型 › hashtag</th><th class="r">用了幾則</th><th style="text-align:center">每則互動</th><th class="r">比 IG 平均</th></tr></thead><tbody>${tk.map(t => {
       const L = by[t], n = L.reduce((s, h) => s + h.posts, 0), pp = L.reduce((s, h) => s + h.posts * h.per_post, 0) / n;
       return `<tr><td><span class="rl" data-s115-igt="${esc(t)}">${open === t ? '▾' : '▸'} ${esc(t)}</span><span class="sub">${L.length} 個 hashtag</span></td><td class="r">${f(n)}</td><td class="c" style="${shade(pp, mx)}">${f(pp, 1)}</td><td class="r" style="color:${pp >= avg ? '#D20A3C' : '#0a8a4a'}">${avg ? (pp >= avg ? '▲' : '▼') + f(Math.abs(pp / avg * 100 - 100)) + '%' : '—'}</td></tr>` +
@@ -196,7 +196,7 @@ ${bc}${quad}${main}${thru}</div>${panes}</div>`;
     te.forEach(([h, v]) => { if (cum / tvAll < 0.8) { cum += v; par.push([h, v, cum / tvAll]); } else rest += v; });
     const PT = top10('par', par.map(x => x[0])), pm = Math.max(1, ...par.map(x => x[1]));
     return `<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px">
-<div class="panel" style="grid-column:span 7"><div class="ph">內文關鍵字 × 觀看 <small>中線＝整體平均 ${wan(Math.round(base))}；只列最高 5、最低 5；點關鍵字看影片</small></div><div class="pb">${dv}<div class="note" style="margin-top:6px">全國電子 YouTube ${f(ps.length)} 支（標題＋說明欄）；3 支以上的關鍵字才列，共 ${kw.length} 個</div></div></div>
+<div class="panel" style="grid-column:span 7"><div class="ph">內文關鍵字 × 觀看 <small>中線：整體平均 ${wan(Math.round(base))}；只列最高 5、最低 5；點關鍵字看影片</small></div><div class="pb">${dv}<div class="note" style="margin-top:6px">全國電子 YouTube ${f(ps.length)} 支（標題＋說明欄）；3 支以上的關鍵字才列，共 ${kw.length} 個</div></div></div>
 <div class="panel" style="grid-column:span 5"><div class="ph">寫法比較 <small>有這種寫法 ÷ 沒有的平均觀看</small></div><div class="pb"><table class="t"><tbody>${fe.map(x => `<tr><td>${esc(x.n)}<span class="cnt">${x.y} 支</span></td><td class="r">${x.b ? ratio(x.a / x.b) : '—'}</td></tr>`).join('')}</tbody></table>
 <div class="note" style="margin-top:8px;line-height:1.8"><b>揪揪寫法建議</b><br>${top ? `提到「${esc(top.k)}」的影片，平均觀看是整體的 ${f(top.a / base, 1)} 倍。` : ''}${low && low !== top ? `「${esc(low.k)}」只有 ${f(low.a / base, low.a / base < 0.1 ? 2 : 1)} 倍，建議換說法。` : ''}<span class="c-mu">只看相關，不代表因果。</span></div></div></div>
 <div class="panel" style="grid-column:span 6"><div class="ph">商品種類 × 平均觀看 <small>依內文判斷（資料庫 product_cat）</small></div><div class="pb">${ce.map(([c, n, a]) => `<div class="hb2"><span>${esc(c)}<span class="cnt">${n} 支</span></span><span class="tr"><i style="width:${a / cm * 100}%"></i></span><b style="text-align:right">${wan(Math.round(a))}</b></div>`).join('')}</div></div>
@@ -236,7 +236,7 @@ ${bc}${quad}${main}${thru}</div>${panes}</div>`;
     }).sort((a, b) => (b.all || 0) - (a.all || 0));
     const mx = Math.max(1, ...rows.flatMap(r => [r.all || 0, ...r.by.map(x => x || 0)]));
     const rank = rows.findIndex(r => r.p.key === 'elife') + 1;
-    return `<div class="panel"><div class="ph">競品 IG 對照 <small>每千粉絲互動＝每則（讚＋留言）÷ 粉絲 × 1000；${rank ? `全國電子排第 ${rank}／${rows.length}` : ''}</small></div><div class="pb">${perSeg()}${accChips(L)}
+    return `<div class="panel"><div class="ph">競品 IG 對照 <small>每千粉絲互動：每則（讚＋留言）÷ 粉絲 × 1000；${rank ? `全國電子排第 ${rank}／${rows.length}` : ''}</small></div><div class="pb">${perSeg()}${accChips(L)}
 <div style="overflow:auto"><table class="t mx"><thead><tr><th>帳號</th><th class="r">粉絲</th><th class="r">貼文</th><th style="text-align:center">全部</th>${T.map(t => `<th style="text-align:center">${TN[t]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${r.p.key === 'elife' ? ' style="font-weight:700"' : ''}><td>${esc(r.p.brand)}</td><td class="r">${f(r.fol)}</td><td class="r">${f(r.n)}</td><td class="c" style="${shade(r.all, mx)}">${r.all == null ? '—' : f(r.all, 1)}</td>${r.by.map((v, i) => `<td class="c" style="${shade(v, mx)}">${v == null ? '—' : f(v, 1)}<span class="sub" style="color:inherit;opacity:.8">${r.bn[i] ? r.bn[i] + ' 則' : ''}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="note" style="margin-top:8px">只讀公開數字；競品貼文 API 最多給到最近一段（部分帳號只到 1～2 年前），比較長期間時以各帳號實際有的貼文計算。</div></div></div>`;
   };
