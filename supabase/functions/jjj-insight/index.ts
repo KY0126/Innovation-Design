@@ -3,7 +3,11 @@
 // - 只收彙總數字與公開影片標題、hashtag（全國電子官方 YouTube），不收留言、留言者、任何個資；也不寫資料庫。
 // - Gemini 回的文字只要出現送來的資料裡沒有的數字，就丟掉，前端改顯示規則版（數字一定跟表格一致）。
 // - 金鑰只從 Supabase secrets 的 GEMINI_API_KEY 讀；模型 GEMINI_MODEL（預設 gemini-3.1-flash-lite）。
+// - 12/19 階段 2b：用量（模型、token、延遲、估算成本、是否退回規則版）記進 jjj.ai_messages（feature insight、channel admin），text 只存「洞察:kind」，不存數字與回答。
 // - 防濫用：只收 POST、內容上限 8KB、同一個 IP 每小時 30 次；同一份數字 6 小時內直接回快取。
+import { callGemini, MODEL, estimateCost } from "../_shared/gemini.ts";
+import { admin, ensureSession, logTurn } from "../_shared/log.ts";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767"];
 const MAX_BYTES = 8192, PER_HOUR = 30, CACHE_MS = 6 * 3600e3;
 const cors = (req: Request) => {
@@ -81,36 +85,40 @@ const SCHEMA = {
   required: ["summary"],
 };
 
-async function gemini(c: ReturnType<typeof clean>) {
-  const key = Deno.env.get("GEMINI_API_KEY"); if (!key) return { error: "no_key" };
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite";
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+type Meter = { model: string; tokensIn: number; tokensOut: number; latencyMs: number };
+async function gemini(c: ReturnType<typeof clean>): Promise<{ out?: any; error?: string; m: Meter }> {
+  const g = await callGemini({
+    model: MODEL(), system: SYSTEM, schema: SCHEMA, temperature: 0.3, maxTokens: 700, timeoutMs: 9000,
+    contents: [{ role: "user", parts: [{ text: `kind：${c.kind}\n數字（已算好，cur 是近 90 天、prv 是前 90 天；n 支數、s 總觀看、a 每支平均、d 總觀看增減）：${JSON.stringify(c.facts)}\n規則版說法（數字以這份為準）：${c.rule}` }] }],
+  });
+  const m: Meter = { model: g.model, tokensIn: g.ok ? g.tokensIn : 0, tokensOut: g.ok ? g.tokensOut : 0, latencyMs: g.latencyMs };
+  if (!g.ok) return { error: g.error, m };
+  const o = g.data || {};
+  if (typeof o.summary !== "string" || !o.summary.trim()) return { error: "empty", m };
+  const out = {
+    summary: o.summary.slice(0, 400),
+    reasons: (Array.isArray(o.reasons) ? o.reasons : []).filter((x: unknown) => typeof x === "string").slice(0, 3).map((x: string) => x.slice(0, 60)),
+    idea: c.kind === "next" && o.idea ? { topic: str(o.idea.topic, 24), title: str(o.idea.title, 40), tags: (Array.isArray(o.idea.tags) ? o.idea.tags : []).slice(0, 5).map((x: unknown) => str(x, 30)), shoot: str(o.idea.shoot, 60), when: str(o.idea.when, 40) } : null,
+    model: g.model,
+  };
+  // idea 品質：標題空白、沒有 hashtag、或混進參數名（qa、na、cur、prv…）就整個不用，前端照規則版
+  if (out.idea) { const t = JSON.stringify(out.idea); if (!out.idea.title.trim() || !out.idea.tags.length || !out.idea.when.trim() || /\b(qa|na|cur|prv|kind|facts|n|s|a|d)\s*[：:=]/i.test(t)) out.idea = null; }
+  const bad = badNumbers(JSON.stringify([out.summary, out.reasons, out.idea]), allowed(c));
+  if (bad.length) return { error: `numbers:${bad.slice(0, 5).join(",")}`, m };
+  if (/[→⇒＝]/.test(JSON.stringify(out))) return { error: "arrow", m };
+  return { out, m };
+}
+
+// 記用量：sid 由後台分頁產生（沒有就不記）；紀錄失敗不影響回答
+async function meter(b: any, kind: string, m: Meter, via: "gemini" | "rule", why: string, cached = false) {
+  const sid = String(b?.sid || ""); if (!UUID.test(sid)) return;
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: `kind：${c.kind}\n數字（已算好，cur 是近 90 天、prv 是前 90 天；n 支數、s 總觀看、a 每支平均、d 總觀看增減）：${JSON.stringify(c.facts)}\n規則版說法（數字以這份為準）：${c.rule}` }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 700, responseMimeType: "application/json", responseSchema: SCHEMA },
-      }),
-    });
-    if (!r.ok) return { error: `${r.status}` };
-    const j = await r.json(), o = JSON.parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
-    if (typeof o.summary !== "string" || !o.summary.trim()) return { error: "empty" };
-    const out = {
-      summary: o.summary.slice(0, 400),
-      reasons: (Array.isArray(o.reasons) ? o.reasons : []).filter((x: unknown) => typeof x === "string").slice(0, 3).map((x: string) => x.slice(0, 60)),
-      idea: c.kind === "next" && o.idea ? { topic: str(o.idea.topic, 24), title: str(o.idea.title, 40), tags: (Array.isArray(o.idea.tags) ? o.idea.tags : []).slice(0, 5).map((x: unknown) => str(x, 30)), shoot: str(o.idea.shoot, 60), when: str(o.idea.when, 40) } : null,
-      model,
-    };
-    // idea 品質：標題空白、沒有 hashtag、或混進參數名（qa、na、cur、prv…）就整個不用，前端照規則版
-    if (out.idea) { const t = JSON.stringify(out.idea); if (!out.idea.title.trim() || !out.idea.tags.length || !out.idea.when.trim() || /\b(qa|na|cur|prv|kind|facts|n|s|a|d)\s*[：:=]/i.test(t)) out.idea = null; }
-    const bad = badNumbers(JSON.stringify([out.summary, out.reasons, out.idea]), allowed(c));
-    if (bad.length) return { error: `numbers:${bad.slice(0, 5).join(",")}` };
-    if (/[→⇒＝]/.test(JSON.stringify(out))) return { error: "arrow" };
-    return out;
-  } catch (e) { return { error: (e as Error).name === "AbortError" ? "timeout" : "fail" }; }
-  finally { clearTimeout(tm); }
+    const db = admin(), demo = b?.demo !== false;
+    await ensureSession(db, sid, "insight", "admin", demo);
+    await logTurn(db, { session_id: sid, role: "jiujiu", kind: "answer", text: `洞察:${kind}`, via, demo, tier: 2, model: m.model,
+      tokens_in: m.tokensIn, tokens_out: m.tokensOut, latency_ms: m.latencyMs, cost_est: estimateCost(m.model, m.tokensIn, m.tokensOut),
+      route: via === "gemini" ? "ai" : "rule", refused: /^(numbers|arrow)/.test(why) });
+  } catch { /* 不影響回答 */ }
 }
 
 Deno.serve(async (req) => {
@@ -120,13 +128,15 @@ Deno.serve(async (req) => {
   if (raw.length > MAX_BYTES) return json(req, 413, { error: "too_big" });
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?";
   if (limited(ip)) return json(req, 429, { error: "rate" });
-  let b: unknown = {}; try { b = JSON.parse(raw); } catch { return json(req, 400, { error: "json" }); }
+  let b: any = {}; try { b = JSON.parse(raw); } catch { return json(req, 400, { error: "json" }); }
   const c = clean(b);
   if (!c.facts.cur.n || !c.facts.prv.n) return json(req, 400, { error: "facts" });
   const k = c.kind + JSON.stringify(c.facts);
-  const hit = cache.get(k); if (hit && Date.now() - hit.at < CACHE_MS) return json(req, 200, { ...(hit.out as object), via: "gemini", cached: true });
+  const t0 = Date.now(), hit = cache.get(k);
+  if (hit && Date.now() - hit.at < CACHE_MS) { await meter(b, c.kind, { model: (hit.out as any).model, tokensIn: 0, tokensOut: 0, latencyMs: Date.now() - t0 }, "gemini", "cache"); return json(req, 200, { ...(hit.out as object), via: "gemini", cached: true }); }
   const g = await gemini(c);
-  if ("error" in g) return json(req, 200, { via: "rule", why: g.error }); // 前端照規則版顯示
-  cache.set(k, { at: Date.now(), out: g }); if (cache.size > 200) cache.delete(cache.keys().next().value!);
-  return json(req, 200, { ...g, via: "gemini" });
+  await meter(b, c.kind, g.m, g.out ? "gemini" : "rule", g.error || "");
+  if (!g.out) return json(req, 200, { via: "rule", why: g.error }); // 前端照規則版顯示
+  cache.set(k, { at: Date.now(), out: g.out }); if (cache.size > 200) cache.delete(cache.keys().next().value!);
+  return json(req, 200, { ...g.out, via: "gemini" });
 });
