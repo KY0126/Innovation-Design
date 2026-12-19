@@ -23,7 +23,7 @@
     { sku: 'strip', n: 'PHILIPS WiZ 全彩燈帶 2 米', cat: 'care', img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', price: 1990, on: 'PHILIPS WiZ 全彩燈帶 2 米 PW001', no: '2121313', ft: '全彩 1600 萬色｜可自由剪裁｜Wi‑Fi＋藍牙連線' },
     { sku: 'wizsensor', n: 'PHILIPS WiZ 動作感應器', cat: 'care', img: 'pk/elife/x35d_動作感應器_PW007_v1.jpg', price: 999, on: 'PHILIPS WiZ 動作感應器 PW007', no: '2121312', ft: '有人走過自動開燈、人走即暗｜探測距離 3 米｜2 顆鹼性電池' },
     { sku: 'wizbulb', n: '飛利浦照明 WiZ 全彩球泡', cat: 'care', img: 'pk/elife/x35d_球泡_PW004_v1.jpg', price: 799, on: '飛利浦照明 WiZ 全彩球泡 PW004', no: '2121357', ft: 'Wi‑Fi 直連免網關｜App 調色 1600 萬色｜806 流明、7.5W' },
-    { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'pk/elife/x35d_呼叫鈴_DB-371_v1.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
+    { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'home/shop/callbell.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },
     { sku: 'heater', n: 'Panasonic 30 型浴室暖風機', cat: 'care', img: 'pk/elife/x35d_暖風機_FV30BD1R_v1.jpg', price: 11650, on: 'Panasonic 30 型浴室暖風機 FV-30BD1R', no: '2161111', inst: 1, volts: [['110V', 'FV-30BD1R', '2161111', '無線遙控器｜12 項安全設計｜陶瓷加熱器｜直流馬達'], ['220V', 'FV-30BD1W', '2161110', '無線遙控器｜12 項安全設計｜乾燥烘衣｜定時功能']] },
     { sku: 'ceiling', n: '舞光 30W 雲朵吸頂燈（含師傅安裝）', cat: 'care', img: 'pk/elife/x35d_吸頂燈_DCEN30WR2_v1.jpg', price: 1910, item: 1110, fee: 800, inst: 1, on: '舞光 30W 雲朵吸頂燈 D-CEN30WR2', no: '2155346', ft: '通過 CNS 認證｜無藍光危害｜高光效 100LM/W' }, // 吸頂燈 1,110＋師傅安裝 800；第二盞起安裝 600
     { sku: 'mat', n: '止滑地墊', cat: 'care', img: SH + 'mat.jpg', price: 139, on: 'KEYTOSS P5600 專利環保止滑墊', no: '2117310', ft: 'SGS 無毒認證｜可自然分解｜親膚' },

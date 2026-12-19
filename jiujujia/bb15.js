@@ -69,7 +69,7 @@
     },
   };
   const wallsOf = t => t.walls || ((window.JJJTPLCAD && window.JJJTPLCAD.C && window.JJJTPLCAD.C.WALLS) || []).map(w => w.slice(0, 4).map(n => n / 1000));
-  const SPR = { light: { w: 216, h: 178, L: .17, y: .3, m: 30 }, strip: { w: 293, h: 80, L: .3, y: 0, m: 34 }, rail: { w: 345, h: 57, L: .52, y: .75, m: 48 }, mat: { w: 255, h: 143, L: .6, y: 0, m: 40 } };
+  const SPR = { light: { w: 216, h: 178, L: .17, y: .3, m: 30 }, strip: { w: 293, h: 80, L: .3, y: 0, m: 34 }, rail: { w: 360, h: 52, L: .52, y: .75, m: 48 }, mat: { w: 255, h: 143, L: .6, y: 0, m: 40 } };
 
   // ---------- 狀態（換家就重設） ----------
   const home = () => (J.homeIs ? J.homeIs() : 'parents');
