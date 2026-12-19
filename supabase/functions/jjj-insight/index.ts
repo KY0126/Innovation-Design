@@ -69,7 +69,8 @@ const SYSTEM = `你是「揪揪」，全國電子揪居家企業後台的數據�
 5. 依 kind 回：
    line：summary 一段 2～3 句，說這期跟前期比的整體變化和亮點。
    why：summary 一段說為什麼變了；reasons 2～3 點，每點 30 字內，都要對應到某個商品種類或影片數的變化。
-   next：summary 一句說為什麼建議這個主題；idea 填 topic、title（建議標題，20 字內）、tags、shoot（拍法 30 字內）、when（何時發）。`;
+   next：summary 一句說為什麼建議這個主題；idea 填 topic、title（建議標題，20 字內，一定要填）、tags（從 next.tags 挑，一定要填）、shoot（拍法 30 字內）、when（照 next.when 寫成自然的話，例如「週三中午 12～15 點」）。不要把欄位名稱（qa、na、cur、prv 等）寫進回答。
+6. 觀看數 1 萬以上一律用「萬」寫，例如 36.5 萬，不要寫 365333。`;
 const SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -102,6 +103,8 @@ async function gemini(c: ReturnType<typeof clean>) {
       idea: c.kind === "next" && o.idea ? { topic: str(o.idea.topic, 24), title: str(o.idea.title, 40), tags: (Array.isArray(o.idea.tags) ? o.idea.tags : []).slice(0, 5).map((x: unknown) => str(x, 30)), shoot: str(o.idea.shoot, 60), when: str(o.idea.when, 40) } : null,
       model,
     };
+    // idea 品質：標題空白、沒有 hashtag、或混進參數名（qa、na、cur、prv…）就整個不用，前端照規則版
+    if (out.idea) { const t = JSON.stringify(out.idea); if (!out.idea.title.trim() || !out.idea.tags.length || !out.idea.when.trim() || /\b(qa|na|cur|prv|kind|facts|n|s|a|d)\s*[：:=]/i.test(t)) out.idea = null; }
     const bad = badNumbers(JSON.stringify([out.summary, out.reasons, out.idea]), allowed(c));
     if (bad.length) return { error: `numbers:${bad.slice(0, 5).join(",")}` };
     if (/[→⇒＝]/.test(JSON.stringify(out))) return { error: "arrow" };
