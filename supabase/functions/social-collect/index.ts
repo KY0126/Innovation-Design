@@ -160,7 +160,8 @@ async function jobCM(D: any, a: (typeof ACCTS)[0], limit: number) {
   for (const p of posts || []) {
     let j: any;
     try { j = await yt("commentThreads", { part: "snippet,replies", videoId: p.post_id, maxResults: "100", order: "relevance", textFormat: "plainText" }); }
-    catch (e) { if (String(e).includes("403")) { await D.from("social_posts").update({ comments_fetched_at: new Date().toISOString() }).eq("platform", "youtube").eq("post_id", p.post_id); continue; } throw e; }
+    // 額度用完（quota）就停，下次排程再接著抓，不能把影片標成已抓；其他 403／404（關閉留言、私人、已刪除）才標成已抓、跳過
+    catch (e) { const m = String(e); if (/quota/i.test(m)) break; if (/YouTube 40[34]/.test(m)) { await D.from("social_posts").update({ comments_fetched_at: new Date().toISOString() }).eq("platform", "youtube").eq("post_id", p.post_id); continue; } throw e; }
     const rows: any[] = [];
     for (const t of j.items || []) {
       const c = t.snippet.topLevelComment.snippet;
