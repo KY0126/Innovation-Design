@@ -4,6 +4,8 @@ async function fresh(page, guideOff = true) {
   const errs = [];
   try { await navWatch(page, require('playwright/test').test.info().title.slice(0, 40), true); } catch (e) { }
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  // 12/19：揪問 AI 規則答不了才呼叫 jjj-ask（Gemini）；測試預設回「規則版」，要測 AI 回答的測試自己再 route
+  await page.route('**/functions/v1/jjj-ask', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"via":"rule","why":"test"}' }));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/index.html');
   await page.evaluate(off => { localStorage.clear(); if (off) localStorage.setItem('jjj_g_off', '1'); }, guideOff);
