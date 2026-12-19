@@ -50,6 +50,7 @@
 #s115dr{position:fixed;top:0;right:0;bottom:0;width:min(560px,92vw);background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.18);z-index:60;display:flex;flex-direction:column}
 #s115dr .hd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}#s115dr .bd{overflow:auto;padding:8px 16px 16px;flex:1}
 .s115 .dv{display:grid;grid-template-columns:90px 1fr 1fr 64px;align-items:center;gap:0;font-size:13px;margin:5px 0}.s115 .dv .l{height:14px;display:flex;justify-content:flex-end;border-right:1px solid #999}.s115 .dv .r{height:14px;border-left:0}
+.aitag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#efe6f3;color:#6b3f67;font-size:11px;font-weight:700;vertical-align:1px}
 .s115ins .iks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.s115ins .ik{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.s115ins .ik .c-mu{font-size:12px}.s115ins .iv{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.s115ins .id{font-size:12.5px}
 .s115ins .isay{display:flex;gap:12px;align-items:flex-start;background:#faf6fb;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}.s115ins .isay img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #e5dfe7}
 .s115ins .ih{font-size:13px;font-weight:700;margin:6px 0}.s115ins .idv{font-variant-numeric:tabular-nums;font-size:13.5px}.s115ins .idv th{font-weight:600;white-space:nowrap}.s115ins .idv thead th{font-size:12px;color:#888;font-weight:500}.s115ins .idv .r{text-align:right}.s115ins .idv .c{text-align:center}.s115ins .idv .sep{border-left:1px solid #eee}
@@ -111,6 +112,30 @@
     const star = cats.filter(x => x.c.n >= 2 && x.c.a > C.a).sort((a, b) => b.c.a - a.c.a)[0];
     return { out, grew, lost, star };
   };
+  // ---------- 12/19 S115g：說明文字改由 Gemini 撰寫（Edge Function jjj-insight，C13 例外）----------
+  // 先畫規則版；jjj-insight 回 via:'gemini' 才換字，回 rule、逾時 10 秒或失敗都保留規則版。只送彙總數字與公開影片標題、hashtag。
+  const AIFN = 'https://mmownoqzrhvgguxpukgl.supabase.co/functions/v1/jjj-insight', AIKEY = 'sb_publishable_k-ePRVf5164vA9hp76YlLA_HgHclwY_';
+  const g3 = x => ({ n: x.n, s: Math.round(x.s), a: Math.round(x.a) });
+  const factsOf = (I, N) => ({ range: '近 90 天和前 90 天', ad: !!S.ad.推估廣告, cur: g3(I.C), prv: g3(I.P), cats: I.cats.slice(0, 8).map(x => ({ k: x.k, cur: g3(x.c), prv: g3(x.p), d: Math.round(x.d) })),
+    top: I.cur.slice().sort((x, y) => (y.v.views || 0) - (x.v.views || 0)).slice(0, 3).map(r => ({ title: r.v.title || '', views: r.v.views || 0, cat: r.cat })),
+    next: N ? { topic: N.topic.k, tags: N.tags, dur: N.dur, when: N.when.replace(/（.*）/, ''), qa: Math.round(N.qa || 0), na: Math.round(N.na || 0) } : null });
+  const AIC = {}; // key 是 kind＋數字，同一份數字只問一次
+  const askAI = (kind, I, rule, N) => {
+    const facts = factsOf(I, N), key = kind + JSON.stringify([facts.cur, facts.prv, facts.ad]);
+    if (AIC[key]) return AIC[key];
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    AIC[key] = fetch(AIFN, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', apikey: AIKEY, Authorization: 'Bearer ' + AIKEY }, body: JSON.stringify({ kind, facts, rule: String(rule).replace(/<[^>]+>/g, '') }) })
+      .then(r => r.ok ? r.json() : null).then(j => j && j.via === 'gemini' && j.summary ? j : null).catch(() => null).finally(() => clearTimeout(tm));
+    return AIC[key];
+  };
+  const ax = t => esc(String(t || '').replace(/\d{5,}(\.\d+)?/g, n => wan(Math.round(+n)))); // AI 有時寫原始數字（365333），一律換成「36.5 萬」
+  const AITAG = '<span class="aitag" title="說明由 Gemini 依同一份數字撰寫；數字對不上會自動改回規則版">AI 撰寫</span>';
+  let aiLine = null, aiLineKey = '';
+  const lineAI = (I, line) => {
+    const k = JSON.stringify([I.C.n, Math.round(I.C.s), Math.round(I.P.s), S.ad.推估廣告]);
+    if (aiLineKey !== k) { aiLineKey = k; aiLine = null; askAI('line', I, line).then(j => { if (j && aiLineKey === k) { aiLine = j.summary; const el = document.querySelector('.s115ins .isay > div'); if (el) el.innerHTML = '<b>揪揪：</b>' + ax(aiLine) + AITAG; } }); }
+    return aiLine ? ax(aiLine) + AITAG : line;
+  };
   const insPanel = () => {
     const I = insight(); if (!I) return '';
     const { C, P, cats, last } = I, W = why(I);
@@ -121,7 +146,7 @@
     const kpi = (lab, v, d) => `<div class="ik"><div class="c-mu">${lab}</div><div class="iv">${v}</div><div class="id">${chg(d)}　比前 90 天</div></div>`;
     return `<div class="panel s115ins" style="margin-bottom:12px"><div class="ph">揪揪洞察｜YouTube 近 90 天和前 90 天比 <small>資料到 ${new Date(last + 8 * 3600e3).toISOString().slice(0, 10)}；${S.ad.推估廣告 ? '含' : '不含'}推估廣告；數字依規則計算，揪揪只負責說明與建議</small></div><div class="pb">
 <div class="iks">${kpi('總觀看', wan(C.s), pct(C.s, P.s))}${kpi('影片數', C.n + ' 支', pct(C.n, P.n))}${kpi('每支平均觀看', wan(Math.round(C.a)), pct(C.a, P.a))}</div>
-<div class="isay"><img src="${AV}" alt="揪揪"><div><b>揪揪：</b>${line}</div></div>
+<div class="isay"><img src="${AV}" alt="揪揪"><div><b>揪揪：</b>${lineAI(I, line)}</div></div>
 <div class="ih">哪一類帶動變化</div><div style="overflow:auto"><table class="t idv"><thead><tr><th rowspan="2">商品種類</th><th rowspan="2" class="bar"><span style="color:${DNC}">減少</span><span style="color:${UPC}">增加</span></th><th rowspan="2" class="r">總觀看增減</th><th colspan="2" class="c sep">前 90 天</th><th colspan="2" class="c sep">近 90 天</th></tr><tr><th class="r sep">支數</th><th class="r">平均觀看</th><th class="r sep">支數</th><th class="r">平均觀看</th></tr></thead><tbody>
 ${rows.map(r => `<tr><th scope="row">${esc(r.k)}</th><td class="bar"><span class="l">${r.d < 0 ? `<i style="width:${Math.abs(r.d) / mx * 100}%;background:${DNC}"></i>` : ''}</span><span class="rr">${r.d > 0 ? `<i style="width:${r.d / mx * 100}%;background:${UPC}"></i>` : ''}</span></td><td class="r"><b style="color:${r.d >= 0 ? UPC : DNC}">${r.d >= 0 ? '+' : '−'}${wan(Math.abs(r.d))}</b></td>${td(r.p.n, r.p.a, 1)}<td class="r sep">${r.c.n} 支</td><td class="r" style="font-weight:700">${r.c.n ? wan(Math.round(r.c.a)) : '—'}</td></tr>`).join('')}</tbody></table></div>
 <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="b" data-s115-ins="why" style="font-weight:700">${pct(C.a, P.a) < 0 ? '為什麼掉？問揪揪' : '為什麼變了？問揪揪'}</button><button class="b" data-s115-ins="next">建議下一支素材</button><button class="b" data-s115-ins="top">看這期前 3 支</button></div></div></div>`;
@@ -141,8 +166,23 @@ ${rows.map(r => `<tr><th scope="row">${esc(r.k)}</th><td class="bar"><span class
     const WK = '日一二三四五六', sl = {}; all.forEach(r => { const d = new Date(Date.parse(r.v.at) + 8 * 3600e3); const k = d.getUTCDay() + '|' + Math.floor(d.getUTCHours() / 3) * 3; (sl[k] = sl[k] || []).push(r.v.views || 0); });
     const when = Object.entries(sl).filter(([, v]) => v.length >= 3).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1])[0];
     const [wd, hr] = when ? when[0].split('|').map(Number) : [null, null];
-    return { topic, title: qa > na ? `用問句，例如「${topic.k.replace(/（.*）/, '')}怎麼選？門市店員教你看 3 個重點」（問句標題平均 ${wan(Math.round(qa))}，其他 ${wan(Math.round(na))}）` : `20 字內直接寫商品與好處（問句標題平均 ${wan(Math.round(qa))}，沒有比較高）`,
+    return { topic, qa, na, title: qa > na ? `用問句，例如「${topic.k.replace(/（.*）/, '')}怎麼選？門市店員教你看 3 個重點」（問句標題平均 ${wan(Math.round(qa))}，其他 ${wan(Math.round(na))}）` : `20 字內直接寫商品與好處（問句標題平均 ${wan(Math.round(qa))}，沒有比較高）`,
       tags, dur: dur ? dur[0] : '60 秒內', when: when ? `週${WK[wd]} ${hr}～${hr + 3} 點（照「什麼時候發」熱圖，這個時段平均觀看 ${wan(Math.round(when[1]))} 最高）` : '照「什麼時候發」熱圖，挑觀看最高的時段', best };
+  };
+  let aiSeq = 0;
+  const aiSwap = (kind, I, N, rule) => {
+    const id = 'ai' + (++aiSeq);
+    askAI(kind, I, rule || '', N).then(j => {
+      const mark = document.querySelector(`[data-aiid="${id}"]`); if (!j || !mark) return;
+      const a = mark.closest('.a'), b = a && a.querySelector('.aibody'); if (!b) return;
+      if (kind === 'why') b.innerHTML = ax(j.summary) + ((j.reasons || []).length ? '<ul style="margin:6px 0 0;padding-left:18px">' + j.reasons.slice(0, 3).map(x => `<li>${ax(x)}</li>`).join('') + '</ul>' : '') + AITAG;
+      else { // 素材建議：AI 的 idea 欄位常空白或混進參數名，只用它的一句說明，五點照規則版（數字與表格一致）
+        const ok = v => typeof v === 'string' && v.trim() && v.length <= 40 && !/\b(qa|na)\b|[「」"]/.test(v), d = j.idea || {};
+        b.insertAdjacentHTML('afterbegin', `<div style="margin-bottom:4px">${ax(j.summary)}${AITAG}</div>`);
+        if (ok(d.title)) { const t = b.querySelector('[data-ai-title]'); if (t) t.textContent = d.title; }
+      }
+    });
+    return `<i data-aiid="${id}" hidden></i>`;
   };
   (A.biHooks = A.biHooks || []).push(s => {
     if (!/每支平均|為什麼掉|為什麼變|下一支|素材/.test(s)) return null;
@@ -151,12 +191,12 @@ ${rows.map(r => `<tr><th scope="row">${esc(r.k)}</th><td class="bar"><span class
     if (/下一支|素材/.test(s)) {
       const N = nextIdea(I);
       const subs = [`主題：${N.topic.k}`, `hashtag：${N.tags.join(' ') || '沿用品牌口號'}`, `拍法：${N.dur}，門市店員示範加使用前後對照`, `何時發：${N.when.replace(/（.*）/, '')}`];
-      return [`<b>建議下一支素材</b><div style="margin-top:6px;line-height:1.75">・<b>主題</b>：${esc(N.topic.k)}（這期 ${N.topic.c.n} 支，平均 ${wan(Math.round(N.topic.c.a))}，整體平均 ${wan(Math.round(I.C.a))}）<br>・<b>標題</b>：${esc(N.title)}<br>・<b>hashtag</b>：${esc(N.tags.join(' ') || '這類影片少用 hashtag，先沿用品牌口號')}<br>・<b>拍法</b>：${esc(N.dur)}，門市店員示範加使用前後對照（這類觀看前 5 支最多是這個長度）<br>・<b>何時發</b>：${esc(N.when)}</div>`,
-        ev + `｜參考這類觀看最高的「${(N.best[0] && N.best[0].v.title || '').slice(0, 18)}…」`, `<button class="b" data-s115-pm="${esc(JSON.stringify({ n: `YouTube 素材：${N.topic.k}`, s: subs }))}">轉給行銷（專案管理）</button>`];
+      return [`<b>建議下一支素材</b><div class="aibody" style="margin-top:6px;line-height:1.75">・<b>主題</b>：${esc(N.topic.k)}（這期 ${N.topic.c.n} 支，平均 ${wan(Math.round(N.topic.c.a))}，整體平均 ${wan(Math.round(I.C.a))}）<br>・<b>標題</b>：<span data-ai-title>${esc(N.title)}</span><br>・<b>hashtag</b>：${esc(N.tags.join(' ') || '這類影片少用 hashtag，先沿用品牌口號')}<br>・<b>拍法</b>：${esc(N.dur)}，門市店員示範加使用前後對照（這類觀看前 5 支最多是這個長度）<br>・<b>何時發</b>：${esc(N.when)}</div>`,
+        ev + `｜參考這類觀看最高的「${(N.best[0] && N.best[0].v.title || '').slice(0, 18)}…」`, aiSwap('next', I, N) + `<button class="b" data-s115-pm="${esc(JSON.stringify({ n: `YouTube 素材：${N.topic.k}`, s: subs }))}">轉給行銷（專案管理）</button>`];
     }
     const W = why(I), d = pct(I.C.a, I.P.a);
     const body = (d < 0 ? `每支平均${say(d)}。` : `每支平均${say(d)}。`) + (W.out.length ? W.out.join('；') + '。' : '') + (W.lost && d < 0 ? '爆款一支就能拉高整期平均，所以這期影片變多、平均反而變低。' : '') + (W.star ? `表現最好的是${W.star.k}（平均 ${wan(Math.round(W.star.c.a))}），可以多拍。` : '');
-    return [body, ev];
+    return [`<div class="aibody">${body}</div>`, ev, aiSwap('why', I, null, body)];
   });
   const ytView = () => {
     const all = fact(), rows = filt(all);
