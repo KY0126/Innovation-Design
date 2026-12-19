@@ -82,7 +82,7 @@ ${ST.dpRe ? `<div class="v3btns" style="align-items:center"><span class="c-mu" s
 <span>吳師傅</span><div class="tl tlg">${wu}</div><span class="num" style="text-align:right">62%</span>
 <span>陳師傅</span><div class="tl tlg">${ch}</div><span class="num" style="text-align:right">88%</span>
 <span>外包廠商 A</span><div class="tl tlg">${wb}</div><span class="num" style="text-align:right">40%</span></div>
-<div class="c-mu" style="font-size:13px;margin-top:6px">負荷＝已排工時 ÷ 8 小時（吳師傅為派後）；虛線框是揪揪建議，還沒派。〔假設〕</div></div></div>${card}</div>`;
+<div class="c-mu" style="font-size:13px;margin-top:6px">負荷：已排工時 ÷ 8 小時（吳師傅為派後）；虛線框是揪揪建議，還沒派。〔假設〕</div></div></div>${card}</div>`;
     };
     V.bk = () => {
       if (!LD.bk || !LD.staff) return '<div class="panel"><div class="pb c-mu">載入中…</div></div>';

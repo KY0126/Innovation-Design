@@ -40,7 +40,7 @@ test('關掉後在同一頁按導覽，回到這個功能的導覽第 1 步；�
 test('企業管理端：沒登入時選「營運總覽」，先用總部示範帳號登入再開始', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/jiujujia/admin.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('jjj_s98w', '1'); }); await page.goto('/jiujujia/admin.html'); // S98：歡迎卡另外測
-  await expect(page.locator('#jgC .jg-cd')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('#jgC .jg-cd')).toHaveCount(5, { timeout: 15_000 }); // 12/19 補回經理導覽：營運總覽、預約與派工、揪心願與選品、試點成效、營運階段與權限
   await page.click('#jgRoot [data-flow="hq"]');
   await step(page, 0);
   await expect(page.locator('#jgB .jg-h span')).toHaveText('營運總覽　1／3');

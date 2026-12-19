@@ -54,6 +54,7 @@
 #biAsk .u{align-self:flex-end;background:var(--side);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:85%}
 #biAsk .a{background:rgba(107,95,168,.08);padding:12px;border-radius:12px 12px 12px 2px;line-height:1.65}
 #biAsk .a .ev{font-size:12px;color:var(--muted);margin-top:6px}
+#biAsk .biar{display:flex;gap:8px;align-items:flex-start}#biAsk .biar>.a{flex:1;min-width:0}#biAsk .av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;margin-top:2px;box-shadow:0 0 0 1px var(--line)}#biAsk .h .av{width:32px;height:32px;margin:0}
 #biAsk form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}#biAsk form input{flex:1}
 #biChip{position:fixed;z-index:61;background:var(--side);color:#fff;border-radius:8px;font-size:13px;padding:6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #biChip[hidden]{display:none}
@@ -120,7 +121,7 @@
       const body = {
         f1: `<table class="t"><tr><th>家庭</th><th>報價</th><th class="r">天數</th></tr><tr><td>黃先生家</td><td>夜燈＋扶手</td><td class="r">5</td></tr><tr><td>周先生家</td><td>浴室止滑</td><td class="r">4</td></tr><tr><td>何小姐家</td><td>揪夜安組合</td><td class="r">3</td></tr></table>`,
         f2: `<div class="k"><div class="v">37<small>戶</small></div><div class="x">冷氣或冰箱滿 8 年；名單只給店長看</div></div>`,
-        f3: `<div class="k"><div class="v">62 → 31<small>分</small></div><div class="x">已完工 18 戶的平均風險分數（越低越安全）</div></div>`,
+        f3: `<div class="k"><div class="v"><span class="g20old" style="font-size:.6em">62</span>31<small>分</small></div><div class="x">已完工 18 戶的平均風險分數（越低越安全）</div></div>`,
         f4: `<div class="k"><div class="v">12<small>／15 件合格</small></div><div class="x">本月抽查；不合格 3 件已退回補拍</div></div>`,
         f5: `<table class="t"><tr><th>天數</th><th class="r">筆數</th><th class="r">金額</th></tr><tr><td>30 天內</td><td class="r">8</td><td class="r">NT$41,200</td></tr><tr><td>31～60 天</td><td class="r">2</td><td class="r">NT$9,800</td></tr><tr><td>60 天以上</td><td class="r">0</td><td class="r">—</td></tr></table>`,
         f6: `<div class="aibox"><em>澄清店</em> 本週評估數比過去 4 週平均少 <b style="color:var(--brand)">32%</b>，主因是週三、週四沒有排門市活動。</div>`,
@@ -226,9 +227,10 @@ ${hist ? `<div class="note" style="margin-top:12px">套用紀錄</div><table cla
     });
 
     // ---------- 問揪揪（選取文字討論）----------
+    const AV = 'home/tour/67_導覽_揪揪頭像_v1.jpg';
     const chip = document.createElement('button'); chip.id = 'biChip'; chip.hidden = true; chip.textContent = '問揪揪'; document.body.appendChild(chip);
     const drawer = document.createElement('aside'); drawer.id = 'biAsk'; drawer.hidden = true; drawer.setAttribute('aria-label', '問揪揪');
-    drawer.innerHTML = `<div class="h"><b>問揪揪</b><span class="c-mu">回答只存草稿，不會改數字</span><span style="flex:1"></span><button class="b" data-bi-close="1">關閉</button></div><div class="m" id="biMsgs"></div><form id="biForm"><input class="fld" id="biIn" placeholder="接著問，例如：如果多辦一場活動呢？" autocomplete="off"><button class="b pri">送出</button></form>`;
+    drawer.innerHTML = `<div class="h"><img class="av" src="${AV}" alt=""><b>問揪揪</b><span class="c-mu">回答只存草稿，不會改數字</span><span style="flex:1"></span><button class="b" data-bi-close="1">關閉</button></div><div class="m" id="biMsgs"></div><form id="biForm"><input class="fld" id="biIn" placeholder="接著問，例如：如果多辦一場活動呢？" autocomplete="off"><button class="b pri">送出</button></form>`;
     document.body.appendChild(drawer);
     let quote = '';
     document.addEventListener('mouseup', () => setTimeout(() => {
@@ -241,6 +243,7 @@ ${hist ? `<div class="note" style="margin-top:12px">套用紀錄</div><table cla
     drawer.addEventListener('click', e => { if (e.target.closest('[data-bi-close]')) drawer.hidden = true; const k = e.target.closest('[data-bi-keep]'); if (k) { (B.drafts = B.drafts || []).unshift({ t: A.now(), q: k.dataset.biKeep }); save(); k.textContent = '已存草稿'; k.disabled = true; } });
     const answer = (q, u) => {
       const s = (q + ' ' + (u || ''));
+      for (const h of A.biHooks || []) { const r = h(s); if (r) return r; } // 12/19 其他頁（分析工作區揪揪洞察）可以掛自己的回答規則
       if (/活動|講座/.test(s)) return ['多辦一場門市活動，依公式 v3 約多 <b>4～6 件評估</b>、<b>1～2 組成交</b>。去年同期講座的轉換率是 18%。', '依據：公式與預測 v3｜門市活動場次影響 34%'];
       if (/成交|組數|打平|停損/.test(s)) return [`目前三家合計每月 ${STORES.reduce((a, x) => a + x.grp, 0)} 組，打平線是 ${BRK[String(B.margin || 25)] * 3} 組（毛利率 ${B.margin || 25}%）。差距主要在三民中華店：評估數不低，但成交率只有 25%，建議先看報價跟進。`, '依據：門市比較、停損與打平'];
       if (/師傅|產能|排班|%/.test(s)) return ['吳師傅本週 92%，下週同樣預約量會延誤約 2 件。把週四兩件改給林師傅，路程多 6 分鐘，準時率可維持 94%。', '依據：師傅產能、調度板排班'];
@@ -249,10 +252,11 @@ ${hist ? `<div class="note" style="margin-top:12px">套用紀錄</div><table cla
       return ['這段數字主要由「評估數」和「成交率」兩個指標組成。你可以問我：為什麼變多或變少、哪一家門市影響最大，或如果改變某個條件會怎樣。', '依據：營運儀表板'];
     };
     const push = (html) => { const m = document.getElementById('biMsgs'); m.insertAdjacentHTML('beforeend', html); m.scrollTop = m.scrollHeight; };
-    const reply = (q, u) => { const [a, ev] = answer(q, u); push(`<div class="a">${a}<div class="ev">${esc(ev)}</div><div style="margin-top:8px"><button class="b" data-bi-keep="${esc((u || q).slice(0, 80))}">存成草稿</button></div></div>`); };
-    function openAsk(q) {
+    const reply = (q, u) => { const [a, ev, more] = answer(q, u); push(`<div class="biar"><img class="av" src="${AV}" alt="揪揪"><div class="a">${a}<div class="ev">${esc(ev)}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="b" data-bi-keep="${esc((u || q).slice(0, 80))}">存成草稿</button>${more || ''}</div></div></div>`); };
+    function openAsk(q, asUser) {
       drawer.hidden = false; const m = document.getElementById('biMsgs'); m.innerHTML = '';
-      if (q) { push(`<div class="q">引用：「${esc(q)}」</div>`); reply(q); } else push('<div class="a">想了解哪個數字？可以直接問，或在頁面上選取一段文字再按「問揪揪」。</div>');
+      if (q && asUser) { push(`<div class="u">${esc(q)}</div>`); reply('', q); q = ''; } // 12/19：按鈕直接問（像使用者自己問）
+      else if (q) { push(`<div class="q">引用：「${esc(q)}」</div>`); reply(q); } else push(`<div class="biar"><img class="av" src="${AV}" alt="揪揪"><div class="a">想了解哪個數字？可以直接問，或在頁面上選取一段文字再按「問揪揪」。</div></div>`);
       drawer.dataset.q = q; setTimeout(() => document.getElementById('biIn').focus(), 0);
     }
     A.biAsk = openAsk;

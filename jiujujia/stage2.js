@@ -69,7 +69,7 @@
     g += `<polyline points="${NPATH.map(([x, z]) => X(x) + ',' + Z(z)).join(' ')}" fill="none" stroke="#D4003C" stroke-width="2" stroke-dasharray="4 3"/>`;
     DEV2.forEach(([c, x, z]) => { g += `<g transform="translate(${X(x)},${Z(z)})"><circle r="9" fill="#D4003C" stroke="#fff" stroke-width="2"/><text y="4" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${c}</text></g>`; });
     return `<div class="card zmap">${tabs}<svg viewBox="0 0 290 290" style="width:100%;display:block;background:#fff" role="img" aria-label="林媽媽家 2D 平面圖：揪夜安設備位置與夜間路線">${g}</svg>
-      <div class="rs" style="margin-top:6px">夜＝感應夜燈　檻＝門檻提示燈條　感＝WiZ 動作感應器　鈕＝KINYO 床邊呼叫鈴；虛線是床邊到浴室的夜間路線</div>
+      <div class="rs" style="margin-top:6px">夜：感應夜燈　檻：門檻提示燈條　感：WiZ 動作感應器　鈕：KINYO 床邊呼叫鈴；虛線是床邊到浴室的夜間路線</div>
       <div class="muted" style="font-size:.8em;margin-top:4px">依 3D 模型座標推出的示意圖，不是丈量施工圖；正式版由 AR 量測產生，門市店員用來整合報價、師傅當施工圖底圖。</div></div>`;
   }
 

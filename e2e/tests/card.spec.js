@@ -9,7 +9,12 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   await page.goto('/jiujujia/app.html');
   await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
   expect(await page.evaluate(() => typeof window.JJJ.V.s3d)).toBe('undefined');
-  const openCard = sku => page.evaluate(async sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); }, sku);
+  // 12/19：page.evaluate 不再等 App 裡的非同步載入（CI 上等到一半會遇到「Execution context was destroyed」）；
+  // 只負責觸發，再用畫面上的商品卡確認載入完成（真的整頁重新載入時，下面的檢查一樣會失敗）
+  const openCard = async sku => {
+    await page.evaluate(sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; J.LOAD.pc().then(() => J.render()); }, sku);
+    await expect.poll(() => page.evaluate(sku => { const J = window.JJJ; return J.S.stack[J.S.stack.length - 1] === 'pc' && !!document.querySelector('#view .c9box') && (J.S.c9 || {}).sku === sku; }, sku), { timeout: 10_000 }).toBe(true);
+  };
   await openCard('mat'); await page.waitForTimeout(800);
   const price = await page.evaluate(() => window.JJJSHOP.BY.mat.price);
   await expect(page.locator('#view')).toContainText('$' + price.toLocaleString());

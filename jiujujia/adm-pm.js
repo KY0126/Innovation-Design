@@ -335,5 +335,7 @@
   }
 
   A.initPM = function (x) { X = x; };
-  window.JJJPM = { render, peoplePanel, reset: () => { S = SEED(); save(); } };
+  // 12/19 揪揪洞察「轉給行銷」：建一筆未開始的任務給社群小編，主管審核
+  const addTask = (name, subs) => { if (!S) load(); const p = S.projects.find(x => x.type === 'mkt' && x.st !== '完成') || S.projects[0]; const w = S.people.find(x => x.role === '社群小編') || S.people[0]; const t = { id: 't' + Date.now().toString(36), pid: p.id, name, lb: ['社群'], who: [w.id], pre: '', st: '未開始', due: add(T0, 7), pri: '中', rev: 'u7', subs: (subs || []).map(x => [x, 0]), cm: [] }; S.tasks.unshift(t); save(); return { task: t, project: p.name, who: w.name }; };
+  window.JJJPM = { render, peoplePanel, addTask, reset: () => { S = SEED(); save(); } };
 })();

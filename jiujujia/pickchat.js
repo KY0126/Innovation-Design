@@ -98,7 +98,7 @@
   }
   const known = q => ({ who: q.who || [], worry: (q.worry || []).map(i => (SC()[i] || {}).t).filter(Boolean), room: q.room || [], mob: q.mob || [] });
   const options = () => ({ who: WHO, worry: WOR().map(w => w[1]), room: ROOM, mob: MOB });
-  async function send(text) {
+  async function send(text, voice) {
     text = (text || '').trim(); if (!text) return;
     const q = Q(), c = C();
     if (text === '整理成建議') { q.mode = 'sum'; render(); return; }
@@ -118,16 +118,42 @@
     const me = c.log[c.log.length - 1]; me.hl = out.highlights; if (out.highlights.length && !c.hlTip) { me.tip = 1; c.hlTip = true; }
     c.log.push({ me: 0, t: out.reply, card: out.card, via: out.via }); c.chips = out.chips; c.busy = false; c.via = out.via;
     render(); setTimeout(() => { const s = document.getElementById('pkS'); if (s) s.scrollTop = s.scrollHeight; }, 30);
+    if (voice && TTS.on()) TTS.say(c.log.length - 1);
   }
+
+  // ---------- 12/19 揪揪朗讀：瀏覽器內建 speechSynthesis（不送雲端）；用說的問就自動唸，每則也能按「唸給我聽」 ----------
+  const TTS = (() => {
+    const ok = () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    const K = 'jjj_tts_v1';
+    const get = () => { try { return Object.assign({ on: true, rate: 0.85 }, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) { return { on: true, rate: 0.85 }; } };
+    const put = o => { try { localStorage.setItem(K, JSON.stringify(Object.assign(get(), o))); } catch (e) {} };
+    let cur = -1;
+    const voice = () => { const v = speechSynthesis.getVoices() || []; return v.find(x => /zh[-_]TW/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; };
+    const paint = () => document.querySelectorAll('.pkspk').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '<i class="pkbars" aria-hidden="true"><b></b><b></b><b></b></i>正在唸…<span class="pkstop">停</span>' : '🔊 唸給我聽'; });
+    function stop() { if (ok()) speechSynthesis.cancel(); cur = -1; paint(); }
+    function say(i) {
+      const m = C().log[i]; if (!ok() || !m || m.me) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(m.t || '').replace(/[｜|]/g, '，'));
+      u.lang = 'zh-TW'; u.rate = get().rate; const v = voice(); if (v) u.voice = v;
+      u.onend = u.onerror = () => { if (cur === i) { cur = -1; paint(); } };
+      cur = i; paint(); speechSynthesis.speak(u);
+    }
+    // iPhone 要在使用者手勢裡先唸一次（空字串）才允許之後自動唸
+    function warm() { if (!ok()) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+    return { ok, get, put, say, stop, warm, on: () => ok() && get().on, cur: () => cur };
+  })();
+  window.JJJTTS = TTS;
+  const ttsBar = () => { if (!TTS.ok()) return ''; const o = TTS.get(); return `<div class="pktts"><div><b>🔊 揪揪自動唸出回答</b><div class="rs">用說的問，就用說的回；語速 <button type="button" data-pk="rate" data-r="0.7" aria-pressed="${o.rate < 0.8}">慢</button>｜<button type="button" data-pk="rate" data-r="0.9" aria-pressed="${o.rate >= 0.8}">正常</button></div></div><button type="button" class="pksw" role="switch" data-pk="tts" aria-checked="${o.on}" aria-label="揪揪自動唸出回答"><i></i></button></div>`; };
 
   // ---------- 畫面 ----------
   const mark = (t, hl) => { let h = esc(t); (hl || []).forEach(w => { const e = esc(w); h = h.split(e).join(`<mark class="pkhl">${e}</mark>`); }); return h; };
   const seg = m => S.big ? '' : `<div class="seg pkseg" role="group" aria-label="作答方式"><button type="button" data-pk="tap" aria-pressed="${m !== 'chat' && m !== 'sum'}">點選作答</button><button type="button" data-pk="chat" aria-pressed="${m === 'chat' || m === 'sum'}">跟揪揪說</button></div>`;
   function chatView() {
     const c = C(); first();
-    const bot = (m) => `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">揪揪</div><div>${esc(m.t)}</div>${m.card ? `<div class="pkpc"><b>${esc(m.card.t)}</b><div class="rs">${esc(m.card.s)}</div><div class="acts"><button type="button" data-pksay="為什麼推薦${esc(m.card.t.split('｜')[0])}？">為什麼推薦</button><button type="button" data-pksay="有沒有便宜一點的？">換便宜一點</button></div></div>` : ''}</div></div>`;
+    const bot = (m, i) => `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">揪揪</div><div>${esc(m.t)}</div>${TTS.ok() ? `<button type="button" class="pkspk${TTS.cur() === i ? ' on' : ''}" data-pk="spk" data-i="${i}" aria-pressed="${TTS.cur() === i}">${TTS.cur() === i ? '<i class="pkbars" aria-hidden="true"><b></b><b></b><b></b></i>正在唸…<span class="pkstop">停</span>' : '🔊 唸給我聽'}</button>` : ''}${m.card ? `<div class="pkpc"><b>${esc(m.card.t)}</b><div class="rs">${esc(m.card.s)}</div><div class="acts"><button type="button" data-pksay="為什麼推薦${esc(m.card.t.split('｜')[0])}？">為什麼推薦</button><button type="button" data-pksay="有沒有便宜一點的？">換便宜一點</button></div></div>` : ''}</div></div>`;
     const me = m => `<div class="aim me"><div>${mark(m.t, m.hl)}</div></div>${m.tip ? '<div class="pktip">揪揪幫你畫了重點，最後整理給你確認</div>' : ''}`;
-    return `${J.hdr('幫我挑')}${seg('chat')}<div class="scroll aichat" id="pkS">${c.log.map(m => m.me ? me(m) : bot(m)).join('')}${c.busy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">揪揪</div><div class="muted">想一下…</div></div></div>` : ''}</div>
+    return `${J.hdr('幫我挑')}${seg('chat')}${ttsBar()}<div class="scroll aichat" id="pkS">${c.log.map((m, i) => m.me ? me(m) : bot(m, i)).join('')}${c.busy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">揪揪</div><div class="muted">想一下…</div></div></div>` : ''}</div>
       <div class="aibar" style="padding:0"><div class="aichips" aria-label="建議回答">${(c.chips || []).map(x => `<button type="button" class="aichip" data-pksay="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
       <form class="pkin" id="pkForm"><input id="pkQ" class="fld" placeholder="回答或反問揪揪" autocomplete="off" aria-label="回答或反問揪揪"><button type="button" class="pkmic" data-pk="mic" aria-label="用說的輸入" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/></svg></button><button class="btn" type="submit" style="margin:0;width:auto;padding:0 16px;min-height:44px">送出</button></form>`;
   }
@@ -168,9 +194,10 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast('這支手機的瀏覽器不能語音輸入，請直接打字'); return; }
     if (rec) { rec.stop(); return; }
+    TTS.warm();
     if (!(await askMic())) return;
     rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false;
-    rec.onresult = e => { const t = Array.from(e.results).map(r => r[0].transcript).join(''); const el = document.getElementById('pkQ'); if (el) el.value = (el.value ? el.value + '，' : '') + t; };
+    rec.onresult = e => { const t = Array.from(e.results).map(r => r[0].transcript).join(''); const el = document.getElementById('pkQ'); if (el) { el.value = (el.value ? el.value + '，' : '') + t; el.dataset.voice = '1'; } };
     rec.onerror = e => toast(e && e.error === 'not-allowed' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '沒聽清楚，再說一次或直接打字');
     rec.onend = () => { rec = null; const b = document.querySelector('.pkmic'); if (b) b.setAttribute('aria-pressed', 'false'); };
     try { rec.start(); btn.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
@@ -187,12 +214,15 @@
     if (d.pk === 'tap') { q.mode = 'tap'; render(); return; }
     if (d.pk === 'chat') { q.mode = 'chat'; render(); setTimeout(() => { const s = document.getElementById('pkS'); if (s) s.scrollTop = s.scrollHeight; }, 30); return; }
     if (d.pk === 'mic') { mic(t); return; }
+    if (d.pk === 'spk') { const i = +d.i; if (TTS.cur() === i) TTS.stop(); else TTS.say(i); return; }
+    if (d.pk === 'tts') { const on = !TTS.get().on; TTS.put({ on }); if (!on) TTS.stop(); t.setAttribute('aria-checked', on); return; }
+    if (d.pk === 'rate') { TTS.put({ rate: +d.r }); t.parentNode.querySelectorAll('[data-pk=rate]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
     if (d.pk === 'ok') { confirm(); return; }
     if (d.pkedit !== undefined) { q.mode = 'tap'; q.step = +d.pkedit; q.editFromSum = true; render(); return; }
     if (d.pksay !== undefined) { send(d.pksay); return; }
     if (d.pkdis !== undefined) { const i = S.stack.lastIndexOf('svq'); if (i >= 0) S.stack = S.stack.slice(0, i + 1); else S.stack.push('svq'); q.mode = 'chat'; render(); if (d.pkdis) send(d.pkdis); return; }
   }, true);
-  view.addEventListener('submit', e => { if (e.target.id !== 'pkForm') return; e.preventDefault(); const el = document.getElementById('pkQ'); const v = el ? el.value : ''; if (el) el.value = ''; send(v); }, true);
+  view.addEventListener('submit', e => { if (e.target.id !== 'pkForm') return; e.preventDefault(); const el = document.getElementById('pkQ'); const v = el ? el.value : ''; const voice = !!(el && el.dataset.voice); if (el) { el.value = ''; delete el.dataset.voice; } send(v, voice); }, true);
   // 點選作答改到的欄位標「點選」；從確認卡按修改進來，按到最後一題回確認卡
   document.addEventListener('click', e => {
     const t = e.target.closest('#view [data-svqo],#view [data-svqn="next"]'); if (!t) return; const q = Q();
@@ -208,6 +238,10 @@
 .pkpc .acts{display:flex;gap:6px}.pkpc .acts button{flex:1;min-height:40px;border:1.5px solid var(--line);border-radius:20px;background:#fff;font:inherit;font-size:.88em;text-align:center;display:flex;align-items:center;justify-content:center}
 .pkin{display:flex;gap:6px;align-items:center;padding:8px 12px 12px;background:var(--card)}.pkin input{flex:1;min-height:44px;margin:0;min-width:0}
 .pkmic{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #d6d0d3;color:#4a4347;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer}
+.pktts{margin:0 16px 8px;padding:10px 12px;border-radius:12px;background:#FFF6E5;display:flex;align-items:center;gap:10px}.pktts>div{flex:1;min-width:0;font-size:15px}.pktts .rs{font-size:13px;color:#6b6468;margin-top:2px}.pktts .rs button{border:0;background:none;padding:4px 2px;font:inherit;color:#6b6468;cursor:pointer;min-height:32px}.pktts .rs button[aria-pressed=true]{color:#D4003C;font-weight:700}
+.pksw{flex:none;width:52px;height:30px;border-radius:15px;border:0;background:#c9c2c6;position:relative;padding:0;cursor:pointer}.pksw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.pksw[aria-checked=true]{background:#D4003C}.pksw[aria-checked=true] i{left:25px}
+.pkspk{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #D4003C;background:#fff;color:#D4003C;font-weight:700;font-size:15px;cursor:pointer}.pkspk.on{background:#D4003C;color:#fff}.pkstop{margin-left:10px;padding-left:10px;border-left:1px solid rgba(255,255,255,.5)}
+.pkbars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}.pkbars b{width:3px;background:currentColor;border-radius:1px;animation:pkbar .9s ease-in-out infinite}.pkbars b:nth-child(1){height:6px}.pkbars b:nth-child(2){height:12px;animation-delay:.15s}.pkbars b:nth-child(3){height:9px;animation-delay:.3s}@keyframes pkbar{50%{transform:scaleY(.5)}}@media (prefers-reduced-motion:reduce){.pkbars b{animation:none}}
 .pkmic[aria-pressed=true]{background:#D4003C;border-color:#D4003C;color:#fff;box-shadow:0 0 0 3px #FDE7EC}
 .pkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.pkrow:first-child{border-top:0}
 .pkrow .k{color:#8A8580;font-size:.9em;min-width:78px}.pkrow .v{flex:1;font-weight:700}

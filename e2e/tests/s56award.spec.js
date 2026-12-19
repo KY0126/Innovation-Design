@@ -20,7 +20,7 @@ test('S56／S88 當期活動好物大賞卡：縮圖、品牌活動標籤、投�
   const card = page.locator('#view .s54bvote');
   await expect(card).toContainText('全國電子年度好物大賞 2027');
   await expect(card.locator('.im')).toHaveAttribute('style', /home\/award\/56_好物大賞_卡片縮圖_v1\.jpg/);
-  await expect(card.locator('.ct')).toHaveText('＝ 品牌活動 ＝');
+  await expect(card.locator('.ct')).toHaveText('品牌活動');
   await expect(card).toContainText('投票期間2026/12/15-2027/01/15');
   await expect(card.locator('button[data-go="award"]')).toHaveText('去投票');
   // 縮圖檔真的存在

@@ -365,7 +365,7 @@ export function mountServiceMap(root, opt = {}) {
         <button class="smgo" data-sm="enter">進入${esc(k)} ›</button></div></div>`; }
     if (S.level === 2) { const r = allRows().find(r => r.key === k); if (!r) return ''; const s = r.s, T = [['ops', '營運'], ['jjj', '揪居家'], ['eva', '評估']], tb = S.tab; let b = '';
       if (tb === 'ops') b = `<div class="kv"><span>官網類型</span><b>${TYN[s.type]}</b></div><div class="kv"><span>Digital City</span><b>${s.dc ? '是' : '否'}</b></div><div class="kv"><span>行政區</span><b>${esc(s.town)}</b></div><div class="mu">${esc(s.addr)}</div><div class="mu">門市代號 ${esc(s.code)}｜公開資料</div>`;
-      else if (tb === 'jjj') b = s.code === '07078' ? `<div class="kv"><span>揪居家情境角</span><b>有</b></div><div class="mu">今日合併到府：陳師傅夜間照明（B）→ 吳師傅起身感應與呼叫鈴（A）。進入街區看每一戶的即時狀態。</div>` : s.pilot ? '<div class="mu">試點門市｜示範資料先建立民族店</div>' : '<div class="mu">第二階段由企業提供營運資料後開放</div>';
+      else if (tb === 'jjj') b = s.code === '07078' ? `<div class="kv"><span>揪居家情境角</span><b>有</b></div><div class="mu">今日合併到府：陳師傅夜間照明（B），接著吳師傅起身感應與呼叫鈴（A）。進入街區看每一戶的即時狀態。</div>` : s.pilot ? '<div class="mu">試點門市｜示範資料先建立民族店</div>' : '<div class="mu">第二階段由企業提供營運資料後開放</div>';
       else b = `<div class="kv"><span>縣市 65 歲以上占比</span><b>${AGE[s.county]}%</b></div><div class="kv"><span>同行政區門市</span><b>${STORES.filter(y => y.county === s.county && y.town === s.town).length} 家</b></div><div class="kv"><span>店型空間</span><b>${s.type === 'l' || s.type === 'e' ? '可設揪居家情境角' : '空間較小'}</b></div><div class="mu">公開資料＋規則試算</div>`;
       return `<div class="smcard"><div class="smph"><span class="nb" style="--c:${TYC[s.type]}">${r.no}</span>${esc(s.short)}${x}<small>${TYN[s.type]}${s.dc ? '・Digital City' : ''}${s.pilot ? '｜試點門市' : ''}</small></div><div class="smtb">${T.map(([kk, n]) => `<button data-sm="tab" data-k="${kk}" class="${tb === kk ? 'on' : ''}">${n}</button>`).join('')}</div><div class="smpb">${b}
         ${s.code === '07078' ? '<button class="smgo" data-sm="enter">進入民族店街區 ›</button>' : ''}</div></div>`; }
@@ -383,9 +383,9 @@ export function mountServiceMap(root, opt = {}) {
        ${on ? g.rows.map(r => `<button class="smr ${S.sel === r.key ? 'on' : ''}" data-sm="sel" data-k="${esc(r.key)}">${r.no ? `<span class="nb" style="--c:${color(r)}">${r.no}</span>` : `<i class="dt" style="background:${color(r)}"></i>`}<span class="smrt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span></button>`).join('') : ''}</div>`; }).join('')}</div>`;
   }
   function legend() {
-    $('.smleg').innerHTML = S.level === 1 ? `<span><i class="dt" style="background:${BRAND}"></i>試點：高雄市</span><span><i class="dt" style="background:#FFFFFF;border:1px solid #D9D2D6"></i>其他縣市（滑鼠移過去會浮起）</span><span style="flex-basis:100%;height:0"></span><b>各區門市（簡報）</b>${DECK.regions.map(([n, c]) => `<span>${n} ${c}</span>`).join('')}<span style="flex-basis:100%;height:0"></span><span>高度＝門市數</span>`
+    $('.smleg').innerHTML = S.level === 1 ? `<span><i class="dt" style="background:${BRAND}"></i>試點：高雄市</span><span><i class="dt" style="background:#FFFFFF;border:1px solid #D9D2D6"></i>其他縣市（滑鼠移過去會浮起）</span><span style="flex-basis:100%;height:0"></span><b>各區門市（簡報）</b>${DECK.regions.map(([n, c]) => `<span>${n} ${c}</span>`).join('')}<span style="flex-basis:100%;height:0"></span><span>高度：門市數</span>`
       : S.level === 2 ? '<span><i class="dt" style="background:#F2B705"></i>試點：民族店</span><span><i class="dt" style="background:#F4F1EE;border:1px solid #CCC"></i>其他門市（店型看右側清單）</span>' + (S.county === '高雄市' ? '<span><i class="dt" style="background:#F9D77E"></i>三民區（民族店所在）</span><span>門市位置依地址定位</span>' : '<span>位置為概略</span>')
-        : Object.values(HSC).map(([c, n]) => `<span><i class="dt" style="background:${c}"></i>${n}</span>`).join('') + '<span>號碼＝右側清單</span>' + (S.layers.flow ? '<span style="flex-basis:100%;height:0"></span><b>工單光線</b>' + Object.values(FLOW).map(([c, n]) => `<span><i class="dt" style="background:${c}"></i>${n}</span>`).join('') : '');
+        : Object.values(HSC).map(([c, n]) => `<span><i class="dt" style="background:${c}"></i>${n}</span>`).join('') + '<span>號碼：對應右側清單</span>' + (S.layers.flow ? '<span style="flex-basis:100%;height:0"></span><b>工單光線</b>' + Object.values(FLOW).map(([c, n]) => `<span><i class="dt" style="background:${c}"></i>${n}</span>`).join('') : '');
   }
   function menus() {
     const F = root.querySelector('[data-menu="flt"]'), L = root.querySelector('[data-menu="lay"]');
@@ -395,7 +395,7 @@ export function mountServiceMap(root, opt = {}) {
     L.innerHTML = `<b>圖層</b>${LY.map(([k, n]) => `<label><input type="checkbox" data-sml="${k}" ${S.layers[k] ? 'checked' : ''}>${n}</label>`).join('')}`;
     F.hidden = S.menu !== 'flt'; L.hidden = S.menu !== 'lay';
   }
-  function src() { $('.smsrc').innerHTML = '資料來源：門市＝全國電子官網門市據點（2026/10/24 整理，316 家，位置依行政區概略標示）｜65 歲以上人口占比＝內政部 2025 年底（中央社 2026/1/9）｜行政區界＝內政部國土測繪中心開放資料｜第三層家庭、工單、關懷事件＝示範系統即時資料；道路、公園、大樓輪廓＝OpenStreetMap（© OpenStreetMap 貢獻者）；透天厝為沿真實街道補上的示意建物；民族店與鄰房依街景外觀重建（看板只用色塊）；家庭位置、訂閱熱度、師傅車為模擬。'; }
+  function src() { $('.smsrc').innerHTML = '資料來源：門市：全國電子官網門市據點（2026/10/24 整理，316 家，位置依行政區概略標示）｜65 歲以上人口占比：內政部 2025 年底（中央社 2026/1/9）｜行政區界：內政部國土測繪中心開放資料｜第三層家庭、工單、關懷事件：示範系統即時資料；道路、公園、大樓輪廓：OpenStreetMap（© OpenStreetMap 貢獻者）；透天厝為沿真實街道補上的示意建物；民族店與鄰房依街景外觀重建（看板只用色塊）；家庭位置、訂閱熱度、師傅車為模擬。'; }
 
   root.addEventListener('click', async e => {
     const b = e.target.closest('[data-sm]');

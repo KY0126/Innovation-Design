@@ -56,7 +56,7 @@
       <div class="cmpT"><div class="k hd"></div>${C.map(c => `<div class="hd ${avg(c) === lo ? 'lo' : ''}">${c[0]}</div>`).join('')}<div class="k"></div>${C.map(c => `<div class="${avg(c) === lo ? 'lo' : ''}"><img src="${c[1]}" alt=""></div>`).join('')}
       ${row('一次費用', c => $n(c[2]))}${row('還能用', c => '約 ' + c[3] + ' 年')}${row('每年電費', c => $n(c[4]))}${row('保固', c => c[5])}${row('舊機', c => c[6])}${row('平均每年', c => `<b>${$n(avg(c))}</b>`)}
       <div class="k"></div><div><button class="btn ghost" data-cmpgo="fix|${esc(o.id || '')}">修這台</button></div><div class="${avg(C[1]) === lo ? 'lo' : ''}"><button class="btn" data-go="eprod" data-k="washer|甲">換這台</button></div><div class="${avg(C[2]) === lo ? 'lo' : ''}"><button class="btn ghost" data-go="eprod" data-k="washer|乙">換這台</button></div></div>
-      <div class="hint o">平均每年＝一次費用÷還能用年數＋每年電費；紅底是平均每年最省的選項。</div>
+      <div class="hint o">平均每年：一次費用÷還能用年數＋每年電費；紅底是平均每年最省的選項。</div>
       <div class="pad"><button class="btn ghost" data-cmpgo="ask">還是拿不定主意？問店員</button><button class="btn ghost" data-go="x28">以租代買試算</button></div></div>`;
   };
 
