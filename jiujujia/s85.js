@@ -242,7 +242,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
   }
 
   // D1
-  const BASE = [['家人', '保養到期建議', 's85_maint', 12, 8, 1, 3], ['店員', '到店前簡報', 's85_brief', 6, 5, 1, 0], ['店員', '報價檢查', 's85_quote', 9, 6, 2, 1], ['師傅', '排順序與路線', 's85_route', 5, 4, 0, 1], ['師傅', '出發前簡報', 's85_depart', 8, 7, 1, 0], ['師傅', '完工照片檢查', 's85_photo', 4, 3, 1, 0], ['總部', '派工建議', 's85_dispatch', 7, 5, 1, 1]];
+  const BASE = [['家人', '保養到期建議', 's85_maint', 12, 8, 1, 3], ['家人', '揪問 AI 建議卡', 's85_ask', 15, 9, 2, 4], ['店員', '到店前簡報', 's85_brief', 6, 5, 1, 0], ['店員', '報價檢查', 's85_quote', 9, 6, 2, 1], ['師傅', '排順序與路線', 's85_route', 5, 4, 0, 1], ['師傅', '出發前簡報', 's85_depart', 8, 7, 1, 0], ['師傅', '完工照片檢查', 's85_photo', 4, 3, 1, 0], ['總部', '派工建議', 's85_dispatch', 7, 5, 1, 1]];
   let CLOUD = null;
   function d1Html() {
     const L = log(), cnt = (s, d) => L.filter(r => r.source === s && (!d || r.decision === d)).length;
@@ -251,7 +251,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const mine = L.length ? `｜其中 ${L.length} 筆是這台裝置剛按的` : '';
     const cl = CLOUD ? `｜雲端已記錄 ${CLOUD.total} 筆` : '';
     return `<div class="ph">揪揪 AI 採用紀錄 <small>本週｜示範數字${mine}${cl}｜AI 只出建議，採用與否由各角色決定</small></div><div class="pb" style="overflow-x:auto"><table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>
-<div class="c-mu" style="font-size:12px;margin-top:6px">每一筆都記誰、什麼時候、改了什麼（jjj.ai_suggestions）；AI 不能自己送出報價、派工或驗收。</div></div>`;
+<div class="c-mu" style="font-size:12px;margin-top:6px">每一筆都記誰、什麼時候、改了什麼（jjj.ai_suggestions）；AI 不能自己送出報價、派工或驗收。</div><div class="c-mu" style="font-size:12px;margin-top:4px">來源「揪問 AI」：家人在 App 問揪揪，揪揪出的建議卡（例：建議預約師傅到府），家人按採用、修改或不用都記下來。</div></div>`;
   }
   function refreshD1() { const p = document.querySelector('[data-s85="d1"]'); if (p) p.innerHTML = d1Html(); }
   function loadCloud() {
@@ -259,5 +259,5 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
   }
   if (/admin\.html/.test(location.pathname)) loadCloud();
 
-  window.JJJS85 = { decide, log, html, CARDS, DEF };
+  window.JJJS85 = { decide, log, html, card, CARDS, DEF };
 })();
