@@ -54,7 +54,7 @@
         if (open) { const d = draft(open); card = `<div class="panel"><div class="ph">揪揪 AI 草稿｜${E(open)} <small>AI 只寫草稿，不能發布</small></div><div class="pb"><div class="dr"><b>草稿答案</b><textarea class="fld" id="a80kt" rows="4">${E(d.text)}</textarea></div>
 <div class="kvl" style="margin-top:10px"><span>為什麼這樣寫</span><span>${d.reasons.map(E).join('；')}</span><span>建議種類</span><span>${d.kind}</span><span>可看角色</span><span>${d.roles}</span><span>出處</span><span>${d.sources.map(s => `<div>${E(s.q)}</div>`).join('')}</span><span>信心</span><span class="num">${d.conf}%</span></div>
 <div class="v3btns"><button class="b" data-a80kdec="reject">不採用</button><button class="b" data-a80kdec="modify">修改後採用</button><button class="b pri" data-a80kdec="adopt">採用</button></div>
-<div class="c-mu" style="font-size:13px;margin-top:8px">AI 不能發布，由總部決定；決定記在 ai_suggestions（source＝kms_draft）；發布後版本＋1。</div></div></div>`; }
+<div class="c-mu" style="font-size:13px;margin-top:8px">AI 不能發布，由總部決定；決定記在 ai_suggestions（source 為 kms_draft）；發布後版本＋1。</div></div></div>`; }
         h = h.replace(/<div class="panel"><div class="ph">待補[\s\S]*?(?=<div class="drw"|$)/, list + card);
       }
       return h;

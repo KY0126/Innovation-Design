@@ -125,7 +125,7 @@ test('⑤ 揪心願：創作 4 步（含自訂零件）、我也需要只限訂�
   expect((await J(page, `/wish/works/${whole.id}/support`, { method: 'POST', body: { buy: '會', price: '500 元內' } }))._s).toBe(403);
   // 可調光感應夜燈：補到 99 戶，李小姐按下去達 100 戶進入審查
   await page.evaluate(id => { __DBW.prepare('UPDATE wish_works SET base=99 WHERE id=?').run(id); }, dim.id);
-  await page.evaluate(id => window.JJJWISH.openWk(id), dim.id);
+  await page.evaluate(id => { window.JJJWISH.openWk(id); }, dim.id); // 12/19：只觸發、不等 App 的非同步載入（同 card.spec），下一步的點擊會等畫面出來
   await page.click('[data-wsup]'); await page.click('[data-wbuy="會"]'); await page.click('[data-wprice2="500–1,000 元"]'); await page.click('[data-wsupgo]');
   await expect(page.locator('#view')).toContainText('100 戶也需要');
   await expect(page.locator('#view')).toContainText('待審查');

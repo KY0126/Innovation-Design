@@ -99,7 +99,7 @@
     const meta = op ? (a.id === 'kid' ? a.date : `${a.date}｜剩 ${left(a)} 位`) : `擴展中｜${want(a.id)} 人想參加`;
     const bt = op ? (reg ? '<span class="a95bt ok">已報名</span>' : '<span class="a95bt">立即報名</span>') : `<span class="a95bt ${w ? 'ok' : 'o'}">${w ? '已登記' : '開放時通知我'}</span>`;
     return `<button type="button" class="a95c" data-a95="open|${a.id}" data-a95c="${a.id}"><div class="im ${op ? '' : 'pre'}" style="background-image:url('${a.img}')">${op ? '' : '<span class="a95pill">擴展中｜搶先看</span>'}</div>
-      <div class="bd"><div class="ct">＝ ${a.tab}｜${a.plan} ＝</div><b>${a.t}｜${a.s}</b><div class="mt"><span>${meta}</span>${bt}</div></div></button>`;
+      <div class="bd"><div class="ct">${a.tab}｜${a.plan}</div><b>${a.t}｜${a.s}</b><div class="mt"><span>${meta}</span>${bt}</div></div></button>`;
   }
   function filterSheet() {
     const f = st.tmp, n = ACTS.filter(a => { const o = { ...st }; Object.assign(st, f); const r = match(a); Object.assign(st, o); return r; }).length;

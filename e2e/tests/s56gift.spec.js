@@ -34,7 +34,7 @@ test('為你推薦沒有集章分頁；當期活動›登記抽有活動卡，�
   await expect(page.locator('#view .k4gcard')).toHaveCount(0);
   await page.click('[data-s54b="nc|act|登記抽"]');
   const card = page.locator('#view .k4gcard');
-  await expect(card).toContainText('＝ 登記抽 ＝');
+  await expect(card).toContainText('登記抽');
   await expect(card).toContainText('揪居家周邊好禮｜完成任務換好禮、登記抽獎');
   await expect(card).toContainText('2026/12/15-2027/06/30');
   await expect(card.locator('img')).toHaveAttribute('src', 'home/gift/gift_cover_A_v1.jpg');

@@ -364,7 +364,7 @@
       <div class="s54bar k4gbar" data-s54bar="1"><div class="s54bl"><b>本月登記抽</b>${reg ? '已登記本月抽獎，1/5 公布' : '完成 3 項可登記｜1/5 公布'}</div><button type="button" class="btn" data-k4g="reg" ${reg || st.n < 3 ? 'disabled' : ''}>${reg ? '已登記' : '登記抽獎'}</button></div></div>`;
   };
   // 當期活動卡（最新›當期活動›全部活動／登記抽；s54b.js 呼叫）
-  J.giftCard = () => `<div class="k4gcard"><img src="home/gift/gift_cover_A_v1.jpg" alt="揪居家周邊好禮活動橫幅"><div class="k4gcb"><div class="k4gcl">＝ 登記抽 ＝</div><b>揪居家周邊好禮｜完成任務換好禮、登記抽獎</b>
+  J.giftCard = () => `<div class="k4gcard"><img src="home/gift/gift_cover_A_v1.jpg" alt="揪居家周邊好禮活動橫幅"><div class="k4gcb"><div class="k4gcl">登記抽</div><b>揪居家周邊好禮｜完成任務換好禮、登記抽獎</b>
     <div class="k4gcf"><span><small>活動期間</small>2026/12/15-2027/06/30</span><button type="button" class="k4gdt" data-go="gift">詳情</button></div></div></div>`;
   // 完成任務時的提示（出現在當下頁面底部）；示範用，之後任務真的完成時由各流程呼叫
   J.giftToast = name => {

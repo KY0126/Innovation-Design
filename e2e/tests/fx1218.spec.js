@@ -36,7 +36,7 @@ test('設定中心要寫原因才存、自動化切換循環模組、匯出與�
   await page.click('#view button:has-text("儲存（要寫原因）")');
   await expect(page.locator('#view input[data-fxk="平均評分目標"]')).toHaveValue('4.4');
   await page.fill('#fxWhy', '冬季目標調整'); await page.click('#view button:has-text("儲存（要寫原因）")');
-  await expect(page.locator('#view')).toContainText('平均評分目標 4.3 → 4.4');
+  await expect(page.locator('#view')).toContainText('平均評分目標 從 4.3 改成 4.4');
   await page.click('#view .subt [data-tab="auto"]'); await expect(page.locator('#view')).toContainText('自動化規則');
   await page.click('#view [data-fx="cycle"]'); await expect(page.locator('#view')).toContainText('社群內容循環'); await expect(page.locator('#view')).toContainText('循環模組庫');
   await page.click('#view .subt [data-tab="aiadm"]'); await expect(page.locator('#view')).toContainText('用到 AI 的地方');
