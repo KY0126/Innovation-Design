@@ -62,6 +62,7 @@ const SP = { ok: true, peers: [], instagram: { account: {}, posts: [], deep: { h
 test('分析工作區揪揪洞察：近 90 天和前 90 天比、哪一類帶動變化、問揪揪附依據、建議素材轉給行銷、看前 3 支', async ({ page }) => {
   const errs = await fresh(page);
   await page.route('**/functions/v1/social-public**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(SP) }));
+  await page.route('**/functions/v1/jjj-insight', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ via: 'rule' }) }));
   await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
   await page.locator('#nav [data-tab]', { hasText: '分析工作區' }).first().click();
@@ -99,5 +100,29 @@ test('畫面不用「→」「＝」：後台流程改編號膠囊、前後改�
   const h = await page.evaluate(() => G20.st('A｜B｜C') + G20.cmp(1, 2));
   expect(h).toContain('g20st'); expect(h).toContain('g20old'); expect(h).not.toContain('→');
   expect(await page.locator('#view').innerText()).not.toMatch(/[→＝]/);
+  expect(errs).toEqual([]);
+});
+
+test('揪揪洞察 S115g：jjj-insight 回 Gemini 版就換掉說明並標「AI 撰寫」，依據那行保留；送出的只有彙總數字', async ({ page }) => {
+  const errs = await fresh(page);
+  const sent = [];
+  await page.route('**/functions/v1/social-public**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(SP) }));
+  await page.route('**/functions/v1/jjj-insight', r => { const b = JSON.parse(r.request().postData() || '{}'); sent.push(b);
+    const out = b.kind === 'line' ? { via: 'gemini', summary: '這期影片變多，但每支平均變少。' } : b.kind === 'why' ? { via: 'gemini', summary: '前期有爆款，這期沒有。', reasons: ['視聽娛樂少了破百萬那支'] } : { via: 'gemini', summary: '廚房衛浴值得多拍。', idea: { topic: '廚房衛浴', title: '熱水器怎麼選？', tags: ['#熱水器'], shoot: '門市店員示範', when: '週三' } };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(out) }); });
+  await page.goto('/jiujujia/admin.html');
+  await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
+  await page.locator('#nav [data-tab]', { hasText: '分析工作區' }).first().click();
+  await page.click('[data-s115-src="yt"]');
+  await expect(page.locator('.s115ins .isay')).toContainText('這期影片變多，但每支平均變少。');
+  await expect(page.locator('.s115ins .isay .aitag')).toHaveText('AI 撰寫');
+  expect(sent[0].kind).toBe('line'); expect(sent[0].facts.cur.n).toBe(5); expect(JSON.stringify(sent[0])).not.toMatch(/comment|留言者/);
+  await page.click('[data-s115-ins="why"]');
+  await expect(page.locator('#biMsgs .a').last()).toContainText('視聽娛樂少了破百萬那支');
+  await expect(page.locator('#biMsgs .a').last()).toContainText('依據：全國電子 YouTube 逐支影片 8 支');
+  await page.click('#biAsk [data-bi-close]');
+  await page.click('[data-s115-ins="next"]');
+  await expect(page.locator('#biMsgs .a').last()).toContainText('熱水器怎麼選？');
+  await expect(page.locator('#biMsgs [data-s115-pm]')).toBeVisible();
   expect(errs).toEqual([]);
 });
