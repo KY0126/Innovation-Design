@@ -84,8 +84,8 @@ test('企業後台：AI 管理與 AI 成效讀 jjj-ai-usage 真實彙總；採�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  const rows = [{ day, feature: 'ask', route: 'ai', tier: 2, replies: 9, by_rule: 1, tokens_in: 100, tokens_out: 10, cost_est: 0.003, avg_latency_ms: 1400, handed: 1, refused: 0 },
-    { day, feature: 'insight', route: 'ai', tier: 2, replies: 1, by_rule: 0, tokens_in: 10, tokens_out: 1, cost_est: 0.0002, avg_latency_ms: 900, handed: 0, refused: 0 }];
+  const rows = [{ day, feature: 'ask', route: 'ai', tier: 2, replies: 9, by_rule: 1, tokens_in: 100, tokens_out: 10, cost_est: 0.003, avg_latency_ms: 1400, handed: 1, refused: 0, channel: 'app', input: 'voice' },
+    { day, feature: 'insight', route: 'ai', tier: 2, replies: 1, by_rule: 0, tokens_in: 10, tokens_out: 1, cost_est: 0.0002, avg_latency_ms: 900, handed: 0, refused: 0, channel: 'admin', input: 'text' }];
   await page.route('**/functions/v1/jjj-ai-usage*', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ days: 30, rows, total: {} }) }));
   await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp'); await page.waitForTimeout(1500);
@@ -97,6 +97,11 @@ test('企業後台：AI 管理與 AI 成效讀 jjj-ai-usage 真實彙總；採�
   await expect(page.locator('[data-aiu-kpi="0"]')).toContainText('10 則');
   await expect(page.locator('[data-aiu-row]')).toContainText('揪問 AI（家人 App）');
   await expect(page.locator('[data-aiu-split]')).toContainText('Gemini Flash-Lite');
+  // 語音／打字篩選（ai_usage_daily 的 input 欄）
+  await page.click('[data-aiuin="voice"]');
+  await expect(log.locator('tr', { hasText: '合計' })).toContainText('9');
+  await expect(log.locator('tr', { hasText: '揪揪洞察' })).toContainText('0');
+  await page.click('[data-aiuin="all"]');
   await page.click('[data-aiu="企業後台"]');
   await expect(log.locator('tbody tr')).toHaveCount(2); // 揪揪洞察＋合計
   await page.evaluate(() => window.JJJA.go('aieff')); await page.waitForTimeout(900);

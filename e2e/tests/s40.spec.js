@@ -138,7 +138,7 @@ test('#112 商品小卡「3D 看看」開擺擺看（#115），尺寸在小卡�
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
   await page.evaluate(async () => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = 'light'; c.store = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); });
   await page.waitForTimeout(800);
-  await expect(page.locator('#view .c9box')).toContainText('80 × 62 mm（官網規格）');
+  await expect(page.locator('#view .c9box')).toContainText('17 × 8.6 × 3.2 公分');
   await page.click('#view .c9big [data-c9go="bb3d"]'); await page.waitForTimeout(1500);
   await expect(page.locator('#bb15')).toHaveAttribute('data-tpl', 'A');
   await expect(page.locator('#view .top h1')).toContainText('林媽媽家');

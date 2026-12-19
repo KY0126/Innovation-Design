@@ -27,7 +27,7 @@ test('S13 商品小卡頁（12/06 舊的長輩家 3D 看看已刪除）：價格
   const picks = await page.evaluate(async () => (await window.JJJ.api('/home/picks')).picks);
   expect(picks.some(p => p.sku === 'light' && p.space === '臥室')).toBe(true);
   // 12/08 S40：獨立 3D 商品頁刪除；尺寸併到小卡規格，「3D 看看」改開擺擺看，商品先放在林媽媽家
-  await expect(page.locator('#view .c9box')).toContainText('80 × 62 mm');
+  await expect(page.locator('#view .c9box')).toContainText('17 × 8.6 × 3.2 公分');
   expect(await page.evaluate(() => typeof window.JJJ.V.p3d)).toBe('undefined');
   await page.click('#view [data-c9go="bb3d"] >> nth=0'); await page.waitForTimeout(1500);
   expect(await page.evaluate(() => window.JJJ.S.stack[window.JJJ.S.stack.length - 1])).toBe('bb');
