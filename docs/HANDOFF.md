@@ -28,7 +28,7 @@
 - 整合串 12/18 用 main 的程式接真雲端實測四台（家人 iPhone、門市電腦、師傅手機、總部後台）：師傅回報差異 4 秒內其他三台看到、總部設定 1 秒內門市看到、錯誤 0。
 - 載入順序（四個入口）：…store95 → store14 → store113 → sync.js → s112.js；新後台層級 localStorage key 要加進 store113 的 admin_docs 才會同步。
 - S113b 已合併（#224，6fa2e5a）：同步通知帶人名（/api/me）、jjj_color 進 admin_docs。Demo 全走 Supabase 各步都已完成。
-- 已知：CI 偶發「Execution context was destroyed」（card、s89、s72-map、guide），e2e helpers 的 navWatch 會在失敗時印換頁紀錄；疑似來源 store11.js set()、guide.js demoLogin() 的 location.reload，尚未定案。
+- 12/19：#232（導覽補回、拿掉箭頭等號、揪揪朗讀；card.spec 換頁錯誤改用畫面確認修好）、S115g #233＋#234（揪揪洞察由 Gemini 說明，jjj-insight）都已合併 c9023cb。
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
 - 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
 - 資料庫（PR #218 已合併 65b2a2f，雲端已套用）：快照同步 4 表＋5 支 rpc＋每天清除閒置 30 天；jjj 69 張表擋匿名使用者、收回 anon 對 user_names、wish_support_counts 的執行權（wish_count 保留給公開揪心願頁）。之後新建 jjj 表要補 no_anonymous policy。
