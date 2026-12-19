@@ -98,15 +98,14 @@ test('推薦碼逐字紅框、折價券張數圓圈；我的折價券可使用�
   expect(errs).toEqual([]);
 });
 
-test('保固補貼紀錄進度圈；說明書查詢從目前這個家的家電帶入，切到我家換成我家的家電', async ({ page }) => {
+test('保固補貼紀錄：1966 改成準備申請；說明書查詢從目前這個家的家電帶入，切到我家換成我家的家電', async ({ page }) => {
   const errs = await fresh(page); await fam(page);
   await go(page, 'wsub');
   await expect(page.locator('#view [data-homebar="parents"]')).toBeVisible();
-  await page.click('[data-sub=req]');
-  await expect(page.locator('[data-sbst]')).toHaveCount(4);
-  await expect(page.locator('[data-sbst="dn"]')).toHaveCount(1);
-  await expect(page.locator('[data-sbst="cu"]')).toHaveCount(1);
-  await expect(page.locator('[data-sbst="todo"] b').first()).toHaveCSS('border-top-color', 'rgb(181, 174, 169)');
+  // 12/19 1966 只提醒、不轉介：沒有轉介按鈕與進度圈，改成「準備 1966 申請」
+  await expect(page.locator('[data-sub=req]')).toHaveCount(0);
+  await expect(page.locator('[data-sbst]')).toHaveCount(0);
+  await expect(page.locator('#view [data-go="ltc"]', { hasText: '準備 1966 申請' })).toHaveCount(1);
 
   await go(page, 'man');
   await expect(page.locator('#view [data-homebar="parents"]')).toBeVisible();

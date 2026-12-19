@@ -119,7 +119,9 @@ CREATE TABLE IF NOT EXISTS coupons (
     ['GET', /^\/api\/svc\/subsidy$/, ['advisor', 'hq'], (u) => {
       const L = all('SELECT s.household_id AS hid, s.data, s.updated_at, h.elder_name, h.store, o.name AS owner FROM subsidies s JOIN households h ON h.id=s.household_id LEFT JOIN users o ON o.id=h.owner_id ORDER BY s.updated_at DESC')
         .filter(r => !u.store || r.store === u.store).map(r => ({ hid: r.hid, household: r.elder_name + '家', owner: r.owner, store: r.store, d: parse(r.data) || {}, at: r.updated_at })).filter(r => r.d.told || (r.d.log && r.d.log.length));
-      return J({ items: L });
+      // 12/19 1966-5：說明人員選單用同門市的門市店員（門市有班表後改帶值班的人）
+      const staff = all("SELECT id, name FROM users WHERE role='advisor' AND (? IS NULL OR store=?) ORDER BY id", [u.store || null, u.store || null]);
+      return J({ items: L, staff });
     }],
     ['POST', /^\/api\/svc\/subsidy$/, ['advisor', 'hq'], (u, m, b) => {
       const h = +b.hid, r = one('SELECT store FROM households WHERE id=?', [h]); if (!r) return ERR('找不到家庭', 404);
@@ -134,7 +136,7 @@ CREATE TABLE IF NOT EXISTS coupons (
       const by = p && (!r.store || !p.store || p.store === r.store) ? { id: p.id, name: p.name } : { id: u.id, name: u.name };
       const ai = b.ai && typeof b.ai === 'object' ? { say: s(b.ai.say, 400), qa: (Array.isArray(b.ai.qa) ? b.ai.qa : []).slice(0, 5).map(x => ({ q: s(x && x.q, 300), t: s(x && x.t, 300), via: x && x.via === 'gemini' ? 'gemini' : 'rule' })).filter(x => x.q) } : null;
       const rec = {
-        told: true, asked: !!b.asked, items, other: items.includes('其他') ? s(b.other, 40) : '',
+        told: b.told !== false, asked: !!b.asked, items, other: items.includes('其他') ? s(b.other, 40) : '',
         why: WHY.includes(b.why) ? b.why : '', by, ai, sent: !!b.sent,
         secs: Math.max(0, Math.min(3600, Math.round(+b.secs || 0))), at: now().slice(0, 16), rec_by: { id: u.id, name: u.name },
       };

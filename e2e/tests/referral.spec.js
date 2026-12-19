@@ -92,7 +92,7 @@ test('推薦規則：總部改金額與上限，家人 App 同步；門市主管
   expect(errs).toEqual([]);
 });
 
-test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門市協助轉介 1966，店員在電腦版更新，家人看到進度', async ({ page }) => {
+test('保固補貼紀錄：保固一起看、施工保固 1 年；1966 只提醒、不轉介，店員在案件頁當場記說明，家人看到說明過什麼', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await fam(page);
   await m1(page, '保固補貼紀錄');
   await expect(page.locator('#view h1')).toHaveText('保固補貼紀錄');
@@ -102,27 +102,41 @@ test('保固補貼紀錄：保固一起看、施工保固 1 年；家人請門�
   await expect(page.locator('#view [data-homebar="parents"]')).toContainText('林媽媽家');
   await expect(page.locator('#view .sbdv img')).toHaveCount(4);
   await expect(page.locator('#view')).toContainText('只列林媽媽家的家電');
-  await page.click('[data-sub=req]');
-  // 進度圈：完成紅色實心、正在做空心紅、還沒做灰色
-  await expect(page.locator('#view [data-sbst="dn"]')).toHaveCount(1);
-  await expect(page.locator('#view [data-sbst="cu"]')).toContainText('門市轉介 1966');
-  await expect(page.locator('#view [data-sbst="todo"]')).toHaveCount(2);
-  await expect(page.locator('#view [data-sbst="dn"] b')).toHaveCSS('background-color', 'rgb(214, 0, 58)');
-  await expect(page.locator('#view [data-sbst="cu"] b')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(page.locator('#view')).toContainText('門市店員已收到');
+  // 12/19：沒有「請門市協助轉介」，改成家人自己準備 1966 申請
+  await expect(page.locator('[data-sub=req]')).toHaveCount(0);
+  await expect(page.locator('#view')).toContainText('由家人自己撥 1966');
+  await expect(page.locator('#view')).toContainText('揪居家不轉介、不代辦、不保證核准');
+  expect((await page.evaluate(() => fetch('/api/home/subsidy', { method: 'POST' }).then(r => r.status)))).not.toBe(200);
 
+  // 店員：案件 › 驗收與售後，勾選＋選單＋揪揪說明，當場記好
   await as(page, 'advisor@example.com', '/jiujujia/consultant.html');
+  await page.route('**/functions/v1/jjj-ask', r => r.fulfill({ json: { via: 'rule', why: 'kb' } }));
+  await page.evaluate(() => { const S = window.JCON.ST; S.view = 'case'; S.hid = 1; S.tab = 8; window.JCON.render(); });
+  const pn = page.locator('[data-j66p="1"]');
+  await expect(pn).toContainText('長照 1966 說明紀錄');
+  await expect(pn.locator('.j66av').first()).toBeVisible(); // 揪揪文字前有頭貼
+  await pn.locator('[data-j66="asked"]').check();
+  await pn.locator('[data-j66ms] label', { hasText: '居家無障礙改善' }).click();
+  await pn.locator('[data-j66ms] label', { hasText: '輔具' }).click();
+  await pn.locator('[data-j66="why"]').selectOption('想省改善的錢');
+  await pn.locator('[data-j66="told"]').check();
+  await expect(pn.locator('[data-j66ai]')).toContainText('每 3 年 4 萬元');
+  await pn.locator('[data-j66q="多久會來評估？"]').click();
+  await expect(pn.locator('[data-j66ai]')).toContainText('照管中心安排');
+  await pn.locator('[data-j66ok]').click();
+  await expect(page.locator('#xtoast')).toContainText('已記錄');
+  const L = (await page.evaluate(() => fetch('/api/svc/subsidy').then(r => r.json()))).items;
+  const r = L.find(x => x.hid === 1);
+  expect(r.d.told).toBe(true); expect(r.d.items).toEqual(['居家無障礙改善', '輔具']); expect(r.d.why).toBe('想省改善的錢'); expect(r.d.ai.qa.length).toBe(1);
+
+  // 售後與待辦：表格可打勾、說明人員選單；復盤看數據＋揪揪摘要
   await page.click('#nav [data-v="after"]');
-  const row = page.locator('#view tr', { hasText: '林媽媽家' }).filter({ hasText: '長照居家無障礙改善' });
-  await expect(row).toContainText('待門市聯絡');
-  await row.locator('[data-sbadv^="ref"]').click();
-  await expect(page.locator('#view tr', { hasText: '長照居家無障礙改善' }).first()).toContainText('等照管專員評估');
-  // 案件頁「驗收與售後 › 補助轉介」是同一份資料
-  expect((await page.evaluate(() => fetch('/api/advisor/subsidy/1').then(r => r.json()))).data.ref).toBe(true);
+  await expect(page.locator('#view .j66t tr', { hasText: '林媽媽家' })).toContainText('想省改善的錢');
+  await expect(page.locator('#view .j66t [data-j66tk="told"]').first()).toBeChecked();
+  await expect(page.locator('#view .j66r .sm')).toContainText('揪揪整理的摘要');
+  await expect(page.locator('#view .j66r .sm .j66av')).toBeVisible();
 
   await fam(page); await m1(page, '保固補貼紀錄');
-  await expect(page.locator('#view [data-sbst="dn"]')).toHaveCount(2);
-  await expect(page.locator('#view [data-sbst="cu"]')).toContainText('照管專員評估');
-  await expect(page.locator('#view')).toContainText('已轉介 1966，等照管專員到府評估');
+  await expect(page.locator('#view [data-sub1966told]')).toContainText('門市店員說明過：居家無障礙改善、輔具');
   expect(errs).toEqual([]);
 });

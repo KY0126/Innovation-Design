@@ -17,9 +17,9 @@
       </tbody></table></div></div>`;
   }
   function afterRule() {
-    return `<div class="panel" data-s50after="1" style="margin-bottom:14px"><div class="ph">提醒怎麼發 <small>新莊店回饋：保固自動提醒，過保換機與 1966 先由店員看過</small></div><div class="pb"><table><tbody>
+    return `<div class="panel" data-s50after="1" style="margin-bottom:14px"><div class="ph">提醒怎麼發 <small>新莊店回饋：保固自動提醒，過保換機先由店員看過</small></div><div class="pb"><table><tbody>
       <tr><td>保養摘要</td><td>每月最多 1 次，系統自動發</td></tr><tr><td>保固到期</td><td>到期前 30 天、7 天各 1 次，系統自動發</td></tr>
-      <tr><td>過保換機、修理會員</td><td>先進你的待辦，看過再通知家人</td></tr><tr><td>1966 進度、異常關懷</td><td>一律人工聯絡，不發罐頭訊息</td></tr></tbody></table>
+      <tr><td>過保換機、修理會員</td><td>先進你的待辦，看過再通知家人</td></tr><tr><td>異常關懷</td><td>一律人工聯絡，不發罐頭訊息</td></tr><tr><td>長照 1966</td><td>家人問到才說明，提醒家人自己撥；不逐一詢問條件、不轉介、不主動通知</td></tr></tbody></table>
       <div class="mu" style="margin-top:8px">我的深度追蹤 4 戶／上限 40 戶（試點 30～50 戶）</div></div></div>`;
   }
   const Q = [
