@@ -27,7 +27,7 @@ test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九�
   await expect(page.locator('#nav [data-tog]')).toHaveCount(0);
   await expect(page.locator('#nav .n')).toHaveCount(0);
   await expect(page.locator('#nav button[data-tab]')).toHaveCount(38);
-  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '專案管理', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包廠商', '完工驗收', '售後待辦', '報修與客服', '1966 轉介進度', '分群', '活動與文案', '推播規則', '評價回饋', '周邊好禮', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '九大流程成效', '營運儀表板', '服務品質', 'AI 成效', '公式與預測', '趨勢探索', '熱區地圖', '分析工作區', '培訓與認證', '系統設定']);
+  await expect(page.locator('#nav button[data-tab] > span:first-child')).toHaveText(['今日總覽', '待確認清單', '通知', '專案管理', '家庭檔案', '居家評估', '設備與保固', '同意紀錄', '預約', '方案與報價', '訂單', '變更單', '調度板', '工單', '路線', '師傅與外包廠商', '完工驗收', '售後待辦', '報修與客服', '長照 1966 說明紀錄', '分群', '活動與文案', '推播規則', '評價回饋', '周邊好禮', '收款對帳', '業績歸屬與拆帳', '成本與試點成效', '九大流程成效', '營運儀表板', '服務品質', 'AI 成效', '公式與預測', '趨勢探索', '熱區地圖', '分析工作區', '培訓與認證', '系統設定']);
   await expect(page.locator('.side', { hasText: '連結' }).locator('.grp', { hasText: '連結' })).toHaveCount(0);
   // 子頁面從頁內分頁進入，父項維持高亮
   await page.click('#nav [data-tab="wl"]');

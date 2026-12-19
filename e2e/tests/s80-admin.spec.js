@@ -106,7 +106,7 @@ test('責任與權限：系統設定原 5 個分頁都在，第 6 個是責任�
   await page.click('#view .subt [data-tab="rbac"]');
   await expect(page.locator('[data-a80rb]')).toHaveText(['角色定義', 'RACI 責任矩陣', '權限矩陣', '專案管理', '通用規則與待確認']); // S114 加「專案管理」
   await expect(page.locator('#view tbody tr')).toHaveCount(10);
-  await page.click('[data-a80rb="RACI 責任矩陣"]'); await expect(page.locator('#view')).toContainText('在家 AR 量測、拍照'); await expect(page.locator('#view')).toContainText('1966 轉介說明與進度');
+  await page.click('[data-a80rb="RACI 責任矩陣"]'); await expect(page.locator('#view')).toContainText('在家 AR 量測、拍照'); await expect(page.locator('#view')).toContainText('長照 1966 說明（家人問到才說）');
   expect(await page.locator('#view tbody tr:not(.grph)').count()).toBe(21);
   await expect(page.locator('#view thead')).toContainText('家人'); await expect(page.locator('#view .v5a').first()).toBeVisible();
   await page.click('[data-a80rb="權限矩陣"]'); expect(await page.locator('#view tbody tr:not(.grph)').count()).toBe(33); // S114 加 33 專案管理

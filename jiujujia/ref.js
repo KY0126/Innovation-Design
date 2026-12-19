@@ -109,32 +109,24 @@
   J.LOAD.ref = async () => { S.ref = await api('/ref/me'); S.cpns = await api('/home/coupons'); };
 
   // ---------- 保固補貼紀錄 ----------
-  const SUBST = ['家人申請', '門市轉介 1966', '照管專員評估', '核定結果'];
-  function subStep(d) {
-    if (d.ok === '已核准' || d.ok === '不符資格') return 4;
-    if (d.ref) return 3; if (d.req || (d.has && d.has !== '未確認')) return 1; return 0;
-  }
+  // 12/19 1966 只提醒、不轉介（使用者規則）：家人自己撥 1966；門市店員在家人問到時說明，這裡只顯示說明紀錄
   // 12/05 定稿 F_S02_1：跟著目前的家（家列）、保固列有商品圖、補貼進度圈（完成紅實心、正在做空心紅、還沒做灰）
   const pimg = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
-  function ring(n, no) {
-    const done = n >= 4 ? 4 : n === 3 ? 2 : n ? 1 : 0;
-    return `<div class="sbrg" data-sbrg="${done}"><i style="width:${Math.min(done, 3) * 25}%"></i>${SUBST.map((t, i) => { const c = i < done ? (i === 3 && no ? 'no' : 'dn') : i === done ? 'cu' : ''; return `<span class="${c}" data-sbst="${c || 'todo'}"><b>${i + 1}</b><small>${t}</small></span>`; }).join('')}</div>`;
-  }
   V.wsub = () => {
     const bar = J.homeBar ? J.homeBar() : '';
     const W = S.wsub; if (!W) return `${J.hdr('保固補貼紀錄')}${bar}<div class="scroll"><div class="card muted" style="margin-top:12px">載入中…</div></div>`;
-    const w = W.w, d = W.sub || {}, n = subStep(d), on = w.care.length > 0, mn = S.home === 'mine';
+    const w = W.w, d = W.sub || {}, told = d.told, on = w.care.length > 0, mn = S.home === 'mine';
     const pk = (window.JJJPK && window.JJJPK.warranty) || '設備保固 5 年、施工保固 1 年';
     const all = mn ? w.mine : w.parents, dev = all.slice(0, 4), hn = (J.homeName && J.homeName()) || (mn ? '我家' : '長輩家');
     const row = x => `<div class="gi sbdv" style="cursor:default"><img src="${pimg(x.name)}" alt="${esc(x.name)}"><span style="flex:1"><b>${esc(x.name)}</b><span class="muted" style="display:block;font-size:.85em">保固：${esc(x.warranty || '—')}</span></span>${x.repairing ? '<span class="tag">報修中</span>' : x.expired || /過保/.test(x.warranty || '') ? '<span class="tag" style="background:var(--bg);color:var(--muted)">已過保</span>' : '<span class="tag ok">保固中</span>'}</div>`;
-    const res = d.ok === '已核准' ? '已核准，依核定項目到特約單位施作，只付差額' : d.ok === '不符資格' ? '這次不符資格；門市店員會說明其他做法' : n === 3 ? '已轉介 1966，等照管專員到府評估' : n === 1 ? '門市店員已收到，會先打電話跟你確認' : '';
     const care = mn ? '' : `<div class="card sbimg"><img src="pk/p_nightlight.jpg" alt="揪夜安感應夜燈"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>揪夜安設備與施工</b>${on ? '<span class="tag ok">保固中</span>' : '<span class="tag" style="background:var(--bg);color:var(--muted)">安裝後開始</span>'}</div>
         <div class="muted" style="font-size:.86em;margin-top:4px">${esc(pk)}｜由綁定門市負責${on ? '，有問題從「報修與預約到府」找門市店員' : ''}</div></div></div>`;
     const sub = mn ? `<div class="card muted" style="font-size:.88em">長照居家無障礙改善補助是給長輩家的；切到「${esc(((J.homeInfo && J.homeInfo('parents').name) || '長輩家'))}」看申請進度。</div>`
-      : `<div class="card"><div class="sbimg" style="margin:0;padding:0"><img src="pk/p_rail.jpg" alt="床邊扶手"><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>長照居家無障礙改善補助</b>${n === 4 ? `<span class="tag ${d.ok === '已核准' ? 'ok' : ''}">${esc(d.ok)}</span>` : n ? '<span class="tag">申請中</span>' : ''}</div>
-        <div class="muted" style="font-size:.86em;margin-top:4px">扶手、斜坡、止滑等改善；長輩符合長照需要等級（2～8 級）可申請，由 1966 長照專線受理</div></div></div>
-        ${n ? `${ring(n, d.ok === '不符資格')}<div style="font-size:.92em;margin-top:12px">${esc(res)}</div>` : '<button class="btn" data-sub="req" style="margin-top:10px">請門市協助轉介 1966</button>'}
-        <div class="muted" style="font-size:.8em;margin-top:8px">門市店員協助轉介，不代辦、不保證核准；進度由門市店員更新。</div>
+      : `<div class="card"><div class="sbimg" style="margin:0;padding:0"><img src="pk/p_rail.jpg" alt="床邊扶手"><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>長照居家無障礙改善補助</b>${told ? '<span class="tag">門市已說明</span>' : ''}</div>
+        <div class="muted" style="font-size:.86em;margin-top:4px">扶手、斜坡、止滑等改善；長輩符合長照需要等級（2～8 級）可申請，<b>由家人自己撥 1966</b> 長照專線</div></div></div>
+        ${told ? `<div style="font-size:.9em;margin-top:10px" data-sub1966told="1">${esc(String(told.at || d.at || '').slice(5, 10).replace('-', '/'))} 門市店員說明過${(d.items || []).length ? '：' + esc(d.items.join('、')) : ''}</div>` : ''}
+        <button class="btn ghost" data-go="ltc" style="margin-top:10px">準備 1966 申請</button>
+        <div class="muted" style="font-size:.8em;margin-top:8px">揪居家不轉介、不代辦、不保證核准；想了解可以問門市店員。</div>
         <div class="muted" style="font-size:.8em;margin-top:4px" data-sub1966="1">擴展期：全國電子成為特約單位後只付差額（規劃洽談）</div></div>`;
     return `${J.hdr('保固補貼紀錄')}${bar}<div class="scroll">
       <div class="sec">保固</div>${care}
@@ -158,11 +150,6 @@
       try { const d = await api('/ref/enter', { method: 'POST', body: { code: v } }); S.refCodeVal = ''; await J.LOAD.ref(); render(); toast('已輸入' + d.by + '的推薦碼，完成居家評估後送你 $' + d.amount + ' 折價券'); }
       catch (er) { t.disabled = false; toast(er.message); }
       return;
-    }
-    if (t.dataset.sub === 'req') {
-      t.disabled = true;
-      try { await api('/home/subsidy', { method: 'POST' }); await J.LOAD.wsub(); render(); toast('已送給綁定門市，門市店員會打電話跟你確認'); }
-      catch (er) { t.disabled = false; toast(er.message); }
     }
   }, true);
 

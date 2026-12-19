@@ -2,7 +2,7 @@
 // 推薦碼（同業做法整理後的方案 1）：好友輸入推薦碼並完成第一次居家評估，雙方各得一張「揪夜安加裝包折價券」；
 //   金額與每人上限由總部在企業管理端「推薦碼」修改（預設 $300、20 人，示範值），做法同服務包價格。
 //   好友可以輸入家人的推薦碼，也可以輸入校園大使的推薦碼（WZU-0000）；校園大使不拿券，只記在成果裡。
-// 補貼：讀門市店員電腦版「售後 › 補助轉介」已經在存的 subsidies 資料（長照居家無障礙改善補助，1966），家人只多一個「請門市協助轉介」。
+// 補貼：門市店員電腦版的「長照 1966 說明紀錄」（subsidies 資料），門市只提醒、不轉介；家人只看門市說明過什麼（2026/12/19 1966 v2）。
 // 載入順序：store4.js 之後。實用版（JJJ_LIVE）不載入。
 (function () {
   const S = window.JJJSTORE; if (!S || window.JJJ_LIVE) return;
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS coupons (
   }
   const rec = r => ({ id: r.id, name: mask(r.referee_name), at: String(r.at).slice(0, 10).replace(/-/g, '/'), stage: stage(r), mine: !!r.to_referrer, capped: !!r.issued_at && !r.to_referrer });
 
-  // 補貼：門市店員電腦版「補助轉介」的資料（has 長照服務、ref 已轉介 1966、ok 核准狀態），家人只看與申請
+  // 補貼：長照 1966 說明紀錄（told、asked、items、why、by、ai、sent、secs、log；舊的 req／ref／ok 欄位保留不刪）
   const subOf = h => parse((one('SELECT data FROM subsidies WHERE household_id=?', [h]) || {}).data || '{}') || {};
   const subSet = (h, d, by) => run("INSERT OR REPLACE INTO subsidies(household_id,data,updated_by,updated_at) VALUES(?,?,?,datetime('now','localtime'))", [h, JSON.stringify(d), by]);
 
@@ -110,29 +110,39 @@ CREATE TABLE IF NOT EXISTS coupons (
       run("INSERT INTO config(key,value,updated_at) VALUES('ref_rules',?,datetime('now','localtime')) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at", [JSON.stringify(P)]); persist();
       return J({ ok: true, rules: P });
     }],
-    // 保固補貼紀錄：補貼的部分
-    ['GET', /^\/api\/home\/subsidy$/, ['family'], async (u) => { const h = await myHousehold(u); return J({ data: h ? subOf(h) : {} }); }],
-    ['POST', /^\/api\/home\/subsidy$/, ['family'], async (u) => {
-      const h = await myHousehold(u); if (!h) return ERR('找不到家庭', 404);
-      const d = subOf(h); if (d.req) return J({ ok: true, data: d, duplicate: true });
-      d.req = { at: now().slice(0, 16), by: u.name }; subSet(h, d, u.id); persist();
-      return J({ ok: true, data: d });
+    // 保固補貼紀錄：補貼的部分（1966 v2，2026/12/19 使用者「照這樣改」：門市只提醒、不轉介；家人只看門市說明過什麼）
+    ['GET', /^\/api\/home\/subsidy$/, ['family'], async (u) => {
+      const h = await myHousehold(u), d = h ? subOf(h) : {};
+      return J({ data: d.told ? { told: true, at: d.at, items: d.items || [], other: d.other || '', sent: !!d.sent } : {} });
     }],
-    // 門市店員電腦版「售後與待辦」：家人申請的補助轉介（案件頁「驗收與售後 › 補助轉介」是同一份資料）
+    // 門市店員電腦版：長照 1966 說明紀錄（勾選、選單、揪揪說明快照，留 log 給 1966-6 復盤）
     ['GET', /^\/api\/svc\/subsidy$/, ['advisor', 'hq'], (u) => {
       const L = all('SELECT s.household_id AS hid, s.data, s.updated_at, h.elder_name, h.store, o.name AS owner FROM subsidies s JOIN households h ON h.id=s.household_id LEFT JOIN users o ON o.id=h.owner_id ORDER BY s.updated_at DESC')
-        .filter(r => !u.store || r.store === u.store).map(r => ({ hid: r.hid, household: r.elder_name + '家', owner: r.owner, store: r.store, d: parse(r.data) || {}, at: r.updated_at })).filter(r => r.d.req || r.d.ref || (r.d.ok && r.d.ok !== '待評估'));
-      return J({ items: L });
+        .filter(r => !u.store || r.store === u.store).map(r => ({ hid: r.hid, household: r.elder_name + '家', owner: r.owner, store: r.store, d: parse(r.data) || {}, at: r.updated_at })).filter(r => r.d.told || (r.d.log && r.d.log.length));
+      // 12/19 1966-5：說明人員選單用同門市的門市店員（門市有班表後改帶值班的人）
+      const staff = all("SELECT id, name FROM users WHERE role='advisor' AND (? IS NULL OR store=?) ORDER BY id", [u.store || null, u.store || null]);
+      return J({ items: L, staff });
     }],
     ['POST', /^\/api\/svc\/subsidy$/, ['advisor', 'hq'], (u, m, b) => {
       const h = +b.hid, r = one('SELECT store FROM households WHERE id=?', [h]); if (!r) return ERR('找不到家庭', 404);
       if (u.store && r.store !== u.store) return ERR('沒有權限', 403);
-      const d = subOf(h), T = { ref: '門市已協助轉介 1966，等照管專員到府評估', ok: '長照居家無障礙改善補助已核准', no: '這次長照補助不符資格，門市店員會說明其他做法' };
-      if (!T[b.a]) return ERR('不支援的動作', 400);
-      if (b.a === 'ref') d.ref = true; else { if (!d.ref) return ERR('要先轉介 1966', 400); d.ok = b.a === 'ok' ? '已核准' : '不符資格'; }
-      subSet(h, d, u.id);
-      try { run('INSERT INTO notifications(household_id,audience,channel,kind,title,body,link,created_at) VALUES(?,?,?,?,?,?,?,?)', [h, 'owner', 'App', 'svc', T[b.a], '進度在會員中心「保固補貼紀錄」', 'wsub', now()]); } catch (e) { }
-      persist(); return J({ ok: true, data: d });
+      if (b.a !== 'told') return ERR('不支援的動作', 400);
+      const s = (v, n) => typeof v === 'string' ? v.replace(/09\d{2}[- ]?\d{3}[- ]?\d{3}/g, '［電話］').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '［Email］').replace(/[A-Z][12]\d{8}/g, '［身分證］').trim().slice(0, n) : '';
+      const ITEMS = ['居家無障礙改善', '輔具', '照顧服務', '喘息服務', '交通接送', '其他'];
+      const WHY = ['長輩跌倒過', '行動變慢', '剛出院回家', '照顧的人忙不過來', '想省改善的錢', '先了解看看'];
+      const items = (Array.isArray(b.items) ? b.items : []).filter(x => ITEMS.includes(x)).filter((x, i, a) => a.indexOf(x) === i);
+      // 說明人員：要是同店的門市店員，沒傳或不符就用登入者
+      const p = b.by != null && one("SELECT id,name,store,role FROM users WHERE id=? AND role IN ('advisor','hq')", [+b.by]);
+      const by = p && (!r.store || !p.store || p.store === r.store) ? { id: p.id, name: p.name } : { id: u.id, name: u.name };
+      const ai = b.ai && typeof b.ai === 'object' ? { say: s(b.ai.say, 400), qa: (Array.isArray(b.ai.qa) ? b.ai.qa : []).slice(0, 5).map(x => ({ q: s(x && x.q, 300), t: s(x && x.t, 300), via: x && x.via === 'gemini' ? 'gemini' : 'rule' })).filter(x => x.q) } : null;
+      const rec = {
+        told: b.told !== false, asked: !!b.asked, items, other: items.includes('其他') ? s(b.other, 40) : '',
+        why: WHY.includes(b.why) ? b.why : '', by, ai, sent: !!b.sent,
+        secs: Math.max(0, Math.min(3600, Math.round(+b.secs || 0))), at: now().slice(0, 16), rec_by: { id: u.id, name: u.name },
+      };
+      const d = subOf(h), log = (Array.isArray(d.log) ? d.log : []).concat([rec]).slice(-20);
+      const out = Object.assign(d, rec, { log }); subSet(h, out, u.id); persist();
+      return J({ ok: true, data: out });
     }],
   ], () => {
     // 示範資料：陳小姐（chen）推薦過 2 位已完成居家評估的好友與 1 位剛預約的好友；李小姐（li）有推薦碼，給陳小姐輸入試走

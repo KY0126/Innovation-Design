@@ -3,7 +3,7 @@
 <head>
 <script src="g20.js?v=20261219g20"></script><script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261219g20"></script>
-<script src="store.js?v=20261209u"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96b"></script><script src="store3.js?v=20261217s96b"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261214all"></script><script src="store6.js?v=20261205a"></script>
+<script src="store.js?v=20261209u"></script><script src="store2.js?v=20261214s63"></script><script src="jiujiu-kb.js?v=20261217s96b"></script><script src="store3.js?v=20261217s96b"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261219j66"></script><script src="store6.js?v=20261205a"></script>
 <script src="planmap.js?v=20261202a"></script>
 <script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261214s62"></script><script src="store13.js?v=20261217s93b"></script><script src="store14.js?v=20261218s111"></script><script src="store113.js?v=20261218s113b"></script><script src="sync.js?v=20261218s113b"></script><script src="s112.js?v=20261218s112"></script><script src="dims.js?v=20261218s111b"></script><script src="phase.js?v=20261205p"></script><script src="xpdesk.js?v=20261217s96b"></script>
 <meta charset="utf-8">
@@ -164,7 +164,7 @@ const OPTS={
 const SEL=window.JJJ_LIVE?{}:{[DEF()]:{'走道':[1],'浴室':[0],'浴室門':[1]}},QUO={},SUB={},CH={};let HO=[],DR=[];
 // S57（12/13）：報價時折抵的折價券（推薦好友券等；store12.js）。同一類每筆最多用一張，預設套用最划算的一張
 const CPQ={},CPOFF={};const cpBest=hid=>(CPQ[hid]||[]).filter(c=>c.status==='可使用').sort((a,b)=>b.amount-a.amount||a.id-b.id)[0]||null;
-const save=()=>{const hid=ST.hid;api('/advisor/selections/'+hid,{method:'PUT',body:{sel:SEL[hid]||{}}}).catch(()=>{});api('/advisor/subsidy/'+hid,{method:'PUT',body:{data:SUB[hid]||{}}}).catch(()=>{})};
+const save=()=>{const hid=ST.hid;api('/advisor/selections/'+hid,{method:'PUT',body:{sel:SEL[hid]||{}}}).catch(()=>{});/* 12/19：1966 說明紀錄改走 POST /api/svc/subsidy（s1966.js），不再整筆 PUT，免得蓋掉 log */0};
 async function loadStore(){
  await Promise.all(IDS().map(async id=>{const [s,q,b,c]=await Promise.all([api('/advisor/selections/'+id),api('/advisor/quotes/'+id),api('/advisor/subsidy/'+id),api('/advisor/choices/'+id)]);if(s.sel)SEL[id]=s.sel;QUO[id]=q.quotes||[];SUB[id]=b.data||{};CH[id]=c.state||{};if(!window.JJJ_LIVE)try{CPQ[id]=(await api('/advisor/coupons/'+id)).coupons||[]}catch(e){CPQ[id]=[]}}));
  const [h,d]=await Promise.all([api('/advisor/handoffs'),api('/advisor/drafts')]);HO=h.handoffs||[];DR=d.drafts||[]}
@@ -390,13 +390,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cdfok],[data-cdfno]');if(!b||b.disabled)return;const id=b.dataset.cdfok||b.dataset.cdfno,ok=!!b.dataset.cdfok,hid=+b.dataset.hid;b.disabled=true;
  api('/advisor/diffs/'+id,{method:'POST',body:{action:ok?'approve':'reject'}}).then(async d=>{if(d&&d.household_id)ST.plans[d.household_id]=d;else if(hid)ST.plans[hid]=await api('/advisor/plan/'+hid);try{ST.home=await api('/advisor/home')}catch(x){}render()}).catch(x=>{b.disabled=false;console.warn(x)})});
-function tAfter(p){const hid=p.household_id,s=SUB[hid]||{};const rq=(ST.todos.requests||[]).filter(r=>r.household===p.household);
- return `${diffPanel(p.diffs)}<div class="grid"><div class="panel"><div class="ph">補助轉介 <small>長照居家無障礙改善補助</small></div><div class="pb">
- ${s.req?`<div class="item"><span class="t">家人在 App 申請協助轉介<div class="s">${esc(s.req.by||'')}｜${esc(s.req.at||'')}</div></span><span class="tag am">待門市聯絡</span></div>`:''}
- <div class="item"><span class="t">長輩是否已有長照服務</span><select data-sub="has" aria-label="是否已有長照服務"><option ${s.has==='未確認'||!s.has?'selected':''}>未確認</option><option ${s.has==='有'?'selected':''}>有</option><option ${s.has==='沒有'?'selected':''}>沒有</option></select></div>
- <div class="item"><span class="t">已轉介 1966</span><input type="checkbox" data-sub="ref" ${s.ref?'checked':''} aria-label="已轉介 1966"></div>
- <div class="item"><span class="t">核准狀態</span><select data-sub="ok" aria-label="核准狀態"><option ${!s.ok||s.ok==='待評估'?'selected':''}>待評估</option><option ${s.ok==='已核准'?'selected':''}>已核准</option><option ${s.ok==='不符資格'?'selected':''}>不符資格</option></select></div>
- <p class="mu sm">門市店員協助轉介，不代辦、不保證核准；需事前核准的工程，核准前不派工。</p></div></div>
+function tAfter(p){const hid=p.household_id;const rq=(ST.todos.requests||[]).filter(r=>r.household===p.household);
+ return `${diffPanel(p.diffs)}<div class="grid">${window.J66&&!window.JJJ_LIVE?window.J66.panel(hid):''}
  <div class="panel"><div class="ph">驗收、保固與後續需求</div><div class="pb">${rq.map(r=>`<div class="item"><span class="t"><b>${esc(r.kind)}</b><div class="s">${esc(r.when)}｜${esc(r.note)}</div></span><span class="tag am">${esc(r.status)}</span></div>`).join('')||'<div class="mu">目前沒有售後需求。</div>'}
  <div class="item"><span class="t">設備保固</span><span class="tag gray">依商品保固</span></div><div class="item"><span class="t">師傅施工保固</span><span class="tag gray">完工起 1 年</span></div></div></div></div>`}
 function vProd(){ST.hid=ST.hid||(window.JJJ_LIVE?IDS()[0]:DEF());return `<div class="note" style="margin-bottom:12px">${window.JJJ_LIVE?'以本門市第一個案件為例':'以林媽媽家為例'}；實際操作請從「案件管理」進入個案。</div>${tProd()}<div style="height:12px"></div>${tOpt(ST.plans[3])}`}
@@ -429,7 +424,7 @@ const G=[['wb',null,'店員工作台','首頁直接列出今天要做的事：�
  ['case',5,'整合報價','一張報價整合設備、安裝與施工師傅；待估價項目不套用示範價格，送出後保留版本。'],
  ['case',6,'長輩確認','長輩本人到門市確認才成交；影像確認版需書面同意。'],
  ['case',7,'工單與排程','施工師傅先做需要動工的項目，師傅再安裝設備，前置未完成就等待。'],
- ['case',8,'驗收與售後','記錄補助轉介 1966、核准狀態、保固與後續需求。導覽到這裡結束，可以自由操作。']];
+ ['case',8,'驗收與售後','家人問到長照補助時，勾選、選單當場記好長照 1966 說明；也記保固與後續需求。導覽到這裡結束，可以自由操作。']];
 function guide(i){let g=document.getElementById('guide');if(i>=G.length){if(g)g.remove();return}const [v,tab,h,d]=G[i];
  if(v==='case'){ST.view='case';ST.hid=window.JJJ_LIVE?(IDS()[0]||0):DEF();ST.tab=tab}else ST.view=v;render();
  if(!g){g=document.createElement('div');g.id='guide';document.body.appendChild(g)}
@@ -453,8 +448,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 (window.JJJ_LIVE?window.JJJLIVEREADY:Promise.resolve()).then(boot).catch(e=>{document.getElementById('view').textContent='載入失敗：'+e.message});
 })();
 </script>
-<script src="course-data.js?v=20261214rv"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261217s96b"></script><script src="fs-adv.js?v=20261217s93b"></script><script src="sub-adv.js?v=20261204a"></script><script src="diag-adv.js?v=20261205a"></script>
-<script src="guide.js?v=20261219g2"></script><script src="s50d.js?v=20261213d"></script><script src="visit-staff.js?v=20261219g20"></script><script src="s61d.js?v=20261213a"></script>
+<script src="course-data.js?v=20261214rv"></script><script src="course.js?v=20261207s"></script><script src="svcpk.js?v=20261217s96b"></script><script src="fs-adv.js?v=20261217s93b"></script><script src="s1966.js?v=20261219j66"></script><script src="sub-adv.js?v=20261219j66"></script><script src="diag-adv.js?v=20261205a"></script>
+<script src="guide.js?v=20261219g2"></script><script src="s50d.js?v=20261219j66"></script><script src="visit-staff.js?v=20261219g20"></script><script src="s61d.js?v=20261213a"></script>
 <script src="s85.js?v=20261217s92"></script>
 </body>
 </html>

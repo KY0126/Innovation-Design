@@ -11,7 +11,7 @@
     ['家庭與客戶', [['家庭檔案', 'hh'], ['居家評估', 'hassess'], ['設備與保固', 'hequip'], ['同意紀錄', 'hconsent']]],
     ['銷售與方案', [['預約', 'book'], ['方案與報價', 'pkp'], ['訂單', 'svc'], ['變更單', 'chg']]],
     ['派工與施工', [['調度板', 'bk'], ['工單', 'wo'], ['路線', 'ops'], ['師傅與外包廠商', 'partner'], ['完工驗收', 'accept']]],
-    ['售後關心', [['售後待辦', 'after'], ['報修與客服', 'cs'], ['1966 轉介進度', 'ph1966']]],
+    ['售後關心', [['售後待辦', 'after'], ['報修與客服', 'cs'], ['長照 1966 說明紀錄', 'ph1966']]],
     ['行銷與成長', [['分群', 'seg'], ['活動與文案', 'kidkpi'], ['推播規則', 'push'], ['評價回饋', 'wl'], ['周邊好禮', 'stamp']]],
     ['營運與財務', [['收款對帳', 'pay'], ['業績歸屬與拆帳', 'split'], ['成本與試點成效', 'kpi']]],
     ['數據分析', [['營運儀表板', 'dash'], ['服務品質', 'qual'], ['AI 成效', 'aieff'], ['公式與預測', 'formula'], ['趨勢探索', 'trend'], ['熱區地圖', 'heat'], ['分析工作區', 'ws']]],
@@ -76,7 +76,7 @@ tr.grph td{background:var(--head);font-weight:700;color:var(--ink)}
     const { V, TABS, SUB, PARENT, LD, LIVE, NAVN, esc: E, api, toast, hqRender, liveRender, SHORT } = X;
     // ---- 分頁登記 ----
     const addT = (k, n) => { if (!TABS.some(t => t[0] === k)) TABS.push([k, n, 0]); if (!LIVE.includes(k)) LIVE.push(k); };
-    [['notif', '通知'], ['hassess', '居家評估'], ['hequip', '設備與保固'], ['hconsent', '同意紀錄'], ['book', '預約'], ['chg', '變更單'], ['accept', '完工驗收'], ['after', '售後待辦'], ['ph1966', '1966 轉介進度'], ['seg', '分群'], ['push', '推播規則'], ['stamp', '周邊好禮'], ['pay', '收款對帳'], ['split', '業績與分潤'], ['dash', '營運儀表板'], ['qual', '服務品質'], ['aieff', 'AI 成效'], ['train', '培訓與認證'], ['load', '負荷分析'], ['adkar', 'ADKAR 導入'], ['rbac', '責任與權限'], ['wotoday', '今日工單']].forEach(([k, n]) => addT(k, n));
+    [['notif', '通知'], ['hassess', '居家評估'], ['hequip', '設備與保固'], ['hconsent', '同意紀錄'], ['book', '預約'], ['chg', '變更單'], ['accept', '完工驗收'], ['after', '售後待辦'], ['ph1966', '長照 1966 說明紀錄'], ['seg', '分群'], ['push', '推播規則'], ['stamp', '周邊好禮'], ['pay', '收款對帳'], ['split', '業績與分潤'], ['dash', '營運儀表板'], ['qual', '服務品質'], ['aieff', 'AI 成效'], ['train', '培訓與認證'], ['load', '負荷分析'], ['adkar', 'ADKAR 導入'], ['rbac', '責任與權限'], ['wotoday', '今日工單']].forEach(([k, n]) => addT(k, n));
     const T = k => TABS.find(t => t[0] === k);
     const ren = (k, n) => { const t = T(k); if (t) t[1] = n; };
     ren('live', '今日總覽'); ren('appr', '待確認清單'); ren('kpi', '試點成效'); ren('hh', '家庭檔案'); ren('pkp', '服務包價格');
@@ -230,7 +230,7 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
     V.aieff = () => { const D = LD.ai80; if (!D) return '<div class="panel pb c-mu">載入中…</div>'; const s = D.stats; const lab = { adopt: '採用', modify: '修改後採用', reject: '不採用' }; return `<section class="lk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['AI 建議（已決定）', s.total], ['採用', s.adopt], ['修改後採用', s.modify], ['不採用', s.reject]].map(([l, n]) => `<div class="panel kpi" style="padding:16px"><div class="l">${l}</div><div class="n">${n}</div></div>`).join('')}</section><div class="panel"><div class="ph">AI 建議與人的決定 <small>揪揪只建議，決定一律由人；紀錄存在 ai_suggestions</small></div><div style="overflow-x:auto"><table class="wide"><thead><tr><th>來源</th><th>種類</th><th>對象</th><th>決定</th><th>最後內容</th><th>決定者</th><th class="r">決定時間</th></tr></thead><tbody>${D.items.map(x => `<tr><td>${E(x.source)}</td><td>${E(x.kind)}</td><td class="id">${E(x.target)}</td><td><span class="badge ${x.decision === 'reject' ? 'c-mu' : 'c-ok'}">${E(lab[x.decision] || x.decision || '')}</span></td><td>${E(x.final_value || '—')}</td><td>${E(x.decided_by || '')}</td><td class="r">${E((x.decided_at || '').slice(5, 16))}</td></tr>`).join('') || '<tr><td colspan="7" class="c-mu">還沒有紀錄。到「待確認清單」、「調度板」或「系統設定 › 常見問題」按採用或不採用，這裡就會出現。</td></tr>'}</tbody></table></div></div>`; };
 
     // ---- 擴展期尚未開放的頁 ----
-    const soon = { ph1966: ['1966 轉介進度', '長照 1966 轉介說明與進度；企劃維護資料庫，標明不代辦', '試點先由門市店員口頭說明；進度在「家庭檔案」同意紀錄旁記錄'], seg: ['分群', '依家庭階段分群，只看統計，不匯名單', '試點先看「今日總覽」的服務漏斗'], push: ['推播規則', '保養到期、換機評估、心願達標通知的版本與規則', '試點的通知規則在「系統設定」的關懷判斷規則'], stamp: ['周邊好禮', '揪居家周邊好禮兌換與回家積木點數', '試點的點數與留言在「評價回饋」底下的「點數與留言」'], pay: ['收款對帳', '門市日結與差異對帳（財務角色）', '試點付款由 POS 同步，訂單在「訂單」查看'], train: ['培訓與認證', '門市店員居安規劃認證、師傅揪夜安認證與課程', '認證資料取自教育訓練系統（示意）'] };
+    const soon = { ph1966: ['長照 1966 說明紀錄', '家人問到時門市說明長照 1966；不轉介、不代辦', '試點先由門市店員口頭說明；進度在「家庭檔案」同意紀錄旁記錄'], seg: ['分群', '依家庭階段分群，只看統計，不匯名單', '試點先看「今日總覽」的服務漏斗'], push: ['推播規則', '保養到期、換機評估、心願達標通知的版本與規則', '試點的通知規則在「系統設定」的關懷判斷規則'], stamp: ['周邊好禮', '揪居家周邊好禮兌換與回家積木點數', '試點的點數與留言在「評價回饋」底下的「點數與留言」'], pay: ['收款對帳', '門市日結與差異對帳（財務角色）', '試點付款由 POS 同步，訂單在「訂單」查看'], train: ['培訓與認證', '門市店員居安規劃認證、師傅揪夜安認證與課程', '認證資料取自教育訓練系統（示意）'] };
     Object.entries(soon).forEach(([k, [n, d, alt]]) => { V[k] = () => `<div class="panel"><div class="ph">${n} <span class="badge c-mu">功能擴展中，敬請期待</span></div><div class="pb"><p style="margin:0 0 8px">${d}。</p><p class="c-mu" style="margin:0">試點期先不開放這一頁。${alt}。</p></div></div>`; });
     V.rbac = () => A.rbacView();
     if (A.initDP) A.initDP(X);
