@@ -50,6 +50,10 @@
 #s115dr{position:fixed;top:0;right:0;bottom:0;width:min(560px,92vw);background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.18);z-index:60;display:flex;flex-direction:column}
 #s115dr .hd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}#s115dr .bd{overflow:auto;padding:8px 16px 16px;flex:1}
 .s115 .dv{display:grid;grid-template-columns:90px 1fr 1fr 64px;align-items:center;gap:0;font-size:13px;margin:5px 0}.s115 .dv .l{height:14px;display:flex;justify-content:flex-end;border-right:1px solid #999}.s115 .dv .r{height:14px;border-left:0}
+.s115ins .iks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.s115ins .ik{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.s115ins .ik .c-mu{font-size:12px}.s115ins .iv{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.s115ins .id{font-size:12.5px}
+.s115ins .isay{display:flex;gap:12px;align-items:flex-start;background:#faf6fb;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}.s115ins .isay img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #e5dfe7}
+.s115ins .ih{font-size:13px;font-weight:700;margin:6px 0}.s115ins .idv{font-variant-numeric:tabular-nums;font-size:13.5px}.s115ins .idv th{font-weight:600;white-space:nowrap}.s115ins .idv thead th{font-size:12px;color:#888;font-weight:500}.s115ins .idv .r{text-align:right}.s115ins .idv .c{text-align:center}.s115ins .idv .sep{border-left:1px solid #eee}
+.s115ins .idv td.bar,.s115ins .idv th.bar{min-width:220px;width:40%;background:transparent!important}.s115ins .idv th.bar{display:table-cell}.s115ins .idv th.bar span{display:inline-block;width:50%}.s115ins .idv th.bar span+span{text-align:right}.s115ins .idv td.bar span{display:inline-flex;width:50%;height:12px;vertical-align:middle}.s115ins .idv td.bar .l{justify-content:flex-end}.s115ins .idv td.bar .rr{border-left:1.5px solid #cfc6d3}.s115ins .idv td.bar i{display:block;height:12px}.s115ins .idv td.bar .l i{border-radius:3px 0 0 3px}.s115ins .idv td.bar .rr i{border-radius:0 3px 3px 0}
 .s115 .hb2{display:grid;grid-template-columns:150px 1fr 120px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.s115 .hb2 .tr{background:#f1eef2;border-radius:4px;height:12px}.s115 .hb2 i{display:block;height:12px;border-radius:4px;background:#8a46a8}`);
   const top10 = (key, L) => { const q = (S.q[key] || '').trim(); const F = q ? L.filter(x => String(x).includes(q)) : L; return { L: S.all[key] ? F : F.slice(0, 10), n: F.length, more: !S.all[key] && F.length > 10 }; };
   const tbar = (key, n, more) => `<div class="tb"><input class="fld" placeholder="搜尋" data-s115-q="${key}" value="${esc(S.q[key] || '')}"><span class="c-mu" style="font-size:12.5px">${S.all[key] || !more ? `共 ${n} 列` : `前 10／${n} 列`}</span>${n > 10 ? `<button class="b" data-s115-all="${key}">${S.all[key] ? '只看前 10' : '看全部'}</button>` : ''}</div>`;
@@ -79,6 +83,81 @@
   const sortKeys = (dim, ks) => ['year', 'q', 'm'].includes(dim) ? ks.sort() : ks;
   const NEXT = { type: 'tag', year: 'q', q: 'm' };
 
+  // ---------- 12/19 揪揪洞察（類 Google PMAX 洞察）：近 90 天和前 90 天比，哪一類帶動變化 ----------
+  // 數字全由規則算；揪揪的說明與「建議下一支素材」先用規則產生，之後接 Gemini 只負責把同一份數字說得更好懂（要改 C13 才能送雲端）。
+  const UPC = '#D20A3C', DNC = '#0a8a4a', AV = 'home/tour/67_導覽_揪揪頭像_v1.jpg', D90 = 90 * 864e5;
+  const pct = (c, p) => p ? Math.round((c - p) / p * 100) : 0;
+  const chg = d => d === 0 ? '<b style="color:#888">持平</b>' : `<b style="color:${d > 0 ? UPC : DNC}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}%</b>`;
+  const say = d => d > 0 ? `多了 ${d}%` : d < 0 ? `少了 ${-d}%` : '差不多';
+  const agg = L => { const s = L.reduce((a, r) => a + (r.v.views || 0), 0); return { n: L.length, s, a: L.length ? s / L.length : 0, top: L.reduce((m, r) => !m || (r.v.views || 0) > (m.v.views || 0) ? r : m, null) }; };
+  const insight = () => {
+    if (!D) return null;
+    const all = fact().filter(r => S.ad[r.ad]); if (!all.length) return null;
+    const t = r => Date.parse(r.v.at), last = Math.max(...all.map(t));
+    const cur = all.filter(r => t(r) > last - D90), prv = all.filter(r => t(r) <= last - D90 && t(r) > last - 2 * D90);
+    if (!cur.length || !prv.length) return null;
+    const C = agg(cur), P = agg(prv);
+    const cats = [...new Set(cur.concat(prv).map(r => r.cat))].map(k => { const c = agg(cur.filter(r => r.cat === k)), p = agg(prv.filter(r => r.cat === k)); return { k, c, p, d: c.s - p.s }; }).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    return { all, last, cur, prv, C, P, cats };
+  };
+  // 掉的原因：數量變多但平均低的類別、前期有爆款這期沒有的類別
+  const why = I => {
+    const { C, P, cats } = I, out = [];
+    const grew = cats.filter(x => x.c.n - x.p.n >= 3 && x.c.a < P.a).sort((a, b) => (b.c.n - b.p.n) - (a.c.n - a.p.n)).slice(0, 2);
+    const lost = cats.find(x => x.p.top && (x.p.top.v.views || 0) >= 1e6 && !(x.c.top && (x.c.top.v.views || 0) >= 1e6));
+    if (C.n !== P.n) out.push(`影片從 ${P.n} 支${C.n > P.n ? '增加' : '減少'}到 ${C.n} 支`);
+    if (grew.length) out.push(`多出來的大多是${grew.map(x => `${x.k}（${x.c.n} 支，平均 ${wan(Math.round(x.c.a))}）`).join('和')}`);
+    if (lost) out.push(`前 90 天${lost.k}有 1 支破百萬（${wan(lost.p.top.v.views)}），這期沒有`);
+    const star = cats.filter(x => x.c.n >= 2 && x.c.a > C.a).sort((a, b) => b.c.a - a.c.a)[0];
+    return { out, grew, lost, star };
+  };
+  const insPanel = () => {
+    const I = insight(); if (!I) return '';
+    const { C, P, cats, last } = I, W = why(I);
+    const head = `總觀看${say(pct(C.s, P.s))}，每支平均${pct(C.a, P.a) < 0 ? `<b>${say(pct(C.a, P.a))}</b>` : say(pct(C.a, P.a))}。`;
+    const line = head + (W.out.length ? W.out.join('；') + '。' : '') + (W.star ? `${W.star.k}這期 ${W.star.c.n} 支、平均 ${wan(Math.round(W.star.c.a))}，是這期的亮點。` : '');
+    const rows = cats.slice(0, 5), mx = Math.max(1, ...rows.map(r => Math.abs(r.d)));
+    const td = (n, a, b) => `<td class="r${b ? ' sep' : ''}">${n} 支</td><td class="r">${n ? wan(Math.round(a)) : '—'}</td>`;
+    const kpi = (lab, v, d) => `<div class="ik"><div class="c-mu">${lab}</div><div class="iv">${v}</div><div class="id">${chg(d)}　比前 90 天</div></div>`;
+    return `<div class="panel s115ins" style="margin-bottom:12px"><div class="ph">揪揪洞察｜YouTube 近 90 天和前 90 天比 <small>資料到 ${new Date(last + 8 * 3600e3).toISOString().slice(0, 10)}；${S.ad.推估廣告 ? '含' : '不含'}推估廣告；數字依規則計算，揪揪只負責說明與建議</small></div><div class="pb">
+<div class="iks">${kpi('總觀看', wan(C.s), pct(C.s, P.s))}${kpi('影片數', C.n + ' 支', pct(C.n, P.n))}${kpi('每支平均觀看', wan(Math.round(C.a)), pct(C.a, P.a))}</div>
+<div class="isay"><img src="${AV}" alt="揪揪"><div><b>揪揪：</b>${line}</div></div>
+<div class="ih">哪一類帶動變化</div><div style="overflow:auto"><table class="t idv"><thead><tr><th rowspan="2">商品種類</th><th rowspan="2" class="bar"><span style="color:${DNC}">減少</span><span style="color:${UPC}">增加</span></th><th rowspan="2" class="r">總觀看增減</th><th colspan="2" class="c sep">前 90 天</th><th colspan="2" class="c sep">近 90 天</th></tr><tr><th class="r sep">支數</th><th class="r">平均觀看</th><th class="r sep">支數</th><th class="r">平均觀看</th></tr></thead><tbody>
+${rows.map(r => `<tr><th scope="row">${esc(r.k)}</th><td class="bar"><span class="l">${r.d < 0 ? `<i style="width:${Math.abs(r.d) / mx * 100}%;background:${DNC}"></i>` : ''}</span><span class="rr">${r.d > 0 ? `<i style="width:${r.d / mx * 100}%;background:${UPC}"></i>` : ''}</span></td><td class="r"><b style="color:${r.d >= 0 ? UPC : DNC}">${r.d >= 0 ? '+' : '−'}${wan(Math.abs(r.d))}</b></td>${td(r.p.n, r.p.a, 1)}<td class="r sep">${r.c.n} 支</td><td class="r" style="font-weight:700">${r.c.n ? wan(Math.round(r.c.a)) : '—'}</td></tr>`).join('')}</tbody></table></div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="b" data-s115-ins="why" style="font-weight:700">${pct(C.a, P.a) < 0 ? '為什麼掉？問揪揪' : '為什麼變了？問揪揪'}</button><button class="b" data-s115-ins="next">建議下一支素材</button><button class="b" data-s115-ins="top">看這期前 3 支</button></div></div></div>`;
+  };
+  const insThru = () => { if (!S.insTop) return ''; const I = insight(); if (!I) return ''; const rs = I.cur.slice().sort((x, y) => (y.v.views || 0) - (x.v.views || 0)).slice(0, 3); return drawer('近 90 天觀看前 3 支', '依觀看排序；點標題開 YouTube', rs.map(r => Object.assign({ cat: r.cat }, r.v))); };
+  // 建議下一支素材：主題、標題、hashtag、拍法、何時發都從逐支影片算
+  const nextIdea = I => {
+    const W = why(I), all = I.all;
+    const REAL = x => !/多種商品|沒介紹商品/.test(x.k); // 建議主題只挑真的商品種類
+    const topic = I.cats.filter(x => REAL(x) && x.c.n >= 2).sort((a, b) => b.c.a - a.c.a)[0] || I.cats.filter(x => REAL(x) && x.c.n).sort((a, b) => b.c.a - a.c.a)[0] || I.cats[0];
+    const inCat = all.filter(r => r.cat === topic.k);
+    const avg = L => L.length ? L.reduce((a, r) => a + (r.v.views || 0), 0) / L.length : 0;
+    const qa = avg(all.filter(r => /[？?]/.test(r.v.title || ''))), na = avg(all.filter(r => !/[？?]/.test(r.v.title || '')));
+    const tg = {}; inCat.forEach(r => r.tags.forEach(h => { (tg[h] = tg[h] || []).push(r.v.views || 0); }));
+    const tags = Object.entries(tg).filter(([, v]) => v.length >= 2).map(([h, v]) => [h, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    const best = inCat.slice().sort((x, y) => (y.v.views || 0) - (x.v.views || 0)).slice(0, 5); const dc = {}; best.forEach(r => { dc[r.dur] = (dc[r.dur] || 0) + 1; }); const dur = Object.entries(dc).sort((a, b) => b[1] - a[1])[0];
+    const WK = '日一二三四五六', sl = {}; all.forEach(r => { const d = new Date(Date.parse(r.v.at) + 8 * 3600e3); const k = d.getUTCDay() + '|' + Math.floor(d.getUTCHours() / 3) * 3; (sl[k] = sl[k] || []).push(r.v.views || 0); });
+    const when = Object.entries(sl).filter(([, v]) => v.length >= 3).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1])[0];
+    const [wd, hr] = when ? when[0].split('|').map(Number) : [null, null];
+    return { topic, title: qa > na ? `用問句，例如「${topic.k.replace(/（.*）/, '')}怎麼選？門市店員教你看 3 個重點」（問句標題平均 ${wan(Math.round(qa))}，其他 ${wan(Math.round(na))}）` : `20 字內直接寫商品與好處（問句標題平均 ${wan(Math.round(qa))}，沒有比較高）`,
+      tags, dur: dur ? dur[0] : '60 秒內', when: when ? `週${WK[wd]} ${hr}～${hr + 3} 點（照「什麼時候發」熱圖，這個時段平均觀看 ${wan(Math.round(when[1]))} 最高）` : '照「什麼時候發」熱圖，挑觀看最高的時段', best };
+  };
+  (A.biHooks = A.biHooks || []).push(s => {
+    if (!/每支平均|為什麼掉|為什麼變|下一支|素材/.test(s)) return null;
+    const I = insight(); if (!I) return null;
+    const ev = `依據：全國電子 YouTube 逐支影片 ${f(I.all.length)} 支｜近 90 天 ${I.C.n} 支、前 90 天 ${I.P.n} 支｜商品種類依標題規則｜${S.ad.推估廣告 ? '含' : '不含'}推估廣告`;
+    if (/下一支|素材/.test(s)) {
+      const N = nextIdea(I);
+      const subs = [`主題：${N.topic.k}`, `hashtag：${N.tags.join(' ') || '沿用品牌口號'}`, `拍法：${N.dur}，門市店員示範加使用前後對照`, `何時發：${N.when.replace(/（.*）/, '')}`];
+      return [`<b>建議下一支素材</b><div style="margin-top:6px;line-height:1.75">・<b>主題</b>：${esc(N.topic.k)}（這期 ${N.topic.c.n} 支，平均 ${wan(Math.round(N.topic.c.a))}，整體平均 ${wan(Math.round(I.C.a))}）<br>・<b>標題</b>：${esc(N.title)}<br>・<b>hashtag</b>：${esc(N.tags.join(' ') || '這類影片少用 hashtag，先沿用品牌口號')}<br>・<b>拍法</b>：${esc(N.dur)}，門市店員示範加使用前後對照（這類觀看前 5 支最多是這個長度）<br>・<b>何時發</b>：${esc(N.when)}</div>`,
+        ev + `｜參考這類觀看最高的「${(N.best[0] && N.best[0].v.title || '').slice(0, 18)}…」`, `<button class="b" data-s115-pm="${esc(JSON.stringify({ n: `YouTube 素材：${N.topic.k}`, s: subs }))}">轉給行銷（專案管理）</button>`];
+    }
+    const W = why(I), d = pct(I.C.a, I.P.a);
+    const body = (d < 0 ? `每支平均${say(d)}。` : `每支平均${say(d)}。`) + (W.out.length ? W.out.join('；') + '。' : '') + (W.lost && d < 0 ? '爆款一支就能拉高整期平均，所以這期影片變多、平均反而變低。' : '') + (W.star ? `表現最好的是${W.star.k}（平均 ${wan(Math.round(W.star.c.a))}），可以多拍。` : '');
+    return [body, ev];
+  });
   const ytView = () => {
     const all = fact(), rows = filt(all);
     const rd = S.row, cd = S.col;
@@ -146,9 +225,9 @@
 <div class="note" style="margin:10px 0 4px">欄</div>${[['year', '年'], ['ad', '自然／廣告'], ['', '不分欄']].map(([k, n]) => `<button class="fld2 ${S.col === k ? 'on' : ''}" data-s115-col="${k}">▦ ${n}</button>`).join('')}
 <div class="note" style="margin:10px 0 4px">數值</div>${Object.entries(MEAS).map(([k, n]) => `<button class="fld2 ${S.meas === k ? 'on' : ''}" data-s115-meas="${k}"># ${n}</button>`).join('')}
 <div class="note" style="margin:10px 0 4px">補抓後才有</div><button class="fld2" disabled>▦ 說明欄、標籤<span class="lk">補抓</span></button><button class="fld2" disabled>▦ 留言<span class="lk">補抓</span></button></div>`;
-    return `<div class="ws"><div class="pane" style="padding:16px"><h4>${esc(MEAS[S.meas])}，依${esc(DIMS[rd])}${cd ? '×' + esc(DIMS[cd]) : ''}${S.year ? '｜' + S.year : ''}</h4>
+    return `${insPanel()}<div class="ws"><div class="pane" style="padding:16px"><h4>${esc(MEAS[S.meas])}，依${esc(DIMS[rd])}${cd ? '×' + esc(DIMS[cd]) : ''}${S.year ? '｜' + S.year : ''}</h4>
 <div class="note" style="margin:0 0 6px">全國電子 YouTube ${f(all.length)} 支（標題有 hashtag ${f(tagged)} 支），每天台北 0:00 快照；廣告為推估（觀看 1 萬以上、讚率低於 0.1%）；hashtag 類型與商品種類依標題規則歸類</div>
-${bc}${quad}${main}${thru}</div>${panes}</div>`;
+${bc}${quad}${main}${thru}${insThru()}</div>${panes}</div>`;
   };
 
   // ---------- IG hashtag ----------
@@ -281,7 +360,8 @@ ${bc}${quad}${main}${thru}</div>${panes}</div>`;
     if (g('[data-s115-dn]', el => { const nx = NEXT[S.row]; if (!nx) return; S.path.push({ dim: S.row, key: el.dataset.s115Dn, from: S.row }); S.row = nx; S.cell = null; })) return;
     if (g('[data-s115-up]', () => { const p = S.path.pop(); if (p) S.row = p.from; S.cell = null; })) return;
     if (g('[data-s115-cell]', el => { const [a, b] = el.dataset.s115Cell.split('|'); S.cell = S.cell && S.cell[0] === a && S.cell[1] === b ? null : [a, b]; })) return;
-    if (g('[data-s115-x]', () => { S.cell = null; S.kw = ''; })) return;
+    if (g('[data-s115-x]', () => { S.cell = null; S.kw = ''; S.insTop = false; })) return;
+    if (t.closest('[data-s115-ins]')) { const k = t.closest('[data-s115-ins]').dataset.s115Ins; if (k === 'top') { S.insTop = true; rr(); return; } if (A.biAsk) A.biAsk(k === 'why' ? '為什麼每支平均觀看變了？' : '那下一支要拍什麼素材？', true); return; }
     if (g('[data-s115-all]', el => { const k = el.dataset.s115All; S.all[k] = !S.all[k]; })) return;
     if (g('[data-s115-ad]', el => { const k = el.dataset.s115Ad; S.ad[k] = !S.ad[k]; if (!S.ad.自然內容 && !S.ad.推估廣告) S.ad[k] = true; S.cell = null; })) return;
     if (g('[data-s115-cat]', el => { const c = el.dataset.s115Cat; const all = !S.cats.length; S.cats = all ? [c] : S.cats.includes(c) ? S.cats.filter(x => x !== c) : S.cats.concat(c); S.cell = null; })) return;
@@ -302,6 +382,12 @@ ${bc}${quad}${main}${thru}</div>${panes}</div>`;
     if (t.matches('[data-s115-q]')) { S.q[t.dataset.s115Q] = t.value; S.all[t.dataset.s115Q] = false; rr(); }
     if (t.matches('[data-s115-across]')) { S.across = t.checked; if (S.across && S.row !== 'type') { S.row = 'type'; S.path = []; } rr(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('s115dr')) { S.cell = null; S.kw = ''; rr(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('s115dr')) { S.cell = null; S.kw = ''; S.insTop = false; rr(); } });
+  // 揪揪洞察「轉給行銷」：在專案管理建一筆任務（問揪揪抽屜不在 .s115 裡，另外接）
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-s115-pm]'); if (!b || !window.JJJPM || !window.JJJPM.addTask) return;
+    let o; try { o = JSON.parse(b.dataset.s115Pm); } catch (x) { return; }
+    const r = window.JJJPM.addTask(o.n, o.s); b.textContent = `已轉給 ${r.who}（${r.project}）`; b.disabled = true;
+  });
   A.s115 = { S, htType, catOf };
 })();
