@@ -7,6 +7,12 @@
 
 
 
+## 0-決選優化版. 12/20 06:55｜決選優化版構想與 /dt 分頁（等使用者寫完 Word）
+
+- 12/16 送件的 v3 定稿不動。使用者 12/19 起自己寫「優化版」決選構想計畫書 Word，寫完傳到「修正決選文件」討論串。
+- 構想全文在交接 repo `10_計畫書/19-2_決選優化版_構想/README.md`：要說明的 13 個重點（主軸、第一階段到決選改了什麼、12/16 後新功能、附件）、AI 生圖費用揭露（每張約 NT$2.2、全站每天上限約 NT$650，企業端負擔）。
+- /dt 加分頁（示意 v1，**等「照這樣改」**）：只改 `jiujujia/design-thinking/index.html`，頂端兩顆分頁鈕（設計思考流程／決選構想計畫書優化版），預設開設計思考，QR 不換；分頁 2 放目錄、逐頁圖、下載 PDF 與 Word（不跑版＋壓縮），`/dt#plan` 直接開。分頁名稱「v2」或「優化版」等使用者決定。
+
 ## 0-S113. 12/18 20:10｜Demo 跨裝置同步：整份快照同步（PR #219 已合併 main e97d096）
 - 程式：`jiujujia/sync.js`（`window.JJJSYNC`：status、ver、last、pairCreate、pairJoin、reset；事件 `jjj-sync`、`jjj:sync`）、`jiujujia/store113.js`（後台 7 個 key 進 admin_docs）。雲端表與 rpc 見 migration `20261218113336_jjj_demo_snapshot_sync.sql`。
 - 新的後台層級 localStorage key 要跨裝置同步，就加進 store113.js 的 KEYS；家庭層級加進 store4.js 的 BIZ。
