@@ -6,6 +6,12 @@
 
 
 
+## 12/19 19:52｜揪揪 AI 對話紀錄觀測欄位（雲端已套用 20261219115230）
+- `jjj.ai_messages` 加 input（voice／text）、route、tier、grade、model、tokens_in／out、latency_ms、cost_est、tool、tool_calls、refused、handed；text 上限 600→1200。
+- `jjj.ai_sessions` feature 限 pick／ask／insight、channel 加 admin。
+- 新 view `jjj.ai_usage_daily`（台北日期×feature×route×tier），只給 service_role，後台經 Edge Function jjj-ai-usage 讀。
+- 依據：使用者 12/19 對 C13「揪問 AI 接 Gemini」修改稿回「照這樣改」；欄位與後端串、整合串契約 5-1～5-3b 對過。
+
 ## 12/19 10:58｜S115g 揪揪洞察改由 Gemini 說明（PR #233 已合併 f76326d、#234 已合併 c9023cb）
 - 後端：新 Edge Function `jjj-insight`（雲端 v2，verify_jwt 關、每 IP 每小時 30 次、6 小時快取、上限 8KB）；只收彙總數字與全國電子公開影片標題、hashtag，不收留言與個資、不寫資料庫；回覆有送去資料以外的數字或用了「→」「＝」就退回規則版（`{via:'rule'}`）。金鑰只讀 GEMINI_API_KEY。CLAUDE.md C13 加例外。
 - 前端：`adm-s115.js?v=20261219ai` 分析工作區揪揪洞察接 jjj-insight。示意截圖：專案檔 backend/S115g/。
