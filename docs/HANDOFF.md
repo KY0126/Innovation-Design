@@ -28,6 +28,7 @@
 - 整合串 12/18 用 main 的程式接真雲端實測四台（家人 iPhone、門市電腦、師傅手機、總部後台）：師傅回報差異 4 秒內其他三台看到、總部設定 1 秒內門市看到、錯誤 0。
 - 載入順序（四個入口）：…store95 → store14 → store113 → sync.js → s112.js；新後台層級 localStorage key 要加進 store113 的 admin_docs 才會同步。
 - S113b 已合併（#224，6fa2e5a）：同步通知帶人名（/api/me）、jjj_color 進 admin_docs。Demo 全走 Supabase 各步都已完成。
+- 12/20：揪揪 AI 第 2 批全部合併 main a8d7799（#237 資料庫觀測欄位、#238 後端 jjj-ask＋jjj-ai-usage、#239 1966 只提醒不轉介、#240 揪問 AI 接 Gemini＋voice.js＋後台 AI 管理）；細節見 STATUS 12/20 段。無開著的 PR。
 - 12/19：#232（導覽補回、拿掉箭頭等號、揪揪朗讀；card.spec 換頁錯誤改用畫面確認修好）、S115g #233＋#234（揪揪洞察由 Gemini 說明，jjj-insight）都已合併 c9023cb。
 - 使用者 12/18 開前端、後端、資料庫、3D/AR、整合五個討論串；有更動都傳「同步專案進度」串。
 - 決定：Demo 資料也存雲端、每位訪客一份、A 整份快照同步（C13 已改，PR #216 等「合併」）。契約盤點與工作順序在專案檔 `integration/`。
