@@ -7,6 +7,11 @@
 
 
 
+## 0-尺寸實用版. 12/21 07:25｜實用版家的尺寸接上雲端（PR 待使用者說「合併」）
+
+- `live-api.js` 的 `/api/home/dims/:hid` 改走 `jjj.home_dims_current`／`jjj.home_dims_put`，App 畫面（dims.js）不用改；細節見 STATUS 12/21 07:25。
+- Edge Function 部署版與 repo 一致（12/21 比對 14 支）。
+
 ## 0-交接1220. 12/20 07:05｜最新狀態（先讀這段）
 
 - main 575879e。開著的 PR 只有 #243（後台 AI 語音／打字篩選＋S117 商品資料補齊 prodspec.js），使用者已授權 CI 綠就合併。

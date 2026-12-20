@@ -6,6 +6,12 @@
 
 
 
+## 12/21 07:25｜後端：實用版家的尺寸接上雲端（PR 待合併）
+
+- `jiujujia/live-api.js` 新增 `GET／POST /api/home/dims/:hid`：讀 `jjj.home_dims_current`、寫 `jjj.home_dims_put`，回傳格式同 Demo store14.js（value 數字、at 本地時間）；門市店員、總部也能呼叫（NOHH），師傅只讀；權限與範圍由資料庫函式擋。
+- `jiujujia/live.js` 版本號 20261214s63 → 20261221s111（快取更新）。新測試 `e2e/tests/live-dims.spec.js`；實用版 live* 34 支全過。
+- Edge Function 部署版與 repo 比對（12/21）：14 支程式碼一致（esbuild 打包後比對）；staff-admin 雲端第一行註解仍是舊用語「技師」，不影響執行。
+
 ## 12/20 10:35｜資料庫：雲端建好家的尺寸表＋留言彙總函式（雲端已套用，PR #251）
 
 - 使用者 10:25「兩個都建立，照這樣改」。
