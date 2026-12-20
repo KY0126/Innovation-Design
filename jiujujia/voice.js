@@ -1,4 +1,5 @@
 // 揪居家｜共用語音（12/19 C14：揪問 AI、幫我挑、揪夜安共用一套；使用者對示意回「照這樣改」）
+// 12/20：幫我挑（pickchat.js）、揪揪居家評估說說看（s70.js）也改用這支；listen 加 continuous
 // 朗讀用瀏覽器內建 speechSynthesis、語音輸入用瀏覽器內建 SpeechRecognition，都不送雲端。
 // 設定存在本機 jjj_tts_v1（{on, rate}），跟幫我挑的朗讀設定同一份。
 (function () {
@@ -33,7 +34,7 @@
     catch (e) { toast && toast(e && e.name === 'NotAllowedError' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '這支手機的麥克風打不開，請直接打字'); return false; }
   }
   let rec = null;
-  // o：{ toast, onText(t), onState(listening) }
+  // o：{ toast, onText(t), onState(listening), continuous }；continuous＝一直聽到再按一次（揪揪居家評估說說看用），只送已確定的字
   async function listen(o) {
     o = o || {};
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -41,8 +42,13 @@
     if (rec) { rec.stop(); return; }
     warm();
     if (!(await askMic(o.toast))) return;
-    rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false;
-    rec.onresult = e => { const t = Array.from(e.results).map(r => r[0].transcript).join(''); if (t && o.onText) o.onText(t); };
+    rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false; if (o.continuous) rec.continuous = true;
+    rec.onresult = e => {
+      let t = '';
+      if (o.continuous) { for (let i = e.resultIndex || 0; i < e.results.length; i++) if (e.results[i].isFinal !== false) t += e.results[i][0].transcript; }
+      else t = Array.from(e.results).map(r => r[0].transcript).join('');
+      if (t && o.onText) o.onText(t);
+    };
     rec.onerror = e => o.toast && o.toast(e && e.error === 'not-allowed' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '沒聽清楚，再說一次或直接打字');
     rec.onend = () => { rec = null; o.onState && o.onState(false); };
     try { rec.start(); o.onState && o.onState(true); } catch (e) { rec = null; }

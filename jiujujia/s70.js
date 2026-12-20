@@ -117,7 +117,7 @@
     <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：</div></div>
       <div class="s70chips s70chiprow" role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
     <div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
-      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……">${esc(s.text || '')}</textarea><button type="button" class="s70mic" id="s70mic" data-s70="mic" aria-label="用說的輸入" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/></svg></button></div>
+      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……">${esc(s.text || '')}</textarea>${window.JJJVOICE && window.JJJVOICE.canListen() ? window.JJJVOICE.micHTML('id="s70mic" data-s70="mic"') : ''}</div>
       <div class="s70mi"><span id="s70heard" aria-live="polite">揪揪已聽懂 ${covered()} 件事</span><span>按麥克風，用說的也可以；沒寫的，揪揪會從照片和 AR 判斷</span></div></div></div>
     ${bar('<button class="btn" data-s70="to|s70c">下一步：拍照</button>')}`; };
 
@@ -354,24 +354,13 @@
   });
 
   // ---------- 互動 ----------
-  let rec = null;
   const syncText = () => { const s = ST(), el = document.getElementById('s70txt'); document.querySelectorAll('.s70chip').forEach((b, i) => b.setAttribute('aria-pressed', String(TAGS[i][2].test(s.text || '')))); const h = document.getElementById('s70heard'); if (h) h.textContent = '揪揪已聽懂 ' + covered() + ' 件事'; if (el && el.value !== s.text) el.value = s.text; };
-  // 12/16 S90：先用 getUserMedia 叫出瀏覽器的「允許使用麥克風」詢問（有些手機瀏覽器直接開語音辨識不會問，按了沒反應）
-  async function askMic() {
-    const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return true;
-    try { const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); return true; }
-    catch (e) { toast(e && e.name === 'NotAllowedError' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '這支手機的麥克風打不開，請直接打字'); return false; }
-  }
-  async function mic() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('這支手機的瀏覽器不能語音輸入，請直接打字'); return; }
-    const btn = document.getElementById('s70mic'); if (rec) { rec.stop(); return; }
-    if (!(await askMic())) return;
-    rec = new SR(); rec.lang = 'zh-TW'; rec.continuous = true; rec.interimResults = false;
-    rec.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) t += e.results[i][0].transcript; if (t) { const s = ST(); s.text = (s.text ? s.text + (/[。，\s]$/.test(s.text) ? '' : '，') : '') + t; syncText(); } };
-    rec.onerror = e => toast(e && e.error === 'not-allowed' ? '麥克風權限被關掉了：請到瀏覽器網址列旁的設定打開麥克風，或直接打字' : '沒聽清楚，再說一次或直接打字');
-    rec.onend = () => { rec = null; const b = document.getElementById('s70mic'); if (b) b.setAttribute('aria-pressed', 'false'); };
-    try { rec.start(); if (btn) btn.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
+  // 12/20：語音輸入改用共用 voice.js（跟揪問 AI、幫我挑同一套）；一直聽到再按一次，只把已確定的字接在後面。原本的程式封存在 舊版/2026-12-20_共用語音前/
+  function mic() {
+    const VX = window.JJJVOICE; if (!VX) return;
+    VX.listen({ toast, continuous: true,
+      onText: t => { const s = ST(); s.text = (s.text ? s.text + (/[。，\s]$/.test(s.text) ? '' : '，') : '') + t; syncText(); },
+      onState: on => { const b = document.getElementById('s70mic'); if (b) b.setAttribute('aria-pressed', on); } });
   }
   function fromFile(k, file) {
     const u = URL.createObjectURL(file); ST().photos[k] = { url: u, demo: 0 }; renderKeep();
@@ -460,8 +449,7 @@
 .s70ta{position:relative;border:1.5px solid #e4dfe1;border-radius:12px;margin-top:4px}
 .s70ta textarea{display:block;width:100%;box-sizing:border-box;border:0;background:none;font:inherit;font-size:15.5px;line-height:1.7;padding:12px 52px 12px 12px;min-height:170px;resize:none;color:inherit;outline:0}
 .s70ta:focus-within{border-color:#D4003C;box-shadow:0 0 0 3px #FDE7EC}
-.s70mic{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid #d6d0d3;color:#4a4347;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer}
-.s70mic[aria-pressed=true]{background:#D4003C;border-color:#D4003C;color:#fff;box-shadow:0 0 0 3px #FDE7EC}
+#s70mic{position:absolute;right:8px;bottom:8px;width:44px}
 .s70mi{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;color:#6f676c;line-height:1.5}
 .s70shot{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f1eeec}.s70shot:last-of-type{border-bottom:0}
 .s70shot img,.s70ph0{width:92px;height:70px;border-radius:8px;object-fit:cover;flex:none}
