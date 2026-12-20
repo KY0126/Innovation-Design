@@ -257,24 +257,21 @@ async function posts(req: Request, D: any, u: URL) {
 }
 async function comments(req: Request, D: any, u: URL) {
   const acct = u.searchParams.get("acct");
-  // S118（12/20）：留言數、情緒、主題只算頂層留言（parent_id 是 null）；回覆另回筆數，不列入統計，避免補進回覆後數字突然變大
-  const all = () => { let q = D.from("social_comments").select("id,social_posts!inner(account_key)", { count: "exact", head: true }); return acct ? q.eq("social_posts.account_key", acct) : q; };
-  const base = () => all().is("parent_id", null);
+  const base = () => { let q = D.from("social_comments").select("id,social_posts!inner(account_key)", { count: "exact", head: true }); return acct ? q.eq("social_posts.account_key", acct) : q; };
   const { count: total, error } = await base();
-  const replies = (await all().not("parent_id", "is", null)).count ?? 0;
   if (error) return json(req, 500, { ok: false, error: error.message });
   const by_sentiment: Record<string, number> = {};
   for (const s of ["正面", "中立", "負面"]) by_sentiment[s] = (await base().eq("sentiment", s)).count ?? 0;
   by_sentiment["未分類"] = (await base().is("sentiment", null)).count ?? 0;
   const by_topic: Record<string, number> = {};
   for (let off = 0; off < 20000; off += 1000) {
-    let q = D.from("social_comments").select("topic,social_posts!inner(account_key)").not("topic", "is", null).is("parent_id", null);
+    let q = D.from("social_comments").select("topic,social_posts!inner(account_key)").not("topic", "is", null);
     if (acct) q = q.eq("social_posts.account_key", acct);
     const { data } = await q.range(off, off + 999);
     for (const r of data || []) by_topic[r.topic] = (by_topic[r.topic] || 0) + 1;
     if (!data || data.length < 1000) break;
   }
-  return json(req, 200, { ok: true, total: total ?? 0, replies, summary: { by_sentiment, by_topic }, comments: [], note: "逐則留言只在實用版後台登入後提供" });
+  return json(req, 200, { ok: true, total: total ?? 0, summary: { by_sentiment, by_topic }, comments: [], note: "逐則留言只在實用版後台登入後提供" });
 }
 
 Deno.serve(async (req) => {
