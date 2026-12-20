@@ -55,6 +55,8 @@
   const nf = (b) => b ? { id: b.id, code: b.code, kind: b.kind, store: b.store, slot: b.slot_start, slot_end: b.slot_end, label: label(b.slot_start, b.slot_end), status: b.status, assignee: null, assignee_id: b.assignee_id, progress: b.progress, steps: b.steps || {}, diff: b.diff, note: b.note, created_at: ls(b.created_at), completed_at: ls(b.completed_at) } : null;
   const oa = (p) => p ? { id: p.id, sel: p.sel || {}, later: p.later || {}, plan: p.plan_code, pay: p.pay, one_time: p.one_time, monthly: p.monthly, yearly: p.monthly * 10, status: p.status, advisor: null, created_at: ls(p.created_at), confirmed_at: ls(p.confirmed_at), escort: !!p.escort } : null;
   const u5 = (a) => a ? { id: a.id, filled_by: a.filled_by || 'child', answers: a.answers || {}, measures: a.measures || mmToCm(a.dims), lights: a.lights || [], rec: a.rec || null, created_at: ls(a.created_at) } : null;
+  // home_dims_current 的列轉成 Demo 格式（value 數字、at 本地時間字串）
+  const dimsOut = (L) => (L || []).map((d) => ({ key: d.key, value: Number(d.value), room: d.room || null, sku: d.sku || null, src: d.src, by_role: d.by_role, by_name: d.by_name || null, at: ls(d.at) }));
   const mmToCm = (d) => { d = d || {}; const o = {}; if (d.corridor_mm != null) o.corridor_cm = d.corridor_mm / 10; if (d.threshold_mm != null) o.threshold_cm = d.threshold_mm / 10; if (d.bed_bath_mm != null) o.bed_bath_m = d.bed_bath_mm / 1000; if (d.outlets != null) o.outlets = d.outlets; return o; };
 
   // ── 方案圖面版本、工作包、驗收（同 Demo 的 Ya 模組；第 2 批起由門市店員與師傅寫入） ──
@@ -239,6 +241,16 @@
     ['DELETE', /^\/api\/home\/assessment-draft$/, async (c) => { await q(db('hh_kv').delete().eq('household_id', c.hid).eq('k', 'assessment_draft')); return J({ ok: true }); }],
     ['GET', /^\/api\/home\/choices$/, async (c) => { const r = await q(db('hh_kv').select('v').eq('household_id', c.hid).eq('k', 'choices').maybeSingle()); return J({ state: r ? r.v : null }); }],
     ['PUT', /^\/api\/home\/choices$/, async (c, m, b) => { await q(db('hh_kv').upsert({ household_id: c.hid, k: 'choices', v: b.state || {}, updated_by: c.uid, updated_at: new Date().toISOString() })); return J({ ok: true }); }],
+    // S111 家的尺寸（同 Demo store14.js 的 GET／POST /api/home/dims/:hid）：讀 jjj.home_dims_current、寫 jjj.home_dims_put；權限與範圍檢查由資料庫函式把關
+    // 門市店員、總部也會從員工畫面呼叫，所以用 NOHH（不要求帳號本身有長輩家）
+    ['GET', /^\/api\/home\/dims\/(\d+)$/, NOHH, async (c, m) => J({ dims: dimsOut(await rpc('home_dims_current', { p_hid: +m[1] })) })],
+    ['POST', /^\/api\/home\/dims\/(\d+)$/, NOHH, async (c, m, b) => {
+      if (c.role === 'tech') throw new E('師傅只能看，不能改尺寸', 403);
+      const items = (Array.isArray(b.items) ? b.items : [b]).map((x) => ({ key: x.key, value: Number(x.value), room: x.room ? String(x.room).slice(0, 8) : null, sku: x.sku ? String(x.sku).slice(0, 24) : null, src: x.src }));
+      if (!items.length || items.length > 20) throw new E('一次最多存 20 個數字', 400);
+      const hid = +m[1]; await rpc('home_dims_put', { p_hid: hid, p_items: items });
+      return J({ ok: true, dims: dimsOut(await rpc('home_dims_current', { p_hid: hid })) });
+    }],
     ['POST', /^\/api\/home\/handoff$/, async (c, m, b) => { await q(db('family_handoffs').insert({ household_id: c.hid, items: b.items || [], at: String(b.at || ''), by_id: c.uid })); return J({ ok: true }); }],
     ['GET', /^\/api\/home\/handoffs$/, async (c) => J({ handoffs: (await q(db('family_handoffs').select('items, at').eq('household_id', c.hid).order('id', { ascending: false }).limit(5))) })],
     ['GET', /^\/api\/home\/quote$/, async (c) => {
