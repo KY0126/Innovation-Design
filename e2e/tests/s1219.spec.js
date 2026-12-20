@@ -21,33 +21,33 @@ test('揪揪朗讀：用說的問就自動唸，打字不自動唸；每則可�
   await page.waitForTimeout(600);
   await page.evaluate(() => { const J = window.JJJ; J.S.svq = { step: 0, who: [], worry: [], room: [], mob: [], manual: true }; J.tourGo([J.S.stack[0], 'svq']); });
   await page.click('.pkseg [data-pk="chat"]');
-  await expect(page.locator('.pktts')).toContainText('揪揪自動唸出回答');
-  await expect(page.locator('.pksw')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#pkS .pkspk').first()).toHaveText('🔊 唸給我聽');
+  await expect(page.locator('.vx-bar')).toContainText('揪揪自動唸出回答');
+  await expect(page.locator('.vx-bar .vx-sw')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#pkS .vx-spk').first()).toHaveText('🔊 唸給我聽');
   // 打字：不自動唸
   await page.fill('#pkQ', '我爸自己住');
   await page.click('#pkForm button[type=submit]');
   await expect(page.locator('#pkS .aim:not(.me)')).toHaveCount(2, { timeout: 15_000 });
   expect(await page.evaluate(() => window.__said.length)).toBe(0);
   // 用說的：自動唸最新一則
-  await page.click('.pkmic');
+  await page.click('[data-pk="mic"]');
   await expect(page.locator('#pkQ')).toHaveValue(/走廊很暗/);
   await page.click('#pkForm button[type=submit]');
   await expect(page.locator('#pkS .aim:not(.me)')).toHaveCount(3, { timeout: 15_000 });
   await expect.poll(() => page.evaluate(() => window.__said.length)).toBe(1);
-  await expect(page.locator('#pkS .pkspk.on')).toContainText('正在唸');
+  await expect(page.locator('#pkS .vx-spk.on')).toContainText('正在唸');
   const last = await page.locator('#pkS .aim:not(.me)').last().innerText();
   expect(last).toContain((await page.evaluate(() => window.__said[0].text)).slice(0, 6));
   // 按停、再按唸給我聽
-  await page.locator('#pkS .pkspk.on').click();
-  await expect(page.locator('#pkS .pkspk.on')).toHaveCount(0);
-  await page.locator('#pkS .pkspk').first().click();
+  await page.locator('#pkS .vx-spk.on').click();
+  await expect(page.locator('#pkS .vx-spk.on')).toHaveCount(0);
+  await page.locator('#pkS .vx-spk').first().click();
   await expect.poll(() => page.evaluate(() => window.__said.length)).toBe(2);
   // 語速慢、關掉自動唸
-  await page.click('.pktts [data-r="0.7"]');
+  await page.click('.vx-bar [data-r="0.7"]');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jjj_tts_v1')).rate)).toBe(0.7);
-  await page.click('.pksw');
-  await expect(page.locator('.pksw')).toHaveAttribute('aria-checked', 'false');
+  await page.click('.vx-bar .vx-sw');
+  await expect(page.locator('.vx-bar .vx-sw')).toHaveAttribute('aria-checked', 'false');
   expect(errs).toEqual([]);
 });
 
