@@ -6,6 +6,13 @@
 
 
 
+## 12/20 10:30｜資料庫：補進 S115 留言抓齊 migration（雲端已套用，PR 等「合併」）
+
+- 雲端 `20261220021200_jjj_s115_comments_full_replies`（社群回補串 12/20 直接套用）補進 `supabase/migrations/`，內容與雲端一致。
+- `jjj.social_comments.parent_id`：null＝頂層留言，有值＝回覆（所屬頂層 comment_id）。`jjj.social_posts.comments_full_at`：已抓齊全部留言與回覆的時間，部分索引 `social_posts_full_pending_idx`；排程 `s115-collect-full` 每 3 分鐘。
+- 12/20 10:30 雲端留言 32,770 則（頂層 31,853、回覆 917）。YouTube 回報的留言數本來就含回覆；要只算頂層時加 `parent_id is null`。
+- 資料庫裡沒有讀留言的 view 或 rpc（只有 `social_forget_commenter` 刪除用）；留言彙總在 Edge Function `social-public` 的 `?comments=1`。
+
 ## 12/20 07:05｜交接補記（#244、#245 已合併 main 575879e）
 
 - 已合併：#244 交接紀錄（b97f192）、#245 決選優化版構想（575879e）、交接 repo PR 11（d847a10）。
