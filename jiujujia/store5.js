@@ -14,10 +14,13 @@ CREATE TABLE IF NOT EXISTS referrals (
   id INTEGER PRIMARY KEY, code TEXT NOT NULL, referrer_id INTEGER NOT NULL, referee_id INTEGER UNIQUE, referee_name TEXT,
   demo_stage TEXT, to_referrer INTEGER NOT NULL DEFAULT 0, issued_at TEXT, at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS coupons (
+`;
+  // coupons 建表只寫在這裡一份；store12.js 讀 S.COUPONS_SQL 再補欄位（12/20 收成一份）
+  const COUPONS_SQL = `CREATE TABLE IF NOT EXISTS coupons (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL, amount INTEGER NOT NULL, source TEXT, ref_id INTEGER,
   status TEXT NOT NULL DEFAULT '可使用', at TEXT NOT NULL
 );`;
+  S.COUPONS_SQL = COUPONS_SQL;
   // 示範值，總部可改；12/05 決定事項：折價券效期發券起 180 天（到期前 30、7 天 LINE 提醒）；揪居家加碼送點（全國電子會員點數）完成居家評估 50、完成安裝 100
   const RULE0 = { amount: 300, cap: 20, days: 180, bonus_assess: 50, bonus_install: 100 };
   const rules = () => Object.assign({}, RULE0, parse((one("SELECT value FROM config WHERE key='ref_rules'") || {}).value || '{}') || {});
@@ -69,7 +72,7 @@ CREATE TABLE IF NOT EXISTS coupons (
   const subOf = h => parse((one('SELECT data FROM subsidies WHERE household_id=?', [h]) || {}).data || '{}') || {};
   const subSet = (h, d, by) => run("INSERT OR REPLACE INTO subsidies(household_id,data,updated_by,updated_at) VALUES(?,?,?,datetime('now','localtime'))", [h, JSON.stringify(d), by]);
 
-  S.add('referrals', SQL, [
+  S.add('referrals', SQL + '\n' + COUPONS_SQL, [
     ['GET', /^\/api\/ref\/me$/, ['family'], (u) => {
       settle();
       const R = rules(), mine = all('SELECT * FROM referrals WHERE referrer_id=? ORDER BY id DESC', [u.id]).map(rec);

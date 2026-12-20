@@ -19,11 +19,8 @@
   const short = s => String(s || '').replace(/^Digital City\s*/, '');
   const KID = { fee: 399, gift: 399, days: 90, donate: 100, scope: '揪夜安組合包', cancel: '2027-01-07', draw: '2027-01-05' };
 
-  // ---------- coupons 補欄位（store5.js 建表時沒有的） ----------
-  const BASE = `CREATE TABLE IF NOT EXISTS coupons (
-  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL, amount INTEGER NOT NULL, source TEXT, ref_id INTEGER,
-  status TEXT NOT NULL DEFAULT '可使用', at TEXT NOT NULL
-);`;
+  // ---------- coupons 補欄位（建表語法只在 store5.js 一份：S.COUPONS_SQL） ----------
+  const BASE = S.COUPONS_SQL;
   const COLS = [['household_id', 'INTEGER'], ['code', 'TEXT'], ['kind', "TEXT NOT NULL DEFAULT 'quote'"], ['scope', "TEXT DEFAULT '揪夜安加裝包'"],
     ['issued_at', 'TEXT'], ['expires_at', 'TEXT'], ['used_at', 'TEXT'], ['used_booking_id', 'TEXT'],
     ['tag', 'TEXT'], ['face', 'TEXT'], ['where_txt', 'TEXT'], ['note', 'TEXT'], ['used_note', 'TEXT'], ['reg_id', 'INTEGER']];
