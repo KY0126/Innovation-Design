@@ -4,10 +4,10 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 export const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
 const BASE = ["session_id", "role", "kind", "text", "highlights", "fields", "via", "demo"];
-export async function ensureSession(db: SupabaseClient, id: string, feature: "pick" | "ask" | "insight", channel: "app" | "line" | "admin", demo: boolean) {
+export async function ensureSession(db: SupabaseClient<any, any, any>, id: string, feature: "pick" | "ask" | "insight", channel: "app" | "line" | "admin", demo: boolean) {
   await db.from("ai_sessions").upsert({ id, feature, channel, demo }, { onConflict: "id", ignoreDuplicates: true });
 }
-export async function logTurn(db: SupabaseClient, row: Record<string, unknown>) {
+export async function logTurn(db: SupabaseClient<any, any, any>, row: Record<string, unknown>) {
   try {
     const r = { ...row, text: String(row.text || "").slice(0, 1200) };
     const { error } = await db.from("ai_messages").insert(r);
