@@ -587,25 +587,140 @@
 
   // =====================================================================
   // C1 放進自家照片看看（12/06 定稿）：選照片 → 點走道兩邊牆腳，用 AR 量過的走道寬定比例 → 商品照實際大小擺放
-  // 照片只在這支手機裡處理（object URL），不上傳、不存（同 shopar.js 規則）
+  // 照片只在這支手機裡處理（object URL、canvas），不上傳、不存（同 shopar.js 規則）
+  // 12/20 S117 免費版（流程示意 v6、商品資料補齊示意；使用者「先把成品當中的內容實作完成」）：
+  //   1 拍照 2 定比例 3 清雜物（自動找、手指補圈、擦掉）4 擺商品（多件、透視、調色、影子）5 換顏色 6 決定（看晚上、改善前後、風險、方案比較、分享、請店員報價、付費版動畫示意）
+  //   自動找雜物、擦掉、換顏色都用照片像素在手機上算，不下載模型、不上傳
   // =====================================================================
   if (J.NO_NAV && !J.NO_NAV.includes('bbph')) J.NO_NAV.push('bbph');
   const PH = () => S.bbph || (S.bbph = { sku: 'light', step: 1, pts: [], night: true });
   const corridorCm = () => { const m = S.hh && S.hh.assessment && S.hh.assessment.measures; return (m && +m.corridor_cm) || 0; };
-  const stepDots = c => `<div class="phst" role="list" aria-label="步驟 ${c + 1}／4">${[0, 1, 2, 3].map(i => `<span role="listitem" class="${i < c ? 'dn' : i === c ? 'cu' : ''}"${i === c ? ' aria-current="step"' : ''}>${i + 1}</span>`).join('')}</div>`;
-  // S117 第 1 批：可擺的商品（床邊呼叫鈴尺寸待查，先不放）、地面商品畫地上影子、會亮的商品晚上發光
+  const PHSTEPS = ['拍照', '定比例', '清雜物', '擺商品', '換顏色', '決定'];
+  const stepDots = c => `<div class="phst" role="list" aria-label="步驟 ${c + 1}／${PHSTEPS.length}">${PHSTEPS.map((n, i) => `<span role="listitem" class="${i < c ? 'dn' : i === c ? 'cu' : ''}" title="${n}"${i === c ? ' aria-current="step"' : ''}>${i + 1}</span>`).join('')}</div><div class="phstn">${PHSTEPS[c]}</div>`;
   const PHSKU = ['light', 'strip', 'rail', 'mat'], PHFLOOR = ['strip', 'mat'], PHLIT = ['light', 'strip'], PHMAX = 6, PHHZ = .4, PHTONE0 = { rgb: 'rgb(150,140,128)', br: 1 };
+  const PHPAL = [['淺木地板', '#d6b386'], ['深木地板', '#8a5a36'], ['灰色止滑磚', '#a19d97'], ['米白牆', '#efe6d6'], ['淺綠牆', '#cfe0cc'], ['淺藍牆', '#cddbe8']];
   const phImg = k => SPC(k).img || 'home/s15/cut_' + k + '.png'; // 照片裡用去背圖，影子和調色才自然
   const phItems = o => o.items || (o.items = [{ k: o.sku, pos: o.pos || [.7, .72] }]);
+  const phSrc = o => o.ed || o.src;
   // 透視：以牆腳那條線為實際大小，越接近地平線（照片約 4 成高）越小，越往下越大
   const phDepth = (o, y) => { const y0 = o.y0 || .76; return Math.min(2, Math.max(.35, (y - PHHZ) / Math.max(.05, y0 - PHHZ))); };
-  // 調色：把照片縮到 24×24 取平均顏色與亮度（只在這支手機算，不上傳）
-  const phTone = (o, src) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; r /= n; gg /= n; b /= n; const lum = (.299 * r + .587 * gg + .114 * b) / 255; o.tone = { rgb: `rgb(${r | 0},${gg | 0},${b | 0})`, br: Math.min(1.1, Math.max(.6, .55 + lum * .8)) }; if (document.querySelector('.bbph')) render(); } catch (e) {} }; im.src = src; };
+  const phW = (o, it) => SIZEMM[it.k] / 10 * (o.k || 1) * phDepth(o, it.pos[1]);
+  const phLoad = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  const phRe = () => { if (document.querySelector('.bbph')) render(); };
+  // 調色：把照片縮到 24×24 取平均顏色與亮度
+  const phTone = (o, src) => phLoad(src).then(im => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; r /= n; gg /= n; b /= n; const lum = (.299 * r + .587 * gg + .114 * b) / 255; o.tone = { rgb: `rgb(${r | 0},${gg | 0},${b | 0})`, br: Math.min(1.1, Math.max(.6, .55 + lum * .8)) }; phRe(); } catch (e) {} }).catch(() => {});
+  // 照片畫到 canvas（長邊最多 1000 px）
+  const phCanvas = async o => { const im = await phLoad(phSrc(o)), k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
+  const phCommit = (o, c) => { (o.hist || (o.hist = [])).push(o.ed || null); if (o.hist.length > 6) o.hist.shift(); o.ed = c.toDataURL('image/jpeg', .9); };
+  // 地板範圍：兩個牆腳點往地平線中間收（走道透視），用來判斷「地上的東西」
+  const phFloorX = (o, y) => { const [a, b] = o.pts, y0 = (a[1] + b[1]) / 2, vx = (a[0] + b[0]) / 2, t = (y - PHHZ) / Math.max(.05, y0 - PHHZ); return [vx + (a[0] - vx) * t, vx + (b[0] - vx) * t]; };
+  const phOnFloor = (o, x, y, mg = .12) => { if (!o.pts || o.pts.length < 2 || y < PHHZ + .08) return false; const [l, r] = phFloorX(o, y), m = Math.abs(r - l) * mg; return x > Math.min(l, r) + m && x < Math.max(l, r) - m; };
+
+  // ---- 自動找雜物：照片縮到 120 px 寬，跟周圍平均色差很大的一塊、在地板上、大小像物品的，就標成「可能是雜物」 ----
+  const phFind = async o => {
+    const im = await phLoad(phSrc(o)), w = 120, h = Math.round(im.naturalHeight / im.naturalWidth * w), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data;
+    // 每一列地板取中位數當「地板本來的顏色」，跟它差很多的像素就可能是東西（木紋深淺差異不算）
+    const on = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const xs = []; for (let x = 0; x < w; x++) if (phOnFloor(o, (x + .5) / w, (y + .5) / h)) xs.push(x); if (xs.length < 6) continue;
+      const med = [0, 1, 2].map(ch => { const v = []; for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) xs.forEach(x => v.push(d[(yy * w + x) * 4 + ch])); v.sort((m, n) => m - n); return v[v.length >> 1]; });
+      xs.forEach(x => { const p = (y * w + x) * 4; let df = 0; for (let ch = 0; ch < 3; ch++) df += Math.abs(d[p + ch] - med[ch]); const hueOff = Math.abs((d[p] - d[p + 2]) - (med[0] - med[2])); if (df > 70 || (df > 50 && hueOff > 40)) on[y * w + x] = 1; });
+    }
+    const seen = new Uint8Array(w * h), out = [];
+    for (let i = 0; i < w * h; i++) {
+      if (!on[i] || seen[i]) continue; const q = [i]; seen[i] = 1; let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      while (q.length) { const j = q.pop(), x = j % w, y = (j / w) | 0; n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const k = yy * w + xx; if (on[k] && !seen[k]) { seen[k] = 1; q.push(k); } } }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, px = []; for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) if (on[yy * w + xx] && seen[yy * w + xx]) px.push(xx, yy);
+      if (n >= 8 && bw >= 2 && bh >= 2 && bw < w * .6 && bh < bw * 2.6 && y1 < h - 2) out.push({ x: (x0 + x1 + 1) / 2 / w, y: (y0 + y1 + 1) / 2 / h, rx: bw / 2 / w * 1.25 + .015, ry: bh / 2 / h * 1.25 + .01, on: true, n, px, bx: [x0, y0, x1, y1] });
+    }
+    // 重疊的合成一個，留最大的 6 個
+    out.sort((a, b) => b.n - a.n); const M = [];
+    for (const c2 of out) { const m = M.find(z => Math.abs(z.x - c2.x) < (z.rx + c2.rx) * .7 && Math.abs(z.y - c2.y) < (z.ry + c2.ry) * .7); if (m) { const l = Math.min(m.x - m.rx, c2.x - c2.rx), r = Math.max(m.x + m.rx, c2.x + c2.rx), t = Math.min(m.y - m.ry, c2.y - c2.ry), b = Math.max(m.y + m.ry, c2.y + c2.ry); Object.assign(m, { x: (l + r) / 2, y: (t + b) / 2, rx: (r - l) / 2, ry: (b - t) / 2, px: m.px.concat(c2.px) }); } else if (M.length < 6) M.push(c2); }
+    return M.map(({ x, y, rx, ry, px }) => ({ x, y, rx, ry, on: true, px, gw: w, gh: h }));
+  };
+  const phHull = px => { const P = []; for (let i = 0; i < px.length; i += 2) P.push([px[i], px[i + 1]]); P.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o2, a, b) => (a[0] - o2[0]) * (b[1] - o2[1]) - (a[1] - o2[1]) * (b[0] - o2[0]); const lo = [], up = []; for (const q of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+  // ---- 擦掉：圈起來的地方從外圈往內一層一層補色，再借旁邊的木紋細節，看起來比較自然 ----
+  const phErase = async o => {
+    const c = await phCanvas(o), w = c.width, h = c.height, g = c.getContext('2d'), mk = document.createElement('canvas'); mk.width = w; mk.height = h;
+    const mg = mk.getContext('2d'); mg.fillStyle = '#fff'; mg.strokeStyle = '#fff'; mg.lineWidth = Math.max(6, w * .012); mg.lineJoin = 'round';
+    (o.cands || []).filter(z => z.on).forEach(z => {
+      if (z.px && z.px.length) { const sx = w / z.gw, sy = h / z.gh, H2 = phHull(z.px); mg.lineWidth = Math.max(sx, sy) * 3.2; mg.beginPath(); H2.forEach(([x, y], i) => i ? mg.lineTo((x + .5) * sx, (y + .5) * sy) : mg.moveTo((x + .5) * sx, (y + .5) * sy)); mg.closePath(); mg.fill(); mg.stroke(); } // 自動找的：沿著找到的東西外框（凸包）外擴一點擦，不會擦到牆
+      else { mg.beginPath(); mg.ellipse(z.x * w, z.y * h, z.rx * w, z.ry * h, 0, 0, Math.PI * 2); mg.fill(); }
+    });
+    (o.lasso || []).forEach(L => { if (L.length < 3) return; mg.beginPath(); L.forEach(([x, y], i) => i ? mg.lineTo(x * w, y * h) : mg.moveTo(x * w, y * h)); mg.closePath(); mg.fill(); mg.stroke(); });
+    const md = mg.getImageData(0, 0, w, h).data, M = new Uint8Array(w * h); let X0 = w, X1 = 0, Y0 = h, Y1 = 0, cnt = 0;
+    // 自動找的再加上紅圈裡、在地板範圍內的部分（顏色跟地板很像、沒被找到的那一面也一起擦）
+    (o.cands || []).filter(z => z.on && z.px).forEach(z => { for (let y = Math.max(0, ((z.y - z.ry) * h) | 0); y < Math.min(h, (z.y + z.ry) * h); y++) for (let x = Math.max(0, ((z.x - z.rx) * w) | 0); x < Math.min(w, (z.x + z.rx) * w); x++) { const ex = (x / w - z.x) / z.rx, ey = (y / h - z.y) / z.ry; if (ex * ex + ey * ey <= .85 && phOnFloor(o, x / w, y / h, .05)) md[(y * w + x) * 4 + 3] = 255; } });
+    for (let i = 0; i < w * h; i++) if (md[i * 4 + 3] > 20) { M[i] = 1; cnt++; const x = i % w, y = (i / w) | 0; X0 = Math.min(X0, x); X1 = Math.max(X1, x); Y0 = Math.min(Y0, y); Y1 = Math.max(Y1, y); }
+    if (!cnt) return false;
+    const pad = 6; X0 = Math.max(0, X0 - pad); Y0 = Math.max(0, Y0 - pad); X1 = Math.min(w - 1, X1 + pad); Y1 = Math.min(h - 1, Y1 + pad);
+    const bw = X1 - X0 + 1, bh = Y1 - Y0 + 1, img = g.getImageData(X0, Y0, bw, bh), D = img.data, orig = new Uint8ClampedArray(D), K = new Uint8Array(bw * bh);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) K[y * bw + x] = M[(y + Y0) * w + x + X0] ? 0 : 1;
+    let left = cnt;
+    for (let pass = 0; pass < 600 && left > 0; pass++) {
+      const add = [];
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = y * bw + x; if (K[i]) continue; let r = 0, gg = 0, b = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if ((dx || dy) && xx >= 0 && yy >= 0 && xx < bw && yy < bh && K[yy * bw + xx]) { const p = (yy * bw + xx) * 4; r += D[p]; gg += D[p + 1]; b += D[p + 2]; n++; } } if (n >= 2 || (n && pass > 3)) add.push(i, r / n, gg / n, b / n); }
+      if (!add.length) break;
+      for (let j = 0; j < add.length; j += 4) { const p = add[j] * 4; D[p] = add[j + 1]; D[p + 1] = add[j + 2]; D[p + 2] = add[j + 3]; K[add[j]] = 1; left--; }
+    }
+    // 再用上下、左右最近沒被圈的顏色直線補，距離近的那個方向比重大，跟一層一層補的結果混合，紋理比較不會糊掉
+    const KK = i => !M[((i / bw | 0) + Y0) * w + (i % bw) + X0];
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      if (KK(y * bw + x)) continue; let u = y, dn = y, l = x, r = x;
+      while (u >= 0 && !KK(u * bw + x)) u--; while (dn < bh && !KK(dn * bw + x)) dn++; while (l >= 0 && !KK(y * bw + l)) l--; while (r < bw && !KK(y * bw + r)) r++;
+      const p = (y * bw + x) * 4, acc = [0, 0, 0]; let ws = 0;
+      if (u >= 0 && dn < bh) { const t2 = (y - u) / (dn - u), wv = 2 / (dn - u), pa = (u * bw + x) * 4, pb = (dn * bw + x) * 4; for (let ch = 0; ch < 3; ch++) acc[ch] += (orig[pa + ch] * (1 - t2) + orig[pb + ch] * t2) * wv; ws += wv; }
+      if (l >= 0 && r < bw) { const t2 = (x - l) / (r - l), wh = 1 / (r - l), pa = (y * bw + l) * 4, pb = (y * bw + r) * 4; for (let ch = 0; ch < 3; ch++) acc[ch] += (orig[pa + ch] * (1 - t2) + orig[pb + ch] * t2) * wh; ws += wh; }
+      if (ws) for (let ch = 0; ch < 3; ch++) D[p + ch] = D[p + ch] * .4 + acc[ch] / ws * .6;
+    }
+    // 補好的地方輕輕抹平兩次，接縫比較不明顯
+    for (let it = 0; it < 2; it++) { const S2 = new Uint8ClampedArray(D); for (let y = 1; y < bh - 1; y++) for (let x = 1; x < bw - 1; x++) { if (!M[(y + Y0) * w + x + X0]) continue; const p = (y * bw + x) * 4; for (let ch = 0; ch < 3; ch++) { let m = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m += S2[((y + dy) * bw + x + dx) * 4 + ch]; D[p + ch] = m / 9; } } }
+    // 補好的地方加一點雜訊，不會像一塊平的色塊
+    for (let i = 0; i < bw * bh; i++) { const x = i % bw, y = (i / bw) | 0; if (!M[(y + Y0) * w + x + X0]) continue; const nz = (Math.random() - .5) * 8; for (let ch = 0; ch < 3; ch++) D[i * 4 + ch] += nz; }
+    g.putImageData(img, X0, Y0);
+    phCommit(o, c); return true;
+  };
+  // ---- 換顏色：點一下地板或牆，找同色相連的範圍，保留明暗紋理換成新顏色 ----
+  const phPaint = async (o, fx, fy, hex) => {
+    const c = await phCanvas(o), W = c.width, H = c.height, g = c.getContext('2d'), sw = 300, sh = Math.round(H / W * sw), s = document.createElement('canvas'); s.width = sw; s.height = sh;
+    const sg = s.getContext('2d'); sg.drawImage(c, 0, 0, sw, sh); const d = sg.getImageData(0, 0, sw, sh).data;
+    const sx = Math.min(sw - 1, Math.max(0, Math.round(fx * sw))), sy = Math.min(sh - 1, Math.max(0, Math.round(fy * sh))), P = i => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]];
+    const ch = ([r, gg, b]) => [r - gg, gg - b, (r + gg + b) / 3], seed = ch(P(sy * sw + sx));
+    const M = new Uint8Array(sw * sh), q = [sy * sw + sx]; M[q[0]] = 1; let n = 0;
+    while (q.length) {
+      const j = q.pop(), x = j % sw, y = (j / sw) | 0, cj = ch(P(j)); n++;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= sw || yy >= sh) continue; const k = yy * sw + xx; if (M[k]) continue; const ck = ch(P(k)); if (Math.abs(ck[0] - seed[0]) + Math.abs(ck[1] - seed[1]) < 22 && Math.abs(ck[2] - seed[2]) < 70 && Math.abs(ck[2] - cj[2]) < 12 && Math.abs(ck[0] - cj[0]) + Math.abs(ck[1] - cj[1]) < 9) { M[k] = 1; q.push(k); } }
+    }
+    if (n < sw * sh * .01) return false;
+    const T = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), img = g.getImageData(0, 0, W, H), D = img.data;
+    let lm = 0, ln = 0; for (let i = 0; i < sw * sh; i++) if (M[i]) { const p = P(i); lm += (p[0] + p[1] + p[2]) / 3; ln++; } lm /= ln || 1;
+    for (let y = 0; y < H; y++) { const my = Math.min(sh - 1, (y / H * sh) | 0); for (let x = 0; x < W; x++) { if (!M[my * sw + Math.min(sw - 1, (x / W * sw) | 0)]) continue; const p = (y * W + x) * 4, L = (D[p] + D[p + 1] + D[p + 2]) / 3 / lm; for (let k = 0; k < 3; k++) D[p + k] = Math.max(0, Math.min(255, D[p + k] * .12 + T[k] * L * .88)); } }
+    g.putImageData(img, 0, 0); phCommit(o, c); return true;
+  };
+  // ---- 跌倒風險：照揪夜安檢核 5 項估算（示意，不是醫療評估） ----
+  const phRisk = (o, items) => {
+    const has = k => items.some(x => x.k === k), clear = !(o.cands || []).some(z => z.on) || !!o.cleared;
+    const R = [['走道沒有雜物', clear], ['晚上有照明', has('light') || has('strip')], ['門檻看得到', has('strip')], ['浴室門口止滑', has('mat')], ['起身有扶手', has('rail')]];
+    const miss = R.filter(r => !r[1]).length; return { R, miss, lv: miss <= 1 ? '低' : miss <= 3 ? '中' : '高' };
+  };
+  // ---- 方案縮圖：照片＋商品畫成一張小圖（只留在這支手機） ----
+  const phThumb = async o => {
+    const im = await phLoad(phSrc(o)), tw = 240, th = Math.round(im.naturalHeight / im.naturalWidth * tw), c = document.createElement('canvas'); c.width = tw; c.height = th;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, tw, th); const k = tw / (o.W || 390);
+    for (const it of phItems(o)) { const w = phW(o, it) * k, x = it.pos[0] * tw, y = it.pos[1] * th; if (it.k === 'strip') { g.fillStyle = '#f4efe2'; g.fillRect(x - w / 2, y - 1.5, w, 3); continue; } try { const p = await phLoad(phImg(it.k)), h = w * p.naturalHeight / p.naturalWidth; g.drawImage(p, x - w / 2, y - h / 2, w, h); } catch (e) {} }
+    return c.toDataURL('image/jpeg', .8);
+  };
+  const phCount = o => { const cnt = {}; phItems(o).forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; }); return cnt; };
+  const phTotal = cnt => Object.entries(cnt).reduce((a, [k, n]) => a + price(k) * n, 0);
+
   V.bbph = () => {
-    const o = PH(), nm = NAME[o.sku] || '商品', cw = o.cw || corridorCm() || 90;
-    const img = o.src ? `<img src="${o.src}" alt="自家走道照片" data-ph="img">` : '';
+    const o = PH(), nm = NAME[o.sku] || '商品', cw = o.cw || corridorCm() || 90, src = phSrc(o);
+    const img = src ? `<img src="${src}" alt="自家走道照片" data-ph="img">` : '';
     const pts = o.pts.map((p, i) => `<span class="phdot" style="left:${(p[0] * 100).toFixed(2)}%;top:${(p[1] * 100).toFixed(2)}%">${i + 1}</span>`).join('');
     const line = o.pts.length === 2 ? `<svg class="phln" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${o.pts[0][0] * 100}" y1="${o.pts[0][1] * 100}" x2="${o.pts[1][0] * 100}" y2="${o.pts[1][1] * 100}" stroke="#D6003A" stroke-width=".6" stroke-dasharray="1.5 1.2" vector-effect="non-scaling-stroke"/></svg>` : '';
+    const busy = o.busy ? `<div class="phbusy"><i></i>${esc(o.busy)}</div>` : '';
+    const undo = (o.hist && o.hist.length) ? `<button type="button" class="phdel" data-ph="undo">復原上一步</button>` : '';
     let stage = '', body = '';
     if (o.step === 1) {
       stage = `<div class="phempty"><b>拍一張走道照片</b><span>站在房門口，對著浴室方向拍，地板兩邊的牆腳都要拍進去</span></div>`;
@@ -614,64 +729,115 @@
       stage = `<div class="phimg" data-ph="tap">${img}${line}${pts}${o.pts.length === 2 ? `<span class="phpill" style="left:${((o.pts[0][0] + o.pts[1][0]) * 50).toFixed(1)}%;top:${((o.pts[0][1] + o.pts[1][1]) * 50 + 3).toFixed(1)}%">走道寬 ${cw} 公分${corridorCm() ? '（AR 量過）' : ''}</span>` : ''}</div>`;
       body = `${stepDots(1)}<b class="pht">點走道兩邊的牆腳</b><p class="phd">${corridorCm() ? '用 AR 量過的走道寬定比例' : '還沒用 AR 量走道，先用 90 公分；量過之後會更準'}，${esc(nm)}就會照實際大小出現</p>
         <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="redo">${o.pts.length ? '重點' : '重拍'}</button><button type="button" class="bbbtn" data-ph="next" ${o.pts.length === 2 ? '' : 'disabled style="opacity:.5"'}>下一步</button></div>`;
+    } else if (o.step === 3) {
+      // 清雜物：自動找的用紅色虛線圈（點一下取消），手指再補圈，按「擦掉」
+      const C = o.cands || [], L = o.lasso || [];
+      const ov = `<svg class="phln phcl" viewBox="0 0 100 100" preserveAspectRatio="none">${C.map((z, i) => `<ellipse data-ph="cand" data-i="${i}" cx="${z.x * 100}" cy="${z.y * 100}" rx="${z.rx * 100}" ry="${z.ry * 100}" fill="${z.on ? 'rgba(214,0,58,.16)' : 'rgba(255,255,255,.05)'}" stroke="${z.on ? '#D6003A' : '#fff'}" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`).join('')}${L.map(P => `<polygon points="${P.map(p => p[0] * 100 + ',' + p[1] * 100).join(' ')}" fill="rgba(47,111,176,.18)" stroke="#2F6FB0" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}${o.draw && o.draw.length > 1 ? `<polyline points="${o.draw.map(p => p[0] * 100 + ',' + p[1] * 100).join(' ')}" fill="none" stroke="#2F6FB0" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+      stage = `<div class="phimg" data-ph="clr">${img}${ov}${busy}</div>`;
+      const on = C.filter(z => z.on).length + L.length;
+      body = `${stepDots(2)}<b class="pht">${o.found == null ? '正在找地上的雜物…' : o.erased && !C.length ? `已擦掉 ${o.erased} 處，看看還有沒有漏掉的` : C.length ? `找到 ${C.length} 個可能是雜物的地方` : '沒找到明顯的雜物'}</b><p class="phd">紅圈點一下可以取消；漏掉的用手指在照片上圈起來（藍色）。雜物在手機上擦掉，不會上傳</p>
+        <div class="phrow"><span class="c-mu" style="font-size:14px">要擦掉 ${on} 處</span><span>${L.length ? `<button type="button" class="phdel" data-ph="clrlasso">清掉手圈</button>` : ''}${undo}</span></div>
+        <button type="button" class="bbbtn bbfull" data-ph="erase" ${on && !o.busy ? '' : 'disabled style="opacity:.5"'}>擦掉圈起來的地方</button>
+        <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="refind">重新找</button><button type="button" class="bbbtn" data-ph="s3next">下一步：擺商品</button></div>`;
     } else {
-      // S117 第 1 批（12/20）：擺多樣商品、依照片位置調整遠近大小（透視）、跟照片調色、加影子
+      // 4 擺商品／5 換顏色／6 決定：同一張照片舞台
       const L = phItems(o), sel = L[o.sel] || L[0], tone = o.tone || PHTONE0, blend = o.blend !== false;
       const items = L.map((it, i) => {
-        const w = SIZEMM[it.k] / 10 * (o.k || 1) * phDepth(o, it.pos[1]), floor = PHFLOOR.includes(it.k), lit = o.night && PHLIT.includes(it.k);
-        const br = !blend ? 1 : o.night ? (lit ? 1 : .5) : tone.br, src = phImg(it.k);
+        const w = phW(o, it), floor = PHFLOOR.includes(it.k), lit = o.night && PHLIT.includes(it.k);
+        const br = !blend ? 1 : o.night ? (lit ? 1 : .5) : tone.br, src2 = phImg(it.k);
         const flt = blend ? `brightness(${br.toFixed(2)}) saturate(${(o.night && !lit ? .7 : .92).toFixed(2)})${floor ? ` drop-shadow(0 ${(w * .015 + 1).toFixed(0)}px ${(w * .02 + 1).toFixed(0)}px rgba(0,0,0,${o.night ? .55 : .4}))` : ` drop-shadow(${(w * .05 + 2).toFixed(0)}px ${(w * .07 + 3).toFixed(0)}px ${(w * .06 + 3).toFixed(0)}px rgba(0,0,0,${o.night ? .5 : .32}))`}` : 'drop-shadow(0 0 3px #fff)';
-        const tint = blend && !lit ? `<i class="phtint" style="-webkit-mask-image:url('${src}');mask-image:url('${src}');background:${o.night ? '#1b2650' : tone.rgb};opacity:${o.night ? .35 : .2}"></i>` : '';
+        const tint = blend && !lit ? `<i class="phtint" style="-webkit-mask-image:url('${src2}');mask-image:url('${src2}');background:${o.night ? '#1b2650' : tone.rgb};opacity:${o.night ? .35 : .2}"></i>` : '';
         const glow = lit ? `<i class="phglow" style="left:${it.pos[0] * 100}%;top:${it.pos[1] * 100}%;width:${(w * 3.2 + 60).toFixed(0)}px;height:${(w * 3.2 + 60).toFixed(0)}px"></i>` : '';
         // 門檻燈條是剪成門寬的軟燈帶：畫成貼著門檻的一條光帶，不用盒裝照片（商品資料補齊示意 ②）
-        const look = it.k === 'strip' ? `<i class="phband${lit ? ' lt' : ''}" style="height:${Math.max(3, w * .03).toFixed(1)}px"></i>` : `<img src="${src}" alt="" style="filter:${flt}">${tint}`;
-        return `${glow}<div class="phit${i === o.sel ? ' on' : ''}" data-ph="item" data-i="${i}" role="img" aria-label="${esc(NAME[it.k] || '商品')}" style="left:${it.pos[0] * 100}%;top:${it.pos[1] * 100}%;width:${w.toFixed(1)}px;z-index:${10 + Math.round(it.pos[1] * 100)}">${look}</div>`;
+        const look = it.k === 'strip' ? `<i class="phband${lit ? ' lt' : ''}" style="height:${Math.max(3, w * .03).toFixed(1)}px"></i>` : `<img src="${src2}" alt="" style="filter:${flt}">${tint}`;
+        return `${glow}<div class="phit${i === o.sel && o.step === 4 ? ' on' : ''}" data-ph="item" data-i="${i}" role="img" aria-label="${esc(NAME[it.k] || '商品')}" style="left:${it.pos[0] * 100}%;top:${it.pos[1] * 100}%;width:${w.toFixed(1)}px;z-index:${10 + Math.round(it.pos[1] * 100)}">${look}</div>`;
       }).join('');
-      const sw = sel ? SIZEMM[sel.k] / 10 * (o.k || 1) * phDepth(o, sel.pos[1]) : 0;
-      stage = `<div class="phimg ${o.night ? 'nt' : ''}${o.bef ? ' bef' : ''}" data-ph="stage">${img}${items}${sel ? `<span class="phpill" style="left:${sel.pos[0] * 100}%;top:calc(${sel.pos[1] * 100}% + ${(sw / 2 + 14).toFixed(0)}px);z-index:200">實際 ${SIZE[sel.k].replace(/^[^ ]+ /, '')}</span>` : ''}
+      const sw = sel ? phW(o, sel) : 0;
+      const pill = sel && o.step === 4 ? `<span class="phpill" style="left:${sel.pos[0] * 100}%;top:calc(${sel.pos[1] * 100}% + ${(sw / 2 + 14).toFixed(0)}px);z-index:200">實際 ${SIZE[sel.k].replace(/^[^ ]+ /, '')}</span>` : '';
+      const paid = o.paid ? `<div class="phpaid" aria-live="polite"><i class="scan"></i>${(o.cands || []).slice(0, 3).map(z => `<i class="hz" style="left:${(z.x - z.rx) * 100}%;top:${(z.y - z.ry) * 100}%;width:${z.rx * 200}%;height:${z.ry * 200}%"></i>`).join('')}<span class="pt1">AI 找危險點</span><span class="pt2">認材質逼真重畫</span><span class="pt3">晚上光線逼真模擬</span><b class="ptag">付費版示意動畫｜企業出錢、每戶限量</b></div>` : '';
+      stage = `<div class="phimg ${o.night ? 'nt' : ''}${o.bef ? ' bef' : ''}${o.paid ? ' pd' : ''}" data-ph="${o.step === 5 ? 'paint' : 'stage'}">${o.bef && o.src ? `<img class="phorig" src="${o.src}" alt="">` : ''}${img}${items}${pill}${busy}${paid}
         <span class="bbseg phseg"><button type="button" data-ph="day" aria-pressed="${!o.night}">白天</button><button type="button" data-ph="night" aria-pressed="${o.night}">夜間</button></span>
         <span class="bbseg phba"><button type="button" data-ph="bef" aria-pressed="${!!o.bef}">改善前</button><button type="button" data-ph="aft" aria-pressed="${!o.bef}">改善後</button></span></div>`;
-      const tray = PHSKU.map(k => { const n = L.filter(x => x.k === k).length; return `<button type="button" class="phadd" data-ph="add" data-k="${k}" ${L.length >= PHMAX ? 'disabled' : ''} aria-label="加一個${esc(SHORT[k])}"><img src="${phImg(k)}" alt=""><span>${esc(SHORT[k])}</span>${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
-      body = `${stepDots(2)}<b class="pht">${L.length > 1 ? `擺了 ${L.length} 件，按住可以移動` : `按住${esc(nm)}可以移動`}</b><p class="phd">越往照片上方越遠，商品會跟著變小；照片只留在這支手機，不會上傳</p>
-        <div class="phtray" role="group" aria-label="再加一件">${tray}</div>
-        <div class="phrow"><label class="phsw"><input type="checkbox" data-ph="blend" ${blend ? 'checked' : ''}> 跟照片調色、加影子</label>${sel && L.length > 1 ? `<button type="button" class="phdel" data-ph="del">拿掉${esc(SHORT[sel.k])}</button>` : ''}</div>
-        <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="again">換一張照片</button><button type="button" class="bbbtn" data-ph="decide">下一步：決定</button></div>`;
       if (o.step === 4) {
-        // S117 流程 v6 第 8 步「決定」：列出擺了哪些、各多少錢、怎麼裝，一鍵加入購物車（沿用線上購物購物車）
-        const cnt = {}; L.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; });
-        const rows = Object.entries(cnt), tot = rows.reduce((a, [k, n]) => a + price(k) * n, 0);
-        body = `${stepDots(3)}<b class="pht">決定要擺哪些</b><p class="phd">照片裡擺的 ${L.length} 件，照實際尺寸算</p>
+        const tray = PHSKU.map(k => { const n = L.filter(x => x.k === k).length; return `<button type="button" class="phadd" data-ph="add" data-k="${k}" ${L.length >= PHMAX ? 'disabled' : ''} aria-label="加一個${esc(SHORT[k])}"><img src="${phImg(k)}" alt=""><span>${esc(SHORT[k])}</span>${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
+        body = `${stepDots(3)}<b class="pht">${L.length > 1 ? `擺了 ${L.length} 件，按住可以移動` : `按住${esc(nm)}可以移動`}</b><p class="phd">越往照片上方越遠，商品會跟著變小；床邊呼叫鈴尺寸還在查，先不放</p>
+          <div class="phtray" role="group" aria-label="再加一件">${tray}</div>
+          <div class="phrow"><label class="phsw"><input type="checkbox" data-ph="blend" ${blend ? 'checked' : ''}> 跟照片調色、加影子</label>${sel && L.length > 1 ? `<button type="button" class="phdel" data-ph="del">拿掉${esc(SHORT[sel.k])}</button>` : ''}</div>
+          <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="back3">上一步</button><button type="button" class="bbbtn" data-ph="s4next">下一步：換顏色</button></div>`;
+      } else if (o.step === 5) {
+        const pc = o.pal || PHPAL[0][1];
+        body = `${stepDots(4)}<b class="pht">選顏色，再點照片裡的地板或牆</b><p class="phd">會找同色相連的範圍換色，保留原本的明暗與紋理；不想換可以直接下一步</p>
+          <div class="phpal" role="group" aria-label="顏色">${PHPAL.map(([n, c]) => `<button type="button" data-ph="pal" data-c="${c}" aria-pressed="${pc === c}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>
+          <div class="phrow"><span class="c-mu" style="font-size:14px">${o.painted ? `已換 ${o.painted} 處` : '還沒換顏色'}</span>${undo}</div>
+          <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="back4">上一步</button><button type="button" class="bbbtn" data-ph="decide">下一步：決定</button></div>`;
+      } else {
+        // 6 決定：清單、合計、跌倒風險、存方案比較、分享、請店員報價、付費版示意
+        const cnt = phCount(o), rows = Object.entries(cnt), tot = phTotal(cnt), rk = phRisk(o, L), rk0 = phRisk({ cands: o.cands0 || o.cands }, []);
+        const PL = S.bbphPlans || [];
+        body = `${stepDots(5)}<b class="pht">決定要擺哪些</b><p class="phd">照片裡擺的 ${L.length} 件，照實際尺寸算；上面可以切換白天、夜間和改善前後</p>
           <div class="phdec">${rows.map(([k, n]) => `<div class="phdr"><img src="${phImg(k)}" alt=""><span><b>${esc(FULL[k] || NAME[k])}</b><small>${esc(SPC(k).size || SIZE[k])}｜${esc(SPC(k).how || '')}</small></span><em>× ${n}</em><b class="pr">$${(price(k) * n).toLocaleString()}</b></div>`).join('')}
           <div class="phdt"><span>合計（商品價，安裝另計）</span><b>$${tot.toLocaleString()}</b></div></div>
+          <div class="phrisk"><div class="rh"><b>跌倒風險</b><span class="lv l${rk0.lv}">改善前　${rk0.lv}</span><span class="lv l${rk.lv}">改善後　${rk.lv}</span></div>${rk.R.map(([n, ok]) => `<span class="ck ${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${n}</span>`).join('')}<small>照揪夜安檢核 5 項估算，示意，不是醫療評估</small></div>
           <button type="button" class="bbbtn bbfull" data-ph="cart">全部加入購物車</button>
-          <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="back3">回去再調</button><button type="button" class="bbbtn g" data-ph="done">完成</button></div>`;
+          <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="store">請門市店員報價</button><button type="button" class="bbbtn g" data-ph="line">用 LINE 傳給家人</button></div>
+          <div class="phplan"><div class="phrow"><b>方案比較</b><button type="button" class="phdel" data-ph="save" ${PL.length >= 3 ? 'disabled' : ''}>${PL.length >= 3 ? '最多存 3 個' : `存成方案 ${'ABC'[PL.length]}`}</button></div>
+          ${PL.length ? `<div class="phpl">${PL.map((p, i) => `<div class="pc"><img src="${p.thumb}" alt="方案 ${'ABC'[i]}"><b>方案 ${'ABC'[i]}</b><small>${p.n} 件｜$${p.tot.toLocaleString()}｜風險${p.lv}</small><button type="button" class="phdel" data-ph="useplan" data-i="${i}">用這個</button></div>`).join('')}</div>` : '<p class="c-mu" style="font-size:13.5px;margin:4px 0">換個擺法再存一次，最多 3 個並排比較；只存在這支手機</p>'}</div>
+          <div class="phpro"><b>付費版（企業出錢、每戶限量）</b><span>AI 自己找危險點（連電線、地墊）、認材質逼真重畫、晚上光線逼真模擬、浴室廚房多房間、高解析版附尺寸給師傅</span><button type="button" class="phdel" data-ph="paid">${o.paid ? '關掉示意動畫' : '看示意動畫'}</button></div>
+          <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="back5">回去再調</button><button type="button" class="bbbtn g" data-ph="done">完成</button></div>`;
       }
     }
     return `${J.hdr('放進自家照片｜' + esc(nm))}<div class="scroll bbph">${stage}<div class="phsh">${body}</div></div>`;
   };
   const phFree = () => { const o = S.bbph; if (o && o.src && o.src.startsWith('blob:')) URL.revokeObjectURL(o.src); };
-  document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-ph="file"]')) return; const f = e.target.files && e.target.files[0]; if (!f) return; phFree(); const o = PH(); o.src = URL.createObjectURL(f); o.step = 2; o.pts = []; o.tone = null; phTone(o, o.src); render(); });
+  const phStart3 = o => { o.step = 3; o.found = null; o.cands = []; o.lasso = []; render(); phFind(o).then(C => { o.cands = C; o.cands0 = C.map(z => Object.assign({}, z)); o.found = C.length; phRe(); }).catch(() => { o.found = 0; phRe(); }); };
+  const phJob = (o, label, fn) => { if (o.busy) return; o.busy = label; render(); setTimeout(() => fn().catch(() => false).then(r => { o.busy = null; if (r === false && J.toast) J.toast(label.includes('換') ? '這裡找不到可以換色的範圍，點大一點的地板或牆' : '沒有要擦的地方'); render(); }), 30); };
+  const phNew = (o, src) => { phFree(); o.src = src; o.ed = null; o.hist = []; o.step = 2; o.pts = []; o.tone = null; o.items = null; o.cands = null; o.cands0 = null; o.lasso = []; o.painted = 0; o.cleared = false; o.erased = 0; phTone(o, src); render(); };
+  document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-ph="file"]')) return; const f = e.target.files && e.target.files[0]; if (!f) return; phNew(PH(), URL.createObjectURL(f)); });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-ph]'); if (!t || !document.querySelector('.bbph')) return; const o = PH(), a = t.dataset.ph;
-    if (a === 'demo') { phFree(); o.src = 'ar/ar_plain.jpg'; o.step = 2; o.pts = []; o.tone = null; phTone(o, o.src); render(); }
+    if (a === 'demo') phNew(o, 'ar/ar_clutter.jpg');
     else if (a === 'tap' || (a === 'img' && o.step === 2)) { if (o.pts.length >= 2) return; const r = t.closest('.phimg').getBoundingClientRect(); o.pts.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); o.W = r.width; o.H = r.height; render(); }
     else if (a === 'redo') { if (o.pts.length) o.pts = []; else { phFree(); o.src = null; o.step = 1; } render(); }
-    else if (a === 'next' && o.pts.length === 2) { const cw = o.cw || corridorCm() || 90, d = Math.hypot((o.pts[1][0] - o.pts[0][0]) * o.W, (o.pts[1][1] - o.pts[0][1]) * o.H); o.k = d / cw; o.y0 = (o.pts[0][1] + o.pts[1][1]) / 2; o.items = [{ k: o.sku, pos: [(o.pts[0][0] + o.pts[1][0]) / 2, o.y0] }]; o.sel = 0; o.step = 3; render(); }
+    else if (a === 'next' && o.pts.length === 2) { const cw = o.cw || corridorCm() || 90, d = Math.hypot((o.pts[1][0] - o.pts[0][0]) * o.W, (o.pts[1][1] - o.pts[0][1]) * o.H); o.k = d / cw; o.y0 = (o.pts[0][1] + o.pts[1][1]) / 2; o.items = [{ k: o.sku, pos: [(o.pts[0][0] + o.pts[1][0]) / 2, o.y0] }]; o.sel = 0; phStart3(o); }
+    else if (a === 'clrlasso') { o.lasso = []; render(); }
+    else if (a === 'refind') { phStart3(o); }
+    else if (a === 'erase') phJob(o, '擦掉中…', async () => { const r = await phErase(o); if (r) { o.erased = (o.erased || 0) + (o.cands || []).filter(z => z.on).length + (o.lasso || []).length; o.cands = (o.cands || []).filter(z => !z.on); o.lasso = []; o.cleared = !o.cands.length; } return r; });
+    else if (a === 'undo') { if (o.hist && o.hist.length) { o.ed = o.hist.pop(); if (o.step === 5 && o.painted) o.painted--; render(); } }
+    else if (a === 's3next') { o.step = 4; render(); }
+    else if (a === 'back3') { o.step = 3; render(); }
+    else if (a === 's4next') { o.step = 5; o.bef = false; render(); }
+    else if (a === 'back4') { o.step = 4; render(); }
+    else if (a === 'pal') { o.pal = t.dataset.c; render(); }
+    else if ((a === 'paint' || a === 'img') && o.step === 5) { const r = t.closest('.phimg').getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; phJob(o, '換顏色中…', async () => { const ok = await phPaint(o, fx, fy, o.pal || PHPAL[0][1]); if (ok) o.painted = (o.painted || 0) + 1; return ok; }); }
     else if (a === 'day' || a === 'night') { o.night = a === 'night'; render(); }
     else if (a === 'add') { const L = phItems(o); if (L.length >= PHMAX) return; const n = L.length, y = Math.min(.92, (o.y0 || .76) + (n % 3) * .05); L.push({ k: t.dataset.k, pos: [Math.min(.85, Math.max(.15, .3 + (n * .17) % .55)), y] }); o.sel = L.length - 1; render(); }
     else if (a === 'del') { const L = phItems(o); if (L.length > 1) { L.splice(o.sel || 0, 1); o.sel = Math.max(0, (o.sel || 0) - 1); render(); } }
-    else if (a === 'again') { phFree(); o.src = null; o.pts = []; o.items = null; o.sel = 0; o.step = 1; render(); }
-    else if (a === 'decide') { o.step = 4; o.bef = false; render(); }
-    else if (a === 'back3') { o.step = 3; render(); }
+    else if (a === 'decide') { o.step = 6; o.bef = false; render(); }
+    else if (a === 'back5') { o.step = 5; o.paid = false; render(); }
     else if (a === 'bef' || a === 'aft') { o.bef = a === 'bef'; render(); }
-    else if (a === 'cart') { const cnt = {}; phItems(o).forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; }); const C = window.JJJCART; if (C && C.put) { C.put(Object.entries(cnt).map(([sku, qty]) => ({ sku, qty }))); if (J.toast) J.toast('已加入購物車'); t.textContent = '✓ 已加入購物車'; t.disabled = true; } else if (J.toast) J.toast('購物車還沒準備好'); }
+    else if (a === 'paid') { o.paid = !o.paid; render(); }
+    else if (a === 'cart') { const C = window.JJJCART; if (C && C.put) { C.put(Object.entries(phCount(o)).map(([sku, qty]) => ({ sku, qty }))); if (J.toast) J.toast('已加入購物車'); t.textContent = '✓ 已加入購物車'; t.disabled = true; } else if (J.toast) J.toast('購物車還沒準備好'); }
+    else if (a === 'save') { const PL = S.bbphPlans || (S.bbphPlans = []); if (PL.length >= 3) return; const cnt = phCount(o), rk = phRisk(o, phItems(o)); phThumb(o).then(th => { PL.push({ thumb: th, items: phItems(o).map(x => ({ k: x.k, pos: x.pos.slice() })), ed: o.ed, n: phItems(o).length, tot: phTotal(cnt), lv: rk.lv }); render(); }); }
+    else if (a === 'useplan') { const p = (S.bbphPlans || [])[+t.dataset.i]; if (p) { o.items = p.items.map(x => ({ k: x.k, pos: x.pos.slice() })); o.ed = p.ed; o.sel = 0; render(); } }
+    else if (a === 'line') { const cnt = phCount(o), rk = phRisk(o, phItems(o)), txt = `我在揪居家用爸媽家走道照片擺了：${Object.entries(cnt).map(([k, n]) => `${SHORT[k]}×${n}`).join('、')}，合計 $${phTotal(cnt).toLocaleString()}，跌倒風險改善後${rk.lv}。一起看看要不要這樣改？`; window.open('https://line.me/R/share?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+    else if (a === 'store') { phFree(); S.bbph = null; S.stack.pop(); render(); if (J.go) J.go('optC'); }
+    else if (a === 'again') { phFree(); o.src = null; o.ed = null; o.pts = []; o.items = null; o.sel = 0; o.step = 1; render(); }
     else if (a === 'done') { phFree(); S.bbph = null; S.stack.pop(); render(); }
   });
   document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-ph="blend"]')) return; PH().blend = e.target.checked; render(); });
+  // 拖商品（第 4 步）、手指圈雜物（第 3 步）；在紅圈上點一下沒拖動，就是取消或恢復那一圈
   let phDrag = null;
-  document.addEventListener('pointerdown', e => { const it = e.target.closest && e.target.closest('[data-ph="item"]'); if (!it) return; e.preventDefault(); const o = PH(); o.sel = +it.dataset.i || 0; phDrag = { r: it.closest('.phimg').getBoundingClientRect(), i: o.sel, el: it }; document.querySelectorAll('.phit.on').forEach(x => x.classList.remove('on')); it.classList.add('on'); });
-  document.addEventListener('pointermove', e => { if (!phDrag) return; const o = PH(), r = phDrag.r, it = phItems(o)[phDrag.i]; if (!it) return; it.pos = [Math.min(.98, Math.max(.02, (e.clientX - r.left) / r.width)), Math.min(.98, Math.max(.02, (e.clientY - r.top) / r.height))]; const w = SIZEMM[it.k] / 10 * (o.k || 1) * phDepth(o, it.pos[1]); Object.assign(phDrag.el.style, { left: it.pos[0] * 100 + '%', top: it.pos[1] * 100 + '%', width: w.toFixed(1) + 'px', zIndex: 10 + Math.round(it.pos[1] * 100) }); });
-  document.addEventListener('pointerup', () => { if (phDrag) { phDrag = null; render(); } });
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest || !document.querySelector('.bbph')) return; const o = PH();
+    if (o.step === 3) { const st = e.target.closest('[data-ph="clr"]'); if (!st || o.busy) return; e.preventDefault(); const r = st.getBoundingClientRect(), cd = e.target.closest('[data-ph="cand"]'); o.draw = [[(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]]; phDrag = { r, lasso: true, cand: cd ? +cd.dataset.i : -1 }; return; }
+    if (o.step !== 4) return; const it = e.target.closest('[data-ph="item"]'); if (!it) return; e.preventDefault(); o.sel = +it.dataset.i || 0; phDrag = { r: it.closest('.phimg').getBoundingClientRect(), i: o.sel, el: it }; document.querySelectorAll('.phit.on').forEach(x => x.classList.remove('on')); it.classList.add('on');
+  });
+  document.addEventListener('pointermove', e => {
+    if (!phDrag) return; const o = PH(), r = phDrag.r, fx = Math.min(.99, Math.max(.01, (e.clientX - r.left) / r.width)), fy = Math.min(.99, Math.max(.01, (e.clientY - r.top) / r.height));
+    if (phDrag.lasso) { const L = o.draw, p = L[L.length - 1]; if (Math.hypot((fx - p[0]) * r.width, (fy - p[1]) * r.height) > 4) { L.push([fx, fy]); const pl = document.querySelector('.phcl'); if (pl) { let q = pl.querySelector('polyline.dr'); if (!q) { q = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); q.setAttribute('class', 'dr'); q.setAttribute('fill', 'none'); q.setAttribute('stroke', '#2F6FB0'); q.setAttribute('stroke-width', '3'); q.setAttribute('vector-effect', 'non-scaling-stroke'); pl.appendChild(q); } q.setAttribute('points', L.map(p2 => p2[0] * 100 + ',' + p2[1] * 100).join(' ')); } } return; }
+    const it = phItems(o)[phDrag.i]; if (!it) return; it.pos = [fx, fy]; Object.assign(phDrag.el.style, { left: fx * 100 + '%', top: fy * 100 + '%', width: phW(o, it).toFixed(1) + 'px', zIndex: 10 + Math.round(fy * 100) });
+  });
+  document.addEventListener('pointerup', () => { if (!phDrag) return; const o = PH(); if (phDrag.lasso) { const L = o.draw || []; if (L.length >= 6) (o.lasso || (o.lasso = [])).push(L); else if (phDrag.cand >= 0) { const z = (o.cands || [])[phDrag.cand]; if (z) z.on = !z.on; } o.draw = null; } phDrag = null; render(); });
 
   // 12/06 量測尺寸（手動輸入）改用這個家的公版效果圖，標出 A 走道寬、B 浴室門檻、C 床邊到浴室門口
   // 12/06 S18（使用者「用平面圖」）：量測尺寸用這個家的公版 2D 平面圖（home/tpl/A_2d.png、C_2d.png），只截臥室到浴室這一段
@@ -738,7 +904,7 @@
 .bbbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}.bbsum{font-size:14px;color:#6B6870}.bbsum b{color:#2B2A2E}.bbsum i{font-style:normal}
 .bbseg{display:inline-flex;border:1px solid #E2DCD4;border-radius:10px;overflow:hidden;background:#fff}.bbseg button{font:inherit;font-size:15px;border:0;background:#fff;padding:0 14px;cursor:pointer;min-height:44px;white-space:nowrap;color:#2B2A2E}.bbseg button[aria-pressed=true]{background:#D4003C;color:#fff}
 .bbmap{position:relative;margin:0 20px;height:372px;border-radius:12px;overflow:hidden;background:#F1EEEA;touch-action:none;user-select:none}
-.bbph{padding:0 0 16px}.phimg{position:relative;overflow:hidden;background:#111;touch-action:none}.phimg>img:first-child{display:block;width:100%}.phimg.nt::after{content:'';position:absolute;inset:0;background:rgba(11,20,48,.64);pointer-events:none}.phdot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#D6003A;border:2px solid #fff;box-sizing:border-box;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}.phln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.phpill{position:absolute;transform:translate(-50%,0);background:#fff;border:1.5px solid #D6003A;color:#D6003A;font-size:13px;font-weight:700;border-radius:12px;padding:2px 10px;white-space:nowrap;z-index:3;pointer-events:none}.phitem{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:grab;filter:drop-shadow(0 0 3px #fff);touch-action:none}.phit{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none}.phit>img{display:block;width:100%;position:relative;z-index:1;pointer-events:none}.phit.on{outline:2px dashed #fff;outline-offset:4px;border-radius:4px}.phtint{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:multiply}.phband{display:block;width:100%;border-radius:3px;background:linear-gradient(#fbfaf7,#e6e1d8);box-shadow:0 1px 2px rgba(0,0,0,.35)}.phband.lt{background:#fff3c4;box-shadow:0 0 6px 2px rgba(255,214,120,.95),0 0 18px 6px rgba(255,200,90,.55)}.phimg.bef .phit,.phimg.bef .phglow,.phimg.bef .phpill{display:none}.phba{position:absolute;left:10px;top:10px;z-index:205}.phseg{z-index:205}.phdec{border:1px solid #ECE7E1;border-radius:12px;padding:4px 10px;margin:4px 0 6px}.phdr{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #F1EEEA}.phdr img{width:44px;height:44px;object-fit:contain;background:#F6F4F1;border-radius:8px}.phdr b{display:block;font-size:14.5px}.phdr small{color:#6B6870;font-size:12.5px;line-height:1.5;display:block}.phdr em{font-style:normal;color:#6B6870;font-size:14px}.phdr .pr{font-size:15px}.phdt{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;font-size:14px;color:#6B6870}.phdt b{font-size:20px;color:#2B2A2E}.phtray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}.phadd{position:relative;border:1px solid #ECE7E1;background:#F6F4F1;border-radius:12px;padding:6px 4px;font:inherit;font-size:13px;color:#2B2A2E;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}.phadd img{height:34px;max-width:100%;object-fit:contain}.phadd em{position:absolute;top:-7px;right:-4px;font-style:normal;background:#D4003C;color:#fff;font-size:12px;border-radius:999px;padding:1px 7px}.phadd:disabled{opacity:.5}.phrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;min-height:40px}.phsw{display:flex;align-items:center;gap:6px;cursor:pointer}.phsw input{width:20px;height:20px;accent-color:#D4003C}.phdel{border:1px solid #D6D0C9;background:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:13.5px;cursor:pointer;color:#2B2A2E}.phglow{position:absolute;width:180px;height:180px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.8),rgba(255,210,122,.25) 45%,rgba(255,210,122,0) 70%);z-index:2;pointer-events:none}.phseg{position:absolute;right:10px;top:10px;z-index:4}.phempty{margin:12px;height:300px;border-radius:14px;background:#EFEBE7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 24px}.phempty b{font-size:18px}.phempty span{font-size:15px;color:#55504B;line-height:1.6}.phsh{background:#fff;margin:12px;border-radius:16px;padding:14px}.phst{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.phst span{width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid #E6E1DD;color:#C9C3BE;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}.phst .dn{background:#D6003A;border-color:#D6003A;color:#fff}.phst .cu{border-color:#D6003A;color:#D6003A;box-shadow:0 0 0 4px #FDE7EC}.pht{display:block;text-align:center;font-size:17px}.phd,.phnote{text-align:center;font-size:15px;color:#55504B;line-height:1.6;margin:4px 0 10px}.phpick{display:flex;align-items:center;justify-content:center}.bbstage{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .25s}.bblay{position:absolute;left:0;top:0}.bblay img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}.bblay svg{position:absolute;inset:0;width:100%;height:100%}
+.bbph{padding:0 0 16px}.phimg{position:relative;overflow:hidden;background:#111;touch-action:none}.phimg>img:first-child{display:block;width:100%}.phimg.nt::after{content:'';position:absolute;inset:0;background:rgba(11,20,48,.64);pointer-events:none}.phdot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#D6003A;border:2px solid #fff;box-sizing:border-box;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}.phln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.phpill{position:absolute;transform:translate(-50%,0);background:#fff;border:1.5px solid #D6003A;color:#D6003A;font-size:13px;font-weight:700;border-radius:12px;padding:2px 10px;white-space:nowrap;z-index:3;pointer-events:none}.phitem{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:grab;filter:drop-shadow(0 0 3px #fff);touch-action:none}.phit{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none}.phit>img{display:block;width:100%;position:relative;z-index:1;pointer-events:none}.phit.on{outline:2px dashed #fff;outline-offset:4px;border-radius:4px}.phtint{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:multiply}.phimg>img[data-ph="img"]{display:block;width:100%}.phorig{position:absolute;left:0;top:0;width:100%;z-index:6;pointer-events:none}.phimg.bef .phorig{z-index:6}.phstn{text-align:center;font-size:13px;color:#6B6870;margin:-4px 0 6px}.phbusy{position:absolute;inset:0;z-index:250;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px}.phbusy i{width:22px;height:22px;border-radius:50%;border:3px solid #D6003A;border-top-color:transparent;animation:phsp 1s linear infinite}@keyframes phsp{to{transform:rotate(360deg)}}.phcl{z-index:4}.phcl ellipse{pointer-events:auto;cursor:pointer}.phimg[data-ph="clr"],.phimg[data-ph="paint"]{cursor:crosshair}.phpal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}.phpal button{display:flex;align-items:center;gap:6px;border:1px solid #E2DCD4;background:#fff;border-radius:10px;min-height:40px;padding:0 8px;font:inherit;font-size:13px;cursor:pointer;color:#2B2A2E}.phpal button[aria-pressed=true]{border:2px solid #D4003C}.phpal i{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}.phrisk{border:1px solid #ECE7E1;border-radius:12px;padding:8px 10px;margin:8px 0}.phrisk .rh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.phrisk .rh b{flex:1;font-size:15px}.phrisk .lv{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:#eee}.phrisk .l高{background:#FDE7EC;color:#B42318}.phrisk .l中{background:#FFF3E0;color:#9A4F00}.phrisk .l低{background:#E7F5EC;color:#0a7a3e}.phrisk .ck{display:inline-block;width:auto;white-space:nowrap;font-size:13px;margin:2px 10px 2px 0;color:#8a848c}.phrisk .ck.ok{color:#0a7a3e;font-weight:700}.phrisk small{display:block;color:#8a848c;font-size:12px;margin-top:4px}.phplan{border-top:1px solid #ECE7E1;margin-top:12px;padding-top:6px}.phpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.phpl .pc{text-align:center;font-size:13px}.phpl img{width:100%;border-radius:8px;display:block}.phpl b{display:block;margin-top:4px}.phpl small{display:block;color:#6B6870;font-size:12px;line-height:1.4;margin-bottom:4px}.phpro{background:#FAF6FB;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.phpro b{color:#6b3f67}.phpro span{color:#55504B}.phpaid{position:absolute;inset:0;z-index:240;pointer-events:none;overflow:hidden}.phpaid .scan{position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(rgba(143,93,138,0),rgba(143,93,138,.45),rgba(143,93,138,0));animation:phscan 2.4s ease-in-out infinite}@keyframes phscan{to{top:100%}}.phpaid .hz{position:absolute;border:2px solid #FFD400;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.25);opacity:0;animation:phhz 7.2s infinite}@keyframes phhz{0%,8%{opacity:0;transform:scale(1.3)}14%,30%{opacity:1;transform:scale(1)}36%,100%{opacity:0}}.phpaid span{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(43,42,46,.86);color:#fff;font-weight:700;border-radius:12px;padding:8px 14px;font-size:15px;white-space:nowrap;opacity:0;animation:phpt 7.2s infinite}.phpaid .pt2{animation-delay:2.4s}.phpaid .pt3{animation-delay:4.8s}@keyframes phpt{0%{opacity:0}6%,28%{opacity:1}34%,100%{opacity:0}}.phpaid .ptag{position:absolute;left:10px;right:10px;bottom:10px;background:#8f5d8a;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;text-align:center}.phimg.pd>img[data-ph="img"]{animation:phre 7.2s infinite}@keyframes phre{0%,33%{filter:none}45%,100%{filter:contrast(1.08) saturate(1.18) brightness(1.03)}}.phband{display:block;width:100%;border-radius:3px;background:linear-gradient(#fbfaf7,#e6e1d8);box-shadow:0 1px 2px rgba(0,0,0,.35)}.phband.lt{background:#fff3c4;box-shadow:0 0 6px 2px rgba(255,214,120,.95),0 0 18px 6px rgba(255,200,90,.55)}.phimg.bef .phit,.phimg.bef .phglow,.phimg.bef .phpill{display:none}.phba{position:absolute;left:10px;top:10px;z-index:205}.phseg{z-index:205}.phdec{border:1px solid #ECE7E1;border-radius:12px;padding:4px 10px;margin:4px 0 6px}.phdr{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #F1EEEA}.phdr img{width:44px;height:44px;object-fit:contain;background:#F6F4F1;border-radius:8px}.phdr b{display:block;font-size:14.5px}.phdr small{color:#6B6870;font-size:12.5px;line-height:1.5;display:block}.phdr em{font-style:normal;color:#6B6870;font-size:14px}.phdr .pr{font-size:15px}.phdt{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;font-size:14px;color:#6B6870}.phdt b{font-size:20px;color:#2B2A2E}.phtray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}.phadd{position:relative;border:1px solid #ECE7E1;background:#F6F4F1;border-radius:12px;padding:6px 4px;font:inherit;font-size:13px;color:#2B2A2E;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}.phadd img{height:34px;max-width:100%;object-fit:contain}.phadd em{position:absolute;top:-7px;right:-4px;font-style:normal;background:#D4003C;color:#fff;font-size:12px;border-radius:999px;padding:1px 7px}.phadd:disabled{opacity:.5}.phrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;min-height:40px}.phsw{display:flex;align-items:center;gap:6px;cursor:pointer}.phsw input{width:20px;height:20px;accent-color:#D4003C}.phdel{border:1px solid #D6D0C9;background:#fff;border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:13.5px;cursor:pointer;color:#2B2A2E}.phglow{position:absolute;width:180px;height:180px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.8),rgba(255,210,122,.25) 45%,rgba(255,210,122,0) 70%);z-index:2;pointer-events:none}.phseg{position:absolute;right:10px;top:10px;z-index:4}.phempty{margin:12px;height:300px;border-radius:14px;background:#EFEBE7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 24px}.phempty b{font-size:18px}.phempty span{font-size:15px;color:#55504B;line-height:1.6}.phsh{background:#fff;margin:12px;border-radius:16px;padding:14px}.phst{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.phst span{width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid #E6E1DD;color:#C9C3BE;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}.phst .dn{background:#D6003A;border-color:#D6003A;color:#fff}.phst .cu{border-color:#D6003A;color:#D6003A;box-shadow:0 0 0 4px #FDE7EC}.pht{display:block;text-align:center;font-size:17px}.phd,.phnote{text-align:center;font-size:15px;color:#55504B;line-height:1.6;margin:4px 0 10px}.phpick{display:flex;align-items:center;justify-content:center}.bbstage{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .25s}.bblay{position:absolute;left:0;top:0}.bblay img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}.bblay svg{position:absolute;inset:0;width:100%;height:100%}
 .bbbef{position:absolute;inset:0;overflow:hidden}
 .bbctl{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .bbpill{background:#fff;border:0;border-radius:999px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;min-height:44px;color:#2B2A2E}.bbpill.dk{background:#2B2A2E;color:#fff}

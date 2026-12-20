@@ -11,6 +11,7 @@ test('S117-1 放進自家照片：擺多樣商品、透視大小、調色影子�
   const bx = await page.locator('.phimg').boundingBox();
   for (const fx of [170 / 780, 595 / 780]) { await page.mouse.click(bx.x + bx.width * fx, bx.y + bx.height * 945 / 1248); await page.waitForTimeout(200); }
   await page.click('[data-ph="next"]'); await page.waitForTimeout(400);
+  await page.click('[data-ph="s3next"]'); await page.waitForTimeout(300);
   await expect(page.locator('[data-ph="item"]')).toHaveCount(1);
   await page.click('[data-ph="add"][data-k="mat"]'); await page.click('[data-ph="add"][data-k="rail"]');
   await expect(page.locator('[data-ph="item"]')).toHaveCount(3);
@@ -34,12 +35,12 @@ test('S117-1 放進自家照片：擺多樣商品、透視大小、調色影子�
   await page.click('[data-ph="bef"]'); await expect(page.locator('.phimg .phit').first()).toBeHidden();
   await page.click('[data-ph="aft"]'); await expect(page.locator('.phimg .phit').first()).toBeVisible();
   // 決定：列出擺了哪些與合計，加入購物車
-  await page.click('[data-ph="decide"]');
-  await expect(page.locator('.phst .cu')).toHaveText('4');
+  await page.click('[data-ph="s4next"]'); await page.click('[data-ph="decide"]');
+  await expect(page.locator('.phst .cu')).toHaveText('6');
   await expect(page.locator('.phdr')).toHaveCount(3);
   await expect(page.locator('.phdt')).toContainText('合計');
   await page.click('[data-ph="cart"]'); await expect(page.locator('[data-ph="cart"]')).toContainText('已加入購物車');
   expect(await page.evaluate(() => window.JJJCART.count())).toBe(3);
-  expect(reqs.filter(u => /ar_plain|blob:/.test(u))).toHaveLength(0);
+  expect(reqs.filter(u => /ar_clutter|blob:|data:/.test(u))).toHaveLength(0);
   expect(errs).toEqual([]);
 });
