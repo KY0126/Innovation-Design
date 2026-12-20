@@ -52,7 +52,7 @@
 .s115 .dv{display:grid;grid-template-columns:90px 1fr 1fr 64px;align-items:center;gap:0;font-size:13px;margin:5px 0}.s115 .dv .l{height:14px;display:flex;justify-content:flex-end;border-right:1px solid #999}.s115 .dv .r{height:14px;border-left:0}
 .aitag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#efe6f3;color:#6b3f67;font-size:11px;font-weight:700;vertical-align:1px}
 .s115ins .iks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.s115ins .ik{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.s115ins .ik .c-mu{font-size:12px}.s115ins .iv{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.s115ins .id{font-size:12.5px}
-.s115ins .isay{display:flex;gap:12px;align-items:flex-start;background:#faf6fb;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}.s115ins .isay img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #e5dfe7}
+.s115 .cmask{margin-top:14px;border:1px solid #e5dfe7;border-radius:12px;padding:12px 14px;background:#fff}.s115 .cmask .isay{display:flex;gap:12px;align-items:flex-start;background:#faf6fb;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.7}.s115 .cmask .isay img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.s115 .cmq{border-left:3px solid #D20A3C;padding:4px 10px;margin:6px 0;font-size:13px;background:#faf9fa}.s115 .cmq.neg{border-left-color:#0a8a4a}.s115 .cmq .c-mu,.s115 .cmn{font-size:12px}.s115 .cmn{margin-top:6px}.s115ins .isay{display:flex;gap:12px;align-items:flex-start;background:#faf6fb;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}.s115ins .isay img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #e5dfe7}
 .s115ins .ih{font-size:13px;font-weight:700;margin:6px 0}.s115ins .idv{font-variant-numeric:tabular-nums;font-size:13.5px}.s115ins .idv th{font-weight:600;white-space:nowrap}.s115ins .idv thead th{font-size:12px;color:#888;font-weight:500}.s115ins .idv .r{text-align:right}.s115ins .idv .c{text-align:center}.s115ins .idv .sep{border-left:1px solid #eee}
 .s115ins .idv td.bar,.s115ins .idv th.bar{min-width:220px;width:40%;background:transparent!important}.s115ins .idv th.bar{display:table-cell}.s115ins .idv th.bar span{display:inline-block;width:50%}.s115ins .idv th.bar span+span{text-align:right}.s115ins .idv td.bar span{display:inline-flex;width:50%;height:12px;vertical-align:middle}.s115ins .idv td.bar .l{justify-content:flex-end}.s115ins .idv td.bar .rr{border-left:1.5px solid #cfc6d3}.s115ins .idv td.bar i{display:block;height:12px}.s115ins .idv td.bar .l i{border-radius:3px 0 0 3px}.s115ins .idv td.bar .rr i{border-radius:0 3px 3px 0}
 .s115 .hb2{display:grid;grid-template-columns:150px 1fr 120px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.s115 .hb2 .tr{background:#f1eef2;border-radius:4px;height:12px}.s115 .hb2 i{display:block;height:12px;border-radius:4px;background:#8a46a8}`);
@@ -332,7 +332,29 @@ ${bc}${quad}${main}${thru}${insThru()}</div>${panes}</div>`;
     return `<div class="panel"><div class="ph">留言輿情 <small>全國電子 YouTube 已抓 ${f(tot)} 則留言｜Demo 只看彙總，不列逐則與留言者</small></div><div class="pb">
 <div class="note" style="margin:0 0 8px;color:#D20A3C">只記錄使用者第一次留言，後續回覆訊息不納入計算${CM.replies ? `（另有 ${f(CM.replies)} 則回覆）` : ''}</div><div class="note" style="margin:0 0 6px">情緒分布</div>${['正面', '中立', '負面', '未分類'].map(k => `<div style="display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center;font-size:13px;margin:4px 0"><span>${k}</span><span style="background:#f1eef2;border-radius:4px;height:14px"><i style="display:block;height:14px;border-radius:4px;background:${COL[k]};width:${(se[k] || 0) / mx * 100}%"></i></span><b style="text-align:right">${f(se[k] || 0)}</b></div>`).join('')}
 <div class="note" style="margin:12px 0 6px">主題</div>${tp.length ? tp.map(([k, v]) => `<span class="chip" style="margin:0 6px 6px 0">${esc(k)} ${f(v)}</span>`).join('') : '<span class="c-mu" style="font-size:13px">還沒分類（分類規則補上後顯示）</span>'}
-<div class="empty" style="margin-top:12px">${esc(CM.note || '逐則留言只在實用版後台登入後提供')}</div></div></div>`;
+${askBox()}<div class="empty" style="margin-top:12px">${esc(CM.note || '逐則留言只在實用版後台登入後提供')}</div></div></div>`;
+  };
+  // ---------- 12/20 S119 留言輿情「問揪揪」（使用者「照這樣改」示意 S119 v1）：jjj-comment-ask 讀抽樣約 200 則留言回答，筆數由規則算 ----------
+  const CAFN = 'https://mmownoqzrhvgguxpukgl.supabase.co/functions/v1/jjj-comment-ask';
+  const ASKQ = ['大家最常抱怨什麼？', '負面留言多在哪支影片？', '這個月有什麼新話題？'];
+  const AK = { q: ASKQ[0], busy: false, res: null };
+  const askCm = q => {
+    q = String(q || '').trim().slice(0, 200); if (!q || AK.busy) return;
+    AK.q = q; AK.busy = true; AK.res = null; rr();
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
+    fetch(CAFN, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', apikey: AIKEY, Authorization: 'Bearer ' + AIKEY }, body: JSON.stringify({ acct: 'elife', q }) })
+      .then(r => r.status === 429 ? { err: '這個小時問太多次了，請晚一點再問' } : r.ok ? r.json() : { err: '揪揪暫時答不了，請稍後再試' })
+      .catch(() => ({ err: '揪揪暫時答不了（網路或逾時），請稍後再試' }))
+      .then(j => { AK.res = j && (j.answer || j.err) ? j : { err: '揪揪暫時答不了，請稍後再試' }; }).finally(() => { clearTimeout(tm); AK.busy = false; rr(); });
+  };
+  const askBox = () => {
+    const R = AK.res, Q = R && Array.isArray(R.quotes) ? R.quotes.slice(0, 3) : [];
+    const quote = x => `<div class="cmq${x.sentiment === '負面' ? ' neg' : ''}"><span>「${esc(x.text)}」</span><div class="c-mu">${esc(x.sentiment || '')}${x.video_title ? '｜' + esc(x.video_title) : ''}</div></div>`;
+    const ans = AK.busy ? '<div class="c-mu" style="font-size:13px">揪揪正在讀留言…</div>' : !R ? '' : R.err ? `<div class="c-mu" style="font-size:13px">${esc(R.err)}</div>`
+      : `<div class="isay"><img src="${AV}" alt="揪揪"><div><b>揪揪：</b>${esc(R.answer)}${R.via === 'ai' ? AITAG : ''}${Q.map(quote).join('')}<div class="c-mu cmn">${R.stats && R.stats.n_sampled ? `這次讀了 ${f(R.stats.n_sampled)} 則抽樣留言。` : ''}筆數依規則計算；揪揪只讀抽樣留言、只負責說明。留言已遮掉電話與 Email，不含留言者。</div></div></div>`;
+    return `<div class="cmask"><div style="font-weight:700;margin-bottom:8px">問揪揪</div>
+<div>${ASKQ.map(q => `<button class="b" data-s115-askp="${esc(q)}" style="margin:0 6px 6px 0"${AK.busy ? ' disabled' : ''}>${esc(q)}</button>`).join('')}</div>
+<div style="display:flex;gap:8px;margin:4px 0 12px"><input data-s115-askq maxlength="200" aria-label="問揪揪留言輿情" value="${esc(AK.q)}" style="flex:1;padding:8px 10px;border:1px solid #d9d2d8;border-radius:8px;font-size:14px"><button class="b" data-s115-askgo style="font-weight:700"${AK.busy ? ' disabled' : ''}>問</button></div>${ans}</div>`;
   };
 
   // ---------- 競品 ----------
@@ -396,6 +418,8 @@ ${bc}${quad}${main}${thru}${insThru()}</div>${panes}</div>`;
   document.addEventListener('click', e => {
     const t = e.target; if (!t.closest || !t.closest('.s115')) return;
     const g = (sel, fn) => { const el = t.closest(sel); if (el) { fn(el); rr(); return true; } return false; };
+    if (t.closest('[data-s115-askp]')) { askCm(t.closest('[data-s115-askp]').dataset.s115Askp); return; }
+    if (t.closest('[data-s115-askgo]')) { const i = document.querySelector('[data-s115-askq]'); askCm(i && i.value); return; }
     if (g('[data-s115-src]', el => { S.src = el.dataset.s115Src; S.path = []; S.cell = null; S.acc = null; })) return;
     if (g('[data-s115-dn]', el => { const nx = NEXT[S.row]; if (!nx) return; S.path.push({ dim: S.row, key: el.dataset.s115Dn, from: S.row }); S.row = nx; S.cell = null; })) return;
     if (g('[data-s115-up]', () => { const p = S.path.pop(); if (p) S.row = p.from; S.cell = null; })) return;
@@ -422,6 +446,8 @@ ${bc}${quad}${main}${thru}${insThru()}</div>${panes}</div>`;
     if (t.matches('[data-s115-q]')) { S.q[t.dataset.s115Q] = t.value; S.all[t.dataset.s115Q] = false; rr(); }
     if (t.matches('[data-s115-across]')) { S.across = t.checked; if (S.across && S.row !== 'type') { S.row = 'type'; S.path = []; } rr(); }
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches && e.target.matches('[data-s115-askq]')) askCm(e.target.value); });
+  document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-s115-askq]')) AK.q = e.target.value; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('s115dr')) { S.cell = null; S.kw = ''; S.insTop = false; rr(); } });
   // 揪揪洞察「轉給行銷」：在專案管理建一筆任務（問揪揪抽屜不在 .s115 裡，另外接）
   document.addEventListener('click', e => {
