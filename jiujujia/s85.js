@@ -249,7 +249,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const tr = BASE.map(([w, n, s, N, a, m, r]) => { const n2 = N + cnt(s), a2 = a + cnt(s, 'adopt'), m2 = m + cnt(s, 'modify'), r2 = r + cnt(s, 'reject');
       return `<tr><td>${w}</td><td>${n}</td><td>${n2}</td><td>${a2}</td><td>${m2}</td><td>${r2}</td><td><b>${Math.round((a2 + m2) * 100 / Math.max(1, n2))}%</b></td></tr>`; }).join('');
     const mine = L.length ? `｜其中 ${L.length} 筆是這台裝置剛按的` : '';
-    const cl = CLOUD ? `｜雲端已記錄 ${CLOUD.total} 筆` : '';
+    const cl = CLOUD ? `｜真實紀錄 ${CLOUD.total} 筆（雲端，不含上面的示範數字）` : ''; // 12/21：測試寫入的紀錄已清掉，雲端只剩真實操作
     return `<div class="ph">揪揪 AI 採用紀錄 <small>本週｜示範數字${mine}${cl}｜AI 只出建議，採用與否由各角色決定</small></div><div class="pb" style="overflow-x:auto"><table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>
 <div class="c-mu" style="font-size:12px;margin-top:6px">每一筆都記誰、什麼時候、改了什麼（jjj.ai_suggestions）；AI 不能自己送出報價、派工或驗收。</div><div class="c-mu" style="font-size:12px;margin-top:4px">來源「揪問 AI」：家人在 App 問揪揪，揪揪出的建議卡（例：建議預約師傅到府），家人按採用、修改或不用都記下來。</div></div>`;
   }

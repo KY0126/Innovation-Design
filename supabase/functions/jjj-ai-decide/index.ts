@@ -7,7 +7,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767", "http://localhost:8768"];
-const SOURCES = ["s85_maint", "s85_brief", "s85_quote", "s85_route", "s85_depart", "s85_photo", "s85_dispatch"];
+// 12/21：補 s85_ask（揪問 AI 建議卡），之前不在清單裡，家人按採用一直被拒（400）
+const SOURCES = ["s85_ask", "s85_maint", "s85_brief", "s85_quote", "s85_route", "s85_depart", "s85_photo", "s85_dispatch"];
 const ROLES = ["family", "advisor", "tech", "hq"];
 const DECISIONS = ["adopt", "modify", "reject"];
 const cors = (req: Request) => {
