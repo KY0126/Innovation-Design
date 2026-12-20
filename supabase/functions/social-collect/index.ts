@@ -4,7 +4,8 @@
 // 規則：留言者只存 HMAC 代碼（salt 見下），不存帳號名；IG 留言只能讀自家授權帳號，競品不爬，所以這裡只抓 YouTube 留言。
 // 只接受 pg_cron 帶 x-collect-key 呼叫。呼叫鑰匙與留言者代碼的 salt 都是隨機值，存在 Supabase Vault（social_collect_key、commenter_salt），
 // 用只給 service_role 的 jjj.social_collect_cfg() 讀，不進 GitHub（12/18 使用者選搬到 Vault）；API 金鑰照舊只在 Supabase secrets（YOUTUBE_API_KEY、META_TOKEN）。
-// 用法：?job=yt|ig|cm|cls&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
+// 用法：?job=yt|ig|cm|full|cls&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
+// job=full 不分帳號，抓還沒抓齊的影片的全部留言與回覆（12/20 加）。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const IG_SELF = "17841480752301467";
@@ -84,6 +85,9 @@ async function hmac(s: string) {
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
 async function upsert(D: any, table: string, rows: any[], conflict: string) {
+  // 同一批不能有重複鍵（YouTube 翻頁時偶爾重複回同一則），先去重
+  const keys = conflict.split(",");
+  rows = [...new Map(rows.map((r) => [keys.map((k) => r[k]).join("|"), r])).values()];
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await D.from(table).upsert(rows.slice(i, i + 500), { onConflict: conflict });
     if (error) throw new Error(table + " " + error.message);
@@ -176,6 +180,63 @@ async function jobCM(D: any, a: (typeof ACCTS)[0], limit: number) {
   return { acct: a.key, videos: done, comments: n0 };
 }
 
+// YouTube 全部留言（12/20 K.Y.「每支影片所有留言都要」）：翻完 commentThreads 所有頁，回覆超過 5 則再用 comments.list 補齊。
+// 回覆存成一列、parent_id 填頂層留言 id（頂層留言 parent_id 是 null，分析時可只看頂層）。抓齊才標 comments_full_at；
+// 額度用完或這次時間到就停，下次排程從同一支影片重抓（upsert 不會重複）。
+async function jobFULL(D: any, limit: number) {
+  const t0 = Date.now(), BUDGET = 110000;
+  const { data: posts, error } = await D.from("social_posts").select("post_id,account_key").eq("platform", "youtube")
+    .gt("comments", 0).is("comments_full_at", null).order("comments", { ascending: false }).limit(limit);
+  if (error) throw new Error("social_posts " + error.message);
+  let done = 0, n0 = 0, stop = "";
+  const row = async (vid: string, c: any, id: string, parent: string | null, replied: boolean) => {
+    const who = c.authorChannelId?.value || c.authorDisplayName || "";
+    return { platform: "youtube", post_id: vid, comment_id: id, parent_id: parent, commenter_code: who ? await hmac(who) : null, body: c.textDisplay, posted_at: c.publishedAt, likes: c.likeCount ?? 0, replied, sentiment: senti(c.textDisplay || ""), topic: topicOf(c.textDisplay || ""), fetched_at: new Date().toISOString() };
+  };
+  for (const p of posts || []) {
+    if (Date.now() - t0 > BUDGET) { stop = "time"; break; }
+    const owner = ACCTS.find((x) => x.key === p.account_key)?.yt;
+    const rows: any[] = [];
+    let tok = "", complete = true, skip = false;
+    try {
+      do {
+        if (Date.now() - t0 > BUDGET) { complete = false; stop = "time"; break; }
+        const j = await yt("commentThreads", { part: "snippet,replies", videoId: p.post_id, maxResults: "100", order: "time", textFormat: "plainText", ...(tok ? { pageToken: tok } : {}) });
+        for (const t of j.items || []) {
+          let reps: any[] = t.replies?.comments || [];
+          const total = t.snippet.totalReplyCount || 0;
+          if (total > reps.length) {
+            reps = []; let rt = "";
+            do {
+              const r = await yt("comments", { part: "snippet", parentId: t.id, maxResults: "100", textFormat: "plainText", ...(rt ? { pageToken: rt } : {}) });
+              reps.push(...(r.items || [])); rt = r.nextPageToken || "";
+            } while (rt);
+          }
+          const replied = reps.some((r: any) => r.snippet?.authorChannelId?.value === owner);
+          rows.push(await row(p.post_id, t.snippet.topLevelComment.snippet, t.snippet.topLevelComment.id, null, replied));
+          for (const r of reps) rows.push(await row(p.post_id, r.snippet, r.id, t.id, false));
+        }
+        tok = j.nextPageToken || "";
+      } while (tok);
+    } catch (e) {
+      const m = String(e);
+      if (/quota/i.test(m)) { complete = false; stop = "quota"; }
+      else if (/YouTube 40[34]/.test(m)) { skip = true; }
+      else throw e;
+    }
+    if (rows.length) await upsert(D, "social_comments", rows, "platform,comment_id");
+    n0 += rows.length;
+    if (complete || skip) {
+      const now = new Date().toISOString();
+      await D.from("social_posts").update({ comments_full_at: now, comments_fetched_at: now }).eq("platform", "youtube").eq("post_id", p.post_id);
+      done++;
+    }
+    if (stop) break;
+  }
+  const { count } = await D.from("social_posts").select("post_id", { count: "exact", head: true }).eq("platform", "youtube").gt("comments", 0).is("comments_full_at", null);
+  return { acct: "_", videos: done, comments: n0, left: count, stop: stop || null };
+}
+
 // 補分類：把還沒有情緒的留言用規則補上（一次最多 limit 則）
 async function jobCLS(D: any, limit: number) {
   const { data, error } = await D.from("social_comments").select("id,body").is("sentiment", null).limit(limit);
@@ -192,6 +253,16 @@ Deno.serve(async (req) => {
   SALT = salt;
   const u = new URL(req.url), job = u.searchParams.get("job") || "yt", limit = Math.min(500, +(u.searchParams.get("limit") || 150));
   if (job === "cls") return new Response(JSON.stringify({ ok: true, job, ...(await jobCLS(D, limit)) }), { headers: { "Content-Type": "application/json" } });
+  if (job === "full") {
+    try {
+      const out = await jobFULL(D, limit);
+      await D.from("social_collect_log").upsert({ job, account_key: "_", at: new Date().toISOString(), result: { ...out, quota: QUOTA } }, { onConflict: "job,account_key" });
+      return new Response(JSON.stringify({ ok: true, job, ...out, quota: QUOTA }), { headers: { "Content-Type": "application/json" } });
+    } catch (e) {
+      await D.from("social_collect_log").upsert({ job, account_key: "_", at: new Date().toISOString(), result: { error: String((e as any)?.message || e), quota: QUOTA } }, { onConflict: "job,account_key" });
+      return new Response(JSON.stringify({ ok: false, job, error: String((e as any)?.message || e), quota: QUOTA }), { status: 500 });
+    }
+  }
   let acct = u.searchParams.get("acct") || "next";
   const pool = ACCTS.filter((a) => (job === "ig" ? a.ig : a.yt));
   if (acct === "next") {
