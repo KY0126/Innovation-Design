@@ -6,6 +6,13 @@
 
 
 
+## 12/20 10:35｜資料庫：雲端建好家的尺寸表＋留言彙總函式（雲端已套用，PR 等「合併」）
+
+- 使用者 10:25「兩個都建立，照這樣改」。
+- `jjj.home_dims`（雲端 20261220023000）：欄位與 Demo 的 store14.js 一致（key、value 公分、room、sku、src staff／ar／photo／manual、by_role、by_user、at、superseded）。讀：家人成員、負責門市店員、總部、派到這個家的師傅；寫只走 `jjj.home_dims_put(hid, items)`（成員、門市、總部；「店員丈量」只限門市與總部；範圍檢查同 store14.js），目前值用 `jjj.home_dims_current(hid)`（店員丈量 > AR > 拍照 > 手動，再看最新）。已用交易測過再撤回：存 4 筆、目前值正確、超出範圍與非成員都被擋。
+- 還沒接：實用版 `live-api.js` 的 `/api/home/dims/:hid` 要改呼叫這兩支 rpc（前端／後端），舊的 assessments.measures 仍是公尺。
+- `jjj.social_comment_summary(acct)`（雲端 20261220023100，只給 service_role）：在資料庫算留言總數、頂層、回覆、情緒、主題，取代 social-public ?comments=1 每次讀 1,000 列、上限 20,000 列的迴圈（留言已超過 2 萬則，主題少算）。後端要把 social-public 改呼叫這支 rpc。
+
 ## 12/20 07:05｜交接補記（#244、#245 已合併 main 575879e）
 
 - 已合併：#244 交接紀錄（b97f192）、#245 決選優化版構想（575879e）、交接 repo PR 11（d847a10）。
