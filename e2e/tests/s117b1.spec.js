@@ -2,7 +2,7 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
 
-test('S117-1 放進自家照片：擺多樣商品、透視大小、調色影子開關、拿掉商品、照片不上傳', async ({ page }) => {
+test('S117-1 放進自家照片：擺多樣商品、透視大小、調色影子開關、拿掉商品、燈帶光帶、改善前後、決定加入購物車、照片不上傳', async ({ page }) => {
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
   const reqs = []; page.on('request', r => { if (r.method() !== 'GET') reqs.push(r.url()); });
@@ -28,6 +28,18 @@ test('S117-1 放進自家照片：擺多樣商品、透視大小、調色影子�
   await page.click('[data-ph="night"]'); await expect(page.locator('.phglow')).toHaveCount(1);
   // 拿掉選中的商品
   await page.click('[data-ph="del"]'); await expect(page.locator('[data-ph="item"]')).toHaveCount(2);
+  // 燈帶畫成貼著門檻的光帶，不是盒裝照片
+  await page.click('[data-ph="add"][data-k="strip"]'); await expect(page.locator('.phband')).toHaveCount(1);
+  // 改善前／改善後
+  await page.click('[data-ph="bef"]'); await expect(page.locator('.phimg .phit').first()).toBeHidden();
+  await page.click('[data-ph="aft"]'); await expect(page.locator('.phimg .phit').first()).toBeVisible();
+  // 決定：列出擺了哪些與合計，加入購物車
+  await page.click('[data-ph="decide"]');
+  await expect(page.locator('.phst .cu')).toHaveText('4');
+  await expect(page.locator('.phdr')).toHaveCount(3);
+  await expect(page.locator('.phdt')).toContainText('合計');
+  await page.click('[data-ph="cart"]'); await expect(page.locator('[data-ph="cart"]')).toContainText('已加入購物車');
+  expect(await page.evaluate(() => window.JJJCART.count())).toBe(3);
   expect(reqs.filter(u => /ar_plain|blob:/.test(u))).toHaveLength(0);
   expect(errs).toEqual([]);
 });

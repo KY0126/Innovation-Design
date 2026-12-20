@@ -81,6 +81,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   const it = await page.locator('[data-ph="item"]').boundingBox();
   await page.mouse.move(it.x + it.width / 2, it.y + it.height / 2); await page.mouse.down(); await page.mouse.move(it.x + 60, it.y + 40, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300);
   const it2 = await page.locator('[data-ph="item"]').boundingBox(); expect(it2.x).toBeGreaterThan(it.x + 20);
+  await page.click('[data-ph="decide"]'); await page.waitForTimeout(300); // 12/20 S117：第 4 步「決定」
   await page.click('[data-ph="done"]'); await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('bb');
   expect(reqs.filter(u => !/\/api\/(home\/layout|track|log)/.test(u))).toEqual([]); // 照片不上傳
