@@ -70,6 +70,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await expect(page.locator('.phdot')).toHaveCount(2);
   await expect(page.locator('.phimg')).toContainText('走道寬 90 公分');
   await page.click('[data-ph="next"]'); await page.waitForTimeout(500);
+  await page.click('[data-ph="s3next"]'); await page.waitForTimeout(300); // 12/20 S117：第 3 步清雜物，直接下一步
   // 實際大小：長 = 17 公分（IRIS 官網款）×（兩點距離 ÷ 走道寬）
   const w = await page.locator('[data-ph="item"]').evaluate(e => e.getBoundingClientRect().width);
   const k = bx.width * (595 - 170) / 780 / 90;
@@ -81,6 +82,7 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   const it = await page.locator('[data-ph="item"]').boundingBox();
   await page.mouse.move(it.x + it.width / 2, it.y + it.height / 2); await page.mouse.down(); await page.mouse.move(it.x + 60, it.y + 40, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300);
   const it2 = await page.locator('[data-ph="item"]').boundingBox(); expect(it2.x).toBeGreaterThan(it.x + 20);
+  await page.click('[data-ph="s4next"]'); await page.click('[data-ph="decide"]'); await page.waitForTimeout(300); // 12/20 S117：換顏色、決定
   await page.click('[data-ph="done"]'); await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.JJJ.S.stack.slice(-1)[0])).toBe('bb');
   expect(reqs.filter(u => !/\/api\/(home\/layout|track|log)/.test(u))).toEqual([]); // 照片不上傳
