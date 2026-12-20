@@ -58,7 +58,7 @@ const n = (x: any) => (x == null ? null : +x);
 const isAd = (v: number | null, l: number | null) => (v || 0) >= 10000 && (l || 0) / (v || 1) < 0.001;
 
 // 留言情緒與主題：先用關鍵字規則（與分析工作區輿情示意同一套），之後可換 AI；分不出的情緒算「中立」、主題算「其他」
-const NEG = /爛|差勁|很差|太差|失望|生氣|客訴|騙|坑|退貨|退款|壞掉|故障|不推|垃圾|態度|等很久|拖|貴死|雷|後悔|不會再|爛透|噁心|無言|誇張|不爽|投訴/;
+const NEG = /爛|差勁|很差|太差|失望|生氣|客訴|騙|坑|退貨|退款|壞掉|故障|不推|垃圾|態度|等很久|拖|貴死|雷|後悔|不會再|爛透|噲心|無言|誇張|不爽|投訴/;
 const POS = /讚|推推|推薦|好用|感謝|謝謝|喜歡|超棒|很棒|好棒|優秀|划算|便宜|專業|貼心|滿意|愛了|好看|實用|厲害|必買|值得/;
 const TOPIC: [string, RegExp][] = [
   ["售後維修", /維修|保固|故障|壞|送修|報修|客服/], ["配送安裝", /安裝|配送|送貨|到貨|師傅|施工|搬/],
@@ -77,8 +77,11 @@ async function yt(path: string, p: Record<string, string>) {
   return j;
 }
 let SALT = "";
+let HKEY: CryptoKey | null = null, HSALT = "";
 async function hmac(s: string) {
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(SALT), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  // 金鑰只匯入一次（每則都匯入會吃光 Edge Function 的 CPU 額度）
+  if (!HKEY || HSALT !== SALT) { HKEY = await crypto.subtle.importKey("raw", new TextEncoder().encode(SALT), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); HSALT = SALT; }
+  const k = HKEY;
   const b = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(s)));
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
@@ -184,7 +187,7 @@ async function jobCM(D: any, a: (typeof ACCTS)[0], limit: number) {
 // 回覆存成一列、parent_id 填頂層留言 id（頂層留言 parent_id 是 null，分析時可只看頂層）。抓齊才標 comments_full_at；
 // 額度用完或這次時間到就停，下次排程從同一支影片重抓（upsert 不會重複）。
 async function jobFULL(D: any, limit: number) {
-  const t0 = Date.now(), BUDGET = 110000;
+  const t0 = Date.now(), BUDGET = 45000, MAXROWS = 2500; // 每次少做一點、每分鐘跑，避免 WORKER_RESOURCE_LIMIT
   const { data: posts, error } = await D.from("social_posts").select("post_id,account_key").eq("platform", "youtube")
     .gt("comments", 0).is("comments_full_at", null).order("comments", { ascending: false }).limit(limit);
   if (error) throw new Error("social_posts " + error.message);
@@ -194,7 +197,7 @@ async function jobFULL(D: any, limit: number) {
     return { platform: "youtube", post_id: vid, comment_id: id, parent_id: parent, commenter_code: who ? await hmac(who) : null, body: c.textDisplay, posted_at: c.publishedAt, likes: c.likeCount ?? 0, replied, sentiment: senti(c.textDisplay || ""), topic: topicOf(c.textDisplay || ""), fetched_at: new Date().toISOString() };
   };
   for (const p of posts || []) {
-    if (Date.now() - t0 > BUDGET) { stop = "time"; break; }
+    if (Date.now() - t0 > BUDGET || n0 > MAXROWS) { stop = "time"; break; }
     const owner = ACCTS.find((x) => x.key === p.account_key)?.yt;
     const rows: any[] = [];
     let tok = "", complete = true, skip = false;
