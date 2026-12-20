@@ -329,8 +329,8 @@ ${bc}${quad}${main}${thru}${insThru()}</div>${panes}</div>`;
     const sm = CM.summary || {}, se = sm.by_sentiment || {}, tp = Object.entries(sm.by_topic || {}).sort((a, b) => b[1] - a[1]);
     const tot = CM.top_level != null ? CM.top_level : (CM.total || 0), mx = Math.max(1, ...Object.values(se));
     const COL = { 正面: '#D20A3C', 中立: '#9a8f98', 負面: '#0a8a4a', 未分類: '#d9d2d8' };
-    return `<div class="panel"><div class="ph">留言輿情 <small>全國電子 YouTube 已抓 ${f(tot)} 則留言${CM.replies ? `（另有 ${f(CM.replies)} 則回覆，不列入統計）` : ''}｜Demo 只看彙總，不列逐則與留言者</small></div><div class="pb">
-<div class="note" style="margin:0 0 6px">情緒分布</div>${['正面', '中立', '負面', '未分類'].map(k => `<div style="display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center;font-size:13px;margin:4px 0"><span>${k}</span><span style="background:#f1eef2;border-radius:4px;height:14px"><i style="display:block;height:14px;border-radius:4px;background:${COL[k]};width:${(se[k] || 0) / mx * 100}%"></i></span><b style="text-align:right">${f(se[k] || 0)}</b></div>`).join('')}
+    return `<div class="panel"><div class="ph">留言輿情 <small>全國電子 YouTube 已抓 ${f(tot)} 則留言｜Demo 只看彙總，不列逐則與留言者</small></div><div class="pb">
+<div class="note" style="margin:0 0 8px;color:#D20A3C">只記錄使用者第一次留言，後續回覆訊息不納入計算${CM.replies ? `（另有 ${f(CM.replies)} 則回覆）` : ''}</div><div class="note" style="margin:0 0 6px">情緒分布</div>${['正面', '中立', '負面', '未分類'].map(k => `<div style="display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center;font-size:13px;margin:4px 0"><span>${k}</span><span style="background:#f1eef2;border-radius:4px;height:14px"><i style="display:block;height:14px;border-radius:4px;background:${COL[k]};width:${(se[k] || 0) / mx * 100}%"></i></span><b style="text-align:right">${f(se[k] || 0)}</b></div>`).join('')}
 <div class="note" style="margin:12px 0 6px">主題</div>${tp.length ? tp.map(([k, v]) => `<span class="chip" style="margin:0 6px 6px 0">${esc(k)} ${f(v)}</span>`).join('') : '<span class="c-mu" style="font-size:13px">還沒分類（分類規則補上後顯示）</span>'}
 <div class="empty" style="margin-top:12px">${esc(CM.note || '逐則留言只在實用版後台登入後提供')}</div></div></div>`;
   };

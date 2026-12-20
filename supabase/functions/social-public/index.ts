@@ -238,7 +238,7 @@ const json2 = (req: Request, body: any, prev: any) => json(req, 200, { ...body, 
 
 // S115（12/18）：給後台「分析工作區」讀逐則資料（jjj.social_posts／social_comments 由 social-collect 回補）。
 // ?posts=1：官方帳號的逐則貼文與影片（本來就公開的內容），內文截 500 字。
-// ?comments=1：只回彙總（情緒、主題、總數），不回逐則留言與留言者代碼（C13：只在企業後台分析、不對外公開；12/18 決策卡）。
+// ?comments=1：只回彙總（情緒、主題、總數；12/20 起只算頂層留言，回覆另給筆數），不回逐則留言與留言者代碼（C13：只在企業後台分析、不對外公開；12/18 決策卡）。
 const SRC: Record<string, string> = { yt: "youtube", ig: "instagram" };
 async function posts(req: Request, D: any, u: URL) {
   const limit = Math.min(1000, Math.max(1, +(u.searchParams.get("limit") || 1000))), offset = Math.max(0, +(u.searchParams.get("offset") || 0));
@@ -255,23 +255,15 @@ async function posts(req: Request, D: any, u: URL) {
     views: r.views, likes: r.likes, comments: r.comments, is_ad_est: r.is_ad_est,
   })) });
 }
+// 12/20：改用資料庫彙總函式 jjj.social_comment_summary（SQL group by，只給 service_role），取代原本每次 1,000 列、最多 2 萬列的迴圈。
+// 情緒、主題只算頂層留言（p_top）；回覆另外回筆數，畫面寫「另有 N 則回覆，不列入統計」。
+// 回傳：total＝列入統計的頂層留言數、top_level、replies＝回覆數、all＝頂層＋回覆、summary.by_sentiment／by_topic（只算頂層）。
 async function comments(req: Request, D: any, u: URL) {
-  const acct = u.searchParams.get("acct");
-  const base = () => { let q = D.from("social_comments").select("id,social_posts!inner(account_key)", { count: "exact", head: true }); return acct ? q.eq("social_posts.account_key", acct) : q; };
-  const { count: total, error } = await base();
-  if (error) return json(req, 500, { ok: false, error: error.message });
-  const by_sentiment: Record<string, number> = {};
-  for (const s of ["正面", "中立", "負面"]) by_sentiment[s] = (await base().eq("sentiment", s)).count ?? 0;
-  by_sentiment["未分類"] = (await base().is("sentiment", null)).count ?? 0;
-  const by_topic: Record<string, number> = {};
-  for (let off = 0; off < 20000; off += 1000) {
-    let q = D.from("social_comments").select("topic,social_posts!inner(account_key)").not("topic", "is", null);
-    if (acct) q = q.eq("social_posts.account_key", acct);
-    const { data } = await q.range(off, off + 999);
-    for (const r of data || []) by_topic[r.topic] = (by_topic[r.topic] || 0) + 1;
-    if (!data || data.length < 1000) break;
-  }
-  return json(req, 200, { ok: true, total: total ?? 0, summary: { by_sentiment, by_topic }, comments: [], note: "逐則留言只在實用版後台登入後提供" });
+  const acct = u.searchParams.get("acct") || null;
+  const { data, error } = await D.rpc("social_comment_summary", { p_acct: acct, p_top: true });
+  if (error || !data) return json(req, 500, { ok: false, error: error?.message || "沒有資料" });
+  const top = +data.top_level || 0, rep = +data.replies || 0;
+  return json(req, 200, { ok: true, total: top, top_level: top, replies: rep, all: +data.total || top + rep, summary: { by_sentiment: data.by_sentiment || {}, by_topic: data.by_topic || {} }, comments: [], note: "逐則留言只在實用版後台登入後提供" });
 }
 
 Deno.serve(async (req) => {

@@ -4,20 +4,14 @@
 //   沒有金鑰、額度用完或逾時，就回前端算好的規則結果（rule）。兩種情況都把一問一答記進 jjj.ai_messages。
 // - action "confirm"：使用者在摘要確認卡按「看建議」，每個欄位記一筆 jjj.ai_suggestions（對話填的＝採用；改用點選的＝修改）。
 // - 防濫用：同一個對話每小時最多 60 句、一句最多 300 字；不收姓名電話地址以外的個資也不回存（R15）。
-import { createClient } from "npm:@supabase/supabase-js@2";
+// 12/20 改用 _shared 共用模組（跟 jjj-ask 一樣）：CORS、遮個資、Gemini 呼叫、對話紀錄；回答邏輯不變，另外記模型、token、延遲、估算成本給 AI 管理。
+import { json as j0, cors, UUID, scrub } from "../_shared/util.ts";
+import { callGemini, MODEL, MODEL_LITE, estimateCost } from "../_shared/gemini.ts";
+import { admin, ensureSession, logTurn } from "../_shared/log.ts";
 
-const ORIGINS = ["https://ky0126.github.io", "http://127.0.0.1:8766", "http://localhost:8766", "http://localhost:8767"];
 const MAX_PER_HOUR = 60, MAX_LEN = 300;
-const cors = (req: Request) => {
-  const o = req.headers.get("origin") || "";
-  return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
-};
-const json = (req: Request, status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
-const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false }, db: { schema: "jjj" } });
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const json = (req: Request, status: number, body: unknown) => j0(req, status, body);
 const strs = (a: unknown, n = 8) => Array.isArray(a) ? a.filter((x) => typeof x === "string").map((x) => (x as string).slice(0, 60)).slice(0, n) : [];
-// 遮掉電話、Email、身分證字號，再存進資料庫或送給模型
-const scrub = (t: string) => t.replace(/09\d{2}[- ]?\d{3}[- ]?\d{3}/g, "［電話］").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "［Email］").replace(/[A-Z][12]\d{8}/g, "［身分證］");
 
 type Known = { who: string[]; worry: string[]; room: string[]; mob: string[] };
 type Opts = Known;
@@ -51,32 +45,28 @@ const SCHEMA = {
 
 // 模型：GEMINI_MODEL（預設 gemini-3.1-flash-lite）與 gemini-flash-lite-latest 同時送，誰先回有效答案就用誰；
 // 12/15 實測 Flash 系列常 503 滿載、Lite 約 2～8 秒，兩個並行比較穩。總時間 8 秒內（前端 9 秒逾時），都失敗就回規則。
-const RACE: [string, Record<string, unknown>][] = [["gemini-flash-lite-latest", { thinkingConfig: { thinkingLevel: "minimal" } }]];
+const LITE_EXTRA = { thinkingConfig: { thinkingLevel: "minimal" } };
+type Meter = { model: string; tokens_in: number; tokens_out: number; cost_est: number; latency_ms: number };
 async function gemini(text: string, known: Known, opts: Opts, history: { role: string; t: string }[]) {
-  const key = Deno.env.get("GEMINI_API_KEY"); if (!key) return null;
-  const list: [string, Record<string, unknown>][] = [[Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite", {}], ...RACE.filter(([m]) => m !== (Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite"))];
+  const main = MODEL(), lite = MODEL_LITE();
+  const list: [string, Record<string, unknown>][] = [[main, {}], ...(lite !== main ? [[lite, LITE_EXTRA] as [string, Record<string, unknown>]] : [])];
   const contents = history.slice(-10).map((h) => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: scrub(String(h.t || "")).slice(0, MAX_LEN) }] }));
   if (!contents.length || contents[contents.length - 1].role !== "user") contents.push({ role: "user", parts: [{ text }] });
   contents[contents.length - 1].parts[0].text = `目前已知：${JSON.stringify(known)}\n使用者這一句：${text}`;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000); const errs: string[] = [];
+  const errs: string[] = [];
   const one = async ([model, extra]: [string, Record<string, unknown>]) => {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM(opts) }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: "application/json", responseSchema: SCHEMA, ...extra } }),
-      });
-      if (!r.ok) throw new Error(`${model} ${r.status} ${(await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 120)}`);
-      const j = await r.json(), raw = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-      const o = JSON.parse(raw || "{}");
-      if (typeof o.reply !== "string" || !o.reply.trim()) throw new Error(`${model} empty`);
-      const set: Record<string, string[]> = {};
-      for (const f of FIELDS) set[f] = strs(o.set?.[f]).filter((v) => (opts[f] as string[]).includes(v));
-      const card = o.card && ["night", "food", "tv", "wash"].includes(o.card.k) ? { k: o.card.k } : null;
-      return { reply: o.reply.slice(0, 400), highlights: strs(o.highlights, 4).filter((h) => h.length <= 12 && text.includes(h)), set, chips: strs(o.chips, 3).map((c) => c.slice(0, 12)), card, model };
-    } catch (e) { const m = (e as Error).name === "AbortError" ? `${model} timeout` : String((e as Error).message || e); errs.push(m); throw e; }
+    const r = await callGemini({ model, system: SYSTEM(opts), contents, schema: SCHEMA, temperature: 0.4, maxTokens: 600, timeoutMs: 8000, extra });
+    if (!r.ok) { errs.push(`${model} ${r.error}`); throw new Error(r.error); }
+    const o = r.data || {};
+    if (typeof o.reply !== "string" || !o.reply.trim()) { errs.push(`${model} empty`); throw new Error("empty"); }
+    const set: Record<string, string[]> = {};
+    for (const f of FIELDS) set[f] = strs(o.set?.[f]).filter((v) => (opts[f] as string[]).includes(v));
+    const card = o.card && ["night", "food", "tv", "wash"].includes(o.card.k) ? { k: o.card.k } : null;
+    const meter: Meter = { model, tokens_in: r.tokensIn, tokens_out: r.tokensOut, cost_est: estimateCost(model, r.tokensIn, r.tokensOut), latency_ms: r.latencyMs };
+    return { reply: o.reply.slice(0, 400), highlights: strs(o.highlights, 4).filter((h) => h.length <= 12 && text.includes(h)), set, chips: strs(o.chips, 3).map((c) => c.slice(0, 12)), card, model, meter };
   };
-  try { const g = await Promise.any(list.map(one)); ctl.abort(); return g; }
-  catch { return { error: errs.join("; ") || "timeout" }; } finally { clearTimeout(tm); }
+  try { return await Promise.any(list.map(one)); }
+  catch { return { error: errs.join("; ") || "timeout", noKey: errs.length > 0 && errs.every((e) => e.endsWith("no_key")) }; }
 }
 
 Deno.serve(async (req) => {
@@ -86,7 +76,7 @@ Deno.serve(async (req) => {
   const sid = String(b.sid || ""); if (!UUID.test(sid)) return json(req, 400, { error: "sid" });
   const db = admin(), demo = b.demo !== false;
   // 一次對話一列（沒有就建）
-  await db.from("ai_sessions").upsert({ id: sid, channel: "app", feature: "pick", demo }, { onConflict: "id", ignoreDuplicates: true });
+  await ensureSession(db, sid, "pick", "app", demo);
   if (Math.random() < 0.05) await db.rpc("purge_ai_messages"); // 對話保存 90 天（沒有排程器，偶爾順手清）
 
   if (b.action === "confirm") {
@@ -107,13 +97,15 @@ Deno.serve(async (req) => {
   const opts: Opts = { who: strs(b.options?.who, 10), worry: strs(b.options?.worry, 20), room: strs(b.options?.room, 10), mob: strs(b.options?.mob, 10) };
   const history = Array.isArray(b.history) ? b.history.slice(-10) : [];
   const kind = /[?？]|嗎|為什麼|怎麼|哪/.test(text) ? "ask" : "answer";
-  await db.from("ai_messages").insert({ session_id: sid, role: "user", kind, text, demo });
+  await logTurn(db, { session_id: sid, role: "user", kind, text, demo });
 
   const g = await gemini(text, known, opts, history);
   const rule = b.rule && typeof b.rule.reply === "string" ? b.rule : null;
-  const out = g && !("error" in g) ? { ...g, via: "gemini" } : rule ? { reply: String(rule.reply).slice(0, 400), highlights: strs(rule.highlights, 4), set: rule.set || {}, chips: strs(rule.chips, 4), card: null, via: "rule", why: g && "error" in g ? g.error : "no_key" } : null;
+  const ok = !("error" in g);
+  const out = ok ? (({ meter: _m, ...r }) => ({ ...r, via: "gemini" }))(g as any) : rule ? { reply: String(rule.reply).slice(0, 400), highlights: strs(rule.highlights, 4), set: rule.set || {}, chips: strs(rule.chips, 4), card: null, via: "rule", why: (g as any).noKey ? "no_key" : (g as any).error } : null;
   if (!out) return json(req, 503, { error: "沒有可用的回答" });
   const bkind = out.card ? "card" : /[?？]/.test(out.reply) ? "followup" : "answer";
-  await db.from("ai_messages").insert({ session_id: sid, role: "jiujiu", kind: bkind, text: out.reply, highlights: out.highlights, fields: out.set, via: out.via, demo });
+  const m = ok ? { ...(g as any).meter, route: "ai" } : { route: (g as any).noKey ? "none" : "ai" };
+  await logTurn(db, { session_id: sid, role: "jiujiu", kind: bkind, text: out.reply, highlights: out.highlights, fields: out.set, via: out.via, demo, ...m });
   return json(req, 200, out);
 });
