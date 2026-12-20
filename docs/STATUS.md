@@ -6,6 +6,20 @@
 
 
 
+## 12/20 10:35｜資料庫：雲端建好家的尺寸表＋留言彙總函式（雲端已套用，PR #251）
+
+- 使用者 10:25「兩個都建立，照這樣改」。
+- `jjj.home_dims`（雲端 20261220023000）：欄位與 Demo 的 store14.js 一致（key、value 公分、room、sku、src staff／ar／photo／manual、by_role、by_user、at、superseded）。讀：家人成員、負責門市店員、總部、派到這個家的師傅；寫只走 `jjj.home_dims_put(hid, items)`（成員、門市、總部；「店員丈量」只限門市與總部；範圍檢查同 store14.js），目前值用 `jjj.home_dims_current(hid)`（店員丈量 > AR > 拍照 > 手動，再看最新）。已用交易測過再撤回：存 4 筆、目前值正確、超出範圍與非成員都被擋。
+- 還沒接：實用版 `live-api.js` 的 `/api/home/dims/:hid` 要改呼叫這兩支 rpc（前端／後端），舊的 assessments.measures 仍是公尺。
+- `jjj.social_comment_summary(acct)`（雲端 20261220023100，只給 service_role）：在資料庫算留言總數、頂層、回覆、情緒、主題，取代 social-public ?comments=1 每次讀 1,000 列、上限 20,000 列的迴圈（留言已超過 2 萬則，主題少算）。後端要把 social-public 改呼叫這支 rpc。
+- 14:45 加兩參數版 `social_comment_summary(p_acct, p_top)`（雲端 20261220064500）：p_top=true 時情緒、主題只算頂層留言（前端、後端定案）；舊單參數版保留。後端 #254 用 p_top:true。
+## 12/20 10:30｜資料庫：補進 S115 留言抓齊 migration（PR #247 已合併）
+
+- 雲端 `20261220021200_jjj_s115_comments_full_replies`（社群回補串 12/20 直接套用）補進 `supabase/migrations/`，內容與雲端一致。
+- `jjj.social_comments.parent_id`：null＝頂層留言，有值＝回覆（所屬頂層 comment_id）。`jjj.social_posts.comments_full_at`：已抓齊全部留言與回覆的時間，部分索引 `social_posts_full_pending_idx`；排程 `s115-collect-full` 每 3 分鐘。
+- 12/20 10:30 雲端留言 32,770 則（頂層 31,853、回覆 917）。YouTube 回報的留言數本來就含回覆；要只算頂層時加 `parent_id is null`。
+- 資料庫裡沒有讀留言的 view 或 rpc（只有 `social_forget_commenter` 刪除用）；留言彙總在 Edge Function `social-public` 的 `?comments=1`。
+
 ## 12/20 07:05｜交接補記（#244、#245 已合併 main 575879e）
 
 - 已合併：#244 交接紀錄（b97f192）、#245 決選優化版構想（575879e）、交接 repo PR 11（d847a10）。
