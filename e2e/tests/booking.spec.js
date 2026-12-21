@@ -80,7 +80,17 @@ test('入口：推廣卡 5 秒自動關閉、今天不再顯示；換到非試�
   await page.click('[data-rbstore="大昌門市"]');
   await expect(page.locator('.rbIt.dis').filter({ hasText: '多向性扶手安裝' })).toContainText('此門市暫不提供');
   await page.click('[data-go=rbprice]');
-  await expect(page.locator('#view')).toContainText('2026/11/30 查詢');
+  await expect(page.locator('#view')).toContainText('2026/12/21 查詢');
+  // 12/21 價格對官網：一般服務的空調清洗（原價 $2,500、優惠 $1,899、室外機 $500）與移機各機型級距
+  await page.click('[data-rbpt=gen]');
+  await expect(page.locator('#view')).toContainText('原價 $2,500');
+  await expect(page.locator('.rbPr', { hasText: '分離式室內機清洗' })).toContainText('$1,899／台');
+  await expect(page.locator('.rbPr', { hasText: '室外機清洗' })).toContainText('$500／台');
+  await expect(page.locator('.rbPr', { hasText: '11.7 KW 以上' }).first()).toContainText('$14,000／組');
+  await page.click('[data-rbac2=win]');
+  await expect(page.locator('[data-rbac2=win]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.rbPr', { hasText: '5.3 KW 以上' }).first()).toContainText('$3,000／台');
+  await expect(page.locator('#view')).toContainText('管線 1 米以內');
   expect(errs).toEqual([]);
 });
 

@@ -254,7 +254,7 @@
   const bundle59 = (c) => {
     const i = sel59(), b = B59[i];
     return `<div class="s59" data-s59="1">${plan59(i)}
-      <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定 原價 $500，組合包免收</div>
+      <h3 style="margin-top:6px">選擇組合包</h3><div class="rs">一次付清，不收月費；3 件以上 9 折；師傅到府設定費 原價 $500（試點自訂），組合包免收</div>
       ${B59.map((x, k) => `<button type="button" class="s59c${k === i ? ' on' : ''}" data-s59b="${k}" aria-pressed="${k === i}"><i class="r"></i><span class="m"><b>${x.n}</b>${k === 2 ? '<span class="s59tag">評估建議</span>' : ''}<small>${x.d}</small></span><span class="p"><s>$${$n(x.orig)}</s><b>$${$n(x.price)}</b><small data-s63m="1">或每月 $${x.rent} × 24 期</small></span></button>`).join('')}
       ${detail59(i, true)}
       <div class="rs s59svc" data-s59svc="1" style="padding:10px 4px 0">其他服務：舊機回收，廢四機一對一免費回收（買一台收一台同類）；延長保固，冷氣已含 8 年，電視、小家電可加購。<br>使用方式：${c.rule}</div>

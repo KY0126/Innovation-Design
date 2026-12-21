@@ -58,8 +58,8 @@ test('3／8 月費 $299（R7 基本方案）集中一個常數：電子發票、
   expect(await page.evaluate(() => window.JJJFEE.night)).toBe(3399); // S59：組合包一次付清（夜燈組 $3,399），不收月費
   await go(page, 'einv');
   await expect(page.locator('[data-invlist]')).toContainText('$3,399');
-  await expect(page.locator('[data-invlist]')).toContainText('$2,500');
-  await expect(page.locator('[data-invtot]')).toHaveText('$5,899');
+  await expect(page.locator('[data-invlist]')).toContainText('$1,899');
+  await expect(page.locator('[data-invtot]')).toHaveText('$5,298');
   await expect(page.locator('#view')).not.toContainText('[金額]');
   await page.evaluate(() => { window.JJJAPP.S.home = 'parents'; window.JJJAPP.S.stack = ['home', 'b3']; window.JJJ.go('b3full'); });
   const fee = page.locator('[data-d5fee]');

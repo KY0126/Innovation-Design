@@ -50,6 +50,73 @@
     ['fridge', 'daily', '冰箱角度調整', '台', 800, 0, '', 0, 'fridge_adj'],
     ['setup', 'daily', '家電功能設定', '台', 800, 0, '', 0, 'wm_panel']
   ].map(([id, cat, n, u, p, p2, note, sp, img]) => ({ id, cat, n, u, p, p2, note, sp: !!sp, img }));
+  // 12/21 空調移機／運送／安裝（全國修繕工坊官網 2026/12/21 查詢，使用者回「照這樣改」）：[機型, 種類, 級距, 價格, 單位, SKU]
+  // 機型 win 窗型、s1～s4 一對一～一對四分離式、in／out 分離式室內／室外機（拆機）、sp 分離式（運送、回收）；種類 pkg 拆運裝套餐、dis 拆機、ship 運送、rec 舊機回收、inst 安裝
+  const AC = [['win', 'pkg', '5.2 KW 以內', 2500, '台', '2165435'],
+    ['win', 'pkg', '5.3 KW 以上', 3000, '台', '2165436'],
+    ['s1', 'pkg', '3.6 KW 以內', 6000, '組', '2165437'],
+    ['s1', 'pkg', '3.7 KW～4.1 KW', 7000, '組', '2165438'],
+    ['s1', 'pkg', '4.2 KW～5.2 KW', 7500, '組', '2165439'],
+    ['s1', 'pkg', '5.3 KW～6.5 KW', 8000, '組', '2165440'],
+    ['s1', 'pkg', '6.6 KW～7.2 KW', 8500, '組', '2165441'],
+    ['s1', 'pkg', '7.3 KW～9.1 KW', 10000, '組', '2165442'],
+    ['s1', 'pkg', '9.2 KW～11.6 KW', 11500, '組', '2165443'],
+    ['s1', 'pkg', '11.7 KW 以上', 14000, '組', '2165444'],
+    ['s2', 'pkg', '5.2 KW 以內', 10000, '組', '2165445'],
+    ['s2', 'pkg', '5.3 KW～6.5 KW', 10500, '組', '2165446'],
+    ['s2', 'pkg', '6.6 KW～7.2 KW', 12500, '組', '2165447'],
+    ['s2', 'pkg', '7.3 KW～9.1 KW', 14000, '組', '2165448'],
+    ['s2', 'pkg', '9.2 KW～11.6 KW', 15000, '組', '2165449'],
+    ['s2', 'pkg', '11.7 KW～13.5 KW', 17500, '組', '2165450'],
+    ['s2', 'pkg', '13.6 KW 以上', 20000, '組', '2165451'],
+    ['s3', 'pkg', '11.6 KW 以內', 15000, '組', '2165452'],
+    ['s3', 'pkg', '11.7 KW～13.5 KW', 18500, '組', '2165453'],
+    ['s3', 'pkg', '13.6 KW 以上', 23000, '組', '2165454'],
+    ['s4', 'pkg', '11.6 KW 以內', 19000, '組', '2165455'],
+    ['s4', 'pkg', '11.7 KW～13.5 KW', 23000, '組', '2165456'],
+    ['s4', 'pkg', '13.6 KW 以上', 27500, '組', '2165457'],
+    ['win', 'dis', '5.2 KW 以內', 800, '台', '2165391'],
+    ['win', 'dis', '5.3 KW 以上', 1000, '台', '2165392'],
+    ['in', 'dis', '4.1 KW 以內', 800, '台', '2165393'],
+    ['in', 'dis', '4.2 KW～7.2 KW', 900, '台', '2165394'],
+    ['in', 'dis', '7.3 KW 以上', 1000, '台', '2165395'],
+    ['out', 'dis', '4.1 KW 以內', 1200, '台', '2165396'],
+    ['out', 'dis', '4.2 KW～7.2 KW', 1600, '台', '2165397'],
+    ['out', 'dis', '7.3 KW 以上', 2000, '台', '2165398'],
+    ['win', 'ship', '5.2 KW 以內', 800, '趟', '2165399'],
+    ['win', 'ship', '5.3 KW 以上', 1200, '趟', '2165400'],
+    ['sp', 'ship', '4.1 KW 以內', 800, '趟', '2165401'],
+    ['sp', 'ship', '4.2 KW～7.2 KW', 1200, '趟', '2165402'],
+    ['sp', 'ship', '7.3 KW 以上', 1500, '趟', '2165403'],
+    ['win', 'rec', '5.2 KW 以內', 800, '台', '2165404'],
+    ['win', 'rec', '5.3 KW 以上', 1200, '台', '2165405'],
+    ['sp', 'rec', '4.1 KW 以內', 800, '組', '2165406'],
+    ['sp', 'rec', '4.2 KW～7.2 KW', 1200, '組', '2165407'],
+    ['sp', 'rec', '7.3 KW 以上', 1500, '組', '2165408'],
+    ['win', 'inst', '5.2 KW 以內', 1500, '台', '2165412'],
+    ['win', 'inst', '5.3 KW 以上', 2000, '台', '2165413'],
+    ['s1', 'inst', '3.6 KW 以內', 4500, '組', '2165414'],
+    ['s1', 'inst', '3.7 KW～4.1 KW', 5000, '組', '2165415'],
+    ['s1', 'inst', '4.2 KW～5.2 KW', 5500, '組', '2165416'],
+    ['s1', 'inst', '5.3 KW～6.5 KW', 6500, '組', '2165417'],
+    ['s1', 'inst', '6.6 KW～7.2 KW', 7000, '組', '2165418'],
+    ['s1', 'inst', '7.3 KW～9.1 KW', 8500, '組', '2165419'],
+    ['s1', 'inst', '9.2 KW～11.6 KW', 11500, '組', '2165420'],
+    ['s1', 'inst', '11.7 KW 以上', 13000, '組', '2165421'],
+    ['s2', 'inst', '5.2 KW 以內', 8000, '組', '2165422'],
+    ['s2', 'inst', '5.3 KW～6.5 KW', 9000, '組', '2165423'],
+    ['s2', 'inst', '6.6 KW～7.2 KW', 10000, '組', '2165424'],
+    ['s2', 'inst', '7.3 KW～9.1 KW', 11500, '組', '2165425'],
+    ['s2', 'inst', '9.2 KW～11.6 KW', 12000, '組', '2165426'],
+    ['s2', 'inst', '11.7 KW～13.5 KW', 14000, '組', '2165427'],
+    ['s2', 'inst', '13.6 KW 以上', 17000, '組', '2165428'],
+    ['s3', 'inst', '11.6 KW 以內', 14500, '組', '2165429'],
+    ['s3', 'inst', '11.7 KW～13.5 KW', 19000, '組', '2165430'],
+    ['s3', 'inst', '13.6 KW 以上', 21000, '組', '2165431'],
+    ['s4', 'inst', '11.6 KW 以內', 17000, '組', '2165432'],
+    ['s4', 'inst', '11.7 KW～13.5 KW', 21000, '組', '2165433'],
+    ['s4', 'inst', '13.6 KW 以上', 24000, '組', '2165434']];
+  const ACT = [['win', '窗型'], ['s1', '一對一分離式'], ['s2', '一對二分離式'], ['s3', '一對三分離式'], ['s4', '一對四分離式']];
   const IT = id => ITEMS.find(x => x.id === id);
   const fee = (it, q) => q <= 0 ? 0 : it.p + (q - 1) * (it.p2 || it.p);
 
@@ -107,7 +174,7 @@
 .rbKV.tot>span{color:var(--ink);font-weight:700}.rbKV.tot>b{font-weight:800;color:var(--brand);font-size:1.1em}
 .rbLab{font-size:.85em;color:var(--muted);font-weight:700;margin-bottom:4px}
 .rbLh{display:flex;justify-content:space-between;align-items:baseline}.rbLk{border:0;background:none;color:#1A5FB4;font:inherit;font-size:.85em;font-weight:700;cursor:pointer;padding:0}
-.rbChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rbChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}
+.rbAcH{font-size:.8em;color:var(--muted);margin:10px 0 0;font-weight:600}.rbChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rbChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}
 .rbChips button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:#FDF0F3;font-weight:700}
 .rbIt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.rbIt:last-child{border:0}.rbIt img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .rbIt .nm{flex:1;min-width:0}.rbIt .nm small{display:block;color:var(--muted);font-size:.8em}.rbIt.dis .nm{color:#B8B2AD}.rbIt.dis img{filter:grayscale(1);opacity:.45}
@@ -284,8 +351,8 @@
     const wrap = (t, b) => `<div class="rbBg" data-rb="shClose"><div class="rbSheet" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="grab"></div>${b}</div></div>`;
     const X = `<button class="rbX" data-rb="shClose" aria-label="關閉">✕</button>`;
     if (sh.t === 'store') return wrap('選擇服務門市', `<div class="rbSh"><b>選擇服務門市</b>${X}</div><div class="rbChips"><button aria-pressed="true">高雄市（${STORES.length} 家示範）</button></div>
-      ${STORES.map(s => `<button class="rbSto" data-rbstore="${esc(s.n)}" aria-pressed="${r.store === s.n}"><span><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span><span class="rbTag ${s.pilot ? 'ok' : ''}">${s.pilot ? '試點開通特殊安裝' : '一般服務'}</span></button>`).join('')}
-      <div class="rbWarn">特殊服務門市只有北北基桃竹宜花 16 家；換門市後，項目清單會依這家能做的服務更新。</div>`);
+      ${STORES.map(s => `<button class="rbSto" data-rbstore="${esc(s.n)}" aria-pressed="${r.store === s.n}"><span><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span><span class="rbTag ${s.pilot ? 'ok' : ''}">${s.pilot ? '試點開通特殊安裝（假設）' : '一般服務'}</span></button>`).join('')}
+      <div class="rbWarn">官網的特殊服務門市目前只有北北基桃竹宜花 16 家（2026/12/21 查詢），高雄建工二門市開通是試點假設；換門市後，項目清單會依這家能做的服務更新。</div>`);
     if (sh.t === 'fee') return wrap('取消與費用說明', `<div class="rbSh"><b>取消與費用說明</b>${X}</div>
       <div class="rbLt"><b>可以免費取消或改期</b><p>師傅出發前，在「服務進度」按取消或改期，<b>不收任何費用</b>。</p></div>
       <div class="rbLt"><b>7 天解除權</b><p>在 App 預約屬於通訊交易，依消費者保護法，你在接受服務後 <b>7 天內可以解除契約</b>，不需說明理由。</p></div>
@@ -377,13 +444,28 @@
   };
 
   // ---------- 價目表（⑰）、條款（⑧） ----------
+  // 12/21 空調：清洗（室內機 $1,899，原價 $2,500）＋移機可選機型，照官網列出拆運裝套餐與拆機、運送、回收、安裝的各級距
+  function acCards() {
+    const k = S.rbac2 || 's1', T = (ty, kd) => AC.filter(x => x[0] === ty && x[1] === kd);
+    const rows = (L, cap) => L.length ? `<div class="rbAcH">${cap}</div>${L.map(x => `<div class="rbPr"><span>${esc(x[2])}</span><b>${$n(x[3])}／${x[4]}</b></div>`).join('')}` : '';
+    const split = k !== 'win';
+    const clean = card(`<b style="color:var(--brand);font-size:.95em">空調清洗</b><div class="rbPr"><span>分離式室內機清洗<small>原價 $2,500；特殊環境及危險施工費另計</small></span><b>$1,899／台</b></div><div class="rbPr"><span>室外機清洗</span><b>$500／台</b></div><div class="rbPr"><span>特殊機型加值</span><b>$1,000／台</b></div><div class="rbPr"><span>特殊場域加值</span><b>$1,000／台</b></div>`, 'padding:8px 14px');
+    const move = card(`<b style="color:var(--brand);font-size:.95em">空調移機／運送／安裝</b>
+      <div class="rbChips" role="group" aria-label="選擇機型" style="margin:8px 0 4px">${ACT.map(([v, n]) => `<button data-rbac2="${v}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>
+      ${rows(T(k, 'pkg'), '拆＋運＋裝套餐')}${rows(T(k, 'inst'), '只安裝')}
+      ${split ? rows(T('in', 'dis'), '拆機費｜室內機') + rows(T('out', 'dis'), '拆機費｜室外機') : rows(T('win', 'dis'), '拆機費')}
+      ${rows(T(split ? 'sp' : 'win', 'ship'), '運送費')}${rows(T(split ? 'sp' : 'win', 'rec'), '舊機回收（運送）' + (split ? '｜落地、水冷、吊隱式不回收' : ''))}
+      <div class="rbPr"><span>場勘費</span><b>$500／台</b></div>
+      <div class="muted" style="font-size:.8em;margin-top:6px">${split ? '分離式安裝以管線 5 米以內、明管施工；冷暖分離式外機附 1 米排水管；' : '窗型安裝以管線 1 米以內、明管施工；'}超出或其他需求另收費。一對五以上、吊隱式、商業空調另議。拆機只拆舊機，原有管線封口由師傅現場報價。</div>`, 'padding:8px 14px');
+    return clean + move;
+  }
   V.rbprice = () => {
     const t = S.rbpt || 'sp', L = ITEMS.filter(x => t === 'sp' ? x.sp : !x.sp);
     return `${J.hdr('全國修繕工坊價目表')}<div class="scroll" style="padding-top:12px">
       <div class="rbSeg" role="tablist"><button role="tab" data-rbpt="gen" aria-selected="${t === 'gen'}">一般服務（全台）</button><button role="tab" data-rbpt="sp" aria-selected="${t === 'sp'}">特殊服務（限定門市）</button></div>
       ${CATS.map(([k, n]) => { const X = L.filter(x => x.cat === k); return X.length ? card(`<b style="color:var(--brand);font-size:.95em">${n}</b>${X.map(x => `<div class="rbPr"><img src="${IMG(x.img)}" alt=""><span>${esc(x.n)}<small>${esc(x.note || '')}</small></span><b>${$n(x.p)}／${x.u}</b></div>`).join('')}`, 'padding:8px 14px') : ''; }).join('')}
-      ${t === 'gen' ? card(`<b style="color:var(--brand);font-size:.95em">空調</b><div class="rbPr"><span>一對一分離式 拆＋運＋裝（3.6 KW 以內）</span><b>$6,000／組</b></div><div class="rbPr"><span>分離式室內機清洗</span><b>$1,899／台</b></div><div class="rbPr"><span>場勘費</span><b>$500／台</b></div>`, 'padding:8px 14px') : ''}
-      <div class="muted pad" style="font-size:.8em">材料另計；空趟費 $500；二次施工費 $500／次；加程費 $150／趟（單程 15 公里以上）。價格以門市公告為準。資料：全國修繕工坊網頁（2026/11/30 查詢）</div></div>`;
+      ${t === 'gen' ? acCards() : ''}
+      <div class="muted pad" style="font-size:.8em">材料另計；空趟費 $500；二次施工費 $500／次；加程費 $150／趟（單程 15 公里以上）。價格以門市公告為準。資料：全國修繕工坊網頁（2026/12/21 查詢）</div></div>`;
   };
   V.rbterms = () => {
     const t = S.rbtt || 'priv';
@@ -406,7 +488,7 @@
     saveOrd(o); S.rb = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbs'))).concat('rbprog'); render(); toast('已送出：專人會依你選的時段聯繫');
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbtt],[data-rbfix],[data-hroom]');
+    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbac2],[data-rbtt],[data-rbfix],[data-hroom]');
     if (!t) return; const d = t.dataset, r = S.rb;
     if (d.hroom) { S.hroom = S.hroom === d.hroom ? null : d.hroom; return render(); }
     if (d.rbfix) { S.rbDev = +d.rbfix; S.rbf = null; return go('rbfix'); }
@@ -428,6 +510,7 @@
     if (d.rbout) { S.rba.out = d.rbout; return render(); }
     if (d.rbpf) { S.rbpf = d.rbpf; return render(); }
     if (d.rbpt) { S.rbpt = d.rbpt; return render(); }
+    if (d.rbac2) { S.rbac2 = d.rbac2; return render(); }
     if (d.rbtt) { S.rbtt = d.rbtt; return render(); }
     if (d.rbadv || d.rbfin) { const o = ORD().find(x => x.id === (d.rbadv || d.rbfin)); if (!o) return; const L = TL(o), S4 = window.JJJS4, n = S4 ? S4.N(o.id) : L.length;
       if (d.rbfin) { const now = Date.now(), w = new Date(now); w.setMonth(w.getMonth() + 12); Object.assign(o, { st: L.length - 1, p: n, done: true, doneAt: now, accepted: now, warrantyTo: ymd(w) }); saveOrd(o); S.rbo = o.id; go('rbdone'); return toast('已驗收：完工紀錄寫回家電檔案與居家地圖'); }

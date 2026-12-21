@@ -97,7 +97,7 @@
     if (!inc.includes('家電檔案')) inc.unshift('家電檔案');
     ['家電保養', '家電換新'].forEach(n => { if (!inc.includes(n) && !later.includes(n)) later.push(n); });
     // 參考 ServiceTitan、Housecall Pro 的會員方案：分「方案已包含」與「加購／單次服務」，單次服務直接連到預約
-    const ONE = { 家電保養: ['不在組合包內，可以單次預約', '冷氣清洗 $2,500 起、家電健檢；安心會員每季一次免費（陸續開放）', '預約保養清洗', 'data-bkgo="care"'], 家電換新: ['不在組合包內，需要時再用', '修或換新比較、以舊換新折抵、以租代買', '看換新建議', 'data-go="cmp3" data-k="washer"'] };
+    const ONE = { 家電保養: ['不在組合包內，可以單次預約', '冷氣清洗 $1,899（原價 $2,500）、家電健檢；安心會員每季一次免費（陸續開放）', '預約保養清洗', 'data-bkgo="care"'], 家電換新: ['不在組合包內，需要時再用', '修或換新比較、以舊換新折抵、以租代買', '看換新建議', 'data-go="cmp3" data-k="washer"'] };
     const row = (n, on) => on ? `<div class="row" style="align-items:flex-start"><span>${esc(n)}<span class="muted" style="display:block;font-size:.85em">${esc(DESC[n] || '')}</span></span><span class="tag ok" style="flex:none">已包含</span></div>` : '';
     const one = n => { const o = ONE[n]; return o ? `<div class="planOne"><span><b>${esc(n)}</b><small>${esc(o[1])}</small></span><button ${o[3]}>${esc(o[2])}</button></div>` : ''; };
     const L2 = later.filter(n => ONE[n]), L3 = later.filter(n => !ONE[n]);
