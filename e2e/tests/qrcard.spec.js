@@ -34,7 +34,7 @@ test('未登入按「用 LINE 傳送」也先問登入', async ({ page }) => {
   await page.click('[data-c9line]'); await expect(page.locator('#gsheet h3')).toHaveText('登入後就能用 LINE 傳送');
   expect(errs).toEqual([]);
 });
-test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張卡有圖、名稱、品牌、價格、QR 與正確連結，列印樣式隱藏側邊欄', async ({ page }) => {
+test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張卡是全國電子價卡樣式（品牌、型號、條碼、價格）＋揪揪標章＋「掃我存起來」QR 與正確連結，列印樣式隱藏側邊欄', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
   await page.evaluate(() => window.JJJA.go('shelf')); await page.waitForTimeout(600); await expect(page.locator('#title')).toHaveText('店頭商品卡列印');
@@ -46,12 +46,19 @@ test('總部「店頭商品卡列印」：選門市與商品，A4 預覽每張�
   await expect(page.locator('.shpage')).toHaveCount(1);
   const c = page.locator('.shc[data-shc="light"]').nth(1);
   const link = await c.getAttribute('data-link');
-  expect(link).toMatch(/\/jiujujia\/app\.html#p=light&s=cq$/);
-  await expect(c.locator('.shq svg')).toHaveCount(1); await expect(c.locator('.shi')).toHaveCount(1);
-  await expect(c.locator('.shb b')).toContainText('IRIS LED 造型感應燈');
+  expect(link).toMatch(/\/jiujujia\/app\.html#p=light&s=cq&src=shelf$/);
+  await expect(c.locator('.shq svg')).toHaveCount(1); await expect(c.locator('.stbc svg')).toHaveCount(1);
+  await expect(c.locator('.sth')).toContainText('感應夜燈'); await expect(c.locator('.stinfo')).toContainText('型號：BSL-SMSP');
+  await expect(c.locator('.stseal')).toContainText('揪夜安・整套方案'); await expect(c.locator('.stcta')).toContainText('掃我存起來');
+  await expect(c.locator('.stsku')).toHaveText('SKU ' + await page.evaluate(() => window.JJJSHOP.BY.light.no));
+  await expect(page.locator('.shc[data-shc="callbell"] .stbr').first()).toHaveText('KINYO');
+  // S121：揪揪標章上緣對齊商品名稱（品牌大字）
+  const al = await c.evaluate(el => { const s = el.querySelector('.stseal .stc').getBoundingClientRect(), b = el.querySelector('.stbr').getBoundingClientRect(); return (s.top - 5 * 0.345 - b.top) / b.height; }); expect(al).toBeGreaterThan(0); expect(al).toBeLessThan(0.35); // 外圈上緣落在品牌字的字頂附近
+  // 條碼是真的 Code 128（開頭 Start B、結尾 Stop）
+  const bc = await page.evaluate(() => JJJSHELF.code128('2165872')); expect(bc.startsWith('11010010000')).toBe(true); expect(bc.endsWith('1100011101011')).toBe(true);
   const price = await page.evaluate(() => window.JJJSHOP.BY.light.price);
-  await expect(c.locator('.shp')).toHaveText('$' + price.toLocaleString('en-US'));
-  await expect(c.locator('.shb small').first()).toHaveText('IRIS OHYAMA');
+  await expect(c.locator('.shp')).toHaveText('NT$' + price.toLocaleString('en-US'));
+  await expect(c.locator('.stbr')).toHaveText('IRIS OHYAMA');
   // QR 是真的：矩陣第一列有 finder 圖樣，且各卡 QR 不同
   const m = await page.evaluate(() => JJJSHELF.qrMatrix(JJJSHELF.linkOf('light', 'cq')).map(r => r.map(Number).join('')));
   expect(m.length).toBeGreaterThanOrEqual(21); expect(m[0].slice(0, 7)).toBe('1111111');
