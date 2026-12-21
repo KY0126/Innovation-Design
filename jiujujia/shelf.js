@@ -1,5 +1,5 @@
 // 揪居家｜總部後台「店頭商品卡列印」（2026/12/14 使用者同意兩缺口之二）
-// 選門市與揪夜安商品，預覽 A4 版面，每張卡有商品圖、名稱、品牌、價格與 QR code（app.html#p=<sku>&s=<門市>），列印用 window.print。
+// 選門市與揪夜安商品，預覽 A4 版面，列印用 window.print。12/21 S121：卡片改成全國電子價卡樣式＋揪揪標章＋「掃我存起來」QR（app.html#p=<sku>&s=<門市>&src=shelf）。
 // 價格與商品圖讀線上購物同一份（shop.js 的 JJJSHOP.BY）；QR 連結用目前網址的相對位置，預覽版與正式版都能掃。
 // QR 編碼器：repo 內原本的 QR 都是示意圖樣（s61.js、b4.js、stage2.js），掃不起來，所以這裡自寫一個最小編碼器（位元組模式、糾錯 L、版本 1～6），不引入外部套件。
 (function () {
@@ -56,7 +56,28 @@
 
   // ---------- 資料 ----------
   const STORES = [['mz', '高雄民族店'], ['cq', '高雄澄清店'], ['sm', '高雄三民中華店']]; // 代碼與 App 小卡（card9.js STORES）一致
-  const BRAND = { light: 'IRIS OHYAMA', strip: 'PHILIPS WiZ', mat: 'KEYTOSS', rail: '手易坊' }; // 12/14 依 S59 官網品項；沒有品牌的不顯示
+  const BRAND = { light: 'IRIS OHYAMA', strip: 'PHILIPS WiZ', mat: 'KEYTOSS', rail: '手易坊', callbell: 'KINYO' }; // 12/14 依 S59 官網品項；12/21 補 KINYO
+  // 12/21 S121 v3.2（使用者「照這樣改」）：照全國電子現有價卡的版面，只加揪揪標章（揪夜安・整套方案）與「掃我存起來，回家隨時看」。
+  // 生產地只寫官網查得到的（KINYO 官網：中國）；其他查到前寫「依外包裝標示」，不猜。
+  const TAG = {
+    light: { cat: '感應夜燈', main: '免配線', m: 'BSL-SMSP', mf: 'IRIS OHYAMA', sp: '臥室到浴室的夜路', ft: '人體感應自動亮燈｜高亮、低亮兩段調光｜乾電池供電，免配線' },
+    callbell: { cat: '呼叫鈴', main: '免配線', m: 'DB-371', mf: '耐嘉股份有限公司', org: '中國', sp: '床頭伸手按得到', ft: '按一下，家人那頭響｜32 首鈴聲可選｜電池式，免接線' },
+    rail: { cat: '居家安全', main: '含安裝', m: '5132-93', mf: '手易坊', sp: '床邊起身扶一把', ft: '抗菌表層、防滑握持｜耐腐蝕、耐重｜師傅到府鑽孔固定' },
+    strip: { cat: '燈條/燈帶', main: '2米', m: 'PW001', mf: '昕諾飛（Signify）', sp: '照亮浴室門檻' },
+    mat: { cat: '止滑墊', main: '免黏', m: 'P5600', mf: '詰朵斯國際', sp: '浴室門口不滑倒', ft: 'SGS 無毒認證｜可自然分解｜親膚止滑' }
+  };
+  // Code 128B 條碼（商品編號），表格取自 Code 128 規格的 107 個符號
+  const C128 = '1cc,19o,19i,wo,wc,uk,y0,xw,v8,18o,18k,17o,13w,yk,y6,158,z0,yu,19u,198,18u,1d0,19w,1gu,1fw,1f0,1eu,1gk,1f8,1f6,1co,1c6,186,108,uw,ue,13c,vc,v6,1ag,17s,17m,14o,13i,vi,15k,152,vq,1h2,1am,17y,1d4,1cy,1da,1g8,1fq,1ee,1go,1gi,1ei,1h6,18i,1hm,10w,zw,xc,w6,to,ti,13k,138,y8,xu,tw,tu,176,18w,1iy,178,vu,118,xo,wu,15w,z8,z6,1ic,1hw,1hu,1cu,1di,1iu,12w,10e,v2,160,15u,1ig,1ia,15q,166,1ge,1im,1ac,1ao,1b0'.split(',').map(x => parseInt(x, 36).toString(2));
+  const code128 = text => {
+    const v = String(text).split('').map(ch => ch.charCodeAt(0) - 32).filter(n => n >= 0 && n < 95);
+    const sum = v.reduce((a, n, i) => a + n * (i + 1), 104) % 103;
+    return [104, ...v, sum].map(n => C128[n]).join('') + '1100011101011';
+  };
+  const barSvg = text => {
+    const b = code128(text), q = 10, W = b.length + q * 2; let d = '';
+    for (let i = 0; i < b.length; i++) if (b[i] === '1') { let j = i; while (b[j + 1] === '1') j++; d += `M${i + q} 0h${j - i + 1}v40h-${j - i + 1}z`; i = j; }
+    return `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" role="img" aria-label="條碼 ${esc(text)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  };
   const SH = () => window.JJJSHOP || { BY: {}, NIGHT: { items: [] } };
   const items = () => SH().NIGHT.items.map(x => SH().BY[x.sku]).filter(Boolean);
   const $ = n => '$' + Number(n || 0).toLocaleString('en-US');
@@ -64,13 +85,26 @@
   const MEM = { stores: ['mz'], skus: null }, st = () => MEM; // 選擇狀態只在這個頁面裡，不存資料庫
   const pickedSkus = () => { const s = st(); return s.skus || items().map(p => p.sku); };
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'app.html';
-  const linkOf = (sku, store) => base() + '#p=' + sku + '&s=' + store;
+  const linkOf = (sku, store) => base() + '#p=' + sku + '&s=' + store + '&src=shelf'; // src=shelf：之後統計店頭掃碼用
   const cards = () => { const L = []; STORES.filter(([c]) => st().stores.includes(c)).forEach(([c, n]) => pickedSkus().forEach(k => { const p = SH().BY[k]; if (p) L.push({ p, c, n }); })); return L; };
   const PER = 8; // A4 一頁 2 欄 4 列
-  const card = ({ p, c, n }) => { const u = linkOf(p.sku, c); return `<div class="shc" data-shc="${esc(p.sku)}" data-link="${esc(u)}">
-    <div class="shi" style="background-image:url(${esc(p.img)})" role="img" aria-label="${esc(p.n)}"></div>
-    <div class="shb"><small>${esc(BRAND[p.sku] || '')}</small><b>${esc(p.n)}</b><div class="shp">${$(p.price)}</div><small>${esc(n)}</small></div>
-    <div class="shq">${qrSvg(u, '商品小卡 QR code：' + p.n)}<small>掃描看商品與價格</small></div></div>`; };
+  const SEAL = 'icon-512.png';
+  const card = ({ p, c, n }) => {
+    const u = linkOf(p.sku, c), t = TAG[p.sku] || {}, ft = String(t.ft || p.ft || '').split('｜').slice(0, 3);
+    return `<div class="shc" data-shc="${esc(p.sku)}" data-link="${esc(u)}" data-store="${esc(c)}"><div class="sht">
+    <div class="sth"><b>${esc(t.cat || '')}</b><em>${esc(t.main || '')}</em></div>
+    <div class="stb"><div class="stseal"><div class="stc"><img src="${SEAL}" alt="揪揪"></div><b>揪夜安・整套方案</b></div>
+      <div class="stbr">${esc(BRAND[p.sku] || p.n)}</div>
+      <div class="stinfo">型號：${esc(t.m || '')}<br>製造商：${esc(t.mf || BRAND[p.sku] || '')}<br>生產地：${esc(t.org || '依外包裝標示')}</div>
+      <div class="stft">${ft.map(esc).join('<br>')}</div>
+      <div class="stjj"><b>揪夜安</b>${esc(t.sp || '')}</div>
+      <div class="stbc">${barSvg(p.no || p.sku)}<div class="stsku">SKU ${esc(p.no || p.sku)}</div></div>
+      <div class="shp"><small>NT$</small>${Number(p.price || 0).toLocaleString('en-US')}</div></div>
+    <div class="stbt"><div class="stdis">消費前請閱說明書<br>正確與否請洽門市人員<br><span>${esc(n)}</span></div>
+      <div class="shq">${qrSvg(u, '店頭商品卡 QR code：' + p.n)}</div>
+      <div class="stcta">掃我存起來，<br>回家隨時看</div>
+      <div class="stlogo">全國電子</div></div></div></div>`;
+  };
   const view = () => {
     if (!SH().NIGHT.items.length) return '<div class="panel pb c-mu">商品資料載入中…</div>';
     const s = st(), L = cards(), pages = []; for (let i = 0; i < L.length; i += PER) pages.push(L.slice(i, i + PER));
@@ -81,7 +115,7 @@
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b pri" data-shprint="1" ${L.length ? '' : 'disabled'}>列印</button><span class="c-mu" id="shn" style="font-size:13px">共 ${L.length} 張，${pages.length} 頁（A4，每頁 ${PER} 張）</span></div></div></div>
     <div class="shsheet" id="shsheet" aria-label="A4 預覽">${L.length ? pages.map((pg, i) => `<div class="shpage" data-shpage="${i + 1}">${pg.map(card).join('')}</div>`).join('') : '<div class="panel pb c-mu">請至少選一間門市與一項商品。</div>'}</div>`;
   };
-  window.JJJSHELF = { qrMatrix, qrSvg, linkOf, view, cards };
+  window.JJJSHELF = { qrMatrix, qrSvg, linkOf, view, cards, code128, TAG };
 
   // ---------- 事件 ----------
   document.addEventListener('change', e => {
@@ -98,16 +132,28 @@
 .shg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:10px}.shg>b{min-width:96px}.shl{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;min-height:32px}
 .shsheet{display:flex;flex-direction:column;gap:14px;align-items:center}
 .shpage{width:210mm;min-height:297mm;background:#fff;color:#1F1A1A;border:1px solid var(--line,#ddd);box-shadow:0 1px 4px rgba(0,0,0,.08);padding:10mm;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;gap:4mm;box-sizing:border-box;max-width:100%}
-.shc{display:flex;gap:3mm;border:1px dashed #b9b2ac;border-radius:3mm;padding:3mm;overflow:hidden;break-inside:avoid}
-.shi{flex:none;width:30mm;height:100%;background:#F4F2F0 center/cover no-repeat;border-radius:2mm}
-.shc .shb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.5mm}.shc .shb small,.shc .shq small{color:#6B6560;font-size:9pt}.shc .shb b{font-size:11pt;line-height:1.35}.shc .shp{font-size:18pt;font-weight:800;color:#D4003C;margin-top:auto} /* 12/15 只套在商品小卡 .shc 裡：原本全域 .shb／.shp 和後台頂列按鈕撞名，通知、帳號按鈕被放大 */
-.shc .shq{flex:none;width:28mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm}.shc .shq svg{width:28mm;height:28mm}
+.shc{position:relative;overflow:hidden;break-inside:avoid;border-radius:2mm}
+.sht{position:absolute;left:50%;top:50%;width:1000px;height:720px;margin:-360px 0 0 -500px;transform:scale(.345);transform-origin:50% 50%;background:#fff;color:#111;border:14px solid #C63B78;border-radius:46px;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif} /* 12/21 S121：卡片照 1000×720 設計，縮成約 91×66mm */
+.sth{flex:none;height:96px;background:#C63B78;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 36px}.sth b{font-size:56px;font-weight:900}.sth em{font-style:normal;font-size:54px;font-weight:900}
+.stb{flex:1;display:grid;grid-template-columns:330px 1fr;grid-template-rows:auto auto auto 1fr;column-gap:18px;padding:16px 34px 0 38px;position:relative;min-height:0}
+.stbr{grid-column:1/-1;font-size:64px;font-weight:900;line-height:1;letter-spacing:2px;padding-right:190px;white-space:nowrap;overflow:hidden}
+.stseal{position:absolute;right:30px;top:33px;width:170px;text-align:center} /* 上緣對齊商品名稱（12/21 使用者） */
+.stseal .stc{width:140px;height:140px;margin:0 auto;border-radius:50%;background:#fff;border:6px solid #C63B78;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 5px #C63B78;display:flex;align-items:center;justify-content:center}.stseal img{width:140px;height:140px;display:block}
+.stseal b{display:inline-block;margin-top:8px;background:#C63B78;color:#fff;font-size:19px;border-radius:14px;padding:3px 12px;white-space:nowrap}
+.stinfo,.stft{font-size:24px;line-height:1.5;margin-top:10px}.stft{max-width:300px}
+.stjj{grid-column:1/-1;margin:10px 0 6px;display:flex;align-items:center;gap:10px;font-size:22px;border:2px solid #C63B78;border-radius:10px;padding:4px 12px;width:max-content;max-width:100%}.stjj b{background:#C63B78;color:#fff;border-radius:6px;padding:0 10px}
+.stbc{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}.stbc svg{width:300px;height:56px;display:block}.stsku{font-family:"Courier New",monospace;font-weight:900;font-size:24px;letter-spacing:2px;margin-top:2px}
+.sht .shp{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 8px 0;color:#D4003C;font-weight:900;font-size:80px;line-height:1}.sht .shp small{font-size:38px;margin:0 10px 8px 0}
+.stbt{flex:none;height:178px;border-top:2px solid #999;margin:0 34px;display:grid;grid-template-columns:270px 166px 1fr 190px;align-items:center;gap:14px}
+.stdis{font-size:20px;line-height:1.5}.stdis span{color:#6B6560}
+.sht .shq svg{width:166px;height:166px;display:block}
+.stcta{font-size:27px;font-weight:900;line-height:1.35;white-space:nowrap}
+.stlogo{color:#C8102E;font-size:38px;font-weight:900;letter-spacing:4px;text-align:right;white-space:nowrap}
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;height:auto}
  .side,.top,#alerts,.shctl,.subt,#drawer,.drawer,#webDemo,#gate,#bellPop,#swPop,#gtip,.tour,#pv,.tabs{display:none!important}
  .app{display:block!important}.main,main,#view{display:block!important;padding:0!important;margin:0!important}
  .shsheet{display:block}.shpage{border:0;box-shadow:0 0 0;margin:0;page-break-after:always;break-after:page;width:210mm;height:297mm;min-height:0}.shpage:last-child{page-break-after:auto;break-after:auto}
- .shc{border:1px dashed #999}
 }`; document.head.appendChild(css);
 })();
