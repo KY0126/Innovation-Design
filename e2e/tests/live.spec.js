@@ -48,6 +48,17 @@ test('實用版 App：點揪居家、免費診斷、會員欄、會員中心都�
   expect(errs).toEqual([]);
 });
 
+test('實用版不跳 Demo 歡迎卡（S98）：App 與後台等 4 秒都沒有 #s98w', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = await fresh(page, false);
+  await page.goto('/live/app/'); await expect(page.locator('.lv-tag')).toBeVisible();
+  await page.waitForTimeout(4000); await expect(page.locator('#s98w')).toHaveCount(0);
+  await createMock().install(page);
+  await page.goto('/live/admin/'); await expect(page.locator('#gate')).toBeVisible();
+  await page.waitForTimeout(4000); await expect(page.locator('#s98w')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
 test('實用版後台：打開先登入，沒有示範帳號與導覽，帳號錯誤不能進入', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page, false);
