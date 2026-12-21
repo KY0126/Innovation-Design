@@ -68,4 +68,11 @@ async function navWatch(page, tag, quiet) {
     addEventListener('pagehide', e => console.log('[nav] pagehide persisted=' + e.persisted + ' ' + location.href));
   });
 }
-module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch };
+// 12/21：CI 偶發「Execution context was destroyed」都發生在 page.evaluate 裡改 S.stack 再 render 的時候：
+// 畫面進第二層時 tb80.js 會 history.pushState（手機返回鍵），CI 的瀏覽器偶爾把這次同頁換址當成換頁，正在等的 evaluate 就斷掉。
+// act()：把動作排進頁面自己的計時器裡跑（evaluate 立刻回來），再等頁面標記「做完了」，中途換址也不會讓測試斷掉；動作出錯仍會進 pageerror。
+async function act(page, fn, arg) {
+  await page.evaluate(([src, a]) => { window.__jjjAct = 0; setTimeout(async () => { try { await (0, eval)('(' + src + ')')(a); } finally { window.__jjjAct = 1; } }, 0); }, [fn.toString(), arg]);
+  await expect.poll(() => page.evaluate(() => window.__jjjAct).catch(() => 0), { timeout: 15_000 }).toBe(1);
+}
+module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch, act };
