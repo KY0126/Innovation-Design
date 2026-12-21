@@ -98,7 +98,10 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
   const SYM = { fix: ['異音', '不運轉', '漏水', '不冷／不熱', '有異味', '其他'], care: ['冷氣清洗', '家電健檢', '揪夜安設備換電池', '揪夜安設備健檢'], ins: ['安裝新的', '壞了要換', '位置要移', '其他'] };
   const INS = [['mat', '止滑墊、防滑處理', '貼止滑墊，$800 起', 'rail_toilet', 0], ['rail', '浴室或走道扶手', '多向性扶手，$800／支起', 'rail_toilet', 0], ['light', '燈具、插座、開關', '吸頂燈、插座、開關，$800 起', 'ceiling_light', 0], ['water', '水龍頭、馬桶、水管', '衛浴與水五金，$800 起', 'faucet', 0], ['acmv', '空調移機', '拆、運、裝套餐 $6,000／組', 'ac_move', 0], ['reno', '浴室改造（拓寬門、拆浴缸）', '改造工程，先到府場勘再報價', 'after', 1]];
   const INSf = k => INS.find(x => x[0] === k) || INS[0];
-  const CARE_FEE = { 冷氣清洗: ['分離式清洗', '$2,500（示範）'], 家電健檢: ['到府健檢', '$800（示範）'], 揪夜安設備換電池: ['揪夜安設備換電池', '組合包內含'], 揪夜安設備健檢: ['揪夜安設備健檢', '組合包內含'] };
+  // 12/21 空調移機：選到的冷氣有機型與 KW 時，施工費直接用這台的拆運裝套餐價（官網級距）
+  const acDevOf = b => { const d = devOf(b), L = S.acDevs || []; return d ? L.find(x => x.id === d.id) : null; };
+  const insFee = b => { if (b.item === 'acmv') { if (window.JJJAC && window.JJJAC.load) window.JJJAC.load(); const x = acDevOf(b), Q = x && x.ac_type && x.ac_kw && window.JJJAC ? window.JJJAC.acQuote(x.ac_type, x.ac_kw) : null; if (Q && Q[0]) return `拆、運、裝套餐 $${Q[0][1].toLocaleString('en-US')}／${Q[0][2]}（${window.JJJAC.ACT.find(t => t[0] === x.ac_type)[1]} ${x.ac_kw} KW）`; } return INSf(b.item)[2]; };
+  const CARE_FEE = { 冷氣清洗: ['分離式室內機清洗', '$1,899（原價 $2,500）'], 家電健檢: ['到府健檢', '$800（示範）'], 揪夜安設備換電池: ['揪夜安設備換電池', '組合包內含'], 揪夜安設備健檢: ['揪夜安設備健檢', '組合包內含'] };
   const STAFF = ['王小明', 'Digital City 高雄民族店', '今天 18:00 前'];
   const newBk = (t, o) => (S.s28 && delete S.s28.bk5, S.bk = Object.assign({ t, step: 0, dev: null, oth: null, othOpen: false, sym: [], desc: '', item: null, slot: null, ck: {}, ask: null }, o || {}));
   const B = () => S.bk || newBk('fix');
@@ -256,7 +259,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
         nx = next('下一步：到府時間');
       } else {
         body = selCard(b) + (survey(b) ? `<div class="fh">要不要場勘？</div><div class="fm"><div class="res"><b>這是改造工程，需要到府場勘</b>門市店員會安排師傅量現場，再給正式報價；必要時轉介室內設計。</div><div class="sm"><div class="r"><span>場勘費</span><b>免費（示範）</b></div><div class="r"><span>標準項目</span><b>扶手、門檻條等直接帶出價格</b></div></div></div>`
-          : `<div class="fh">確認費用</div><div class="fm"><span class="pass">照價目表｜可直接預約</span><div class="sm"><div class="r"><span>施工費</span><b>${esc(INSf(b.item)[2])}</b></div><div class="r"><span>材料</span><b>自備，或師傅到府報價</b></div></div></div>`);
+          : `<div class="fh">確認費用</div><div class="fm"><span class="pass">照價目表｜可直接預約</span><div class="sm"><div class="r"><span>施工費</span><b>${esc(insFee(b))}</b></div><div class="r"><span>材料</span><b>自備，或師傅到府報價</b></div></div></div>`);
         nx = next(survey(b) ? '下一步：選場勘時間' : '下一步：到府時間');
       }
     } else if (s === 3) {
@@ -353,7 +356,7 @@ body.jgSheet .bkNx,body.jgSheet .h2cta{padding-bottom:76px}
     const b = B(), now = new Date(), seq = ORD().filter(o => o.created === ymd(now)).length + 1;
     const pre = { fix: 'F', care: 'C', ins: 'S' }[b.t];
     const o = { home: HM(), id: pre + now.getTime(), no: `${pre}-${ymd(now).replace(/\//g, '')}-${pad(seq)}`, kind: b.t === 'fix' ? 'fix' : b.t === 'care' ? 'ac' : 'svc', ty: b.t, title: label(b) + '｜' + b.sym.join('、'), st: b.t === 'fix' ? 1 : 0, p: b.t === 'fix' ? 1 : 0, created: ymd(now), date: b.slot, desc: b.desc, survey: !!survey(b), ask: b.ask || null, store: '建工二門市',
-      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? INSf(b.item)[2].split('，').pop() : '', m: !!b.m, consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', from: b.from || null, warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
+      fee: b.t === 'care' ? (CARE_FEE[b.sym[0]] || CARE_FEE.冷氣清洗)[1] : b.t === 'ins' && !survey(b) ? insFee(b).split('，').pop().replace(/（.*$/, '') : '', m: !!b.m, consent: { at: now.toISOString(), terms: '2026/11/30', elder: true }, pref: b.tech || 'any', from: b.from || null, warranty: b.oth && b.oth.sn ? '原廠保固到 2027-08，保固內' : undefined };
     if (b.askId) delOrd(b.askId);
     saveOrd(o); S.bkDone = o.id; S.bk = null; S.msT2 = o.ty;
     S.stack = S.stack.filter(v => v !== 'bk').concat('bkdone'); render();

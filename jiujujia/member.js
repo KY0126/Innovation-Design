@@ -10,8 +10,8 @@
   const elder = () => (S.hh && S.hh.household && S.hh.household.elder_name) || '長輩';
   const img = n => (window.JJJAPPL && window.JJJAPPL.img ? window.JJJAPPL.img(n) : '');
   const devs = () => ((S.hh && S.hh.devices) || []).filter(d => d.home === (mine() ? 'mine' : 'parents') && d.source !== '到府安裝');
-  // 12/05 決定事項 3：價格集中在這裡；S59 起揪夜安為組合包一次付清（夜燈組 3,399）、冷氣清洗
-  const FEE = window.JJJFEE = window.JJJFEE || { night: 3399, std: 2500, acClean: 2500, note: '示範資料；揪夜安改為一次付清的組合包（夜燈組），不收月費' };
+  // 12/05 決定事項 3：價格集中在這裡；12/21 冷氣清洗改官網優惠價 $1,899（原價 $2,500）；S59 起揪夜安為組合包一次付清（夜燈組 3,399）、冷氣清洗
+  const FEE = window.JJJFEE = window.JJJFEE || { night: 3399, std: 2500, acClean: 1899, note: '示範資料；揪夜安改為一次付清的組合包（夜燈組），不收月費' };
   const $n = n => '$' + Number(n).toLocaleString('en-US');
   const sw = (on, at) => `<button class="mbsw" role="switch" aria-checked="${!!on}" ${at}><i></i></button>`;
 

@@ -84,7 +84,33 @@ test('入口：推廣卡不倒數、按關閉才關、今天不再顯示；換�
   await page.click('[data-rbstore="大昌門市"]');
   await expect(page.locator('.rbIt.dis').filter({ hasText: '多向性扶手安裝' })).toContainText('此門市暫不提供');
   await page.click('[data-go=rbprice]');
-  await expect(page.locator('#view')).toContainText('2026/11/30 查詢');
+  await expect(page.locator('#view')).toContainText('2026/12/21 查詢');
+  // 12/21 價格對官網：一般服務的空調清洗（原價 $2,500、優惠 $1,899、室外機 $500）與移機各機型級距
+  await page.click('[data-rbpt=gen]');
+  await expect(page.locator('#view')).toContainText('原價 $2,500');
+  await expect(page.locator('.rbPr', { hasText: '分離式室內機清洗' })).toContainText('$1,899／台');
+  await expect(page.locator('.rbPr', { hasText: '室外機清洗' })).toContainText('$500／台');
+  // 12/21 從家電檔案帶入這台冷氣（一對一分離式 3.6 KW），只列這台的價錢；其他級距收起
+  const me = page.locator('.rbAcMe');
+  await expect(me).toContainText('客廳冷氣：一對一分離式｜3.6 KW');
+  await expect(page.locator('.rbPr', { hasText: '拆＋運＋裝套餐' })).toContainText('$6,000／組');
+  await expect(page.locator('.rbPr', { hasText: '拆機費' })).toContainText('$2,000');
+  await expect(page.locator('.rbPr', { hasText: '11.7 KW 以上' })).toHaveCount(0);
+  await page.click('[data-rbacall]');
+  await expect(page.locator('.rbPr', { hasText: '11.7 KW 以上' }).first()).toContainText('$14,000／組');
+  await page.click('[data-rbac2=win]');
+  await expect(page.locator('[data-rbac2=win]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.rbPr', { hasText: '5.3 KW 以上' }).first()).toContainText('$3,000／台');
+  await expect(page.locator('#view')).toContainText('管線 1 米以內');
+  // 還沒填機型的冷氣：選機型與 KW，存回家電檔案後只列這台的價錢
+  const id = await page.evaluate(async () => { const d = await (await fetch('/api/devices/ac', { headers: { 'X-JJJ': '1' } })).json(); return d.devices.find(x => x.home === 'parents').id; });
+  const bad = await page.evaluate(async id => (await fetch(`/api/devices/${id}/ac`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ ac_type: 'x', ac_kw: 3 }) })).status, id);
+  expect(bad).toBe(400);
+  const ok = await page.evaluate(async id => (await fetch(`/api/devices/${id}/ac`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ ac_type: 's2', ac_kw: 6 }) })).status, id);
+  expect(ok).toBe(200);
+  await page.evaluate(() => { const A = window.JJJAPP; A.S.acDevs = null; A.S.acAll = false; A.S.rbac2 = null; A.render(); });
+  await expect(me).toContainText('一對二分離式｜6 KW');
+  await expect(page.locator('.rbPr', { hasText: '拆＋運＋裝套餐' })).toContainText('$10,500／組');
   expect(errs).toEqual([]);
 });
 
