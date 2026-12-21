@@ -124,7 +124,7 @@
         f3: `<div class="k"><div class="v"><span class="g20old" style="font-size:.6em">62</span>31<small>分</small></div><div class="x">已完工 18 戶的平均風險分數（越低越安全）</div></div>`,
         f4: `<div class="k"><div class="v">12<small>／15 件合格</small></div><div class="x">本月抽查；不合格 3 件已退回補拍</div></div>`,
         f5: `<table class="t"><tr><th>天數</th><th class="r">筆數</th><th class="r">金額</th></tr><tr><td>30 天內</td><td class="r">8</td><td class="r">NT$41,200</td></tr><tr><td>31～60 天</td><td class="r">2</td><td class="r">NT$9,800</td></tr><tr><td>60 天以上</td><td class="r">0</td><td class="r">—</td></tr></table>`,
-        f6: `<div class="aibox"><em>澄清店</em> 本週評估數比過去 4 週平均少 <b style="color:var(--brand)">32%</b>，主因是週三、週四沒有排門市活動。</div>`,
+        f6: `<div class="aibox"><em>澄清店</em> 本週評估數比過去 4 週平均少 <b style="color:#0a8a4a">32%</b>，主因是週三、週四沒有排門市活動。</div>`,
         trendmini: `<div class="k"><div class="x">本週上升：浴室跌倒 ▲48、夜燈 ▲31、扶手 ▲12</div></div><button class="b" data-tab="trend" style="margin-top:8px">看趨勢探索</button>`,
         heatmini: `<div class="x" style="font-size:13px;line-height:1.8">寶業里 251｜十全里 207｜豐裕里 204｜德北里 198｜灣愛里 196</div><button class="b" data-tab="heat" style="margin-top:8px">看熱區地圖</button>`,
         aieff: `<div class="k"><div class="v">68<small>%</small></div><div class="x">本月揪揪建議 41 則：採用 28、修改後採用 6、不採用 7</div></div>`,
