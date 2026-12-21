@@ -105,8 +105,58 @@
       <div class="stcta">掃我存起來，<br>回家隨時看</div>
       <div class="stlogo">全國電子</div></div></div></div>`;
   };
+  // ---------- 12/21 S121-2 成效（使用者選「照這樣改，真實紀錄存雲端」）：同一頁分「列印／成效」，成效分「模擬上線／真實紀錄」 ----------
+  // 模擬上線：次數是模擬的，金額＝官網實際價 × 模擬下單數；真實紀錄：讀雲端 jjj.shelf_stats（只回彙總，App 的 shelfx.js 記錄）
+  const EVS = [['scan', '掃描'], ['save', '存起來'], ['revisit', '回家再看'], ['cart', '加入購物車'], ['order', '下單或預約']];
+  const SIM = { days: 30, scans: 1284, total: { scan: 1284, save: 402, revisit: 236, cart: 131, order: 88 },
+    store: { mz: { scan: 612, save: 198, order: 45 }, cq: { scan: 401, save: 121, order: 27 }, sm: { scan: 271, save: 83, order: 16 } },
+    sku: { light: { scan: 488, save: 171, order: 39 }, mat: { scan: 302, save: 88, order: 22 }, callbell: { scan: 215, save: 71, order: 14 }, rail: { scan: 159, save: 44, order: 8 }, strip: { scan: 120, save: 28, order: 5 } },
+    daily: [30, 42, 38, 55, 80, 95, 60, 35, 40, 48, 52, 85, 100, 66] };
+  const REAL = { d: null, busy: false, err: '' };
+  const SB = { url: 'https://mmownoqzrhvgguxpukgl.supabase.co', key: 'sb_publishable_k-ePRVf5164vA9hp76YlLA_HgHclwY_' };
+  async function loadReal(force) {
+    if (REAL.busy || (REAL.d && !force)) return; REAL.busy = true; REAL.err = '';
+    try {
+      const r = await fetch(SB.url + '/rest/v1/rpc/shelf_stats', { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Profile': 'jjj', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_days: 30 }) });
+      if (!r.ok) throw new Error(String(r.status)); REAL.d = await r.json();
+    } catch (e) { REAL.err = '讀不到雲端紀錄，請稍後再試'; }
+    REAL.busy = false; if (window.JJJSHELF.rerender) window.JJJSHELF.rerender();
+  }
+  const n0 = v => Number(v || 0), pct = (a, b) => (b ? Math.round(a * 100 / b) + '%' : '—'), fmtN = v => n0(v).toLocaleString('en-US');
+  const perf = () => {
+    const s = st(), sim = s.perf !== 'real';
+    if (!sim && !REAL.d && !REAL.err) { loadReal(); return perfShell(s, '<div class="panel pb c-mu" data-shperfload>讀取雲端紀錄中…</div>'); }
+    if (!sim && REAL.err) return perfShell(s, `<div class="panel pb">${esc(REAL.err)} <button class="b" data-shreload>重新整理</button></div>`);
+    const D = sim ? SIM : REAL.d, T = D.total || {}, price = k => n0((SH().BY[k] || {}).price);
+    const money = Object.entries(D.sku || {}).reduce((a, [k, v]) => a + n0(v.order) * price(k), 0);
+    const kp = (t, v, i) => `<div class="shk"><small>${t}</small><b>${v}</b><i>${i}</i></div>`;
+    const kpis = `<div class="shkpi">${kp('掃描次數', fmtN(D.scans), '門市顧客掃店頭商品卡')}${kp('存起來', fmtN(T.save), '掃描後按「存到我家」｜' + pct(n0(T.save), n0(T.scan)))}${kp('回家再看', fmtN(T.revisit), '存起來後 7 天內再打開｜' + pct(n0(T.revisit), n0(T.save)))}${kp('下單或預約', fmtN(T.order), '線上購物或預約安裝｜' + pct(n0(T.order), n0(T.save)))}${kp('帶來金額', '$' + fmtN(money), '官網實際價 × ' + (sim ? '模擬' : '實際') + '筆數')}</div>`;
+    const top = Math.max(1, n0(T.scan));
+    const fun = EVS.map(([k, t], i) => `<div class="shfr" data-shfn="${k}"><span>${t}</span><div class="shbar"><i style="width:${Math.max(n0(T[k]) ? 2 : 0, Math.round(n0(T[k]) * 100 / top))}%"></i></div><span>${fmtN(T[k])}${i ? '（' + pct(n0(T[k]), n0(T[EVS[i - 1][0]])) + '）' : ''}</span></div>`).join('');
+    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5 + 8 * 36e5); days.push(d.toISOString().slice(0, 10)); }
+    const dv = sim ? D.daily : days.map(d => n0((D.daily || {})[d])), dm = Math.max(1, ...dv);
+    const spark = `<div class="shsp">${dv.map((v, i) => `<i title="${days[i]}：${v}" style="height:${Math.max(v ? 4 : 1, Math.round(v * 100 / dm))}%"></i>`).join('')}</div>`;
+    const row = (name, v) => `<tr><td>${esc(name)}</td><td class="r">${fmtN(v.scan)}</td><td class="r">${fmtN(v.save)}</td><td class="r">${fmtN(v.order)}</td></tr>`;
+    const stT = STORES.map(([c, n]) => row(n, (D.store || {})[c] || {})).join('');
+    const skL = items().map(p => [p, (D.sku || {})[p.sku] || {}]).sort((a, b) => n0(b[1].scan) - n0(a[1].scan));
+    const best = skL.slice().sort((a, b) => n0(b[1].save) - n0(a[1].save))[0];
+    const skT = skL.map(([p, v]) => row(`${BRAND[p.sku] || ''} ${(TAG[p.sku] || {}).cat || p.n}`.trim() + (best && best[0] === p && n0(v.save) ? '｜最多人存' : ''), v)).join('');
+    const empty = !sim && !n0(D.scans) ? '<div class="c-mu" style="font-size:13px;margin-top:8px">還沒有人掃店頭商品卡。卡片印出貼到門市後，掃描會出現在這裡。</div>' : '';
+    return perfShell(s, `<div class="panel pb" data-shperf="${sim ? 'sim' : 'real'}">${kpis}${empty}</div>
+      <div class="shg2"><div class="panel pb"><div class="ph" style="padding:0 0 8px">從掃描到下單 <span><small>括號是上一步的轉換率</small></span></div><div class="shfn">${fun}</div>
+        <div class="ph" style="padding:14px 0 4px">每天掃描次數 <span><small>近 14 天</small></span></div>${spark}</div>
+      <div class="panel pb"><div class="ph" style="padding:0 0 8px">各門市、各商品</div><table class="shtb"><tr><th>門市</th><th class="r">掃描</th><th class="r">存起來</th><th class="r">下單或預約</th></tr>${stT}</table>
+        <table class="shtb" style="margin-top:12px"><tr><th>商品</th><th class="r">掃描</th><th class="r">存起來</th><th class="r">下單或預約</th></tr>${skT}</table></div></div>`);
+  };
+  const perfShell = (s, body) => `<div class="panel pb"><div class="ph" style="padding:0 0 10px">店頭商品卡成效 <span><small>近 30 天｜所有門市${s.perf === 'real' ? '｜只算真的有人掃店頭 QR' : '｜次數是模擬的，金額用官網實際價格'}</small></span></div>
+    <div class="shseg" role="group" aria-label="資料來源"><button type="button" data-shperfseg="sim" aria-pressed="${s.perf !== 'real'}">模擬上線</button><button type="button" data-shperfseg="real" aria-pressed="${s.perf === 'real'}">真實紀錄</button></div></div>${body}`;
+  const tabs = s => `<div class="shtabs" role="tablist"><button type="button" role="tab" data-shtab="print" aria-selected="${s.tab !== 'perf'}">列印</button><button type="button" role="tab" data-shtab="perf" aria-selected="${s.tab === 'perf'}">成效</button></div>`;
   const view = () => {
     if (!SH().NIGHT.items.length) return '<div class="panel pb c-mu">商品資料載入中…</div>';
+    if (st().tab === 'perf') return tabs(st()) + perf();
+    return tabs(st()) + viewPrint();
+  };
+  const viewPrint = () => {
     const s = st(), L = cards(), pages = []; for (let i = 0; i < L.length; i += PER) pages.push(L.slice(i, i + PER));
     const chk = (name, val, on, text) => `<label class="shl"><input type="checkbox" data-sh${name}="${esc(val)}" ${on ? 'checked' : ''}> ${esc(text)}</label>`;
     return `<div class="panel shctl"><div class="ph">店頭商品卡列印 <span><small>總部印給門市貼在展示架上，掃 QR 就能看商品小卡</small></span></div><div class="pb">
@@ -115,7 +165,7 @@
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b pri" data-shprint="1" ${L.length ? '' : 'disabled'}>列印</button><span class="c-mu" id="shn" style="font-size:13px">共 ${L.length} 張，${pages.length} 頁（A4，每頁 ${PER} 張）</span></div></div></div>
     <div class="shsheet" id="shsheet" aria-label="A4 預覽">${L.length ? pages.map((pg, i) => `<div class="shpage" data-shpage="${i + 1}">${pg.map(card).join('')}</div>`).join('') : '<div class="panel pb c-mu">請至少選一間門市與一項商品。</div>'}</div>`;
   };
-  window.JJJSHELF = { qrMatrix, qrSvg, linkOf, view, cards, code128, TAG };
+  window.JJJSHELF = { qrMatrix, qrSvg, linkOf, view, cards, code128, TAG, SIM, REAL, loadReal };
 
   // ---------- 事件 ----------
   document.addEventListener('change', e => {
@@ -125,10 +175,25 @@
     else { const cur = pickedSkus(); s.skus = items().map(p => p.sku).filter(k => k === v ? a.checked : cur.includes(k)); }
     if (window.JJJSHELF.rerender) window.JJJSHELF.rerender(); // admin.html 把 hqRender 掛進來（它在立即函式裡，不是全域）
   });
-  document.addEventListener('click', e => { if (e.target.closest('[data-shprint]')) window.print(); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-shprint]')) return window.print();
+    const t = e.target.closest('[data-shtab],[data-shperfseg],[data-shreload]'); if (!t) return;
+    const s = st();
+    if (t.dataset.shtab) s.tab = t.dataset.shtab; else if (t.dataset.shperfseg) s.perf = t.dataset.shperfseg; else { REAL.d = null; REAL.err = ''; }
+    if (window.JJJSHELF.rerender) window.JJJSHELF.rerender();
+  });
 
   // ---------- 畫面與列印樣式 ----------
   const css = document.createElement('style'); css.textContent = `
+.shtabs{display:flex;gap:8px;margin:0 0 12px}.shtabs button,.shseg button{font:inherit;cursor:pointer;min-height:36px}
+.shtabs button{padding:6px 18px;border-radius:999px;background:#fff;border:1px solid #DDD5D0}.shtabs button[aria-selected=true]{background:#1F1A1A;color:#fff;border-color:#1F1A1A}
+.shseg{display:inline-flex;border:1px solid #DDD5D0;border-radius:8px;overflow:hidden}.shseg button{border:0;background:#fff;padding:6px 14px}.shseg button[aria-pressed=true]{background:#C63B78;color:#fff}
+.shkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.shk{border:1px solid #EEE7E2;border-radius:10px;padding:12px 14px;min-width:0}.shk small{color:#7A736D;font-size:13px}.shk b{display:block;font-size:26px;margin-top:4px}.shk i{font-style:normal;font-size:12px;color:#7A736D}
+.shg2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px}.shfn{display:flex;flex-direction:column;gap:8px}.shfr{display:grid;grid-template-columns:96px 1fr 104px;align-items:center;gap:10px;font-size:14px}
+.shbar{height:20px;background:#F1ECE9;border-radius:6px;overflow:hidden}.shbar i{display:block;height:100%;background:#C63B78;border-radius:6px}
+.shsp{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:6px}.shsp i{flex:1;background:#E8B5CC;border-radius:3px 3px 0 0}
+.shtb{width:100%;border-collapse:collapse;font-size:14px}.shtb th{color:#7A736D;font-weight:500;text-align:left;border-bottom:1px solid #E5DED9;padding:6px}.shtb td{padding:6px;border-bottom:1px solid #F1ECE9}.shtb .r{text-align:right}
+@media (max-width:900px){.shkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.shg2{grid-template-columns:1fr}}
 .shg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:10px}.shg>b{min-width:96px}.shl{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;min-height:32px}
 .shsheet{display:flex;flex-direction:column;gap:14px;align-items:center}
 .shpage{width:210mm;min-height:297mm;background:#fff;color:#1F1A1A;border:1px solid var(--line,#ddd);box-shadow:0 1px 4px rgba(0,0,0,.08);padding:10mm;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;gap:4mm;box-sizing:border-box;max-width:100%}
@@ -152,7 +217,7 @@
 @page{size:A4;margin:0}
 @media print{
  html,body{background:#fff!important;height:auto}
- .side,.top,#alerts,.shctl,.subt,#drawer,.drawer,#webDemo,#gate,#bellPop,#swPop,#gtip,.tour,#pv,.tabs{display:none!important}
+ .side,.top,#alerts,.shctl,.shtabs,.subt,#drawer,.drawer,#webDemo,#gate,#bellPop,#swPop,#gtip,.tour,#pv,.tabs{display:none!important}
  .app{display:block!important}.main,main,#view{display:block!important;padding:0!important;margin:0!important}
  .shsheet{display:block}.shpage{border:0;box-shadow:0 0 0;margin:0;page-break-after:always;break-after:page;width:210mm;height:297mm;min-height:0}.shpage:last-child{page-break-after:auto;break-after:auto}
 }`; document.head.appendChild(css);
