@@ -8,6 +8,8 @@ async function fresh(page, guideOff = true) {
   await page.route('**/functions/v1/jjj-ask', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"via":"rule","why":"test"}' }));
   // 12/21：揪揪建議卡的採用紀錄（jjj-ai-decide POST）不寫進正式的 jjj.ai_suggestions，免得後台「採用紀錄」混到測試資料；GET（讀回、統計）照常
   await page.route('**/functions/v1/jjj-ai-decide', r => r.request().method() === 'POST' ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true}' }) : r.fallback());
+  // 12/21 S121-2：店頭商品卡成效的掃描紀錄（rpc/shelf_log）不寫進正式的 jjj.shelf_events；App 在自動化測試本來就不送，這裡再擋一次
+  await page.route('**/rest/v1/rpc/shelf_log', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: 'true' }));
   page.on('dialog', d => { errs.push('dialog: ' + d.message()); d.dismiss(); });
   await page.goto('/index.html');
   await page.evaluate(off => { localStorage.clear(); if (off) localStorage.setItem('jjj_g_off', '1'); }, guideOff);
