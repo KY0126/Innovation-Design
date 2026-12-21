@@ -48,7 +48,7 @@ jobs:
     needs: checks
     # 固定版本：Playwright 1.56 尚未支援 Ubuntu 26（ubuntu-latest 自 2026/10 起逐步切換）
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 55
     env:
       TZ: Asia/Taipei   # 示範資料的「今天」與台灣時間一致
     defaults:
@@ -87,7 +87,7 @@ jobs:
           tail -n 3 ../deps.log | tee -a ../install.log
 
       - name: 執行測試
-        timeout-minutes: 30  # 12/14：測試增加到約 340 項（含 S57～S61、商品卡 QR），18 分鐘不夠
+        timeout-minutes: 40  # 12/14：約 340 項，18 分鐘不夠；12/21：約 500 項、含重跑要 26～30 分鐘，改 40
         run: |
           set -o pipefail
           npm test 2>&1 | tee ../test.log

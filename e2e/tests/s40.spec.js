@@ -1,6 +1,6 @@
 // 12/08 S40 林媽媽家補齊＋售後＋#113（示意總表 4 S40，使用者 12/07 23:36「照這樣改」）
 const { test } = require('playwright/test');
-const { fresh, expect, tapDemo } = require('./helpers');
+const { fresh, expect, tapDemo, act } = require('./helpers');
 const J = (page, p) => page.evaluate(async p => (await fetch('/api' + p)).json(), p);
 const as = (page, email) => page.evaluate(async e => {
   const h = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
@@ -136,7 +136,7 @@ test('#112 商品小卡「3D 看看」開擺擺看（#115），尺寸在小卡�
   test.skip(info.project.name !== 'desktop');
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(2500);
-  await page.evaluate(async () => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = 'light'; c.store = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); });
+  await act(page, async () => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = 'light'; c.store = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); });
   await page.waitForTimeout(800);
   await expect(page.locator('#view .c9box')).toContainText('17 × 8.6 × 3.2 公分');
   await page.click('#view .c9big [data-c9go="bb3d"]'); await page.waitForTimeout(1500);

@@ -20,7 +20,7 @@
     { sku: 'dh_nwt6', n: 'NWT 威技 一級能效 6L 除濕機', cat: 'dehum', img: A + '06.jpg', price: 3588, was: 4890 },
     // 揪居家原型商品（與 store3.js 線上購物商品同價）
     { sku: 'light', n: 'IRIS LED 造型感應燈（電池式）', cat: 'care', img: 'pk/elife/x35d_感應燈_BSL-SMSP_v1.jpg', price: 597, on: 'IRIS LED 造型感應燈 BSL-SMSP', no: '2165872', ft: '人體感應自動亮燈｜高亮、低亮兩段調光｜乾電池供電，免插電、免配線' }, // 12/13 官網價
-    { sku: 'strip', n: 'PHILIPS WiZ 全彩燈帶 2 米', cat: 'care', img: 'pk/elife/x35d_燈帶_PW001_v1.jpg', price: 1990, on: 'PHILIPS WiZ 全彩燈帶 2 米 PW001', no: '2121313', ft: '全彩 1600 萬色｜可自由剪裁｜Wi‑Fi＋藍牙連線' },
+    { sku: 'strip', n: 'PHILIPS WiZ 全彩燈帶 2 米', cat: 'care', img: 'pk/elife/x35d_燈帶_PW001_v2.jpg', price: 1990, on: 'PHILIPS WiZ 全彩燈帶 2 米 PW001', no: '2121313', ft: '全彩 1600 萬色｜可自由剪裁｜Wi‑Fi＋藍牙連線' },
     { sku: 'wizsensor', n: 'PHILIPS WiZ 動作感應器', cat: 'care', img: 'pk/elife/x35d_動作感應器_PW007_v1.jpg', price: 999, on: 'PHILIPS WiZ 動作感應器 PW007', no: '2121312', ft: '有人走過自動開燈、人走即暗｜探測距離 3 米｜2 顆鹼性電池' },
     { sku: 'wizbulb', n: '飛利浦照明 WiZ 全彩球泡', cat: 'care', img: 'pk/elife/x35d_球泡_PW004_v1.jpg', price: 799, on: '飛利浦照明 WiZ 全彩球泡 PW004', no: '2121357', ft: 'Wi‑Fi 直連免網關｜App 調色 1600 萬色｜806 流明、7.5W' },
     { sku: 'callbell', n: 'KINYO 直流式遠距離無線門鈴（床邊呼叫鈴）', cat: 'care', img: 'home/shop/callbell.jpg', price: 249, on: 'KINYO 直流式遠距離無線門鈴 DB-371', no: '2107531', ft: '超高頻設計，空間穿透力高｜按下後在家裡響，給同住家人或鄰居' },

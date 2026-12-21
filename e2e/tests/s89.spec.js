@@ -1,6 +1,6 @@
 // 12/16 S89 定稿（S89-6）：存到我家——共用抽屜、提示條、我家清單頁、主頁卡、擺擺看三步驟、後台「家人存的商品」
 const { test } = require('playwright/test');
-const { fresh, expect, tapDemo } = require('./helpers');
+const { fresh, expect, tapDemo, act } = require('./helpers');
 const SHOT = process.env.S89_SHOT;
 const shot = async (page, n) => { if (SHOT) await page.screenshot({ path: `${SHOT}/${n}.png` }); };
 const login = async page => {
@@ -15,7 +15,7 @@ const login = async page => {
 const off = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth).map(e => {
   const r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect();
   const dx = (t.left + t.right - r.left - r.right) / 2, dy = (t.top + t.bottom - r.top - r.bottom) / 2; return Math.abs(dx) > 1.5 || Math.abs(dy) > 3 ? `${e.textContent.trim()} ${dx.toFixed(1)},${dy.toFixed(1)}` : null; }).filter(Boolean), sel);
-const openCard = (page, sku) => page.evaluate(async sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); }, sku);
+const openCard = (page, sku) => act(page, async sku => { const J = window.JJJ; const c = J.S.c9 || (J.S.c9 = {}); c.sku = sku; c.store = null; c.space = null; J.S.stack = ['home', 'pc']; await J.LOAD.pc(); J.render(); }, sku);
 
 test('S89 小卡「存到我家」：抽屜選家、空間、數量 → 提示條 → 按鈕變「✓ 已存到我家」→ 再按可修改、移除；我家清單與主頁卡', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
