@@ -68,12 +68,16 @@ const T2_SYS = (voice: boolean) => `你是「揪揪」，全國電子揪居家 A
 const T2_SCHEMA = { type: "OBJECT", properties: { t: { type: "STRING" }, grade: { type: "STRING" }, hand: { type: "STRING", nullable: true }, actions: { type: "ARRAY", items: { type: "OBJECT", properties: { label: { type: "STRING" }, view: { type: "STRING" } } } } }, required: ["t", "grade"] };
 
 // 回覆檢查：金額與電話必須來自資料
-function check(t: string, ctx: string) {
+export function check(t: string, ctx: string) {
   if (/[→⇒＝]/.test(t)) return "arrow";
   const money = t.match(/\$\s?[\d,]+|[\d,]+\s?元/g) || [];
   for (const m of money) { const n = m.replace(/[^\d]/g, ""); if (n && !ctx.replace(/,/g, "").includes(n)) return "money:" + m; }
-  const phones = [...(t.match(/0\d{1,3}-?\d{3,4}-?\d{3,4}/g) || []), ...[...t.matchAll(/(?:撥打|撥|打|專線|電話)\s*(\d{3,4})/g)].map((m) => m[1])];
-  for (const p of phones) if (!PHONES.includes(p) && !ctx.includes(p)) return "phone:" + p;
+  // 12/21 使用者「官方電話不能擋」：比對前去掉 -、空白、括號，0800-021-921、0800 021 921、(0800)021921 都算同一支；
+  // 「電話」「專線」後面的號碼整串抓（之前只抓前 4 碼「0800」，被當成來路不明而擋掉）
+  const digits = (x: string) => x.replace(/[^\d]/g, "");
+  const okSet = new Set([...PHONES, ...(ctx.match(/\(?\d[\d\- ()]*\d/g) || [])].map(digits));
+  const phones = [...(t.match(/\(?0\d{1,3}\)?[- ]?\d{3,4}[- ]?\d{3,4}/g) || []), ...[...t.matchAll(/(?:撥打|撥|打|專線|電話)[\s：:]*(\(?\d[\d\- ()]{1,14}\d)/g)].map((m) => m[1])];
+  for (const p of phones) { const d = digits(p); if (d && !okSet.has(d)) return "phone:" + p; }
   if (/https?:\/\//.test(t) && !(t.match(/https?:\/\/[^\s）)]+/g) || []).every((u) => ctx.includes(u))) return "url";
   return "";
 }
