@@ -100,7 +100,7 @@
       <div class="stjj"><b>揪夜安</b>${esc(t.sp || '')}</div>
       <div class="stbc">${barSvg(p.no || p.sku)}<div class="stsku">SKU ${esc(p.no || p.sku)}</div></div>
       <div class="shp"><small>NT$</small>${Number(p.price || 0).toLocaleString('en-US')}</div></div>
-    <div class="stbt"><div class="stdis">消費前請閱說明書<br>正確與否請洽門市人員<br><span>${esc(n)}</span></div>
+    <div class="stbt"><div class="stdis">消費前請閱說明書<br>正確與否請洽門市店員<br><span>${esc(n)}</span></div>
       <div class="shq">${qrSvg(u, '店頭商品卡 QR code：' + p.n)}</div>
       <div class="stcta">掃我存起來，<br>回家隨時看</div>
       <div class="stlogo">全國電子</div></div></div></div>`;
