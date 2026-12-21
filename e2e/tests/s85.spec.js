@@ -102,3 +102,23 @@ test('S85 店員：今日案件有到店前簡報；總部：派工建議有理�
   await expect(d1).toContainText('其中 1 筆是這台裝置剛按的');
   expect(errs).toEqual([]);
 });
+
+// 12/21 模擬上線（使用者對示意 v2 回「照這樣改」）：模擬上線分頁讀雲端模擬紀錄、表格下方每週採用率；真實紀錄分頁只算真實操作
+test('S85 模擬上線：分頁、示範標示、30 天數字與每週採用率，切到真實紀錄', async ({ page }) => {
+  const errs = await fresh(page);
+  const sim = { total: 1005, by: { s85_maint: { total: 360, adopt: 223, modify: 36, reject: 101 }, s85_ask: { total: 240, adopt: 132, modify: 36, reject: 72 } }, weeks: [{ n: 221, am: 163 }, { n: 261, am: 199 }, { n: 258, am: 211 }, { n: 265, am: 223 }] };
+  await page.route('**/functions/v1/jjj-ai-decide?action=stats*', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, total: 2, by: { s85_maint: { total: 2, adopt: 1, modify: 0, reject: 1 } }, sim }) }));
+  await page.goto('/jiujujia/admin.html'); await tapDemo(page, '#gate [data-demo="manager@example.com"]');
+  const d1 = page.locator('[data-s85="d1"]');
+  await expect(d1).toContainText('模擬上線（示範資料）：假設 1 家門市、120 戶家庭使用 30 天，共 1,005 筆建議', { timeout: 15000 });
+  await expect(d1).toContainText('近 30 天');
+  await expect(d1.locator('tr', { hasText: '保養到期建議' })).toContainText('360');
+  await expect(d1.locator('tr', { hasText: '保養到期建議' })).toContainText('72%');
+  await expect(d1.locator('.s85trend svg')).toHaveAttribute('aria-label', '每週採用率 74、76、82、84%');
+  await d1.locator('[data-s85tab="real"]').click();
+  await expect(d1.locator('[data-s85tab="real"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(d1).toContainText('真實紀錄：你和試用家庭實際按的採用／修改／不用，共 2 筆');
+  await expect(d1.locator('tr', { hasText: '保養到期建議' })).toContainText('50%');
+  await expect(d1.locator('.s85trend')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});

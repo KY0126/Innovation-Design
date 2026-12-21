@@ -35,7 +35,7 @@
 #s87sh .s87g{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 2px}#s87sh .s85h b{font-size:18px}#s87sh .s85g{column-gap:16px;row-gap:8px}
 #s87sh .s85b{flex-direction:column;align-items:stretch;gap:12px}#s87sh .s85b>button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;border-radius:24px;font-size:16px;font-weight:700}
 #s87sh .s87two{display:flex;gap:12px}#s87sh .s87two button{display:flex;align-items:center;justify-content:center;text-align:center;flex:1;min-height:44px;border-radius:22px;border:1.5px solid #CFC7CC;background:#fff;color:#333;font:inherit;font-weight:600;cursor:pointer;margin:0}#s87sh .s87two button[aria-pressed="true"]{outline:3px solid #F2A7BD}
-table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color:#6F6670;font-weight:500}.s85t th,.s85t td{padding:6px 8px;text-align:right}.s85t th:nth-child(-n+2),.s85t td:nth-child(-n+2){text-align:left}.s85t tr+tr td{border-top:1px solid #EEE}`; document.head.appendChild(s); }
+.s85tab{border:0;border-radius:999px;padding:4px 14px;font-size:13px;margin-right:6px;background:#f1f1f1;color:#555;cursor:pointer}.s85tab.on{background:#c8102e;color:#fff;font-weight:700}.s85sim{display:inline-block;font-size:12px;color:#8a5a00;background:#fff6e0;border:1px solid #f0d9a0;border-radius:6px;padding:4px 8px}.s85trend{display:flex;align-items:center;gap:18px;margin-top:12px;padding:10px 12px;border:1px solid #eee;border-radius:8px}table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color:#6F6670;font-weight:500}.s85t th,.s85t td{padding:6px 8px;text-align:right}.s85t th:nth-child(-n+2),.s85t td:nth-child(-n+2){text-align:left}.s85t tr+tr td{border-top:1px solid #EEE}`; document.head.appendChild(s); }
 
   // ---------- 紀錄 ----------
   const log = () => ld(KEY, []);
@@ -243,16 +243,38 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
 
   // D1
   const BASE = [['家人', '保養到期建議', 's85_maint', 12, 8, 1, 3], ['家人', '揪問 AI 建議卡', 's85_ask', 15, 9, 2, 4], ['店員', '到店前簡報', 's85_brief', 6, 5, 1, 0], ['店員', '報價檢查', 's85_quote', 9, 6, 2, 1], ['師傅', '排順序與路線', 's85_route', 5, 4, 0, 1], ['師傅', '出發前簡報', 's85_depart', 8, 7, 1, 0], ['師傅', '完工照片檢查', 's85_photo', 4, 3, 1, 0], ['總部', '派工建議', 's85_dispatch', 7, 5, 1, 1]];
-  let CLOUD = null;
+  let CLOUD = null, TAB = 'sim';
+  // 12/21 模擬上線（使用者對示意 v2 回「照這樣改」）：分頁「模擬上線」讀雲端 30 天模擬紀錄（標示範資料），「真實紀錄」只算真實操作；
+  // 雲端讀不到時，模擬上線退回前端的本週示範數字（BASE）。這台裝置剛按的會即時加進模擬上線的數字。
+  function trendSvg(weeks) {
+    const wk = weeks.map(w => Math.round(w.am * 100 / Math.max(1, w.n))), W = 760, H = 64, lo = Math.min(...wk) - 4, hi = Math.max(...wk) + 2;
+    const pts = wk.map((v, i) => [22 + i * (W - 44) / Math.max(1, wk.length - 1), H - 10 - (v - lo) * (H - 22) / Math.max(1, hi - lo)]);
+    return `<svg width="${W}" height="${H + 14}" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="每週採用率 ${wk.join('、')}%" style="max-width:100%"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#c8102e" stroke-width="2.5"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c8102e"/><text x="${p[0]}" y="${p[1] - 8}" font-size="11" text-anchor="middle" fill="#333">${wk[i]}%</text><text x="${p[0]}" y="${H + 10}" font-size="11" text-anchor="middle" fill="#888">第${i + 1}週</text>`).join('')}</svg>`;
+  }
   function d1Html() {
     const L = log(), cnt = (s, d) => L.filter(r => r.source === s && (!d || r.decision === d)).length;
-    const tr = BASE.map(([w, n, s, N, a, m, r]) => { const n2 = N + cnt(s), a2 = a + cnt(s, 'adopt'), m2 = m + cnt(s, 'modify'), r2 = r + cnt(s, 'reject');
-      return `<tr><td>${w}</td><td>${n}</td><td>${n2}</td><td>${a2}</td><td>${m2}</td><td>${r2}</td><td><b>${Math.round((a2 + m2) * 100 / Math.max(1, n2))}%</b></td></tr>`; }).join('');
+    const sim = CLOUD && CLOUD.sim, real = (CLOUD && CLOUD.by) || {}, nReal = CLOUD ? CLOUD.total : null;
+    const row = (w, n, N, a, m, r) => `<tr><td>${w}</td><td>${n}</td><td>${N.toLocaleString()}</td><td>${a}</td><td>${m}</td><td>${r}</td><td><b>${N ? Math.round((a + m) * 100 / N) + '%' : '—'}</b></td></tr>`;
+    let tr, note, range;
+    if (TAB === 'real') {
+      tr = BASE.map(([w, n, s]) => { const x = real[s] || { total: 0, adopt: 0, modify: 0, reject: 0 }; return row(w, n, x.total, x.adopt, x.modify, x.reject); }).join('');
+      note = `<div class="s85sim" style="background:#eef6ff;border-color:#c9def5;color:#2a5a8a">真實紀錄：你和試用家庭實際按的採用／修改／不用${nReal == null ? '（雲端讀取中）' : `，共 ${nReal.toLocaleString()} 筆`}</div>`;
+      range = '全部';
+    } else {
+      tr = BASE.map(([w, n, s, N, a, m, r]) => { const x = sim && sim.by[s]; if (x) { N = x.total; a = x.adopt; m = x.modify; r = x.reject; }
+        return row(w, n, N + cnt(s), a + cnt(s, 'adopt'), m + cnt(s, 'modify'), r + cnt(s, 'reject')); }).join('');
+      note = sim ? `<div class="s85sim">模擬上線（示範資料）：假設 1 家門市、120 戶家庭使用 30 天，共 ${sim.total.toLocaleString()} 筆建議</div>` : '<div class="s85sim">示範數字（本週）：雲端模擬紀錄讀不到時顯示</div>';
+      range = sim ? '近 30 天' : '本週';
+    }
     const mine = L.length ? `｜其中 ${L.length} 筆是這台裝置剛按的` : '';
-    const cl = CLOUD ? `｜真實紀錄 ${CLOUD.total} 筆（雲端，不含上面的示範數字）` : ''; // 12/21：測試寫入的紀錄已清掉，雲端只剩真實操作
-    return `<div class="ph">揪揪 AI 採用紀錄 <small>本週｜示範數字${mine}${cl}｜AI 只出建議，採用與否由各角色決定</small></div><div class="pb" style="overflow-x:auto"><table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>
+    const tab = (k, t) => `<button type="button" data-s85tab="${k}" aria-pressed="${TAB === k}" class="s85tab${TAB === k ? ' on' : ''}">${t}</button>`;
+    const trend = TAB === 'sim' && sim && sim.weeks && sim.weeks.length > 1 ? `<div class="s85trend"><div style="font-size:13px;color:#555;white-space:nowrap">每週採用率<br><small>（含修改後採用）</small></div>${trendSvg(sim.weeks)}</div>` : '';
+    return `<div class="ph">揪揪 AI 採用紀錄 <small>${range}${mine}｜AI 只出建議，採用與否由各角色決定</small></div><div class="pb" style="overflow-x:auto">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px"><div>${tab('sim', '模擬上線')}${tab('real', `真實紀錄（${nReal == null ? '…' : nReal.toLocaleString()} 筆）`)}</div>${note}</div>
+<table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>${trend}
 <div class="c-mu" style="font-size:12px;margin-top:6px">每一筆都記誰、什麼時候、改了什麼（jjj.ai_suggestions）；AI 不能自己送出報價、派工或驗收。</div><div class="c-mu" style="font-size:12px;margin-top:4px">來源「揪問 AI」：家人在 App 問揪揪，揪揪出的建議卡（例：建議預約師傅到府），家人按採用、修改或不用都記下來。</div></div>`;
   }
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-s85tab]'); if (!t) return; TAB = t.dataset.s85tab; refreshD1(); });
   function refreshD1() { const p = document.querySelector('[data-s85="d1"]'); if (p) p.innerHTML = d1Html(); }
   function loadCloud() {
     try { fetch(FN + '?action=stats', { headers: { apikey: PK, Authorization: 'Bearer ' + PK } }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { CLOUD = j; refreshD1(); } }).catch(() => {}); } catch (e) {}

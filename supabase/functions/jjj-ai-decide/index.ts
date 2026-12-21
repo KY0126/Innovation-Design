@@ -25,12 +25,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   const db = admin();
   const url = new URL(req.url);
+  // 12/21 模擬上線（使用者對示意 v2 回「照這樣改」）：value.sim='sim30' 是 30 天模擬紀錄，和真實紀錄分開算
+  // 回 { total, by }＝真實紀錄（沿用舊欄位）；sim＝模擬上線的各來源、每週採用率、原因與時段（之後的圖表用）
   if (req.method === "GET" && url.searchParams.get("action") === "stats") {
-    const { data, error } = await db.from("ai_suggestions").select("source, decision").eq("demo", true).in("source", SOURCES).limit(5000);
+    const { data, error } = await db.from("ai_suggestions").select("source, decision, decided_at, value").eq("demo", true).in("source", SOURCES).limit(20000);
     if (error) return json(req, 200, { ok: false, reason: noTable(error) ? "no_table" : "error" });
-    const by: Record<string, Record<string, number>> = {};
-    for (const r of data || []) { const s = (by[r.source] ||= { adopt: 0, modify: 0, reject: 0, total: 0 }); s.total++; if (r.decision && s[r.decision] != null) s[r.decision]++; }
-    return json(req, 200, { ok: true, total: (data || []).length, by });
+    const tally = () => ({} as Record<string, Record<string, number>>);
+    const add = (by: Record<string, Record<string, number>>, r: any) => { const x = (by[r.source] ||= { adopt: 0, modify: 0, reject: 0, total: 0 }); x.total++; if (r.decision && x[r.decision] != null) x[r.decision]++; };
+    const real = tally(), sim = tally(); let nReal = 0; const simRows: any[] = [];
+    for (const r of data || []) { if ((r.value as any)?.sim) { add(sim, r); simRows.push(r); } else { add(real, r); nReal++; } }
+    const t0 = simRows.reduce((m, r) => Math.min(m, Date.parse(r.decided_at)), Infinity);
+    const weeks: { n: number; am: number }[] = [], why: Record<string, number> = {}, hours = new Array(24).fill(0);
+    for (const r of simRows) {
+      const t = Date.parse(r.decided_at), w = Math.min(3, Math.floor((t - t0) / (7 * 864e5)));
+      const k = (weeks[w] ||= { n: 0, am: 0 }); k.n++; if (r.decision !== "reject") k.am++;
+      const y = (r.value as any)?.why; if (y && r.decision !== "adopt") why[`${r.decision}|${r.source}|${y}`] = (why[`${r.decision}|${r.source}|${y}`] || 0) + 1;
+      hours[new Date(t + 8 * 3600e3).getUTCHours()]++;
+    }
+    return json(req, 200, { ok: true, total: nReal, by: real, sim: simRows.length ? { total: simRows.length, by: sim, weeks, why, hours } : null });
   }
   // 12/16 S87：App 讀回這個綁定碼在 LINE 上最後一次對保養提醒的決定（只回決定與時段，不回 LINE userId）
   if (req.method === "GET" && url.searchParams.get("action") === "last") {
