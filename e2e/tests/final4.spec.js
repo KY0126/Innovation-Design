@@ -115,7 +115,9 @@ test('師傅已指派：門市依距離、時段、資格派工，可看師傅�
   await expect(page.locator('.top h1')).toHaveText('師傅資料');
   await expect(page.locator('#view')).toContainText('由門市安排的原因');
   await expect(page.locator('#view')).toContainText('手機號碼不公開');
-  await go(page, ['home', 'rb']); await page.click('[data-bkgo=care]');
+  await go(page, ['home', 'rb']);
+  await page.click('[data-rb=adClose]'); // 12/21 推廣卡不再倒數自動關閉，要按關閉
+  await page.click('[data-bkgo=care]');
   await page.locator('[data-bkdev]').first().click(); await page.click('[data-bk=next]');
   await page.locator('[data-bksym]').first().click(); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
   await page.click('[data-bktech=last]'); await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').first().click(); await page.click('[data-bk=next]');
