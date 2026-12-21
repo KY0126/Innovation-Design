@@ -1,5 +1,5 @@
 const { test } = require('playwright/test');
-const { expect, fresh, tapDemo } = require('./helpers');
+const { expect, fresh, tapDemo, act } = require('./helpers');
 // 以另一個角色查詢資料：開第二個分頁（同一個瀏覽器，資料共用），查完把登入換回原本的人
 async function peek(page, email, path) {
   const ctx = page.context();
@@ -38,9 +38,9 @@ test('資料串接（原完整版導覽代按的動作）：家人送出、門�
   await asApp(page, 'chen@example.com');
   S.start = await snap(page);
   // ① 陳小姐：診斷、選走道與浴室的改善方式，請門市店員報價
-  await page.evaluate(async () => { await JJJ.tourDiag(); JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); }); await page.waitForTimeout(1200);
+  await act(page, async () => { await JJJ.tourDiag(); JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); }); await page.waitForTimeout(1200);
   for (const sel of ['[data-v5go="hall"]', '[data-v5opt="hall|h_part"]', '[data-v5ok]', '[data-v5ok]', '[data-v5toC]']) await click(page, sel);
-  await page.evaluate(() => { JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); JJJ.go('optC'); }); await page.waitForTimeout(1200);
+  await act(page, () => { JJJ.tourGo(['home', 'b3', 'optA'], 'parents'); JJJ.go('optC'); }); await page.waitForTimeout(1200);
   await click(page, '[data-v5handoff]', 1200);
   S.handoff = await page.evaluate(async () => (await (await fetch('/api/home/handoffs', { headers: { 'X-JJJ': '1' } })).json()).handoffs || []);
   // ② 王小明（門市電腦版）：今天看到待整合報價，案件報價頁看到家庭交付內容，送出正式版本
@@ -61,7 +61,7 @@ test('資料串接（原完整版導覽代按的動作）：家人送出、門�
   S.accept = await snap(page);
   // ④ 李小姐：家電檔案一鍵預約維護
   await asApp(page, 'li@example.com');
-  await page.evaluate(() => { JJJ.tourGo(['home', 'm2'], 'parents'); JJJ.go('hf'); }); await page.waitForTimeout(1500);
+  await act(page, () => { JJJ.tourGo(['home', 'm2'], 'parents'); JJJ.go('hf'); }); await page.waitForTimeout(1500);
   await click(page, '[data-rbook]', 1500);
   S.book = await snap(page);
   // ---- 資料串接 ----
