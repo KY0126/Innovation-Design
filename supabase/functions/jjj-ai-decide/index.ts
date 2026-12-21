@@ -60,7 +60,8 @@ Deno.serve(async (req) => {
   const role = ROLES.includes(b.actor_role as string) ? b.actor_role : null;
   const row = {
     source: b.source, kind: str(b.kind), target: str(b.target),
-    value: { ...(b.value && typeof b.value === "object" ? b.value as Record<string, unknown> : {}), role },
+    // 12/21：sim 只能由模擬資料寫入，前端送來的一律拿掉，免得混進模擬上線的數字
+    value: { ...(b.value && typeof b.value === "object" ? b.value as Record<string, unknown> : {}), role, sim: undefined },
     reasons: strs(b.reasons), decision: b.decision,
     final_value: null,  // 修改後的內容：Demo 只記「有修改」，不收自由文字
     decided_at: new Date().toISOString(), demo: true,

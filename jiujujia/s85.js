@@ -44,14 +44,17 @@
     const row = { id: c.id + '-' + at, card: c.id, source: c.src, kind: c.kind, target: c.target || null, value: c.value || null, reasons: c.reasons || [], decision: d, actor: who, at };
     const L = log(); L.push(row); sv(KEY, L.slice(-300));
     const D = ld(DEC, {}); D[c.id] = { d, who, at }; sv(DEC, D);
-    try { fetch(FN, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: PK, Authorization: 'Bearer ' + PK }, body: JSON.stringify({ action: 'decide', source: c.src, kind: c.kind, target: c.target || null, value: c.value || null, reasons: c.reasons || [], decision: d, actor_role: c.role }) }).catch(() => {}); } catch (e) {}
+    try { fetch(FN, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: PK, Authorization: 'Bearer ' + PK }, body: JSON.stringify({ action: 'decide', source: c.src, kind: c.kind, target: c.target || null, value: { ...(c.value || {}), ch: 'app', lat_min: SEEN[c.id] ? Math.max(0, Math.round((at - SEEN[c.id]) / 60000)) : null }, reasons: c.reasons || [], decision: d, actor_role: c.role }) }).catch(() => {}); } catch (e) {}
     return row;
   }
   const recLine = c => { const x = ld(DEC, {})[c.id]; return x ? `已記錄：${LBL[x.d]}｜${esc(x.who)} ${hm(x.at)}｜寫進 AI 採用紀錄` : '還沒決定｜按了才算數，AI 不會自己送出'; };
 
   // ---------- 卡片 ----------
   const CARDS = {};
+  // 12/21 處理時間：記下每張卡第一次出現的時間，按下時算出經過幾分鐘（lat_min），一起送進雲端
+  const SEEN = {};
   function card(c, body) {
+    if (c && c.id && !SEEN[c.id]) SEEN[c.id] = Date.now();
     CARDS[c.id] = c; const x = ld(DEC, {})[c.id], pr = k => x && x.d === k ? 'true' : 'false';
     const [a, m, n] = c.btn || ['採用', '修改', '不用'];
     return `<section class="s85" data-s85="${c.id}" aria-label="揪揪建議：${esc(c.title)}"><div class="s85h"><span class="s85p">揪揪建議</span><b>${esc(c.title)}</b></div>${body}
