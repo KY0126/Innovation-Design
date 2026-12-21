@@ -35,7 +35,7 @@
 #s87sh .s87g{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 2px}#s87sh .s85h b{font-size:18px}#s87sh .s85g{column-gap:16px;row-gap:8px}
 #s87sh .s85b{flex-direction:column;align-items:stretch;gap:12px}#s87sh .s85b>button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;border-radius:24px;font-size:16px;font-weight:700}
 #s87sh .s87two{display:flex;gap:12px}#s87sh .s87two button{display:flex;align-items:center;justify-content:center;text-align:center;flex:1;min-height:44px;border-radius:22px;border:1.5px solid #CFC7CC;background:#fff;color:#333;font:inherit;font-weight:600;cursor:pointer;margin:0}#s87sh .s87two button[aria-pressed="true"]{outline:3px solid #F2A7BD}
-.s85tab{border:0;border-radius:999px;padding:4px 14px;font-size:13px;margin-right:6px;background:#f1f1f1;color:#555;cursor:pointer}.s85tab.on{background:#c8102e;color:#fff;font-weight:700}.s85sim{display:inline-block;font-size:12px;color:#8a5a00;background:#fff6e0;border:1px solid #f0d9a0;border-radius:6px;padding:4px 8px}.s85trend{display:flex;align-items:center;gap:18px;margin-top:12px;padding:10px 12px;border:1px solid #eee;border-radius:8px}table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color:#6F6670;font-weight:500}.s85t th,.s85t td{padding:6px 8px;text-align:right}.s85t th:nth-child(-n+2),.s85t td:nth-child(-n+2){text-align:left}.s85t tr+tr td{border-top:1px solid #EEE}`; document.head.appendChild(s); }
+.s85tab{border:0;border-radius:999px;padding:4px 14px;font-size:13px;margin-right:6px;background:#f1f1f1;color:#555;cursor:pointer}.s85tab.on{background:#c8102e;color:#fff;font-weight:700}.s85sim{display:inline-block;font-size:12px;color:#8a5a00;background:#fff6e0;border:1px solid #f0d9a0;border-radius:6px;padding:4px 8px}.s85trend{display:flex;align-items:center;gap:18px;margin-top:12px;padding:10px 12px;border:1px solid #eee;border-radius:8px}.s85ch{margin-top:14px}.s85chh{font-weight:700;font-size:14px;margin-bottom:8px}.s85chh small{font-weight:400;color:#777;margin-left:8px}.s85cg{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.s85cg{grid-template-columns:1fr}}.s85c{border:1px solid #eee;border-radius:10px;padding:12px 14px;background:#fff}.s85ct{font-weight:700;font-size:14px}.s85ct span{color:#c8102e}.s85cs{font-size:12px;color:#777;margin:2px 0 10px}.s85cl{font-size:12px;color:#555;margin-bottom:2px}.s85cl span{float:right;font-weight:400;color:#555}.s85cl b{color:#222}.s85hb{display:grid;grid-template-columns:150px 1fr 76px;align-items:center;gap:8px;margin:5px 0;font-size:12.5px;color:#444}.s85hf{grid-template-columns:40px 1fr 92px;margin:3px 0}.s85bg{background:#f4f4f4;border-radius:4px;overflow:hidden}.s85bg>div{border-radius:0 4px 4px 0}.s85big{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.s85big b{font-size:30px;font-weight:800;color:#222}.s85big span{font-size:13px;color:#555}.s85cf{font-size:11.5px;color:#888;margin-top:6px}.s85fn{margin:6px 0 12px}.s85rl{display:grid;grid-template-columns:44px 1fr 48px 170px;align-items:center;gap:8px;margin:10px 0;font-size:13px}.s85rl>div:last-child{color:#555;font-size:12px}.s85hm{display:grid;grid-template-columns:44px repeat(17,1fr);gap:2px;font-size:11px;align-items:center}.s85hm>div[title]{height:22px;border-radius:3px}.s85hm>div:not([title]):not(.s85hx){font-size:12.5px}.s85hx{text-align:center;color:#888}table.s85t{border-collapse:collapse;width:100%}.s85t th{background:#F7F3F5;color:#6F6670;font-weight:500}.s85t th,.s85t td{padding:6px 8px;text-align:right}.s85t th:nth-child(-n+2),.s85t td:nth-child(-n+2){text-align:left}.s85t tr+tr td{border-top:1px solid #EEE}`; document.head.appendChild(s); }
 
   // ---------- 紀錄 ----------
   const log = () => ld(KEY, []);
@@ -254,6 +254,40 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const pts = wk.map((v, i) => [22 + i * (W - 44) / Math.max(1, wk.length - 1), H - 10 - (v - lo) * (H - 22) / Math.max(1, hi - lo)]);
     return `<svg width="${W}" height="${H + 14}" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="每週採用率 ${wk.join('、')}%" style="max-width:100%"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#c8102e" stroke-width="2.5"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c8102e"/><text x="${p[0]}" y="${p[1] - 8}" font-size="11" text-anchor="middle" fill="#333">${wk[i]}%</text><text x="${p[0]}" y="${H + 10}" font-size="11" text-anchor="middle" fill="#888">第${i + 1}週</text>`).join('')}</svg>`;
   }
+  // 12/21 成效圖表（使用者對示意 v2 回「照這樣改」）：模擬上線分頁的 5 張圖；數字全由雲端彙總，前端只畫圖
+  // 每次省下的分鐘數是假設（使用者 12/21 定）：揪問 AI 5、保養 5、到店前簡報 10、路線 10、報價檢查 6、派工 10、出發前 5、照片 4
+  // 金額用實際單價：冷氣清洗 $1,899／台（全國修繕工坊價目表，原價 $2,500）、揪夜安組合包 $3,399／$5,299／$6,799（官網價）；只有次數是模擬
+  const SAVE_MIN = { s85_ask: 5, s85_maint: 5, s85_brief: 10, s85_route: 10, s85_quote: 6, s85_dispatch: 10, s85_depart: 5, s85_photo: 4 };
+  const RN = { family: '家人', advisor: '店員', tech: '師傅', hq: '總部' };
+  function chartsHtml(sim) {
+    if (!sim || !sim.role) return '';
+    const R = '#c8102e', G = '#9aa0a6', E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const box = (n, t, sub, body, k) => `<div class="s85c" data-s85chart="${k}"><div class="s85ct"><span>${n}</span> ${t}</div><div class="s85cs">${sub}</div>${body}</div>`;
+    const bar = (pct, c, h = 14) => `<div class="s85bg" style="height:${h}px"><div style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${c};height:${h}px"></div></div>`;
+    const hbar = (rows, fmt, c) => { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, v]) => `<div class="s85hb"><div>${E(l)}</div>${bar(v * 100 / mx, c)}<div>${fmt(v)}</div></div>`).join(''); };
+    const c1 = box('①', '「不用」和「修改」的原因', '模擬上線 30 天｜人按「不用」或改內容時選的原因，看出 AI 哪裡要調',
+      `<div class="s85cl">不用（前 5 名）</div>${hbar(sim.rej || [], v => v + ' 次', G)}<div class="s85cl" style="margin-top:10px">修改後採用（前 5 名）</div>${hbar(sim.mod || [], v => v + ' 次', R)}`, 'why');
+    const save = BASE.map(([, n, s]) => { const x = sim.by[s]; return [n, x ? Math.round((x.adopt + x.modify) * SAVE_MIN[s] / 6) / 10 : 0]; }).sort((a, b) => b[1] - a[1]);
+    const tot = save.reduce((t, x) => t + x[1], 0);
+    const c2 = box('②', '省下多少時間（估算）', '採用次數 × 每次省下的分鐘數（分鐘數是假設，標示估算）',
+      `<div class="s85big"><b>${tot.toFixed(1)}</b><span>小時／30 天｜約 ${(tot / 8).toFixed(1)} 個工作天</span></div>${hbar(save, v => v.toFixed(1) + ' 小時', R)}<div class="s85cf">每次省下（分鐘）：${BASE.map(([, n, s]) => n.replace(' 建議卡', '') + ' ' + SAVE_MIN[s]).join('、')}</div>`, 'save');
+    const fun = [['s85_maint', '保養到期建議'], ['s85_ask', '揪問 AI 建議卡']].map(([s, l]) => { const f = sim.funnel && sim.funnel[s]; if (!f) return '';
+      const st = [['出現', f.n], ['採用', f.am], ['預約', f.booked], ['完工', f.done]];
+      return `<div class="s85fn"><div class="s85cl" style="font-weight:600;color:#222">${l}<span>完工金額 <b>NT$${f.amt.toLocaleString()}</b></span></div>${st.map(([k, v], i) => `<div class="s85hb s85hf"><div>${k}</div>${bar(v * 100 / Math.max(1, f.n), i ? R : G, 16)}<div>${v}${i ? `（${Math.round(v * 100 / Math.max(1, st[i - 1][1]))}%）` : ''}</div></div>`).join('')}</div>`; }).join('');
+    const c3 = box('③', '建議變成行動', '出現、採用、預約、完工，括號是上一步的轉換率；完工金額＝官網實際單價 × 模擬次數（冷氣清洗 NT$1,899／台；揪夜安組合包 NT$3,399／5,299／6,799，三種各占 50／30／20% 是假設）', fun, 'funnel');
+    const lat = m => m == null ? '—' : m >= 60 ? (m / 60).toFixed(1) + ' 小時' : Math.round(m) + ' 分鐘';
+    const c4 = box('④', '各角色採用率與處理時間', '採用率含修改後採用；處理時間是建議出現到有人按的中位數',
+      Object.keys(RN).filter(k => sim.role[k]).map(k => { const x = sim.role[k], pc = Math.round(x.am * 100 / Math.max(1, x.n));
+        return `<div class="s85rl"><div>${RN[k]}</div>${bar(pc, R, 16)}<div><b>${pc}%</b></div><div>處理 ${lat(x.lat)}${k === 'family' && x.line ? `｜LINE 處理 ${x.line}%` : ''}</div></div>`; }).join(''), 'role');
+    const H = [...Array(17)].map((_, i) => i + 7), hr = sim.hr || {}, ks = Object.keys(RN).filter(k => hr[k]);
+    const mx = Math.max(1, ...ks.flatMap(k => H.map(h => hr[k][h] || 0)));
+    const cell = v => v ? `rgba(200,16,46,${(0.12 + v / mx * 0.88).toFixed(2)})` : '#f6f6f6';
+    const peak = k => H.reduce((b, h) => ((hr[k][h] || 0) > (hr[k][b] || 0) ? h : b), H[0]);
+    const pk = ks.map(k => `${RN[k]}最多在 ${peak(k)} 點`).join('；');
+    const c5 = box('⑤', '什麼時段處理建議', '每格是該角色在那個小時按了幾次；顏色越深越多，可用來排推播時間',
+      `<div class="s85hm" role="img" aria-label="各角色每小時處理次數：${pk}">${ks.map(k => `<div>${RN[k]}</div>${H.map(h => `<div title="${RN[k]} ${h}:00 ${hr[k][h] || 0} 次" style="background:${cell(hr[k][h] || 0)}"></div>`).join('')}`).join('')}<div></div>${H.map(h => `<div class="s85hx">${h % 3 === 0 ? h + ' 時' : ''}</div>`).join('')}</div><div class="s85cf" style="color:#555">${pk}</div>`, 'hours');
+    return `<div class="s85ch"><div class="s85chh">揪揪 AI 成效圖表 <small>模擬上線（示範資料）｜1 家門市、120 戶、30 天</small></div><div class="s85cg">${c1}${c2}${c3}${c4}<div style="grid-column:1 / -1">${c5}</div></div></div>`;
+  }
   function d1Html() {
     const L = log(), cnt = (s, d) => L.filter(r => r.source === s && (!d || r.decision === d)).length;
     const sim = CLOUD && CLOUD.sim, real = (CLOUD && CLOUD.by) || {}, nReal = CLOUD ? CLOUD.total : null;
@@ -274,7 +308,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const trend = TAB === 'sim' && sim && sim.weeks && sim.weeks.length > 1 ? `<div class="s85trend"><div style="font-size:13px;color:#555;white-space:nowrap">每週採用率<br><small>（含修改後採用）</small></div>${trendSvg(sim.weeks)}</div>` : '';
     return `<div class="ph">揪揪 AI 採用紀錄 <small>${range}${mine}｜AI 只出建議，採用與否由各角色決定</small></div><div class="pb" style="overflow-x:auto">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px"><div>${tab('sim', '模擬上線')}${tab('real', `真實紀錄（${nReal == null ? '…' : nReal.toLocaleString()} 筆）`)}</div>${note}</div>
-<table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>${trend}
+<table class="s85t" style="width:100%;min-width:620px"><thead><tr><th>誰看到</th><th>建議</th><th>出現</th><th>採用</th><th>修改後採用</th><th>不用</th><th>採用率</th></tr></thead><tbody>${tr}</tbody></table>${trend}${TAB === 'sim' ? chartsHtml(sim) : ''}
 <div class="c-mu" style="font-size:12px;margin-top:6px">每一筆都記誰、什麼時候、改了什麼（jjj.ai_suggestions）；AI 不能自己送出報價、派工或驗收。</div><div class="c-mu" style="font-size:12px;margin-top:4px">來源「揪問 AI」：家人在 App 問揪揪，揪揪出的建議卡（例：建議預約師傅到府），家人按採用、修改或不用都記下來。</div></div>`;
   }
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-s85tab]'); if (!t) return; TAB = t.dataset.s85tab; refreshD1(); });

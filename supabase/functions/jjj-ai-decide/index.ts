@@ -21,6 +21,33 @@ const str = (v: unknown, n = 60) => typeof v === "string" ? v.slice(0, n) : null
 const strs = (a: unknown, n = 6) => Array.isArray(a) ? a.filter((x) => typeof x === "string").map((x) => (x as string).slice(0, 60)).slice(0, n) : [];
 const noTable = (e: { code?: string; message?: string } | null) => !!e && (e.code === "42P01" || /does not exist|schema cache/i.test(e.message || ""));
 
+// 12/21 成效圖表（使用者對示意 v2 回「照這樣改」）：只回彙總數字，不回單筆紀錄
+// rej／mod＝「不用」「修改」原因前 5 名；funnel＝保養與揪問 AI 的出現→採用→預約→完工與金額；role＝各角色採用率與處理時間中位數；hr＝各角色每小時按的次數（台北時間）
+const med = (a: number[]) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const top = (o: Record<string, number>, n = 5) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+export const charts = (rows: any[]) => {
+  const rej: Record<string, number> = {}, mod: Record<string, number> = {}, funnel: Record<string, { n: number; am: number; booked: number; done: number; amt: number }> = {};
+  const role: Record<string, { n: number; am: number; lat: number[]; line: number }> = {}, hr: Record<string, number[]> = {};
+  for (const r of rows) {
+    const v = r.value || {}, am = r.decision !== "reject", who = ROLES.includes(v.role) ? v.role : null;
+    if (v.why && r.decision === "reject") rej[v.why] = (rej[v.why] || 0) + 1;
+    if (v.why && r.decision === "modify") mod[v.why] = (mod[v.why] || 0) + 1;
+    if (r.source === "s85_maint" || r.source === "s85_ask") {
+      const f = (funnel[r.source] ||= { n: 0, am: 0, booked: 0, done: 0, amt: 0 }); f.n++;
+      if (am) { f.am++; if (v.booked) f.booked++; if (v.booked && v.done) { f.done++; f.amt += Number(v.amt) || 0; } }
+    }
+    if (who) {
+      const x = (role[who] ||= { n: 0, am: 0, lat: [], line: 0 }); x.n++; if (am) x.am++;
+      if (typeof v.lat_min === "number") x.lat.push(v.lat_min); if (v.ch === "line") x.line++;
+      (hr[who] ||= new Array(24).fill(0))[new Date(Date.parse(r.decided_at) + 8 * 3600e3).getUTCHours()]++;
+    }
+  }
+  return {
+    rej: top(rej), mod: top(mod), funnel, hr,
+    role: Object.fromEntries(Object.entries(role).map(([k, x]) => [k, { n: x.n, am: x.am, lat: med(x.lat), line: x.n ? Math.round(x.line * 100 / x.n) : 0 }])),
+  };
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   const db = admin();
@@ -35,14 +62,9 @@ Deno.serve(async (req) => {
     const real = tally(), sim = tally(); let nReal = 0; const simRows: any[] = [];
     for (const r of data || []) { if ((r.value as any)?.sim) { add(sim, r); simRows.push(r); } else { add(real, r); nReal++; } }
     const t0 = simRows.reduce((m, r) => Math.min(m, Date.parse(r.decided_at)), Infinity);
-    const weeks: { n: number; am: number }[] = [], why: Record<string, number> = {}, hours = new Array(24).fill(0);
-    for (const r of simRows) {
-      const t = Date.parse(r.decided_at), w = Math.min(3, Math.floor((t - t0) / (7 * 864e5)));
-      const k = (weeks[w] ||= { n: 0, am: 0 }); k.n++; if (r.decision !== "reject") k.am++;
-      const y = (r.value as any)?.why; if (y && r.decision !== "adopt") why[`${r.decision}|${r.source}|${y}`] = (why[`${r.decision}|${r.source}|${y}`] || 0) + 1;
-      hours[new Date(t + 8 * 3600e3).getUTCHours()]++;
-    }
-    return json(req, 200, { ok: true, total: nReal, by: real, sim: simRows.length ? { total: simRows.length, by: sim, weeks, why, hours } : null });
+    const weeks: { n: number; am: number }[] = [];
+    for (const r of simRows) { const w = Math.min(3, Math.floor((Date.parse(r.decided_at) - t0) / (7 * 864e5))); const k = (weeks[w] ||= { n: 0, am: 0 }); k.n++; if (r.decision !== "reject") k.am++; }
+    return json(req, 200, { ok: true, total: nReal, by: real, sim: simRows.length ? { total: simRows.length, by: sim, weeks, ...charts(simRows) } : null });
   }
   // 12/16 S87：App 讀回這個綁定碼在 LINE 上最後一次對保養提醒的決定（只回決定與時段，不回 LINE userId）
   if (req.method === "GET" && url.searchParams.get("action") === "last") {
