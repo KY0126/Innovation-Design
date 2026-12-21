@@ -117,6 +117,9 @@
     return S85.card(c, `<div class="s85g"><span class="s85l">要做的事</span><span>${esc(w.what)}</span><span class="s85l">你問的</span><span>${esc(m.q || '')}</span></div>`);
   };
   const VX = () => window.JJJVOICE;
+  // 12/20 使用者「照這樣改」：找真人（門市店員）放示範帳號王小明的頭像（people.js 的 av，同登入頁）；轉客服不放；頭像整張顯示、不裁切
+  const HAV = (() => { const p = (window.JJJP && JJJP.list || []).find(x => x.e === 'advisor@example.com'); return `<img class="aiavi" src="home/av/${(p && p.av) || 'advisor'}.png" alt="">`; })();
+  if (!document.getElementById('aiavCss')) { const c = document.createElement('style'); c.id = 'aiavCss'; c.textContent = '.aireal.aiav{display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 4px}.aiav .aiavi{width:34px;height:34px;object-fit:contain;flex:none;display:block}.tag.aiav{display:inline-flex;align-items:center;gap:6px;padding-top:3px;padding-bottom:3px;padding-left:4px;height:auto;overflow:visible}.tag.aiav .aiavi{width:28px;height:28px}'; document.head.appendChild(c); }
   if (!document.getElementById('aiCss19')) { const st = document.createElement('style'); st.id = 'aiCss19'; st.textContent = `
 .ain .aitr-ai{background:#EFE3F3;color:#6B3F67;font-weight:700}
 .aifold{max-height:4.8em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
@@ -128,11 +131,11 @@
   V.ai = () => {
     const role = S.me.role, L = S.aiLog || (S.aiLog = [{ me: 0, t: role === 'advisor' ? `${esc(S.me.name)}您好，我是揪揪，可以查今天的案件、某一家的進度或說明話術。` : `我是揪揪，可以查${esc(EN())}家的狀況、保固和訂單。` }]);
     const F = S.faq, chips = (SUG[role] || []).map(x => `<button class="aichip" data-aiq="${esc(x)}">${esc(x)}</button>`).concat((F || []).slice(0, 12).map(f => `<button class="aichip" data-faqid="${f.id}">${esc(f.q)}</button>`)).join('');
-    return `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>揪問 AI</h1><button class="aireal" data-aihand="${role === 'advisor' ? 'cs' : 'store'}|-1" aria-label="找真人，客服專線 0800-021-921">找真人</button></div>
+    return `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button><h1>揪問 AI</h1><button class="aireal${role === 'advisor' ? '' : ' aiav'}" data-aihand="${role === 'advisor' ? 'cs' : 'store'}|-1" aria-label="找真人，客服專線 0800-021-921">${role === 'advisor' ? '' : HAV}找真人</button></div>
       <button class="ainote" data-ainote="1" aria-expanded="${!!S.aiNote}">ⓘ 對話保存 90 天；不要輸入密碼和卡號<span>${S.aiNote ? '收起' : '詳細'}</span></button>
       ${S.aiNote ? '<div class="ainote2">・會保存：對話內容 90 天，用來改善回答<br>・不要輸入：身分證字號、信用卡號、密碼<br>・答不了：轉給你的門市店員，用同一個「問門市」</div>' : ''}
       ${VX() ? VX().bar('data-aivx') : ''}<div class="scroll aichat" id="aiS">
-      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>${m.fail ? `<div class="aifail" role="alert"><span>⚠ 沒送出（網路斷線）</span><button type="button" data-airetry="${k}">重送</button></div>` : ''}` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}${m.ai ? '<span class="tag aitr aitr-ai">AI 回答</span>' : m.tier ? `<span class="tag aitr aitr-${m.tier}">${TIER[m.tier]}</span>` : ''}</div>${plain(m.t).length > FOLD && !m.open ? `<div class="aifold">${m.t}</div><button type="button" class="aimore" data-aiopen="${k}" aria-expanded="false">看全部 ▾</button>` : `<div>${m.t}</div>`}${k && VX() ? VX().btnHTML(`data-aispk="${k}"`, VX().cur() === 'ai' + k) : ''}${m.sug ? sugCard(m, k) : ''}${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag" data-aihand="${m.hand}|${k}">找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
+      ${L.map((m, k) => m.me ? `<div class="aim me"><div>${esc(m.t)}</div></div>${m.fail ? `<div class="aifail" role="alert"><span>⚠ 沒送出（網路斷線）</span><button type="button" data-airetry="${k}">重送</button></div>` : ''}` : `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}${m.ai ? '<span class="tag aitr aitr-ai">AI 回答</span>' : m.tier ? `<span class="tag aitr aitr-${m.tier}">${TIER[m.tier]}</span>` : ''}</div>${plain(m.t).length > FOLD && !m.open ? `<div class="aifold">${m.t}</div><button type="button" class="aimore" data-aiopen="${k}" aria-expanded="false">看全部 ▾</button>` : `<div>${m.t}</div>`}${k && VX() ? VX().btnHTML(`data-aispk="${k}"`, VX().cur() === 'ai' + k) : ''}${m.sug ? sugCard(m, k) : ''}${m.f ? src(m.f) : ''}${(m.a || []).length || m.hand ? `<div class="aia">${(m.a || []).map(([l, v]) => `<button class="tag" data-go="${v}">${l} ›</button>`).join('')}${m.hand ? `<button class="tag${m.hand === 'cs' ? '' : ' aiav'}" data-aihand="${m.hand}|${k}">${m.hand === 'cs' ? '' : HAV}找真人：${m.hand === 'cs' ? '全國電子客服' : '門市店員'}</button>` : ''}</div>` : ''}${m.log && m.f && m.help == null ? `<div class="aihelp">有幫助嗎？<button class="tag" data-aihelp="${k}|1">有</button><button class="tag" data-aihelp="${k}|0">沒有</button></div>` : m.help != null ? `<div class="aihelp">${m.help ? '謝謝回饋' : '已記下，我們會改進這一題'}</div>` : ''}</div></div>`).join('')}
       ${S.aiBusy ? `<div class="aim"><img src="${IMG}" alt=""><div><div class="ain">${JJJP.roles.jiujiu.n}</div><div class="muted">查詢資料中…</div></div></div>` : ''}</div>
       <div class="aibar"><div class="aichips" aria-label="建議問題">${chips}</div><div class="aidis">回答依你的資料整理並標出處；不構成醫療判斷</div>
       <form class="aif" id="aiForm"><input id="aiQ" class="fld" placeholder="輸入問題" autocomplete="off" aria-label="輸入問題">${VX() && VX().canListen() ? VX().micHTML('data-aivx="mic"') : ''}<button class="btn" type="submit" style="margin:0;width:auto;padding:0 18px">送出</button></form></div>`;
@@ -140,7 +143,12 @@
   // S50 回答分級（新莊店回饋＋社群規範共用）：g＝依資料直接回答、y＝需門市店員確認、r＝不回答，請找真人
   const TIER = { g: '直接回答', y: '需店員確認', r: '請找真人' };
   const RISK_KW = ['電線', '插座', '開關箱', '配線', '220', '瓦斯', '打孔', '承重'];
+  // 12/20 使用者「修」：醫療問題固定回紅燈（C13：醫療由規則固定回覆、不交給 AI）；字詞取自 jjj-ask 的 SAFETY。
+  // 不收：醫院、救護（另有常見問題與 119 規則）、診斷（「居家診斷」是服務名稱）；問產品適不適合（例：失智可以用嗎）照常見問題回答
+  const MED_KW = ['血壓', '血糖', '吃藥', '用藥', '藥物', '醫生', '醫師', '失智', '中風'];
+  const MED_OK = ['可以用', '能用', '適合', '能不能用'];
   function tierRule(q) {
+    if (MED_KW.some(k => q.includes(k)) && !MED_OK.some(k => q.includes(k))) return { t: '揪居家不做醫療判斷，身體狀況請問醫師或藥師；可能有危險請<b>立刻撥打 119</b>。家裡哪裡容易跌倒，我可以幫你看。', a: [['開始居家評估', 'b1']], tier: 'r' };
     if (RISK_KW.some(k => q.includes(k)) && has(q, '自己', '換', '改', '拆', 'DIY', '可以')) return { t: '請不要自己改電線、插座或瓦斯管線。用電設備的裝設維修要由登記的電器承裝業與合格人員施作；可以預約師傅到府評估。', a: [['預約師傅到府', 'rb']], tier: 'r' };
     if (has(q, '資格', '符合', '能不能申請', '核准') && has(q, '長照', '1966', '補助')) return { t: '長照資格由照管專員到府評估決定，我不能幫你判斷。可以先用「1966 申請準備卡」整理資料，再由家人撥 1966。', a: [['1966 申請準備卡', 'ltc']], tier: 'r' };
     if (has(q, '報價', '估價', '打折', '算便宜') || (has(q, '多少錢') && has(q, '我家', '我媽', '我爸', '我們家'))) return { t: '你家的報價要由門市店員依現場狀況確認；公開定價我可以先說明，個別報價幫你轉給門市店員。', hand: 'store', tier: 'y' };
