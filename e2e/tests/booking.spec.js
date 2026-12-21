@@ -64,12 +64,16 @@ test('主線：地圖點浴室 → 選項目 → 加購比較 → 地點與需�
   expect(errs).toEqual([]);
 });
 
-test('入口：推廣卡 5 秒自動關閉、今天不再顯示；換到非試點門市時特殊項目反灰', async ({ page }) => {
+test('入口：推廣卡不倒數、按關閉才關、今天不再顯示；換到非試點門市時特殊項目反灰', async ({ page }) => {
   const errs = await login(page, '0912000002');
   await page.evaluate(() => window.JJJAPP.go('rb'));
   await expect(page.locator('#rbAd')).toBeVisible();
   await expect(page.locator('#rbAd')).toContainText('交給我們到府裝修');
-  await expect(page.locator('#rbAd')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('#rbAd')).not.toContainText('秒後自動關閉');
+  await page.waitForTimeout(6000);
+  await expect(page.locator('#rbAd')).toBeVisible(); // 12/21 拿掉倒數：不會自己關
+  await page.click('[data-rb=adClose]');
+  await expect(page.locator('#rbAd')).toHaveCount(0);
   await page.evaluate(() => { const A = window.JJJAPP; A.S.rbAdSeen = false; A.render(); });
   await page.click('[data-rb=adToday]');
   expect(await page.evaluate(() => localStorage.getItem('jjj_rb_ad'))).toBeTruthy();
