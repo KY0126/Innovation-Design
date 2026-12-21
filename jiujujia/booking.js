@@ -147,7 +147,7 @@
 .rbAdH{position:relative;height:190px;background:#FFF7EA}.rbAdH .ph{width:100%;height:150px;object-fit:cover;display:block}.rbAdH .gr{position:absolute;left:0;right:0;top:70px;height:80px;background:linear-gradient(rgba(255,247,234,0),#FFF7EA)}
 .rbAdH .fam{position:absolute;left:18px;right:18px;bottom:0;width:calc(100% - 36px);mix-blend-mode:multiply}
 .rbAdH .tg{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);color:var(--brand);font-size:.78em;font-weight:800;border-radius:12px;padding:3px 10px}
-.rbAdX{position:absolute;right:10px;top:8px;width:42px;height:42px;border:0;background:none;padding:0;cursor:pointer}.rbAdX i{position:absolute;right:-2px;bottom:-4px;background:#fff;color:var(--brand);font-style:normal;font-size:.72em;font-weight:800;border-radius:9px;padding:0 5px}
+.rbAdX{position:absolute;right:10px;top:8px;width:42px;height:42px;border:0;background:none;padding:0;cursor:pointer}
 .rbAdB{padding:12px 18px 16px}.rbAdB h2{margin:0;font-size:1.35em;line-height:1.35;color:var(--ink)}.rbAdB p{margin:6px 0 12px;font-size:.85em;color:#777}
 .rbAdG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rbAdG div{background:#FAF7F5;border-radius:14px;padding:10px}.rbAdG b{display:block;font-size:.95em}.rbAdG small{display:block;font-size:.76em;color:#888}
 .rbAdG .ic{display:flex;width:32px;height:32px;border-radius:50%;background:#FDE9EE;align-items:center;justify-content:center;margin-bottom:6px}
@@ -196,21 +196,14 @@
     const T = [['專業師傅', '師傅到府', '<path d="M14 6a5 5 0 0 0-6.6 6.2L3 16.6 5.4 19l4.4-4.4A5 5 0 0 0 16 8l-2.6 2.6-2.4-.6-.6-2.4z"/>'], ['透明價格', '照價目表，材料另計', '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'], ['品質保障', '完工附照片再驗收', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>'], ['施工 1 年', '大家電移機除外', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/><path d="M9.5 14.5l2 2 3.5-3.5"/>']];
     return `<div class="rbAdBg" id="rbAd" role="dialog" aria-modal="true" aria-label="全國修繕工坊"><div class="rbAd">
       <div class="rbAdH"><img class="ph" src="${IMG('after')}" alt=""><div class="gr"></div><span class="tg">全國修繕工坊</span>
-      <button class="rbAdX" data-rb="adClose" aria-label="關閉"><svg viewBox="0 0 40 40" width="42" height="42"><circle cx="20" cy="20" r="17" fill="rgba(0,0,0,.45)"/><circle id="rbAdRing" cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="107" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/><path d="M14.5 14.5l11 11M25.5 14.5l-11 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><i id="rbAdN">5</i></button>
+      <button class="rbAdX" data-rb="adClose" aria-label="關閉"><svg viewBox="0 0 40 40" width="42" height="42"><circle cx="20" cy="20" r="17" fill="rgba(0,0,0,.45)"/><path d="M14.5 14.5l11 11M25.5 14.5l-11 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       <img class="fam" src="home/jiu_family.png" alt="揪揪一家人"></div>
       <div class="rbAdB"><h2>家裡小修小裝，<br>交給我們到府裝修</h2><p>揪揪一家人和師傅，一起幫你顧好家</p>
       <div class="rbAdG">${T.map(([a, b, p]) => `<div><span class="ic">${icon(p)}</span><b>${a}</b><small>${b}</small></div>`).join('')}</div>
       <button class="btn" style="margin-top:14px" data-rb="adGo">開始預約</button><button class="btn ghost" data-rb="adPrice">先看價目表</button></div></div>
-      <div class="rbAdNo" aria-live="polite"><span id="rbAdS">5</span> 秒後自動關閉・<button data-rb="adToday">今天不再顯示</button></div></div>`;
+      <div class="rbAdNo"><button data-rb="adToday">今天不再顯示</button></div></div>`;
   }
-  let adT = null;
-  (window.JJJHOOKS || (window.JJJHOOKS = [])).push(v => {
-    clearInterval(adT); const el = document.getElementById('rbAd'); if (v !== 'rb' || !el) return;
-    let n = 5; adT = setInterval(() => { n--; const a = document.getElementById('rbAdN'), b = document.getElementById('rbAdS'), r = document.getElementById('rbAdRing');
-      if (!document.getElementById('rbAd')) return clearInterval(adT);
-      if (a) a.textContent = n; if (b) b.textContent = n; if (r) r.setAttribute('stroke-dashoffset', String(107 * (5 - n) / 5));
-      if (n <= 0) { clearInterval(adT); S.rbAdSeen = true; const x = document.getElementById('rbAd'); if (x) x.remove(); } }, 1000);
-  });
+  // 12/21 拿掉 5 秒倒數自動關閉（使用者：點了就有反應，倒數多餘；legal4 原則也不用倒數自動關閉的視窗），只留關閉鈕與「今天不再顯示」
 
   // ---------- 修繕與安裝（②⑤⑥＋③④⑦⑯ 視窗） ----------
   function items() { const r = S.rb; return Object.keys(r.q).filter(id => r.q[id] > 0).map(id => ({ it: IT(id), q: r.q[id] })); }
@@ -433,7 +426,7 @@
       if (d.rbfin) { const now = Date.now(), w = new Date(now); w.setMonth(w.getMonth() + 12); Object.assign(o, { st: L.length - 1, p: n, done: true, doneAt: now, accepted: now, warrantyTo: ymd(w) }); saveOrd(o); S.rbo = o.id; go('rbdone'); return toast('已驗收：完工紀錄寫回家電檔案與居家地圖'); }
       o.p = Math.min(n, (S4 ? S4.pos(o.id) : o.st) + 1); o.st = Math.min(L.length - 1, o.st + 1); if (o.p >= n) { o.done = true; o.doneAt = Date.now(); } saveOrd(o); return keep(); }
     const a = d.rb; if (!a) return;
-    if (a === 'adClose' || a === 'adGo' || a === 'adPrice' || a === 'adToday') { clearInterval(adT); S.rbAdSeen = true; if (a === 'adToday') { try { localStorage.setItem('jjj_rb_ad', new Date().toDateString()); } catch (er) { } } const x = document.getElementById('rbAd'); if (x) x.remove(); if (a === 'adGo') { newRb('entry'); go('rbs'); } if (a === 'adPrice') go('rbprice'); return; }
+    if (a === 'adClose' || a === 'adGo' || a === 'adPrice' || a === 'adToday') { S.rbAdSeen = true; if (a === 'adToday') { try { localStorage.setItem('jjj_rb_ad', new Date().toDateString()); } catch (er) { } } const x = document.getElementById('rbAd'); if (x) x.remove(); if (a === 'adGo') { newRb('entry'); go('rbs'); } if (a === 'adPrice') go('rbprice'); return; }
     if (a === 'room') { newRb('room'); S.rb.rooms = [t.dataset.room]; S.rb.cat = 'rail'; if (t.dataset.room === 'bath') S.rb.q.rail = 1; if (t.dataset.room === 'bed') { S.rb.cat = 'elec'; } S.hroom = null; return go('rbs'); }
     if (a === 'entry') return go('rb');
     if (a === 'svc') { newRb('entry'); return go('rbs'); }
