@@ -174,7 +174,7 @@
 .rbKV.tot>span{color:var(--ink);font-weight:700}.rbKV.tot>b{font-weight:800;color:var(--brand);font-size:1.1em}
 .rbLab{font-size:.85em;color:var(--muted);font-weight:700;margin-bottom:4px}
 .rbLh{display:flex;justify-content:space-between;align-items:baseline}.rbLk{border:0;background:none;color:#1A5FB4;font:inherit;font-size:.85em;font-weight:700;cursor:pointer;padding:0}
-.rbAcH{font-size:.8em;color:var(--muted);margin:10px 0 0;font-weight:600}.rbChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rbChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}
+.rbAcMe{margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:#FFF4F5;font-size:.88em}.rbAcMe .rbLk{font-size:1em;padding:0}.rbAcH{font-size:.8em;color:var(--muted);margin:10px 0 0;font-weight:600}.rbChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rbChips button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:4px 12px;font:inherit;font-size:.88em;color:var(--ink);cursor:pointer}
 .rbChips button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:#FDF0F3;font-weight:700}
 .rbIt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.rbIt:last-child{border:0}.rbIt img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .rbIt .nm{flex:1;min-width:0}.rbIt .nm small{display:block;color:var(--muted);font-size:.8em}.rbIt.dis .nm{color:#B8B2AD}.rbIt.dis img{filter:grayscale(1);opacity:.45}
@@ -444,19 +444,53 @@
   };
 
   // ---------- 價目表（⑰）、條款（⑧） ----------
-  // 12/21 空調：清洗（室內機 $1,899，原價 $2,500）＋移機可選機型，照官網列出拆運裝套餐與拆機、運送、回收、安裝的各級距
+  // 12/21 空調：清洗（室內機 $1,899，原價 $2,500）＋移機
+  // 12/21 使用者對示意回「照這樣改」：從家電檔案帶入這台冷氣的機型與 KW，只列這台的價錢；其他機型與級距收起來，要看再展開
+  const ACN = Object.fromEntries(ACT);
+  // KW 落在哪一級：級距字串取上限（「以內」「～」）或下限（「以上」）
+  const kwHit = (lab, kw) => { const n = (lab.match(/[\d.]+/g) || []).map(Number); if (/以上/.test(lab)) return kw >= n[0]; if (/以內/.test(lab)) return kw <= n[0]; return kw >= n[0] && kw <= n[1]; };
+  const acPick = (ty, kd, kw) => AC.find(x => x[0] === ty && x[1] === kd && kwHit(x[2], kw));
+  // 這台冷氣的各項價錢（拆機分室內＋室外）；回傳 [[名稱, 金額, 單位, 說明]]
+  function acQuote(ty, kw) {
+    const sp = ty !== 'win', P = (t, k) => acPick(t, k, kw);
+    const dis = sp ? [P('in', 'dis'), P('out', 'dis')] : [P('win', 'dis')];
+    return [['拆＋運＋裝套餐', P(ty, 'pkg')], ['只安裝', P(ty, 'inst')]].filter(r => r[1]).map(([n, x]) => [n, x[3], x[4], ''])
+      .concat(dis.every(Boolean) ? [['拆機費', dis.reduce((t, x) => t + x[3], 0), '', sp ? `室內機 ${$n(dis[0][3])}＋室外機 ${$n(dis[1][3])}` : '']] : [])
+      .concat([['運送費', P(sp ? 'sp' : 'win', 'ship')], ['舊機回收（運送）', P(sp ? 'sp' : 'win', 'rec')]].filter(r => r[1]).map(([n, x]) => [n, x[3], x[4], '']));
+  }
+  window.JJJAC = { AC, ACT, acQuote, kwHit };
+  const acLoad = () => { if (S.acDevs || S.acLoading) return; S.acLoading = 1; fetch('/api/devices/ac', { headers: { 'X-JJJ': '1' } }).then(r => r.ok ? r.json() : { devices: [] }).then(d => { S.acDevs = d.devices || []; S.acLoading = 0; render(); }).catch(() => { S.acDevs = []; S.acLoading = 0; }); };
+  window.JJJAC.load = acLoad;
   function acCards() {
-    const k = S.rbac2 || 's1', T = (ty, kd) => AC.filter(x => x[0] === ty && x[1] === kd);
-    const rows = (L, cap) => L.length ? `<div class="rbAcH">${cap}</div>${L.map(x => `<div class="rbPr"><span>${esc(x[2])}</span><b>${$n(x[3])}／${x[4]}</b></div>`).join('')}` : '';
+    acLoad();
+    const home = S.home === 'mine' ? 'mine' : 'parents', L = (S.acDevs || []).filter(d => d.home === home);
+    const d = L.find(x => x.id === S.acDev) || L.find(x => x.ac_type) || L[0];
+    const hn = home === 'mine' ? '我家' : ((S.ctx && S.ctx.elder) || '長輩') + '家';
+    const k = S.rbac2 || (d && d.ac_type) || 's1', T = (ty, kd) => AC.filter(x => x[0] === ty && x[1] === kd);
+    const rows = (L2, cap) => L2.length ? `<div class="rbAcH">${cap}</div>${L2.map(x => `<div class="rbPr"><span>${esc(x[2])}</span><b>${$n(x[3])}／${x[4]}</b></div>`).join('')}` : '';
     const split = k !== 'win';
     const clean = card(`<b style="color:var(--brand);font-size:.95em">空調清洗</b><div class="rbPr"><span>分離式室內機清洗<small>原價 $2,500；特殊環境及危險施工費另計</small></span><b>$1,899／台</b></div><div class="rbPr"><span>室外機清洗</span><b>$500／台</b></div><div class="rbPr"><span>特殊機型加值</span><b>$1,000／台</b></div><div class="rbPr"><span>特殊場域加值</span><b>$1,000／台</b></div>`, 'padding:8px 14px');
-    const move = card(`<b style="color:var(--brand);font-size:.95em">空調移機／運送／安裝</b>
-      <div class="rbChips" role="group" aria-label="選擇機型" style="margin:8px 0 4px">${ACT.map(([v, n]) => `<button data-rbac2="${v}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>
+    const note = `<div class="muted" style="font-size:.8em;margin-top:6px">${split ? '分離式安裝以管線 5 米以內、明管施工；冷暖分離式外機附 1 米排水管；' : '窗型安裝以管線 1 米以內、明管施工；'}超出或其他需求另收費。一對五以上、吊隱式、商業空調另議。</div>`;
+    // 這台冷氣：機型與 KW 已知 → 只列這台的價錢；未知 → 請選機型與 KW（存回家電檔案）
+    let mine = '';
+    if (d && d.ac_type && d.ac_kw) {
+      const Q = acQuote(d.ac_type, d.ac_kw);
+      mine = `<div class="rbAcMe" data-acme="${d.id}">${hn}的<b>${esc(d.name)}</b>：${ACN[d.ac_type]}｜${d.ac_kw} KW<br><small class="muted">從家電檔案帶入${d.model ? `（型號 ${esc(d.model)}）` : ''}${L.length > 1 ? `｜<button class="rbLk" data-rbacdev="next">不是這台？換一台</button>` : ''}</small></div>
+        ${Q.map(([n, v, u, sub]) => `<div class="rbPr"><span>${n}${sub ? `<small>${sub}</small>` : ''}</span><b>${$n(v)}${u ? '／' + u : ''}</b></div>`).join('')}<div class="rbPr"><span>場勘費</span><b>$500／台</b></div>`;
+    } else if (d) {
+      mine = `<div class="rbAcMe" data-acme="${d.id}">${hn}的<b>${esc(d.name)}</b>還沒有機型與 KW，選了就只列這台的價錢（存進家電檔案）
+        <div class="rbChips" role="group" aria-label="機型">${ACT.map(([v, n]) => `<button data-rbacset="${v}" aria-pressed="${S.acSetT === v}">${n}</button>`).join('')}</div>
+        <div class="rbChips" role="group" aria-label="KW">${['2.8', '3.6', '4.1', '5.2', '6.5', '7.2', '9.1'].map(v => `<button data-rbackw="${v}" aria-pressed="${S.acSetK === v}">${v} KW</button>`).join('')}</div></div>`;
+    }
+    const all = !d || !d.ac_type || S.acAll;
+    const full = `<div class="rbChips" role="group" aria-label="選擇機型" style="margin:8px 0 4px">${ACT.map(([v, n]) => `<button data-rbac2="${v}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>
       ${rows(T(k, 'pkg'), '拆＋運＋裝套餐')}${rows(T(k, 'inst'), '只安裝')}
       ${split ? rows(T('in', 'dis'), '拆機費｜室內機') + rows(T('out', 'dis'), '拆機費｜室外機') : rows(T('win', 'dis'), '拆機費')}
       ${rows(T(split ? 'sp' : 'win', 'ship'), '運送費')}${rows(T(split ? 'sp' : 'win', 'rec'), '舊機回收（運送）' + (split ? '｜落地、水冷、吊隱式不回收' : ''))}
-      <div class="rbPr"><span>場勘費</span><b>$500／台</b></div>
-      <div class="muted" style="font-size:.8em;margin-top:6px">${split ? '分離式安裝以管線 5 米以內、明管施工；冷暖分離式外機附 1 米排水管；' : '窗型安裝以管線 1 米以內、明管施工；'}超出或其他需求另收費。一對五以上、吊隱式、商業空調另議。拆機只拆舊機，原有管線封口由師傅現場報價。</div>`, 'padding:8px 14px');
+      <div class="muted" style="font-size:.8em;margin-top:6px">拆機只拆舊機，原有管線封口由師傅現場報價。</div>`;
+    const move = card(`<b style="color:var(--brand);font-size:.95em">空調移機／運送／安裝</b>${mine}
+      ${d && d.ac_type ? `<button class="rbLk" data-rbacall="1" aria-expanded="${!!S.acAll}" style="margin-top:6px">${S.acAll ? '收起其他機型與級距 ▴' : '看其他機型與級距 ▾'}</button>` : ''}
+      ${all ? full : ''}${d && d.ac_type && !S.acAll ? '' : (d ? '' : '<div class="rbPr"><span>場勘費</span><b>$500／台</b></div>')}${note}`, 'padding:8px 14px');
     return clean + move;
   }
   V.rbprice = () => {
@@ -488,7 +522,7 @@
     saveOrd(o); S.rb = null; S.stack = S.stack.slice(0, Math.max(1, S.stack.indexOf('rbs'))).concat('rbprog'); render(); toast('已送出：專人會依你選的時段聯繫');
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbac2],[data-rbtt],[data-rbfix],[data-hroom]');
+    const t = e.target.closest('[data-rb],[data-rbq],[data-rbcat],[data-rbmat],[data-rbcard],[data-rbswap],[data-rbpick],[data-rbstore],[data-rbroom],[data-rbslot],[data-rbck],[data-rbdev],[data-rbsym],[data-rbfslot],[data-rbac],[data-rbhow],[data-rbout],[data-rbpf],[data-rbadv],[data-rbfin],[data-rbpt],[data-rbac2],[data-rbacall],[data-rbacdev],[data-rbacset],[data-rbackw],[data-rbtt],[data-rbfix],[data-hroom]');
     if (!t) return; const d = t.dataset, r = S.rb;
     if (d.hroom) { S.hroom = S.hroom === d.hroom ? null : d.hroom; return render(); }
     if (d.rbfix) { S.rbDev = +d.rbfix; S.rbf = null; return go('rbfix'); }
@@ -511,6 +545,14 @@
     if (d.rbpf) { S.rbpf = d.rbpf; return render(); }
     if (d.rbpt) { S.rbpt = d.rbpt; return render(); }
     if (d.rbac2) { S.rbac2 = d.rbac2; return render(); }
+    if (d.rbacall) { S.acAll = !S.acAll; return render(); }
+    if (d.rbacdev) { const home = S.home === 'mine' ? 'mine' : 'parents', L = (S.acDevs || []).filter(x => x.home === home), i = L.findIndex(x => x.id === S.acDev); S.acDev = (L[(i + 1) % L.length] || {}).id; S.rbac2 = null; return render(); }
+    if (d.rbacset || d.rbackw) {
+      if (d.rbacset) S.acSetT = d.rbacset; if (d.rbackw) S.acSetK = d.rbackw;
+      const me = document.querySelector('[data-acme]'), id = me && +me.dataset.acme;
+      if (S.acSetT && S.acSetK && id) fetch(`/api/devices/${id}/ac`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' }, body: JSON.stringify({ ac_type: S.acSetT, ac_kw: +S.acSetK }) }).then(r => { if (r.ok) { const x = (S.acDevs || []).find(v => v.id === id); if (x) { x.ac_type = S.acSetT; x.ac_kw = +S.acSetK; } S.acDev = id; S.acSetT = S.acSetK = null; S.rbac2 = null; toast('已存進家電檔案'); } render(); });
+      return render();
+    }
     if (d.rbtt) { S.rbtt = d.rbtt; return render(); }
     if (d.rbadv || d.rbfin) { const o = ORD().find(x => x.id === (d.rbadv || d.rbfin)); if (!o) return; const L = TL(o), S4 = window.JJJS4, n = S4 ? S4.N(o.id) : L.length;
       if (d.rbfin) { const now = Date.now(), w = new Date(now); w.setMonth(w.getMonth() + 12); Object.assign(o, { st: L.length - 1, p: n, done: true, doneAt: now, accepted: now, warrantyTo: ymd(w) }); saveOrd(o); S.rbo = o.id; go('rbdone'); return toast('已驗收：完工紀錄寫回家電檔案與居家地圖'); }

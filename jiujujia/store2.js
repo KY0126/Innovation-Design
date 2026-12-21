@@ -286,6 +286,31 @@ CREATE TABLE IF NOT EXISTS video_tasks (
       run("INSERT INTO devices(household_id,home,name,years,grade,status,warn,kwh,warranty,old,source) VALUES(?,?,?,?,?,?,?,?,?,?,'購買紀錄')", [h.id, home, n, y, g, st, w, k, wr, y >= 10 ? 1 : 0]);
     run('INSERT INTO seed_devices_v1(done) VALUES(1)');
   });
+  // 12/21 空調移機帶入機型（使用者對示意回「照這樣改」）：家電加機型 ac_type（win 窗型、s1～s4 一對一～一對四分離式）、KW、型號
+  // 示範戶的冷氣先填好（型號為示範）；沒填的冷氣在價目表或預約時讓使用者選，選了存回家電檔案
+  const AC_TYPES = ['win', 's1', 's2', 's3', 's4'];
+  S.add('device_ac_v1', `CREATE TABLE IF NOT EXISTS device_ac_v1 (done INTEGER);`, [
+    ['GET', /^\/api\/devices\/ac$/, ['family', 'advisor', 'tech', 'hq'], async (u, m, b, q) => {
+      const hid = u.role === 'family' ? await myHousehold(u) : (+(q && q.get('hid')) || 4); if (!hid) return J({ devices: [] });
+      return J({ devices: all("SELECT id, home, name, ac_type, ac_kw, model FROM devices WHERE household_id=? AND name LIKE '%冷氣%' ORDER BY id", [hid]) });
+    }],
+    ['PUT', /^\/api\/devices\/(\d+)\/ac$/, ['family', 'advisor', 'tech'], async (u, m, b) => {
+      const d = one('SELECT id, household_id FROM devices WHERE id=?', [+m[1]]); if (!d) return ERR('找不到家電', 404);
+      if (u.role === 'family' && d.household_id !== await myHousehold(u)) return ERR('不是你的家', 403);
+      const kw = Number(b && b.ac_kw);
+      if (!AC_TYPES.includes(b && b.ac_type) || !(kw > 0 && kw < 40)) return ERR('機型或 KW 不對', 400);
+      run('UPDATE devices SET ac_type=?, ac_kw=? WHERE id=?', [b.ac_type, Math.round(kw * 10) / 10, d.id]); persist();
+      return J({ ok: true });
+    }],
+  ], () => {
+    const cols = all('PRAGMA table_info(devices)').map(c => c.name);
+    if (!cols.includes('ac_type')) run('ALTER TABLE devices ADD COLUMN ac_type TEXT');
+    if (!cols.includes('ac_kw')) run('ALTER TABLE devices ADD COLUMN ac_kw REAL');
+    if (!cols.includes('model')) run('ALTER TABLE devices ADD COLUMN model TEXT');
+    run("UPDATE devices SET ac_type='s1', ac_kw=3.6, model='RAS-36NJ（示範）' WHERE name='客廳冷氣' AND source='購買紀錄' AND ac_type IS NULL");
+    run("UPDATE devices SET ac_type='s1', ac_kw=2.8, model='RAS-28NJ（示範）' WHERE name='冷氣' AND home='mine' AND source='購買紀錄' AND ac_type IS NULL");
+    run('INSERT INTO device_ac_v1(done) VALUES(1)');
+  });
   S.CATALOG = CATALOG;
 
   // ===================== 工作包 6｜總部真資料 =====================
