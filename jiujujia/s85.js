@@ -274,7 +274,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
     const fun = [['s85_maint', '保養到期建議'], ['s85_ask', '揪問 AI 建議卡']].map(([s, l]) => { const f = sim.funnel && sim.funnel[s]; if (!f) return '';
       const st = [['出現', f.n], ['採用', f.am], ['預約', f.booked], ['完工', f.done]];
       return `<div class="s85fn"><div class="s85cl" style="font-weight:600;color:#222">${l}<span>完工金額 <b>NT$${f.amt.toLocaleString()}</b></span></div>${st.map(([k, v], i) => `<div class="s85hb s85hf"><div>${k}</div>${bar(v * 100 / Math.max(1, f.n), i ? R : G, 16)}<div>${v}${i ? `（${Math.round(v * 100 / Math.max(1, st[i - 1][1]))}%）` : ''}</div></div>`).join('')}</div>`; }).join('');
-    const c3 = box('③', '建議變成行動', '出現、採用、預約、完工，括號是上一步的轉換率；完工金額＝官網實際單價 × 模擬次數（冷氣清洗 NT$1,899／台；揪夜安組合包 NT$3,399／5,299／6,799，三種各占 50／30／20% 是假設）', fun, 'funnel');
+    const c3 = box('③', '建議變成行動', '出現、採用、預約、完工，括號是上一步的轉換率；完工金額依官網實際單價 × 模擬次數計算（冷氣清洗 NT$1,899／台；揪夜安組合包 NT$3,399／5,299／6,799，三種各占 50／30／20% 是假設）', fun, 'funnel');
     const lat = m => m == null ? '—' : m >= 60 ? (m / 60).toFixed(1) + ' 小時' : Math.round(m) + ' 分鐘';
     const c4 = box('④', '各角色採用率與處理時間', '採用率含修改後採用；處理時間是建議出現到有人按的中位數',
       Object.keys(RN).filter(k => sim.role[k]).map(k => { const x = sim.role[k], pc = Math.round(x.am * 100 / Math.max(1, x.n));
