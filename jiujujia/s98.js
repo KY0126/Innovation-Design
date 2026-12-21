@@ -3,6 +3,7 @@
  * ② 歡迎卡：從計畫書 QR 進來的評審，在 App 登入頁、管理端登入頁先看到「用哪個示範帳號、登入後會看到什麼」；每次開啟一次，右上角「導覽」可再叫出
  */
 (function () {
+  if (window.JJJ_LIVE) return; // 實用版沒有示範帳號與導覽（R15），歡迎卡與里程碑提示都不出
   const PAGE = /admin\.html/.test(location.pathname) ? 'adm' : 'app';
   const IMG = 'home/tour/67_導覽_揪揪頭像_v1.jpg';
   const J = () => window.JJJ, G = () => window.JJJGUIDE;
@@ -31,7 +32,12 @@
 #s98w .s98acc{display:grid;gap:8px}#s98w .s98acc button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #E5DED9;border-radius:12px;padding:9px 12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;margin:0;min-height:0}
 #s98w .s98acc button.s98rec{border:2px solid #D4003C;background:#fff6f8}#s98w .s98acc b{font-size:15px}#s98w .s98acc small{display:block;color:#6f676c;font-size:12.5px}
 #s98w .s98acc span.s98go{background:#fff;color:#3D3A40;border:1px solid #DDD5D0;border-radius:16px;padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap}#s98w .s98acc .s98rec span.s98go{background:#D4003C;color:#fff;border-color:#D4003C}
-#s98w .s98ft{text-align:center;color:#6f676c;font-size:12.5px;margin-top:12px}#s98w .s98ft button{display:inline-block;height:auto;background:none;border:0;color:#3D3A40;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 8px;min-height:0;margin:0;width:auto}`;
+#s98w .s98ft{text-align:center;color:#6f676c;font-size:12.5px;margin-top:12px}#s98w .s98ft button{display:inline-block;height:auto;background:none;border:0;color:#3D3A40;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 8px;min-height:0;margin:0;width:auto}
+#s98w.s98adm{align-items:flex-start}#s98w.s98adm .s98sh{width:84vw;max-width:1180px;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(18px,3vh,40px) clamp(32px,4vw,60px);font-size:clamp(17px,2.3vh,20px);line-height:1.5;border-radius:24px}
+#s98w.s98adm h3{font-size:clamp(26px,4vh,36px);line-height:1.25}#s98w.s98adm .s98sub{font-size:clamp(16px,2.1vh,18px);margin-top:4px}
+#s98w.s98adm .s98hd{gap:22px;margin-bottom:clamp(8px,2vh,22px)}#s98w.s98adm .s98hd img{width:clamp(64px,9vh,84px);height:clamp(64px,9vh,84px)}#s98w.s98adm .s98lab{font-size:clamp(16px,2.1vh,19px);margin:clamp(8px,1.6vh,18px) 0 8px}
+#s98w.s98adm .s98acc{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}#s98w.s98adm .s98acc button{padding:clamp(14px,2.4vh,22px) 26px;border-radius:18px}#s98w.s98adm .s98acc b{font-size:clamp(20px,2.6vh,24px)}#s98w.s98adm .s98acc small{font-size:clamp(16px,2vh,18px);margin-top:4px}
+#s98w.s98adm .s98acc span.s98go{font-size:20px;padding:10px 26px;border-radius:30px}#s98w.s98adm .s98ft{font-size:clamp(16px,2vh,18px);margin-top:clamp(10px,2vh,22px)}#s98w.s98adm .s98ft button{font-size:clamp(17px,2.2vh,20px)}`;
   function css() { if (document.getElementById('s98Css')) return; const s = document.createElement('style'); s.id = 's98Css'; s.textContent = CSS; document.head.appendChild(s); }
 
   // ---------- ① 服務里程碑提示 ----------
@@ -114,12 +120,16 @@
     try { if (!force && localStorage.getItem('jjj_g_off')) return false; } catch (e) { } // 導覽關掉的（含自動測試）不跳
     SS.set(KW, '1'); css();
     const c = CARD[PAGE], d = document.createElement('div'); d.id = 's98w'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', c.t);
-    if (PAGE === 'adm' || innerWidth > 700) d.classList.add('s98pc');
+    if (PAGE === 'adm' || innerWidth > 700) d.classList.add('s98pc'); if (PAGE === 'adm') d.classList.add('s98adm'); // 12/21 後台卡放大：評審掃 QR 進來第一眼就看到
     d.innerHTML = `<div class="s98sh"><div class="s98hd"><img src="${IMG}" alt=""><div><h3>${c.t}</h3><p class="s98sub">${c.sub}</p></div></div>
 <div class="s98lab">登入後會看到</div>${c.steps ? `<ol>${c.steps.map((s, i) => `<li><i>${i + 1}</i><div><b>${s[0]}</b> ${s[1]}<small>${s[2]}</small></div></li>`).join('')}</ol>` : `<p style="margin:0 0 12px">${c.text}</p>`}
 <div class="s98lab">選一個示範帳號</div><div class="s98acc">${c.acc.map((a, i) => `<button type="button" class="${i ? '' : 's98rec'}" data-w="${a[0]}"><span><b>${a[1]}</b><small>${a[2]}</small></span><span class="s98go">登入</span></button>`).join('')}</div>
 <div class="s98ft">${c.ft}<br><button type="button" data-w="x">先自己看看</button></div></div>`;
     document.body.appendChild(d);
+    if (PAGE === 'adm') { // 12/21 後台卡：上緣對齊「員工登入」底下那行小字，往下撐到接近頁底（比整頁只縮一點）
+      const fit = () => { const sub = document.querySelector('#gate .g-h1 + p'), r = sub && sub.getBoundingClientRect(), top = r && r.bottom > 0 ? Math.round(r.bottom + 8) : 40; d.style.paddingTop = top + 'px'; d.querySelector('.s98sh').style.height = `calc(100vh - ${top + 64}px)`; };
+      fit(); addEventListener('resize', fit);
+    }
     d.addEventListener('click', e => {
       const k = e.target.closest('[data-w]'); if (!k && e.target !== d) return; d.remove();
       if (!k || k.dataset.w === 'x') return;
