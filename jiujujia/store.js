@@ -217,7 +217,8 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
           if (Array.isArray(need) && !need.includes(u.role)) return ERR('沒有權限', 403);
         }
       }
-      return fn(u, m, body || {}, query);
+      // API 寫入要在回應前存好（雲端同步看 localStorage 被寫入才上傳）；只有開啟時各模組的整理動作會合併成一次存
+      try { return await fn(u, m, body || {}, query); } finally { flush(); }
     }
     return null;
   }
