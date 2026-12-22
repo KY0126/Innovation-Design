@@ -7,16 +7,20 @@ async function hq(page) {
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp', { state: 'attached' });
   return errs;
 }
-const tab = (page, t) => page.$eval(`#nav [data-tab="${t}"]`, e => e.click());
+// 登入後側欄可能還沒接好點擊：點了沒換頁就再點一次
+const tab = (page, t) => expect(async () => { await page.$eval(`#nav [data-tab="${t}"]`, e => e.click()); await expect(page.locator(`#nav [data-tab="${t}"][aria-current="page"]`)).toHaveCount(1, { timeout: 1500 }); }).toPass({ timeout: 15000 });
 test('手機：評價回饋切分頁後回覆佇列不擋內容、資料流輸入框與分鐘同一行、標題不擠成直排', async ({ page }) => {
   const errs = await hq(page);
+  const sub = async (t, text) => { const b = page.locator(`#view .subt button[data-tab="${t}"]`); await expect(b).toBeVisible(); await b.tap(); await expect(page.locator(`#view .subt button[data-tab="${t}"][aria-current="page"]`)).toHaveCount(1); };
   await tab(page, 'wl');
+  await sub('wl');
   await expect(page.locator('#view [data-s50cm]')).toHaveCount(1);
-  await page.locator('#view .subt button', { hasText: '選品與出題' }).first().tap();
+  await sub('wpick');
   await expect(page.locator('#view')).toContainText('選品評估');
   await expect(page.locator('#view [data-s50cm]')).toHaveCount(0);
   // 系統設定 › 資料流：輸入框不互相蓋住，單位跟輸入框同一行
   await tab(page, 'sys');
+  await expect(page.locator('#view .subt button', { hasText: '資料流' }).first()).toBeVisible();
   await page.locator('#view .subt button', { hasText: '資料流' }).first().tap();
   await page.locator('#view label input.jnum').nth(2).waitFor();
   const rows = await page.$$eval('#view label input.jnum', a => a.map(i => { const r = i.getBoundingClientRect(), u = i.nextElementSibling.getBoundingClientRect(), L = i.closest('label').getBoundingClientRect(); return { inBox: r.right <= L.right + 1 && u.right <= L.right + 1, sameLine: Math.abs((r.top + r.bottom) / 2 - (u.top + u.bottom) / 2) < 12 }; }));
