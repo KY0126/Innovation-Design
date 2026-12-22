@@ -39,7 +39,7 @@
   // ---------- ① 活動詳情 ----------
   V.kid = () => {
     const D = S.kid, f = F();
-    const hero = `<div class="kdhero"><img src="${IMG('封面_v2')}" alt="冬季親子活動一日小師傅：小朋友和門市店員一起幫揪揪的家裝夜燈"><div class="ht"><small>門市活動</small><b>冬季親子活動</b><b class="r">一日小師傅</b><span>2027/01/09～01/24<br>高雄民族店<br>高雄澄清店</span></div></div>`;
+    const hero = `<div class="kdhero"><img src="${IMG('封面_v2')}" alt="冬季親子活動一日小師傅：小朋友和門市店員一起幫揪揪的家裝夜燈"><div class="ht"><small>門市活動</small><b>冬季親子活動</b><b class="r">一日小師傅</b><span>2027/01/09～01/24<br>高雄民族店</span></div></div>`;
     if (!D) return `${J.hdr('活動詳情')}<div class="scroll" style="padding-top:0">${hero}<div class="card muted">載入中…</div></div>`;
     const mine = cur(), SS = D.sessions.filter(s => s.store === f.store), stores = [...new Set(D.sessions.map(s => s.store))];
     const kv = (k, v, red) => `<div class="kdkv"><span>${k}</span><span${red ? ' style="color:#D4003C;font-weight:700"' : ''}>${v}</span></div>`;
@@ -81,7 +81,7 @@
   V.kidmy = () => {
     const D = S.kid; if (!D) return `${J.hdr('我的活動')}<div class="scroll"><div class="card muted">載入中…</div></div>`;
     const r = cur() || D.regs[0];
-    if (!r) return `${J.hdr('我的活動')}<div class="scroll"><div class="card"><b>還沒有報名的活動</b><div class="muted" style="font-size:13.5px;margin:6px 0 12px">冬季親子活動「一日小師傅」1/09 起在高雄民族店、高雄澄清店舉行。</div><button type="button" class="btn" data-go="kid">看活動詳情</button></div></div>`;
+    if (!r) return `${J.hdr('我的活動')}<div class="scroll"><div class="card"><b>還沒有報名的活動</b><div class="muted" style="font-size:13.5px;margin:6px 0 12px">冬季親子活動「一日小師傅」1/09 起在高雄民族店舉行。</div><button type="button" class="btn" data-go="kid">看活動詳情</button></div></div>`;
     const s = r.session || {}, st = r.status, [tg, tc] = TAG[st] || [st, ''], done = st === '已報到', won = st === '抽中' || done;
     const step = won ? 4 : 3, day = dLong(s.starts_at);
     return `${J.hdr('我的活動')}<div class="scroll" style="padding-top:8px">${J.stepper(['選角色', '選場次', '填資料', '抽籤'], step)}
