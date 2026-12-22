@@ -9,7 +9,7 @@
 (function () {
   const W = window, D = document, MAP = W.JJJLAZYMAP;
   const q = [...new URLSearchParams(location.search).keys()];
-  const eager = !!W.JJJ_LIVE || !MAP || location.hash.length > 1 || q.some(k => !['v', 'demo', 'to'].includes(k));
+  const eager = !!W.JJJ_LIVE || !MAP || (MAP.page !== 'adm' && location.hash.length > 1) || q.some(k => !['v', 'demo', 'to'].includes(k));
   const FAIL = '網路不穩，請再點一次';
   const ITEMS = [], BY = {}, WAIT = [];
   let done = false, started = false, running = null, bg = false, parked = 0;
@@ -37,7 +37,8 @@
     const hd = D.head;
     HEAD.forEach(k => { const o = hd[k]; hd[k] = function () {
       const v = o.apply(this, arguments), r = rankNow(), n = hd.lastElementChild;
-      if (r && n && /^(STYLE|LINK)$/.test(n.tagName) && n._rk == null) { n._rk = r; if (lazyNow()) { const b = [...hd.children].find(x => x._rk > r); if (b) hd.insertBefore(n, b); } }
+      if (r && n && /^(STYLE|LINK)$/.test(n.tagName) && n._rk == null) { n._rk = r; const it = lazyNow(); if (it) { const b = it.el.parentNode === hd ? it.el : [...hd.children].find(x => x._rk > r); // 標記在 head 裡：放回標記的位置
+        if (b) hd.insertBefore(n, b); } }
       return v; }; });
   }
   function untrack() { ET.addEventListener = add0; ET.removeEventListener = rm0; REG.clear(); delete W.JJJHOOKS.push; delete W.JJJPRE.push; HEAD.forEach(k => { delete D.head[k]; }); }
@@ -69,7 +70,7 @@
     running = it; if (bg) L.slice(0, 8).forEach(i => pre(i, i.want));
     const go = () => {
       const s = D.createElement('script'), keep = guard(it); s._it = it; s.src = it.src;
-      s.onload = () => { keep(); reorder(it); it.ok = 1; running = null; s.remove(); check(); pump(); };
+      s.onload = () => { keep(); reorder(it); it.ok = 1; const on = MAP.on && MAP.on[it.name]; if (on) on(); running = null; s.remove(); check(); pump(); };
       s.onerror = () => { // 沒抓到：等的人都收到「網路不穩」，5 秒後背景再試
         s.remove(); ITEMS.forEach(i => { if (!i.ok) { i.pre = 0; i.want = 0; } }); running = null; parked = Date.now() + 5000; setTimeout(pump, 5100);
         WAIT.splice(0).forEach(w => w.no(new Error(FAIL))); };
@@ -107,7 +108,7 @@
     if (box1) return;
     boxT = setTimeout(() => {
       box1 = D.createElement('div'); box1.id = 'jjjLz'; box1.setAttribute('role', 'status');
-      box1.style.cssText = 'position:absolute;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)';
+      box1.style.cssText = 'position:' + (D.getElementById('app') ? 'absolute' : 'fixed') + ';inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)';
       box1.innerHTML = '<span style="background:rgba(43,43,41,.88);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px">載入中</span>';
       (D.getElementById('app') || D.body).appendChild(box1);
     }, 150);
@@ -122,7 +123,7 @@
 
   // ---- 點擊 ----
   let replay = false;
-  const top = () => { const A = W.JJJAPP; return A && A.S.stack[A.S.stack.length - 1]; };
+  const top = () => { if (MAP.page === 'adm') { const g = D.getElementById('gate'); return !g || g.hidden ? 'adm' : 'gate'; } const A = W.JJJAPP; return A && A.S.stack[A.S.stack.length - 1]; };
   const TEXT = 'textarea,select,input:not([type]),input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],input[type=search],input[type=date]';
   const GO = { 'data-go': v => v, 'data-snav': v => v, 'data-nav': v => ({ home: 'home', m1: 'm1', cart: 'shop' }[v] || null) }; // 換頁鈕：要去哪一頁
   function wants(e) { // 這一下要等哪些程式；空的＝不用等；null＝按到空白處
@@ -169,7 +170,7 @@
   }
 
   if (eager) { // 照原順序一次載完：每一段標記後面叫一次 here()，把前面還沒寫的補成一般程式
-    W.JJJLAZY = { eager, page: () => true, all: () => Promise.resolve(), here: () => D.querySelectorAll('script[type="jjj/lazy"]:not([data-w])').forEach(s => { s.dataset.w = 1; if (!(W.JJJ_LIVE && s.dataset.demo)) D.write('<script src="' + s.getAttribute('src') + '"><\/script>'); }), start() { this.done = true; W.dispatchEvent(new Event('jjjlazy')); } };
+    W.JJJLAZY = { eager, page: () => true, wait: () => Promise.resolve(), all: () => Promise.resolve(), here: () => D.querySelectorAll('script[type="jjj/lazy"]:not([data-w])').forEach(s => { s.dataset.w = 1; if (!(W.JJJ_LIVE && s.dataset.demo)) D.write('<script src="' + s.getAttribute('src') + '"><\/script>'); }), start() { this.done = true; W.dispatchEvent(new Event('jjjlazy')); } };
     return;
   }
   track();
@@ -179,10 +180,11 @@
   W.JJJLAZY = {
     eager, page, ok, here() { },
     all: () => started ? load(ITEMS) : new Promise((y, n) => add0.call(W, 'jjjlazy0', () => load(ITEMS).then(y, n), { once: true })),
+    wait() { if (done) return Promise.resolve(); busy(true); return this.all().finally(() => busy(false)); },
     get done() { return done; }, get left() { return ITEMS.filter(i => !i.ok).map(i => i.name); },
     // HTML 最後叫一次：記下每支的位置；首頁顯示完、手機有空再開始背景預載
     start() {
-      [...D.scripts].forEach((s, i) => { if (s.type !== 'jjj/lazy') return; const src = s.getAttribute('src'), name = src.split('?')[0]; const it = { name, src, rank: i + 1, known: MAP.js.includes(name) }; ITEMS.push(it); BY[name] = it; });
+      [...D.scripts].forEach((s, i) => { if (s.type !== 'jjj/lazy') return; const src = s.getAttribute('src'), name = src.split('?')[0]; const it = { name, src, el: s, rank: i + 1, known: !MAP.js || MAP.js.includes(name) }; ITEMS.push(it); BY[name] = it; });
       started = true; W.dispatchEvent(new Event('jjjlazy0')); check();
     },
     preload() { bg = true; pump(); }
