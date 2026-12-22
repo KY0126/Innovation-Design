@@ -33,6 +33,8 @@
     if (!has('activity_sessions')) w.exec(SQL);
     if (!one('SELECT 1 AS x FROM activity_sessions LIMIT 1')) seedKid();
     migrateKpi();
+    // S124（12/22 使用者「都以高雄民族店為主」）：一日小師傅場次全部在高雄民族店；舊示範資料裡的澄清店場次一併改過來
+    run('UPDATE activity_sessions SET store=? WHERE store=? AND title=?', [MZ, CQ, TITLE]);
     if (!one("SELECT 1 AS x FROM config WHERE key='s57_cpn_seed'")) seedCpn();
     // S59：試點不收月費，舊示範資料的「揪夜安月費首月免費」改成組合包折價券
     run("UPDATE coupons SET scope='揪夜安組合包', tag='揪夜安新客', where_txt='App 預約適用', face='$100', title='揪夜安組合包折 $100', amount=100 WHERE code='c4' AND scope='揪夜安月費'");
@@ -104,14 +106,14 @@ CREATE TABLE IF NOT EXISTS activity_regs (
 );`;
   const TITLE = '冬季親子活動｜一日小師傅';
   const ROLES = ['小小點燈師', '小小防滑檢查員'];
-  const MZ = 'Digital City 高雄民族店', CQ = 'Digital City 高雄澄清店';
+  const MZ = 'Digital City 高雄民族店', CQ = 'Digital City 高雄澄清店'; // CQ 只用來把舊示範資料的澄清店場次改成民族店（S124）
   // 8 場、每場 12 組（共 96 組）；示範報名數讓「剩 N 組」「已額滿，可候補」與總部活動成效都有數字（示範資料）
-  const SES = [[MZ, '2027-01-09 10:00', 9, 5], [MZ, '2027-01-09 14:00', 7, 4], [CQ, '2027-01-10 10:00', 10, 6], [MZ, '2027-01-16 10:00', 15, 0],
-    [CQ, '2027-01-17 10:00', 8, 0], [MZ, '2027-01-23 10:00', 6, 0], [CQ, '2027-01-23 14:00', 5, 0], [MZ, '2027-01-24 10:00', 4, 0]];
+  const SES = [[MZ, '2027-01-09 10:00', 9, 5], [MZ, '2027-01-09 14:00', 7, 4], [MZ, '2027-01-10 10:00', 10, 6], [MZ, '2027-01-16 10:00', 15, 0],
+    [MZ, '2027-01-17 10:00', 8, 0], [MZ, '2027-01-23 10:00', 6, 0], [MZ, '2027-01-23 14:00', 5, 0], [MZ, '2027-01-24 10:00', 4, 0]];
   const LET = 'ABCDEFGHIJK';
   const SEASON0 = '2027-01-01'; // 本季＝2027 Q1 起的場次；之前的場次是上季（2026 Q4）
   // 上季（2026 Q4）示範場次：id 9～11，讓總部「上一季」有資料；家人報名與門市報到只看本季場次
-  const PREV = [[MZ, '2026-10-17 10:00', 11, 10], [CQ, '2026-11-14 10:00', 10, 9], [MZ, '2026-12-05 14:00', 12, 11]];
+  const PREV = [[MZ, '2026-10-17 10:00', 11, 10], [MZ, '2026-11-14 10:00', 10, 9], [MZ, '2026-12-05 14:00', 12, 11]];
   const SURV = [5, 5, 4, 5, 5, 4, 5, 3, 5, 5];
   const BUNDLES = ['basic', 'two', 'b3'], BP = { basic: 3399, two: 5299, b3: 6799 };
   function seedKid() { seedList(SES, 0); }

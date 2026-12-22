@@ -120,6 +120,6 @@ test('權限：家人看不到別人的報名；門市店員只能幫自己門�
   await as(page, 'advisor2@example.com', '/jiujujia/consultant.html'); await page.waitForSelector('#nav [data-v="kid"]');
   const a = await page.evaluate(async () => { const f = (u, o) => fetch('/api' + u, Object.assign({ headers: { 'Content-Type': 'application/json', 'X-JJJ': '1' } }, o)).then(async x => ({ s: x.status, d: await x.json() }));
     const L = await f('/advisor/kid'); const x = await f('/advisor/kid/checkin', { method: 'POST', body: JSON.stringify({ session_id: 1, code: 'A01' }) }); return { stores: [...new Set(L.d.sessions.map(s => s.store_short))], x: x.s }; });
-  expect(a).toEqual({ stores: ['高雄澄清店'], x: 403 });
+  expect(a).toEqual({ stores: [], x: 403 }); // S124：一日小師傅場次全部在高雄民族店，澄清店店員看不到場次
   expect(errs).toEqual([]);
 });

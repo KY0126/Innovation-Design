@@ -40,8 +40,8 @@ test('總部活動成效：滿意度、帶動成交欄位、正取＋候補、�
   expect((await page.locator('[data-kidrows] [data-deal]').allInnerTexts()).some(t => /^\d+ 組｜\$[\d,]+$/.test(t))).toBe(true);
   // 門市篩選與季別一起生效
   await page.click('[data-ksn="prev"]');
-  await page.click('[data-kst]:has-text("澄清")');
-  await expect(page.locator('[data-kidkpi] .kpi').first().locator('.v')).toHaveText('1 場');
+  await page.click('[data-kst]:has-text("民族")'); // S124：場次全部在高雄民族店
+  await expect(page.locator('[data-kidkpi] .kpi').first().locator('.v')).toHaveText('3 場');
   expect(errs).toEqual([]);
 });
 
