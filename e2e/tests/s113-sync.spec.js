@@ -57,6 +57,8 @@ test('第一次開 Demo 用本機資料建 sandbox；配對碼加入另一台；
   await diff(A.page, '同步測試：A 寫入');
   await expect.poll(() => has(B.page, '同步測試：A 寫入'), { timeout: 10000 }).toBe(true);
   // B 收到「誰改了什麼」：A 的裝置、寫入的 /api 路徑
+  // S127：字型不擋畫面後 B 台開得更快，套用 A 的版本後可能還有一次上傳中（ing）；等最後一筆變成同步完成（ok）再檢查
+  await expect.poll(() => B.page.evaluate(() => { const e = window.__ev.filter(d => d.what.length && !d.mine).pop(); return e && e.state; }), { timeout: 10000 }).toBe('ok');
   const ev = await B.page.evaluate(() => window.__ev.filter(d => d.what.length && !d.mine).pop());
   expect(ev.state).toBe('ok'); expect(ev.dev).toMatch(/電腦/); expect(ev.who).not.toBe('');   // 用 /api/auth/login 登入（不經 App 畫面）也要有名字 expect(ev.what.join()).toMatch(/POST \/api\/tech\/orders\/\d+\/diffs/);
   expect(await B.page.evaluate(() => window.JJJSYNC.pairJoin('000000').then(() => 'ok', e => e.code))).toBe('code');
