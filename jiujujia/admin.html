@@ -1388,7 +1388,7 @@ TABS.splice(TABS.findIndex(t=>t[0]==='pkp')+1,0,['ref','推薦碼',0]);GROUPS[2]
 // ===== S61 冬季親子活動（12/13 使用者確認示意 S61 v3 ④⑤）：活動成效即時計算（store12.js）、夥伴費率表（公開版，金額待議定） =====
 TABS.splice(TABS.findIndex(t=>t[0]==='ref')+1,0,['kidkpi','活動成效',0],['ptier','夥伴費率表',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ref')+1,0,'kidkpi','ptier');LIVE.push('kidkpi');
 // ===== 12/14 店頭商品卡列印（shelf.js）：門市貼在展示架的商品小卡，QR 連到 app.html#p=sku&s=門市 =====
-TABS.splice(TABS.findIndex(t=>t[0]==='ptier')+1,0,['shelf','店頭商品卡列印',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ptier')+1,0,'shelf');if(window.JJJSHELF)JJJSHELF.rerender=hqRender;V.shelf=()=>window.JJJSHELF?JJJSHELF.view():'<div class="panel pb c-mu">載入中…</div>';
+TABS.splice(TABS.findIndex(t=>t[0]==='ptier')+1,0,['shelf','店頭商品卡列印',0]);GROUPS[2][1].splice(GROUPS[2][1].indexOf('ptier')+1,0,'shelf');V.shelf=()=>window.JJJSHELF?JJJSHELF.view():'<div class="panel pb c-mu">載入中…</div>';
 V.svc=()=>{const D=LD.svc,F=LD.fdocs||{};if(!D)return '<div class="panel pb c-mu">載入中…</div>';
  const O=D.orders.filter(o=>o.kind!=='ask'),Q=D.orders.filter(o=>o.kind==='ask'),bd=s=>`<span class="badge ${/已完工|已回覆|已同意/.test(s)?'c-ok':/待|等/.test(s)?'c-am':'c-bl'}">${esc(s)}</span>`;
  const EL=(F.upgrades||[]).map(x=>[x.household,'方案升級（安心方案）',x.status]).concat((F.consents||[]).map(x=>[x.household,x.item,x.status]));
@@ -1483,7 +1483,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#shell'))closeAll()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 shellBell()})();
 window.JJJADMX={V,TABS,GROUPS,SUB,PARENT,NAVN,LD,LIVE,MIXED,api,esc,toast,hqRender,liveRender,loadLive,SHORT,stBadge,LIVEH,nav,get me(){return ME},get cur(){return cur},go:t=>{cur=t;location.hash=t;liveRender()}};
-let ADMI=false;const admInit=()=>{if(!ADMI&&window.ADM80&&ADM80.init){ADMI=true;ADM80.init(window.JJJADMX)}};admInit();JJJLAZYMAP.on={'xpdesk.js':admInit}; // 原本就在這裡接上：後台頁面程式（到 xpdesk.js 為止）到齊、導覽與建議卡之前
+let ADMI=false;const admInit=()=>{if(!ADMI&&window.ADM80&&ADM80.init){ADMI=true;ADM80.init(window.JJJADMX)}};admInit();const shelfOn=()=>{if(window.JJJSHELF)JJJSHELF.rerender=hqRender};shelfOn();JJJLAZYMAP.on={'xpdesk.js':admInit,'shelf.js':shelfOn}; // 原本就在這裡接上：後台頁面程式（到 xpdesk.js 為止）到齊、導覽與建議卡之前
 async function admReady(){if(ADMI)return;await JJJLAZY.wait();admInit()} // S128：後台頁面程式到齊才進後台
 authStart();
 })();

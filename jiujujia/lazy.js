@@ -171,7 +171,7 @@
   }
 
   if (eager) { // 照原順序一次載完：每一段標記後面叫一次 here()，把前面還沒寫的補成一般程式
-    W.JJJLAZY = { eager, page: () => true, wait: () => Promise.resolve(), all: () => Promise.resolve(), here: () => D.querySelectorAll('script[type="jjj/lazy"]:not([data-w])').forEach(s => { s.dataset.w = 1; if (!(W.JJJ_LIVE && s.dataset.demo)) D.write('<script src="' + s.getAttribute('src') + '"><\/script>'); }), start() { this.done = true; W.dispatchEvent(new Event('jjjlazy')); } };
+    W.JJJLAZY = { eager, page: () => true, wait: () => Promise.resolve(), all: () => Promise.resolve(), here: () => D.querySelectorAll('script[type="jjj/lazy"]:not([data-w])').forEach(s => { s.dataset.w = 1; if (!(W.JJJ_LIVE && s.dataset.only)) D.write('<script src="' + s.getAttribute('src') + '"><\/script>'); }), start() { this.done = true; W.dispatchEvent(new Event('jjjlazy')); } };
     return;
   }
   track();

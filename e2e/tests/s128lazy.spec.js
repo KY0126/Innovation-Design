@@ -55,12 +55,24 @@ test('載入順序跟原本一樣：補畫、樣式、每頁的畫面程式都�
 });
 // 亂點：一打開就開始隨機點、連點、返回、切分頁；不能有錯誤、每一步都要有畫面
 const AWAY = '#webDemo,#ends,[data-a="logout"],[href],[data-goapp],[data-svreset],input[type=file],#jgS';
+// 點到導覽時，換示範時間會重新整理頁面（store11.js，原本就這樣）：等開好接著點完剩下的次數
 async function monkey(page, root, steps, seed) {
+  const all = { empty: [], log: [] }; let left = steps;
+  for (let k = 0; left > 0 && k < 6; k++) {
+    const from = left; let r = null;
+    try { r = await round(page, root, left, seed + k); } catch (e) { if (!/context was destroyed|navigation/.test(e.message)) throw e; await page.waitForLoadState('load'); await page.waitForFunction(() => !window.JJJ || !['boot', 'login'].includes(JJJ.S.stack[0]), null, { timeout: 15000 }); }
+    if (r) { all.empty.push(...r.empty); all.log.push(...r.log); left = 0; } else { left = from - await page.evaluate(() => +sessionStorage.getItem('mk') || 0); all.log.push('（重新整理）'); }
+  }
+  expect(left, '重新整理太多次，沒點完').toBeLessThanOrEqual(0);
+  return all;
+}
+async function round(page, root, steps, seed) {
   return page.evaluate(async ([root, steps, seed, AWAY]) => {
     let s = seed; const rnd = n => { s = (s * 16807) % 2147483647; return s % n; }; const log = [];
     const seen = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.disabled; };
     const empty = [];
     for (let i = 0; i < steps; i++) {
+      sessionStorage.setItem('mk', i + 1);
       const L = [...document.querySelectorAll(root.split(',').map(r => r + ' button,' + r + ' [data-go],' + r + ' [data-tab]').join(','))].filter(e => seen(e) && !e.closest(AWAY));
       if (L.length) { const e = L[rnd(L.length)], k = rnd(10) === 0 ? 5 : 1; log.push((e.dataset.go || e.dataset.a || e.dataset.tab || e.className || e.textContent || '').slice(0, 24) + (k > 1 ? '×' + k : '')); window.__last = log.slice(-6).join(' › '); for (let j = 0; j < k; j++) if (e.isConnected) e.click(); }
       if (window.JJJ && rnd(12) === 0) { const b = document.querySelector('#view .back,#view .tb-back'); if (b) b.click(); }
