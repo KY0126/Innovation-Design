@@ -82,19 +82,31 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
   }
   // 其他分頁改了資料庫時，backend.js 會整個換掉資料庫；每次處理前確認這幾張表都在
   const EXT = []; // 其他工作包登記的資料表：[檢查用表名, 建表 SQL, 種子資料函式]
+  // S126：每個 API 呼叫前都要查 30 幾張表在不在（冷開約 1.7 秒）；同一個資料庫查過就記住；其他分頁換掉資料庫（w.db 會換新）或新登記資料表時才重查
+  let okW = null, okN = -1;
   function ensure() {
+    const w0 = W(); if (w0 && w0.db === okW && EXT.length === okN) return;
     if (!one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='assessment_drafts'") || !one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='case_lifecycle'")) W().exec(SCHEMA);
     for (const [t, sql, seed] of EXT) if (!one0("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='" + t + "'")) { W().exec(sql); if (seed) seed(); persist(); }
+    okW = W().db; okN = EXT.length;
   }
   function one0(sql) { try { return W().prepare(sql).get(); } catch (e) { return null; } }
   function all(sql, args = []) { return W().prepare(sql).all(...args); }
   function one(sql, args = []) { return W().prepare(sql).get(...args); }
   function run(sql, args = []) { return W().prepare(sql).run(...args); }
-  function persist() {
-    const b = W().exportBytes(); let s = '';
+  // S126（12/22）：開啟時 20 幾個模組各存一次整個資料庫（約 530 KB，冷開 33 次），是開啟卡頓的主因。
+  // 改成「標記要存」，0.25 秒內的多次存檔合併成一次；離開頁面、切到背景時立刻存，不會漏資料。
+  let pend = 0;
+  function flush() {
+    if (!pend) return; pend = 0; clearTimeout(flush.t);
+    const w = W(); if (!w) return;
+    const b = w.exportBytes(); let s = '';
     for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
     try { localStorage.setItem(DBKEY, btoa(s)); } catch (e) {}
   }
+  function persist() { if (pend) return; pend = 1; flush.t = setTimeout(flush, 250); }
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
   // 舊版存在瀏覽器的資料，第一次載入時搬進資料庫，之後刪掉
   function migrate() {
