@@ -212,24 +212,28 @@
   const POSTXT = { light: '牆邊離地 30 公分', mat: '浴室門外地面', rail: '床頭旁牆面，離地約 75 公分', btn: '床頭伸手按得到', A: '走道清空', B: '電線沿牆收好、地墊移走' };
   const ITEMS = () => [...PRODS.map(x => x[0]), 'A', 'B'];
   const iname = k => SELF[k] ? SELF[k] : pname(k);
+  // 自己拍的照片沒有座標：照「位置類型」放預設建議位置（1152×864 座標，示意），自己就能做的只寫文字
+  const DEFBOX = { light: [430, 650, 495, 735], mat: [480, 690, 840, 840], rail: [380, 330, 450, 560], btn: [600, 500, 670, 565] };
+  const boxesFor = k => { if (shotOf(k).demo) return boxesOf(k); const seen = {}; return boxesOf(k).filter(b => DEFBOX[b[5]] && !seen[b[5]] && (seen[b[5]] = 1)).map(b => [...DEFBOX[b[5]], b[4], b[5]]); };
+  const afterOf = k => shotOf(k).demo ? pic(k, 1) : shotOf(k).url;
   const shotOf = k => { const p = ST().photos[k]; return p && p.url ? p : { url: pic(k, 0), demo: 1 }; };
   const jjSay = (k, bx) => {
     const L = labels(bx); if (!L.length) return `${POS[k]}目前沒有選要改的項目；下面點商品就會加入。`;
     const n = bx.filter(b => b[5] === 'light').length;
-    return `${POS[k]}建議：${L.map((t, i) => circN(i) + ' ' + t).join('、')}。${n ? `感應夜燈 ${n} 顆裝在${POSTXT.light}，半夜走過自動亮。` : ''}${shotOf(k).demo ? '黃框是建議位置。' : '你拍的照片沒有座標，位置寫在下面。'}`;
+    return `${POS[k]}建議：${L.map((t, i) => circN(i) + ' ' + t).join('、')}。${n ? `感應夜燈 ${n} 顆裝在${POSTXT.light}，半夜走過自動亮。` : ''}${shotOf(k).demo ? '黃框是建議位置。' : '黃框是依位置類型放的建議位置（示意），實際位置寫在下面，師傅到府會再確認。'}`;
   };
   V.s70f = () => {
     if (!(S.hh && S.hh.assessment)) { ensure('f').then(() => { if (S.stack[S.stack.length - 1] === 's70f') render(); }); return `${head()}${steps(4)}<div class="scroll s70sc"><div class="s70card s70lab">揪揪整理中…</div></div>`; }
     const s = ST(); if (!SHOTS.some(x => x[0] === s.pp)) s.pp = 'c';
-    const k = s.pp, sh = shotOf(k), bx = boxesOf(k), sel = SEL(), p = S.cmp70 == null ? 30 : S.cmp70;
+    const k = s.pp, sh = shotOf(k), bx = boxesOf(k), bxs = boxesFor(k), sel = SEL(), p = S.cmp70 == null ? 30 : S.cmp70;
     const thumbs = SHOTS.map(([x, n], i) => `<button type="button" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}" data-s70="pp|${x}"><img src="${shotOf(x).url}" alt=""><span>${i + 1} ${n}</span></button>`).join('');
-    const boxes = sh.demo ? bx.map(([x0, y0, x1, y1, t], i) => `<span class="s70yb" style="left:${(x0 / 11.52).toFixed(2)}%;top:${(y0 / 8.64).toFixed(2)}%;width:${((x1 - x0) / 11.52).toFixed(2)}%;height:${((y1 - y0) / 8.64).toFixed(2)}%" title="${esc(t)}"></span>`).join('') : '';
+    const boxes = bxs.map(([x0, y0, x1, y1, t], i) => `<span class="s70yb" style="left:${(x0 / 11.52).toFixed(2)}%;top:${(y0 / 8.64).toFixed(2)}%;width:${((x1 - x0) / 11.52).toFixed(2)}%;height:${((y1 - y0) / 8.64).toFixed(2)}%" title="${esc(t)}"></span>`).join('');
     const txtPos = !sh.demo && bx.length ? `<div class="s70pos">${labels(bx).map((t, i) => { const b = bx.find(z => z[4] === t); return `<div><span class="s70c s d">${i + 1}</span>${esc(t)}：${esc(POSTXT[b[5]] || '')}</div>`; }).join('')}</div>` : '';
     const chips = ITEMS().map(x => { const pr = prod(x), on = !!sel[x]; return `<button type="button" class="s70it ${on ? 'on' : ''}" aria-pressed="${on}" data-s70="sel|${x}">${SELF[x] ? `<span class="s70c s" style="background:#4a4347;border-color:#4a4347;color:#fff">${x}</span>` : `<img src="${pr.img}" alt="">`}<span>${esc(SELF[x] ? (x === 'A' ? '雜物收走' : '電線地墊收好') : x === 'btn' ? '床邊呼叫鈴' : pname(x))}${x === 'light' && qtyOf(x) > 1 ? ' ×' + qtyOf(x) : ''}</span></button>`; }).join('');
     return `${head()}${steps(4)}${subs(0)}<div class="scroll s70sc">
       <div class="s70card" style="padding:10px 12px"><div class="s70lab" style="margin:0 0 6px">你拍的 3 個位置｜點一張換位置</div><div class="s70th" role="group" aria-label="換位置">${thumbs}</div>
         <div class="cmp" id="cmp_s70p"><div class="cmpw s70big" style="--p:${p}%"><img src="${sh.url}" alt="${POS[k]}改善前（你拍的）">
-          <div class="cmpa"><img src="${pic(k, 1)}" alt="${POS[k]}裝好後">${boxes}</div><div class="cmph"><span>‹ ›</span></div><span class="cmpt l">改善前${sh.demo ? '' : '（你拍的）'}</span><span class="cmpt r">${sh.demo ? '建議位置' : '裝好後'}</span><span class="s70wm">示意圖・以師傅丈量為準</span>
+          <div class="cmpa"><img src="${afterOf(k)}" alt="${POS[k]}裝好後（示意）">${boxes}</div><div class="cmph"><span>‹ ›</span></div><span class="cmpt l">改善前${sh.demo ? '' : '（你拍的）'}</span><span class="cmpt r">${sh.demo ? '建議位置' : '建議位置（示意）'}</span><span class="s70wm">示意圖・以師傅丈量為準</span>
           <input type="range" min="0" max="100" value="${p}" data-s70r="1" aria-label="左右滑動，比較${POS[k]}改善前與裝好後"></div></div>${txtPos}
         <div class="s70lab" style="margin:10px 0 4px">要裝哪些｜點一下加入或拿掉</div><div class="s70its">${chips}</div>
         <div class="s70lk2"><button type="button" class="s70lk" data-s70="more">${s.more ? '收起商品細節 ︿' : '看數量、規格、放進我家 ›'}</button><button type="button" class="s70lk" data-go="eshop">看更多商品 ›</button></div>
@@ -249,7 +253,8 @@
   const W = 1280, IH = 960, SUBH = 132, H = IH + SUBH, T_INTRO = 2, T_SEG = 6.4, T_OUT = 2.2, T_ALL = T_INTRO + 4 * T_SEG + T_OUT, RED = '#D0003B';
   const P_DARK0 = [1.1, 1.7], P_WIPE = [2.4, 3.3], P_BOX = 3.3, P_DARK1 = [4.7, 5.3];
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  const VS = { t: 0, playing: false, last: 0, raf: 0, imgs: null, cv: null, rec: null, still: false, ov: null };
+  const VS = { t: 0, playing: false, last: 0, raf: 0, imgs: null, cv: null, rec: null, still: false, ov: null, by: {} };
+  const imgOf = u => { let im = VS.by[u]; if (!im) { im = VS.by[u] = new Image(); im.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; im.src = u; } return im; };
   const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const loadImgs = () => { if (VS.imgs) return; VS.imgs = {}; Object.keys(POS).forEach(k => [0, 1].forEach(a => { const im = new Image(); im.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; im.src = pic(k, a); VS.imgs[k + a] = im; })); VS.jj = new Image(); VS.jj.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; VS.jj.src = 'home/jiujiu_ai.png'; };
@@ -276,14 +281,14 @@
     const cv = VS.cv; if (!cv) return; const g = cv.getContext('2d'), SC = cv.width / W, t = VS.t, L = lay(t); g.setTransform(SC, 0, 0, SC, 0, 0); g.globalCompositeOperation = 'source-over';
     if (L.k === 'in') { card(g, [[hn() + '｜改善前後走一趟', 60, '#2b2b2b'], ['從床邊走到浴室，白天和晚上都看一次', 38, '#6f676c']]); if (L.lt < 0.4) { g.fillStyle = `rgba(255,255,255,${1 - L.lt / 0.4})`; g.fillRect(0, 0, W, H); } return; }
     if (L.k === 'out') { card(g, [['示意影片', 56, '#2b2b2b'], ['實際位置與尺寸以師傅到府複量為準', 36, '#6f676c'], ['預約門市，請店員報價', 44, RED]]); return; }
-    const k = VID[L.si][0], bx = boxesOf(k), lt = L.lt, lights = bx.filter(b => b[5] === 'light');
-    const draw = (im, x0, x1) => { if (!im || !im.complete || !im.naturalWidth) return; g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, IH); g.clip(); g.drawImage(im, 0, 0, W, IH); g.restore(); };
+    const k = VID[L.si][0], bx = boxesFor(k), lt = L.lt, lights = bx.filter(b => b[5] === 'light');
+    const draw = (im, x0, x1) => { if (!im || !im.complete || !im.naturalWidth) return; g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, IH); g.clip(); const r = Math.max(W / im.naturalWidth, IH / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (IH - h) / 2, w, h); g.restore(); };
     g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
     const wipe = ease(P_WIPE[0], P_WIPE[1], lt), x = Math.round(W * wipe), n0 = lt < P_WIPE[0] ? ease(P_DARK0[0], P_DARK0[1], lt) : 0, n1 = ease(P_DARK1[0], P_DARK1[1], lt);
     // 擦拭時：左邊是改善前晚上、右邊是改善後白天
-    draw(VS.imgs[k + 0], x, W); if (lt >= P_WIPE[0] && x < W) { g.save(); g.beginPath(); g.rect(x, 0, W - x, IH); g.clip(); night(g, 1, []); g.restore(); }
+    draw(imgOf(shotOf(k).url), x, W); if (lt >= P_WIPE[0] && x < W) { g.save(); g.beginPath(); g.rect(x, 0, W - x, IH); g.clip(); night(g, 1, []); g.restore(); }
     if (lt < P_WIPE[0]) night(g, n0, []);
-    if (x > 0) { draw(VS.imgs[k + 1], 0, x); if (n1 > 0) night(g, n1, lights); }
+    if (x > 0) { draw(imgOf(afterOf(k)), 0, x); if (n1 > 0) night(g, n1, lights); }
     if (x > 0 && x < W) { g.fillStyle = '#fff'; g.fillRect(x - 3, 0, 6, IH); }
     if (lt >= P_BOX) {
       const kk = Math.min(bx.length, 1 + Math.floor((lt - P_BOX) / 0.4)), order = labels(bx), sx = W / 1152, sy = IH / 864, placed = [], drawn = {};
@@ -301,6 +306,7 @@
     const wiping = lt >= P_WIPE[0] && lt < P_WIPE[1];
     if (wiping) { pill(g, '改善後', 22, 22, RED, '#fff'); pill(g, '改善前', W - 22, 22, 'rgba(60,55,58,.85)', '#fff', true); }
     else pill(g, after ? '改善後' : '改善前', 22, 22, after ? RED : 'rgba(60,55,58,.85)', '#fff');
+    if (!shotOf(k).demo) pill(g, '你拍的照片・位置示意', 22, 90, 'rgba(0,0,0,.6)', '#FFD43B');
     if (!wiping) pill(g, isN ? '🌙 晚上關燈' : '☀️ 白天', W - 22, IH - 78, 'rgba(0,0,0,.6)', isN ? '#ffe08a' : '#fff', true);
     g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, W, 8); g.fillStyle = RED; g.fillRect(0, 0, W * ((L.si + lt / T_SEG) / 4), 8);
     // 字幕條
@@ -539,7 +545,7 @@ body:has(.s70bar) #jgOpen,body:has(.s70bar) #webDemo{bottom:96px!important;top:a
 .s70loc i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#736b70;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}.s70loc .on{border-color:#D4003C;color:#D4003C;background:#fff5f8}.s70loc .on i{background:#D4003C}
 .s70th{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.s70th button{position:relative;border:2px solid transparent;border-radius:9px;padding:0;overflow:hidden;background:#eee;cursor:pointer;margin:0;min-height:44px}.s70th button.on{border-color:#D4003C}.s70th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.s70th span{position:absolute;left:4px;bottom:4px;background:rgba(255,255,255,.9);border-radius:6px;font-size:12px;padding:1px 6px;color:#2b2b2b}
 .s70big{aspect-ratio:4/3}.s70big>img,.s70big .cmpa>img{position:absolute;inset:0;width:100%!important;height:100%;object-fit:cover}.s70yb{position:absolute;border:3px solid #FFD43B;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
-.s70wm{position:absolute;right:8px;bottom:8px;font-size:11.5px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 8px;pointer-events:none}.s70big .cmph span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#D4003C;font-weight:900;font-size:13px;line-height:34px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.s70wm{position:absolute;right:8px;top:40px;font-size:11.5px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 8px;pointer-events:none}.s70big .cmph span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#D4003C;font-weight:900;font-size:13px;line-height:34px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .s70pos{margin-top:6px;font-size:13px;line-height:1.7}.s70pos .s70c{margin-right:6px}
 .s70its{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.s70it{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid #e4dfe1;border-radius:10px;background:#fff;padding:6px 4px;font:inherit;font-size:12.5px;color:#2b2b2b;cursor:pointer;margin:0;min-height:44px;text-align:center}.s70it img{width:44px;height:34px;object-fit:contain}.s70it.on{border-color:#D4003C;background:#fff8fa;color:#D4003C;font-weight:700}
 .s70lk2{display:flex;justify-content:space-between;margin-top:6px}
