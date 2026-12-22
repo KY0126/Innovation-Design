@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<script>/* S128：資料庫引擎最大（330 KB）又一定要用，一開始就下載，不排在功能程式後面（實用版不用） */if(!/[?&]mode=live/.test(location.search))[['script','sql-wasm.js'],['fetch','sql-wasm.wasm']].forEach(function(x){var l=document.createElement('link');l.rel='preload';l.as=x[0];if(x[0]==='fetch')l.crossOrigin='anonymous';l.href='vendor/sqljs-1.17.0/'+x[1]+'?v=1.17.0';document.head.appendChild(l)})</script>
 <script src="g20.js?v=20261219g20"></script><script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
 <script src="backend.js?v=20261222sw"></script>
 <script src="store.js?v=20261223tx"></script><script src="store2.js?v=20261221ac"></script><script src="jiujiu-kb.js?v=20261222mz"></script><script src="store3.js?v=20261217s96b"></script><script src="store4.js?v=20261218s106"></script><script src="store5.js?v=20261220cp1"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261217m198"></script>
@@ -1510,6 +1511,6 @@ addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
  let lt=0;new MutationObserver(()=>{if(!lt)lt=setTimeout(()=>{lt=0;lab()},200)}).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
 </script>
 <script type="jjj/lazy" src="s85.js?v=20261221noeq"></script><script>JJJLAZY.here()</script>
-<script>JJJLAZY.start();addEventListener('load',()=>setTimeout(()=>JJJLAZY.preload&&JJJLAZY.preload(),300))</script>
+<script>JJJLAZY.start();/* 登入頁出來（資料庫建好）再背景預載 */if(JJJLAZY.preload)(window.JJJSTORE?JJJSTORE.start():Promise.resolve()).catch(()=>{}).then(()=>setTimeout(()=>JJJLAZY.preload(),500))</script>
 </body>
 </html>

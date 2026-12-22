@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
+<script>/* S128：資料庫引擎最大（330 KB）又一定要用，一開始就下載，不排在功能程式後面（實用版不用） */if(!/[?&]mode=live/.test(location.search))[['script','sql-wasm.js'],['fetch','sql-wasm.wasm']].forEach(function(x){var l=document.createElement('link');l.rel='preload';l.as=x[0];if(x[0]==='fetch')l.crossOrigin='anonymous';l.href='vendor/sqljs-1.17.0/'+x[1]+'?v=1.17.0';document.head.appendChild(l)})</script>
 <meta name="theme-color" content="#D4003C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2030,10 +2031,13 @@ window.JJJDOCK=function(view){const vb=view.getBoundingClientRect(),all=[...view
 <script type="jjj/lazy" src="tk80.js?v=20261216s80"></script><script>JJJLAZY.here()</script><script src="tb80.js?v=20261217s93"></script><script type="jjj/lazy" src="ck80.js?v=20261217s96b"></script><script>JJJLAZY.here()</script>
 <script>JJJLAZY.start()</script>
 <script>/* S126：進度依各段程式大小（backend.js 約占四成）；程式都載完 → 換成首頁骨架，等畫面 0.35 秒沒有再變（最多 1.5 秒）再一次拿掉；並註冊離線快取 */
-(function(){var sp=document.getElementById('jjjSp');if(sp){jjjSp(100);sp.classList.add('k');var v=document.getElementById('view'),t,cap,gone=0;
-function done(){if(gone)return;gone=1;/* S128：首頁顯示完，背景預載其他頁的程式 */if(JJJLAZY.preload)JJJLAZY.preload();clearInterval(window.jjjSpTm);clearTimeout(t);clearTimeout(cap);if(mo)mo.disconnect();sp.classList.add('out');setTimeout(function(){sp.remove()},300)}
+(function(){
+// S128：第一個畫面真的出來（不是開機中）再過 0.5 秒，才在背景預載其他頁的程式，免得跟資料庫搶網路；最多等 20 秒
+function bgLoad(n){var A=window.JJJAPP;if(!JJJLAZY.preload)return;if(n<100&&A&&A.S.stack[0]==='boot')return setTimeout(bgLoad,200,n+1);setTimeout(function(){JJJLAZY.preload()},500)}
+var sp=document.getElementById('jjjSp');if(sp){jjjSp(100);sp.classList.add('k');var v=document.getElementById('view'),t,cap,gone=0;
+function done(){if(gone)return;gone=1;bgLoad(0);clearInterval(window.jjjSpTm);clearTimeout(t);clearTimeout(cap);if(mo)mo.disconnect();sp.classList.add('out');setTimeout(function(){sp.remove()},300)}
 var mo=v&&window.MutationObserver?new MutationObserver(function(){clearTimeout(t);t=setTimeout(done,350)}):null;if(mo)mo.observe(v,{childList:true,subtree:true});
-t=setTimeout(done,350);cap=setTimeout(done,1500)}else if(JJJLAZY.preload)JJJLAZY.preload();
+t=setTimeout(done,350);cap=setTimeout(done,1500)}else bgLoad(0);
 try{if('serviceWorker' in navigator&&((location.protocol==='https:'&&!navigator.webdriver)||localStorage.getItem('jjj_sw_test')))navigator.serviceWorker.register('sw.js?v=20261222sp',{updateViaCache:'none'}).catch(function(){})}catch(e){}})();
 </script>
 </body>
