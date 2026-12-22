@@ -30,7 +30,8 @@ for (const [email, ids] of [['manager@example.com', ['hq', 'hqOps', 'hqWish', 'h
 test('手機寬度：門市店員的選功能卡維持直的', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/jiujujia/consultant.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('jjj_s98w', '1'); }); await page.goto('/jiujujia/consultant.html');
+  // S127：consultant.html 沒登入會自己轉去 admin.html；字型不擋畫面後轉得更快，先在不會轉頁的首頁清資料，避免 evaluate 撞上轉頁
+  await page.goto('/index.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('jjj_s98w', '1'); }); await page.goto('/jiujujia/consultant.html');
   await page.locator('#gate [data-demo="advisor@example.com"]').first().click({ force: true });
   await expect(page.locator('#jgC .jg-cd')).toHaveCount(4, { timeout: 15_000 });
   await expect(page.locator('#jgCol.jg-wide')).toHaveCount(0);
