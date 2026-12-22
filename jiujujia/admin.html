@@ -10,7 +10,7 @@
 <title>揪居家｜企業營運資訊平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet"></noscript><!-- S127：字型不擋畫面，先用手機內建字，下載完再換 -->
 <style>
 :root{--brand:#D4003C;--ink:#3D3A40;--muted:#6F6670;--line:#E7E2E4;--bg:#F6F4F2;--card:#FFFFFF;--head:#F8F9FB;--ok:#2E9E5B;--amber:#B04A6A;--blue:#A3002E;--side:#3D3A40;--sideink:#C9CED6;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -707,7 +707,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const o=R.out[month-1];const nightBoost=(hour<6||hour>=22)?1.6:0.7;
  evAcc+=dt*(o.ev/30/24)*40/60*nightBoost*12; if(evAcc>=1){evAcc=0;addLog(Math.random()<v.fine/100?'fine':'wake')}
  woAcc+=dt;if(woAcc>2){woAcc=0;document.getElementById('wo').innerHTML=wos(o);document.getElementById('upd').textContent=`${pad(Math.floor(clock/60))}:${pad(Math.floor(clock%60))}`}
- requestAnimationFrame(loop)}
+ nextLoop()}
+// S127：營運地圖的時鐘與車子動畫只在地圖看得到時跑；看不到（登入畫面、其他頁、切到背景）就每 0.5 秒看一次要不要恢復
+function nextLoop(){const c=document.getElementById('clk');if(document.hidden||!c||!c.offsetParent){setTimeout(()=>{last=performance.now();nextLoop()},500)}else requestAnimationFrame(loop)}
 document.getElementById('step').onclick=()=>{month=month>=18?1:month+1;render()};
 document.getElementById('reset').onclick=()=>{month=1;stop();render()};
 const pb=document.getElementById('play');
@@ -720,7 +722,7 @@ const dr=document.getElementById('drawer');
 document.getElementById('openP').onclick=()=>{dr.classList.add('open');dr.setAttribute('aria-hidden','false')};
 document.getElementById('closeP').onclick=()=>{dr.classList.remove('open');dr.setAttribute('aria-hidden','true')};
 /*opsinit*/render();document.getElementById('upd').textContent='14:00';
-if(reduce){tickVans(0,14)}else requestAnimationFrame(loop);
+if(reduce){tickVans(0,14)}else nextLoop();
 
 
 
@@ -1502,7 +1504,8 @@ addEventListener('scroll',()=>{if(!pinned)hide()},true)})();</script>
  btn&&btn.addEventListener('click',()=>set(true));document.getElementById('navX').addEventListener('click',()=>set(false));document.getElementById('navScrim').addEventListener('click',()=>set(false));
  document.getElementById('side').addEventListener('click',e=>{if(e.target.closest('#nav button,#nav a'))set(false)});
  const lab=()=>document.querySelectorAll('.body table').forEach(t=>{const H=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!H.length)return;t.classList.add('mcard');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(H[i]&&!td.dataset.l)td.dataset.l=H[i]}))});
- new MutationObserver(lab).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
+ // S127：畫面每變一次就重掃全部表格太重 → 合併成 0.2 秒掃一次
+ let lt=0;new MutationObserver(()=>{if(!lt)lt=setTimeout(()=>{lt=0;lab()},200)}).observe(document.querySelector('.body'),{childList:true,subtree:true});})();
 </script>
 <script src="s85.js?v=20261221noeq"></script>
 </body>

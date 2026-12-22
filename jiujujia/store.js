@@ -74,10 +74,11 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
   updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );`;
 
-  let ready = null;
+  let ready = null, inTx = 0;
   function W() { return globalThis.__DBW; }
   function start() {
-    if (!ready) ready = window.JJJWEB.start().then(() => { ensure(); migrate(); persist(); });
+    // S127：第一次開啟要建 30 幾張表與示範資料；包成一筆交易，SQLite 不用每行各存一次
+    if (!ready) ready = window.JJJWEB.start().then(() => { try { W().exec('BEGIN'); inTx = 1; } catch (e) {} try { ensure(); migrate(); } finally { if (inTx) { inTx = 0; try { W().exec('COMMIT'); } catch (e) {} } } persist(); });
     return ready;
   }
   // 其他分頁改了資料庫時，backend.js 會整個換掉資料庫；每次處理前確認這幾張表都在
@@ -93,7 +94,8 @@ CREATE TABLE IF NOT EXISTS case_lifecycle (
   function one0(sql) { try { return W().prepare(sql).get(); } catch (e) { return null; } }
   function all(sql, args = []) { return W().prepare(sql).all(...args); }
   function one(sql, args = []) { return W().prepare(sql).get(...args); }
-  function run(sql, args = []) { return W().prepare(sql).run(...args); }
+  // S127：交易中不能改 foreign_keys（store2 改 users 表要先關）；遇到就先結束交易、改完再開
+  function run(sql, args = []) { if (inTx && /^\s*PRAGMA\s+foreign_keys/i.test(sql)) { W().exec('COMMIT'); W().exec(sql); W().exec('BEGIN'); return { changes: 0 }; } return W().prepare(sql).run(...args); }
   // S126（12/22）：開啟時 20 幾個模組各存一次整個資料庫（約 530 KB，冷開 33 次），是開啟卡頓的主因。
   // 改成「標記要存」，0.25 秒內的多次存檔合併成一次；離開頁面、切到背景時立刻存，不會漏資料。
   let pend = 0;
