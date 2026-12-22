@@ -1860,7 +1860,7 @@ document.getElementById('view').addEventListener('click',e=>{
  if(t.dataset.orig){toast('「'+t.dataset.orig+'」維持全國電子 App 原功能');return}
  if(t.dataset.hpd){S.hpd=t.dataset.hpd;rr();return}
  if(t.dataset.snav){const n=t.dataset.snav;S.stack=[n];render();if(LOAD[n])LOAD[n]().then(()=>{if(S.stack[S.stack.length-1]===n)render()}).catch(e=>toast(e.message));return}
- if(t.dataset.nav){const n=t.dataset.nav;if(!S.me&&S.guest&&n!=='home'){S.guestWant=n==='m1'?'m1':null;guestSheet(n==='m1'?'登入後就能看會員中心':'登入後就能使用這個功能');return}if(n==='home'||n==='m1'){S.stack=[n];render();if(n==='m1'&&LOAD.m1)LOAD.m1().then(()=>{if(S.stack[S.stack.length-1]==='m1')render()}).catch(()=>{})}else if(n==='cart'){S.stack=['shop'];render();if(LOAD.shop)LOAD.shop().then(render).catch(()=>{})}else toast('此分頁維持原 App 功能');return}
+ if(t.dataset.nav){const n=t.dataset.nav;if(!S.me&&S.guest&&n!=='home'){S.guestWant=n==='m1'?'m1':null;guestSheet(n==='m1'?'登入後就能看會員中心':'登入後就能使用這個功能');return}if(S.me&&!S.hh&&(n==='home'||n==='m1')){enter().catch(e=>toast(e.message));return}if(n==='home'||n==='m1'){S.stack=[n];render();if(n==='m1'&&LOAD.m1)LOAD.m1().then(()=>{if(S.stack[S.stack.length-1]==='m1')render()}).catch(()=>{})}else if(n==='cart'){S.stack=['shop'];render();if(LOAD.shop)LOAD.shop().then(render).catch(()=>{})}else toast('此分頁維持原 App 功能');return}
  if(t.dataset.req){sendReq(t.dataset.req);return}
  if(t.dataset.ans){S.ans[Q[S.qi||0].k]=t.dataset.ans;saveDraft();render();return}
  if(t.dataset.outlet!==undefined){S.meas.outlets=t.dataset.outlet;saveDraft();render();return}
