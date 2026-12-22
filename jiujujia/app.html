@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>揪居家｜消費者端 APP</title>
-<script>/* S128：資料庫引擎最大（330 KB）又一定要用，一開始就下載，不排在功能程式後面（實用版不用） */if(!/[?&]mode=live/.test(location.search))[['script','sql-wasm.js'],['fetch','sql-wasm.wasm']].forEach(function(x){var l=document.createElement('link');l.rel='preload';l.as=x[0];if(x[0]==='fetch')l.crossOrigin='anonymous';l.href='vendor/sqljs-1.17.0/'+x[1]+'?v=1.17.0';document.head.appendChild(l)})</script>
 <meta name="theme-color" content="#D4003C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -455,15 +454,16 @@ body.noDemo #webDemo{display:none!important}
 <script>window.jjjSp=function(n){var b=document.querySelector('#jjjSp .bar i'),t=document.getElementById('jjjSpT');if(b)b.style.width=n+'%';if(t)t.textContent='載入中 '+n+'%'};jjjSp(1);(function(){var L=['5 分鐘居家診斷，爸媽家哪裡危險一眼看懂','半夜下床到浴室，揪夜安一路有光','AR 量尺寸，揪揪幫你挑對的安全用品','門市店員到府評估，施工進度即時通知'],i=0,g=document.getElementById('jjjSpG');window.jjjSpTm=setInterval(function(){if(!g||!g.isConnected)return clearInterval(window.jjjSpTm);i=(i+1)%L.length;g.style.opacity=0;setTimeout(function(){g.textContent=L[i];g.style.opacity=1},250)},2500)})()</script>
 <script src="g20.js?v=20261219g20"></script><script src="people.js?v=20261207a"></script><script src="plans.js?v=20261217s96b"></script><script src="live.js?v=20261214s63"></script>
 <script>jjjSp(3)</script>
-<script src="backend.js?v=20261222sw"></script><script>/* S128：第一次開要建示範資料庫；建好底層後讓出一下，再接著建其他資料表，畫面不會一次卡太久 */(function(){var W=window.JJJWEB,s=W&&W.start,first=1;if(!s||window.JJJ_LIVE)return;W.start=function(){var p=s.apply(W,arguments);if(!first)return p;first=0;return p.then(function(r){return new Promise(function(k){setTimeout(k,0,r)})})}})()</script>
+<script src="seed.js?v=20261223lz"></script><script src="backend.js?v=20261223lz"></script><script>JJJSEED.split()</script>
 <script>jjjSp(40)</script>
 <script src="store.js?v=20261223tx"></script><script src="store2.js?v=20261221ac"></script><script src="jiujiu-kb.js?v=20261222mz"></script><script src="store3.js?v=20261217s96b"></script><script src="demoline.js?v=20261216s87"></script><script src="store4.js?v=20261217s93b"></script><script src="store5.js?v=20261220cp1"></script><script src="store6.js?v=20261205a"></script><script src="store7.js?v=20261207a"></script><script src="store8.js?v=20261205b"></script><script src="store9.js?v=20261217m198"></script><script src="store10.js?v=20261207zb"></script>
 <script>jjjSp(45)</script>
-<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261222mz"></script><script src="store13.js?v=20261217s93b"></script><script src="store95.js?v=20261217s95"></script><script src="store14.js?v=20261218s111"></script><script src="store113.js?v=20261218s113b"></script><script src="sync.js?v=20261218s113b"></script><script src="shelfx.js?v=20261221s121b"></script><script src="s112.js?v=20261218s112"></script><script src="phase.js?v=20261205p"></script>
+<script src="store11.js?v=20261214m"></script><script src="store12.js?v=20261222mz"></script><script src="store13.js?v=20261217s93b"></script><script src="store95.js?v=20261217s95"></script><script src="store14.js?v=20261218s111"></script><script src="store113.js?v=20261218s113b"></script><script>JJJSEED.run()</script><script src="sync.js?v=20261218s113b"></script><script src="shelfx.js?v=20261221s121b"></script><script src="s112.js?v=20261218s112"></script><script src="phase.js?v=20261205p"></script>
 <script src="lazy-map.js?v=20261223lz"></script><script src="lazy.js?v=20261223lz"></script>
 <script>jjjSp(48)</script>
 <div id="ends"><b>揪居家原型</b><a href="app.html" class="on">揪居家 App（手機）</a><a href="admin.html">企業管理端（電腦版）</a><span class="sp"></span><button type="button" id="endsGuide">導覽</button><button type="button" id="endsReset">重設示範資料</button></div>
 <div id="envBadge" hidden>示範環境</div>
+<script>/* S128：電腦版手機框的位置一開始就算好（跟最後面的 JJJFRAME.lay 同一個算法），載入時不會跳一下 */(function(){if(innerWidth<560||innerHeight<500)return;var k=Math.min(1,(innerHeight-84)/876),c=document.createElement('style');c.textContent='@media (min-width:560px) and (min-height:500px){.shell{left:'+Math.max(16,(innerWidth-417*k)/2)+'px;transform:scale('+k+')}}';document.head.appendChild(c)})()</script>
 <div class="shell" id="app">
   <div class="sbar" aria-hidden="true"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="4" width="1.8" height="4" rx="1" fill="currentColor" opacity=".45"/></svg></span></div>
   <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative"></div>
@@ -2006,7 +2006,7 @@ window.JJJCK=on=>`<span class="ckc${on?' on':''}" aria-hidden="true">${on?'<svg 
 window.JJJ={BP:BUNDLE_PRICE,BO:BUNDLE_ORIG,BR:RENT,PK63,measSeg,nav,meCard,acctList,stf,snav,planName,api,esc,stepper,chd,fmt,NO_NAV,LOAD,shareText,openBoard,S,V,TIP,hdr,JT,JH,mdx,toast,cmpPlan,lightsCard,DPINS,arApply,arSheetInner,render,go,HPV,HPJ,hpp,hpPath,hpNight,applyHome,clearDraft,saveDraft,tourDiag,tourDiff,tourFinish,tourAccept,tourGo:(st,home)=>{if(home)S.home=home;S.stack=st;render()}};
 })();
 </script>
-<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script type="jjj/lazy" src="prodspec.js?v=20261220ps"></script><script type="jjj/lazy" src="v5.js?v=20261217s96b"></script><script>JJJLAZY.here()</script>
+<div id="webDemo" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.4 sans-serif;background:rgba(43,43,41,.82);color:#fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center">瀏覽器展示版<button onclick="if(this.dataset.arm){JJJWEB.reset()}else{this.dataset.arm=1;this.textContent='再按一次確認重設'}" style="font:inherit;color:#fff;background:#D4003C;border:0;border-radius:10px;padding:2px 8px;cursor:pointer">重設資料</button></div><script type="jjj/lazy" src="prodspec.js?v=20261220ps"></script><script type="jjj/lazy" src="v5.js?v=20261223lz"></script><script>JJJLAZY.here()</script>
 <script>
 // 手機框：電腦上固定 393×852，視窗較矮時等比例縮小；右側留給導覽面板
 (function(){const sh=document.getElementById('app');const F=window.JJJFRAME={};
@@ -2032,12 +2032,13 @@ window.JJJDOCK=function(view){const vb=view.getBoundingClientRect(),all=[...view
 <script>JJJLAZY.start()</script>
 <script>/* S126：進度依各段程式大小（backend.js 約占四成）；程式都載完 → 換成首頁骨架，等畫面 0.35 秒沒有再變（最多 1.5 秒）再一次拿掉；並註冊離線快取 */
 (function(){
-// S128：第一個畫面真的出來（不是開機中）再過 0.5 秒，才在背景預載其他頁的程式，免得跟資料庫搶網路；最多等 20 秒
-function bgLoad(n){var A=window.JJJAPP;if(!JJJLAZY.preload)return;if(n<100&&A&&A.S.stack[0]==='boot')return setTimeout(bgLoad,200,n+1);setTimeout(function(){JJJLAZY.preload()},500)}
+// S128：第一個畫面出來再過 0.5 秒，才在背景預載其他頁的程式，免得跟資料庫搶網路
+function bgLoad(){if(JJJLAZY.preload)setTimeout(function(){JJJLAZY.preload()},500)}
 var sp=document.getElementById('jjjSp');if(sp){jjjSp(100);sp.classList.add('k');var v=document.getElementById('view'),t,cap,gone=0;
-function done(){if(gone)return;gone=1;bgLoad(0);clearInterval(window.jjjSpTm);clearTimeout(t);clearTimeout(cap);if(mo)mo.disconnect();sp.classList.add('out');setTimeout(function(){sp.remove()},300)}
+var t00=Date.now(),boot=function(){var A=window.JJJAPP;return A&&A.S.stack[0]==='boot'&&Date.now()-t00<20000};
+function done(){if(gone)return;if(boot()){clearTimeout(t);t=setTimeout(done,100);return}/* S128：還在開機就先不收開場畫面，免得露出空白 */gone=1;bgLoad();clearInterval(window.jjjSpTm);clearTimeout(t);clearTimeout(cap);if(mo)mo.disconnect();sp.classList.add('out');setTimeout(function(){sp.remove()},300)}
 var mo=v&&window.MutationObserver?new MutationObserver(function(){clearTimeout(t);t=setTimeout(done,350)}):null;if(mo)mo.observe(v,{childList:true,subtree:true});
-t=setTimeout(done,350);cap=setTimeout(done,1500)}else bgLoad(0);
+t=setTimeout(done,350);cap=setTimeout(done,1500)}else bgLoad();
 try{if('serviceWorker' in navigator&&((location.protocol==='https:'&&!navigator.webdriver)||localStorage.getItem('jjj_sw_test')))navigator.serviceWorker.register('sw.js?v=20261222sp',{updateViaCache:'none'}).catch(function(){})}catch(e){}})();
 </script>
 </body>
