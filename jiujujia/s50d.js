@@ -43,7 +43,10 @@
     if (isCon && p === 'after') top('s50after', afterRule());
     if (isCon && p === 'wish') top('s50cm', cmQueue());
     if (isAdmin && p === 'bk' && !window.ADM80) top('s50gate', gate()); // S80：總部調度板把「派工前確認」放進左欄分頁（adm-dp.js）
-    if (isAdmin && p === 'wl') top('s50cm', cmQueue());
+    // S123：回覆佇列只放在「作品審查」分頁；切到選品與出題等分頁就拿掉，免得手機上新內容被推到畫面外
+    const sub = view.querySelector('.subt [aria-current="page"]'), wlMain = !sub || sub.dataset.tab === 'wl';
+    if (isAdmin && p === 'wl' && wlMain) top('s50cm', cmQueue());
+    if (isAdmin && p === 'wl' && !wlMain) { const q = view.querySelector('[data-s50cm]'); if (q) q.remove(); }
   }
   let busy = false;
   new MutationObserver(() => { if (busy) return; busy = true; try { inject(); } finally { busy = false; } }).observe(view, { childList: true });

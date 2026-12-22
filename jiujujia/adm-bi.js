@@ -233,12 +233,17 @@ ${hist ? `<div class="note" style="margin-top:12px">套用紀錄</div><table cla
     drawer.innerHTML = `<div class="h"><img class="av" src="${AV}" alt=""><b>問揪揪</b><span class="c-mu">回答只存草稿，不會改數字</span><span style="flex:1"></span><button class="b" data-bi-close="1">關閉</button></div><div class="m" id="biMsgs"></div><form id="biForm"><input class="fld" id="biIn" placeholder="接著問，例如：如果多辦一場活動呢？" autocomplete="off"><button class="b pri">送出</button></form>`;
     document.body.appendChild(drawer);
     let quote = '';
-    document.addEventListener('mouseup', () => setTimeout(() => {
+    const pick = () => {
       const sel = window.getSelection(); const t = sel ? String(sel).trim() : '';
       if (!t || t.length < 2 || !sel.anchorNode || !sel.anchorNode.parentElement || !sel.anchorNode.parentElement.closest('.bi')) { chip.hidden = true; return; }
       const r = sel.getRangeAt(0).getBoundingClientRect(); quote = t.slice(0, 160);
-      chip.style.left = Math.min(window.innerWidth - 90, r.right + 6) + 'px'; chip.style.top = Math.max(8, r.top - 36) + 'px'; chip.hidden = false;
-    }, 0));
+      // S123：手機（觸控）長按選字時，系統的複製選單在選取範圍上方，「問揪揪」改放在選取範圍下方
+      const touch = matchMedia('(pointer: coarse)').matches;
+      chip.style.left = Math.max(8, Math.min(window.innerWidth - 90, touch ? r.left : r.right + 6)) + 'px'; chip.style.top = (touch ? Math.min(window.innerHeight - 44, r.bottom + 10) : Math.max(8, r.top - 36)) + 'px'; chip.hidden = false;
+    };
+    document.addEventListener('mouseup', () => setTimeout(pick, 0));
+    // S123：手機長按選字不會有 mouseup，改聽選取範圍變動（停 0.4 秒再判斷）
+    let selT = 0; document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(pick, 400); });
     chip.addEventListener('click', () => { chip.hidden = true; openAsk(quote); });
     drawer.addEventListener('click', e => { if (e.target.closest('[data-bi-close]')) drawer.hidden = true; const k = e.target.closest('[data-bi-keep]'); if (k) { (B.drafts = B.drafts || []).unshift({ t: A.now(), q: k.dataset.biKeep }); save(); k.textContent = '已存草稿'; k.disabled = true; } });
     const answer = (q, u) => {
