@@ -48,7 +48,7 @@ test('下載失敗：顯示「網路不穩，請再點一次」，網路回來�
 test('載入順序跟原本一樣：補畫、樣式、每頁的畫面程式都一致', async ({ page }) => {
   await fresh(page); await login(page, 'chen@example.com');
   const sum = async () => { await page.waitForFunction(() => window.JJJLAZY && JJJLAZY.done); await page.waitForTimeout(600);
-    return page.evaluate(() => { const f = o => Object.keys(o).sort().map(k => k + ':' + String(o[k]).length + String(o[k]).slice(0, 200)); return { hooks: JJJHOOKS.map(String), pre: JJJPRE.map(String), V: f(JJJ.V), LOAD: f(JJJ.LOAD), J: f(JJJ).filter(x => !/^S:|^V:|^LOAD:/.test(x)), css: [...document.head.querySelectorAll('style')].map(s => s.id || s.textContent.slice(0, 80)) }; }); };
+    return page.evaluate(() => { const f = o => Object.keys(o).sort().map(k => { const t = Array.isArray(o[k]) ? JSON.stringify(o[k].map(String).sort()) : String(o[k]); return k + ':' + t.length + t.slice(0, 200); }); return { hooks: JJJHOOKS.map(String), pre: JJJPRE.map(String), V: f(JJJ.V), LOAD: f(JJJ.LOAD), J: f(JJJ).filter(x => !/^S:|^V:|^LOAD:/.test(x)), css: [...document.head.querySelectorAll('style')].map(s => s.id || s.textContent.slice(0, 80)) }; }); };
   await page.goto(APP); const a = await sum();
   await page.goto(APP + '?nolazy=1'); expect(await page.evaluate(() => JJJLAZY.eager)).toBe(true); const b = await sum();
   for (const k in b) expect(a[k], k).toEqual(b[k]);
@@ -59,13 +59,13 @@ async function monkey(page, root, steps, seed) {
   return page.evaluate(async ([root, steps, seed, AWAY]) => {
     let s = seed; const rnd = n => { s = (s * 16807) % 2147483647; return s % n; }; const log = [];
     const seen = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.disabled; };
-    let empty = 0;
+    const empty = [];
     for (let i = 0; i < steps; i++) {
       const L = [...document.querySelectorAll(root.split(',').map(r => r + ' button,' + r + ' [data-go],' + r + ' [data-tab]').join(','))].filter(e => seen(e) && !e.closest(AWAY));
-      if (L.length) { const e = L[rnd(L.length)], k = rnd(10) === 0 ? 5 : 1; log.push((e.dataset.go || e.dataset.a || e.dataset.tab || e.className || e.textContent || '').slice(0, 24) + (k > 1 ? '×' + k : '')); for (let j = 0; j < k; j++) if (e.isConnected) e.click(); }
+      if (L.length) { const e = L[rnd(L.length)], k = rnd(10) === 0 ? 5 : 1; log.push((e.dataset.go || e.dataset.a || e.dataset.tab || e.className || e.textContent || '').slice(0, 24) + (k > 1 ? '×' + k : '')); window.__last = log.slice(-6).join(' › '); for (let j = 0; j < k; j++) if (e.isConnected) e.click(); }
       if (window.JJJ && rnd(12) === 0) { const b = document.querySelector('#view .back,#view .tb-back'); if (b) b.click(); }
       await new Promise(r => setTimeout(r, rnd(4) ? 15 : 90));
-      const v = document.querySelector('#view'), m = document.querySelector('#mapView'); if (v && !v.innerHTML.trim() && !(m && !m.hidden)) empty++;
+      const v = document.querySelector('#view'), m = document.querySelector('#mapView'); if (v && !v.innerHTML.trim() && !(m && !m.hidden)) empty.push((window.JJJ ? JJJ.S.stack.join('/') : '') + '｜' + log[log.length - 1]);
     }
     return { empty, log };
   }, [root, steps, seed, AWAY]);
@@ -78,7 +78,7 @@ for (const [who, email, seed] of [['子女', 'chen@example.com', 11], ['門市�
     const r = await monkey(page, '#app', 300, seed);
     await page.waitForFunction(() => JJJLAZY.done, null, { timeout: 30000 }); await page.waitForTimeout(400);
     expect(errs.filter(e => !/^dialog/.test(e)), r.log.slice(-25).join(' › ')).toEqual([]);
-    expect(r.empty).toBe(0); await expect(page.locator('#view')).not.toBeEmpty(); await expect(page.locator('#jjjLz')).toHaveCount(0);
+    expect(r.empty).toEqual([]); await expect(page.locator('#view')).not.toBeEmpty(); await expect(page.locator('#jjjLz')).toHaveCount(0);
   });
 }
 test('亂點測試 企業後台：登入頁一出來就登入，隨機切頁 250 下', async ({ page }) => {
@@ -90,7 +90,7 @@ test('亂點測試 企業後台：登入頁一出來就登入，隨機切頁 250
   const r = await monkey(page, '#nav,#view', 250, 7);
   await page.waitForTimeout(500);
   expect(errs.filter(e => !/^dialog/.test(e)), r.log.slice(-25).join(' › ')).toEqual([]);
-  expect(r.empty).toBe(0);
+  expect(r.empty).toEqual([]);
 });
 test('企業後台：程式下載失敗時留在登入頁並提示，網路回來再登入就進得去', async ({ page }) => {
   const errs = await fresh(page); early(page); let cut = true;

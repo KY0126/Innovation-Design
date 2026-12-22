@@ -58,7 +58,7 @@
 
   // ---- 下載與執行：一次執行一支；有人在等的先做 ----
   function pre(it, hi) {
-    if (it.pre) return; it.pre = 1;
+    if (it.pre || it.bad) return; it.pre = 1; // 抓失敗過的不再用預載（瀏覽器會沿用失敗的那一次）
     const l = D.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = it.src; if (!hi) l.fetchPriority = 'low';
     l.onload = l.onerror = () => l.remove(); D.body.appendChild(l);
   }
@@ -71,8 +71,8 @@
     const go = () => {
       const s = D.createElement('script'), keep = guard(it); s._it = it; s.src = it.src;
       s.onload = () => { keep(); reorder(it); it.ok = 1; const on = MAP.on && MAP.on[it.name]; if (on) on(); running = null; s.remove(); check(); pump(); };
-      s.onerror = () => { // 沒抓到：等的人都收到「網路不穩」，5 秒後背景再試
-        s.remove(); ITEMS.forEach(i => { if (!i.ok) { i.pre = 0; i.want = 0; } }); running = null; parked = Date.now() + 5000; setTimeout(pump, 5100);
+      s.onerror = () => { // 沒抓到：先立刻重抓一次；還是不行，等的人都收到「網路不穩」，5 秒後背景再試
+        s.remove(); if (!it.re) { it.re = 1; return go(); } it.re = 0; ITEMS.forEach(i => { if (!i.ok) { i.bad = 1; i.pre = 0; i.want = 0; } }); running = null; parked = Date.now() + 5000; setTimeout(pump, 5100);
         WAIT.splice(0).forEach(w => w.no(new Error(FAIL))); };
       D.body.appendChild(s);
     };
@@ -165,7 +165,8 @@
     if (ok(v)) return true;
     if (!started) { add0.call(W, 'jjjlazy0', f, { once: true }); return false; }
     const V = D.getElementById('view');
-    then(need(v), f, () => { if (V && !V.firstElementChild || V.querySelector('.ld')) { V.innerHTML = '<button type="button" class="ld" style="border:0;background:none;width:100%">' + FAIL + '</button>'; V.firstElementChild.onclick = e => { e.stopPropagation(); f(); }; } });
+    if (V && !V.firstElementChild) V.innerHTML = '<div class="ld">載入中…</div>';
+    then(need(v), f, () => { if (V && V.querySelector('.ld')) { V.innerHTML = '<button type="button" class="ld" style="border:0;background:none;width:100%">' + FAIL + '</button>'; V.firstElementChild.onclick = e => { e.stopPropagation(); f(); }; } });
     return false;
   }
 
