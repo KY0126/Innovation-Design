@@ -1,7 +1,7 @@
 // 揪居家｜S70 揪揪居家評估（2026/12/15 使用者「照這樣改」定稿 S70 v4、S72 收斂示意）
-// 流程：開始、說說看（取代五題問卷）、拍照、AR 量測、確認、看結果（要裝哪些、前後照片、前後影片、決定）、預約門市（沿用 b4、b5）。
+// 流程：開始、說說看（取代五題問卷）、拍照、AR 量測、確認、看結果（S125 改 3 步：看裝好的樣子、前後影片、決定）、預約門市（沿用 b4、b5）。
 // 收斂（C14）：AR 量測沿用 ar.js（量到的數字寫回 S.meas）；燈號由後端規則算（R3、R4），AI 只提出問題、按「對」才算數；
-// 商品用線上購物同一份（JJJSHOP.BY），這裡不顯示價格，價格到「決定」才出現；前後照片沿用擺擺看的拖軸；預約沿用 b4、b5。
+// 商品用線上購物同一份（JJJSHOP.BY），這裡不顯示價格，價格到「決定」才出現；看裝好的樣子沿用擺擺看的拖軸；預約沿用 b4、b5。
 // 舊的五題問卷（b2）與舊結果頁（b3）程式保留；開始評估改走這裡。
 // 12/15 S73：說說看加「住什麼房子、幾樓」；確認頁的「揪揪判斷」改用公版庫推薦（tpl.js 的 JJJTPL.fromS70），「不像，換一個」打開自己挑。照片只在手機上處理（物件網址），不上傳。
 (function () {
@@ -19,7 +19,7 @@
   const SHOTS = [['a', '床邊', '站在門口，拍到床和地板'], ['c', '走廊', '從房門口往浴室拍'], ['d', '浴室門口', '蹲低一點，拍到門檻']];
   const TAGS = [['住什麼房子、幾樓', '媽媽住老公寓 4 樓，沒電梯', /公寓|大樓|透天|社宅|套房|電梯|[0-9一二三四五]\s*樓/], ['誰住、住多久', '媽媽一個人住，住了', /住/], ['晚上的作息', '晚上會起來', /晚上|半夜|夜|起床|廁所/], ['走路需不需要扶', '走路', /扶|拐杖|走路|步行|腳/], ['習慣接電話或 LINE', '她習慣', /LINE|電話|手機/i], ['最擔心什麼', '我最擔心', /擔心|怕|擔憂/]];
   const STEPS = ['說說看', '拍照', 'AR 量測', '確認', '看結果'];
-  const SUBS = ['要裝哪些', '前後照片', '前後影片', '決定'];
+  const SUBS = ['看裝好的樣子', '前後影片', '決定'];
   const LT = { r: ['需處理', 'r'], y: ['建議處理', 'y'], g: ['良好', 'g'] };
   const STAT = () => (window.JJJS54 && window.JJJS54.STAT) || { r: '需處理', y: '建議處理', g: '良好' };
   const demoM = { corridor_cm: 92, threshold_cm: 3, bed_bath_m: 4.2, outlets: '2' };
@@ -42,7 +42,8 @@
   const subs = cur => `<ol class="s70sub" aria-label="看結果的步驟">${SUBS.map((l, i) => `<li ${i === cur ? 'aria-current="step"' : ''} class="${i < cur ? 'd' : i === cur ? 'a' : 'w'}"><span class="s70c s ${i < cur ? 'd' : i === cur ? 'a' : 'w'}">${i + 1}</span>${l}</li>`).join('')}</ol>`;
   const bar = (inner, extra) => `<div class="s70bar ${extra || ''}">${inner}</div>`;
   const pins = k => (SH().NIGHT.pins || []).map(x => x[0]);
-  const prod = sku => SH().BY[sku] || { n: sku, img: '' };
+  const SKU = k => k === 'btn' ? 'callbell' : k; // 床邊呼叫鈴在線上購物的 sku 是 callbell
+  const prod = sku => SH().BY[SKU(sku)] || { n: sku, img: '' };
   const pname = sku => String(prod(sku).n).replace('（含師傅安裝）', '').replace('IRIS LED 造型感應燈（電池式）', 'IRIS LED 感應夜燈').replace('（背膠免鑽孔）', '');
   const renderKeep = () => { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; render(); const s2 = document.querySelector('#view .scroll'); if (s2) s2.scrollTop = y; };
 
@@ -96,7 +97,7 @@
   const defSel = () => { const a = ST().ans, s = { A: a.f1 !== 'n' || a.f2 !== 'n', B: true, light: a.f3 !== 'n', mat: a.f4 !== 'n', btn: false, rail: true }; ST().sel = s; return s; };
   const SEL = () => ST().sel || defSel();
   const qtyOf = sku => { const q = ST().qty; if (q[sku]) return q[sku]; if (sku === 'light') { const bb = num(meas().bed_bath_m); return bb ? Math.max(1, Math.ceil(bb / 1.5)) : 3; } return 1; };
-  const chosen = () => { const s = SEL(); return PRODS.map(x => x[0]).filter(k => s[k]).map(k => ({ sku: k, qty: qtyOf(k) })); };
+  const chosen = () => { const s = SEL(); return PRODS.map(x => x[0]).filter(k => s[k]).map(k => ({ sku: SKU(k), qty: qtyOf(k) })); };
   const nSel = () => { const s = SEL(); return ['A', 'B'].filter(k => s[k]).length + chosen().length; };
 
   // ---------- 畫面 0、1：開始 ----------
@@ -127,7 +128,7 @@
     <div class="s70card s70shots"><div class="s70lab">拍這 3 個位置｜已拍 ${got}／3</div>
       ${SHOTS.map(([k, n, sub], i) => { const p = pEff(k); return `<div class="s70shot"><span class="s70c s d">${i + 1}</span>${p ? `<img src="${p.url}" alt="${n}的照片${p.demo ? '（示範照片）' : ''}">` : '<span class="s70ph0">還沒拍</span>'}<span class="t">${n}<small>${sub}</small></span>
         <label class="s70take">${p ? '重拍' : '拍照'}<span class="s70sr">${n}</span><input type="file" accept="image/*" capture="environment" data-s70f="${k}"></label></div>`; }).join('')}
-      <div class="s70note2">${got < 3 ? '示範版：沒拍的位置，按下一步時會先用林媽媽家的示範照片。' : '照片只放在這支手機上處理，沒有上傳。'}</div></div>
+      <div class="s70note2">${got < 3 ? '示範版：沒拍的位置，按下一步時會先用林媽媽家的示範照片。' : '照片會用來看裝好的樣子；只放在這支手機上處理，沒有上傳。'}</div></div>
     <div class="s70card"><label class="s70cons"><input type="checkbox" id="s70cons" data-s70c="consent" ${s.consent ? 'checked' : ''}><span class="bx" aria-hidden="true"></span><span>同意讓揪揪看這 3 張照片；<b>照片只在這支手機上分析，不上傳、不存檔</b>，不會拿去訓練 AI；長輩家不裝鏡頭、不錄影。</span></label></div></div>
     ${bar(`<button class="btn" data-s70="photoNext" ${s.consent ? '' : 'disabled'}>下一步：AR 量測尺寸</button>`)}`; };
 
@@ -194,18 +195,6 @@
       <div class="pact"><button type="button" data-s70="bb|${sku}">放進我家</button><button type="button" data-s70="spec|${sku}">規格 ›</button></div>
       <button type="button" class="tgl" aria-pressed="${on}" data-s70="sel|${sku}">${on ? '已加入' : '加入'}</button></div>`;
   };
-  V.s70f = () => {
-    if (!(S.hh && S.hh.assessment)) { ensure('f').then(() => { if (S.stack[S.stack.length - 1] === 's70f') render(); }); return `${head()}${steps(4)}<div class="scroll s70sc"><div class="s70card s70lab">揪揪整理中…</div></div>`; }
-    const s = SEL();
-    return `${head()}${steps(4)}${subs(0)}<div class="scroll s70sc">
-      <div class="s70lab" style="margin:4px 20px 0">${esc(hn())}｜A 型｜點位置看那裡要裝什麼</div>${map3d('s70m', '居家安全地圖')}
-      <div class="s70card"><div class="s70lab">點一下加入或拿掉；前後照片和影片會照你選的做</div>
-        <div class="s70grp"><span class="gt">自己就能做</span></div>
-        ${['A', 'B'].map(k => `<button type="button" class="s70sel ${s[k] ? 'on' : ''}" aria-pressed="${!!s[k]}" data-s70="sel|${k}"><span class="s70c s" style="background:#4a4347;border-color:#4a4347;color:#fff">${k}</span><span class="pn">${SELF[k]}</span><span class="tg">${s[k] ? '已加入' : '加入'}</span></button>`).join('')}
-        <div class="s70grp"><span class="gt">加裝商品｜和線上購物同一份商品</span><button type="button" class="s70lk" data-go="eshop">看更多商品 ›</button></div>
-        <div class="s70pgrid">${PRODS.map(x => pcard(x[0])).join('')}</div></div></div>
-      ${bar(`<button class="btn" data-s70="to|s70g">下一步：看改善前後（已選 ${nSel()} 項）</button>`)}${specSheet()}`;
-  };
   function specSheet() {
     const sku = ST().spec; if (!sku) return '';
     const p = prod(sku), inf = (J.C9INFO || {})[sku];
@@ -218,81 +207,119 @@
   const boxesOf = k => { const v = VID.find(x => x[0] === k), s = SEL(); return v[2].filter(b => s[b[5]]); };
   const labels = bx => { const o = []; bx.forEach(b => { if (!o.includes(b[4])) o.push(b[4]); }); return o; };
   const circN = i => String.fromCharCode(0x2460 + i);
-  V.s70g = () => {
-    const s = ST(), k = s.pp, bx = boxesOf(k), L = labels(bx), tab = s.ptab;
-    const locs = Object.keys(POS).map((x, i) => `<button type="button" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}" data-s70="pp|${x}"><i>${i + 1}</i>${POS[x]}</button>`).join('');
-    const photo = `<div class="s70lab" style="margin-top:6px">${POS[k]}｜改善前後</div><div class="cmp" id="cmp_s70p"><div class="hpw cmpw" style="--p:${(window.JJJ.S.cmp70 || 50)}%"><img src="${pic(k, 0)}" alt="${POS[k]}改善前" style="display:block;width:100%">
-      <div class="cmpa"><img src="${pic(k, 1)}" alt="${POS[k]}改善後"></div><div class="cmph"><span>‹ ›</span></div><span class="cmpt l">改善前</span><span class="cmpt r">改善後</span>
-      <input type="range" min="0" max="100" value="${(window.JJJ.S.cmp70 || 50)}" data-s70r="1" aria-label="左右滑動，比較${POS[k]}改善前與改善後"></div></div>
-      <div class="s70note2">照片是示意：改善前是你拍的位置，改善後依你選的項目畫；實際以師傅到府複量為準。</div><div class="s70loc" role="group" aria-label="換位置">${locs}</div>`;
-    return `${head()}${steps(4)}${subs(1)}<div class="scroll s70sc">
-      <div class="s70card" style="padding:10px 12px"><div class="s70tabs" role="group" aria-label="照片或 3D 晚上"><button type="button" data-s70="ptab|photo" aria-pressed="${tab !== '3d'}">照片</button><button type="button" data-s70="ptab|3d" aria-pressed="${tab === '3d'}">3D 晚上</button></div>
-        ${tab === '3d' ? `<div class="s70lab" style="margin-top:6px">臥室到浴室｜晚上關燈</div>${map3d('s70n', '臥室到浴室｜晚上關燈')}<div class="s70note2">3D 用 A 型公版做，照片用你拍的；兩種都可以切換</div>` : photo}</div>
-      <div class="s70card" style="padding:8px 12px"><div class="s70lab">這張改了什麼</div>${L.length ? L.map((t, i) => `<div class="s70r3"><span class="s70c s d">${i + 1}</span><span>${esc(t)}</span></div>`).join('') : '<div class="s70r3">這個位置沒有要改的項目</div>'}</div></div>
-      ${bar('<button class="btn" data-s70="to|s70h">下一步：看改善影片</button>')}`;
+  // ---------- 畫面 6：看裝好的樣子（S125，12/22 使用者確認：合併「要裝哪些」與「前後照片」） ----------
+  // 上排：你拍的 3 張；大圖：左右拖曳看改善前後＋黃框（示範戶照片有座標才畫框，換成自己拍的照片就改用文字寫位置）；商品列；揪揪討論區。
+  const POSTXT = { light: '牆邊離地 30 公分', mat: '浴室門外地面', rail: '床頭旁牆面，離地約 75 公分', btn: '床頭伸手按得到', A: '走道清空', B: '電線沿牆收好、地墊移走' };
+  const ITEMS = () => [...PRODS.map(x => x[0]), 'A', 'B'];
+  const iname = k => SELF[k] ? SELF[k] : pname(k);
+  // 自己拍的照片沒有座標：照「位置類型」放預設建議位置（1152×864 座標，示意），自己就能做的只寫文字
+  const DEFBOX = { light: [430, 650, 495, 735], mat: [480, 690, 840, 840], rail: [380, 330, 450, 560], btn: [600, 500, 670, 565] };
+  const boxesFor = k => { if (shotOf(k).demo) return boxesOf(k); const seen = {}; return boxesOf(k).filter(b => DEFBOX[b[5]] && !seen[b[5]] && (seen[b[5]] = 1)).map(b => [...DEFBOX[b[5]], b[4], b[5]]); };
+  const afterOf = k => shotOf(k).demo ? pic(k, 1) : shotOf(k).url;
+  const shotOf = k => { const p = ST().photos[k]; return p && p.url ? p : { url: pic(k, 0), demo: 1 }; };
+  const jjSay = (k, bx) => {
+    const L = labels(bx); if (!L.length) return `${POS[k]}目前沒有選要改的項目；下面點商品就會加入。`;
+    const n = bx.filter(b => b[5] === 'light').length;
+    return `${POS[k]}建議：${L.map((t, i) => circN(i) + ' ' + t).join('、')}。${n ? `感應夜燈 ${n} 顆裝在${POSTXT.light}，半夜走過自動亮。` : ''}${shotOf(k).demo ? '黃框是建議位置。' : '黃框是依位置類型放的建議位置（示意），實際位置寫在下面，師傅到府會再確認。'}`;
   };
-
-  // ---------- 畫面 8：前後影片（瀏覽器即時合成，不上傳、不產生檔案） ----------
-  const W = 1080, H = 1920, IW = 1040, IH = 780, X0 = 20, Y1 = 150, Y2 = Y1 + IH + 24, T_INTRO = 2, T_SEG = 5.2, T_OUT = 2.2, T_ALL = T_INTRO + 4 * T_SEG + T_OUT, RED = '#D0003B';
+  V.s70f = () => {
+    if (!(S.hh && S.hh.assessment)) { ensure('f').then(() => { if (S.stack[S.stack.length - 1] === 's70f') render(); }); return `${head()}${steps(4)}<div class="scroll s70sc"><div class="s70card s70lab">揪揪整理中…</div></div>`; }
+    const s = ST(); if (!SHOTS.some(x => x[0] === s.pp)) s.pp = 'c';
+    const k = s.pp, sh = shotOf(k), bx = boxesOf(k), bxs = boxesFor(k), sel = SEL(), p = S.cmp70 == null ? 30 : S.cmp70;
+    const thumbs = SHOTS.map(([x, n], i) => `<button type="button" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}" data-s70="pp|${x}"><img src="${shotOf(x).url}" alt=""><span>${i + 1} ${n}</span></button>`).join('');
+    const boxes = bxs.map(([x0, y0, x1, y1, t], i) => `<span class="s70yb" style="left:${(x0 / 11.52).toFixed(2)}%;top:${(y0 / 8.64).toFixed(2)}%;width:${((x1 - x0) / 11.52).toFixed(2)}%;height:${((y1 - y0) / 8.64).toFixed(2)}%" title="${esc(t)}"></span>`).join('');
+    const txtPos = !sh.demo && bx.length ? `<div class="s70pos">${labels(bx).map((t, i) => { const b = bx.find(z => z[4] === t); return `<div><span class="s70c s d">${i + 1}</span>${esc(t)}：${esc(POSTXT[b[5]] || '')}</div>`; }).join('')}</div>` : '';
+    const chips = ITEMS().map(x => { const pr = prod(x), on = !!sel[x]; return `<button type="button" class="s70it ${on ? 'on' : ''}" aria-pressed="${on}" data-s70="sel|${x}">${SELF[x] ? `<span class="s70c s" style="background:#4a4347;border-color:#4a4347;color:#fff">${x}</span>` : `<img src="${pr.img}" alt="">`}<span>${esc(SELF[x] ? (x === 'A' ? '雜物收走' : '電線地墊收好') : x === 'btn' ? '床邊呼叫鈴' : pname(x))}${x === 'light' && qtyOf(x) > 1 ? ' ×' + qtyOf(x) : ''}</span></button>`; }).join('');
+    return `${head()}${steps(4)}${subs(0)}<div class="scroll s70sc">
+      <div class="s70card" style="padding:10px 12px"><div class="s70lab" style="margin:0 0 6px">你拍的 3 個位置｜點一張換位置</div><div class="s70th" role="group" aria-label="換位置">${thumbs}</div>
+        <div class="cmp" id="cmp_s70p"><div class="cmpw s70big" style="--p:${p}%"><img src="${sh.url}" alt="${POS[k]}改善前（你拍的）">
+          <div class="cmpa"><img src="${afterOf(k)}" alt="${POS[k]}裝好後（示意）">${boxes}</div><div class="cmph"><span>‹ ›</span></div><span class="cmpt l">改善前${sh.demo ? '' : '（你拍的）'}</span><span class="cmpt r">${sh.demo ? '建議位置' : '建議位置（示意）'}</span><span class="s70wm">示意圖・以師傅丈量為準</span>
+          <input type="range" min="0" max="100" value="${p}" data-s70r="1" aria-label="左右滑動，比較${POS[k]}改善前與裝好後"></div></div>${txtPos}
+        <div class="s70lab" style="margin:10px 0 4px">要裝哪些｜點一下加入或拿掉</div><div class="s70its">${chips}</div>
+        <div class="s70lk2"><button type="button" class="s70lk" data-s70="more">${s.more ? '收起商品細節 ︿' : '看數量、規格、放進我家 ›'}</button><button type="button" class="s70lk" data-go="eshop">看更多商品 ›</button></div>
+        ${s.more ? `<div class="s70pgrid">${PRODS.map(x => pcard(x[0])).join('')}</div>` : ''}</div>
+      <div class="s70card s70jj"><div class="s70lab" style="margin:0 0 6px">跟揪揪討論這張圖</div>
+        <div class="s70jm"><img src="home/jiujiu_ai.png" alt=""><div id="s70jt" aria-live="polite">${esc(s.jt && s.jt[0] === k ? s.jt[1] : jjSay(k, bx))}</div></div>
+        <div class="s70qc">${['為什麼裝這裡？', '可以裝高一點嗎？', '牆是磁磚可以裝嗎？'].map((q, i) => `<button type="button" data-s70="jq|${i}">${q}</button>`).join('')}</div>
+        <form class="s70jf" data-s70form="1"><input id="s70jq" placeholder="問揪揪這張圖：位置、材質、配色…" aria-label="問揪揪這張圖" autocomplete="off"><button type="submit" class="btn">送出</button></form></div></div>
+      ${bar(`<button class="btn" data-s70="to|s70h">下一步：看前後影片（已選 ${nSel()} 項）</button>`)}${specSheet()}`;
+  };
+  const JQA = [k => { const L = labels(boxesOf(k)); return L.length ? `${POS[k]}是半夜從床走到浴室會經過的地方；${L[0]}放在這裡，走過就看得到、碰得到。` : `${POS[k]}目前沒有要改的項目。`; },
+    () => '感應夜燈建議離地 30 公分左右，照地面最清楚、不刺眼；要裝高一點也可以，師傅到府會照你家實際高度調整。',
+    () => '可以。夜燈是背膠或磁吸，磁磚、油漆牆都能貼；扶手要鎖在牆上，師傅會先確認牆面能不能鎖。'];
+  V.s70g = V.s70f; // 舊連結「前後照片」併進看裝好的樣子
+  // ---------- 畫面 7：前後影片（S125：4:3 橫式滿版、下方字幕條，每個位置白天＋晚上；瀏覽器即時合成，不上傳、不產生檔案） ----------
+  // 每段：改善前白天 → 燈暗（改善前晚上）→ 左右擦拭到改善後白天＋紅框 → 燈暗、夜燈亮（改善後晚上）。晚上畫面是把照片調暗、在夜燈位置加光模擬，不跑 AI。
+  const W = 1280, IH = 960, SUBH = 132, H = IH + SUBH, T_INTRO = 2, T_SEG = 6.4, T_OUT = 2.2, T_ALL = T_INTRO + 4 * T_SEG + T_OUT, RED = '#D0003B';
+  const P_DARK0 = [1.1, 1.7], P_WIPE = [2.4, 3.3], P_BOX = 3.3, P_DARK1 = [4.7, 5.3];
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  const VS = { t: 0, playing: false, last: 0, raf: 0, imgs: null, cv: null, rec: null, still: false };
+  const VS = { t: 0, playing: false, last: 0, raf: 0, imgs: null, cv: null, rec: null, still: false, ov: null, by: {} };
+  const imgOf = u => { let im = VS.by[u]; if (!im) { im = VS.by[u] = new Image(); im.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; im.src = u; } return im; };
   const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const loadImgs = () => { if (VS.imgs) return; VS.imgs = {}; Object.keys(POS).forEach(k => [0, 1].forEach(a => { const im = new Image(); im.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; im.src = pic(k, a); VS.imgs[k + a] = im; })); VS.jj = new Image(); VS.jj.onload = () => { if (VS.cv && VS.cv.isConnected && !VS.playing) paint(); }; VS.jj.src = 'home/jiujiu_ai.png'; };
   const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
-  const txt = (g, s, x, y, size, color, align) => { g.font = `700 ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'top'; g.fillText(s, x, y); };
+  const txt = (g, s, x, y, size, color, align) => { g.font = `700 ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'top'; g.fillText(s, x, y); return g.measureText(s).width; };
   const lay = t => { if (t < T_INTRO) return { k: 'in', lt: t }; if (t >= T_INTRO + 4 * T_SEG) return { k: 'out', lt: t - T_INTRO - 4 * T_SEG }; const u = t - T_INTRO; return { k: 'seg', si: Math.min(3, Math.floor(u / T_SEG)), lt: u - Math.min(3, Math.floor(u / T_SEG)) * T_SEG }; };
-  function card(g, lines, withJJ) {
+  const ease = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  function card(g, lines) {
     g.fillStyle = '#FBF6EE'; g.fillRect(0, 0, W, H);
-    if (VS.jj && VS.jj.complete) { g.save(); g.beginPath(); g.arc(W / 2, 700, 180, 0, 7); g.clip(); g.drawImage(VS.jj, W / 2 - 180, 520, 360, 360); g.restore(); }
-    let y = 950; lines.forEach(([s, size, c]) => { txt(g, s, W / 2, y, size, c, 'center'); y += size + 36; });
+    if (VS.jj && VS.jj.complete) { g.save(); g.beginPath(); g.arc(W / 2, 330, 150, 0, 7); g.clip(); g.drawImage(VS.jj, W / 2 - 150, 180, 300, 300); g.restore(); }
+    let y = 540; lines.forEach(([s, size, c]) => { txt(g, s, W / 2, y, size, c, 'center'); y += size + 30; });
   }
+  // 晚上：整張蓋深藍，夜燈位置挖出暖光
+  function night(g, a, lights) {
+    if (a <= 0) return; const o = VS.ov || (VS.ov = document.createElement('canvas')); o.width = W / 2; o.height = IH / 2; const q = o.getContext('2d');
+    q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, o.width, o.height); q.fillStyle = `rgba(6,9,26,${0.84 * a})`; q.fillRect(0, 0, o.width, o.height);
+    q.globalCompositeOperation = 'destination-out';
+    lights.forEach(([x0, y0, x1, y1]) => { const cx = (x0 + x1) / 2 * W / 1152 / 2, cy = (y0 + y1) / 2 * IH / 864 / 2, r = 170; const gr = q.createRadialGradient(cx, cy + 30, 4, cx, cy + 30, r); gr.addColorStop(0, `rgba(0,0,0,${0.95 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.fillRect(cx - r, cy - r, 2 * r, 2 * r + 60); });
+    g.drawImage(o, 0, 0, W, IH);
+    lights.forEach(([x0, y0, x1, y1]) => { const cx = (x0 + x1) / 2 * W / 1152, cy = (y0 + y1) / 2 * IH / 864; g.beginPath(); g.arc(cx, cy, (x1 - x0) * 0.3 * W / 1152, 0, 7); g.fillStyle = `rgba(255,236,190,${a})`; g.fill(); });
+  }
+  const pill = (g, s, x, y, bg, fg, right) => { g.font = `700 34px ${FONT}`; const w = g.measureText(s).width + 36; const X = right ? x - w : x; rr(g, X, y, w, 56, 14); g.fillStyle = bg; g.fill(); txt(g, s, X + 18, y + 9, 34, fg); };
   function paint() {
-    const cv = VS.cv; if (!cv) return; const g = cv.getContext('2d'), SC = cv.width / W, t = VS.t, L = lay(t); g.setTransform(SC, 0, 0, SC, 0, 0);
-    if (L.k === 'in') { card(g, [['林媽媽家｜改善前後走一趟', 64, '#2b2b2b'], ['從床邊走到浴室', 42, '#6f676c'], ['看揪揪建議改了哪裡', 42, '#6f676c']]); if (L.lt < 0.4) { g.fillStyle = `rgba(255,255,255,${1 - L.lt / 0.4})`; g.fillRect(0, 0, W, H); } return; }
-    if (L.k === 'out') { card(g, [['示意影片', 60, '#2b2b2b'], ['實際位置與尺寸以師傅到府複量為準', 38, '#6f676c'], ['預約門市，請店員報價', 48, RED]]); return; }
-    const [k, [cx0, cy0]] = VID[L.si], bx = boxesOf(k), N = T_SEG, z = 1 + 0.06 * L.lt / N, cx = cx0 * IW / 1280, cy = cy0 * IH / 960;
-    g.fillStyle = '#FBF6EE'; g.fillRect(0, 0, W, H);
-    txt(g, '林媽媽家｜改善前後走一趟', X0 + 4, 40, 46, '#2b2b2b');
-    for (let i = 0; i < 4; i++) {
-      const x = W - 60 - (3 - i) * 66, y = 72; g.lineWidth = 4;
-      if (i < L.si) { g.beginPath(); g.arc(x, y, 24, 0, 7); g.fillStyle = RED; g.fill(); txt(g, String(i + 1), x, y - 19, 26, '#fff', 'center'); }
-      else if (i === L.si) { g.beginPath(); g.arc(x, y, 30, 0, 7); g.fillStyle = '#FDE7EC'; g.fill(); g.beginPath(); g.arc(x, y, 24, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = RED; g.stroke(); txt(g, String(i + 1), x, y - 19, 26, RED, 'center'); }
-      else { g.beginPath(); g.arc(x, y, 24, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#d6d0d3'; g.stroke(); txt(g, String(i + 1), x, y - 19, 26, '#a9a1a6', 'center'); }
-    }
-    const nW0 = 0.9, nW1 = 1.9;
-    const draw = (img, y, mode) => { // 放大後裁成圓角
-      g.save(); rr(g, X0, y, IW, IH, 28); g.clip(); g.translate(X0, y);
-      const put = (im, x0, x1) => { if (!im || !im.complete) return; g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, IH); g.clip(); g.setTransform(SC * z, 0, 0, SC * z, SC * (X0 + (1 - z) * cx), SC * (y + (1 - z) * cy)); g.drawImage(im, 0, 0, IW, IH); g.restore(); };
-      g.fillStyle = '#ebebeb'; g.fillRect(0, 0, IW, IH);
-      if (mode === 'before') put(VS.imgs[k + 0], 0, IW);
-      else if (mode === 'wait') { put(VS.imgs[k + 0], 0, IW); g.fillStyle = 'rgba(235,235,235,.65)'; g.fillRect(0, 0, IW, IH); }
-      else if (mode === 'wipe') { const tt0 = (L.lt - nW0) / (nW1 - nW0), tt = tt0 * tt0 * (3 - 2 * tt0), x = Math.round(IW * tt); put(VS.imgs[k + 0], 0, IW); g.fillStyle = 'rgba(235,235,235,.65)'; g.fillRect(0, 0, IW, IH); put(VS.imgs[k + 1], 0, x); if (x > 0 && x < IW) { g.fillStyle = '#fff'; g.fillRect(x - 2, 0, 5, IH); } }
-      else put(VS.imgs[k + 1], 0, IW);
-      g.restore();
-    };
-    const tag = (s, y, red) => { g.font = `700 36px ${FONT}`; const tw = g.measureText(s).width; rr(g, X0 + 22, y + 22, tw + 40, 64, 14); g.fillStyle = red ? RED : '#4a4347'; g.fill(); txt(g, s, X0 + 42, y + 28, 36, '#fff'); };
-    draw(null, Y1, 'before'); tag('改善前', Y1, false);
-    const mode = L.lt < nW0 ? 'wait' : L.lt < nW1 ? 'wipe' : 'after'; draw(null, Y2, mode); tag('改善後', Y2, true);
-    if (L.lt >= nW1) {
-      const kk = Math.min(bx.length, 1 + Math.floor((L.lt - nW1) / 0.45)), order = labels(bx), sx = IW / 1152, sy = IH / 864, placed = [], drawn = {};
-      g.save(); rr(g, X0, Y2, IW, IH, 28); g.clip(); g.translate(X0, Y2);
+    const cv = VS.cv; if (!cv) return; const g = cv.getContext('2d'), SC = cv.width / W, t = VS.t, L = lay(t); g.setTransform(SC, 0, 0, SC, 0, 0); g.globalCompositeOperation = 'source-over';
+    if (L.k === 'in') { card(g, [[hn() + '｜改善前後走一趟', 60, '#2b2b2b'], ['從床邊走到浴室，白天和晚上都看一次', 38, '#6f676c']]); if (L.lt < 0.4) { g.fillStyle = `rgba(255,255,255,${1 - L.lt / 0.4})`; g.fillRect(0, 0, W, H); } return; }
+    if (L.k === 'out') { card(g, [['示意影片', 56, '#2b2b2b'], ['實際位置與尺寸以師傅到府複量為準', 36, '#6f676c'], ['預約門市，請店員報價', 44, RED]]); return; }
+    const k = VID[L.si][0], bx = boxesFor(k), lt = L.lt, lights = bx.filter(b => b[5] === 'light');
+    const draw = (im, x0, x1) => { if (!im || !im.complete || !im.naturalWidth) return; g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, IH); g.clip(); const r = Math.max(W / im.naturalWidth, IH / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (IH - h) / 2, w, h); g.restore(); };
+    g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+    const wipe = ease(P_WIPE[0], P_WIPE[1], lt), x = Math.round(W * wipe), n0 = lt < P_WIPE[0] ? ease(P_DARK0[0], P_DARK0[1], lt) : 0, n1 = ease(P_DARK1[0], P_DARK1[1], lt);
+    // 擦拭時：左邊是改善前晚上、右邊是改善後白天
+    draw(imgOf(shotOf(k).url), x, W); if (lt >= P_WIPE[0] && x < W) { g.save(); g.beginPath(); g.rect(x, 0, W - x, IH); g.clip(); night(g, 1, []); g.restore(); }
+    if (lt < P_WIPE[0]) night(g, n0, []);
+    if (x > 0) { draw(imgOf(afterOf(k)), 0, x); if (n1 > 0) night(g, n1, lights); }
+    if (x > 0 && x < W) { g.fillStyle = '#fff'; g.fillRect(x - 3, 0, 6, IH); }
+    if (lt >= P_BOX) {
+      const kk = Math.min(bx.length, 1 + Math.floor((lt - P_BOX) / 0.4)), order = labels(bx), sx = W / 1152, sy = IH / 864, placed = [], drawn = {};
       bx.slice(0, kk).forEach(([x0, y0, x1, y1, t2]) => {
-        const f = (v, sc, c) => (v * sc) * z + (1 - z) * c, A = f(x0, sx, cx), B = f(y0, sy, cy), C = f(x1, sx, cx), D = f(y1, sy, cy);
+        const A = x0 * sx, B = y0 * sy, C = x1 * sx, D = y1 * sy;
         rr(g, A, B, C - A, D - B, 10); g.lineWidth = 6; g.strokeStyle = RED; g.stroke();
         g.beginPath(); g.arc(A, B, 22, 0, 7); g.fillStyle = RED; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); txt(g, String(order.indexOf(t2) + 1), A, B - 16, 24, '#fff', 'center');
         if (drawn[t2]) return; drawn[t2] = 1;
-        g.font = `700 28px ${FONT}`; const w = g.measureText(t2).width + 24, h = 46; let lx = Math.min(Math.max(A + 28, 8), IW - w - 8), ly = B > h + 20 ? B - h - 10 : D + 10;
-        for (let q = 0; q < 12; q++) { if (placed.some(([a, b, c, e]) => !(lx + w < a || lx > c || ly + h < b || ly > e))) { ly -= h + 6; if (ly < 8) ly = D + 10 + q * (h + 6); } else break; }
-        placed.push([lx, ly, lx + w, ly + h]); rr(g, lx, ly, w, h, 10); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = RED; g.stroke(); txt(g, t2, lx + 12, ly + 4, 28, RED);
+        g.font = `700 30px ${FONT}`; const w = g.measureText(t2).width + 24, h = 48; let lx = Math.min(Math.max(A + 28, 8), W - w - 8), ly = B > h + 20 ? B - h - 12 : D + 10;
+        for (let q = 0; q < 12; q++) { if (placed.some(([a, b, c, e]) => !(lx + w < a || lx > c || ly + h < b || ly > e))) { ly -= h + 6; if (ly < 70) ly = D + 10 + q * (h + 6); } else break; }
+        placed.push([lx, ly, lx + w, ly + h]); rr(g, lx, ly, w, h, 10); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = RED; g.stroke(); txt(g, t2, lx + 12, ly + 5, 30, RED);
       });
-      g.restore();
     }
-    const yc = Y2 + IH + 30; g.beginPath(); g.arc(X0 + 26, yc + 30, 26, 0, 7); g.fillStyle = RED; g.fill(); txt(g, String(L.si + 1), X0 + 26, yc + 9, 30, '#fff', 'center');
-    txt(g, POS[k], X0 + 68, yc, 48, '#2b2b2b'); txt(g, labels(bx).length ? labels(bx).map((s, i) => circN(i) + ' ' + s).join('　') : '這個位置沒有要改的項目', X0 + 4, yc + 70, 34, RED);
-    if (L.lt < 0.33) { g.fillStyle = `rgba(251,246,238,${1 - L.lt / 0.33})`; g.fillRect(0, 0, W, H); }
+    const after = lt >= P_WIPE[1], isN = after ? n1 > 0.5 : n0 > 0.5;
+    const wiping = lt >= P_WIPE[0] && lt < P_WIPE[1];
+    if (wiping) { pill(g, '改善後', 22, 22, RED, '#fff'); pill(g, '改善前', W - 22, 22, 'rgba(60,55,58,.85)', '#fff', true); }
+    else pill(g, after ? '改善後' : '改善前', 22, 22, after ? RED : 'rgba(60,55,58,.85)', '#fff');
+    if (!shotOf(k).demo) pill(g, '你拍的照片・位置示意', 22, 90, 'rgba(0,0,0,.6)', '#FFD43B');
+    if (!wiping) pill(g, isN ? '🌙 晚上關燈' : '☀️ 白天', W - 22, IH - 78, 'rgba(0,0,0,.6)', isN ? '#ffe08a' : '#fff', true);
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, W, 8); g.fillStyle = RED; g.fillRect(0, 0, W * ((L.si + lt / T_SEG) / 4), 8);
+    // 字幕條
+    g.fillStyle = '#111'; g.fillRect(0, IH, W, SUBH); const yc = IH + SUBH / 2;
+    g.beginPath(); g.arc(52, yc, 26, 0, 7); g.fillStyle = RED; g.fill(); txt(g, String(L.si + 1), 52, yc - 20, 32, '#fff', 'center');
+    let xx = 96 + txt(g, POS[k] + '｜', 96, yc - 24, 44, '#fff');
+    const Ls = labels(bx), line = wiping ? [['改善前 → ', '#fff'], ['改善後', '#FFD43B']] : !after ? (isN ? [['關燈後', '#fff'], ['一片黑', '#FFD43B'], [lights.length || k === 'c' || k === 'd' ? '，看不清楚腳下' : '，摸黑下床', '#fff']] : [['改善前', '#fff'], ['（白天）', '#bbb']])
+      : isN ? (lights.length ? [['感應夜燈', '#FFD43B'], ['半夜走過自動亮', '#fff']] : [['路線清空', '#FFD43B'], ['，晚上不會絆到', '#fff']])
+        : Ls.length ? Ls.slice(0, 2).map((s, i) => [circN(i) + ' ' + s + '　', '#FFD43B']) : [['這個位置沒有要改的項目', '#fff']];
+    line.forEach(([s, c]) => { xx += txt(g, s, xx, yc - 24, 44, c); });
+    if (lt < 0.3) { g.fillStyle = `rgba(17,17,17,${1 - lt / 0.3})`; g.fillRect(0, 0, W, H); }
   }
-  const segStart = i => T_INTRO + i * T_SEG, staticT = i => segStart(i) + 4.2;
+  const segStart = i => T_INTRO + i * T_SEG, staticT = i => segStart(i) + 4.3;
   function ui() {
     const v = document.getElementById('s70v'); if (!v) return; const L = lay(VS.t), si = L.k === 'in' ? -1 : L.k === 'out' ? 4 : L.si;
     const q = (s) => v.querySelector(s), pl = q('[data-s70="vplay"]');
@@ -312,13 +339,13 @@
     const cv = VS.cv; if (!cv || !cv.captureStream || !window.MediaRecorder) { toast('這個瀏覽器不能下載影片'); return; }
     const chunks = [], mr = new MediaRecorder(cv.captureStream(30)); VS.rec = mr; mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     mr.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'video/webm' })); a.download = '林媽媽家_改善前後走一趟.webm'; document.body.appendChild(a); a.click(); a.remove(); VS.rec = null; toast('影片已下載'); };
-    VS.t = 0; VS.still = false; mr.start(); VS.playing = true; VS.last = performance.now(); VS.raf = requestAnimationFrame(tick); toast('正在做影片，約 25 秒；做好會自動下載');
+    VS.t = 0; VS.still = false; mr.start(); VS.playing = true; VS.last = performance.now(); VS.raf = requestAnimationFrame(tick); toast('正在做影片，約 30 秒；做好會自動下載');
   }
   function finishRec() { if (VS.rec && VS.rec.state !== 'inactive') VS.rec.stop(); }
   V.s70h = () => {
     const st = reduced(), bx = i => labels(boxesOf(VID[i][0]));
-    return `${head()}${steps(4)}${subs(2)}<div class="scroll s70sc"><div class="s70card" style="padding:10px 12px" id="s70v"><div class="s70lab">${esc(hn())}｜改善前後走一趟　<span id="s70tt">${mmss(T_ALL)}</span></div>
-      <div class="s70vid"><canvas id="s70cv" width="540" height="960" role="img" aria-label="${esc(hn())}改善前後走一趟的示意影片：上面是改善前，下面是改善後，紅框標出改了哪裡"></canvas><span class="s70playbig" ${st ? 'style="display:none"' : ''} aria-hidden="true"></span></div>
+    return `${head()}${steps(4)}${subs(1)}<div class="scroll s70sc"><div class="s70card" style="padding:10px 12px" id="s70v"><div class="s70lab">${esc(hn())}｜改善前後走一趟　<span id="s70tt">${mmss(T_ALL)}</span></div>
+      <div class="s70vid"><canvas id="s70cv" width="640" height="546" role="img" aria-label="${esc(hn())}改善前後走一趟的示意影片：每個位置先看改善前白天和晚上，再左右擦拭到改善後白天和晚上，紅框標出改了哪裡"></canvas><span class="s70playbig" ${st ? 'style="display:none"' : ''} aria-hidden="true"></span></div>
       <div class="s70tl"><div class="s70seg">${[0, 1, 2, 3].map(() => '<span><i></i></span>').join('')}<span class="s70knob"></span></div>${st ? '' : '<input type="range" id="s70seek" min="0" max="1000" value="0" aria-label="影片進度" data-s70v="seek">'}</div>
       <div class="s70tln">${[1, 2, 3, 4].map(i => `<span>${i}</span>`).join('')}</div>
       <div class="s70ctl">${st ? `<span class="s70note2" style="margin:0">已依你的裝置設定關閉動畫；點下面的位置，看改善前後和紅框。</span>` : '<button type="button" class="s70pl" data-s70="vplay" aria-pressed="false" aria-label="播放影片">播放</button>'}<span class="s70tm"><span id="s70tc">0:00</span>／${mmss(T_ALL)}</span></div>
@@ -331,7 +358,7 @@
   // ---------- 畫面 9：決定（價格在這裡） ----------
   V.s70i = () => {
     const s = ST(), it = chosen(), q = SH().quote(it), self = ['A', 'B'].filter(k => SEL()[k]).length, off = (q.combo && q.combo.off) || 0, tier = q.combo && q.combo.tier;
-    return `${head()}${steps(4)}${subs(3)}<div class="scroll s70sc">
+    return `${head()}${steps(4)}${subs(2)}<div class="scroll s70sc">
       <div class="s70card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><div style="position:relative"><img src="${pic('c', 1)}" alt="" style="width:84px;height:63px;object-fit:cover;border-radius:8px;display:block"></div><div><b style="font-size:15.5px">${esc(hn())}｜臥室到浴室</b><div class="s70lab" style="margin:0">你選了 ${nSel()} 項｜<button type="button" class="s70lk" data-s70="to|s70h">重看前後影片 ›</button></div></div></div></div>
       <div class="s70card" style="padding:6px 12px"><div class="s70lab" style="margin:4px 0 2px">改善清單與價格</div>
         ${it.map(x => { const p = prod(x.sku); return `<div class="s70pr"><img src="${p.img}" alt=""><span>${esc(pname(x.sku))}<small>× ${x.qty}${p.fee ? '｜含師傅安裝' : ''}</small></span><b>${$n(p.price * x.qty)}</b></div>`; }).join('')}
@@ -377,6 +404,11 @@
     else if (t.dataset && t.dataset.s70r) { const p = +t.value; S.cmp70 = p; const w = document.querySelector('#cmp_s70p .cmpw'); if (w) w.style.setProperty('--p', p + '%'); }
     else if (t.dataset && t.dataset.s70v === 'seek') { stop(); VS.still = false; VS.t = T_INTRO + (+t.value / 1000) * 4 * T_SEG; paint(); ui(); }
   });
+  view.addEventListener('submit', e => {
+    const f = e.target.closest('[data-s70form]'); if (!f) return; e.preventDefault();
+    const q = (document.getElementById('s70jq') || {}).value || ''; if (!q.trim()) return; const s = ST(), L = labels(boxesOf(s.pp));
+    go('ai'); setTimeout(() => { if (window.JJJAI && window.JJJAI.ask) window.JJJAI.ask(`${POS[s.pp]}（${L.join('、') || '還沒選商品'}）：${q.trim()}`); }, 60);
+  });
   view.addEventListener('click', async e => {
     const b = e.target.closest('[data-s70]'); if (!b) return; const [a, x, y] = b.dataset.s70.split('|'), s = ST();
     if (a === 'sheet') return;
@@ -408,7 +440,9 @@
     else if (a === 'spec') { s.spec = x; renderKeep(); }
     else if (a === 'specx') { if (e.target.closest('[data-s70sheet]') && !b.matches('button')) return; s.spec = null; renderKeep(); }
     else if (a === 'ptab') { s.ptab = x; renderKeep(); }
-    else if (a === 'pp') { s.pp = x; renderKeep(); }
+    else if (a === 'pp') { s.pp = x; s.jt = null; renderKeep(); }
+    else if (a === 'more') { s.more = !s.more; renderKeep(); }
+    else if (a === 'jq') { const t = JQA[+x](s.pp); s.jt = [s.pp, t]; const el = document.getElementById('s70jt'); if (el) el.textContent = t; }
     else if (a === 'vplay') { if (VS.playing) stop(); else play(); ui(); }
     else if (a === 'vseg') seekSeg(+x);
     else if (a === 'vdl') record();
@@ -509,7 +543,16 @@ body:has(.s70bar) #jgOpen,body:has(.s70bar) #webDemo{bottom:96px!important;top:a
 .s70kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0ece8;font-size:14px}.s70kv span{color:#6f676c}
 .s70loc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.s70loc button{border:1.5px solid #e4dfe1;border-radius:16px;padding:3px 10px 3px 4px;font:inherit;font-size:12.5px;display:flex;gap:4px;align-items:center;background:#fff;min-height:44px;margin:0;cursor:pointer;color:#2b2b2b}
 .s70loc i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#736b70;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}.s70loc .on{border-color:#D4003C;color:#D4003C;background:#fff5f8}.s70loc .on i{background:#D4003C}
-.s70vid{position:relative;border-radius:10px;overflow:hidden;background:#fbf6ee;max-width:250px;margin:0 auto}.s70vid canvas{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.s70th{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.s70th button{position:relative;border:2px solid transparent;border-radius:9px;padding:0;overflow:hidden;background:#eee;cursor:pointer;margin:0;min-height:44px}.s70th button.on{border-color:#D4003C}.s70th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.s70th span{position:absolute;left:4px;bottom:4px;background:rgba(255,255,255,.9);border-radius:6px;font-size:12px;padding:1px 6px;color:#2b2b2b}
+.s70big{aspect-ratio:4/3}.s70big>img,.s70big .cmpa>img{position:absolute;inset:0;width:100%!important;height:100%;object-fit:cover}.s70yb{position:absolute;border:3px solid #FFD43B;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.s70wm{position:absolute;right:8px;top:40px;font-size:11.5px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 8px;pointer-events:none}.s70big .cmph span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#D4003C;font-weight:900;font-size:13px;line-height:34px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.s70pos{margin-top:6px;font-size:13px;line-height:1.7}.s70pos .s70c{margin-right:6px}
+.s70its{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.s70it{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid #e4dfe1;border-radius:10px;background:#fff;padding:6px 4px;font:inherit;font-size:12.5px;color:#2b2b2b;cursor:pointer;margin:0;min-height:44px;text-align:center}.s70it img{width:44px;height:34px;object-fit:contain}.s70it.on{border-color:#D4003C;background:#fff8fa;color:#D4003C;font-weight:700}
+.s70lk2{display:flex;justify-content:space-between;margin-top:6px}
+.s70jm{display:flex;gap:8px;align-items:flex-start}.s70jm img{width:34px;height:34px;border-radius:50%;background:#fbf3e4;object-fit:contain;flex:none}.s70jm div{background:#f6f3f1;border-radius:4px 12px 12px 12px;padding:8px 10px;font-size:14px;line-height:1.6}
+.s70qc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.s70qc button{border:1.5px solid #e4dfe1;border-radius:16px;background:#fff;font:inherit;font-size:13px;padding:6px 11px;min-height:36px;cursor:pointer;margin:0;color:#2b2b2b}
+.s70jf{display:flex;gap:6px}.s70jf input{flex:1;min-width:0;border:1.5px solid #ddd;border-radius:20px;padding:9px 12px;font:inherit;font-size:14px}.s70jf .btn{width:auto;margin:0;padding:0 16px;border-radius:20px}
+.s70vid{position:relative;border-radius:10px;overflow:hidden;background:#111;margin:0 auto}.s70vid canvas{display:block;width:100%;height:auto;aspect-ratio:1280/1092}
 .s70playbig{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.92);pointer-events:none}.s70playbig:after{content:"";position:absolute;left:23px;top:17px;border-left:18px solid #D4003C;border-top:12px solid transparent;border-bottom:12px solid transparent}
 .s70tl{position:relative;margin:14px 0 2px}.s70seg{position:relative;display:flex;gap:3px;height:6px}.s70seg>span{flex:1;background:#e4dfe1;border-radius:3px;overflow:hidden}.s70seg i{display:block;height:100%;background:#D4003C}
 .s70knob{position:absolute;top:-6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #D4003C;box-sizing:border-box;left:0;pointer-events:none}
