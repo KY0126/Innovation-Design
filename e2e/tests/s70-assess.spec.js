@@ -60,18 +60,20 @@ test('陳小姐從 0 走到 11：沒有問卷、6 沒價格、9 有價格、影�
   await page.click('[data-s70="gopen"]'); await page.click('[data-s70="goodAll"]');
   await expect(view(page).locator('[data-s70="confNext"]')).toContainText('已確認 13／13');
   await page.click('[data-s70="confNext"]');
-  // 6 要裝哪些：沒有價格
+  // 6 看裝好的樣子（S125：合併要裝哪些＋前後照片）：沒有價格
+  await expect(view(page)).toContainText('看裝好的樣子');
   await expect(view(page)).toContainText('點一下加入或拿掉');
   await expect(view(page)).toContainText('IRIS LED 感應夜燈');
   expect(await view(page).innerText()).not.toMatch(/\$\s?\d|NT\$/);
-  await expect(page.locator('#cmp_s70m')).toBeVisible();
-  await axe(page, '畫面 6');
-  await page.click('[data-s70="to|s70g"]');
-  // 7 前後照片
-  await expect(view(page)).toContainText('這張改了什麼');
   await expect(page.locator('#cmp_s70p .cmpw')).toBeVisible();
-  await page.click('[data-s70="pp|d"]'); await expect(view(page)).toContainText('止滑地墊');
-  await page.click('[data-s70="ptab|3d"]'); await expect(page.locator('#cmp_s70n')).toBeVisible();
+  await expect(page.locator('#cmp_s70p .s70yb')).not.toHaveCount(0);
+  await axe(page, '畫面 6');
+  await page.click('[data-s70="pp|d"]'); await expect(view(page).locator('#s70jt')).toContainText('止滑地墊');
+  await page.click('[data-s70="jq|1"]'); await expect(view(page).locator('#s70jt')).toContainText('30 公分');
+  await page.click('[data-s70="more"]'); await expect(view(page).locator('.s70pgrid')).toBeVisible();
+  const chip = view(page).locator('.s70it[data-s70="sel|btn"]'), was = await chip.getAttribute('aria-pressed');
+  await chip.click(); await expect(chip).toHaveAttribute('aria-pressed', was === 'true' ? 'false' : 'true');
+  await chip.click(); await expect(chip).toHaveAttribute('aria-pressed', was);
   await page.click('[data-s70="to|s70h"]');
   // 8 前後影片：canvas 會播
   await expect(page.locator('#s70cv')).toBeVisible();
@@ -82,6 +84,7 @@ test('陳小姐從 0 走到 11：沒有問卷、6 沒價格、9 有價格、影�
   expect(px).toBeGreaterThan(5);
   await page.click('[data-s70="vplay"]'); expect((await page.evaluate(() => JJJS70.video.state())).playing).toBe(false);
   await page.click('[data-s70="vseg|2"]'); await expect(view(page).locator('.s70chap .a')).toContainText('走廊');
+  await expect(view(page).locator('.s70sub [aria-current]')).toContainText('前後影片');
   await page.click('[data-s70="to|s70i"]');
   // 9 決定：有價格
   await expect(view(page)).toContainText('改善清單與價格');
