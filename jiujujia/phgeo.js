@@ -61,6 +61,49 @@ export function place(g, k, fx, fy, sp) {
   const z = cl(Math.abs(u) > 1e-4 ? X / u : ZMAX, ZMIN + hw, ZMAX);
   return { on: right ? 'R' : 'L', x: X, y: cl(g.h - (py - g.vy) * z / g.f, sp.h / 2 + 2, 210), z };
 }
+// 擦掉雜物：從消失點往外的同一條線，是地板或牆上同一個位置的延伸（牆腳線、木板縫都順著它）。
+// 被擦掉的點，照這條線到圈外，把鏡射過去的顏色接回來，兩端按遠近混合，牆腳線就不會糊掉。
+// D：w×h 的 RGBA；M：1＝要擦；g：camera() 的結果。直接改 D 和 M，回傳補了幾點
+export function heal(D, w, h, M, g) {
+  const k = w / g.W, vx = g.vx * k, vy = g.vy * k, f = g.f * k, L = g.L, R = g.R, lum = (x, y) => { const p = ((y | 0) * w + (x | 0)) * 4; return .299 * D[p] + .587 * D[p + 1] + .114 * D[p + 2]; };
+  const inside = (x, y) => x >= 1 && y >= 1 && x < w - 2 && y < h - 2;
+  // 這條線上最遠能取到哪裡（走道盡頭以內）：回傳離消失點的倍數
+  const far = (dx, dy) => { let z = 1e9; if (dy > 0) z = Math.min(z, g.h * f / dy); if (dx > 0) z = Math.min(z, R * f / dx); if (dx < 0) z = Math.min(z, L * f / dx); return g.end ? z / (g.end - 6) : .2; };
+  // 1. 圈的範圍連著的東西（例如延伸到牆上的電線）：跟同一條線前後的顏色差很多，就一起擦
+  //    比的時候左右挪幾點取最接近的，牆腳線才不會因為消失點差一點點就被當成東西
+  const odd = (x, y) => {
+    const dx = x - vx, dy = y - vy, r = Math.hypot(dx, dy), a = lum(x, y), nx = -dy / r, ny = dx / r, v = [];
+    for (const o of [-.17, -.13, -.09, -.06, .06, .09, .13, .17]) { const s = 1 + o * w / r, X = vx + dx * s, Y = vy + dy * s; if (s < far(dx, dy) || !inside(X, Y) || M[(Y | 0) * w + (X | 0)]) continue; let b = 255; for (let e = -3; e <= 3; e++) { const X2 = X + nx * e, Y2 = Y + ny * e; if (inside(X2, Y2)) b = Math.min(b, Math.abs(a - lum(X2, Y2))); } v.push(b); }
+    if (v.length < 2) return false; v.sort((m, n) => m - n); return v[v.length >> 1] > 45;
+  };
+  const wide = rad => { // 外擴 rad 點
+    const T = new Uint8Array(w * h); for (let y = 0; y < h; y++) { let n = 1e9; for (let x = 0; x < w; x++) { n = M[y * w + x] ? 0 : n + 1; if (n <= rad) T[y * w + x] = 1; } n = 1e9; for (let x = w - 1; x >= 0; x--) { n = M[y * w + x] ? 0 : n + 1; if (n <= rad) T[y * w + x] = 1; } }
+    for (let x = 0; x < w; x++) { let n = 1e9; for (let y = 0; y < h; y++) { n = T[y * w + x] ? 0 : n + 1; if (n <= rad) M[y * w + x] = 1; } n = 1e9; for (let y = h - 1; y >= 0; y--) { n = T[y * w + x] ? 0 : n + 1; if (n <= rad) M[y * w + x] = 1; } }
+  };
+  wide(Math.max(3, Math.round(w * .018))); // 軟影子也擦掉
+  let q = []; for (let i = 0; i < w * h; i++) if (M[i] && !(M[i - 1] && M[i + 1] && M[i - w] && M[i + w])) q.push(i); const lim = w * h * .03; let grew = 0;
+  const seen = new Uint8Array(w * h); let rch = Math.round(w * .024); // 第一輪找遠一點：電線跨過牆腳線那一小段，顏色跟牆腳線一樣深，看不出來
+  while (q.length && grew < lim) { const n = []; for (const i of q) { const x = i % w, y = (i / w) | 0; for (let a = -rch; a <= rch; a++) for (let b = -rch; b <= rch; b++) { const X = x + a, Y = y + b, j = Y * w + X; if (!inside(X, Y) || Y <= vy || M[j] || seen[j]) continue; seen[j] = 1; if (far(X - vx, Y - vy) < 1 && odd(X, Y)) n.push(j); } } n.forEach(j => { M[j] = 1; }); grew += n.length; q = n; rch = 3; }
+  if (grew) wide(Math.max(2, Math.round(w * .012)));
+  // 3. 順著線補
+  const O = new Uint8ClampedArray(D), get = (x, y, c) => { const X = x | 0, Y = y | 0, a = x - X, b = y - Y, p = (Y * w + X) * 4 + c; return (O[p] * (1 - a) + O[p + 4] * a) * (1 - b) + (O[p + w * 4] * (1 - a) + O[p + w * 4 + 4] * a) * b; };
+  const free = (x, y) => inside(x, y) && !M[(y | 0) * w + (x | 0)] && !M[((y | 0) + 1) * w + (x | 0) + 1]; let cnt = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (!M[i]) continue; const dx = x - vx, dy = y - vy, r = Math.hypot(dx, dy); if (r < 4 || dy <= 0) continue; const st = 1 / r, lo = far(dx, dy); if (lo >= 1) continue;
+    const S = []; for (const dir of [-1, 1]) {
+      const on = t => t > lo && free(vx + dx * t, vy + dy * t), ok = t => on(t) && on(t + dir * 6 * st); // 夾在中間的一小截不算
+      let s = 1; while (s > lo && inside(vx + dx * s, vy + dy * s) && !ok(s)) s += dir * st; if (!ok(s)) continue;
+      const m = s * s, t = ok(m) ? m : s + dir * 2 * st; if (ok(t)) S.push([t, Math.abs(Math.log(s))]);
+    }
+    if (!S.length) continue; let a = 1; if (S.length > 1) { a = S[1][1] / (S[0][1] + S[1][1]); a = a * a * (3 - 2 * a); }
+    for (let c = 0; c < 3; c++) { let v = get(vx + dx * S[0][0], vy + dy * S[0][0], c) * a; if (S.length > 1) v += get(vx + dx * S[1][0], vy + dy * S[1][0], c) * (1 - a); D[i * 4 + c] = v; } cnt++;
+  }
+  // 4. 零星一兩點跟左右差很多的，用左右的中間值蓋掉
+  const C = new Uint8ClampedArray(D), LM = j => .299 * C[j * 4] + .587 * C[j * 4 + 1] + .114 * C[j * 4 + 2];
+  for (let y = 1; y < h - 1; y++) for (let x = 3; x < w - 3; x++) { const i = y * w + x; if (!M[i]) continue; const n = [i - 3, i - 2, i, i + 2, i + 3].sort((m, k2) => LM(m) - LM(k2))[2]; if (Math.abs(LM(i) - LM(n)) > 80) for (let c = 0; c < 3; c++) D[i * 4 + c] = C[n * 4 + c]; }
+  return cnt;
+}
+
 // 剛放進照片時的建議位置：燈條在門檻、地墊在門檻前、扶手在牆上看得到全長的地方、夜燈在走道牆邊（第 2、3 顆換另一面牆、門口）
 // end：走道盡頭離鏡頭幾公分；n：同一種商品已經有幾件。回傳照片上的位置（0～1）
 export function suggest(g, k, sp, n) {
@@ -154,7 +197,7 @@ export function draw(cv, im, g, items, o) {
   const body = () => L.forEach(it => drawItem(c, g, it, t, o.blend));
   if (!o.night) { body(); return; }
   if (o.blend) body();
-  const w = Math.max(24, Math.round(W / (o.fast ? 8 : 3))), h = Math.max(24, Math.round(H / (o.fast ? 8 : 3))), q = draw.q || (draw.q = document.createElement('canvas')); q.width = w; q.height = h;
+  const w = Math.max(24, Math.round(W / (o.fast ? 8 : 2))), h = Math.max(24, Math.round(H / (o.fast ? 8 : 2))), q = draw.q || (draw.q = document.createElement('canvas')); q.width = w; q.height = h;
   q.getContext('2d').putImageData(new ImageData(lightMap(g, lamps(L), w, h), w, h), 0, 0);
   c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'multiply'; c.drawImage(q, 0, 0, W, H); c.globalCompositeOperation = 'source-over';
   if (!o.blend) body();

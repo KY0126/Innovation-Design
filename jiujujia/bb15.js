@@ -677,6 +677,8 @@
     (o.cands || []).filter(z => z.on && z.px).forEach(z => { for (let y = Math.max(0, ((z.y - z.ry) * h) | 0); y < Math.min(h, (z.y + z.ry) * h); y++) for (let x = Math.max(0, ((z.x - z.rx) * w) | 0); x < Math.min(w, (z.x + z.rx) * w); x++) { const ex = (x / w - z.x) / z.rx, ey = (y / h - z.y) / z.ry; if (ex * ex + ey * ey <= .85 && phOnFloor(o, x / w, y / h, .05)) md[(y * w + x) * 4 + 3] = 255; } });
     for (let i = 0; i < w * h; i++) if (md[i * 4 + 3] > 20) { M[i] = 1; cnt++; const x = i % w, y = (i / w) | 0; X0 = Math.min(X0, x); X1 = Math.max(X1, x); Y0 = Math.min(Y0, y); Y1 = Math.max(Y1, y); }
     if (!cnt) return false;
+    // S129：先順著走道方向補（牆腳線、木板縫會接起來）；沒有找到牆腳線的照片、或補不到的點，再用原本一層一層補的方法
+    let G3 = phG(o); for (let t = 0; !G3 && t < 30; t++) { await new Promise(r => setTimeout(r, 50)); G3 = phG(o); } if (G3 && G3.vp) { const im3 = g.getImageData(0, 0, w, h), M3 = M.slice(); if (GEO.heal(im3.data, w, h, M3, G3) > cnt * .6) { g.putImageData(im3, 0, 0); phCommit(o, c); return true; } }
     const pad = 6; X0 = Math.max(0, X0 - pad); Y0 = Math.max(0, Y0 - pad); X1 = Math.min(w - 1, X1 + pad); Y1 = Math.min(h - 1, Y1 + pad);
     const bw = X1 - X0 + 1, bh = Y1 - Y0 + 1, img = g.getImageData(X0, Y0, bw, bh), D = img.data, orig = new Uint8ClampedArray(D), K = new Uint8Array(bw * bh);
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) K[y * bw + x] = M[(y + Y0) * w + x + X0] ? 0 : 1;

@@ -47,3 +47,12 @@ test('建議位置：燈條在門檻、地墊在門檻前且不重疊、夜燈�
   const a = put('light', LIGHT), b = put('light', LIGHT, 1), r = put('rail', RAIL); assert.equal(a.on, 'R'); assert.equal(b.on, 'L'); assert.equal(r.on, 'L'); near(a.y, 30, 1); near(r.y, 75, 1);
   for (const [k, sp, p] of [['light', LIGHT, a], ['light', LIGHT, b], ['rail', RAIL, r]]) { const x = G.box(G.outline(g, k, p, sp)); assert.ok(x.l >= 0 && x.l + x.w <= g.W, k); }
 });
+test('擦掉雜物：牆腳線接得回來，跟沒放東西的照片幾乎一樣；圈外的地方不動', () => {
+  const w = 200, h = 320, g = Object.assign(G.camera(200, 320, [.2, .76], [.8, .76], 90, { x: .5, y: .33 }), { end: 400 });
+  const paint = () => { const D = new Uint8ClampedArray(w * h * 4).fill(255); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = G.floorAt(g, x, y), v = y <= g.vy + 5 ? 220 : Math.abs(p.x - g.L) < 4 || Math.abs(p.x - g.R) < 4 ? 30 : p.x > g.L && p.x < g.R ? 150 : 220; for (let c = 0; c < 3; c++) D[(y * w + x) * 4 + c] = v; } return D; };
+  const clean = paint(), D = paint(), M = new Uint8Array(w * h);
+  for (let y = 215; y < 240; y++) for (let x = 38; x < 75; x++) { M[y * w + x] = 1; for (let c = 0; c < 3; c++) D[(y * w + x) * 4 + c] = 90; }
+  assert.ok(G.heal(D, w, h, M, g) >= 25 * 37); let bad = 0, out = 0;
+  for (let i = 0; i < w * h; i++) { const d = Math.abs(D[i * 4] - clean[i * 4]); if (M[i]) bad += d > 40; else out += d > 0; }
+  assert.equal(out, 0); assert.ok(bad < 25 * 37 * .06, '差很多的點 ' + bad);
+});
