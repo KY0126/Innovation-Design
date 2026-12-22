@@ -1,10 +1,11 @@
 /* S98（12/17 K.Y.「照這樣改」）：導覽改版的兩個新元件
  * ① 服務里程碑提示：看單子走到哪一步，在該角色首頁跳一句話（陳小姐 4 個、林媽媽 2 個大字、店員 2 個），每次登入每個一次；導覽開著時不出
+ * ③ S128（12/23 K.Y.「照這樣改」）：企業後台、門市店員電腦版也跟 App 一樣，用「快轉示範時間」提示換階段；三端的示範時間按鈕拿掉
  * ② 歡迎卡：從計畫書 QR 進來的評審，在 App 登入頁、管理端登入頁先看到「用哪個示範帳號、登入後會看到什麼」；每次開啟一次，右上角「導覽」可再叫出
  */
 (function () {
   if (window.JJJ_LIVE) return; // 實用版沒有示範帳號與導覽（R15），歡迎卡與里程碑提示都不出
-  const PAGE = /admin\.html/.test(location.pathname) ? 'adm' : 'app';
+  const PAGE = /admin\.html/.test(location.pathname) ? 'adm' : /consultant\.html/.test(location.pathname) ? 'con' : 'app';
   const IMG = 'home/tour/67_導覽_揪揪頭像_v1.jpg';
   const J = () => window.JJJ, G = () => window.JJJGUIDE;
   const SS = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } }, del: k => { try { sessionStorage.removeItem(k); } catch (e) { } } };
@@ -17,6 +18,7 @@
 #s98m .s98lk{text-align:center;margin-top:8px;font-size:13px;color:#6f676c}
 #s98m .s98ff{margin-top:8px;width:100%;border:1px dashed #b9b0b4;border-radius:10px;padding:5px 10px;color:#6f676c;font:12.5px/1.5 inherit;display:flex;justify-content:space-between;background:#fff;cursor:pointer;min-height:0}
 #s98m .s98ff i{font-style:normal;color:#3D3A40;font-weight:700}
+#s98m.s98st{top:auto;bottom:80px;left:14px;right:14px}@media(min-width:701px){#s98m.s98st{left:auto;right:24px;bottom:70px;width:400px}}
 #s98m.s98big{font-size:18px}#s98m.s98big small{font-size:15px}#s98m.s98big .s98bt button{font-size:18px;padding:11px 0}
 #s98r{position:fixed;border:3px solid #F4A6BD;border-radius:16px;z-index:10020;pointer-events:none;box-shadow:0 0 0 6px rgba(244,166,189,.35)}
 #s98t{position:fixed;width:16px;height:16px;background:#fff;transform:rotate(45deg);z-index:10021}
@@ -113,7 +115,7 @@
       acc: [['manager@example.com', '張經理｜總部營運（建議先看）', '看全部門市的試點數字'], ['store.mgr@example.com', '林店長｜門市主管', '高雄民族店的核准與派工']],
       ft: '其他帳號在登入頁下方｜想再看這張，按右上角「導覽」' },
   };
-  const loggedOut = () => PAGE === 'app' ? !!(J() && J().S && !J().S.me) : !!(document.getElementById('gate') && !document.getElementById('gate').hidden);
+  const loggedOut = () => PAGE === 'con' ? false : PAGE === 'app' ? !!(J() && J().S && !J().S.me) : !!(document.getElementById('gate') && !document.getElementById('gate').hidden);
   function welcome(force) {
     if (!loggedOut() || document.getElementById('s98w')) return false;
     if (!force && SS.get(KW)) return false;
@@ -145,5 +147,42 @@
   setTimeout(() => tryW(6), 900);
   // 已經登入（不論從哪裡登入）就收起歡迎卡
   setInterval(() => { const w = document.getElementById('s98w'); if (w && !loggedOut()) w.remove(); }, 600);
-  window.JJJS98 = { welcome, milestones: MS, check, close };
+
+  // ---------- ③ 企業後台、門市端：快轉示範時間（S128） ----------
+  // 登入後在首頁右下角跳一次（每個階段每次開啟一次）；說林媽媽家現在到哪、帶去對應的頁，下方虛線鈕切到下一個階段
+  const NX = { 1: '7', 7: '30', 30: '180', 180: '1' };
+  const FF = {
+    adm: { 1: ['高雄民族店剛把<b>報價送到</b>林媽媽家，等家人確認。', '看預約與派工', 'bk'], 7: ['吳師傅正在林媽媽家<b>施工</b>，現場差異會先送到待確認。', '看今天的工單', 'wo'],
+      30: ['林媽媽家已驗收，進到<b>後關心</b>，有 2 筆關懷紀錄。', '看關懷紀錄', 'care'], 180: ['林媽媽家有<b>除濕機報修</b>，客廳冷氣也該清洗了。', '看售後待辦', 'after'] },
+    con: { 1: ['林媽媽家的<b>報價已送出</b>，家人確認後就能派工。', '看案件', 'cases'], 7: ['吳師傅在林媽媽家<b>施工中</b>，現場差異回報後在「需要你決定」核准。', '看待確認', 'wb'],
+      30: ['林媽媽家進到<b>後關心</b>，保固從完工日開始算。', '看長輩關懷', 'care'], 180: ['林媽媽家有<b>報修與保養</b>要處理。', '看售後與待辦', 'after'] },
+  };
+  const KF = 'jjj_s98f';
+  const staffHome = () => {
+    if (PAGE === 'adm') { const g = document.getElementById('gate'); return !!(window.JJJA && g && g.hidden && /^#?(live)?$/.test(location.hash)); }
+    return !!(window.JCON && window.JCON.ST && window.JCON.ST.view === 'wb' && document.querySelector('#view .panel'));
+  };
+  function staffGo(k) {
+    if (PAGE === 'adm') { const b = document.querySelector(`#nav [data-tab="${k}"]`); if (b) b.click(); else window.JJJA.go(k); return; }
+    Object.assign(window.JCON.ST, { view: k }); window.JCON.render();
+    if (k === 'wb') setTimeout(() => { const d = document.querySelector('#view .panel.decide'); if (d) d.scrollIntoView({ block: 'center' }); }, 300);
+  }
+  function staffTip() {
+    if (PAGE === 'app' || !window.JJJDEMO || document.getElementById('s98m') || document.getElementById('s98w')) return;
+    try { if (navigator.webdriver && !localStorage.getItem('jjj_s98ff')) return; } catch (e) { return; } // 自動化測試預設不跳，要測的測試自己打開
+    const d = window.JJJDEMO.day(); if (SS.get(KF) === d || !staffHome()) return;
+    const g = G(); if (g && g.isOpen()) return;
+    const [msg, p, go] = FF[PAGE][d], n = NX[d];
+    SS.set(KF, d); css();
+    const b = document.createElement('div'); b.id = 's98m'; b.className = 's98st'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', '快轉示範時間：林媽媽家' + window.JJJDEMO.label(d));
+    b.innerHTML = `<div class="s98hd"><img src="${IMG}" alt=""><div><small>林媽媽家（示範${window.JJJDEMO.label(d)}）</small>${msg}</div></div><div class="s98bt"><button type="button" class="s98p" data-m="go">${p}</button><button type="button" class="s98g" data-m="x">知道了</button></div><button type="button" class="s98ff" data-m="ff"><span>示範時間</span><i>${n === '1' ? '回到第 1 天' : `切到下一個：${window.JJJDEMO.label(n)}｜${STEPN[n]}`} ›</i></button>`;
+    document.body.appendChild(b);
+    b.addEventListener('click', e => {
+      const k = e.target.closest('[data-m]'); if (!k) return; e.stopPropagation(); close();
+      if (k.dataset.m === 'go') staffGo(go); else if (k.dataset.m === 'ff') window.JJJDEMO.set(n);
+    });
+  }
+  const STEPN = { 1: '評估', 7: '施工', 30: '關懷', 180: '報修' };
+  if (PAGE !== 'app') setInterval(staffTip, 1500);
+  window.JJJS98 = { welcome, milestones: MS, check, close, staffTip };
 })();
