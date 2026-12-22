@@ -12,6 +12,7 @@
 - ① AR 商品：`tools/ar-models.py` 依 `prodspec.js` 重做四個模型（夜燈 17×8.6、燈條 60、扶手橫裝 52、地墊 60×40 公分；扶手白色、地墊淺灰綠照商品圖）；`card9.js` 讓 Android 可以把夜燈、扶手貼到牆上。
 - ② Android 放冷氣：`acmodel.js` 的 `wallFromPlanes`（手機認出的牆）、`wallFromPoints`（同一面牆點兩處牆腳）算牆面方向；`shopar.js` 多一步「再點同一面牆的另一處」，手機認得出牆就自動跳過；冷氣加影子。
 - ④ 自家照片：新檔 `phgeo.js`（執行時才載入）從照片找牆腳線與消失點，商品順著地板和牆面、越遠越小，夜間照亮地板和牆面；載不到時退回原本的貼圖。照片不上傳。
+- 建議位置（使用者 12/23 07:27 說位置不對）：`findEnd` 找走道盡頭，`suggest` 給預設位置（燈條在門檻、地墊在門前、夜燈離地 30、扶手離地 75 公分），使用者仍可拖。
 - 測試：新增 `tests/unit/phgeo.test.mjs`、`ar-models.test.mjs`，`arwall.test.mjs` 加 2 項，`s15est.spec.js` 改測燈條實際大小與遠近。**還沒用真手機測**：Android 放冷氣與商品貼牆、iPhone 快速查看新模型。
 - 舊檔：`jiujujia/舊版/2026-12-23_S129_3D與AR前/`。跟「用到才載入」分支重疊的只有 app.html 三行版本號。
 

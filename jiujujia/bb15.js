@@ -618,19 +618,23 @@
 
   // ---- S129（12/23）：推回地板和側牆在照片裡的位置（phgeo.js），地墊平鋪、夜燈與扶手貼牆、夜間照亮走道 ----
   // 還沒載到或載不到時，沿用原本的平面貼圖（.phit 裡的圖），不影響操作
-  let GEO = null, geoP = null; const phIC = {}; // phIC：已解碼的照片，重畫時不閃
+  let GEO = null, geoP = null; const phIC = {}, phI0 = {}; // phI0：原本的照片（牆腳線要從還沒擦過雜物的照片找）； phIC：已解碼的照片，重畫時不閃
   const phGeoLoad = () => geoP || (geoP = import('./phgeo.js?v=20261223s129').then(m => { GEO = m; phRe(); }).catch(() => { geoP = null; }));
-  const phImgNow = o => { const src = phSrc(o); if (!src) return null; if (phIC.src === src) return phIC.im; if (phIC.wait !== src) { phIC.wait = src; phLoad(src).then(im => { Object.assign(phIC, { src, im, wait: null }); phRe(); }).catch(() => { phIC.wait = null; }); } return null; };
+  const phImgOf = (C, src) => { if (!src) return null; if (C.src === src) return C.im; if (C.wait !== src) { C.wait = src; phLoad(src).then(im => { Object.assign(C, { src, im, wait: null }); phRe(); }).catch(() => { C.wait = null; }); } return null; };
+  const phImgNow = o => phImgOf(phIC, phSrc(o));
   const phSp = k => { const q = SPC(k); return { w: SIZEMM[k] / 10, h: q.h || 3, d: q.d || 3, y: q.y || 0 }; };
   const phG = o => {
-    if (o.pts.length < 2 || !o.src) return null; if (!GEO) { phGeoLoad(); return null; } const im = phImgNow(o); if (!im) return null;
+    if (o.pts.length < 2 || !o.src) return null; if (!GEO) { phGeoLoad(); return null; } if (!phImgNow(o)) return null;
     const cw = o.cw || corridorCm() || 90, key = o.src + JSON.stringify(o.pts) + cw; if (o.geo && o.geo.key === key) return o.geo;
+    const im = o.ed ? phImgOf(phI0, o.src) : phImgNow(o); if (!im) return null;
     const W = Math.min(1000, im.naturalWidth), H = Math.round(im.naturalHeight / im.naturalWidth * W), w = 200, h = Math.round(H / W * w), c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); let vp = null;
-    try { const d = g.getImageData(0, 0, w, h).data, L = new Float32Array(w * h); for (let i = 0; i < w * h; i++) L[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; vp = GEO.findVP(L, w, h, o.pts[0], o.pts[1]); } catch (e) { vp = null; }
-    return (o.geo = Object.assign(GEO.camera(W, H, o.pts[0], o.pts[1], cw, vp), { key, vp: !!vp }));
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); let vp = null, ye = null;
+    try { const d = g.getImageData(0, 0, w, h).data, L = new Float32Array(w * h); for (let i = 0; i < w * h; i++) L[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; vp = GEO.findVP(L, w, h, o.pts[0], o.pts[1]); ye = GEO.findEnd(L, w, h, vp); } catch (e) { vp = ye = null; }
+    const cam = GEO.camera(W, H, o.pts[0], o.pts[1], cw, vp); return (o.geo = Object.assign(cam, { key, vp: !!vp, end: ye ? GEO.floorAt(cam, W / 2, ye * H).z : 0 }));
   };
   const phAt = (g, it) => { const sp = phSp(it.k), p = GEO.place(g, it.k, it.pos[0], it.pos[1], sp); return { k: it.k, p, sp, b: GEO.box(GEO.outline(g, it.k, p, sp)) }; };
+  // 剛加進來的商品放到建議位置；使用者拖過（auto 拿掉）就不再動
+  const phAuto = (o, g) => { const L = phItems(o), c = {}; L.forEach(it => { const n = c[it.k] || 0; c[it.k] = n + 1; if (it.auto) { it.pos = GEO.suggest(g, it.k, phSp(it.k), n); delete it.auto; } }); };
   const phBox = (g, b) => ({ left: ((b.l + b.w / 2) / g.W * 100).toFixed(2) + '%', top: ((b.t + b.h / 2) / g.H * 100).toFixed(2) + '%', width: (b.w / g.W * 100).toFixed(2) + '%', height: (b.h / g.H * 100).toFixed(2) + '%' });
   const phDraw = (o, cv, g, x = {}) => { const im = phImgNow(o); if (im) GEO.draw(cv, im, g, phItems(o).map(it => phAt(g, it)), Object.assign({ night: o.night, blend: o.blend !== false, tone: o.tone || PHTONE0 }, x)); };
   (window.JJJHOOKS = window.JJJHOOKS || []).push((v, el) => { if (v !== 'bbph') return; phGeoLoad(); const cv = el.querySelector('.phcv'), o = PH(), g = cv && phG(o); if (g) phDraw(o, cv, g); });
@@ -761,7 +765,7 @@
         <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="refind">重新找</button><button type="button" class="bbbtn" data-ph="s3next">下一步：擺商品</button></div>`;
     } else {
       // 4 擺商品／5 換顏色／6 決定：同一張照片舞台
-      const L = phItems(o), sel = L[o.sel] || L[0], tone = o.tone || PHTONE0, blend = o.blend !== false, G3 = phG(o);
+      const L = phItems(o), sel = L[o.sel] || L[0], tone = o.tone || PHTONE0, blend = o.blend !== false, G3 = phG(o); if (G3) phAuto(o, G3);
       const items = L.map((it, i) => {
         const w = phW(o, it), floor = PHFLOOR.includes(it.k), lit = o.night && PHLIT.includes(it.k);
         const br = !blend ? 1 : o.night ? (lit ? 1 : .5) : tone.br, src2 = phImg(it.k);
@@ -781,7 +785,7 @@
         <span class="bbseg phba"><button type="button" data-ph="bef" aria-pressed="${!!o.bef}">改善前</button><button type="button" data-ph="aft" aria-pressed="${!o.bef}">改善後</button></span></div>`;
       if (o.step === 4) {
         const tray = PHSKU.map(k => { const n = L.filter(x => x.k === k).length; return `<button type="button" class="phadd" data-ph="add" data-k="${k}" ${L.length >= PHMAX ? 'disabled' : ''} aria-label="加一個${esc(SHORT[k])}"><img src="${phImg(k)}" alt=""><span>${esc(SHORT[k])}</span>${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
-        body = `${stepDots(3)}<b class="pht">${L.length > 1 ? `擺了 ${L.length} 件，按住可以移動` : `按住${esc(nm)}可以移動`}</b><p class="phd">地墊、燈條放地板，夜燈、扶手會貼到牆上；越遠越小。床邊呼叫鈴尺寸還在查，先不放</p>
+        body = `${stepDots(3)}<b class="pht">${L.length > 1 ? `擺了 ${L.length} 件，按住可以移動` : `按住${esc(nm)}可以移動`}</b><p class="phd">已放在建議位置，可以自己拖：地墊、燈條在地板，夜燈、扶手貼牆。床邊呼叫鈴尺寸還在查，先不放</p>
           <div class="phtray" role="group" aria-label="再加一件">${tray}</div>
           <div class="phrow"><label class="phsw"><input type="checkbox" data-ph="blend" ${blend ? 'checked' : ''}> 跟照片調色、加影子</label>${sel && L.length > 1 ? `<button type="button" class="phdel" data-ph="del">拿掉${esc(SHORT[sel.k])}</button>` : ''}</div>
           <div class="bbtwo"><button type="button" class="bbbtn g" data-ph="back3">上一步</button><button type="button" class="bbbtn" data-ph="s4next">下一步：換顏色</button></div>`;
@@ -819,7 +823,7 @@
     if (a === 'demo') phNew(o, 'ar/ar_clutter.jpg');
     else if (a === 'tap' || (a === 'img' && o.step === 2)) { if (o.pts.length >= 2) return; const r = t.closest('.phimg').getBoundingClientRect(); o.pts.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); o.W = r.width; o.H = r.height; render(); }
     else if (a === 'redo') { if (o.pts.length) o.pts = []; else { phFree(); o.src = null; o.step = 1; } render(); }
-    else if (a === 'next' && o.pts.length === 2) { const cw = o.cw || corridorCm() || 90, d = Math.hypot((o.pts[1][0] - o.pts[0][0]) * o.W, (o.pts[1][1] - o.pts[0][1]) * o.H); o.k = d / cw; o.y0 = (o.pts[0][1] + o.pts[1][1]) / 2; o.items = [{ k: o.sku, pos: [(o.pts[0][0] + o.pts[1][0]) / 2, o.y0] }]; o.sel = 0; phStart3(o); }
+    else if (a === 'next' && o.pts.length === 2) { const cw = o.cw || corridorCm() || 90, d = Math.hypot((o.pts[1][0] - o.pts[0][0]) * o.W, (o.pts[1][1] - o.pts[0][1]) * o.H); o.k = d / cw; o.y0 = (o.pts[0][1] + o.pts[1][1]) / 2; o.items = [{ k: o.sku, pos: [(o.pts[0][0] + o.pts[1][0]) / 2, o.y0], auto: true }]; o.sel = 0; phStart3(o); }
     else if (a === 'clrlasso') { o.lasso = []; render(); }
     else if (a === 'refind') { phStart3(o); }
     else if (a === 'erase') phJob(o, '擦掉中…', async () => { const r = await phErase(o); if (r) { o.erased = (o.erased || 0) + (o.cands || []).filter(z => z.on).length + (o.lasso || []).length; o.cands = (o.cands || []).filter(z => !z.on); o.lasso = []; o.cleared = !o.cands.length; } return r; });
@@ -831,7 +835,7 @@
     else if (a === 'pal') { o.pal = t.dataset.c; render(); }
     else if ((a === 'paint' || a === 'img') && o.step === 5) { const r = t.closest('.phimg').getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; phJob(o, '換顏色中…', async () => { const ok = await phPaint(o, fx, fy, o.pal || PHPAL[0][1]); if (ok) o.painted = (o.painted || 0) + 1; return ok; }); }
     else if (a === 'day' || a === 'night') { o.night = a === 'night'; render(); }
-    else if (a === 'add') { const L = phItems(o); if (L.length >= PHMAX) return; const n = L.length, y = Math.min(.92, (o.y0 || .76) + (n % 3) * .05); L.push({ k: t.dataset.k, pos: [Math.min(.85, Math.max(.15, .3 + (n * .17) % .55)), y] }); o.sel = L.length - 1; render(); }
+    else if (a === 'add') { const L = phItems(o); if (L.length >= PHMAX) return; const n = L.length, y = Math.min(.92, (o.y0 || .76) + (n % 3) * .05); L.push({ k: t.dataset.k, pos: [Math.min(.85, Math.max(.15, .3 + (n * .17) % .55)), y], auto: true }); o.sel = L.length - 1; render(); }
     else if (a === 'del') { const L = phItems(o); if (L.length > 1) { L.splice(o.sel || 0, 1); o.sel = Math.max(0, (o.sel || 0) - 1); render(); } }
     else if (a === 'decide') { o.step = 6; o.bef = false; render(); }
     else if (a === 'back5') { o.step = 5; o.paid = false; render(); }
@@ -856,7 +860,7 @@
   document.addEventListener('pointermove', e => {
     if (!phDrag) return; const o = PH(), r = phDrag.r, fx = Math.min(.99, Math.max(.01, (e.clientX - r.left) / r.width)), fy = Math.min(.99, Math.max(.01, (e.clientY - r.top) / r.height));
     if (phDrag.lasso) { const L = o.draw, p = L[L.length - 1]; if (Math.hypot((fx - p[0]) * r.width, (fy - p[1]) * r.height) > 4) { L.push([fx, fy]); const pl = document.querySelector('.phcl'); if (pl) { let q = pl.querySelector('polyline.dr'); if (!q) { q = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); q.setAttribute('class', 'dr'); q.setAttribute('fill', 'none'); q.setAttribute('stroke', '#2F6FB0'); q.setAttribute('stroke-width', '3'); q.setAttribute('vector-effect', 'non-scaling-stroke'); pl.appendChild(q); } q.setAttribute('points', L.map(p2 => p2[0] * 100 + ',' + p2[1] * 100).join(' ')); } } return; }
-    const it = phItems(o)[phDrag.i]; if (!it) return; it.pos = [fx, fy];
+    const it = phItems(o)[phDrag.i]; if (!it) return; it.pos = [fx, fy]; delete it.auto;
     const g = phG(o), cv = g && document.querySelector('.phcv'); // S129：跟著地板、牆面移動，同一格畫面只重畫一次
     if (cv) { Object.assign(phDrag.el.style, phBox(g, phAt(g, it).b), { zIndex: 10 + Math.round(fy * 100) }); const pl = document.querySelector('.phpill'); if (pl) pl.style.visibility = 'hidden'; if (!phDrag.raf) { const D = phDrag; D.raf = requestAnimationFrame(() => { D.raf = 0; if (cv.isConnected) phDraw(o, cv, g, { fast: true }); }); } return; }
     Object.assign(phDrag.el.style, { left: fx * 100 + '%', top: fy * 100 + '%', width: phW(o, it).toFixed(1) + 'px', zIndex: 10 + Math.round(fy * 100) });

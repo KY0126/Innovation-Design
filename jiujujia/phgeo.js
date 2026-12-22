@@ -26,6 +26,19 @@ export function findVP(gray, w, h, a, b) {
   return best && best.score >= .5 ? best : null;
 }
 
+// 走道盡頭（門檻）在照片多高的位置（0～1）：沿兩條牆腳線往裡走，到線斷掉的地方，再對到最近的一條橫線；找不到回 null
+export function findEnd(gray, w, h, vp) {
+  if (!vp) return null; const G = (x, y) => gray[cl(Math.round(y), 0, h - 1) * w + cl(Math.round(x), 0, w - 1)];
+  const y0 = (vp.l[1] + vp.r[1]) / 2 * h, vy = vp.y * h, at = (e, y) => (vp.x + (e[0] - vp.x) * (y - vy) / (e[1] * h - vy)) * w;
+  const side = (e, y) => { let a = 255, b = 0; for (let d = -4; d <= 4; d++) { const v = G(at(e, y) + d, y); a = Math.min(a, v); b = Math.max(b, v); } return b - a; };
+  const lo = vy + (y0 - vy) * .18, base = [vp.l, vp.r].map(e => { const v = []; for (let y = y0 - (y0 - vy) * .3; y <= y0; y++) v.push(side(e, y)); return v.sort((a, b) => a - b)[v.length >> 1]; });
+  let end = y0, miss = 0;
+  for (let y = y0; y > lo; y--) { if (side(vp.l, y) > base[0] * .5 && side(vp.r, y) > base[1] * .5) { end = y; miss = 0; } else if (++miss > 5) break; }
+  if (end > y0 - (y0 - vy) * .15) return null;
+  let best = null; for (let y = Math.max(lo, end - 9); y <= end + 6; y++) { const a = at(vp.l, y), b = at(vp.r, y); let s = 0, n = 0; for (let x = a + (b - a) * .12; x <= b - (b - a) * .12; x++) { n++; s += Math.min(40, Math.abs(G(x, y + 1) - G(x, y - 1))); } if (n && (!best || s / n > best.s)) best = { s: s / n, y }; }
+  return best && best.s > 8 ? best.y / h : null;
+}
+
 // 相機與走道：W、H 照片像素；a、b 牆腳（0～1）；cw 走道寬（公分）；vp 消失點（沒有就用照片 4 成高、兩點中間）
 export function camera(W, H, a, b, cw, vp) {
   let [l, r] = a[0] <= b[0] ? [a, b] : [b, a]; if (vp && vp.l) { l = vp.l; r = vp.r; }
@@ -47,6 +60,18 @@ export function place(g, k, fx, fy, sp) {
   if (fl && fl.x > g.L && fl.x < g.R) { const near = fl.x - g.L < g.R - fl.x ? 'L' : 'R'; return { on: near, x: g[near], y: sp.y, z: cl(fl.z, ZMIN + hw, ZMAX) }; }
   const z = cl(Math.abs(u) > 1e-4 ? X / u : ZMAX, ZMIN + hw, ZMAX);
   return { on: right ? 'R' : 'L', x: X, y: cl(g.h - (py - g.vy) * z / g.f, sp.h / 2 + 2, 210), z };
+}
+// 剛放進照片時的建議位置：燈條在門檻、地墊在門檻前、扶手在牆上看得到全長的地方、夜燈在走道牆邊（第 2、3 顆換另一面牆、門口）
+// end：走道盡頭離鏡頭幾公分；n：同一種商品已經有幾件。回傳照片上的位置（0～1）
+export function suggest(g, k, sp, n) {
+  const E = g.end || 280, near = (X, m) => Math.abs(X) * g.f / Math.max(40, (X < 0 ? g.vx : g.W - g.vx) - g.W * m), mid = (g.L + g.R) / 2; let q;
+  if (k === 'strip') q = [mid, 0, E - 1 - n * 60];
+  else if (k === 'mat') q = [mid, 0, E - 12 - sp.d / 2 - n * (sp.d + 25)];
+  else {
+    const right = (k === 'light') === (n % 2 === 0), X = right ? g.R : g.L, lo = near(X, .05) + sp.w / 2;
+    q = [X, sp.y, k === 'rail' ? lo + 15 + n * 20 : lo + (E - lo) * [.4, .8, .1][n % 3]];
+  }
+  const p = project(g, q[0], q[1], cl(q[2], ZMIN + sp.w / 2, ZMAX)); return [cl(p[0] / g.W, .02, .98), cl(p[1] / g.H, .02, .98)];
 }
 // 商品在照片上的外框（像素）：給拖曳範圍、尺寸標籤用
 export function outline(g, k, p, sp) {
@@ -105,7 +130,7 @@ function drawItem(c, g, it, t, blend) {
     const s = p.on === 'R' ? -1 : 1, W = (o, w, h, r, dy = 0, dz = 0) => round(w, h, r).map(([a, b]) => pr(p.x + s * o, p.y + dy + b, p.z + dz + a));
     if (k === 'light') {
       const d = sp.d; if (blend) shade(c, W(0, sp.w + 1, sp.h + 1, 1.5, -1.5), 3 * pxcm, .5);
-      c.fillStyle = mul([205, 203, 197], t); for (let o = 0; o < d; o += d / 6) { path(c, W(o, sp.w, sp.h, 1.2)); c.fill(); }
+      c.fillStyle = mul([205, 203, 197], t); for (let o = 0, st = d / cl(Math.ceil(d * pxcm), 6, 30); o < d; o += st) { path(c, W(o, sp.w, sp.h, 1.2)); c.fill(); }
       c.fillStyle = mul([246, 245, 240], t); path(c, W(d, sp.w, sp.h, 1.2)); c.fill();
       c.fillStyle = mul([232, 230, 222], t); path(c, face(g, p, sp)); c.fill();
       c.fillStyle = mul([208, 206, 200], t); path(c, W(d, 1.8, 1.8, .9, -sp.h * .33)); c.fill();

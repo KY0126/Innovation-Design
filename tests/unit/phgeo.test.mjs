@@ -35,3 +35,15 @@ test('夜間：離夜燈近的地板比遠的亮；沒有燈只剩暗的環境�
   assert.ok(G.lightAt([10, 0, z], f, L) > G.lightAt([10, 0, z + 150], f, L) * 4); assert.equal(G.lightAt([0, 0, 200], f, []), 0);
   const m = G.lightMap(cam, [], 20, 30); assert.ok(m.every((v, i) => i % 4 === 3 ? v === 255 : v < 110));
 });
+test('走道盡頭：找得到牆腳線斷掉、地板換成浴室的那條橫線；整張同色就回 null', () => {
+  const w = 200, h = 320, v = [.5, .33], g = new Float32Array(w * h), at = (e, y) => v[0] + (e - v[0]) * (y - v[1]) / (.76 - v[1]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const fx = x / w, fy = y / h; g[y * w + x] = fy > .55 && fx > at(.2, fy) && fx < at(.8, fy) ? 120 : 220; }
+  const vp = { x: v[0], y: v[1], l: [.2, .76], r: [.8, .76] }; near(G.findEnd(g, w, h, vp), .55, .01);
+  assert.equal(G.findEnd(new Float32Array(w * h).fill(180), w, h, vp), null); assert.equal(G.findEnd(g, w, h, null), null);
+});
+test('建議位置：燈條在門檻、地墊在門檻前且不重疊、夜燈和扶手貼牆並且整件看得到、第二顆夜燈換另一面牆', () => {
+  const g = Object.assign({}, cam, { end: 400 }), RAIL = { w: 52, h: 8, d: 10, y: 75 }, put = (k, sp, n = 0) => { const q = G.suggest(g, k, sp, n); return G.place(g, k, q[0], q[1], sp); };
+  const s = put('strip', STRIP), m = put('mat', MAT); assert.ok(s.z > 390 && s.z <= 400); assert.ok(m.z + 20 < s.z && m.z > 340);
+  const a = put('light', LIGHT), b = put('light', LIGHT, 1), r = put('rail', RAIL); assert.equal(a.on, 'R'); assert.equal(b.on, 'L'); assert.equal(r.on, 'L'); near(a.y, 30, 1); near(r.y, 75, 1);
+  for (const [k, sp, p] of [['light', LIGHT, a], ['light', LIGHT, b], ['rail', RAIL, r]]) { const x = G.box(G.outline(g, k, p, sp)); assert.ok(x.l >= 0 && x.l + x.w <= g.W, k); }
+});

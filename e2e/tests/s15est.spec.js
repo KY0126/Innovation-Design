@@ -76,6 +76,8 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await expect(page.locator('.phimg.cv .phcv')).toBeVisible();
   const k = bx.width * (568 - 196) / 780 / 90, item = page.locator('[data-ph="item"]'), wide = i => item.nth(i).evaluate(e => e.getBoundingClientRect().width);
   await page.click('[data-ph="add"][data-k="strip"]'); await expect(item).toHaveCount(2);
+  // 一加進來就在建議位置：燈條在照片裡的門檻（示範照片約 55% 高）
+  const p0 = await page.locator('.phimg').boundingBox(), b0 = await item.nth(1).boundingBox(); expect(Math.abs((b0.y + b0.height / 2 - p0.y) / p0.height - .55)).toBeLessThan(.02);
   const move = async (i, fx, fy) => { const p = await page.locator('.phimg').boundingBox(), b = await item.nth(i).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(p.x + p.width * fx, p.y + p.height * fy, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200); };
   await move(1, 382 / 780, 945 / 1248); const near = await wide(1); expect(Math.abs(near - 60 * k)).toBeLessThan(60 * k * 0.05);
   await move(1, 382 / 780, 800 / 1248); expect(await wide(1)).toBeLessThan(near * 0.85);
