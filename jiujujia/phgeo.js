@@ -74,7 +74,9 @@ export function lightMap(g, L, w, h) { // 每一格算出照片該乘多少（�
     if (v > 1e-5 && (t = g.h / v) < z) { z = t; n = N.f; } if (v < -1e-5 && (t = Math.max(20, 240 - g.h) / -v) < z) { z = t; n = N.c; }
     if (u > 1e-5 && (t = g.R / u) < z) { z = t; n = N.r; } if (u < -1e-5 && (t = g.L / u) < z) { z = t; n = N.l; }
     const e = L.length ? lightAt([u * z, g.h - v * z, z], n, L) + .012 : 0, i = (y * w + x) * 4;
-    for (let c = 0; c < 3; c++) { const q = AMB[c] + e * WARM[c]; out[i + c] = 255 * Math.pow(Math.min(1, q / (1 + q * .35) * 1.2), 1 / 2.2); } out[i + 3] = 255;
+    // 太亮時三個顏色一起壓，不各自壓到頂，燈的外圈才不會變成一圈黃綠色
+    const q = [0, 1, 2].map(c => AMB[c] + e * WARM[c]), m = Math.max(...q), k = Math.min(1, m / (1 + m * .35) * 1.2) / m;
+    for (let c = 0; c < 3; c++) out[i + c] = 255 * Math.pow(q[c] * k, 1 / 2.2); out[i + 3] = 255;
   } }
   return out;
 }

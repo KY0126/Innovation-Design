@@ -71,10 +71,15 @@ test('S15-2 擺擺看：選中商品顯示實際尺寸比例尺；C1 放進自�
   await expect(page.locator('.phimg')).toContainText('走道寬 90 公分');
   await page.click('[data-ph="next"]'); await page.waitForTimeout(500);
   await page.click('[data-ph="s3next"]'); await page.waitForTimeout(300); // 12/20 S117：第 3 步清雜物，直接下一步
-  // 實際大小：長 = 17 公分（IRIS 官網款）×（兩點距離 ÷ 走道寬）
-  const w = await page.locator('[data-ph="item"]').evaluate(e => e.getBoundingClientRect().width);
-  const k = bx.width * (595 - 170) / 780 / 90;
-  expect(Math.abs(w - 17 * k)).toBeLessThan(Math.max(2, 17 * k * 0.1)); // 商品變大後，捨入誤差跟著變大
+  // S129（12/23）：商品順著地板和牆面。燈條（60 公分）移到點牆腳的那一排，寬 = 60 公分 ×（照片裡兩條牆腳的距離 ÷ 走道寬）；往裡面移會變小
+  // 點的位置 170、595 離牆腳有一點遠，程式會自己對到照片裡的牆腳線（示範照片在 196、568）
+  await expect(page.locator('.phimg.cv .phcv')).toBeVisible();
+  const k = bx.width * (568 - 196) / 780 / 90, item = page.locator('[data-ph="item"]'), wide = i => item.nth(i).evaluate(e => e.getBoundingClientRect().width);
+  await page.click('[data-ph="add"][data-k="strip"]'); await expect(item).toHaveCount(2);
+  const move = async (i, fx, fy) => { const p = await page.locator('.phimg').boundingBox(), b = await item.nth(i).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(p.x + p.width * fx, p.y + p.height * fy, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200); };
+  await move(1, 382 / 780, 945 / 1248); const near = await wide(1); expect(Math.abs(near - 60 * k)).toBeLessThan(60 * k * 0.05);
+  await move(1, 382 / 780, 800 / 1248); expect(await wide(1)).toBeLessThan(near * 0.85);
+  await page.click('[data-ph="del"]'); await expect(item).toHaveCount(1);
   await expect(page.locator('.phimg')).toHaveClass(/nt/);
   await expect(page.locator('.phglow')).toHaveCount(1);
   await page.click('[data-ph="day"]'); await expect(page.locator('.phimg')).not.toHaveClass(/nt/);
