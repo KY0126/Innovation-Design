@@ -63,6 +63,8 @@
   // ---------- 小元件 ----------
   const top = (t, back) => `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ ${back || '返回'}</button><h1>${t}</h1><button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>`;
   const thumbs = L => L.map(k => `<img class="vsth" src="${esc(P(k).img || '')}" alt="">`).join('');
+  // S130：約今天的，前一天的期限已經過了，改寫「到店前都能填」
+  const late = v => fromIso(v.d) <= new Date();
   const deadline = v => { const d = fromIso(v.d); d.setDate(d.getDate() - 1); return mdw(d) + ' 23:59'; };
   const visit = () => rec().visit || null;
   const live = () => { const v = visit(); return v && v.status !== '已取消' ? v : null; };
@@ -215,6 +217,15 @@
   function patchBooked() { const v = live(); if (S.booked && v) S.booked.slot = v.label; }
   if (J.LOAD && J.LOAD.gl) { const g0 = J.LOAD.gl; J.LOAD.gl = async function () { const r = await g0.apply(this, arguments); patchBooked(); return r; }; }
 
+  // S130：已經有報價或已排安裝時不能再約問診；直接給進度和門市電話，不等到按「確認預約」才擋
+  const b4pl = V.b4;
+  V.b4 = () => {
+    if (!(S.ph >= 2 && S.ph < 9) || window.JJJ_LIVE) return b4pl();
+    const go2 = S.ph === 2 ? ['pl', '看門市報價'] : ['m2', '看安裝進度'];
+    return `${top('預約門市')}<div class="scroll vs" style="padding-top:0"><div class="gr"><b class="s">${S.ph === 2 ? '報價已經送到了' : '已經排好到府安裝'}</b><div style="margin-top:6px;line-height:1.7">${STAFF}（高雄民族店）正在處理${EN()}家，不用再預約問診。</div></div>
+      <div class="bar"><button class="btn" data-go="${go2[0]}">${go2[1]}</button><a class="btn ghost" href="tel:073477997" style="display:block;text-align:center;text-decoration:none;margin-top:10px;box-sizing:border-box">打給高雄民族店 07-347-7997</a></div><div class="hint" style="text-align:center">想改時間、改項目或到店看實品，直接跟${STAFF}說</div></div>`;
+  };
+
   // ---------- ⑦ 預約完成 ----------
   const b5o = V.b5;
   V.b5 = () => {
@@ -223,8 +234,8 @@
     return `${top('預約門市｜預約完成').replace('<button class="back" data-a="back" aria-label="返回上一頁">‹ 返回</button>', '<span class="tsp"></span>')}<div class="scroll vs" style="padding-top:0">
       <div class="gr"><b class="s">已預約</b><div class="big">${esc(v.label)}</div><div style="font-size:.9em;color:#4A4242">${esc(v.store)}｜${STAFF}</div><div style="font-size:.88em;color:#1E6B3A;margin-top:6px">${EN()}要一起到店，現場確認後才下單</div></div>
       ${items.length ? `<div class="sum"><div class="ths">${thumbs(items.slice(0, 2))}</div><div class="t"><b>到店要看 ${items.length} 項</b>${STAFF}會先備好</div></div>` : ''}
-      ${done || S.vsLater ? '' : `<div class="rc2"><b>要不要先填到店準備？</b><div class="hint" style="margin:6px 0 12px">約 2 分鐘。填了會看到推薦商品，${STAFF}到店前會先備好你想看的。</div><button class="btn" data-vs="go|vp">填到店準備</button><button class="btn ghost" data-vs="later">之後再說</button><div class="hint" style="text-align:center;margin:0">前一天 20:00 LINE 會再提醒，23:59 前都能填</div></div>`}
-      <div class="bar"><button class="btn ghost" data-vs="go|vrec">看預約紀錄</button></div></div>`;
+      ${done || S.vsLater ? '' : `<div class="rc2"><b>要不要先填到店準備？</b><div class="hint" style="margin:6px 0 12px">約 2 分鐘。填了會看到推薦商品，${STAFF}到店前會先備好你想看的。</div><button class="btn" data-vs="go|vp">填到店準備</button><button class="btn ghost" data-vs="later">之後再說</button><div class="hint" style="text-align:center;margin:0">${late(v) ? '到店前都能填' : '前一天 20:00 LINE 會再提醒，23:59 前都能填'}</div></div>`}
+      <div class="bar"><button class="btn ghost" data-vs="go|vrec">看預約紀錄</button><button class="btn ghost" data-vs="home">回揪居家首頁</button></div></div>`;
   };
 
   // ---------- ⑧ 預約紀錄 ----------
@@ -241,7 +252,7 @@
     const cancelled = v.status === '已取消', today = !cancelled && isToday(v), pr = !!r.prepAt;
     const tag = cancelled ? '<span class="tgg tgr">已取消</span>' : today ? '<span class="tgg">今天</span>' : `<span class="tgg">已指派${STAFF}</span>`;
     const inner = cancelled ? '' : pr ? `<div class="in"><div class="ths" style="display:flex;gap:6px">${thumbs(items.slice(0, 2))}</div><div class="t">到店準備：問 ${nq} 題、看 ${items.length} 項<br><span style="color:var(--muted)">可修改到 ${deadline(v)}</span></div><button class="ed" data-vs="go|vp">修改</button></div>`
-      : `<div class="in"><div class="t">還沒填到店準備${items.length ? `；到店要看 ${items.length} 項` : ''}<br><span style="color:var(--muted)">可填到 ${deadline(v)}</span></div><button class="ed" data-vs="go|vp">填到店準備</button></div>`;
+      : `<div class="in"><div class="t">還沒填到店準備${items.length ? `；到店要看 ${items.length} 項` : ''}<br><span style="color:var(--muted)">${late(v) ? '到店前都能填' : '可填到 ' + deadline(v)}</span></div><button class="ed" data-vs="go|vp">填到店準備</button></div>`;
     const qr = today ? (v.checkedIn ? `<div class="gr" style="margin:12px 0 0"><b class="s">已報到 ${esc(v.checkedIn)}</b><div style="font-size:.9em;margin-top:4px">${STAFF}會馬上接待你們</div></div>` : `<div class="qrb"><b>到店報到</b><div class="hint" style="margin:2px 0">給店員掃這個條碼</div>${qrSvg()}<div>或告訴店員手機後 3 碼：<b>${esc(v.code || '168')}</b></div></div><div class="hint" style="margin:8px 0 0;text-align:center">預約當天才會出現；長輩也可以用自己的手機</div>`) : '';
     return `${top('預約紀錄')}<div class="scroll vs" style="padding-top:0"><div class="rc2" data-vsrec="1"><div class="h"><b>門市諮詢</b>${tag}</div><div style="margin-top:6px;font-size:.92em">${esc(v.label)}｜${STORE_SHORT}</div>${inner}${qr}
       ${cancelled ? `<div class="row2"><button class="btn" data-go="b4">重新預約</button></div>` : today ? '' : `<div class="row2"><button class="btn ghost" style="border-width:2px" data-vs="chg">換時段</button><button class="btn ghost" data-vs="cancelq">不用到店了</button></div><div class="hint" style="margin:8px 0 0">想到新問題，按上面的「修改」回到到店準備改</div>`}</div>
@@ -273,6 +284,7 @@
     if (a === 'oth') { const p = prep(); p.oth = Object.assign({}, p.oth, { [x]: !p.oth[x] }); put({ prep: p }); return render(); }
     if (a === 'send' || a === 'skip') { const p = prep(), Lq = asked(p); put({ prep: p }); if (a === 'send') put({ prepAt: Date.now(), asks: { y: Lq.filter(q => answerOf(q).tier === 'y'), g: Lq.filter(q => answerOf(q).tier === 'g') } }); return go('vr'); }
     if (a === 'go') return go(x);
+    if (a === 'home') { S.stack = ['home', 'm2']; return render(); }
     if (a === 'more') { S.vsMore = true; return render(); }
     if (a === 'exp') { S.vsOpen = Object.assign({}, S.vsOpen); S.vsOpen[x] = !S.vsOpen[x]; return keepY(); }
     if (a === 'help') { S.vsHelp = Object.assign({}, S.vsHelp, { [x]: +y }); return keepY(); }

@@ -63,7 +63,7 @@
       P: [['甲', '變頻分離式冷氣 3.6 kW（甲款）', '3.6 kW', '1 級', '約 640 度', 1470, 32900, '每月 $1,290 起', '5 天內', 1], ['乙', '變頻分離式冷氣 3.6 kW（乙款）', '3.6 kW', '1 級', '約 680 度', 1340, 29900, '每月 $1,190 起', '5 天內', 0], ['丙', '變頻分離式冷氣 4.1 kW（丙款）', '4.1 kW', '2 級', '約 820 度', 900, 27900, '不提供', '7 天內', 0]], same: '一對一分離式、標準安裝 5 米內、舊機回收、保固 3 年' },
   };
   const renOf = d => /洗衣/.test(d.name) ? 'washer' : /冷氣/.test(d.name) ? 'ac' : '';
-  const BUYID = { washer: 'washer', ac: 'ac' };
+  const BUYID = { 甲: 'a', 乙: 'b', 丙: 'c' }; // S130：加入購物車要是看的那一款（shop.js、store3.js 的 washer_a…）
 
   // ---------- 2 家電檔案（清單） ----------
   V.hf = () => {
@@ -148,7 +148,7 @@
     return `<div class="eShop"><div class="shtop"><button class="back" data-a="back" aria-label="返回" style="border:0;background:none;font:inherit;cursor:pointer">‹</button><b>線上購物</b><span>✕</span></div><div class="shurl">全國電子線上購物｜商品頁（示意）</div></div><div class="scroll">
       <div class="card"><img src="${img(k === 'ac' ? '冷氣' : '洗衣')}" alt="" style="width:100%;height:200px;object-fit:contain;background:#F7F6F4;border-radius:10px"><b style="display:block;margin-top:8px;font-size:1.1em">${esc(p[1])}</b><div class="rbPrice"><b>${$n(p[6])}</b><small>會員價（示範）</small></div>
       <div class="rbKV"><span>能源效率</span><b>${p[3]}</b></div><div class="rbKV"><span>到貨</span><b>${p[8]}</b></div><div class="rbKV"><span>安裝</span><b>含基本安裝、舊機回收</b></div></div>
-      <div class="pad"><button class="btn" data-addcart="${BUYID[k]}|換新建議">加入購物車</button><div class="muted" style="font-size:.8em;text-align:center;margin-top:6px">原型示範：正式版開啟全國電子線上購物的商品頁</div></div></div>`;
+      <div class="pad"><button class="btn" data-addcart="${k}_${BUYID[id]}|換新建議">加入購物車</button><div class="muted" style="font-size:.8em;text-align:center;margin-top:6px">原型示範：正式版開啟全國電子線上購物的商品頁</div></div></div>`;
   };
 
   // ---------- 10 我的服務（清單）：合併服務進度、線上報修清單、預約紀錄 ----------

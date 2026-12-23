@@ -47,7 +47,7 @@
     ] },
     // ---------- 第二層：點進功能才出現（S98：只停核心步驟；按「知道了，我來按」收成一條自己操作，按「幫我按（示範）」代按並帶入示範資料） ----------
     safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', on: ['m2'], steps: [
-      { lb: '開始', nav: ['home', 'm2'], day: '1', hl: ['#view [data-go="b1"]'], say: '評估分成說說看、拍照、AR 量測三段，大約 10 分鐘，<b>不用填問卷</b>。', act: '請點紅框裡的「開始 AR 量測」，下一頁再點「開始評估」。' },
+      { lb: '開始', nav: ['home', 'm2'], day: '1', hl: ['#view [data-go="b1"]'], say: '評估分成說說看、拍照、AR 量測三段，大約 5 分鐘，<b>不用填問卷</b>。', act: '請點紅框裡的「開始 AR 量測」，下一頁再點「開始評估」。' },
       { lb: '說說看', pre: async () => { J().tourGo(['home', 'm2', 's70b'], 'parents'); }, hl: ['.s70chiprow', '.s70ta'], say: '先說說爸媽家的狀況。可以點上面的標籤，也可以<b>打字或按麥克風</b>說。', act: '說完後點最下方的「下一步：拍照」。下一頁要拍 3 張照片，照片只在手機上分析，不會上傳。' },
       { lb: 'AR 量測', pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70d'], 'parents'); }, hl: ['#view .s70mid', '#view .s70bar .btn'], say: '用手機量<b>走道寬度和門檻高度</b>。手機不支援 AR 的話，直接輸入數字也可以。', act: '量完後點最下方的「下一步：確認揪揪看到的」。' },
       { lb: '確認燈號', pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70e'], 'parents'); }, hl: ['.s70lsum', '.s70foot'], say: '燈號是依規則判斷的，每一項要<b>你按「對」</b>才算數。', act: '每一項按「對」或「不對」。全部確認後，接下來三頁依序是要裝哪些、改善前後和影片。' },
@@ -383,7 +383,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     let b = document.getElementById('jgB');
     if (!b) { b = document.createElement('div'); b.id = 'jgB'; b.setAttribute('role', 'dialog'); b.tabIndex = -1; root.appendChild(b); }
     b.setAttribute('aria-label', `導覽：${f.n}`);
-    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${circles(i, N, f)}<p class="jg-say">${s.say}</p>${s.act && PAGE === 'app' ? `<div class="jg-act">${s.act}</div>` : ''}${nv}`;
+    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${document.querySelector('#view .s70stp') ? '' : circles(i, N, f)}<p class="jg-say">${s.say}</p>${s.act && PAGE === 'app' ? `<div class="jg-act">${s.act}</div>` : ''}${nv}`;
     b.classList.toggle('jg-big', !!f.big);
     place();
   }

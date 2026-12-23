@@ -64,8 +64,10 @@
   }
   const rows = R => `<div class="s85g">${R.map(([l, v]) => `<span class="s85l">${esc(l)}</span><span>${v}</span>`).join('')}</div>`;
 
+  // S130：最近可約的日期從今天往後算（下一個星期六），不寫死，才不會過期或星期不對
+  const D85 = (() => { const d = new Date(); d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7)); return (d.getMonth() + 1) + '/' + d.getDate() + '（六）'; })();
   const DEF = {
-    a1: { id: 'a1', src: 's85_maint', kind: '保養到期建議', role: 'family', title: '林媽媽家的客廳冷氣該清洗了', basis: '家電檔案的使用年數與保養週期（示範資料）', btn: ['一鍵預約', '換時間', '先不用'], target: '客廳冷氣', value: { device: '客廳冷氣', last: '2025/11', slot: '12/20（六）上午' },
+    a1: { id: 'a1', src: 's85_maint', kind: '保養到期建議', role: 'family', title: '林媽媽家的客廳冷氣該清洗了', basis: '家電檔案的使用年數與保養週期（示範資料）', btn: ['一鍵預約', '換時間', '先不用'], target: '客廳冷氣', value: { device: '客廳冷氣', last: '2025/11', slot: D85 + '上午' },
       reasons: ['上次清洗 13 個月前', '建議每 12 個月清洗'], adoptAttr: 'data-s4mt="客廳冷氣"',
       ok: { adopt: '已帶入預約保養，選好時段就送給門市', modify: '請選你方便的時間', reject: '好，30 天內不再提醒這台' } },
     b1: { id: 'b1', src: 's85_brief', kind: '到店前簡報', role: 'advisor', title: '到店前簡報｜14:00 黃先生家', basis: '揪揪評估五項摘要、對話紀錄（規則整理）', btn: ['採用這份簡報', '改話術', '不用'], target: '黃先生家',
@@ -86,7 +88,7 @@
     d2: { id: 'd2', src: 's85_dispatch', kind: '派工建議', role: 'hq', title: '', basis: '', target: 'M-20261215-08' },
   };
   const BODY = {
-    a1: () => rows([['上次清洗', '2025/11（13 個月前）'], ['建議', '清洗＋濾網檢查，約 40 分鐘'], ['最近可約', '12/20（六）上午｜高雄民族店']]),
+    a1: () => rows([['上次清洗', '2025/11（13 個月前）'], ['建議', '清洗＋濾網檢查，約 40 分鐘'], ['最近可約', D85 + '上午｜高雄民族店']]),
     b1: () => rows([['空間痛點', '半夜起身走道暗，上週差點跌倒'], ['風險燈號', '走道 <span class="r">紅</span>｜浴室 黃'], ['優先設備', '感應夜燈、止滑墊'], ['插座／牆面／門檻', '走道沒有插座、浴室門檻 2 cm'], ['決策者', '女兒黃小姐（線上一起看）']])
       + '<div class="s85x"><span class="s85l">揪揪已回答 3 題｜待你回答 1 題</span><br>「夜燈要鑽孔嗎？租屋可以嗎？」</div><div><span class="s85l">建議開場</span><br>「黃先生，我們先看您晚上從床到浴室這一段，哪裡最暗。」</div>',
     b2: () => '<div><span class="r">漏項</span>　AR 量到浴室門檻 2 cm，報價沒有門檻斜坡<br><span class="s85l">建議加：</span>門檻斜坡 2 cm（NT$600，示範價）</div><div><span class="r">價格</span>　走道感應夜燈 NT$900，比組合包單價 NT$597 高<br><span class="s85l">請確認：</span>是否含安裝費？</div><div><span class="g">相符</span>　走道寬 85 cm 對應夜燈 3 盞</div>',
@@ -120,16 +122,16 @@
   const PUSH = 'jjj_s87_push', DL = () => window.JJJDL, bound = () => { const v = DL() && DL().state(); return v && v.bound ? v : null; };
   const pushedToday = () => ld(PUSH, '') === new Date().toDateString();
   // S92（12/17）：「預約」帶到確認送出頁；真的送出後（預約單 from='s87'），首頁那一行與抽屜只顯示進度，不再出現預約鈕
-  const SLOT = '12/20（六）09:00–11:00';
+  const SLOT = D85 + '09:00–11:00';
   const a1Ord = () => { try { return (JSON.parse(localStorage.getItem('jjj_rb') || '{}').orders || []).filter(o => o.from === 's87' && !o.done).pop() || null; } catch (e) { return null; } };
   const a1St = o => o.tech ? `門市已確認｜${esc(o.tech)}` : (o.p | 0) >= 1 ? '門市已確認' : '等門市確認';
   function a1Sub() {
     const x = ld(DEC, {}).a1, ln = x && x.via === 'line' ? '在 LINE ' : '', o = a1Ord();
     if (o) return `已預約 ${esc(o.date || SLOT)}｜${a1St(o)}`;
     if (x && x.d === 'adopt' && x.via !== 'line') return '預約還沒送出｜點開繼續';
-    if (x && x.d === 'adopt') return `${ln}已預約 12/20（六）上午｜等門市確認`;
+    if (x && x.d === 'adopt') return `${ln}已預約 ${D85}上午｜等門市確認`;
     if (x && x.d === 'modify') return x.slot ? `${ln}已改約 ${esc(x.slot)}｜等門市確認` : '換時間中｜選好時段就送給門市';
-    return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 12/20（六）上午';
+    return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 ' + D85 + '上午';
   }
   const a1Row = () => `<div class="s87row" data-s87="a1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="揪揪提醒：客廳冷氣該清洗了，點開看建議"><div class="s87m"><div class="s87t"><span class="s85p">揪揪提醒</span><b>客廳冷氣該清洗了</b></div><div class="s87s" data-s87s>${a1Sub()}</div></div><span class="s87c" aria-hidden="true">›</span></div>`;
   function a1Refresh() { document.querySelectorAll('[data-s87="a1"]').forEach(r => { if (hidden('a1')) { r.remove(); return; } const t = r.querySelector('[data-s87s]'); if (t) t.innerHTML = a1Sub(); }); }
@@ -144,9 +146,9 @@ ${rows([['到府時間', esc(o.date || SLOT)], ['單號', esc(o.no || '')], ['�
       document.body.appendChild(sh); return;
     }
     sh.innerHTML = `<section class="s85" data-s85="a1" role="dialog" aria-modal="true" aria-label="揪揪建議：客廳冷氣該清洗了"><div class="s87g" aria-hidden="true"></div><div class="s85h"><span class="s85p">揪揪建議</span><b>客廳冷氣該清洗了</b></div>
-${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', '12/20（六）上午｜高雄民族店']])}
+${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', D85 + '上午｜高雄民族店']])}
 <div class="s85s" data-s85r>依據家電檔案保養週期（示範資料）｜${x ? `已記錄：${LBL[x.d]}｜${esc(x.who)} ${hm(x.at)}` : '按了才算數'}</div>
-<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣" data-s4slot="${SLOT}">預約 12/20 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
+<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣" data-s4slot="${SLOT}">預約 ${D85.split('（')[0]} 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
     sh.addEventListener('click', e => { if (e.target === sh) a1Close(); });
     document.body.appendChild(sh); const f = sh.querySelector('[data-s85d="adopt"]'); if (f) f.focus();
   }

@@ -167,7 +167,7 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
       let body;
       if (r.type === '現場差異') body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><div class="v3photo" style="height:120px">現場照片 1<br>浴室推拉門（吳師傅 10:38）</div><div class="v3photo" style="height:120px">現場照片 2<br>門框寬度量測</div></div>
 <div class="kvl"><span>提出者</span><span>吳師傅（現場，12/15 10:40）</span><span>內容</span><span>浴室門是推拉門，原本的黏貼式感應器裝不上，改用夾式固定</span><span>加價</span><span><b class="num" style="font-size:16px">NT$300</b>（夾式支架 1 組）</span><span>第一聯絡人</span><span>陳小姐（女兒）｜10:45 已看過</span><span>影響</span><span>浴室感應器改 12/16 下午補裝，其他項目照常</span></div>
-<div class="v3rule" style="margin-top:10px">規則：500 元內店員核准，超過店長核准。這筆 NT$300，王小明或林店長都可以核准。〔假設，待確認事項 3〕</div>`;
+<div class="v3rule" style="margin-top:10px">規則：500 元內店員核准，超過店長核准。這筆 NT$300，王小明或林店長都可以核准（試點暫定額度）。</div>`;
       else if (r.type === '超額折扣') body = `<div class="kvl"><span>提出者</span><span>${E(r.by)}</span><span>內容</span><span>${E(r.sub)}</span><span>金額</span><span><b class="num">${E(money(r.amt))}</b></span><span>單號</span><span class="id">${E(r.code || '')}</span></div><div class="v3rule" style="margin-top:10px">規則：折讓 500 元內店員直接做，超過由店長核准。</div>`;
       else if (r.type === '揪揪草稿') body = `<div class="kvl"><span>來源</span><span>揪揪 AI（揪心願 ${E(r.code)}）</span><span>草稿</span><span>您好，我們已收到您的心願。建議在床邊加裝感應夜燈，綁定門市會與您聯繫評估。</span><span>理由</span><span>與「床邊感應夜燈」主題相似的心願有 12 件；既有商品可以滿足</span><span>信心</span><span class="num">86%</span></div>${aiBlock}`;
       else body = `<div class="kvl"><span>提出者</span><span>${E(r.by)}</span><span>內容</span><span>${E(r.sub)}</span></div>`;

@@ -345,7 +345,7 @@ CREATE TABLE IF NOT EXISTS video_tasks (
     ['GET', /^\/api\/admin\/metrics$/, ['hq', 'advisor'], (u, m, b, q) => {
       const st = u.role === 'advisor' ? u.store : (q && q.get('store')) || null;
       const G = [];
-      for (const d of METRICS) { let v = null; try { v = d.f(st); } catch (e) { v = null; } let g = G.find(x => x.g === d.g); if (!g) G.push(g = { g: d.g, items: [] }); g.items.push({ k: d.k, l: d.l, u: d.u, v, t: d.t, ok: d.t == null || v == null ? null : (d.hi ? v >= d.t : v <= d.t), src: d.src }); }
+      for (const d of METRICS) { let v = null; try { v = d.f(st); } catch (e) { v = null; } let g = G.find(x => x.g === d.g); if (!g) G.push(g = { g: d.g, items: [] }); g.items.push({ k: d.k, l: d.l, u: d.u, v, t: d.t, ok: d.t == null || v == null ? null : (d.hi ? v >= d.t : v <= d.t), hi: d.hi, src: d.src }); }
       return J({ groups: G, store: st, at: now() });
     }],
     ['GET', /^\/api\/admin\/wish-summary$/, ['hq', 'advisor'], () => {

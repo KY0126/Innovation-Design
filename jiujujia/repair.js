@@ -188,7 +188,7 @@
   const tc0 = V.tc;
   V.tc = () => {
     const o = S.order; if (!o || guideOn() || o.status === '待驗收' || o.status === '已完成') return tc0();
-    const k = kOf(o), r = get(k); if (r.in) return tc0();
+    const k = kOf(o), r = get(k); if (r.in || S.t3peek) return tc0();
     const top = J.stf(r.radar ? '輸入打卡碼' : '打卡上班');
     if (!r.radar) return `${top}<div class="scroll rwWhite"><div class="card" style="margin-top:12px"><b>${esc(o.household)}</b><div class="muted" style="font-size:.9em">${esc(o.label || '')}</div><div style="color:#3B6D11;margin-top:4px">雷達：距離 18 公尺 ✓ 在範圍內（示範）</div></div>
       <div class="rwRadar"><i></i><i></i><button data-a="rwRadar">打卡上班</button></div>

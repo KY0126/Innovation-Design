@@ -35,6 +35,16 @@
     const t = e.target.closest('[data-eldgo]'); if (!t) return;
     S.stack.push(t.dataset.eldgo); render();
   });
+  // S130：長輩帳號只有「待確認」這一個首頁；下方分頁列是家人用的（按了會出錯），換成一顆「回首頁」
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-eldhome]')) return;
+    S.stack = ['eldh']; render();
+  });
+  (window.JJJHOOKS || (window.JJJHOOKS = [])).push((v, view) => {
+    if (!window.JJJFS.isElder() || v === 'eldh') return;
+    const n = (view || document).querySelector('nav.nav'); if (!n) return;
+    n.outerHTML = '<div class="pad" style="flex:none;padding-top:10px;padding-bottom:14px"><button class="btn" data-eldhome="1" style="margin:0">回首頁</button></div>';
+  });
   // 長輩按完同意或不同意會回到清單，重新讀一次
   (window.JJJHOOKS || (window.JJJHOOKS = [])).push(v => { if (v === 'eldh' && window.JJJFS.isElder() && ELD() && !S.eldFresh) { S.eldFresh = true; loadEld().then(() => { render(); S.eldFresh = false; }); } });
 

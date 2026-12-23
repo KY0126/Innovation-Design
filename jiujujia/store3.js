@@ -18,6 +18,8 @@
     { sku: 'speaker', n: '語音報平安音箱', price: 1490 }, { sku: 'hygro', n: '溫濕度計', price: 490 }, { sku: 'rack', n: '電動曬衣架（含師傅安裝）', price: 6990 },
     { sku: 'washer', n: '洗脫烘洗衣機（1 級能效，含舊機回收）', price: 26900 }, { sku: 'ac', n: '1 級變頻冷氣（含標準安裝、舊機回收）', price: 32900 }, { sku: 'fridge', n: '1 級能效冰箱（含舊機回收）', price: 28900 },
     { sku: 'dimlight', n: '可調光感應夜燈（心願預購）', price: 590 },
+    // S130：修或換新比較的六款（與 shop.js 同名同價）
+    { sku: 'washer_a', n: '直立式變頻洗衣機 13 kg（甲款）', price: 18900 }, { sku: 'washer_b', n: '直立式變頻洗衣機 12 kg（乙款）', price: 16900 }, { sku: 'washer_c', n: '直立式定頻洗衣機 12 kg（丙款）', price: 13900 }, { sku: 'ac_a', n: '變頻分離式冷氣 3.6 kW（甲款）', price: 32900 }, { sku: 'ac_b', n: '變頻分離式冷氣 3.6 kW（乙款）', price: 29900 }, { sku: 'ac_c', n: '變頻分離式冷氣 4.1 kW（丙款）', price: 27900 },
   ];
   S.add('cart_items', `
 CREATE TABLE IF NOT EXISTS cart_items (user_id INTEGER NOT NULL, sku TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL, qty INTEGER NOT NULL DEFAULT 1, src TEXT, PRIMARY KEY (user_id, sku));

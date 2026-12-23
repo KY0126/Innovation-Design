@@ -57,7 +57,7 @@
   // ---------- 第一批｜步驟 7 提供方案：方案明細 ----------
   // S64（12/14 使用者選 B）：方案明細分「時間／費用／售後」三組，每列上灰色小字標籤、下 15px 內容；內容不變
   function planCard() {
-    const G = [['時間', [['最快可預約日', '12/16（三）起'], ['預計施工時間', '約 2 小時（標準安裝包）']]],
+    const G = [['時間', [['最快可預約日', ((d) => { d.setDate(d.getDate() + 3); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）起`; })(new Date())] /* S130：不寫死日期 */, ['預計施工時間', '約 2 小時（標準安裝包）']]],
       ['費用', [['加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工'], ['不包含', '泥作、木作、油漆、隔間與電路重拉']]],
       ['售後', [['保固', '設備 5 年、施工 1 年；冷氣清洗 30 天'], ['延長保固', '冷氣已含 8 年；電視、小家電可加購'], ['舊機回收', '廢四機一對一免費回收（買一台收一台同類）']]]];
     return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 4px">方案價格以門市店員報價為準</div>
@@ -104,7 +104,7 @@
     const L = P.concat(D.filter(x => x.status !== '待審核')).concat((st.diffDone || []).filter(x => !seen.has(String(x.id)))).slice(0, Math.max(3, P.length));
     return `<div class="card s50diff" data-s50diff="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>現場差異</b><span class="muted" style="font-size:.85em">待處理 ${P.length}</span></div>
       ${L.length ? L.map(x => `<div class="s50dr" data-s50dr="${x.id}"><div class="muted" style="font-size:.85em">${esc(x.household || '')}｜${esc(x.by || '')}｜${x.level === '暫停' ? '需暫停｜等你核准' : '輕微｜可繼續施工'}</div><div>${esc(PKN[x.pkg] || '')}${x.pin ? '｜' + esc(x.pin) : ''}：${esc(x.text)}</div>
-        ${x.status !== '待審核' ? `<div class="muted" style="font-size:.88em;margin-top:4px">${x.status === '已核准' ? '已核准，已通知師傅與家人' : '已退回'}${x.review_note ? '｜' + esc(x.review_note) : ''}</div>` : st.diffAsk === String(x.id) ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:6px">目前沒有師傅回報的現場差異。</div>'}
+        ${x.status !== '待審核' ? `<div class="muted" style="font-size:.88em;margin-top:4px">${x.status === '已核准' ? '已核准，已通知師傅與家人' : '已退回'}${x.review_note ? '｜' + esc(x.review_note) : ''}</div>` : st.diffAsk === String(x.id) ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:6px">目前沒有師傅回報的現場差異。師傅在現場按「回報差異」後會出現在這裡，由你核准或退回。<button type="button" class="btn ghost" data-s50="diff|0|demo" style="margin:10px 0 0">載入一筆示範差異</button></div>'}
       <div class="muted" style="font-size:.85em;margin-top:6px">折讓或加價超過 500 元，由門市主管在企業平台核准。</div></div>`;
   }
   const diffAct = (id, ok, note) => J.api('/advisor/diffs/' + id, { method: 'POST', body: { action: ok ? 'approve' : 'reject', note } }).then(async () => {
@@ -343,12 +343,13 @@
     }
     if ((v === 'b3' || v === 'b3full') && st.acr && st.acr.used) put(view, 'acrtag', '<div class="pad" data-s51tag="1" style="padding-top:8px;padding-bottom:0"><span class="tag">門市店員王小明代填｜陳小姐已確認</span></div>', 'start');
     if ((v === 'b3' || v === 'b3full') && hasAs) { put(view, 'site', siteCard()); put(view, 'ltch', ltcHint()); }
-    if (v === 't3') t3Stepper(view);
+    if (v === 't3') { t3Stepper(view); const sc = view.querySelector('.scroll'); if (sc && !sc.querySelector('[data-t3="map"]')) sc.insertAdjacentHTML('afterbegin', '<div class="pad" style="padding-bottom:0"><button type="button" class="btn ghost" data-t3="map" style="margin:0">看施工圖</button></div>'); }
     if (v === 'tcost') put(view, 'rw', `<div class="card" data-s50rw="1"><b>重工紀錄</b>${row('本季第二次到府', '0 次')}${row('近 30 天退回修正', '0 件')}<div class="muted" style="font-size:.85em;margin-top:4px">門市安排下一張工單時會參考這兩個數字</div></div>`);
     if (['a1', 'acases', 'acase', 'apm'].includes(v)) maskAge(view);
     if (v === 'a1' && r === 'advisor') {
       view.querySelectorAll('.scroll *').forEach(n => { if (n.childNodes.length === 1 && n.firstChild.nodeType === 3 && /差異核准請到門市電腦/.test(n.firstChild.nodeValue)) n.firstChild.nodeValue = n.firstChild.nodeValue.replace('報價、派工、差異核准請到門市電腦', '報價與派工在門市電腦；現場差異在這裡核准'); });
       const first = view.querySelector('.scroll .card');
+      const oldD = view.querySelector('#advD'); if (oldD) oldD.remove(); // S130：同一筆差異上面這張卡就能核准，不再另外請店員到電腦版
       put(view, 'diff', diffCard(), first || 'start');
       put(view, 'acts', `<div class="card" data-s50acts="1"><b>門市快速工具</b><div class="s50btns"><button type="button" class="btn ghost" data-go="acr">代客建檔</button><button type="button" class="btn ghost" data-go="astamp">掃 QR 核銷任務</button></div></div>`);
     }
@@ -379,6 +380,7 @@
     if (a === 'diff' && y === 'no') { st.diffAsk = x; st.diffTxt = ''; save(); rr(); return; }
     if (a === 'diff' && y === 'cancel') { st.diffAsk = null; save(); rr(); return; }
     if (a === 'diff' && y === 'sendno') { const w = val('s50why'); if (!w) { st.diffTxt = ''; toast('請寫退回原因'); return; } diffAct(x, false, w); return; }
+    if (a === 'diff' && y === 'demo') { try { sessionStorage.setItem('jjj_s98m', (sessionStorage.getItem('jjj_s98m') || '') + ',adiff'); } catch (er) { } /* 自己載入的不用再跳通知 */ J.api('/advisor/diffs/demo', { method: 'POST', body: {} }).then(async () => { S.ahome = await J.api('/advisor/home'); render(); }).catch(er => toast(er.message)); return; }
     if (a === 'diff') { diffAct(x, true); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(x).then(() => toast('已複製'), () => toast('請長按選取文字複製')); } catch (er) { toast('請長按選取文字複製'); } return; }
     if (a === 'acrdev') { const d = st.acr || (st.acr = {}), L = d.dev || (d.dev = []), i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); d.phone = val('acrPhone'); d.name = val('acrName'); save(); rr(); return; }
