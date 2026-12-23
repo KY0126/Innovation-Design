@@ -19,7 +19,7 @@ test('門市店員電腦版：4 組 16 項（會員查詢改由上方搜尋；S6
   await expect(page.locator('#gate')).toBeVisible();
   expect(errs).toEqual([]);
 });
-test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九大流程成效；S101～S104 加數據分析 4 項；12/18 加試點專案管理，S110 改名專案管理並移到工作台）、無收合與數字，子頁面走頁內分頁，連結搬到上方「開啟其他端」', async ({ page }) => {
+test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九大流程成效；S101～S104 加數據分析 4 項；12/18 加試點專案管理，S110 改名專案管理並移到工作台）、預設不收合、無數字，子頁面走頁內分頁，連結搬到上方「開啟其他端」', async ({ page }) => {
   const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
   await expect(page.locator('#nav .grp')).toHaveText(['工作台', '家庭與客戶', '銷售與方案', '派工與施工', '售後關心', '行銷與成長', '營運與財務', '數據分析', '培訓與系統']);
@@ -44,6 +44,22 @@ test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九�
   await expect(page.locator('#swBtn')).toContainText('張經理'); await page.click('#swBtn');
   await expect(page.locator('#swPop #logoutBtn')).toBeVisible(); await expect(page.locator('#swPop #pwBtn')).toBeVisible();
   await expect(page.locator('#acName')).toHaveText('張經理'); await expect(page.locator('#swPop a')).toHaveCount(2);
+  expect(errs).toEqual([]);
+});
+test('總部（S133）：選單預設全部打開，可以自己收起一組、下次登入照舊；正在看的那一頁不會被收掉；按「全部打開」還原', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
+  const inn = async w => { await tapDemo(page, `#gate [data-demo="${w}"]`); await page.waitForSelector('#nav .grp'); }, item = k => page.locator(`#nav [data-tab="${k}"]`), grp = g => page.locator(`#nav [data-ncol="${g}"]`);
+  await inn('manager@example.com');
+  await expect(page.locator('#nav button[data-tab]:visible')).toHaveCount(38); await expect(page.locator('#nav .grp[aria-expanded="false"]')).toHaveCount(0); await expect(page.locator('#nav .ncall')).toHaveCount(0);
+  await grp('數據分析').click(); await expect(grp('數據分析')).toHaveAttribute('aria-expanded', 'false'); await expect(item('heat')).toBeHidden(); await expect(item('hh')).toBeVisible();
+  await expect(grp('數據分析')).toBeFocused();
+  // 收起來的功能用搜尋打得開，那一頁會留在選單上
+  await page.locator('#gSearch').pressSequentially('熱區'); await page.locator('#gSearchPop .row', { hasText: '熱區地圖' }).getByRole('button').click();
+  await expect(page.locator('#title')).toContainText('熱區'); await expect(item('heat')).toBeVisible(); await expect(item('trend')).toBeHidden();
+  // 重新整理照舊；換帳號各記各的
+  await page.reload(); await page.waitForSelector('#nav .grp', { state: 'attached' }); await expect(grp('數據分析')).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('jjj_navc_')))).toEqual(['jjj_navc_manager@example.com']);
+  await page.locator('#nav .ncall').click(); await expect(page.locator('#nav button[data-tab]:visible')).toHaveCount(38); await expect(page.locator('#nav .ncall')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 test('門市店員電腦版：上方搜尋手機帶出會員查詢、通知與開啟其他端', async ({ page }) => {
