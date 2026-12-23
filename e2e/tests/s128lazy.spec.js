@@ -60,7 +60,7 @@ async function monkey(page, root, steps, seed) {
   const all = { empty: [], log: [] }; let left = steps;
   for (let k = 0; left > 0 && k < 6; k++) {
     const from = left; let r = null;
-    try { r = await round(page, root, left, seed + k); } catch (e) { if (!/context was destroyed|navigation/.test(e.message)) throw e; await page.waitForLoadState('load'); await page.waitForFunction(() => !window.JJJ || !['boot', 'login'].includes(JJJ.S.stack[0]), null, { timeout: 15000 }); }
+    try { r = await round(page, root, left, seed + k); } catch (e) { if (!/context was destroyed|navigation/.test(e.message)) throw e; await page.waitForLoadState('load'); await page.waitForFunction(app => app ? window.JJJ && !['boot', 'login'].includes(JJJ.S.stack[0]) : document.querySelector('#nav button'), root === '#app', { timeout: 30000 }); }
     if (r) { all.empty.push(...r.empty); all.log.push(...r.log); left = 0; } else { left = from - await page.evaluate(() => +sessionStorage.getItem('mk') || 0); all.log.push('（重新整理）'); }
   }
   expect(left, '重新整理太多次，沒點完').toBeLessThanOrEqual(0);
@@ -111,4 +111,16 @@ test('企業後台：程式下載失敗時留在登入頁並提示，網路回�
   await page.$eval(b, e => e.click()); await expect(page.locator('#gate .gerr')).toHaveText('網路不穩，請再點一次', { timeout: 15000 });
   cut = false; await page.$eval(b, e => e.click()); await expect(page.locator('#gate')).toBeHidden({ timeout: 30000 });
   await expect(page.locator('#view')).not.toBeEmpty(); expect(errs).toEqual([]);
+});
+// 第一次開啟：示範資料庫在背景執行緒建（seed.js、seed-worker.js），內容要跟在頁面裡建的一樣；沒有 Worker 也開得起來
+test('第一次開啟：背景建的示範資料庫跟頁面自己建的一樣', async ({ page }) => {
+  const errs = await fresh(page);
+  const sum = async () => { await page.goto(APP); await expect(page.locator('#view .lgbrand')).toBeVisible({ timeout: 15000 });
+    return page.evaluate(() => { const o = {}; for (const t of JJJSTORE.all("SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name")) o[t.name] = [t.sql, JJJSTORE.one('SELECT COUNT(*) n FROM "' + t.name + '"').n]; return { o, bg: performance.getEntriesByType('resource').some(e => /seed-worker/.test(e.name)) || !!window.__wk }; }); };
+  await page.addInitScript(() => { const W = window.Worker; window.Worker = function (u) { window.__wk = /seed-worker/.test(u); return new W(u); }; });
+  const a = await sum(); expect(a.bg).toBe(true);
+  await page.goto('/index.html'); await page.evaluate(() => localStorage.clear());
+  await page.addInitScript(() => { delete window.Worker; });
+  const b = await sum(); expect(b.bg).toBe(false);
+  expect(Object.keys(a.o).length).toBeGreaterThan(50); expect(a.o).toEqual(b.o); expect(errs).toEqual([]);
 });

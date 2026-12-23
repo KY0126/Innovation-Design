@@ -9,6 +9,8 @@
   // split：接在 backend.js 後面，底層資料庫開好後讓出一下，再接著檢查 store*.js 的資料表
   const split = () => { const W = window.JJJWEB, s = W && W.start; if (!s || window.JJJ_LIVE) return; let first = 1; W.start = function () { const p = s.apply(W, arguments); if (!first) return p; first = 0; return p.then(rest); }; };
   window.JJJSEED = { run() { }, split };
+  // 資料庫引擎最大（330 KB）又一定要用：開場畫面一出來就先下載，不排在字型和功能程式後面
+  if (!window.JJJ_LIVE && !/[?&]mode=live/.test(location.search)) painted.then(() => [['script', 'sql-wasm.js'], ['fetch', 'sql-wasm.wasm']].forEach(([as, f]) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous'; l.href = 'vendor/sqljs-1.17.0/' + f + '?v=1.17.0'; document.head.appendChild(l); }));
   try { if (window.JJJ_LIVE || /[?&]mode=live/.test(location.search) || !window.Worker || LS.getItem(KEY)) return; } catch (e) { return; }
   let go; const ready = new Promise(r => { go = r; }), t = setTimeout(() => go(), 15000);
   const V = 'vendor/sqljs-1.17.0/sql-wasm.js?v=1.17.0';
