@@ -2,7 +2,7 @@
 // AI 只出建議：每張卡有「採用／修改／不用」，按了才算數；每次決定寫一筆紀錄（本機 jjj_ai_sug＋雲端 jjj.ai_suggestions，經 Edge Function jjj-ai-decide）。
 // 決選前全用規則與示範資料；雲端只收示範戶資料（demo=true），不送姓名電話地址。
 // A1 家人：揪居家主頁保養到期建議（S87 起首頁一行＋點開抽屜，LINE 為主）｜B1 店員：今日案件到店前簡報｜B2 店員：報價檢查｜C 師傅：今日工單排順序與路線
-// C1 師傅：出發前簡報｜C2 師傅：長輩驗收前完工照片檢查｜D2 總部：派工建議加理由與第二人選｜D1 總部：AI 採用紀錄看板
+// C1 師傅：出發前簡報｜C2 師傅：施工第 9 步完工照片檢查｜D2 總部：派工建議加理由與第二人選｜D1 總部：AI 採用紀錄看板
 (function () {
   if (window.JJJS85) return;
   const KEY = 'jjj_ai_sug', DEC = 'jjj_s85_dec', HIDE = 'jjj_s85_hide';
@@ -83,8 +83,8 @@
       value: { parking: '訪客車位 B2-15', measure: '浴室門 71 cm、門檻 2 cm', note: '鑽孔前先說；家裡有小狗' }, reasons: ['店員已覆核量測'],
       ok: { adopt: '好，出發吧', modify: '已通知門市：簡報內容要補充', reject: '已記錄' } },
     c2: { id: 'c2', src: 's85_photo', kind: '完工照片檢查', role: 'tech', title: '完工照片檢查', basis: '施工前後照片（Demo 為示範照片與預設結果）', btn: ['補拍', '送店長覆核', '不用'], target: '林媽媽家',
-      value: { ok: ['走道夜燈 3 盞都有亮', '地墊平整'], fix: ['床邊開關沒拍到'] }, reasons: ['1 項要補拍'],
-      ok: { adopt: '示範：已補拍床邊開關，檢查通過', modify: '已送店長覆核，有問題店長會回你', reject: '已記錄：這次不檢查' } },
+      value: { ok: ['浴室門口夜燈有亮'], fix: ['走道的 2 盞夜燈還沒拍到'] }, reasons: ['1 項要補拍'],
+      ok: { adopt: '已記錄：請按上面的「重拍」補拍走道夜燈', modify: '已送店長覆核，有問題店長會回你', reject: '已記錄：這次不檢查' } },
     d2: { id: 'd2', src: 's85_dispatch', kind: '派工建議', role: 'hq', title: '', basis: '', target: 'M-20261215-08' },
   };
   const BODY = {
@@ -94,8 +94,7 @@
     b2: () => '<div><span class="r">漏項</span>　AR 量到浴室門檻 2 cm，報價沒有門檻斜坡<br><span class="s85l">建議加：</span>門檻斜坡 2 cm（NT$600，示範價）</div><div><span class="r">價格</span>　走道感應夜燈 NT$900，比組合包單價 NT$597 高<br><span class="s85l">請確認：</span>是否含安裝費？</div><div><span class="g">相符</span>　走道寬 85 cm 對應夜燈 3 盞</div>',
     c0: () => rows([['1｜09:30', '林媽媽家｜揪夜安安裝 2 小時'], ['2｜13:30', '周先生家｜走道夜燈 1 小時'], ['3｜15:30', '李先生家｜浴室感測器換電池']]) + '<div class="s85x">照建立順序 <b>38 公里</b>，這樣排 <b>24 公里</b><br>少 14 公里，約少 35 分鐘車程</div>',
     c1: () => rows([['停車', '大樓地下室訪客車位 B2-15（陳小姐留言）'], ['量測', '浴室門 71 cm、門檻 2 cm（店員已覆核）'], ['注意', '林媽媽怕吵，鑽孔前先說；家裡有小狗'], ['缺料', '止滑墊從倉庫調來，已上車']]),
-    c2: () => `<div class="s85ph"><figure><img src="repair/before.jpg" alt="施工前：夜間走道很暗"><figcaption class="s85s">施工前</figcaption></figure><figure><img src="repair/after.jpg" alt="施工後：走道夜燈亮起"><i aria-hidden="true"></i><figcaption class="s85s">施工後</figcaption></figure></div>
-<div><span class="g">✓</span> 走道夜燈 3 盞都有亮　<span class="g">✓</span> 地墊平整</div><div><span class="r">！</span> 床邊開關沒拍到，請補拍一張</div><div class="s85s">扶手高度不從照片判斷，由師傅量好填寫；長輩逐區驗收不變</div>`,
+    c2: () => `<div><span class="g">✓</span> 浴室門口夜燈有亮</div><div><span class="r">！</span> 走道的 2 盞夜燈還沒拍到，請補拍一張</div><div class="s85s">扶手高度不從照片判斷，由師傅量好填寫；長輩逐區驗收不變</div>`,
   };
   const html = k => card(DEF[k], BODY[k]());
   // 12/16 S90：Demo 每次打開 App 也清掉 A1「先不用」（S87b 只在回到登入頁清；自動登入的手機不會經過登入頁）
@@ -205,7 +204,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
       if (f) f.insertAdjacentHTML('afterend', `<div style="margin:12px 20px 0">${html('c0')}</div>`);
     }
     if (!view.querySelector('[data-s85="c1"]') && /今天要帶/.test(view.textContent)) { const j = view.querySelector('.zjob'); if (j) j.insertAdjacentHTML('afterend', `<div style="margin:10px 0 0">${html('c1')}</div>`); }
-    if (v === 'tacc' && !view.querySelector('[data-s85="c2"]')) { const sc = view.querySelector('.scroll.tacc'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div style="margin:12px 16px 4px;font-size:.92em">${html('c2')}</div>`); }
+    const sl = view.querySelector('[data-s85slot="c2"]'); if (sl && !sl.firstChild) sl.innerHTML = html('c2'); // S132：從驗收頁移到第 9 步「拍攝完工後照片」
   });
 
   // ---------- 店員電腦版、總部後台：畫面換了就檢查一次 ----------

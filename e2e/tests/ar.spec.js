@@ -80,6 +80,7 @@ test('Android AR（模擬 WebXR）：準心、起點、虛線與即時距離，�
   await tapDemo(page, '[data-demo="li@example.com"]'); await page.waitForTimeout(1500);
   await page.evaluate(() => { JJJAPP.S.stack = ['home', 'm2']; JJJAPP.S.armode = 'manual'; JJJAPP.go('ar'); });
   await page.click('[data-go="arm"]'); await page.click('[data-arstart="xr"]');
+  await page.waitForFunction(() => !!window.__raf); // 機器慢時 AR 還沒準備好就送第一格畫面，會停在「找平面」
   await page.evaluate(() => __tick());
   await expect(page.locator('#xrh')).toContainText('找到地面了');
   await page.click('#xrgo');

@@ -165,7 +165,7 @@ test('S92 首頁可點圖示光暈：保固服務、影音專區、當期活動�
   await page.goto('/app.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_off', '1'); }); await page.reload(); // 關掉歡迎卡：機器慢時歡迎卡會先跳出來，蓋住示範帳號按鈕
   await page.click('[data-a="demoSheet"]').catch(() => {}); await page.click('[data-demo="chen@example.com"]');
   await page.evaluate(() => document.querySelector('#jgRoot')?.remove());
-  await expect(page.locator('.hgrid .hgx')).toHaveCount(2); await expect(page.locator('.hact .hax')).toHaveCount(2);
+  await expect(page.locator('.hgrid .hgx')).toHaveCount(6); await expect(page.locator('.hact .hax')).toHaveCount(2);
   await page.click('.hgx[data-go="wsub"]'); await expect(page.locator('#view .top h1')).toHaveText('保固補貼紀錄');
   await page.click('[data-nav="home"]').catch(async () => { await page.click('[data-a="back"]'); });
   await page.evaluate(() => document.querySelector('#jgRoot')?.remove());

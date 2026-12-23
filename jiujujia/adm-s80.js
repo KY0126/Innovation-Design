@@ -31,6 +31,8 @@ th.r,td.r{text-align:right}th.c,td.c{text-align:center}td.r,.num{font-variant-nu
 .v3sub{color:var(--muted);font-size:13px}
 .v3go{margin-top:6px;font-size:13px;color:var(--ink)}
 .today3 .kpi{padding:16px!important}
+.s132r{display:grid;grid-template-columns:84px minmax(0,1fr) auto 92px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.s132r:first-child{border-top:0}.s132r .badge{justify-self:start}.s132r .due{font-size:13px;white-space:nowrap}.s132r .b{justify-content:center;text-align:center}.s132c{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-weight:400}.today3 .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:700px){.s132r{grid-template-columns:auto 1fr;}.s132r .w{grid-column:1/-1}}
 .pc{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid #D9D4D6;color:#B4ADB1;background:#fff;flex:none;font-variant-numeric:tabular-nums}
 .pc.dn{background:var(--brand);border-color:var(--brand);color:#fff}
 .pc.on{border:2px solid var(--brand);color:var(--brand);box-shadow:0 0 0 4px #FDE7EC}
@@ -62,10 +64,11 @@ tr.grph td{background:var(--head);font-weight:700;color:var(--ink)}
   A.now = now;
 
   // 待確認清單的示範項目（第一筆是林媽媽家：吳師傅回報現場差異）
+  const TMR = (d => { d.setDate(d.getDate() + 1); return `${d.getMonth() + 1}/${d.getDate()}`; })(new Date()); // 期限不寫死日期
   A.APPR = [
     { id: 'D1', type: '現場差異', household: '林媽媽家', sub: '浴室門是推拉門，感應器改用夾式固定', by: '吳師傅', amt: 300, due: '今天 12:00', code: 'W-20261215-06' },
-    { id: 'D2', type: '超額折扣', household: '黃先生家', sub: '折讓超過店員額度 500 元', by: '王小明', amt: -800, due: '12/16 18:00', code: 'B-20261215-01' },
-    { id: 'D3', type: '揪揪草稿', household: '周先生家', sub: '回覆揪心願：建議床邊感應夜燈', by: '揪揪 AI', amt: null, due: '12/16 18:00', code: 'WS-1103' },
+    { id: 'D2', type: '超額折扣', household: '黃先生家', sub: '折讓超過店員額度 500 元', by: '王小明', amt: -800, due: TMR + ' 18:00', code: 'B-20261215-01' },
+    { id: 'D3', type: '揪揪草稿', household: '周先生家', sub: '回覆揪心願：建議床邊感應夜燈', by: '揪揪 AI', amt: null, due: TMR + ' 18:00', code: 'WS-1103' },
   ];
   const dec = id => (ST.appr || {})[id];
   const pendingDemo = () => A.APPR.filter(x => !dec(x.id));
@@ -129,13 +132,19 @@ tr.grph td{background:var(--head);font-weight:700;color:var(--ink)}
       const w1 = W[0];
       const aft = (k.requests_open || 0) + (k.reminders_open || 0);
       const rem = (LD.rem || []).find(r => r.status === '待處理') || (LD.rem || [])[0];
-      const card = (id, tab, l, n, c, d1, d2, go) => `<button class="panel kpi" id="${id}" data-tab="${tab}" data-a80f="${id}" style="text-align:left;cursor:pointer"><div class="l">${l}</div><div class="n ${n ? c : ''}">${n}</div><div class="d">${d1}</div><div class="d">${d2}</div><div class="v3go">${go}</div></button>`;
-      const cards = `<section class="lk today3" aria-label="今天要處理">
-${card('k-appr', 'appr', '待確認', pend, 'c-rd', `現場差異 ${cnt('現場差異')}｜超額折扣 ${cnt('超額折扣')}｜揪揪草稿 ${cnt('揪揪草稿')}${nReal ? '｜取消與折讓 ' + nReal : ''}`, pend ? '最早：林媽媽家｜今天 12:00' : '目前沒有待確認', '看待確認清單 ›')}
-${card('k-wo', 'wotoday', '今日工單', W.length, '', `已完工 ${doneW}｜施工中與待施工 ${runW}`, w1 ? `${E(w1.household)}｜${E(w1.assignee || '待指派')}｜${E((w1.slot || '').slice(11, 16))} ${E(w1.status)}` : '今天沒有排定的工單', '看今天的工單 ›')}
-${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open || 0}｜保養提醒 ${k.reminders_open || 0}`, rem ? `最早：${E(rem.household)}｜${E(rem.device)}${E(rem.kind) ? ' ' + E(rem.kind) : ''}` : '目前沒有售後待辦', '看售後待辦 ›')}
-</section>
-<section class="lk" style="grid-template-columns:minmax(0,1fr)"><button class="panel kpi" id="k-wsh" data-tab="wl" style="text-align:left;cursor:pointer;padding:12px 16px"><span class="l">待回覆揪心願</span>　<b class="n ${k.wishes_open ? 'c-am' : ''}" style="font-size:20px!important">${k.wishes_open}</b>　<span class="d">門市待辦 ${k.requests_open} 項｜看揪心願 ›</span></button></section>`;
+      // S132：今天要處理的事一件一行，按「處理」直接到那一件；原本 3 張卡和揪心願那一條併進來
+      const go = { 現場差異: '去核准', 超額折扣: '去核准', 揪揪草稿: '看草稿' };
+      const chip = (id, tab, l, n) => `<button class="b" id="${id}" data-tab="${tab}" data-a80f="${id}">${l} <b class="num">${n}</b></button>`;
+      const row = (t, who, what, due, tab, btn, id) => `<div class="s132r"><span class="badge c-rd">${t}</span><span class="w"><b>${E(who)}</b>　${E(what)}</span><span class="c-mu due">${E(due)}</span><button class="b${/^今天/.test(due) ? ' pri' : ''}" data-tab="${tab}"${id ? ` data-s132ap="${id}"` : ''} aria-label="${E(t + who)}：${btn}">${btn}</button></div>`;
+      const P = pendingDemo(), ap = x => row(x.type, x.household, x.sub, x.due + ' 前', 'appr', go[x.type] || '去處理', x.id);
+      const L = [...P.filter(x => /^今天/.test(x.due)).map(ap),
+        ...W.filter(w => w.status !== '已完成').map(w => row('今日工單', w.household, `${w.assignee || '待指派'}｜${w.status}`, '今天 ' + (w.slot || '').slice(11, 16), 'wotoday', '看工單')),
+        ...P.filter(x => !/^今天/.test(x.due)).map(ap),
+        ...(nReal ? [row('取消與折讓', `${nReal} 件`, '等主管核准', '', 'appr', '去核准')] : []),
+        ...(k.requests_open ? [row('報修', `${k.requests_open} 件`, '等門市回覆', '', 'after', '去處理')] : []),
+        ...(k.reminders_open ? [row('保養提醒', rem ? rem.household : `${k.reminders_open} 件`, rem ? `${rem.device}${rem.kind ? ' ' + rem.kind : ''}${k.reminders_open > 1 ? `（共 ${k.reminders_open} 件）` : ''}` : '', '', 'after', '去處理')] : []),
+        ...(k.wishes_open ? [row('揪心願', `${k.wishes_open} 件`, '等門市回覆', '', 'wl', '去回覆')] : [])];
+      const cards = `<section class="lk today3" aria-label="今天要處理" style="grid-template-columns:minmax(0,1fr)!important"><div class="panel"><div class="ph">今天要處理 <small>共 ${pend + W.filter(w => w.status !== '已完成').length + aft + (k.wishes_open || 0)} 件，急的排前面</small><span class="s132c">${chip('k-appr', 'appr', '待確認', pend)}${chip('k-wo', 'wotoday', '今日工單', W.length)}${chip('k-car', 'after', '售後待辦', aft)}${chip('k-wsh', 'wl', '揪心願', k.wishes_open)}</span></div><div class="pb">${L.join('') || '<div class="c-mu">今天沒有要處理的事</div>'}</div></div></section>`;
       h = h.replace(/<section class="lk today3"[\s\S]*?<\/section>/, cards);
       // 最近動態：最上面是林媽媽家
       const top = `<div><b>12/15 10:45</b><span><span class="badge c-mu">家庭</span> 陳小姐（第一聯絡人）｜看過現場差異｜林媽媽家<span class="c-mu">（等門市核准）</span></span></div><div><b>12/15 10:40</b><span><span class="badge c-mu">師傅</span> 吳師傅｜回報現場差異｜林媽媽家<span class="c-mu">（浴室門是推拉門，感應器改用夾式固定｜加價 NT$300）</span></span></div>`;
@@ -193,6 +202,7 @@ ${card('k-car', 'after', '售後待辦', aft, 'c-am', `報修 ${k.requests_open 
 
     // 核准、退回、採用的點擊
     document.addEventListener('click', async e => {
+      const ap = e.target.closest('[data-s132ap]'); if (ap) { ST.apSel = ap.dataset.s132ap; ST.apF = '全部'; save(); }
       const s = e.target.closest('[data-a80sel]'); if (s) { ST.apSel = s.dataset.a80sel; save(); hqRender(); return; }
       const f = e.target.closest('[data-a80f2]'); if (f) { ST.apF = f.dataset.a80f2; save(); hqRender(); return; }
       const b = e.target.closest('[data-a80d]'); if (!b) return;

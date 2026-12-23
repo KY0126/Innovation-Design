@@ -34,7 +34,7 @@ test('總部（S80）：側邊欄 9 組 38 項全部展開（12/18 S108 加九�
   await page.click('#view .subt [data-tab="wlaunch"]'); await expect(page.locator('#view .subt [data-tab="wlaunch"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#nav [data-tab="wl"]')).toHaveAttribute('aria-current', 'page');
   // 上方工具列：搜尋、通知、開啟其他端
-  await expect(page.locator('#gSearch')).toHaveAttribute('placeholder', '搜尋家庭、手機、工單號');
+  await expect(page.locator('#gSearch')).toHaveAttribute('placeholder', '搜尋功能、家庭、工單號');
   await page.click('#swBtn'); await expect(page.locator('#swPop a')).toHaveCount(2);
   await page.keyboard.press('Escape'); await expect(page.locator('#swPop')).toBeHidden();
   await page.click('#bellBtn'); await expect(page.locator('#bellPop')).toBeVisible();

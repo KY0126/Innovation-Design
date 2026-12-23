@@ -145,7 +145,7 @@ test.describe('店員與師傅手機', () => {
     expect(await wo.evaluate(e => getComputedStyle(e).whiteSpace)).toBe('nowrap');
     expect(await page.locator('.zjob').evaluate(e => getComputedStyle(e).paddingLeft)).toBe('16px');
     await page.evaluate(() => { window.JJJ.S.stack = ['t1', 't3']; window.JJJ.render(); });
-    await expect(page.locator('.s80t3')).toContainText('已完成 0／3');
+    await expect(page.locator('[data-s50t3]')).toContainText('已傳 0／3');
     await expect(page.locator('[data-a="tDone"]')).toBeDisabled();
   });
 });

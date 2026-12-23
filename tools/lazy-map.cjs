@@ -11,7 +11,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [path.join(R
 const URL0 = `http://127.0.0.1:${process.env.PORT || 8790}/jiujujia/app.html`;
 const ROLES = { family: 'chen@example.com', advisor: 'advisor@example.com', tech: 'tech@example.com', ambassador: 'amb@example.com', elder: 'elder@example.com' };
 // 逐支比對抓不到（要兩支一起才看得出來），由 check 找到後補的
-const EXTRA = { b4: ['svc4.js'], wall: ['wish.js'], pc: ['homebar.js'], m1: ['ref.js'] };
+const EXTRA = { t3: ['s85.js'], b4: ['svc4.js'], wall: ['wish.js'], pc: ['homebar.js'], m1: ['ref.js'] };
 // 後面的程式會包住前面程式的函式（不是 V／LOAD／J 的覆寫，要自己寫）
 const WRAP = [['shopar.js', 'shop.js'], ['book5.js', 'appl.js'], ['plan3.js', 'appl.js'], ['plan3.js', 'book5.js'], ['home2.js', 'appl.js']];
 const AUTH = ['boot', 'login', 'staffLogin', 'register', 'fgpw'];

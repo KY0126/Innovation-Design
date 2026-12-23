@@ -113,7 +113,7 @@
       { lb: '安裝步驟', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['#view [data-ts]'], say: '安裝步驟照順序做，每做完一步按<b>完成</b>。回報差異時，可以直接選常見原因。', act: '點任一個步驟。' },
     ] },
     techDone: { n: '完工拍照與驗收', sub: '長輩逐區驗收，三樣結案證明', as: 'tech@example.com', on: ['tacc'], steps: [
-      { lb: '結案三樣', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['.s80t3'], say: '結案前要拍近照、5 秒測試影片和保固序號，<b>少一樣就不能結案</b>。', act: '點「去拍」。' },
+      { lb: '結案三樣', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['[data-s50t3]'], say: '結案前要拍近照、5 秒測試影片和保固序號，<b>少一樣就不能結案</b>。', act: '做到第 6、8、9 步，直接在那一步拍照或填序號。' },
       { lb: '長輩驗收', day: '1', pre: async () => { await openOrder(); const S = J().S; S.acc = {}; S.accNote = ''; J().go('tacc'); }, hl: ['.tacc'], say: '完工後請林媽媽<b>逐區驗收</b>，確認夜燈會亮、按鈕按得到。', act: '請林媽媽每一區按「好」。' },
     ] },
     hq: { n: '營運總覽', sub: '試點數字、派工、揪心願，一個畫面看完', as: 'manager@example.com', steps: [
