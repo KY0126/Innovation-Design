@@ -10,7 +10,7 @@
 (function () {
   const J = window.JJJ, SH = window.JJJSHOP; if (!J || !SH) return;
   const { V, S, esc, toast, render } = J;
-  const BY = SH.BY, V3 = '20261212e';
+  const BY = SH.BY, V3 = '20261223s129';
   const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return v; };
   const nf = (n) => Number(n).toLocaleString('en-US');
   const EN = () => esc((S.ctx && S.ctx.elder) || (S.hh && S.hh.household && S.hh.household.elder_name) || '林媽媽');
@@ -61,7 +61,7 @@
     if (sku === 'light') { add(new THREE.BoxGeometry(1.2, 0.8, 0.28), mat(0xf6f6f4)); add(new THREE.BoxGeometry(1.06, 0.5, 0.02), glow(0xe9e9e6), 0, 0.08, 0.15); add(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 32), mat(0xcfcfcc, { roughness: 0.2 }), -0.05, -0.25, 0.155, Math.PI / 2); }
     else if (sku === 'strip') { add(new THREE.BoxGeometry(1.9, 0.07, 0.03), glow(0xdedbd6), 0, 0.1, 0); add(new THREE.BoxGeometry(0.22, 0.12, 0.06), mat(0x2b2b2b), -0.6, -0.25, 0); add(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 12), mat(0x333333), -0.82, -0.05, 0, 0, 0.9); }
     else if (sku === 'mat') { add(new THREE.BoxGeometry(1.5, 0.04, 0.95), mat(0xcfd8dc)); for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12), mat(0xb7c3c8), i * 0.11, 0.03, j * 0.1); g.rotation.x = 0.5; }
-    else if (sku === 'rail') { add(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 24), mat(0xc9ccd1, { metalness: 0.6, roughness: 0.25 }), 0, 0, 0.18, 0, Math.PI / 2); [-0.62, 0.62].forEach((x) => { add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 16), mat(0xc9ccd1, { metalness: 0.6, roughness: 0.25 }), x, 0, 0.09, Math.PI / 2); add(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 24), mat(0xd8dade, { metalness: 0.5 }), x, 0, 0, Math.PI / 2); }); }
+    else if (sku === 'rail') { add(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 24), mat(0xf4f3f5, { roughness: 0.35 }), 0, 0, 0.18, 0, Math.PI / 2); [-0.62, 0.62].forEach((x) => { add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 16), mat(0xf4f3f5, { roughness: 0.35 }), x, 0, 0.09, Math.PI / 2); add(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 24), mat(0xf4f3f5, { roughness: 0.35 }), x, 0, 0, Math.PI / 2); }); }
     else if (sku === 'wizsensor') { add(new THREE.BoxGeometry(0.6, 0.6, 0.2), mat(0xf4f4f2)); add(new THREE.SphereGeometry(0.16, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xeeeeec, { roughness: 0.15 }), 0, 0.02, 0.1, Math.PI / 2); }
     else if (sku === 'wizbulb') { add(new THREE.SphereGeometry(0.42, 40, 24), glow(0xf3f3f0), 0, 0.25, 0); add(new THREE.CylinderGeometry(0.2, 0.26, 0.28, 32), mat(0xf4f4f2), 0, -0.2, 0); add(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 24), mat(0xb9b9b9, { metalness: 0.7, roughness: 0.3 }), 0, -0.46, 0); }
     else if (sku === 'callbell') { add(new THREE.BoxGeometry(0.5, 0.62, 0.14), mat(0xf4f4f2), -0.42, 0, 0); add(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 32), mat(0xD4003C), -0.42, 0.02, 0.09, Math.PI / 2); add(new THREE.BoxGeometry(0.62, 0.8, 0.2), mat(0xeceae6), 0.42, 0, 0); add(new THREE.BoxGeometry(0.4, 0.22, 0.01), mat(0x9a9a9a), 0.42, 0.18, 0.105); }
@@ -206,6 +206,7 @@
   // =====================================================================
   // 2026/12/12 E1「白牆也能放」第三版（示意總表 E1，使用者確認）：手機只需認得地面，
   // ① 找地面 ② 點牆腳（②-2 可再點旁邊牆腳算牆角）③ 往上量到天花板 ④ 冷氣照高度貼上牆，沿牆上下左右拖曳
+  // S129（12/23）：冷氣貼平牆面。手機認得出牆（plane-detection）就用那面牆的方向；認不出來，②之後多點一個同一面牆的牆腳。冷氣在牆上有影子
   // ⑤ 整面牆腳被擋住：改用拍照擺放／自己輸入天花板高度。數學在 acmodel.js 的 ARW（有單元測試）。
   const xrOverlayEl = () => {
     const ov = document.createElement('div'); ov.className = 'xrov2';
@@ -230,14 +231,18 @@
     const ov = xrOverlayEl(); document.body.appendChild(ov);
     const $ = (id) => document.getElementById(id);
     let s;
-    try { s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: ov } }); }
+    try { s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'plane-detection'], domOverlay: { root: ov } }); }
     catch (e) { ov.remove(); toast('這台手機不能開 AR，改用拍照擺放'); S.ea.mode = 'photo'; render(); return; }
     const r = new THREE.WebGLRenderer({ alpha: true, antialias: true }); r.setPixelRatio(window.devicePixelRatio); r.xr.enabled = true; r.xr.setReferenceSpaceType('local'); await r.xr.setSession(s);
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
-    sc.add(new THREE.HemisphereLight(0xffffff, 0xbbbbbb, 2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, 2, 1); sc.add(dl);
+    sc.add(new THREE.HemisphereLight(0xffffff, 0xbbbbbb, 2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, 2, 1); sc.add(dl, dl.target);
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); Object.assign(dl.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 0.1, far: 5 }); dl.shadow.radius = 8; dl.shadow.normalBias = 0.01;
     const YEL = 0xffd34d, UP = new THREE.Vector3(0, 1, 0);
     const ret = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.08, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff })); ret.matrixAutoUpdate = false; ret.visible = false; sc.add(ret);
     const ac = M.buildAC(THREE, SIZE); ac.visible = false; sc.add(ac);
+    ac.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    const BACK = 0.012; // 機身背面的圓角厚度：往前移這麼多，背面才剛好貼在牆上
+    const wsh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.8), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false })); wsh.position.z = -BACK + 0.002; wsh.receiveShadow = true; ac.add(wsh); // 牆上的影子（牆本身是相機畫面）
     const MAXD = 80, dpos = new Float32Array(MAXD * 3); let dn = 0; // 地面白點，表示正在辨識
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dg.setDrawRange(0, 0);
     sc.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.02 })));
@@ -267,37 +272,52 @@
     const phase = (p) => {
       X.phase = p; hideLabels(); $('eaxCX').style.display = p === 'height' ? 'block' : 'none';
       $('eaxCH').style.display = p === 'floor' ? 'flex' : 'none';
-      $('eaxB').style.display = (p === 'base' || p === 'side') ? '' : 'none';
+      $('eaxB').style.display = (p === 'base' || p === 'base2' || p === 'side') ? '' : 'none';
       rod.visible = p === 'height'; dotT.visible = p === 'height';
       if (p === 'floor') { setT('先往下照<b>地面</b>，左右慢慢移動；找到地面後再抬起來對牆'); btn('取消', '下一步', !!X.nF); }
       if (p === 'base') { setT((PRE ? `<b>已帶入上次量的尺寸</b>（天花板 ${PRE.ceil.toFixed(2)} m）：` : '') + '準心對準<b>牆和地板的交界</b>，按「這裡是牆腳」；被床或櫃子擋住，點同一面牆看得到的地方就可以'); btn('取消', '這裡是牆腳', false); sideLine.visible = false; baseLine.visible = false; dotB.visible = false; corner.visible = false; }
+      if (p === 'base2') { setT('再點一下<b>同一面牆</b>的另一處牆腳，離剛才那點 30 公分以上，冷氣才會貼平牆面'); btn('略過', '這裡也是牆腳', false); }
       if (p === 'side') { setT('再點一下<b>旁邊那面牆的牆腳</b>（例如窗戶那一側），用來量冷氣離牆角多遠'); btn('略過', '這裡是旁邊牆腳', false); }
       if (p === 'height') { setT('手機慢慢往上抬，畫面中間的圈對到<b>天花板交界</b>，按「這裡是天花板」'); btn('重點牆腳', '這裡是天花板', true); sideLine.visible = false; }
       if (p === 'placed') { setT('<b>已照量到的高度放好</b>｜上下、左右拖曳選位置'); btn('重新量', '存到我家', true); ret.visible = false; }
       info();
     };
     const placeAC = () => {
-      const p = X.B.clone().addScaledVector(X.SD, X.x).addScaledVector(UP, X.bottom + H / 2);
+      const p = X.B.clone().addScaledVector(X.SD, X.x).addScaledVector(UP, X.bottom + H / 2).addScaledVector(X.N, BACK);
       ac.position.copy(p); ac.lookAt(p.clone().add(X.N)); ac.visible = true;
+      dl.position.copy(p).addScaledVector(X.N, 1.6).addScaledVector(UP, 1.3).addScaledVector(X.SD, -0.7); dl.target.position.copy(p); // 光從左上方來，影子落在右下
     };
     const startPlaced = () => { X.bottom = A.startBottom(X.ceilH, H); X.atTop = false; X.x = A.clampX(0, X.cornerT, W).x; placeAC(); phase('placed'); };
-    const setBase = (p) => {
+    // 手機認得的直立平面（Chrome 147 起；沒有這個功能就是空的）
+    const wallsOf = (frame) => {
+      const L = []; let ps = null; try { ps = frame.detectedPlanes; } catch (e) { ps = null; } if (!ps) return L;
+      ps.forEach((pl) => { if (pl.orientation === 'horizontal') return; const po = frame.getPose(pl.planeSpace, ref); if (!po) return; const e = po.transform.matrix, rr = Math.max(0, ...[...pl.polygon].map((v) => Math.hypot(v.x, v.z))); L.push({ n: { x: e[4], y: e[5], z: e[6] }, p: { x: e[12], y: e[13], z: e[14] }, r: rr }); });
+      return L;
+    };
+    const setBase = (p, wall) => {
       X.B = p.clone(); if (X.floorY == null) X.floorY = p.y; X.B.y = X.floorY;
-      const wb = A.wallBasis(X.B, X.camPos); X.N = new THREE.Vector3(wb.N.x, 0, wb.N.z); X.SD = new THREE.Vector3(wb.SD.x, 0, wb.SD.z);
+      const wb = wall || A.wallBasis(X.B, X.camPos); X.flat = !!wall; X.N = new THREE.Vector3(wb.N.x, 0, wb.N.z); X.SD = new THREE.Vector3(wb.SD.x, 0, wb.SD.z);
       setLine(baseLine, X.B.clone().addScaledVector(X.SD, -1.2), X.B.clone().addScaledVector(X.SD, 1.2)); dotB.position.copy(X.B); dotB.visible = true;
       X.cornerT = null; X.ceilH = null;
     };
+    const afterBase = () => { if (PRE) { X.ceilH = PRE.ceil; startPlaced(); toast(`已帶入上次量的天花板 ${PRE.ceil.toFixed(2)} m`); } else phase('side'); };
     const end = () => { try { s.end(); } catch (e) { } };
     s.addEventListener('end', () => { r.setAnimationLoop(null); ov.remove(); render(); });
     $('eaxX').onclick = () => {
       if (X.phase === 'floor' || X.phase === 'base') end();
+      else if (X.phase === 'base2') { toast('沒有點第二處：請站在牆的正前方看，冷氣才不會歪'); afterBase(); }
       else if (X.phase === 'side') phase('height'); // 略過：不顯示距牆角
       else if (X.phase === 'height') phase('base'); // 重點牆腳
       else { ac.visible = false; dim.visible = false; phase('base'); } // 重新量
     };
     $('eaxS').onclick = () => {
       if (X.phase === 'floor') { phase('base'); return; }
-      if (X.phase === 'base') { if (X.kind === 'floor') { setBase(X.hit.pos); if (PRE) { X.ceilH = PRE.ceil; startPlaced(); toast(`已帶入上次量的天花板 ${PRE.ceil.toFixed(2)} m`); } else phase('side'); } else toast('準心還沒落在地面上'); return; }
+      if (X.phase === 'base') { if (X.kind === 'floor') { const w = A.wallFromPlanes(X.walls, X.hit.pos, X.camPos); setBase(X.hit.pos, w); if (w) afterBase(); else phase('base2'); } else toast('準心還沒落在地面上'); return; }
+      if (X.phase === 'base2') {
+        if (X.kind !== 'floor') { toast('準心還沒落在地面上'); return; }
+        const w = A.wallFromPoints(X.B, X.hit.pos, X.camPos); if (!w) { toast('兩點太近，請往旁邊移 30 公分以上再點'); return; }
+        setBase(X.B, w); afterBase(); return;
+      }
       if (X.phase === 'side') {
         if (X.kind !== 'floor') { toast('準心還沒落在地面上'); return; }
         const t = A.cornerT(X.B, X.SD, X.hit.pos, W); if (t == null) { toast('這一點離牆腳太近，請點旁邊那面牆的牆腳'); return; }
@@ -355,8 +375,10 @@
           X.hit = { pos: pv.clone(), n }; X.kind = 'floor'; X.nF++; X.floorY = X.floorY == null ? pv.y : X.floorY * 0.9 + pv.y * 0.1;
           const k = (dn % MAXD) * 3; dpos[k] = pv.x; dpos[k + 1] = pv.y + 0.003; dpos[k + 2] = pv.z; dn++; dg.setDrawRange(0, Math.min(dn, MAXD)); dg.attributes.position.needsUpdate = true;
         }
-        ret.matrix.copy(m4); ret.visible = isFloor && (X.phase === 'floor' || X.phase === 'base' || X.phase === 'side');
+        ret.matrix.copy(m4); ret.visible = isFloor && (X.phase === 'floor' || X.phase === 'base' || X.phase === 'base2' || X.phase === 'side');
       } else ret.visible = false;
+      X.walls = X.phase === 'base' || X.phase === 'base2' ? wallsOf(frame) : [];
+      if (X.phase === 'base2') { const w = A.wallFromPlanes(X.walls, X.B, X.camPos); if (w) { setBase(X.B, w); afterBase(); } } // 等第二點時手機認出牆了，就不用再點
       if (X.phase === 'floor') { $('eaxF').className = X.nF ? 'ok' : 'wait'; $('eaxF').textContent = X.nF ? '地面：已找到' : '地面：還在找'; $('eaxS').disabled = !X.nF; }
       else if (X.phase === 'base') {
         $('eaxS').disabled = X.kind !== 'floor';
@@ -365,6 +387,9 @@
           setLine(baseLine, X.hit.pos.clone().addScaledVector(side, -0.6), X.hit.pos.clone().addScaledVector(side, 0.6));
           showAt($('eaxYL'), X.hit.pos.clone().addScaledVector(n, 0.12), '牆和地板的交界');
         } else { baseLine.visible = false; $('eaxYL').style.display = 'none'; }
+      } else if (X.phase === 'base2') {
+        $('eaxS').disabled = X.kind !== 'floor'; showAt($('eaxLH'), X.B, '第一處牆腳');
+        if (X.kind === 'floor') { setLine(baseLine, X.B, X.hit.pos); showAt($('eaxYL'), X.hit.pos, '同一面牆的牆腳'); } else $('eaxYL').style.display = 'none';
       } else if (X.phase === 'side') {
         $('eaxS').disabled = X.kind !== 'floor'; showAt($('eaxLH'), X.B, '牆腳已記下');
         if (X.kind === 'floor') {
