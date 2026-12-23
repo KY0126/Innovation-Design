@@ -53,3 +53,15 @@ test('往上拖：上方留空最少 5 cm，到頂就停並標 atTop；往下拖
   r = A.clampBottom(2.15, 2.65, H); near(r.bottom, 2.15); near(A.gap(2.65, r.bottom, H), 0.20); assert.equal(r.atTop, false);
   r = A.clampBottom(0.2, 2.65, H); near(r.bottom, 1.0); // 離地最低 1 m
 });
+// S129：站在側邊時冷氣也要貼平牆面（牆在 z＝0，人站在右邊 1.2 公尺、離牆 2.4 公尺）
+const B0 = { x: 0, y: 0, z: 0 }, SIDE = { x: 1.2, y: 1.5, z: 2.4 };
+test('只看人站的方向會歪 27 度；改用同一面牆的兩個牆腳點，朝向就是牆面', () => {
+  const old = A.wallBasis(B0, SIDE); near(Math.acos(old.N.z) * 180 / Math.PI, 26.565, 0.01);
+  for (const x of [0.8, -0.8]) { const w = A.wallFromPoints(B0, { x, y: 0, z: 0 }, SIDE); near(w.N.x, 0); near(w.N.z, 1); near(w.SD.x, 1); }
+  assert.equal(A.wallFromPoints(B0, { x: 0.2, y: 0, z: 0 }, SIDE), null); // 太近
+});
+test('手機認出的牆：挑離牆腳最近的直立平面，翻到指向使用者；地面、太遠的牆不算', () => {
+  const wall = { n: { x: 0, y: 0, z: -1 }, p: { x: 0.5, y: 1, z: 0.03 }, r: 1.5 }, floor = { n: { x: 0, y: 1, z: 0 }, p: B0, r: 3 }, far = { n: { x: 1, y: 0, z: 0 }, p: { x: -2, y: 1, z: 1 }, r: 2 };
+  const w = A.wallFromPlanes([floor, far, wall], B0, SIDE); near(w.N.z, 1); near(w.SD.x, 1);
+  assert.equal(A.wallFromPlanes([floor, far], B0, SIDE), null); assert.equal(A.wallFromPlanes([], B0, SIDE), null);
+});

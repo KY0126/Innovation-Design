@@ -39,6 +39,29 @@ export const ARW = {
     let nx = cam.x - B.x, nz = cam.z - B.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
     return { N: { x: nx, y: 0, z: nz }, SD: { x: nz, y: 0, z: -nx } };
   },
+  // S129（12/23）：真正的牆面朝向，站在側邊也不會歪。① 手機偵測到的直立平面 ② 同一面牆的兩個牆腳點；都沒有才用 wallBasis（人站的方向）
+  // N 是水平單位向量，翻到指向使用者那一面；SD＝UP × N
+  _basis(nx, nz, B, cam) {
+    const l = Math.hypot(nx, nz); if (l < 1e-4) return null; nx /= l; nz /= l;
+    if (nx * (cam.x - B.x) + nz * (cam.z - B.z) < 0) { nx = -nx; nz = -nz; }
+    return { N: { x: nx, y: 0, z: nz }, SD: { x: nz, y: 0, z: -nx } };
+  },
+  // planes：[{ n: 法線, p: 平面上一點, r: 平面半徑 }]；只收直立（法線接近水平）、離牆腳 20 cm 內的，取最近的
+  wallFromPlanes(planes, B, cam) {
+    let best = null;
+    for (const { n, p, r } of planes || []) {
+      const l = Math.hypot(n.x, n.z); if (l < 0.95) continue; // 傾斜超過約 18 度的不是牆
+      const nx = n.x / l, nz = n.z / l, d = Math.abs((B.x - p.x) * nx + (B.z - p.z) * nz), side = Math.abs((B.x - p.x) * nz - (B.z - p.z) * nx);
+      if (d > 0.2 || side > (r || 1) + 0.5) continue;
+      if (!best || d < best.d) best = { d, nx, nz };
+    }
+    return best && this._basis(best.nx, best.nz, B, cam);
+  },
+  MIN_PAIR: 0.3,    // 同一面牆的兩個牆腳點至少相隔 30 cm，太近方向不準
+  wallFromPoints(B, B2, cam) {
+    const dx = B2.x - B.x, dz = B2.z - B.z; if (Math.hypot(dx, dz) < this.MIN_PAIR) return null;
+    return this._basis(-dz, dx, B, cam);
+  },
   // 旁邊牆腳點 p 在沿牆方向上的位置（牆角）；離牆腳太近（小於半個機身＋5 cm）回傳 null
   cornerT(B, SD, p, W) {
     const t = (p.x - B.x) * SD.x + (p.z - B.z) * SD.z;

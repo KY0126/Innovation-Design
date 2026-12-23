@@ -82,7 +82,7 @@
   function openAR(p) {
     const way = arWay(p.sku), abs = (f) => new URL('models/' + f, location.href).href;
     if (way === 'ios') { const a = document.createElement('a'); a.rel = 'ar'; a.href = abs(p.sku + '.usdz') + '#allowsContentScaling=0'; a.appendChild(document.createElement('img')); document.body.appendChild(a); a.click(); a.remove(); return true; }
-    if (way === 'android') { location.href = 'intent://arvr.google.com/scene-viewer/1.2?file=' + encodeURIComponent(abs(p.sku + '.glb')) + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent(p.n.replace(/（.*$/, '')) + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;'; return true; }
+    if (way === 'android') { location.href = 'intent://arvr.google.com/scene-viewer/1.2?file=' + encodeURIComponent(abs(p.sku + '.glb')) + '&mode=ar_preferred&resizable=false' + (['light', 'rail'].includes(p.sku) ? '&enable_vertical_placement=true' : '') + '&title=' + encodeURIComponent(p.n.replace(/（.*$/, '')) + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;'; return true; }
     return false;
   }
   J.C9AR = { arWay, MODELS };
