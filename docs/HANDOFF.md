@@ -12,7 +12,7 @@
 - 內容、分數與沒改的項目見 STATUS S131 段；分數一律標「AI 模擬」，重測照實填。
 - 合併後接著做第二批：等使用者對示意回「照這樣改」，再實作並做第三輪 SUS。
 
-## 0-S130. 12/23｜用到才載入（PR #279，使用者 12/23 08:36「合併」）
+## 0-S130. 12/23｜用到才載入（PR #279 已合併）
 
 - 新增功能程式一律照順序放進 html、寫成 `<script type="jjj/lazy" src="…?v=…">`；不更新對照表也不會壞，只是那一頁要等全部到齊。要接在別支程式後面做的事（像 `if (window.JJJXXX) …`）改掛 `JJJLAZYMAP.on['那支.js']`。
 - 對照表與逐頁比對：`python3 -m http.server 8790` 後跑 `node tools/lazy-map.cjs map`／`check`。查問題先用 `?nolazy=1` 對照。細節見 STATUS S130 段。
