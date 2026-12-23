@@ -63,13 +63,17 @@ test.describe('手機', () => {
     expect(errs).toEqual([]);
   });
 
-  test('第二層：首頁點「揪居家」才出現安全評估，5 個核心停點照點擊順序、亮處都找得到、不換帳號', async ({ page }) => {
+  test('第二層：首頁點「揪居家」不自動跳，按「導覽」才出現安全評估，5 個核心停點照點擊順序、亮處都找得到、不換帳號', async ({ page }) => {
     test.setTimeout(180_000);
     const errs = await login(page, 'chen@example.com');
     await stepIs(page, 'chenHome', 0);
     // 第一站亮處就是「揪居家」：直接點亮處＝關掉第一層、進功能
     const b = await page.locator('#view .hg1').first().boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await expect.poll(() => page.evaluate(() => JJJ.S.stack.join())).toBe('home,m2');
+    await page.waitForTimeout(1500); await expect(page.locator('#jgRoot')).toBeHidden(); // S131：點進功能不自動跳導覽
+    await page.click('#view [onclick*="JJJHELP"]:visible');
+    await page.getByRole('button', { name: '開啟導覽' }).click();
     await stepIs(page, 'safety', 0, 20_000);
     await expect(head(page)).toContainText('1／5');
     for (let i = 0; i < 5; i++) {

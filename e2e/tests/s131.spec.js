@@ -80,6 +80,38 @@ test('長輩：師傅即時位置頁下方是「回首頁」，按了回到長�
   expect(errs).toEqual([]);
 });
 
+test('長輩：自己做評估時問「您家」，可以打電話請店員陪做；子女看到的不變', async ({ page }) => {
+  await enter(page, 'elder@example.com');
+  await page.evaluate(() => { JJJ.S.self = true; JJJ.go('s70b'); });
+  await expect(page.locator('.s70say')).toContainText('您家');
+  await expect(page.locator('[data-s70self] a')).toHaveAttribute('href', 'tel:073477997');
+  await expect(page.locator('.s70chiprow')).toBeHidden();
+  await page.evaluate(() => { JJJ.S.self = false; JJJ.go('s70b'); });
+  await expect(page.locator('.s70say')).toContainText('爸媽家');
+  await expect(page.locator('[data-s70self]')).toHaveCount(0);
+  await expect(page.locator('.s70chiprow')).toBeVisible();
+});
+
+test('店員：報價頁只展開選中的組合包，付款、分工、長照說明收起來，點開才看', async ({ page }) => {
+  await enter(page, 'advisor@example.com');
+  await page.locator('#view .nexttrip [data-a="advCase"]').click();
+  await page.click('[data-a="advRec"]');
+  await page.click('[data-a="advQuote"]');
+  const pk = page.locator('#view [data-s63pk]'); await expect(pk).toHaveCount(3);
+  for (const id of ['two', 'basic']) {
+    await page.click(`#view [data-plan="${id}"]`);
+    await expect(page.locator('#view [data-s63pk].on')).toHaveAttribute('data-s63pk', id);
+    await expect(page.locator('#view [data-s63l2]:visible')).toHaveCount(1);
+    await expect(page.locator('#view [data-s63dt]:visible')).toHaveCount(1);
+  }
+  const more = page.locator('#view .a4more');
+  await expect(more.locator('[data-a4kv]')).toBeHidden();
+  await more.locator('summary').click();
+  await expect(more.locator('[data-a4kv]')).toBeVisible();
+  await expect(more).toContainText('師傅｜夜燈、門檻提示燈條');
+  await expect(more.locator('[data-go="ltc"]')).toBeVisible();
+});
+
 test('師傅：出發前能看施工圖但還是要出發；到場後 4 碼一直看得到', async ({ page }) => {
   test.setTimeout(90_000);
   await enter(page, 'tech@example.com');

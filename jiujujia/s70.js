@@ -115,10 +115,10 @@
   // ---------- 畫面 2：說說看 ----------
   const covered = () => { const t = ST().text || ''; return TAGS.filter(x => x[2].test(t)).length; };
   V.s70b = () => { const s = ST(); return `${head()}${steps(0)}<div class="scroll s70sc">
-    <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：</div></div>
-      <div class="s70chips s70chiprow" role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
-    <div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
-      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……">${esc(s.text || '')}</textarea>${window.JJJVOICE && window.JJJVOICE.canListen() ? window.JJJVOICE.micHTML('id="s70mic" data-s70="mic"') : ''}</div>
+    <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">${S.self ? '跟我聊聊您家的狀況。不想寫可以直接按下一步。' : '跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：'}</div></div>
+      <div class="s70chips s70chiprow" ${S.self ? 'hidden style="display:none"' : ''} role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
+    ${S.self ? '<div class="s70card" data-s70self><b>不想自己做？</b><div style="margin:4px 0 10px">打給高雄民族店，店員陪您做完。</div><a class="btn ghost" href="tel:073477997" style="display:block;text-align:center;text-decoration:none;margin:0">打電話 07-347-7997</a></div>' : ''}<div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
+      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="${S.self ? '例如：我一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……' : '例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……'}">${esc(s.text || '')}</textarea>${window.JJJVOICE && window.JJJVOICE.canListen() ? window.JJJVOICE.micHTML('id="s70mic" data-s70="mic"') : ''}</div>
       <div class="s70mi"><span id="s70heard" aria-live="polite">揪揪已聽懂 ${covered()} 件事</span><span>按麥克風，用說的也可以；沒寫的，揪揪會從照片和 AR 判斷</span></div></div></div>
     ${bar('<button class="btn" data-s70="to|s70c">下一步：拍照</button>')}`; };
 

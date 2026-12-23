@@ -503,13 +503,13 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     LS.del(OFF); const h = document.getElementById('jgHint'); if (h) h.remove();
     if (window.JJJS98 && window.JJJS98.welcome(true)) return; // S98：還沒登入（登入頁）按「導覽」＝再看一次歡迎卡
     if (PAGE !== 'app' || !J() || !J().S || !J().S.me) return chooser();
-    const e = J().S.me.email, v = curV(), sub = stageFlow(e, v) || Object.keys(FLOWS).find(k => FLOWS[k].as === e && (FLOWS[k].on || []).includes(v));
+    const e = J().S.me.email, v = curV(), at = lastSub && lastSub.v === v && lastSub.e === e ? lastSub.id : null, sub = at || stageFlow(e, v) || Object.keys(FLOWS).find(k => FLOWS[k].as === e && (FLOWS[k].on || []).includes(v));
     const id = sub || HOME[e]; if (!id) return chooser(); // 其他帳號：照舊提示沒有導覽
     run(id);
   }
   // 直接開始某一條（S93：不再先選三張功能卡）
   async function run(id) { if (busy) return; { const h = document.getElementById('jgHint'); if (h) h.remove(); } LS.set(K_FLOW, id); LS.set(K_STEP, '0'); LS.del(DS); await who(); if (me) sesMark(me.email, id); step(); }
-  // S93-1／S93-7：登入後進首頁出第一層；點進功能出第二層；每次登入各一次
+  // S93-1：登入後進首頁出第一層，每次登入一次；S131：點進功能不再自動跳，要看時按右上角「導覽」（start）
   function auto(v) {
     if (PAGE !== 'app' || LS.get(OFF) || busy || (root && !root.hidden) || LS.get(K_FLOW)) return;
     const S = J() && J().S; if (!S) return;
@@ -517,17 +517,13 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     const e = S.me.email, h = HOME[e];
     let id = null;
     if (h && HOMEV[h] === v && !sesHas(e, h)) id = h;
-    else { const k = Object.keys(FLOWS).find(x => FLOWS[x].as === e && (FLOWS[x].on || []).includes(v)); if (k && stageFlow(e, v) && stageFlow(e, v) !== k) { /* S98：揪居家主頁只在「先評估」階段自動出評估導覽 */ } else if (k && !sesHas(e, k) && sesHas(e, h || '')) id = k; else if (k && !h) id = k; }
     if (!id) return;
     sesMark(e, id); setTimeout(() => { if (curV() === v && !(root && !root.hidden) && !busy) run(id); }, 700);
   }
-  // S97：不是獨立畫面的第二層（店員首頁的「現場差異」「今日到府」）：點了才出，每次登入一次
-  function sub(id) {
-    if (PAGE !== 'app' || LS.get(OFF) || busy || (root && !root.hidden) || LS.get(K_FLOW)) return;
-    const S = J() && J().S, f = FLOWS[id]; if (!S || !S.me || !f || f.as !== S.me.email || sesHas(S.me.email, id)) return;
-    sesMark(S.me.email, id); setTimeout(() => { if (!(root && !root.hidden) && !busy) run(id); }, 900);
-  }
-  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (mode === 'mini') { setTimeout(chk, 500); return; } auto(v); });
+  // S97：不是獨立畫面的第二層（店員首頁的「現場差異」「今日到府」）；S131：不自動跳，記住剛點的是哪一段，按「導覽」就從那一段開始
+  let lastSub = null;
+  function sub(id) { const S = J() && J().S, f = FLOWS[id]; if (S && S.me && f && f.as === S.me.email) lastSub = { v: curV(), id, e: S.me.email }; }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (lastSub && lastSub.v !== v) lastSub = null; if (mode === 'mini') { setTimeout(chk, 500); return; } auto(v); });
   document.addEventListener('keydown', e => {
     if (!root || root.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); return; }
