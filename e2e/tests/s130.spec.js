@@ -28,6 +28,14 @@ test('店員：現場差異空白時可載入一筆示範並核准', async ({ pa
   await expect(card).toContainText('已核准');
 });
 
+test('使用者：首頁「揪居家」沒有被別的按鈕蓋住，點了進揪居家', async ({ page }) => {
+  await enter(page, 'chen@example.com');
+  const b = page.locator('#view .hg1');
+  expect(await b.evaluate(e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!h && e.contains(h); })).toBe(true);
+  await b.click();
+  await expect.poll(() => page.evaluate(() => JJJ.S.stack.join())).toBe('home,m2');
+});
+
 test('使用者：換新比較選甲款，購物車就是甲款的價錢', async ({ page }) => {
   await enter(page, 'chen@example.com');
   await page.evaluate(() => JJJ.go('cmpfix'));
