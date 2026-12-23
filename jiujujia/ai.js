@@ -214,6 +214,6 @@
   view.addEventListener('submit', e => { if (e.target.id !== 'aiForm') return; e.preventDefault(); e.stopPropagation(); const i = document.getElementById('aiQ'); const q = i.value, v = i.dataset.voice ? 'voice' : 'text'; i.value = ''; delete i.dataset.voice; ask(q, null, v); }, true);
   // 正在唸的那一則：按鈕換成「正在唸…停」
   const voiceOn = () => window.JJJVOICE.onChange(() => { if (J.S.stack[J.S.stack.length - 1] !== 'ai') return; document.querySelectorAll('[data-aispk]').forEach(b => { b.outerHTML = window.JJJVOICE.btnHTML(`data-aispk="${b.dataset.aispk}"`, window.JJJVOICE.cur() === 'ai' + b.dataset.aispk); }); });
-  if (window.JJJVOICE) voiceOn(); else if (window.JJJLAZYMAP) (window.JJJLAZYMAP.on = window.JJJLAZYMAP.on || {})['voice.js'] = voiceOn; // S128：voice.js 晚點才載，載到再接上
+  if (window.JJJVOICE) voiceOn(); else if (window.JJJLAZYMAP) (window.JJJLAZYMAP.on = window.JJJLAZYMAP.on || {})['voice.js'] = voiceOn; // S130：voice.js 晚點才載，載到再接上
   window.JJJAI = { after, ask, HIDE };
 })();

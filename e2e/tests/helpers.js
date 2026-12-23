@@ -1,5 +1,5 @@
 const { expect } = require('playwright/test');
-// S128：其他頁的程式在背景預載；測試常直接呼叫內部函式，所以換頁後先等全部到齊（要測「還沒到齊」的情況就設 page.jjjEarly）
+// S130：其他頁的程式在背景預載；測試常直接呼叫內部函式，所以換頁後先等全部到齊（要測「還沒到齊」的情況就設 page.jjjEarly）
 function lazyWait(page) {
   if (page.jjjLz) return; page.jjjLz = true;
   for (const k of ['goto', 'reload', 'goBack']) { const f = page[k].bind(page); page[k] = async (...a) => { const r = await f(...a); if (!page.jjjEarly && !(a[1] && a[1].waitUntil)) await page.waitForFunction(() => !window.JJJLAZY || JJJLAZY.done, null, { timeout: 30_000 }).catch(() => { }); return r; }; }

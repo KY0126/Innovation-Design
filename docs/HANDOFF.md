@@ -7,10 +7,11 @@
 
 
 
-## 0-S128. 12/23｜用到才載入（PR 等「合併」，要先合併 S127 #276）
+## 0-S130. 12/23｜用到才載入（PR 等「合併」）
 
 - 新增功能程式一律照順序放進 html、寫成 `<script type="jjj/lazy" src="…?v=…">`；不更新對照表也不會壞，只是那一頁要等全部到齊。要接在別支程式後面做的事（像 `if (window.JJJXXX) …`）改掛 `JJJLAZYMAP.on['那支.js']`。
-- 對照表與逐頁比對：`python3 -m http.server 8790` 後跑 `node tools/lazy-map.cjs map`／`check`。查問題先用 `?nolazy=1` 對照。細節見 STATUS 同名段。
+- 對照表與逐頁比對：`python3 -m http.server 8790` 後跑 `node tools/lazy-map.cjs map`／`check`。查問題先用 `?nolazy=1` 對照。細節見 STATUS S130 段。
+- 第一次開啟的示範資料庫由 `seed.js` 叫 `seed-worker.js` 在背景建；新增 store*.js 時檔名照 `store數字.js`，才會一起帶進背景。
 - 測試：e2e 的 `fresh()` 會等背景預載到齊；要測「還沒到齊」的情況設 `page.jjjEarly = true`。
 
 ## 0-交接1220. 12/20 07:05｜最新狀態（先讀這段）

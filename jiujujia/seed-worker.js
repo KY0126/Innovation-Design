@@ -1,4 +1,4 @@
-// 揪居家｜S128：在背景執行緒建第一次的示範資料庫（seed.js 叫用）。給 backend.js、store*.js 一個最小的瀏覽器替身，跑完把 localStorage 內容交回去
+// 揪居家｜S130：在背景執行緒建第一次的示範資料庫（seed.js 叫用）。給 backend.js、store*.js 一個最小的瀏覽器替身，跑完把 localStorage 內容交回去
 self.window = self;
 self.onmessage = async e => {
   const { list, had, now, tz } = e.data;

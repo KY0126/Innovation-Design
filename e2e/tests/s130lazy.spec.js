@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { fresh, expect } = require('./helpers');
-// S128（12/23）：用到才載入（lazy.js、lazy-map.js）。首頁只載需要的、其他頁點了才載、背景預載；隨便亂點也不能壞
+// S130（12/23）：用到才載入（lazy.js、lazy-map.js）。首頁只載需要的、其他頁點了才載、背景預載；隨便亂點也不能壞
 const APP = '/jiujujia/app.html', ADM = '/jiujujia/admin.html';
 const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
 const early = p => { p.jjjEarly = true; }; // 不等背景預載（helpers 的 goto 預設會等）

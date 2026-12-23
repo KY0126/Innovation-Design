@@ -1,4 +1,4 @@
-// 揪居家｜S128 第一次開啟：示範資料庫交給背景執行緒建（seed-worker.js），建好再搬進來，畫面不會卡住
+// 揪居家｜S130 第一次開啟：示範資料庫交給背景執行緒建（seed-worker.js），建好再搬進來，畫面不會卡住
 // 跑的是同一套 backend.js、store*.js，內容一樣。已經有資料庫、實用版、手機不支援、或背景建失敗，都照原本在頁面裡建
 (function () {
   const KEY = 'jjj_web_db_v7', LS = window.localStorage; // 同 backend.js

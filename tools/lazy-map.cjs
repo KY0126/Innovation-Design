@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// S128「用到才載入」的對照表工具（產生 jiujujia/lazy-map.js、逐頁比對畫面）
+// S130「用到才載入」的對照表工具（產生 jiujujia/lazy-map.js、逐頁比對畫面）
 // 先在 repo 根目錄起站：python3 -m http.server 8790；Playwright 用 e2e/ 裝的那份。
 //   node tools/lazy-map.cjs map            逐支拿掉一支程式，看哪些頁的畫面變了 → 重新產生對照表（約 15 分鐘）
 //   node tools/lazy-map.cjs check          每一頁：只載需要的 vs ?nolazy=1 全載，畫面要一樣（約 10 分鐘）
@@ -89,7 +89,7 @@ async function map(b, views) {
     LAZY.forEach(f => { if (at(f, 'V.set').has(v) || at(f, 'LOAD.set').has(v)) S.add(f); });
     need[v] = [...S].map(f => LAZY.indexOf(f)).filter(i => i >= 0).sort((a, x) => a - x);
   }
-  fs.writeFileSync(path.join(JJ, 'lazy-map.js'), `// 揪居家｜S128 用到才載入的對照表：由 tools/lazy-map.cjs 產生，請勿手改
+  fs.writeFileSync(path.join(JJ, 'lazy-map.js'), `// 揪居家｜S130 用到才載入的對照表：由 tools/lazy-map.cjs 產生，請勿手改
 // js：延後載入的程式（依原本順序）；need：每一頁要哪幾支（js 的編號；沒列到的頁＝全部要等）；dep：這支要等哪幾支先跑
 // auth：登入前的頁；safe：按了不用等全部程式的按鈕（換頁鈕會等那一頁要的程式）
 window.JJJLAZYMAP = {
