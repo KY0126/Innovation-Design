@@ -1299,7 +1299,7 @@ async function enterHQ(u,demo){ME=u;window.JJJ_ME=u; // S114：給 adm-pm.js、a
  const ai=TABS.findIndex(t=>t[0]==='acct');if((u.role!=='hq'||u.store)&&ai>=0)TABS.splice(ai,1);
  if(!TABS.some(t=>t[0]===cur))cur='live';
  await liveRender()}
-async function liveRender(){if(ALIAS[cur])cur=ALIAS[cur];hqRender();if(LIVE.includes(cur)){try{await loadLive(cur)}catch(e){toast(e.message)}if(LIVE.includes(cur))hqRender()}}
+async function liveRender(){if(ALIAS[cur])cur=ALIAS[cur];hqRender();const at=cur;if(LIVE.includes(at)){try{await loadLive(at)}catch(e){toast(e.message)}if(cur===at)hqRender();else if(LIVE.includes(cur))nav()}} // S130：上一頁的資料晚到，只更新選單數字，不重畫現在這頁（打開的明細才不會被洗掉）
 async function authStart(){
  if(window.JJJ_LIVE){await window.JJJLIVEREADY;let u=null;try{u=(await api('/me',{noGate:true})).user}catch(e){}if(u&&u.role==='hq'){enterHQ(u);return}showGate();return} // 實用版：總部登入後用同一套後台，資料接 Supabase（live-staff.js）
  try{CFG=await api('/config',{noGate:true})}catch(e){}

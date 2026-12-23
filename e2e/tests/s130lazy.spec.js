@@ -1,5 +1,5 @@
 const { test } = require('playwright/test');
-const { fresh, expect } = require('./helpers');
+const { fresh, tapDemo, expect } = require('./helpers');
 // S130（12/23）：用到才載入（lazy.js、lazy-map.js）。首頁只載需要的、其他頁點了才載、背景預載；隨便亂點也不能壞
 const APP = '/jiujujia/app.html', ADM = '/jiujujia/admin.html';
 const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
@@ -123,4 +123,21 @@ test('第一次開啟：背景建的示範資料庫跟頁面自己建的一樣',
   await page.addInitScript(() => { delete window.Worker; });
   const b = await sum(); expect(b.bg).toBe(false);
   expect(Object.keys(a.o).length).toBeGreaterThan(50); expect(a.o).toEqual(b.o); expect(errs).toEqual([]);
+});
+
+test('企業後台：快速換頁時，上一頁的資料晚到不會重畫現在這頁', async ({ page }) => {
+  const errs = await fresh(page); await page.goto('/jiujujia/admin.html');
+  await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForSelector('#nav .grp');
+  await page.evaluate(() => { // 讓上一頁的資料晚 1.5 秒到
+    const f = window.fetch; window.SLOW = 1; window.LEFT = 0;
+    window.fetch = (...a) => { if (!window.SLOW) return f(...a); window.LEFT++; return new Promise(r => setTimeout(r, 1500)).then(() => f(...a)).finally(() => { window.LEFT--; }); };
+  });
+  const nav = t => page.locator('#nav [data-tab]', { hasText: t }).first().click();
+  await nav('營運儀表板'); expect(await page.evaluate(() => window.LEFT)).toBeGreaterThan(0);
+  await page.evaluate(() => { window.SLOW = 0; });
+  await nav('服務品質'); await page.waitForTimeout(500);
+  await page.click('[data-fx3tech="吳師傅"]'); await expect(page.locator('#fx3tech')).toContainText('吳師傅的驗收明細');
+  await expect.poll(() => page.evaluate(() => window.LEFT), { timeout: 15_000 }).toBe(0); await page.waitForTimeout(500);
+  await expect(page.locator('#fx3tech')).toHaveCount(1);
+  expect(errs).toEqual([]);
 });
