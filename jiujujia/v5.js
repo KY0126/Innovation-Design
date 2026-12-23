@@ -37,7 +37,9 @@
   let HN = 0, saveT = null, loaded = false;
   const isFam = () => J.S && J.S.me && J.S.me.role === 'family';
   const save = () => { if (!isFam()) return; clearTimeout(saveT); saveT = setTimeout(() => API('/home/choices', { method: 'PUT', body: { state: ST } }).catch(() => {}), 300); };
-  const load = () => { if (!isFam()) return Promise.resolve(); return Promise.all([API('/home/choices'), API('/home/handoffs')]).then(([c, h]) => { if (c.state) Object.assign(ST, c.state); HN = (h.handoffs || []).length; loaded = true; J.render(); }).catch(() => {}); };
+  const top5 = () => J.S.stack[J.S.stack.length - 1];
+  // 讀回來時已經換到別頁，或畫面上有 3D、拍照擺放，就不重畫，免得把正在用的畫面換掉
+  const load = () => { if (!isFam()) return Promise.resolve(); const v0 = top5(); return Promise.all([API('/home/choices'), API('/home/handoffs')]).then(([c, h]) => { if (c.state) Object.assign(ST, c.state); HN = (h.handoffs || []).length; loaded = true; const v = top5(); if ((v === v0 && !document.querySelector('#view canvas,#view input[type=file]')) || /^(ip|opt|optA|optC|v5elder)$/.test(v)) J.render(); }).catch(() => {}); };
   window.addEventListener('storage', e => { if (e.key === 'jjj_web_db_v7') setTimeout(load, 80); });
   const tryLoad = () => { if (loaded) return; if (isFam()) load(); else if (!(J.S && J.S.me)) setTimeout(tryLoad, 500); };
   window.addEventListener('jjjlogin', () => { loaded = false; tryLoad(); });

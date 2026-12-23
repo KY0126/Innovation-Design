@@ -99,7 +99,7 @@
     if ((v === 'x35' || v === 'x35d') && !view.querySelector('[data-spkgo]')) {
       const viewRoot = view.querySelector('.scroll'); if (!viewRoot) return;
       const i = Number((J.S && J.S.scen) || 0), scene = PK.scenes[i] || PK.scenes[0];
-      const b = `<div class="pad" style="padding-top:4px"><button class="btn ghost" data-spkgo="1" data-spkscene="${i}">${esc(scene.k)}服務包：包含什麼、不包含什麼</button></div>`;
+      const b = `<div class="pad" style="padding-top:4px"><button class="btn ghost" data-spkgo="1" data-spkscene="${PK.scenes.indexOf(scene)}">${esc(scene.k)}服務包：包含什麼、不包含什麼</button></div>`;
       viewRoot.insertAdjacentHTML(v === 'x35d' ? 'beforeend' : 'afterbegin', b);
     }
     if (v === 'tacct' && !view.querySelector('[data-t3go="tpk"]')) {
