@@ -433,7 +433,7 @@
       if (x === 'f3') { clearTimeout(asmT); asmT = setTimeout(() => { assess().then(renderKeep).catch(() => {}); }, 150); }
       renderKeep();
     }
-    else if (a === 'nextOne') { // S130：捲到第一個還沒確認的項目
+    else if (a === 'nextOne') { // S131：捲到第一個還沒確認的項目
       const f = finds().find(q => !s.ans[q.id]); if (!f) return; s.filter = 'all'; if (f.good) s.gopen = true; renderKeep();
       const el = document.querySelector(`#view .s70fr[data-f="${f.id}"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.style.outline = '2px solid #D4003C'; el.style.borderRadius = '10px'; }
     }

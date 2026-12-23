@@ -28,7 +28,7 @@
   const swap = v => { S.stack[S.stack.length - 1] = v; J.render(); };
 
   // ---------- 路線① 到府服務四步：沒按「開始服務」前，點工單先進這裡 ----------
-  // S130：畫面上的工單號、時間跟著目前這張工單，不寫死
+  // S131：畫面上的工單號、時間跟著目前這張工單，不寫死
   const WK = '日一二三四五六', ord = () => S.order || {};
   const dtx = h => {
     const o = ord(), n = new Date(), r = get(), at = r.in ? new Date(r.in) : n, p2 = x => String(x).padStart(2, '0'), t = p2(at.getHours()) + ':' + p2(at.getMinutes()), e = new Date(+at + 72e5), left = Math.max(0, Math.ceil((new Date(2027, 0, 15) - n) / 864e5));
@@ -46,7 +46,7 @@
   };
   // 工單（tc）：還沒到府就走到府服務；到了還沒覆核就覆核；之後是照服務包施工。原型的施工圖與步驟從施工頁下方「看施工圖」進去
   const tc0 = V.tc;
-  // S130：出發前只看圖，不能開始安裝（要先到府、核對 4 碼）
+  // S131：出發前只看圖，不能開始安裝（要先到府、核對 4 碼）
   function peek() {
     const d = document.createElement('div'); d.innerHTML = tc0();
     d.querySelectorAll('.sum,.hintbar').forEach(x => x.remove());
@@ -116,7 +116,7 @@
     async kitdone() { const K = kit(); if (K.some(x => !x)) { toast('還有零件沒掃序號，漏項不能完工'); return; } put({ kit: Date.now() }); try { await J.tourFinish(); } catch (er) { toast(er.message || '送出失敗'); return; } S.acc = {}; S.accNote = ''; S.stack = ['t1', 'tc', 'tacc']; J.render(); },
     peek() { S.t3peek = true; J.render(); }, unpeek() { S.t3peek = false; J.render(); },
     real() { S.t3real = true; J.render(); },
-    map() { S.t3real = S.t3peek = true; S.stack = S.stack.filter(v => v !== 't3' && v !== 'tc').concat('tc'); J.render(); }, // S130：安裝步驟頁直接看施工圖
+    map() { S.t3real = S.t3peek = true; S.stack = S.stack.filter(v => v !== 't3' && v !== 'tc').concat('tc'); J.render(); }, // S131：安裝步驟頁直接看施工圖
     cost() { put({ cost: { at: Date.now(), by: S.me && S.me.name } }); msg('完工：實際工時、加項、交通已回報門市'); S.t3cost = false; S.orders = null; S.stack = ['t1']; toast('已送出，家人和門市都收到完工通知'); J.render(); },
     callstore() { toast('示範：撥給門市 王小明'); },
     inssend() { S.stack = S.stack.filter(v => !['ta2u', 'ta2c'].includes(v)); toast('保單已送出，王小明 1 個工作天內核對'); J.render(); },

@@ -35,7 +35,7 @@
     const t = e.target.closest('[data-eldgo]'); if (!t) return;
     S.stack.push(t.dataset.eldgo); render();
   });
-  // S130：長輩帳號只有「待確認」這一個首頁；下方分頁列是家人用的（按了會出錯），換成一顆「回首頁」
+  // S131：長輩帳號只有「待確認」這一個首頁；下方分頁列是家人用的（按了會出錯），換成一顆「回首頁」
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-eldhome]')) return;
     S.stack = ['eldh']; render();

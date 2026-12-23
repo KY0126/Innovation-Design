@@ -37,7 +37,7 @@
     { sku: 'rack', n: '電動曬衣架（含師傅安裝）', cat: 'care', img: A + '12.jpg', price: 6990, inst: 1 },
     { sku: 'washer', n: '洗脫烘洗衣機（1 級能效，含舊機回收）', cat: 'wash', img: A + '01.jpg', price: 26900, inst: 1 },
     { sku: 'ac', n: '1 級變頻冷氣（含標準安裝、舊機回收）', cat: 'ac', img: A + '02.jpg', price: 32900, inst: 1 },
-    // S130：修或換新比較的六款（價格與 appl.js REN 同一份）
+    // S131：修或換新比較的六款（價格與 appl.js REN 同一份）
     { sku: 'washer_a', n: '直立式變頻洗衣機 13 kg（甲款）', cat: 'wash', img: A + '01.jpg', price: 18900, inst: 1, cmp: 1 },
     { sku: 'washer_b', n: '直立式變頻洗衣機 12 kg（乙款）', cat: 'wash', img: A + '01.jpg', price: 16900, inst: 1, cmp: 1 },
     { sku: 'washer_c', n: '直立式定頻洗衣機 12 kg（丙款）', cat: 'wash', img: A + '01.jpg', price: 13900, inst: 1, cmp: 1 },

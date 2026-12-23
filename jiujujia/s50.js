@@ -57,7 +57,7 @@
   // ---------- 第一批｜步驟 7 提供方案：方案明細 ----------
   // S64（12/14 使用者選 B）：方案明細分「時間／費用／售後」三組，每列上灰色小字標籤、下 15px 內容；內容不變
   function planCard() {
-    const G = [['時間', [['最快可預約日', ((d) => { d.setDate(d.getDate() + 3); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）起`; })(new Date())] /* S130：不寫死日期 */, ['預計施工時間', '約 2 小時（標準安裝包）']]],
+    const G = [['時間', [['最快可預約日', ((d) => { d.setDate(d.getDate() + 3); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）起`; })(new Date())] /* S131：不寫死日期 */, ['預計施工時間', '約 2 小時（標準安裝包）']]],
       ['費用', [['加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工'], ['不包含', '泥作、木作、油漆、隔間與電路重拉']]],
       ['售後', [['保固', '設備 5 年、施工 1 年；冷氣清洗 30 天'], ['延長保固', '冷氣已含 8 年；電視、小家電可加購'], ['舊機回收', '廢四機一對一免費回收（買一台收一台同類）']]]];
     return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 4px">方案價格以門市店員報價為準</div>
@@ -349,7 +349,7 @@
     if (v === 'a1' && r === 'advisor') {
       view.querySelectorAll('.scroll *').forEach(n => { if (n.childNodes.length === 1 && n.firstChild.nodeType === 3 && /差異核准請到門市電腦/.test(n.firstChild.nodeValue)) n.firstChild.nodeValue = n.firstChild.nodeValue.replace('報價、派工、差異核准請到門市電腦', '報價與派工在門市電腦；現場差異在這裡核准'); });
       const first = view.querySelector('.scroll .card');
-      const oldD = view.querySelector('#advD'); if (oldD) oldD.remove(); // S130：同一筆差異上面這張卡就能核准，不再另外請店員到電腦版
+      const oldD = view.querySelector('#advD'); if (oldD) oldD.remove(); // S131：同一筆差異上面這張卡就能核准，不再另外請店員到電腦版
       put(view, 'diff', diffCard(), first || 'start');
       put(view, 'acts', `<div class="card" data-s50acts="1"><b>門市快速工具</b><div class="s50btns"><button type="button" class="btn ghost" data-go="acr">代客建檔</button><button type="button" class="btn ghost" data-go="astamp">掃 QR 核銷任務</button></div></div>`);
     }

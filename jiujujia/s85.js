@@ -64,7 +64,7 @@
   }
   const rows = R => `<div class="s85g">${R.map(([l, v]) => `<span class="s85l">${esc(l)}</span><span>${v}</span>`).join('')}</div>`;
 
-  // S130：最近可約的日期從今天往後算（下一個星期六），不寫死，才不會過期或星期不對
+  // S131：最近可約的日期從今天往後算（下一個星期六），不寫死，才不會過期或星期不對
   const D85 = (() => { const d = new Date(); d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7)); return (d.getMonth() + 1) + '/' + d.getDate() + '（六）'; })();
   const DEF = {
     a1: { id: 'a1', src: 's85_maint', kind: '保養到期建議', role: 'family', title: '林媽媽家的客廳冷氣該清洗了', basis: '家電檔案的使用年數與保養週期（示範資料）', btn: ['一鍵預約', '換時間', '先不用'], target: '客廳冷氣', value: { device: '客廳冷氣', last: '2025/11', slot: D85 + '上午' },

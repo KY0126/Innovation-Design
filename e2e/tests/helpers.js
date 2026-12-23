@@ -1,7 +1,12 @@
 const { expect } = require('playwright/test');
+// S130：其他頁的程式在背景預載；測試常直接呼叫內部函式，所以換頁後先等全部到齊（要測「還沒到齊」的情況就設 page.jjjEarly）
+function lazyWait(page) {
+  if (page.jjjLz) return; page.jjjLz = true;
+  for (const k of ['goto', 'reload', 'goBack']) { const f = page[k].bind(page); page[k] = async (...a) => { const r = await f(...a); if (!page.jjjEarly && !(a[1] && a[1].waitUntil)) await page.waitForFunction(() => !window.JJJLAZY || JJJLAZY.done, null, { timeout: 30_000 }).catch(() => { }); return r; }; }
+}
 // 每個測試前：清空示範資料、關閉自動導覽，收集頁面錯誤與對話框
 async function fresh(page, guideOff = true) {
-  const errs = [];
+  const errs = []; lazyWait(page);
   try { await navWatch(page, require('playwright/test').test.info().title.slice(0, 40), true); } catch (e) { }
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   // 12/19：揪問 AI 規則答不了才呼叫 jjj-ask（Gemini）；測試預設回「規則版」，要測 AI 回答的測試自己再 route
@@ -75,4 +80,4 @@ async function act(page, fn, arg) {
   await page.evaluate(([src, a]) => { window.__jjjAct = 0; setTimeout(async () => { try { await (0, eval)('(' + src + ')')(a); } finally { window.__jjjAct = 1; } }, 0); }, [fn.toString(), arg]);
   await expect.poll(() => page.evaluate(() => window.__jjjAct).catch(() => 0), { timeout: 15_000 }).toBe(1);
 }
-module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch, act };
+module.exports = { fresh, expect, tapDemo, clockIn, seedDiff, navWatch, act, lazyWait };

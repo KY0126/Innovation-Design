@@ -7,13 +7,13 @@
   A.initHH = function (X) {
     const { V, LD, TABS, toast, hqRender, stBadge, api } = X; const ST = A.state;
     const hh0 = V.hh;
-    // S130：想看某一家的報價，最先會按「方案與報價」；那裡是價目，上面加一排直接進家庭檔案的報價
+    // S131：想看某一家的報價，最先會按「方案與報價」；那裡是價目，上面加一排直接進家庭檔案的報價
     const pkp0 = V.pkp;
     if (pkp0) V.pkp = function () {
       const L = ['林媽媽家', '黃先生家', '周先生家', '李先生家', '王女士家'];
       return `<div class="panel"><div class="ph">看某一家的報價 <small>報價放在家庭檔案；下面是全部門市共用的價目</small></div><div class="pb" style="display:flex;gap:8px;flex-wrap:wrap">${L.map((n, i) => `<button class="b${i ? '' : ' pri'}" data-s130q="${n}">${n}</button>`).join('')}</div></div>` + pkp0.apply(this, arguments);
     };
-    // S130：權限矩陣第 32 項，店長對系統設定只能看，不能改規則
+    // S131：權限矩陣第 32 項，店長對系統設定只能看，不能改規則
     const sys0 = V.sys;
     if (sys0) V.sys = function () {
       const h = sys0.apply(this, arguments); if (!(X.me && X.me.store)) return h;

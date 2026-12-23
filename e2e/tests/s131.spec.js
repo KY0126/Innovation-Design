@@ -1,6 +1,6 @@
 const { test } = require('playwright/test');
 const { expect, fresh, tapDemo } = require('./helpers');
-// S130（2026/12/23 使用者「照這樣改」）：AI 模擬五種角色測試找到的問題
+// S131（2026/12/23 使用者「照這樣改」）：AI 模擬五種角色測試找到的問題
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 const top = page => page.evaluate(() => JJJ.S.stack[JJJ.S.stack.length - 1]);
 const enter = async (page, email) => { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, `[data-demo="${email}"]`); await expect.poll(() => page.evaluate(() => !!(window.JJJ && JJJ.S.me && !JJJ.S.stack.includes('login'))), { timeout: 20_000 }).toBeTruthy(); return errs; };

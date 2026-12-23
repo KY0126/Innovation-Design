@@ -63,7 +63,7 @@
   // ---------- 小元件 ----------
   const top = (t, back) => `<div class="top"><button class="back" data-a="back" aria-label="返回上一頁">‹ ${back || '返回'}</button><h1>${t}</h1><button class="aplus" data-a="big" aria-pressed="${S.big}">大字</button></div>`;
   const thumbs = L => L.map(k => `<img class="vsth" src="${esc(P(k).img || '')}" alt="">`).join('');
-  // S130：約今天的，前一天的期限已經過了，改寫「到店前都能填」
+  // S131：約今天的，前一天的期限已經過了，改寫「到店前都能填」
   const late = v => fromIso(v.d) <= new Date();
   const deadline = v => { const d = fromIso(v.d); d.setDate(d.getDate() - 1); return mdw(d) + ' 23:59'; };
   const visit = () => rec().visit || null;
@@ -217,7 +217,7 @@
   function patchBooked() { const v = live(); if (S.booked && v) S.booked.slot = v.label; }
   if (J.LOAD && J.LOAD.gl) { const g0 = J.LOAD.gl; J.LOAD.gl = async function () { const r = await g0.apply(this, arguments); patchBooked(); return r; }; }
 
-  // S130：已經有報價或已排安裝時不能再約問診；直接給進度和門市電話，不等到按「確認預約」才擋
+  // S131：已經有報價或已排安裝時不能再約問診；直接給進度和門市電話，不等到按「確認預約」才擋
   const b4pl = V.b4;
   V.b4 = () => {
     if (!(S.ph >= 2 && S.ph < 9) || window.JJJ_LIVE) return b4pl();
