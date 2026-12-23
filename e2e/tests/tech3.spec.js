@@ -24,7 +24,7 @@ test('路線①：出發、到了、雷達確認、念 4 碼、開始服務、�
   expect((await rw(page)).in).toBeTruthy();
   await expect(page.locator('#view .stpr li.on')).toContainText('施工');
   await page.click('[data-t3=startwork]');
-  await expect(page.locator('#view h1')).toContainText('W-20261203-06');
+  await expect(page.locator('#view h1')).toContainText(await page.evaluate(() => JJJ.S.order.code)); // S130：標題就是這張工單的單號
   await page.click('[data-t3=review]');
   await expect(page.locator('#view')).toContainText('揪夜安｜標準安裝包');
   await expect(page.locator('#view')).not.toContainText('揪一路');

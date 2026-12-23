@@ -73,7 +73,7 @@ ${L.map(r => `<tr><td>${E(r.p ? r.p.n : r.sku)}</td><td>${E(r.space)}</td><td cl
       const H = LD.hh; if (!H) return '<div class="panel pb c-mu">載入中…</div>';
       const h = H.find(x => x.id === (sel() || 1)) || H[0]; const t = tabOf(); accLog('家庭檔案（' + h.name + '）');
       const full = h.name === '林媽媽家';
-      const body = t === '家人存的商品' ? picksP(h) : !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E(h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
+      const body = t === '家人存的商品' ? picksP(h) : !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E((h.ops && h.ops.label) || h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
       return head(h) + tabsH(t) + body;
     };
     const ListBase = () => hh0();

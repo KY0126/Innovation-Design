@@ -1,6 +1,7 @@
 // S80 手機端：統一頂列、手機返回鍵、✕ 先離開、報價頁四步、師傅結案三樣（2026-12-16 使用者「照這樣改」）
 const { test, expect } = require('playwright/test');
 const { fresh, tapDemo, seedDiff } = require('./helpers');
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; }; // S130：畫面日期改用今天推算，測試也跟著算
 const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
 async function as(page, email, url) {
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-JJJ': '1' } }).catch(() => {}));
@@ -99,7 +100,7 @@ test.describe('報價頁四步', () => {
     await page.click('[data-ck80=next]');
     await expect(page.locator('.ckst .cur span')).toHaveText('安裝時間');
     await expect(page.locator('.ckslot')).toHaveCount(3);
-    await expect(page.locator('#view')).toContainText('12/16（三）');
+    await expect(page.locator('#view')).toContainText(plus(3) + '起');
     await page.fill('#addr', '高雄市三民區民族一路1號'); await page.fill('#tel', '0912345678');
     await page.click('[data-ck80=next]');
     await expect(page.locator('.ckst .cur span')).toHaveText('付款方式');

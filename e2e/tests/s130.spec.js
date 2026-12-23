@@ -3,7 +3,7 @@ const { expect, fresh, tapDemo } = require('./helpers');
 // S130（2026/12/23 使用者「照這樣改」）：AI 模擬五種角色測試找到的問題
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 const top = page => page.evaluate(() => JJJ.S.stack[JJJ.S.stack.length - 1]);
-const enter = async (page, email) => { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, `[data-demo="${email}"]`); await expect.poll(() => page.evaluate(() => !!(window.JJJ && JJJ.S.me)), { timeout: 20_000 }).toBeTruthy(); return errs; };
+const enter = async (page, email) => { const errs = await fresh(page); await page.goto('/jiujujia/app.html'); await tapDemo(page, `[data-demo="${email}"]`); await expect.poll(() => page.evaluate(() => !!(window.JJJ && JJJ.S.me && !JJJ.S.stack.includes('login'))), { timeout: 20_000 }).toBeTruthy(); return errs; };
 const btn = (page, name) => page.locator('#view').getByRole('button', { name });
 
 test('店員：清單上的林媽媽家打得開，按「開始問診」進到問診', async ({ page }) => {
@@ -41,6 +41,7 @@ test('使用者：換新比較選甲款，購物車就是甲款的價錢', async
 test('使用者：預約完成頁可以回揪居家首頁；約今天不寫已經過的期限', async ({ page }) => {
   await enter(page, 'chen@example.com');
   await page.evaluate(() => JJJ.go('b4'));
+  await expect(btn(page, '確認預約')).toBeEnabled({ timeout: 15_000 });
   await btn(page, '確認預約').click();
   await expect(btn(page, '回揪居家首頁')).toBeVisible();
   const today = await page.evaluate(() => { const d = new Date(); return `${d.getMonth() + 1}/${d.getDate()}（`; });
@@ -94,6 +95,8 @@ test.describe('企業後台', () => {
   test('店長：從「方案與報價」點林媽媽家，直接看到那一家的報價；看不到推播規則、不能改規則', async ({ page }) => {
     await admin(page, /林店長/);
     await expect(page.locator('#nav [data-tab="push"]')).toHaveCount(0);
+    await tab(page, 'hh');
+    await expect(page.locator('#view tr', { hasText: '林媽媽家' }).first()).toContainText('待到府安裝'); // 和預約、工單清單同一個進度
     await tab(page, 'pkp');
     await page.locator('[data-s130q="林媽媽家"]').click();
     await expect(page.locator('#view')).toContainText('NT$3,399');

@@ -27,7 +27,8 @@ test('① 結帳兩條路：訂閱要填到府資訊；換新家電加入購物�
   await page.click('[data-addcart^="washer"]');
   // 12/02 線上購物重做：同一個購物車（選安裝時段），用新的下單 API
   await expect(page.locator('.esstp .on')).toContainText('購物車');
-  await expect(page.locator('#view')).toContainText('洗脫烘洗衣機');
+  await expect(page.locator('#view')).toContainText('（甲款）'); // S130：選哪一款，購物車就是哪一款
+  await expect(page.locator('#view')).toContainText('NT$18,900');
   await expect(page.locator('.esslot')).toBeVisible();
   await expect(page.locator('nav.nav [data-nav="cart"]')).toHaveAttribute('aria-current', 'page');
   await page.click('[data-esnext="1"]'); await page.click('[data-esnext="2"]'); await page.locator('[data-espay]').first().click(); await page.click('[data-lgck="shop7"]'); await page.click('[data-esnext="3"]');

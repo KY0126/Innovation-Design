@@ -3,6 +3,7 @@
 // 家人 App：門市報價卡、方案頁每月金額、方案明細分時間／費用／售後；揪全家改一次付清 $11,499
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; }; // S130：畫面日期改用今天推算，測試也跟著算
 
 const H = { 'Content-Type': 'application/json', 'X-JJJ': '1' };
 // 畫面上不能再出現揪全家的舊月費（每月 699／899 元）
@@ -233,7 +234,7 @@ test.describe('家人 App（手機）', () => {
     // 方案明細：時間／費用／售後三組，跟著選中的卡片換（沿用 S64 的內容）
     const pc = page.locator('#view .cfsec');
     await expect(pc.locator('.cfst2')).toHaveText(['時間', '費用', '售後']);
-    await expect(pc.nth(0)).toContainText('12/16（三）起');
+    await expect(pc.nth(0)).toContainText(plus(3) + '起');
     await expect(pc.nth(2)).toContainText('廢四機一對一免費回收（買一台收一台同類）');
     await expect(pc.nth(2)).toContainText('安裝、回收、延保 3 項');
     // 步驟 3：店員選以租代買，預設就停在以租代買；兩種都可以改

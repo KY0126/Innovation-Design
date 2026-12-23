@@ -138,7 +138,7 @@
     if (cd && +cd[1] === ids.L && r.status === 404 && (o.method || 'GET').toUpperCase() === 'GET') return new Response(JSON.stringify({ case: demoCase(), lifecycle: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     if ((o.method || 'GET').toUpperCase() !== 'GET' || !r.ok || !ids.Z) return r;
     const note = SHOW ? '示範時間：' + LABEL[day()] : '';
-    if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; const z = d.households.find(h => h.id === ids.Z); /* S130：後台的預約、工單讀的是這一戶，服務階段也跟它一致 */ d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; if (z && !(h.phase > 0)) { h.phase = z.phase; h.phase_label = z.phase_label; } d.households.unshift(h); } });
+    if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; const z = d.households.find(h => h.id === ids.Z); /* S130：後台的預約、工單讀的是這一戶，服務階段的顯示也跟它一致（ops） */ d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; if (z && !(h.phase > 0)) h.ops = { phase: z.phase, label: z.phase_label }; /* 示範時間照舊是第 1 天（phase 不動），只有後台畫面顯示用 */ d.households.unshift(h); } });
     if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
       if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
       // 第 1 天：林媽媽家還沒建立預約，門市端照 S28 示範新案件（今天 10:30 門市諮詢）列出，不寫進家人資料
