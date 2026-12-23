@@ -143,36 +143,13 @@
   };
   try { const r0 = window.JJJWEB && window.JJJWEB.reset; if (r0) window.JJJWEB.reset = function () { try { localStorage.removeItem(KEY); } catch (e) { } return r0.apply(this, arguments); }; } catch (e) { }
 
-  // ---------- 切換鈕：電腦版放在上方列「重設示範資料」旁；手機寬度放在「導覽與展示」選單 ----------
+  // ---------- 切換：導覽與快轉提示呼叫 set()，換天後重新整理 ----------
   async function set(d) {
     if (!DAYS.includes(String(d))) return; d = String(d);
     try { localStorage.setItem(KEY, d); } catch (e) { }
     await ready; apply(d); location.reload();
   }
-  const segHTML = cls => { const c = day(); return `<span class="${cls}" role="group" aria-label="示範時間"><small>示範時間</small>${DAYS.map(d => `<button type="button" data-dday="${d}" aria-pressed="${c === d}">${LABEL[d]}｜${STEP[d]}</button>`).join('')}</span>`; };
-  function mountUI() {
-    if (!SHOW) return;
-    if (!document.getElementById('ddayCss')) {
-      const st = document.createElement('style'); st.id = 'ddayCss';
-      st.textContent = `#ends .dday{display:inline-flex;align-items:stretch;border:1px solid #DDD5D0;border-radius:8px;background:#fff;overflow:hidden}
-#ends .dday small{display:flex;align-items:center;padding:0 10px;color:#7A736D;font-size:13px;border-right:1px solid #E5DED9}
-#ends .dday button{border:0;border-right:1px solid #E5DED9;border-radius:0;padding:5px 12px;background:#fff;color:#3D3A40}
-#ends .dday button:last-child{border-right:0}
-#ends .dday button[aria-pressed="true"]{background:#D4003C;color:#fff;font-weight:700}
-#webDemo .ddayM{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#webDemo .ddayM small{grid-column:1/-1;color:#DDD;font-size:11px;text-align:center}
-#webDemo .ddayM button{background:#fff;color:#3D3A40;border:0;cursor:pointer}
-#webDemo .ddayM button[aria-pressed="true"]{background:#D4003C;color:#fff}`;
-      document.head.appendChild(st);
-    }
-    const ends = document.getElementById('ends'), rs = document.getElementById('endsReset');
-    if (ends && !ends.querySelector('.dday')) { if (rs) rs.insertAdjacentHTML('beforebegin', segHTML('dday')); else ends.insertAdjacentHTML('beforeend', segHTML('dday')); }
-    const wd = document.getElementById('webDemo');
-    if (wd && !wd.querySelector('.ddayM')) { const box = wd.querySelector('.wdx') || wd; box.insertAdjacentHTML('beforeend', segHTML('ddayM')); }
-  }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-dday]'); if (!b) return; e.preventDefault(); e.stopPropagation(); set(b.dataset.dday); }, true);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountUI); else mountUI();
-  window.addEventListener('load', () => { mountUI(); setTimeout(mountUI, 1500); });
+  // S128（12/23 K.Y.「照這樣改」）：App、企業後台、門市端的示範時間按鈕都拿掉，改由導覽與「快轉示範時間」提示（s98.js）切換；原按鈕程式封存在 舊版/2026-12-23_示範時間按鈕前/
 
   window.JJJDEMO = { day, set, ready, label: d => LABEL[d || day()], ids, apply };
 })();

@@ -12,50 +12,70 @@ const hq = async page => {
   await tapDemo(page, '#gate [data-demo="manager@example.com"]'); await page.waitForTimeout(2500);
 };
 
-test('示範時間：上方列四段切換，林媽媽家在家人、師傅、總部一起換階段；預設第 1 天', async ({ page }, info) => {
+// S128（12/23）：三端的示範時間按鈕拿掉，改由後台、門市端首頁的「快轉示範時間」提示切換（自動化測試要設 jjj_s98ff 才跳）
+const ffOn = page => page.evaluate(() => localStorage.setItem('jjj_s98ff', '1'));
+const ffNext = async page => { await page.locator('#s98m [data-m="ff"]').click(); await page.waitForLoadState('load'); await page.waitForTimeout(2500); };
+
+test('示範時間：後台首頁的快轉提示四段切換，林媽媽家在家人、師傅、總部一起換階段；預設第 1 天', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
-  const errs = await fresh(page);
-  await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2000);
-  const seg = page.locator('#ends .dday');
-  await expect(seg).toContainText('示範時間');
-  await expect(seg.locator('[data-dday]')).toHaveText(['第 1 天｜評估', '第 7 天｜施工', '第 30 天｜關懷', '半年後｜報修']);
-  await expect(seg.locator('[data-dday="1"]')).toHaveAttribute('aria-pressed', 'true');
+  const errs = await fresh(page); await ffOn(page); await hq(page);
+  const m = page.locator('#s98m');
+  await expect(m).toContainText('林媽媽家（示範第 1 天）', { timeout: 8000 });
+  await expect(m.locator('[data-m="ff"]')).toContainText('切到下一個：第 7 天｜施工');
+  expect(await page.locator('[data-dday]').count()).toBe(0); // 按鈕都拿掉了
   await as(page, 'chen@example.com');
   expect((await J(page, '/home')).household.phase).toBe(0);
+  await as(page, 'manager@example.com');
   // 第 7 天：再改善（施工中），師傅有林媽媽家的到府工單
-  await seg.locator('[data-dday="7"]').click(); await page.waitForLoadState('load'); await page.waitForTimeout(2000);
+  await ffNext(page);
   expect(await page.evaluate(() => localStorage.getItem('jjj_demo_day'))).toBe('7');
-  await expect(page.locator('#ends [data-dday="7"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(m).toContainText('林媽媽家（示範第 7 天）', { timeout: 8000 });
+  await as(page, 'chen@example.com');
   const h7 = await J(page, '/home');
   expect(h7.household.phase).toBe(3); expect(h7.install.status).toBe('已指派');
   await as(page, 'tech@example.com');
   const o = (await J(page, '/tech/orders')).orders.find(x => x.household === '林媽媽家' && x.kind === '到府安裝');
   expect(o && o.status).toBe('已指派');
   // 第 30 天：後關心（關懷中），總部關懷紀錄有林媽媽家兩筆
-  await page.locator('#ends [data-dday="30"]').click(); await page.waitForLoadState('load'); await page.waitForTimeout(2000);
   await as(page, 'manager@example.com');
+  await ffNext(page);
+  await expect(m).toContainText('林媽媽家（示範第 30 天）', { timeout: 8000 });
   const hh = (await J(page, '/admin/households')).households.find(h => h.name === '林媽媽家');
-  expect(hh.phase).toBe(9); expect(hh.demo_note).toBe('示範時間：第 30 天');
+  expect(hh.phase).toBe(9);
   const care = (await J(page, '/admin/care')).events.filter(e => e.household === '林媽媽家').map(e => e.title);
   expect(care).toEqual(['夜間浴室停留較久', '浴室門感測器離線']);
-  // 回到第 1 天：資料還原，不留殘列
-  await page.locator('#ends [data-dday="1"]').click(); await page.waitForLoadState('load'); await page.waitForTimeout(2000);
-  await as(page, 'manager@example.com');
+  // 「看關懷紀錄」帶到關懷紀錄
+  await m.locator('[data-m="go"]').click(); await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => location.hash)).toBe('#care');
+  // 半年後 → 回到第 1 天：資料還原，不留殘列
+  await page.evaluate(() => window.JJJA.go('live')); await page.waitForTimeout(500);
+  await page.evaluate(() => sessionStorage.removeItem('jjj_s98f')); await page.reload(); await page.waitForTimeout(2500);
+  await ffNext(page);
+  await expect(m).toContainText('林媽媽家（示範半年後）', { timeout: 8000 });
+  await expect(m.locator('[data-m="ff"]')).toContainText('回到第 1 天');
+  await ffNext(page);
+  expect(await page.evaluate(() => localStorage.getItem('jjj_demo_day'))).toBe('1');
   expect((await J(page, '/admin/care')).events.some(e => e.household === '林媽媽家')).toBe(false);
   expect((await J(page, '/admin/households')).households.find(h => h.name === '林媽媽家').phase).toBe(0);
   expect(errs).toEqual([]);
 });
 
-test('手機寬度：示範時間放在頂列「導覽」選單', async ({ page }, info) => {
+test('門市店員電腦版：今日案件跳快轉提示，「看案件」帶到案件列表；App 與後台手機選單沒有示範時間按鈕', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
-  const errs = await fresh(page);
+  const errs = await fresh(page); await ffOn(page);
+  await page.goto('/jiujujia/consultant.html');
+  await tapDemo(page, '#gate [data-demo="advisor@example.com"]');
+  await page.waitForURL(/consultant\.html/); await page.waitForTimeout(3000);
+  const m = page.locator('#s98m');
+  await expect(m).toContainText('林媽媽家的報價已送出', { timeout: 8000 });
+  await m.locator('[data-m="go"]').click(); await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.JCON.ST.view)).toBe('cases');
+  // 手機寬度：App 頂列「導覽」選單不再有示範時間
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2500);
-  await page.click('.hhelp'); // S81：導覽入口改到頂列
-  const m = page.locator('#webDemo .ddayM');
-  await expect(m).toBeVisible();
-  await expect(m.locator('[data-dday]')).toHaveCount(4);
-  await expect(m.locator('[data-dday="180"]')).toHaveText('半年後｜報修');
+  await page.click('.hhelp');
+  await expect(page.locator('#webDemo')).toBeVisible();
+  expect(await page.locator('#webDemo .ddayM, #ends .dday, [data-dday]').count()).toBe(0);
   expect(errs).toEqual([]);
 });
 
@@ -147,12 +167,12 @@ test('#112 商品小卡「3D 看看」開擺擺看（#115），尺寸在小卡�
   expect(errs).toEqual([]);
 });
 
-test('main 預設不顯示示範時間（網址加 ?tour=week 才出現）', async ({ page }, info) => {
+test('App 上方列沒有示範時間按鈕（S128 拿掉，加 ?tour=week 也不出現）', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await fresh(page);
   await page.goto('/jiujujia/app.html'); await page.waitForTimeout(2500);
   await expect(page.locator('#ends')).toBeVisible();
   await expect(page.locator('#ends .dday')).toHaveCount(0);
   await page.goto('/jiujujia/app.html?tour=week'); await page.waitForTimeout(2500);
-  await expect(page.locator('#ends .dday')).toHaveCount(1);
+  await expect(page.locator('#ends .dday')).toHaveCount(0);
 });
