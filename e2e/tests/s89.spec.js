@@ -162,7 +162,7 @@ test('S89 圖示置中：預約保養加購數量、揪問留言「⋯」的符�
 
 test('S92 首頁可點圖示光暈：保固服務、影音專區、當期活動、線上DM 都能點；最新橫幅不裁切；揪居家社群紅點點過就消失', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.goto('/app.html'); await page.evaluate(() => localStorage.clear()); await page.reload();
+  await page.goto('/app.html'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('jjj_g_off', '1'); }); await page.reload(); // 關掉歡迎卡：機器慢時歡迎卡會先跳出來，蓋住示範帳號按鈕
   await page.click('[data-a="demoSheet"]').catch(() => {}); await page.click('[data-demo="chen@example.com"]');
   await page.evaluate(() => document.querySelector('#jgRoot')?.remove());
   await expect(page.locator('.hgrid .hgx')).toHaveCount(2); await expect(page.locator('.hact .hax')).toHaveCount(2);

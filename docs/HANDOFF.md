@@ -7,6 +7,10 @@
 
 
 
+## 0-S129. 12/23 08:00｜AR 商品、放冷氣、自家照片（PR 等「合併」）
+- 內容與檔案見 STATUS 同名段。照片透視在 `jiujujia/phgeo.js`，牆面方向在 `acmodel.js` 的 ARW，AR 模型由 `tools/ar-models.py` 產生（商品尺寸改了 `prodspec.js` 要重跑，單元測試會擋）。
+- 待辦：真手機測 Android 放冷氣與貼牆、iPhone 快速查看。
+
 ## 0-交接1220. 12/20 07:05｜最新狀態（先讀這段）
 
 - main 575879e。開著的 PR 只有 #243（後台 AI 語音／打字篩選＋S117 商品資料補齊 prodspec.js），使用者已授權 CI 綠就合併。
