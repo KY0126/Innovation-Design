@@ -115,10 +115,10 @@
   // ---------- 畫面 2：說說看 ----------
   const covered = () => { const t = ST().text || ''; return TAGS.filter(x => x[2].test(t)).length; };
   V.s70b = () => { const s = ST(); return `${head()}${steps(0)}<div class="scroll s70sc">
-    <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：</div></div>
-      <div class="s70chips s70chiprow" role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
-    <div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
-      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……">${esc(s.text || '')}</textarea>${window.JJJVOICE && window.JJJVOICE.canListen() ? window.JJJVOICE.micHTML('id="s70mic" data-s70="mic"') : ''}</div>
+    <div class="s70card"><div class="s70jj"><img src="home/jiujiu_ai.png" alt="揪揪"><div class="s70say">${S.self ? '跟我聊聊您家的狀況。不想寫可以直接按下一步。' : '跟我聊聊爸媽家的狀況。可以聊這些，不用全部寫：'}</div></div>
+      <div class="s70chips s70chiprow" ${S.self ? 'hidden style="display:none"' : ''} role="group" aria-label="可以聊的事（點一下會幫你起個頭）">${TAGS.map(([n, , re], i) => `<button type="button" class="s70chip" data-s70="tag|${i}" aria-pressed="${re.test(s.text || '')}">${n}</button>`).join('')}</div></div>
+    ${S.self ? '<div class="s70card" data-s70self><b>不想自己做？</b><div style="margin:4px 0 10px">打給高雄民族店，店員陪您做完。</div><a class="btn ghost" href="tel:073477997" style="display:block;text-align:center;text-decoration:none;margin:0">打電話 07-347-7997</a></div>' : ''}<div class="s70card"><label class="s70lab" for="s70txt">你的描述</label>
+      <div class="s70ta"><textarea id="s70txt" rows="6" placeholder="${S.self ? '例如：我一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……' : '例如：媽媽一個人住老公寓 4 樓，沒電梯，晚上會起來上廁所……'}">${esc(s.text || '')}</textarea>${window.JJJVOICE && window.JJJVOICE.canListen() ? window.JJJVOICE.micHTML('id="s70mic" data-s70="mic"') : ''}</div>
       <div class="s70mi"><span id="s70heard" aria-live="polite">揪揪已聽懂 ${covered()} 件事</span><span>按麥克風，用說的也可以；沒寫的，揪揪會從照片和 AR 判斷</span></div></div></div>
     ${bar('<button class="btn" data-s70="to|s70c">下一步：拍照</button>')}`; };
 
@@ -177,9 +177,9 @@
         ${s.mtab === 'ph' ? `<div class="s70ths">${ph}</div>` : map}</div>
       <div class="s70card" style="padding:8px 12px 2px"><div class="s70lsum" role="group" aria-label="用燈號篩選">${[['all', '全部', F.length, ''], ['r', '需處理', cnt.r, 'r'], ['y', '建議', cnt.y, 'y'], ['g', '良好', cnt.g, 'g']].map(([k, l, c, cl]) => `<button type="button" class="${flt === k ? 'on' : ''}" aria-pressed="${flt === k}" data-s70="flt|${k}">${cl ? `<i class="${cl}"></i>` : ''}${l} ${c}</button>`).join('')}</div>
         ${show.length ? show.map(row).join('') : '<div class="s70fr s70lab">這個燈號目前沒有項目</div>'}
-        ${flt === 'all' ? `<button type="button" class="s70goodrow" data-s70="gopen" aria-expanded="${!!s.gopen}"><span>良好 ${good.length} 項（客廳地面平整、大門口有座椅…），點這裡確認</span><span aria-hidden="true">${s.gopen ? '︿' : '›'}</span></button>${s.gopen ? good.map(row).join('') + `<button type="button" class="s70lk" style="margin:8px 0 4px" data-s70="goodAll">良好 ${good.length} 項都對</button>` : ''}` : ''}</div>
+        ${flt === 'all' ? `<button type="button" class="s70goodrow" data-s70="gopen" aria-expanded="${!!s.gopen}"><span>良好 ${good.length} 項（客廳地面平整、大門口有座椅…），點這裡確認</span><span aria-hidden="true">${s.gopen ? '︿' : '›'}</span></button>${s.gopen ? good.map(row).join('') : ''}<button type="button" class="s70lk" style="margin:8px 0 4px" data-s70="goodAll">良好 ${good.length} 項都對</button>` : ''}</div>
       <p class="s70foot">燈號依《建築物無障礙設施設計規範》由規則判斷；揪揪只找出問題，你按「對」才算數。</p></div>
-    ${bar(`<button class="btn" data-s70="confNext" ${n === F.length ? '' : 'disabled'}>已確認 ${n}／${F.length}${n === F.length ? '，看結果' : '，全部確認後看結果'}</button>`)}`;
+    ${bar(`<button class="btn" data-s70="confNext" ${n === F.length ? '' : 'disabled'}>已確認 ${n}／${F.length}${n === F.length ? '，看結果' : '，全部確認後看結果'}</button>${n < F.length ? `<button type="button" class="s70lk" style="display:block;width:100%;text-align:center;margin-top:6px;min-height:40px" data-s70="nextOne">還有 ${F.length - n} 項沒確認，帶我去下一項 ›</button>` : ''}`)}`;
   };
 
   // ---------- 畫面 6～9：看結果 ----------
@@ -365,7 +365,7 @@
         ${self ? `<div class="s70pr"><span class="s70c s" style="background:#4a4347;border-color:#4a4347;color:#fff">A</span><span>自己就能做 ${self} 項<small>已加到「${esc(hn())}」待辦</small></span><b style="color:var(--ink,#2b2b2b)">免費</b></div>` : ''}
         <div class="s70tot"><span>小計</span><span>${$n(q.sub)}</span></div>
         <div class="s70tot sm"><span>組合優惠${tier ? '（' + tier[0] + ' 件以上 ' + tier[2] + '）' : ''}</span><span>${off ? '-' + $n(off) : '再多選一件就有折扣'}</span></div>
-        <div class="s70tot"><span>合計</span><b class="s70sum" id="s70sum">${$n(q.total)}</b></div></div>
+        <div class="s70tot"><span>合計</span><b class="s70sum" id="s70sum">${$n(q.total)}</b></div><p class="s70foot" style="margin:6px 0 0">這裡是單品價加總，你勾幾項算幾項。揪夜安組合包 $3,399 起，另含起身感應，到府設定費免收；到門市可以請店員兩種都報價。</p></div>
       <div class="s70card" style="padding:10px 12px"><div class="s70lab" style="margin:0 0 6px" id="s70via">要怎麼做？</div><div role="radiogroup" aria-labelledby="s70via">
         <button type="button" class="s70opt ${s.via === 'staff' ? 'on' : ''}" role="radio" aria-checked="${s.via === 'staff'}" data-s70="via|staff"><span class="rd"></span><span><b>請門市店員報價</b><small>到府複量、含安裝，${esc(elder())}本人確認才成交</small></span><span class="rec">推薦</span></button>
         <button type="button" class="s70opt ${s.via === 'self' ? 'on' : ''}" role="radio" aria-checked="${s.via === 'self'}" data-s70="via|self"><span class="rd"></span><span><b>自己線上買</b><small>商品寄到家；扶手仍建議師傅安裝</small></span></button></div></div></div>
@@ -432,6 +432,10 @@
       s.ans[x] = s.ans[x] === y ? '' : y; if (!s.ans[x]) delete s.ans[x]; s.sel = null;
       if (x === 'f3') { clearTimeout(asmT); asmT = setTimeout(() => { assess().then(renderKeep).catch(() => {}); }, 150); }
       renderKeep();
+    }
+    else if (a === 'nextOne') { // S131：捲到第一個還沒確認的項目
+      const f = finds().find(q => !s.ans[q.id]); if (!f) return; s.filter = 'all'; if (f.good) s.gopen = true; renderKeep();
+      const el = document.querySelector(`#view .s70fr[data-f="${f.id}"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.style.outline = '2px solid #D4003C'; el.style.borderRadius = '10px'; }
     }
     else if (a === 'confNext') { if (nAns() === finds().length) { defSel(); go('s70f'); } }
     else if (a === 'sel') { const q = SEL(); q[x] = !q[x]; renderKeep(); }

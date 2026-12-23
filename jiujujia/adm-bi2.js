@@ -60,6 +60,12 @@ ${src === 'google' ? '<div class="warn"><span>Google 搜尋趨勢 API 目前要�
     const STS = ['民族店', '澄清店', '三民中華店'], MON = ['9 月', '10 月', '11 月', '12 月'], PLN = ['揪夜安', '浴室止滑', '換機'];
     const VIL = { 民族店: ['鼎泰里', '鼎金里', '本和里', '寶興里'], 澄清店: ['寶業里', '寶華里', '寶獅里', '德仁里'], 三民中華店: ['十全里', '豐裕里', '德北里', '灣愛里'] };
     const ROWS = []; STS.forEach(s => MON.forEach((m, mi) => PLN.forEach(p => VIL[s].forEach(v => { const r = rnd(hash(s + m + p + v)); const ev = Math.round(1 + r() * 4 + mi * .6 + (s === '民族店' ? 1 : 0)); const deal = Math.round(ev * (.25 + r() * .2)); ROWS.push({ 門市: s, 月份: m, 方案: p, 里: v, 評估數: ev, 成交數: deal, '營收（萬）': +(deal * (p === '換機' ? 2.6 : p === '揪夜安' ? .34 : .58)).toFixed(1) }); }))));
+    // S131：12 月合計要跟營運儀表板、成本與試點成效的「本月評估數」一致（民族 128、澄清 96、三民中華 88），其他月份同比例
+    (A.BI_STORES || []).forEach(t => {
+      const mine = ROWS.filter(r => r.門市 === t.n), dec = mine.filter(r => r.月份 === '12 月'), sum = dec.reduce((x, r) => x + r.評估數, 0); if (!sum) return;
+      const k = t.ev / sum; mine.forEach(r => { r.評估數 = Math.max(1, Math.round(r.評估數 * k)); r.成交數 = Math.round(r.成交數 * k); r['營收（萬）'] = +(r['營收（萬）'] * k).toFixed(1); });
+      let gap = t.ev - dec.reduce((x, r) => x + r.評估數, 0); for (let i = 0; gap && i < 999; i++) { const r = dec[i % dec.length], s = Math.sign(gap); if (r.評估數 + s >= 1) { r.評估數 += s; gap -= s; } }
+    });
     const DIMS = ['門市', '月份', '里', '方案'], MEAS = ['評估數', '成交數', '營收（萬）'], PII = ['家庭姓名', '手機', '門牌地址'];
     const ws = () => (B.ws = Object.assign({ dim: '門市', meas: '評估數', vis: 'bar', store: '', plan: '', sel: '', page: '概覽', drill: false, marks: [] }, B.ws || {}));
     const agg = (rows, dim, meas) => { const o = {}; rows.forEach(r => { o[r[dim]] = (o[r[dim]] || 0) + r[meas]; }); return Object.entries(o).map(([k, v]) => [k, Math.round(v * 10) / 10]); };

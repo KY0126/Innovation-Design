@@ -57,7 +57,7 @@
   // ---------- 第一批｜步驟 7 提供方案：方案明細 ----------
   // S64（12/14 使用者選 B）：方案明細分「時間／費用／售後」三組，每列上灰色小字標籤、下 15px 內容；內容不變
   function planCard() {
-    const G = [['時間', [['最快可預約日', '12/16（三）起'], ['預計施工時間', '約 2 小時（標準安裝包）']]],
+    const G = [['時間', [['最快可預約日', ((d) => { d.setDate(d.getDate() + 3); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）起`; })(new Date())] /* S131：不寫死日期 */, ['預計施工時間', '約 2 小時（標準安裝包）']]],
       ['費用', [['加價條件', '需鑽孔、插座要新增或移位、門檻要泥作，先報價經你同意才施工'], ['不包含', '泥作、木作、油漆、隔間與電路重拉']]],
       ['售後', [['保固', '設備 5 年、施工 1 年；冷氣清洗 30 天'], ['延長保固', '冷氣已含 8 年；電視、小家電可加購'], ['舊機回收', '廢四機一對一免費回收（買一台收一台同類）']]]];
     return `<div class="card s50plan" data-s50plan="1"><b>方案明細</b><div class="muted" style="font-size:.85em;margin:2px 0 4px">方案價格以門市店員報價為準</div>
@@ -67,18 +67,110 @@
 
   // ---------- 第一批｜步驟 9：師傅完工三樣回傳、門市手機核准 ----------
   const T3 = [['near', '設備近照'], ['vid', '5 秒測試影片'], ['sn', '保固序號']];
-  function t3Card() {
-    const d = st.t3 || {}, n = T3.filter(([k]) => d[k]).length;
-    return `<div class="card s50t3" data-s50t3="1"><b>完工前要回傳（必填）</b><div class="muted" style="font-size:.85em;margin:2px 0 6px">沒有傳齊，不能按完工；門市與家人看得到同一份紀錄</div>
-      ${T3.map(([k, l]) => `<button type="button" class="row s50rowbtn" data-s50="t3|${k}" aria-pressed="${!!d[k]}"><span>${l}</span><span class="tag">${d[k] ? '已上傳' : '去拍'}</span></button>`).join('')}
-      <div class="muted" style="font-size:.85em;margin-top:6px">已傳 ${n}／3</div></div>`;
-  }
   // S52：師傅安裝步驟改成「圈圈＋數字」直式流程；三樣回傳放進對應步驟，傳齊才能按完工
   const T3AT = { scan: 'sn', test: 'vid', ph1: 'near' };
+  // S132：三樣必傳改成真的可以拍照、上傳、填序號。照片影片只在這支手機檢查，不上傳；AI 稽核是示範結果（s85 的完工照片檢查卡放進來）
+  const T3IMG = 'home/s70/70_林媽媽家_', DEMO3 = { near: T3IMG + '浴室門口_改善後_v1.jpg', vid: T3IMG + '走廊_改善後_v1.jpg' };
+  const units = () => { const sel = (S.order && S.order.plan && S.order.plan.sel) || {}, D = (S.cfg && S.cfg.install_devices) || {}, acc = {};
+    Object.keys(D).forEach(k => { if (sel[k]) D[k].forEach(([n, q]) => { acc[n] = (acc[n] || 0) + q; }); });
+    const L = Object.entries(acc).flatMap(([n, q]) => Array.from({ length: q }, (_, i) => q > 1 ? `${n} 第 ${i + 1} 件` : n)); return L.length ? L : ['安裝的設備']; };
+  const up3 = () => st.t3u || (st.t3u = { sn: {} });
+  const snOk = x => !!(x && (x.v || x.none));
+  function t3Sync() { st.t3 = st.t3 || {}; const u = up3(); st.t3.sn = units().every((n, i) => snOk(u.sn[i])); st.t3.near = !!(u.near && (u.near.ok || u.near.mgr)); st.t3.vid = !!(u.vid && u.vid.ok); save(); }
+  const pick3 = (k, label, cls) => `<label class="btn ${cls} s132f">${label}<input type="file" accept="${k === 'vid' ? 'video/*' : 'image/*'}" ${label === '從相簿選' ? '' : 'capture="environment"'} data-t3f="${k}"></label>`;
+  const chk3 = (ok, t) => `<div class="${ok ? 's132ok' : 's132no'}">${ok ? '✓ ' : ''}${t}</div>`;
+  function t3Panel(at) {
+    const u = up3(), l = T3.find(x => x[0] === at)[1];
+    if (at === 'sn') {
+      const U = units(), n = U.filter((x, i) => snOk(u.sn[i])).length, c = U.findIndex((x, i) => !snOk(u.sn[i])), rest = U.length - n - 1;
+      return `<b>必傳｜${l} ${n}／${U.length}</b><div class="muted">商品和數量由工單帶入，你只要填序號</div>
+        ${U.map((x, i) => snOk(u.sn[i]) ? `<div class="s132it"><div><b>${esc(x)}</b><div class="muted">${u.sn[i].v ? '序號 ' + esc(u.sn[i].v) : '沒有序號，已拍照'}</div></div><button type="button" class="s132ln" data-s50="snre|${i}" aria-label="修改${esc(x)}的序號">修改</button></div>` : '').join('')}
+        ${c < 0 ? chk3(true, `${U.length} 件都填好了，沒有重複`) : `<div class="s132it"><b>${esc(U[c])}</b><span class="muted">現在填這件</span></div>
+        <div class="s132bt">${pick3('code|' + c, '拍條碼', '')}<button type="button" class="btn ghost" data-s50="snin|${c}">手動輸入</button></div>
+        ${st.snIn === c ? `<label class="muted" for="s132sn">機身或外盒上的序號（S/N）</label><input id="s132sn" class="fld" autocomplete="off" autocapitalize="characters" value="${esc(st.snVal || '')}"><div class="s132no" role="alert">${esc(st.snErr || '')}</div><button type="button" class="btn" data-s50="snok|${c}" style="margin:8px 0 0">存這件的序號</button>` : ''}
+        <div class="s132lk"><label class="s132ln s132f">這件沒有序號，改拍照片<input type="file" accept="image/*" capture="environment" data-t3f="none|${c}"></label></div>
+        ${rest > 0 ? `<div class="muted s132it">後面還有 ${rest} 件</div>` : ''}<button type="button" class="s132ln" data-s50="t3|sn">示範：用示範序號填完</button>`}`;
+    }
+    const f = u[at], vid = at === 'vid', w = vid ? '影片' : '照片';
+    const demo = `<button type="button" class="s132ln" data-s50="t3|${at}">示範：用示範${w}</button>`;
+    const tip = vid ? '拍燈亮起或呼叫鈴響的樣子，不拍人' : '和施工前照片同一個角度，不拍人';
+    if (!f) return `<b>必傳｜${l}</b><div class="muted">${tip}</div><div class="s132bt">${pick3(at, vid ? '拍影片' : '拍照', '')}${pick3(at, '從相簿選', 'ghost')}</div>${demo}`;
+    const bad = f.bad || [];
+    return `<b>必傳｜${l}</b><div class="muted">${tip}</div>${f.u ? `<img class="s132im" src="${f.u}" alt="${f.demo ? '示範' + w : '剛拍的' + w}">` : ''}
+      <div class="s132bt">${pick3(at, vid ? '重拍' : '重拍', bad.length ? '' : 'ghost')}${pick3(at, '從相簿選', 'ghost')}</div>
+      <div class="s132ck"><b>自動檢查</b>${f.demo ? ' <span class="muted">示範' + w + '</span>' : ''}${bad.length ? bad.map(b => chk3(false, b)).join('') : chk3(true, vid ? `影片 ${f.sec} 秒，長度夠` : '夠亮、清楚、沒有重複')}
+      ${!vid && bad.length ? (f.mgr ? chk3(true, '用這張，已請店長覆核') : '<button type="button" class="s132ln" data-s50="nearmgr">還是用這張，請店長覆核</button>') : ''}</div>
+      ${vid ? '' : `<div class="s132ck"><b>AI 稽核</b> <span class="muted">示範結果</span><div class="muted">${f.demo ? '由店長覆核，AI 只提醒' : '你的照片不會送給 AI；下面是用示範照片跑的樣子'}</div><div data-s85slot="c2" style="margin-top:8px"></div></div>`}
+      <div class="muted">${w}只留在這支手機，沒有上傳</div>`;
+  }
+  // 影像檢查：平均亮度、邊緣清晰度、8×8 縮圖指紋（找重複）
+  function imgInfo(src, w, h) {
+    const W = 320, H = Math.max(8, Math.round(320 * h / w)), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(src, 0, 0, W, H);
+    const D = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H); let sum = 0;
+    for (let i = 0; i < L.length; i++) sum += L[i] = D[i * 4] * .299 + D[i * 4 + 1] * .587 + D[i * 4 + 2] * .114;
+    let a = 0, b = 0, n = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, v = 4 * L[k] - L[k - 1] - L[k + 1] - L[k - W] - L[k + W]; a += v; b += v * v; n++; }
+    const s = document.createElement('canvas'); s.width = s.height = 8; const q = s.getContext('2d'); q.drawImage(c, 0, 0, 8, 8); const P = q.getImageData(0, 0, 8, 8).data, T = Array.from({ length: 64 }, (_, i) => P[i * 4] + P[i * 4 + 1] + P[i * 4 + 2]), m = T.reduce((x, y) => x + y, 0) / 64;
+    return { u: c.toDataURL('image/jpeg', .6), lum: sum / L.length, sharp: b / n - (a / n) ** 2, h: T.map(x => x > m ? 1 : 0).join('') };
+  }
+  const near2 = (a, b) => !!a && !!b && [...a].filter((x, i) => x !== b[i]).length <= 3;
+  const loadImg = f => new Promise((ok, no) => { const i = new Image(), url = URL.createObjectURL(f); i.onload = () => { ok(i); setTimeout(() => URL.revokeObjectURL(url), 0); }; i.onerror = () => { URL.revokeObjectURL(url); no(new Error('讀不到這張照片，請再拍一次')); }; i.src = url; });
+  async function vidInfo(f) {
+    const v = document.createElement('video'), url = URL.createObjectURL(f); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const ev = (n, ms) => new Promise((ok, no) => { v.addEventListener(n, ok, { once: true }); v.addEventListener('error', () => no(new Error('讀不到這段影片，請再拍一次')), { once: true }); setTimeout(() => no(new Error('讀不到這段影片，請再拍一次')), ms); });
+    try {
+      let w = ev('loadeddata', 15000); v.src = url; await w;
+      if (!isFinite(v.duration)) { w = ev('durationchange', 8000); v.currentTime = 1e7; await w; } // 有些手機錄的影片檔頭沒寫長度，跳到最後才讀得到
+      return { sec: Math.floor(v.duration * 10) / 10, u: v.videoWidth ? imgInfo(v, v.videoWidth, v.videoHeight).u : '' };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function readCode(img) { // 瀏覽器內建的條碼讀取；沒有這個功能的手機改手動輸入
+    if (!('BarcodeDetector' in window)) return null;
+    try { const r = await new window.BarcodeDetector().detect(img); return r.length ? r[0].rawValue.trim() : ''; } catch (e) { return null; }
+  }
+  document.addEventListener('change', async e => {
+    const t = e.target.closest && e.target.closest('[data-t3f]'); if (!t || !t.files || !t.files[0]) return;
+    const [k, i] = t.dataset.t3f.split('|'), f = t.files[0], u = up3();
+    try {
+      if (k === 'vid') { const r = await vidInfo(f); u.vid = { sec: r.sec, u: r.u, ok: r.sec >= 5, bad: r.sec >= 5 ? [] : [`影片只有 ${r.sec} 秒，請重拍，至少 5 秒`] }; }
+      else {
+        const im = await loadImg(f);
+        if (k === 'code') { const c = await readCode(im); st.snIn = +i; st.snVal = c || ''; st.snErr = c ? '' : c === null ? '這支手機的瀏覽器不能讀條碼，請手動輸入' : '讀不到條碼，請靠近再拍，或手動輸入'; if (c) J.toast('讀到序號了，確認後按「存這件的序號」'); }
+        else {
+          const r = imgInfo(im, im.naturalWidth, im.naturalHeight), O = Object.entries(u.sn).filter(([x, y]) => y && y.h && !(k === 'none' && x === i)).map(([, y]) => y.h).concat(k === 'none' && u.near ? [u.near.h] : []);
+          const bad = [r.lum < 45 && '照片太暗，請開燈再拍', r.sharp < 25 && '照片模糊，請拿穩再拍', O.some(h => near2(h, r.h)) && '和別張照片一樣，請重拍'].filter(Boolean);
+          if (k === 'near') u.near = { u: r.u, h: r.h, bad, ok: !bad.length };
+          else if (bad.length) J.toast(bad[0]); else { u.sn[i] = { none: 1, h: r.h }; st.snIn = null; }
+        }
+      }
+      t3Sync();
+    } catch (er) { J.toast(er.message || '讀不到檔案，請再試一次'); }
+    J.render();
+  });
+
+  // S132：施工步驟一次只顯示現在這一步；其他步驟、現場狀況收起來，要看再點開
+  function oneStep(view, ly, btns, cur, d) {
+    if (view.querySelector('.s132more')) return;
+    const all = !!window.JJJ.S.t3all;
+    if (!document.getElementById('s132css')) document.head.insertAdjacentHTML('beforeend', `<style id="s132css">.s132one [data-ts]:not(.s52cur),.s132one .s52at:not(.s132up){display:none!important}.s132one [data-ts].s52cur{border:0!important}.s132one [data-ts].s52cur b{font-size:19px;font-weight:700!important}.s132one [data-ts].s52cur .rs{font-size:15px}.s132one [data-ts]::before,.s132one [data-ts]::after{display:none!important}.s132one [data-ts].s52cur{margin:0!important;padding:14px!important;width:100%!important}.s132one .s52at.s132up{width:100%!important;margin:12px 0 0!important;padding:12px 14px!important;box-sizing:border-box}.s132one .s52at.s132p{display:block!important;border:2px solid var(--brand)!important;font-size:15px;line-height:1.5}.s132p .muted{font-size:14px}.s132it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;margin-top:8px;border-top:1px solid var(--line)}.s132bt{display:flex;gap:8px;margin:10px 0}.s132bt .btn{flex:1;margin:0;width:auto;padding:10px 6px;min-height:44px;text-align:center}.s132f{position:relative;overflow:hidden;cursor:pointer}.s132f input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.s132f:focus-within{outline:3px solid var(--brand);outline-offset:2px}.s132ln{display:inline-flex;align-items:center;border:0;background:none;padding:0;min-height:44px;color:var(--brand-ink);font:inherit;font-weight:700;text-decoration:underline;text-align:left}.s132lk{margin:0}.s132im{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 85%;border-radius:10px;margin-top:10px}.s132ck{border-top:1px solid var(--line);padding:10px 0;margin-top:4px}.s132ok{color:#0E6B2D;font-weight:700}.s132no{color:#A3002E;font-weight:700}.s132nx{width:100%;margin:16px 0 8px}.s132more{display:block;width:100%;padding:12px 0 4px;color:var(--brand-ink);font-weight:700;text-align:center;min-height:44px}.s132ex{margin:10px 20px;background:var(--card);border-radius:12px;padding:0 14px}.s132ex:not([open]){max-height:50px;overflow:hidden}.s132ex summary{padding:14px 0;font-weight:700;min-height:44px;cursor:pointer}.s132ex .pad,.s132ex .ly{margin:0 0 12px;padding:0;border:0;box-shadow:none}</style>`);
+    const b = btns[cur], up = ly.querySelectorAll('.s52at');
+    ly.classList.toggle('s132one', !all);
+    up.forEach(u => u.classList.toggle('s132up', cur < 0 ? u.dataset.ok !== 'true' : u.previousElementSibling === b));
+    const k3 = b && T3AT[b.dataset.ts], left = k3 === 'sn' ? units().filter((x, i) => !snOk(up3().sn[i])).length : 0;
+    const need = k3 && !d[k3] ? (k3 === 'sn' ? ` ${left} 件序號` : k3 === 'vid' ? '測試影片' : '設備近照') : '';
+    if (b && !all) { const nx = btns[cur + 1], at = b.nextElementSibling && b.nextElementSibling.classList.contains('s52at') ? b.nextElementSibling : b;
+      at.insertAdjacentHTML('afterend', `<button type="button" class="btn s132nx" data-s132="done" ${need ? 'disabled' : ''}>${need ? '還差' + need : '這一步做好了'}</button>${nx ? `<div class="rs" style="text-align:center">下一步：${nx.querySelector('b').textContent}</div>` : ''}`); }
+    if (cur < 0 && !all) ly.insertAdjacentHTML('afterbegin', '<b style="display:block;padding:8px 0">11 步都做好了</b>');
+    ly.insertAdjacentHTML('beforeend', `<button type="button" class="s132more" data-s132="all" aria-expanded="${all}">${all ? '只看現在這一步 ▴' : `看全部 ${btns.length} 步 ▾`}</button>`);
+    const g = view.querySelector('[data-a="tDiffGo"]'), pad = g && g.closest('.pad'), df = view.querySelector('[data-td]'), dl = df && df.closest('.ly');
+    if (pad && dl) { const x = document.createElement('details'); x.className = 's132ex'; x.innerHTML = '<summary>現場有狀況？回報異常或差異</summary>'; pad.before(x); x.append(pad, dl); if (view.querySelector('[data-td][aria-pressed="true"]')) x.open = true; }
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('[data-s132]'); if (!t) return;
+    if (t.dataset.s132 === 'all') { window.JJJ.S.t3all = !window.JJJ.S.t3all; window.JJJ.render(); } else { const b = document.querySelector('#view .s52cur'); if (b) b.click(); } });
+
   function t3Stepper(view) {
     const ly = [...view.querySelectorAll('.scroll .ly')].find(x => x.querySelector('[data-ts]')); if (!ly) return;
     ly.classList.add('s52steps');
-    const d = st.t3 || {}, n = T3.filter(([k]) => d[k]).length;
+    t3Sync(); const d = st.t3, n = T3.filter(([k]) => d[k]).length;
     const btns = [...ly.querySelectorAll('[data-ts]')];
     let cur = btns.findIndex(b => /現在做這一步/.test(b.textContent));
     btns.forEach((b, i) => {
@@ -87,10 +179,11 @@
       b.removeAttribute('style');
       const at = T3AT[b.dataset.ts];
       if (at && !ly.querySelector(`[data-s52at="${at}"]`)) {
-        const [, l] = T3.find(x => x[0] === at);
-        b.insertAdjacentHTML('afterend', `<button type="button" class="s52at" data-s52at="${at}" data-s50="t3|${at}" aria-pressed="${!!d[at]}"><span>必傳｜${l}</span><span class="tag">${d[at] ? '已上傳' : '去拍'}</span></button>`);
+        const [, l] = T3.find(x => x[0] === at), full = i === cur || (cur < 0 && !d[at]);
+        b.insertAdjacentHTML('afterend', full ? `<div class="s52at s132p" data-s52at="${at}" data-ok="${!!d[at]}">${t3Panel(at)}</div>` : `<div class="s52at" data-s52at="${at}" data-ok="${!!d[at]}"><span>必傳｜${l}</span><span class="tag">${d[at] ? '已傳' : '還沒傳'}</span></div>`);
       }
     });
+    oneStep(view, ly, btns, cur, d);
     const sum = view.querySelector('.sum');
     if (sum && !view.querySelector('[data-s50t3]')) sum.insertAdjacentHTML('beforebegin', `<div class="s52t3" data-s50t3="1">完工前必傳 3 樣：已傳 ${n}／3${n < 3 ? '（傳齊才能按完工）' : ''}</div>`);
     const done = view.querySelector('[data-a="tDone"]');
@@ -104,7 +197,7 @@
     const L = P.concat(D.filter(x => x.status !== '待審核')).concat((st.diffDone || []).filter(x => !seen.has(String(x.id)))).slice(0, Math.max(3, P.length));
     return `<div class="card s50diff" data-s50diff="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>現場差異</b><span class="muted" style="font-size:.85em">待處理 ${P.length}</span></div>
       ${L.length ? L.map(x => `<div class="s50dr" data-s50dr="${x.id}"><div class="muted" style="font-size:.85em">${esc(x.household || '')}｜${esc(x.by || '')}｜${x.level === '暫停' ? '需暫停｜等你核准' : '輕微｜可繼續施工'}</div><div>${esc(PKN[x.pkg] || '')}${x.pin ? '｜' + esc(x.pin) : ''}：${esc(x.text)}</div>
-        ${x.status !== '待審核' ? `<div class="muted" style="font-size:.88em;margin-top:4px">${x.status === '已核准' ? '已核准，已通知師傅與家人' : '已退回'}${x.review_note ? '｜' + esc(x.review_note) : ''}</div>` : st.diffAsk === String(x.id) ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:6px">目前沒有師傅回報的現場差異。</div>'}
+        ${x.status !== '待審核' ? `<div class="muted" style="font-size:.88em;margin-top:4px">${x.status === '已核准' ? '已核准，已通知師傅與家人' : '已退回'}${x.review_note ? '｜' + esc(x.review_note) : ''}</div>` : st.diffAsk === String(x.id) ? `<label class="muted" style="display:block;margin-top:6px;font-size:.88em">退回原因（必填）<textarea class="fld" id="s50why" rows="2" placeholder="例如：加價超過預算，請師傅改期再評估">${esc(st.diffTxt || '')}</textarea></label><div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|cancel">取消</button><button type="button" class="btn" data-s50="diff|${x.id}|sendno">確定退回</button></div>` : `<div class="s50btns"><button type="button" class="btn ghost" data-s50="diff|${x.id}|no">退回</button><button type="button" class="btn" data-s50="diff|${x.id}|ok">核准</button></div>`}</div>`).join('') : '<div class="muted" style="font-size:.88em;margin-top:6px">目前沒有師傅回報的現場差異。師傅在現場按「回報差異」後會出現在這裡，由你核准或退回。<button type="button" class="btn ghost" data-s50="diff|0|demo" style="margin:10px 0 0">載入一筆示範差異</button></div>'}
       <div class="muted" style="font-size:.85em;margin-top:6px">折讓或加價超過 500 元，由門市主管在企業平台核准。</div></div>`;
   }
   const diffAct = (id, ok, note) => J.api('/advisor/diffs/' + id, { method: 'POST', body: { action: ok ? 'approve' : 'reject', note } }).then(async () => {
@@ -343,12 +436,13 @@
     }
     if ((v === 'b3' || v === 'b3full') && st.acr && st.acr.used) put(view, 'acrtag', '<div class="pad" data-s51tag="1" style="padding-top:8px;padding-bottom:0"><span class="tag">門市店員王小明代填｜陳小姐已確認</span></div>', 'start');
     if ((v === 'b3' || v === 'b3full') && hasAs) { put(view, 'site', siteCard()); put(view, 'ltch', ltcHint()); }
-    if (v === 't3') t3Stepper(view);
+    if (v === 't3') { t3Stepper(view); const sc = view.querySelector('.scroll'); if (sc && !sc.querySelector('[data-t3="map"]')) sc.insertAdjacentHTML('afterbegin', '<div class="pad" style="padding-bottom:0"><button type="button" class="btn ghost" data-t3="map" style="margin:0">看施工圖</button></div>'); }
     if (v === 'tcost') put(view, 'rw', `<div class="card" data-s50rw="1"><b>重工紀錄</b>${row('本季第二次到府', '0 次')}${row('近 30 天退回修正', '0 件')}<div class="muted" style="font-size:.85em;margin-top:4px">門市安排下一張工單時會參考這兩個數字</div></div>`);
     if (['a1', 'acases', 'acase', 'apm'].includes(v)) maskAge(view);
     if (v === 'a1' && r === 'advisor') {
       view.querySelectorAll('.scroll *').forEach(n => { if (n.childNodes.length === 1 && n.firstChild.nodeType === 3 && /差異核准請到門市電腦/.test(n.firstChild.nodeValue)) n.firstChild.nodeValue = n.firstChild.nodeValue.replace('報價、派工、差異核准請到門市電腦', '報價與派工在門市電腦；現場差異在這裡核准'); });
       const first = view.querySelector('.scroll .card');
+      const oldD = view.querySelector('#advD'); if (oldD) oldD.remove(); // S131：同一筆差異上面這張卡就能核准，不再另外請店員到電腦版
       put(view, 'diff', diffCard(), first || 'start');
       put(view, 'acts', `<div class="card" data-s50acts="1"><b>門市快速工具</b><div class="s50btns"><button type="button" class="btn ghost" data-go="acr">代客建檔</button><button type="button" class="btn ghost" data-go="astamp">掃 QR 核銷任務</button></div></div>`);
     }
@@ -375,10 +469,19 @@
     const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
     if (a === 'pick') { if (z === '1') { const L = st[x] || (st[x] = []), i = L.indexOf(y); if (i >= 0) L.splice(i, 1); else L.push(y); } else st[x] = st[x] === y ? null : y; if (['wBoard', 'wKind', 'wProd', 'wStar'].includes(x)) st.draft = Object.assign(st.draft || {}, { t: val('cmT'), b: val('cmB') }); save(); rr(); return; }
     if (a === 'exp') { st.exp = x; save(); rr(); return; }
-    if (a === 't3') { st.t3 = st.t3 || {}; st.t3[x] = !st.t3[x]; save(); rr(); return; }
+    if (a === 't3') { const u = up3(); // 示範用：直接帶入示範照片、影片、序號
+      if (x === 'sn') units().forEach((n, i) => { if (!snOk(u.sn[i])) u.sn[i] = { v: '示範-' + String(i + 1).padStart(4, '0') }; });
+      else if (x === 'vid') u.vid = { demo: 1, ok: true, sec: 6, u: DEMO3.vid }; else u.near = { demo: 1, ok: true, u: DEMO3.near };
+      t3Sync(); rr(); return; }
+    if (a === 'nearmgr') { const n = up3().near; if (n) n.mgr = 1; t3Sync(); rr(); return; }
+    if (a === 'snin') { st.snIn = +x; st.snVal = ''; st.snErr = ''; save(); rr(); const el = document.getElementById('s132sn'); if (el) el.focus(); return; }
+    if (a === 'snre') { delete up3().sn[x]; st.snIn = null; t3Sync(); rr(); return; }
+    if (a === 'snok') { const v = val('s132sn').toUpperCase(), u = up3(); st.snVal = v; st.snErr = v.length < 4 ? '序號太短，請再核對一次' : Object.values(u.sn).some(y => y && y.v === v) ? '這個序號已經填過，每一件的序號都不同' : '';
+      if (!st.snErr) { u.sn[x] = { v }; st.snIn = null; st.snVal = ''; } t3Sync(); if (st.t3.sn) J.toast('序號都填好了，登錄到家電檔案'); rr(); return; }
     if (a === 'diff' && y === 'no') { st.diffAsk = x; st.diffTxt = ''; save(); rr(); return; }
     if (a === 'diff' && y === 'cancel') { st.diffAsk = null; save(); rr(); return; }
     if (a === 'diff' && y === 'sendno') { const w = val('s50why'); if (!w) { st.diffTxt = ''; toast('請寫退回原因'); return; } diffAct(x, false, w); return; }
+    if (a === 'diff' && y === 'demo') { try { sessionStorage.setItem('jjj_s98m', (sessionStorage.getItem('jjj_s98m') || '') + ',adiff'); } catch (er) { } /* 自己載入的不用再跳通知 */ J.api('/advisor/diffs/demo', { method: 'POST', body: {} }).then(async () => { S.ahome = await J.api('/advisor/home'); render(); }).catch(er => toast(er.message)); return; }
     if (a === 'diff') { diffAct(x, true); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(x).then(() => toast('已複製'), () => toast('請長按選取文字複製')); } catch (er) { toast('請長按選取文字複製'); } return; }
     if (a === 'acrdev') { const d = st.acr || (st.acr = {}), L = d.dev || (d.dev = []), i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); d.phone = val('acrPhone'); d.name = val('acrName'); save(); rr(); return; }

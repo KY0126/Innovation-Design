@@ -28,8 +28,16 @@
   const swap = v => { S.stack[S.stack.length - 1] = v; J.render(); };
 
   // ---------- 路線① 到府服務四步：沒按「開始服務」前，點工單先進這裡 ----------
-  V.k1 = () => T.k1; V.k2 = () => T.k2; V.krad = () => radar(0); V.k4 = () => T.k4; V.trv = () => T.trv; V.tduty = () => T.tduty; V.tcost = () => T.tcost; V.thist2 = () => T.thist2;
-  V.k3 = () => { const c = (S.t3code || '').split(''); return T.k3.replace('@@CODE@@', [0, 1, 2, 3].map(i => `<span class="${c[i] ? 'zon' : ''}">${c[i] || '&nbsp;'}</span>`).join('')); };
+  // S131：畫面上的工單號、時間跟著目前這張工單，不寫死
+  const WK = '日一二三四五六', ord = () => S.order || {};
+  const dtx = h => {
+    const o = ord(), n = new Date(), r = get(), at = r.in ? new Date(r.in) : n, p2 = x => String(x).padStart(2, '0'), t = p2(at.getHours()) + ':' + p2(at.getMinutes()), e = new Date(+at + 72e5), left = Math.max(0, Math.ceil((new Date(2027, 0, 15) - n) / 864e5));
+    return h.replace(/W-20261216-01|W-20261203-06/g, o.code || 'W-20261216-01').replace(/12\/16（三）14:30–16:00/g, o.label || '12/16（三）14:30–16:00')
+      .replace(/12\/9（三）09:28/g, `${at.getMonth() + 1}/${at.getDate()}（${WK[at.getDay()]}）${t}`).replace(/吳師傅 09:28 到/g, `吳師傅 ${t} 到`).replace(/預計 11:30 做完/g, `預計 ${p2(e.getHours())}:${p2(e.getMinutes())} 做完`)
+      .replace(/，預計 09:25 到/g, '，約 20 分鐘到').replace(/還有 42 天/g, `還有 ${left} 天`);
+  };
+  V.k1 = () => dtx(T.k1) + '<div class="pad" style="padding-top:0"><button class="btn ghost" data-t3="peek">出發前先看施工圖</button></div>'; V.k2 = () => dtx(T.k2); V.krad = () => radar(0); V.k4 = () => dtx(T.k4); V.trv = () => dtx(T.trv); V.tduty = () => T.tduty; V.tcost = () => dtx(T.tcost); V.thist2 = () => T.thist2;
+  V.k3 = () => { const c = (S.t3code || '').split(''); return T.k3.replace('@@CODE@@', [0, 1, 2, 3].map(i => `<span class="${c[i] ? 'zon' : ''}">${c[i] || '&nbsp;'}</span>`).join('')) + (get().code ? `<div class="pad" data-t3code style="text-align:center;flex:none;padding-bottom:14px">示範：林媽媽手機上的 4 碼是 <b style="font-size:20px;color:#D4003C;letter-spacing:3px">${get().code}</b></div>` : ''); };
   const kit = () => S.t3kit || (S.t3kit = T.tkit_items.map(x => !!x[2]));
   V.tkit = () => {
     const K = kit(), n = K.filter(Boolean).length, N = K.length, left = N - n;
@@ -38,10 +46,18 @@
   };
   // 工單（tc）：還沒到府就走到府服務；到了還沒覆核就覆核；之後是照服務包施工。原型的施工圖與步驟從施工頁下方「看施工圖」進去
   const tc0 = V.tc;
+  // S131：出發前只看圖，不能開始安裝（要先到府、核對 4 碼）
+  function peek() {
+    const d = document.createElement('div'); d.innerHTML = tc0();
+    d.querySelectorAll('.sum,.hintbar').forEach(x => x.remove());
+    const sc = d.querySelector('.scroll'); if (sc) sc.insertAdjacentHTML('afterbegin', '<div class="card muted" style="margin-top:12px">先看圖準備工具；到府核對 4 碼後才能開始安裝。</div>');
+    return d.innerHTML + '<div class="pad" style="flex:none;padding-top:10px;padding-bottom:14px"><button class="btn" data-t3="unpeek" style="margin:0">看完了，回到出發</button></div>';
+  }
   V.tc = () => {
     const g = document.getElementById('jg'), guide = !!(g && !g.hidden); // 導覽進行中照原型畫面走（導覽步驟指向原型元件）
     const o = S.order; if (!o || guide || o.status === '待驗收' || o.status === '已完成' || S.t3real) return tc0();
     const r = get();
+    if (S.t3peek) return peek();
     if (!r.in) return r.go ? (r.arrived ? V.k3() : V.k2()) : V.k1();
     if (!r.rv) return r.k4 ? V.trv() : V.k4();
     return V.tkit() + '<div class="pad" style="padding-top:0"><button class="btn ghost" data-t3="real">看施工圖與施工步驟</button></div>';
@@ -51,7 +67,7 @@
   V.t4 = () => { const g = document.getElementById('jg'); if (g && !g.hidden) return t40(); if (S.t3cost) return T.tcost; if (S.stack.includes('thist')) return T.thist2; return t40(); };
   // 帳號（定稿）
   V.tacct = () => T.tacct;
-  ['ta1', 'ta2', 'ta2u', 'ta2c', 'ta3', 'ta4', 'ta4c', 'ta5', 'ta6', 'ta6c', 'ta7', 'ta8'].forEach(k => { V[k] = () => T[k]; });
+  ['ta1', 'ta2', 'ta2u', 'ta2c', 'ta3', 'ta4', 'ta4c', 'ta5', 'ta6', 'ta6c', 'ta7', 'ta8'].forEach(k => { V[k] = () => dtx(T[k]); });
 
 
   // S83：打卡雷達跟著確認進度轉（掃描扇形角度＝進度×3.6 度；30% 定位訊號、60% 距離、100% 在範圍內；轉滿一圈才送 4 碼）
@@ -59,7 +75,7 @@
   const RAD_OK = '#0E7A3A', RAD_WAIT = '#767676';
   function radar(p) {
     const row = (k, on, v1, v0) => `<div class="zst"><span>${k}</span><b data-rad="${k}" style="color:${on ? RAD_OK : RAD_WAIT}">${on ? v1 : v0}</b></div>`;
-    return T.krad
+    return dtx(T.krad)
       .replace('transform:rotate(110deg)', `transform:rotate(${Math.round(p * 3.6)}deg)`)
       .replace('<b style="font-size:18px">正在確認位置</b>', `<b style="font-size:18px" data-rad="t">${p >= 100 ? '位置已確認' : '正在確認位置'}</b>`)
       .replace('<b style="color:#D4003C;font-size:18px">65%</b>', `<b style="color:#D4003C;font-size:18px" data-rad="p">${p}%</b>`)
@@ -98,7 +114,9 @@
     sign() { toast('施工段已簽收'); S.stack.pop(); J.render(); },
     diff() { J.go('tdf'); },
     async kitdone() { const K = kit(); if (K.some(x => !x)) { toast('還有零件沒掃序號，漏項不能完工'); return; } put({ kit: Date.now() }); try { await J.tourFinish(); } catch (er) { toast(er.message || '送出失敗'); return; } S.acc = {}; S.accNote = ''; S.stack = ['t1', 'tc', 'tacc']; J.render(); },
+    peek() { S.t3peek = true; J.render(); }, unpeek() { S.t3peek = false; J.render(); },
     real() { S.t3real = true; J.render(); },
+    map() { S.t3real = S.t3peek = true; S.stack = S.stack.filter(v => v !== 't3' && v !== 'tc').concat('tc'); J.render(); }, // S131：安裝步驟頁直接看施工圖
     cost() { put({ cost: { at: Date.now(), by: S.me && S.me.name } }); msg('完工：實際工時、加項、交通已回報門市'); S.t3cost = false; S.orders = null; S.stack = ['t1']; toast('已送出，家人和門市都收到完工通知'); J.render(); },
     callstore() { toast('示範：撥給門市 王小明'); },
     inssend() { S.stack = S.stack.filter(v => !['ta2u', 'ta2c'].includes(v)); toast('保單已送出，王小明 1 個工作天內核對'); J.render(); },
@@ -114,6 +132,6 @@
     const b = e.target.closest('[data-t3]'); if (b && ACT[b.dataset.t3]) { e.stopPropagation(); ACT[b.dataset.t3](); }
   }, true);
   // 驗收通過（原型 accOk）後接「完工：實際成本紀錄」
-  document.addEventListener('click', e => { if (e.target.closest('[data-a="accOk"]')) S.t3cost = true; if (e.target.closest('[data-a="tOpen"]')) { S.t3real = false; S.t3kit = null; S.t3code = ''; } }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[data-a="accOk"]')) S.t3cost = true; if (e.target.closest('[data-a="tOpen"]')) { S.t3real = false; S.t3peek = false; S.t3kit = null; S.t3code = ''; } }, true);
   window.JJJT3 = { T, get, put };
 })();

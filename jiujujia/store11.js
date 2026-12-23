@@ -49,7 +49,7 @@
     if (!l.phone && z.phone) upd('households', L, 'phone', z.phone);
     // 施工前報價已送出、長輩確認（S59：組合包一次付清、不收月費、設定費免收）（和「確認與同意」12/01 20:00 一致）；搬過來沒有報價才補 v1
     if (has('quotes') && !one('SELECT id FROM quotes WHERE household_id=?', [L]))
-      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 9399, 0, JSON.stringify(['揪夜安組合包｜夜燈＋防滑＋扶手組（設定費免收）NT$6,799', '浴室｜斜坡墊 NT$800', '浴室門｜可從外側解鎖的把手 NT$1,800']), '長輩已確認', '2026-12-01 19:30']);
+      ins('quotes', ['household_id', 'ver', 'total', 'pending', 'items', 'status', 'created_at'], [L, 1, 3399, 0, JSON.stringify(['揪夜安組合包｜夜燈組（設定費免收）NT$3,399']) /* S131：和已確認的方案、後台報價同一個金額 */, '長輩已確認', '2026-12-01 19:30']);
     // 12/08 S44：師傅到府複量（手機 AR 量 92 cm，師傅捲尺複量 93 cm），給試點指標「AR 與複量誤差」用
     doc(L, 'recheck', () => ({ corridor_cm: 93, threshold_cm: 2, bed_bath_m: 5, os: 'iPhone', by: '陳師傅', at: addD(-1).slice(0, 10) }));
     upd('households', L, 'phase', 3); upd('households', L, 'updated_at', now());
@@ -112,16 +112,33 @@
   function sync() { ids.L = hidOf('chen@example.com'); ids.Z = hidOf('zhang@example.com'); fixWish(); if ((cfg('demo_day') || '1') !== day()) apply(day()); }
   const ready = S.start().then(() => { try { sync(); } catch (e) { console.warn(e); } });
 
+  function demoCase() {
+    const h = one('SELECT elder_note, store FROM households WHERE id=?', [ids.L]) || {}, js = (v, d) => { try { return JSON.parse(v) || d; } catch (e) { return d; } };
+    const a = one('SELECT answers,measures,lights,rec,created_at FROM assessments WHERE household_id=? ORDER BY id DESC LIMIT 1', [ids.L]);
+    return { hid: ids.L, household: '林媽媽家', elder_note: h.elder_note || '', owner: '陳小姐', store: h.store || '', stage: '待問診', next: '門市諮詢 今天 10:30（示範）', care: 0, req: 0, demo: 1, booking_id: null, plan: null, quote: null, install: null,
+      assessment: a ? { answers: js(a.answers, {}), measures: js(a.measures, {}), lights: js(a.lights, []), rec: js(a.rec, null), at: a.created_at } : null, care_events: [], requests: [] };
+  }
+
   // ---------- 清單：林媽媽家只列一列（zhang 帳號那一家不列），名字下方註明示範時間 ----------
   const f0 = window.fetch;
   const patch = async (r, fn) => { try { const d = await r.clone().json(); fn(d); return new Response(JSON.stringify(d), { status: r.status, headers: { 'Content-Type': 'application/json' } }); } catch (e) { return r; } };
   window.fetch = async (u, o = {}) => {
     const url = typeof u === 'string' ? u : (u && u.url) || '';
     if (/\/api\//.test(url)) await ready;
-    const r = await f0(u, o);
+    const demoDiff = /\/api\/advisor\/diffs\/demo$/.test(url), r = demoDiff ? null : await f0(u, o);
+    // S131：單獨看門市端時沒有師傅回報，「載入一筆示範差異」讓店員試核准（只在本機示範資料）
+    if (demoDiff) {
+      const b = one("SELECT id, household_id FROM bookings WHERE kind='到府安裝' AND household_id IN (?,?) ORDER BY id DESC LIMIT 1", [ids.L, ids.Z]);
+      if (!b) return new Response(JSON.stringify({ error: '目前沒有到府安裝的工單' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+      if (!one("SELECT id FROM site_diffs WHERE booking_id=? AND status='待審核'", [b.id])) { ins('site_diffs', ['booking_id', 'household_id', 'pkg', 'level', 'text', 'status', 'by_name'], [b.id, b.household_id, 'A', '輕微', '浴室門是推拉門，感應器改用夾式支架固定，加價 $300（示範）', '待審核', '吳師傅']); persist(); }
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    // S131：第 1 天林媽媽家是清單上的示範案件（還沒有預約單），點進去要跟清單一致，不能回「找不到案件」
+    const cd = /\/api\/advisor\/cases\/(\d+)(\?|$)/.exec(url);
+    if (cd && +cd[1] === ids.L && r.status === 404 && (o.method || 'GET').toUpperCase() === 'GET') return new Response(JSON.stringify({ case: demoCase(), lifecycle: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     if ((o.method || 'GET').toUpperCase() !== 'GET' || !r.ok || !ids.Z) return r;
     const note = SHOW ? '示範時間：' + LABEL[day()] : '';
-    if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; d.households.unshift(h); } });
+    if (/\/api\/admin\/households(\?|$)/.test(url)) return patch(r, d => { if (!Array.isArray(d.households)) return; const z = d.households.find(h => h.id === ids.Z); /* S131：後台的預約、工單讀的是這一戶，服務階段的顯示也跟它一致（ops） */ d.households = d.households.filter(h => h.id !== ids.Z); const i = d.households.findIndex(h => h.id === ids.L); if (i >= 0) { const [h] = d.households.splice(i, 1); h.demo_note = note; if (z && !(h.phase > 0)) h.ops = { phase: z.phase, label: z.phase_label }; /* 示範時間照舊是第 1 天（phase 不動），只有後台畫面顯示用 */ d.households.unshift(h); } });
     if (/\/api\/advisor\/cases(\?|$)/.test(url)) return patch(r, d => {
       if (!Array.isArray(d.cases)) return; d.cases = d.cases.filter(c => c.hid !== ids.Z);
       // 第 1 天：林媽媽家還沒建立預約，門市端照 S28 示範新案件（今天 10:30 門市諮詢）列出，不寫進家人資料

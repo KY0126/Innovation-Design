@@ -2,7 +2,7 @@
 // AI 只出建議：每張卡有「採用／修改／不用」，按了才算數；每次決定寫一筆紀錄（本機 jjj_ai_sug＋雲端 jjj.ai_suggestions，經 Edge Function jjj-ai-decide）。
 // 決選前全用規則與示範資料；雲端只收示範戶資料（demo=true），不送姓名電話地址。
 // A1 家人：揪居家主頁保養到期建議（S87 起首頁一行＋點開抽屜，LINE 為主）｜B1 店員：今日案件到店前簡報｜B2 店員：報價檢查｜C 師傅：今日工單排順序與路線
-// C1 師傅：出發前簡報｜C2 師傅：長輩驗收前完工照片檢查｜D2 總部：派工建議加理由與第二人選｜D1 總部：AI 採用紀錄看板
+// C1 師傅：出發前簡報｜C2 師傅：施工第 9 步完工照片檢查｜D2 總部：派工建議加理由與第二人選｜D1 總部：AI 採用紀錄看板
 (function () {
   if (window.JJJS85) return;
   const KEY = 'jjj_ai_sug', DEC = 'jjj_s85_dec', HIDE = 'jjj_s85_hide';
@@ -64,8 +64,10 @@
   }
   const rows = R => `<div class="s85g">${R.map(([l, v]) => `<span class="s85l">${esc(l)}</span><span>${v}</span>`).join('')}</div>`;
 
+  // S131：最近可約的日期從今天往後算（下一個星期六），不寫死，才不會過期或星期不對
+  const D85 = (() => { const d = new Date(); d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7)); return (d.getMonth() + 1) + '/' + d.getDate() + '（六）'; })();
   const DEF = {
-    a1: { id: 'a1', src: 's85_maint', kind: '保養到期建議', role: 'family', title: '林媽媽家的客廳冷氣該清洗了', basis: '家電檔案的使用年數與保養週期（示範資料）', btn: ['一鍵預約', '換時間', '先不用'], target: '客廳冷氣', value: { device: '客廳冷氣', last: '2025/11', slot: '12/20（六）上午' },
+    a1: { id: 'a1', src: 's85_maint', kind: '保養到期建議', role: 'family', title: '林媽媽家的客廳冷氣該清洗了', basis: '家電檔案的使用年數與保養週期（示範資料）', btn: ['一鍵預約', '換時間', '先不用'], target: '客廳冷氣', value: { device: '客廳冷氣', last: '2025/11', slot: D85 + '上午' },
       reasons: ['上次清洗 13 個月前', '建議每 12 個月清洗'], adoptAttr: 'data-s4mt="客廳冷氣"',
       ok: { adopt: '已帶入預約保養，選好時段就送給門市', modify: '請選你方便的時間', reject: '好，30 天內不再提醒這台' } },
     b1: { id: 'b1', src: 's85_brief', kind: '到店前簡報', role: 'advisor', title: '到店前簡報｜14:00 黃先生家', basis: '揪揪評估五項摘要、對話紀錄（規則整理）', btn: ['採用這份簡報', '改話術', '不用'], target: '黃先生家',
@@ -81,19 +83,18 @@
       value: { parking: '訪客車位 B2-15', measure: '浴室門 71 cm、門檻 2 cm', note: '鑽孔前先說；家裡有小狗' }, reasons: ['店員已覆核量測'],
       ok: { adopt: '好，出發吧', modify: '已通知門市：簡報內容要補充', reject: '已記錄' } },
     c2: { id: 'c2', src: 's85_photo', kind: '完工照片檢查', role: 'tech', title: '完工照片檢查', basis: '施工前後照片（Demo 為示範照片與預設結果）', btn: ['補拍', '送店長覆核', '不用'], target: '林媽媽家',
-      value: { ok: ['走道夜燈 3 盞都有亮', '地墊平整'], fix: ['床邊開關沒拍到'] }, reasons: ['1 項要補拍'],
-      ok: { adopt: '示範：已補拍床邊開關，檢查通過', modify: '已送店長覆核，有問題店長會回你', reject: '已記錄：這次不檢查' } },
+      value: { ok: ['浴室門口夜燈有亮'], fix: ['走道的 2 盞夜燈還沒拍到'] }, reasons: ['1 項要補拍'],
+      ok: { adopt: '已記錄：請按上面的「重拍」補拍走道夜燈', modify: '已送店長覆核，有問題店長會回你', reject: '已記錄：這次不檢查' } },
     d2: { id: 'd2', src: 's85_dispatch', kind: '派工建議', role: 'hq', title: '', basis: '', target: 'M-20261215-08' },
   };
   const BODY = {
-    a1: () => rows([['上次清洗', '2025/11（13 個月前）'], ['建議', '清洗＋濾網檢查，約 40 分鐘'], ['最近可約', '12/20（六）上午｜高雄民族店']]),
+    a1: () => rows([['上次清洗', '2025/11（13 個月前）'], ['建議', '清洗＋濾網檢查，約 40 分鐘'], ['最近可約', D85 + '上午｜高雄民族店']]),
     b1: () => rows([['空間痛點', '半夜起身走道暗，上週差點跌倒'], ['風險燈號', '走道 <span class="r">紅</span>｜浴室 黃'], ['優先設備', '感應夜燈、止滑墊'], ['插座／牆面／門檻', '走道沒有插座、浴室門檻 2 cm'], ['決策者', '女兒黃小姐（線上一起看）']])
       + '<div class="s85x"><span class="s85l">揪揪已回答 3 題｜待你回答 1 題</span><br>「夜燈要鑽孔嗎？租屋可以嗎？」</div><div><span class="s85l">建議開場</span><br>「黃先生，我們先看您晚上從床到浴室這一段，哪裡最暗。」</div>',
     b2: () => '<div><span class="r">漏項</span>　AR 量到浴室門檻 2 cm，報價沒有門檻斜坡<br><span class="s85l">建議加：</span>門檻斜坡 2 cm（NT$600，示範價）</div><div><span class="r">價格</span>　走道感應夜燈 NT$900，比組合包單價 NT$597 高<br><span class="s85l">請確認：</span>是否含安裝費？</div><div><span class="g">相符</span>　走道寬 85 cm 對應夜燈 3 盞</div>',
     c0: () => rows([['1｜09:30', '林媽媽家｜揪夜安安裝 2 小時'], ['2｜13:30', '周先生家｜走道夜燈 1 小時'], ['3｜15:30', '李先生家｜浴室感測器換電池']]) + '<div class="s85x">照建立順序 <b>38 公里</b>，這樣排 <b>24 公里</b><br>少 14 公里，約少 35 分鐘車程</div>',
     c1: () => rows([['停車', '大樓地下室訪客車位 B2-15（陳小姐留言）'], ['量測', '浴室門 71 cm、門檻 2 cm（店員已覆核）'], ['注意', '林媽媽怕吵，鑽孔前先說；家裡有小狗'], ['缺料', '止滑墊從倉庫調來，已上車']]),
-    c2: () => `<div class="s85ph"><figure><img src="repair/before.jpg" alt="施工前：夜間走道很暗"><figcaption class="s85s">施工前</figcaption></figure><figure><img src="repair/after.jpg" alt="施工後：走道夜燈亮起"><i aria-hidden="true"></i><figcaption class="s85s">施工後</figcaption></figure></div>
-<div><span class="g">✓</span> 走道夜燈 3 盞都有亮　<span class="g">✓</span> 地墊平整</div><div><span class="r">！</span> 床邊開關沒拍到，請補拍一張</div><div class="s85s">扶手高度不從照片判斷，由師傅量好填寫；長輩逐區驗收不變</div>`,
+    c2: () => `<div><span class="g">✓</span> 浴室門口夜燈有亮</div><div><span class="r">！</span> 走道的 2 盞夜燈還沒拍到，請補拍一張</div><div class="s85s">扶手高度不從照片判斷，由師傅量好填寫；長輩逐區驗收不變</div>`,
   };
   const html = k => card(DEF[k], BODY[k]());
   // 12/16 S90：Demo 每次打開 App 也清掉 A1「先不用」（S87b 只在回到登入頁清；自動登入的手機不會經過登入頁）
@@ -120,16 +121,16 @@
   const PUSH = 'jjj_s87_push', DL = () => window.JJJDL, bound = () => { const v = DL() && DL().state(); return v && v.bound ? v : null; };
   const pushedToday = () => ld(PUSH, '') === new Date().toDateString();
   // S92（12/17）：「預約」帶到確認送出頁；真的送出後（預約單 from='s87'），首頁那一行與抽屜只顯示進度，不再出現預約鈕
-  const SLOT = '12/20（六）09:00–11:00';
+  const SLOT = D85 + '09:00–11:00';
   const a1Ord = () => { try { return (JSON.parse(localStorage.getItem('jjj_rb') || '{}').orders || []).filter(o => o.from === 's87' && !o.done).pop() || null; } catch (e) { return null; } };
   const a1St = o => o.tech ? `門市已確認｜${esc(o.tech)}` : (o.p | 0) >= 1 ? '門市已確認' : '等門市確認';
   function a1Sub() {
     const x = ld(DEC, {}).a1, ln = x && x.via === 'line' ? '在 LINE ' : '', o = a1Ord();
     if (o) return `已預約 ${esc(o.date || SLOT)}｜${a1St(o)}`;
     if (x && x.d === 'adopt' && x.via !== 'line') return '預約還沒送出｜點開繼續';
-    if (x && x.d === 'adopt') return `${ln}已預約 12/20（六）上午｜等門市確認`;
+    if (x && x.d === 'adopt') return `${ln}已預約 ${D85}上午｜等門市確認`;
     if (x && x.d === 'modify') return x.slot ? `${ln}已改約 ${esc(x.slot)}｜等門市確認` : '換時間中｜選好時段就送給門市';
-    return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 12/20（六）上午';
+    return (pushedToday() ? '已傳到 LINE｜' : '') + '最近可約 ' + D85 + '上午';
   }
   const a1Row = () => `<div class="s87row" data-s87="a1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="揪揪提醒：客廳冷氣該清洗了，點開看建議"><div class="s87m"><div class="s87t"><span class="s85p">揪揪提醒</span><b>客廳冷氣該清洗了</b></div><div class="s87s" data-s87s>${a1Sub()}</div></div><span class="s87c" aria-hidden="true">›</span></div>`;
   function a1Refresh() { document.querySelectorAll('[data-s87="a1"]').forEach(r => { if (hidden('a1')) { r.remove(); return; } const t = r.querySelector('[data-s87s]'); if (t) t.innerHTML = a1Sub(); }); }
@@ -144,9 +145,9 @@ ${rows([['到府時間', esc(o.date || SLOT)], ['單號', esc(o.no || '')], ['�
       document.body.appendChild(sh); return;
     }
     sh.innerHTML = `<section class="s85" data-s85="a1" role="dialog" aria-modal="true" aria-label="揪揪建議：客廳冷氣該清洗了"><div class="s87g" aria-hidden="true"></div><div class="s85h"><span class="s85p">揪揪建議</span><b>客廳冷氣該清洗了</b></div>
-${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', '12/20（六）上午｜高雄民族店']])}
+${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾網檢查，約 40 分鐘'], ['可以約', D85 + '上午｜高雄民族店']])}
 <div class="s85s" data-s85r>依據家電檔案保養週期（示範資料）｜${x ? `已記錄：${LBL[x.d]}｜${esc(x.who)} ${hm(x.at)}` : '按了才算數'}</div>
-<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣" data-s4slot="${SLOT}">預約 12/20 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
+<div class="s85b"><button type="button" class="p" data-s85d="adopt" aria-pressed="${pr('adopt')}" data-s4mt="客廳冷氣" data-s4slot="${SLOT}">預約 ${D85.split('（')[0]} 上午</button><div class="s87two"><button type="button" data-s85d="modify" aria-pressed="${pr('modify')}">換時間</button><button type="button" data-s85d="reject" aria-pressed="${pr('reject')}">先不用</button></div></div></section>`;
     sh.addEventListener('click', e => { if (e.target === sh) a1Close(); });
     document.body.appendChild(sh); const f = sh.querySelector('[data-s85d="adopt"]'); if (f) f.focus();
   }
@@ -203,7 +204,7 @@ ${rows([['上次清洗', '2025/11，已經 13 個月'], ['要做', '清洗＋濾
       if (f) f.insertAdjacentHTML('afterend', `<div style="margin:12px 20px 0">${html('c0')}</div>`);
     }
     if (!view.querySelector('[data-s85="c1"]') && /今天要帶/.test(view.textContent)) { const j = view.querySelector('.zjob'); if (j) j.insertAdjacentHTML('afterend', `<div style="margin:10px 0 0">${html('c1')}</div>`); }
-    if (v === 'tacc' && !view.querySelector('[data-s85="c2"]')) { const sc = view.querySelector('.scroll.tacc'); if (sc) sc.insertAdjacentHTML('afterbegin', `<div style="margin:12px 16px 4px;font-size:.92em">${html('c2')}</div>`); }
+    const sl = view.querySelector('[data-s85slot="c2"]'); if (sl && !sl.firstChild) sl.innerHTML = html('c2'); // S132：從驗收頁移到第 9 步「拍攝完工後照片」
   });
 
   // ---------- 店員電腦版、總部後台：畫面換了就檢查一次 ----------

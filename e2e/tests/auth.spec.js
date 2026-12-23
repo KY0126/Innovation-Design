@@ -114,9 +114,11 @@ test.describe('門市店員：手機版與電腦版分工', () => {
     }, H);
     await page.reload();
     await tapDemo(page, '[data-demo="advisor@example.com"]');
-    const card = page.locator('#advD');
-    await expect(card).toContainText('待審差異 1 則');
-    await expect(card).toContainText('電腦版');
+    // S130：同一筆差異只留一張可以直接核准的卡（原本另有一張請店員到電腦版核准，前後矛盾）
+    const card = page.locator('[data-s50diff]');
+    await expect(card).toContainText('待處理 1');
+    await expect(card.getByRole('button', { name: '核准' })).toBeVisible();
+    await expect(page.locator('#advD')).toHaveCount(0);
     await expect(page.locator('#view [data-dfok]')).toHaveCount(0);
   });
   test('把手機轉給長輩：顯示電腦版整合好的正式版本，按「同意這一版」', async ({ page }) => {

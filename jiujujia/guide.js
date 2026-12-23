@@ -47,7 +47,7 @@
     ] },
     // ---------- 第二層：點進功能才出現（S98：只停核心步驟；按「知道了，我來按」收成一條自己操作，按「幫我按（示範）」代按並帶入示範資料） ----------
     safety: { n: '爸媽家安全評估', sub: '用手機量一量，知道哪裡要改善，再預約門市', img: '67_導覽_安全評估_v1.jpg', pos: 'center 72%', as: 'chen@example.com', on: ['m2'], steps: [
-      { lb: '開始', nav: ['home', 'm2'], day: '1', hl: ['#view [data-go="b1"]'], say: '評估分成說說看、拍照、AR 量測三段，大約 10 分鐘，<b>不用填問卷</b>。', act: '請點紅框裡的「開始 AR 量測」，下一頁再點「開始評估」。' },
+      { lb: '開始', nav: ['home', 'm2'], day: '1', hl: ['#view [data-go="b1"]'], say: '評估分成說說看、拍照、AR 量測三段，大約 5 分鐘，<b>不用填問卷</b>。', act: '請點紅框裡的「開始 AR 量測」，下一頁再點「開始評估」。' },
       { lb: '說說看', pre: async () => { J().tourGo(['home', 'm2', 's70b'], 'parents'); }, hl: ['.s70chiprow', '.s70ta'], say: '先說說爸媽家的狀況。可以點上面的標籤，也可以<b>打字或按麥克風</b>說。', act: '說完後點最下方的「下一步：拍照」。下一頁要拍 3 張照片，照片只在手機上分析，不會上傳。' },
       { lb: 'AR 量測', pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70d'], 'parents'); }, hl: ['#view .s70mid', '#view .s70bar .btn'], say: '用手機量<b>走道寬度和門檻高度</b>。手機不支援 AR 的話，直接輸入數字也可以。', act: '量完後點最下方的「下一步：確認揪揪看到的」。' },
       { lb: '確認燈號', pre: async () => { await window.JJJS70.ensure(); J().tourGo(['home', 'm2', 's70e'], 'parents'); }, hl: ['.s70lsum', '.s70foot'], say: '燈號是依規則判斷的，每一項要<b>你按「對」</b>才算數。', act: '每一項按「對」或「不對」。全部確認後，接下來三頁依序是要裝哪些、改善前後和影片。' },
@@ -113,7 +113,7 @@
       { lb: '安裝步驟', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['#view [data-ts]'], say: '安裝步驟照順序做，每做完一步按<b>完成</b>。回報差異時，可以直接選常見原因。', act: '點任一個步驟。' },
     ] },
     techDone: { n: '完工拍照與驗收', sub: '長輩逐區驗收，三樣結案證明', as: 'tech@example.com', on: ['tacc'], steps: [
-      { lb: '結案三樣', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['.s80t3'], say: '結案前要拍近照、5 秒測試影片和保固序號，<b>少一樣就不能結案</b>。', act: '點「去拍」。' },
+      { lb: '結案三樣', day: '1', pre: async () => { await clockIn(); J().go('t3'); }, hl: ['[data-s50t3]'], say: '結案前要拍近照、5 秒測試影片和保固序號，<b>少一樣就不能結案</b>。', act: '做到第 6、8、9 步，直接在那一步拍照或填序號。' },
       { lb: '長輩驗收', day: '1', pre: async () => { await openOrder(); const S = J().S; S.acc = {}; S.accNote = ''; J().go('tacc'); }, hl: ['.tacc'], say: '完工後請林媽媽<b>逐區驗收</b>，確認夜燈會亮、按鈕按得到。', act: '請林媽媽每一區按「好」。' },
     ] },
     hq: { n: '營運總覽', sub: '試點數字、派工、揪心願，一個畫面看完', as: 'manager@example.com', steps: [
@@ -383,7 +383,7 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     let b = document.getElementById('jgB');
     if (!b) { b = document.createElement('div'); b.id = 'jgB'; b.setAttribute('role', 'dialog'); b.tabIndex = -1; root.appendChild(b); }
     b.setAttribute('aria-label', `導覽：${f.n}`);
-    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${circles(i, N, f)}<p class="jg-say">${s.say}</p>${s.act && PAGE === 'app' ? `<div class="jg-act">${s.act}</div>` : ''}${nv}`;
+    b.innerHTML = `<div class="jg-tail" aria-hidden="true"></div><div class="jg-h"><span>${f.n}　${i + 1}／${N}${dl}</span><button type="button" data-t="skip">略過</button></div>${document.querySelector('#view .s70stp') ? '' : circles(i, N, f)}<p class="jg-say">${s.say}</p>${s.act && PAGE === 'app' ? `<div class="jg-act">${s.act}</div>` : ''}${nv}`;
     b.classList.toggle('jg-big', !!f.big);
     place();
   }
@@ -503,13 +503,13 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     LS.del(OFF); const h = document.getElementById('jgHint'); if (h) h.remove();
     if (window.JJJS98 && window.JJJS98.welcome(true)) return; // S98：還沒登入（登入頁）按「導覽」＝再看一次歡迎卡
     if (PAGE !== 'app' || !J() || !J().S || !J().S.me) return chooser();
-    const e = J().S.me.email, v = curV(), sub = stageFlow(e, v) || Object.keys(FLOWS).find(k => FLOWS[k].as === e && (FLOWS[k].on || []).includes(v));
+    const e = J().S.me.email, v = curV(), at = lastSub && lastSub.v === v && lastSub.e === e ? lastSub.id : null, sub = at || stageFlow(e, v) || Object.keys(FLOWS).find(k => FLOWS[k].as === e && (FLOWS[k].on || []).includes(v));
     const id = sub || HOME[e]; if (!id) return chooser(); // 其他帳號：照舊提示沒有導覽
     run(id);
   }
   // 直接開始某一條（S93：不再先選三張功能卡）
   async function run(id) { if (busy) return; { const h = document.getElementById('jgHint'); if (h) h.remove(); } LS.set(K_FLOW, id); LS.set(K_STEP, '0'); LS.del(DS); await who(); if (me) sesMark(me.email, id); step(); }
-  // S93-1／S93-7：登入後進首頁出第一層；點進功能出第二層；每次登入各一次
+  // S93-1：登入後進首頁出第一層，每次登入一次；S131：點進功能不再自動跳，要看時按右上角「導覽」（start）
   function auto(v) {
     if (PAGE !== 'app' || LS.get(OFF) || busy || (root && !root.hidden) || LS.get(K_FLOW)) return;
     const S = J() && J().S; if (!S) return;
@@ -517,17 +517,13 @@ body:has(.arsheet) #jgOpen,body:has(.arsheet) #webDemo{display:none!important}
     const e = S.me.email, h = HOME[e];
     let id = null;
     if (h && HOMEV[h] === v && !sesHas(e, h)) id = h;
-    else { const k = Object.keys(FLOWS).find(x => FLOWS[x].as === e && (FLOWS[x].on || []).includes(v)); if (k && stageFlow(e, v) && stageFlow(e, v) !== k) { /* S98：揪居家主頁只在「先評估」階段自動出評估導覽 */ } else if (k && !sesHas(e, k) && sesHas(e, h || '')) id = k; else if (k && !h) id = k; }
     if (!id) return;
     sesMark(e, id); setTimeout(() => { if (curV() === v && !(root && !root.hidden) && !busy) run(id); }, 700);
   }
-  // S97：不是獨立畫面的第二層（店員首頁的「現場差異」「今日到府」）：點了才出，每次登入一次
-  function sub(id) {
-    if (PAGE !== 'app' || LS.get(OFF) || busy || (root && !root.hidden) || LS.get(K_FLOW)) return;
-    const S = J() && J().S, f = FLOWS[id]; if (!S || !S.me || !f || f.as !== S.me.email || sesHas(S.me.email, id)) return;
-    sesMark(S.me.email, id); setTimeout(() => { if (!(root && !root.hidden) && !busy) run(id); }, 900);
-  }
-  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (mode === 'mini') { setTimeout(chk, 500); return; } auto(v); });
+  // S97：不是獨立畫面的第二層（店員首頁的「現場差異」「今日到府」）；S131：不自動跳，記住剛點的是哪一段，按「導覽」就從那一段開始
+  let lastSub = null;
+  function sub(id) { const S = J() && J().S, f = FLOWS[id]; if (S && S.me && f && f.as === S.me.email) lastSub = { v: curV(), id, e: S.me.email }; }
+  (window.JJJHOOKS = window.JJJHOOKS || []).push(v => { if (lastSub && lastSub.v !== v) lastSub = null; if (mode === 'mini') { setTimeout(chk, 500); return; } auto(v); });
   document.addEventListener('keydown', e => {
     if (!root || root.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); return; }

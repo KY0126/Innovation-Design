@@ -1,5 +1,6 @@
 const { test } = require('playwright/test');
 const { fresh, expect, tapDemo } = require('./helpers');
+const SAT = (() => { const d = new Date(); d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7)); return `${d.getMonth() + 1}/${d.getDate()}`; })(); // S130：建議時段改成下一個星期六，不寫死日期
 // S85 揪揪建議卡（App 與企業管理端）：每端看得到卡片，按「採用／修改／不用」才記錄（本機 jjj_ai_sug；雲端函式連不到也不影響畫面）
 const recs = page => page.evaluate(() => JSON.parse(localStorage.getItem('jjj_ai_sug') || '[]'));
 
@@ -37,14 +38,14 @@ test('S87 家人：抽屜按「一鍵預約」先記錄採用，再接到原本�
   expect(errs).toEqual([]);
 });
 
-test('S92 家人：「預約 12/20 上午」直接到確認送出，送出後首頁那一行只看進度、不再出現預約鈕', async ({ page }) => {
+test('S92 家人：「預約下週六上午」直接到確認送出，送出後首頁那一行只看進度、不再出現預約鈕', async ({ page }) => {
   const errs = await fresh(page);
   await page.goto('/jiujujia/app.html'); await tapDemo(page, '[data-demo="chen@example.com"]'); await page.waitForTimeout(1200);
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(600);
   await page.$eval('[data-s87="a1"]', e => e.click());
-  await expect(page.locator('#s87sh [data-s85d="adopt"]')).toHaveText('預約 12/20 上午');
+  await expect(page.locator('#s87sh [data-s85d="adopt"]')).toHaveText(`預約 ${SAT} 上午`);
   await page.$eval('#s87sh [data-s85d="adopt"]', e => e.click()); await page.waitForTimeout(600);
-  await expect(page.locator('#view')).toContainText('12/20（六）09:00–11:00');
+  await expect(page.locator('#view')).toContainText(`${SAT}（六）09:00–11:00`);
   await expect(page.locator('#view [data-bk="submit"]')).toBeVisible();
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(500);
   await expect(page.locator('[data-s87="a1"]')).toContainText('預約還沒送出');
@@ -52,7 +53,7 @@ test('S92 家人：「預約 12/20 上午」直接到確認送出，送出後首
   for (let i = 0; i < 3 && await page.locator('[data-bk="submit"].off').count(); i++) { await page.locator('[data-bkck]:not([aria-pressed="true"]):not([aria-checked="true"])').first().click(); await page.waitForTimeout(250); }
   await page.$eval('[data-bk="submit"]', e => e.click()); await page.waitForTimeout(500);
   await page.evaluate(() => window.JJJ.go('m2')); await page.waitForTimeout(500);
-  await expect(page.locator('[data-s87="a1"]')).toContainText('已預約 12/20（六）09:00–11:00｜等門市確認');
+  await expect(page.locator('[data-s87="a1"]')).toContainText(`已預約 ${SAT}（六）09:00–11:00｜等門市確認`);
   await page.$eval('[data-s87="a1"]', e => e.click());
   await expect(page.locator('#s87sh [data-s92="done"]')).toContainText('單號');
   await expect(page.locator('#s87sh [data-s85d="adopt"]')).toHaveCount(0);

@@ -122,7 +122,7 @@ table.cktb td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align
     const rows = g => { const out = []; if (!plan) return out; let on = false; [...plan.children].forEach(ch => { if (ch.classList.contains('s64g')) { on = ch.dataset.s64g === g; return; } if (on && ch.classList.contains('s64r')) out.push([ch.querySelector('.s64k').textContent, ch.querySelector('.s64v').textContent]); }); return out; };
     // 第一次讀到就存起來；之後重畫時方案明細已被搬走，沿用存好的三組（避免「最快可預約日」變空白）
     if (plan && rows('時間').length) c.rows = { T: rows('時間'), F: rows('費用'), A: rows('售後') };
-    const R = c.rows || { T: [['最快可預約日', '12/16（三）起']], F: [], A: [] };
+    const R = c.rows || { T: [['最快可預約日', ((d) => { d.setDate(d.getDate() + 3); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）起`; })(new Date())]], F: [], A: [] };
     const T = R.T, F = R.F, A = R.A;
     const sumT = plan && plan.querySelector('.s50sum b') ? plan.querySelector('.s50sum b').textContent : '安裝、回收、延保 3 項';
     const sel = c.sel, key = KEYS[sel], price = J.BP[key], orig = J.BO[key], rent = J.BR[key];

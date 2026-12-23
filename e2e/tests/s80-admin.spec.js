@@ -41,12 +41,11 @@ test('手機寬度：後台頂列不換行；沒有橫向溢出', async ({ page 
   expect(new Set(t.tops).size).toBe(1); expect(t.h).toBeLessThan(80); expect(t.sw).toBeLessThanOrEqual(t.cw + 1);
 });
 
-test('今日總覽：3 張卡（待確認、今日工單、售後待辦）可點進清單，保留待回覆揪心願；最近動態第一筆是林媽媽家', async ({ page }, info) => {
+test('今日總覽：今天要處理一件一行（S132），上方件數可點進清單；最近動態第一筆是林媽媽家', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = await login(page);
-  await expect(page.locator('.today3 .kpi')).toHaveText([/待確認/, /今日工單/, /售後待辦/]);
-  await expect(page.locator('#k-wsh')).toContainText('待回覆揪心願');
-  await expect(page.locator('#k-appr .n')).toHaveText('3');
+  await expect(page.locator('.today3 .s132c button')).toHaveText([/待確認 3/, /今日工單 \d+/, /售後待辦 \d+/, /揪心願 \d+/]);
+  await expect(page.locator('.today3 .s132r').first()).toContainText('今天');
   await expect(page.locator('.log2 > div').first()).toContainText('林媽媽家');
   await page.click('#k-appr'); await expect(page.locator('#title')).toHaveText('待確認清單');
   await go(page, 'live'); await page.click('#k-wo'); await expect(page.locator('#view')).toContainText('已篩選：今日工單');

@@ -7,6 +7,27 @@
   A.initHH = function (X) {
     const { V, LD, TABS, toast, hqRender, stBadge, api } = X; const ST = A.state;
     const hh0 = V.hh;
+    // S131：想看某一家的報價，最先會按「方案與報價」；那裡是價目，上面加一排直接進家庭檔案的報價
+    const pkp0 = V.pkp;
+    if (pkp0) V.pkp = function () {
+      const L = ['林媽媽家', '黃先生家', '周先生家', '李先生家', '王女士家'];
+      return `<div class="panel"><div class="ph">看某一家的報價 <small>報價放在家庭檔案；下面是全部門市共用的價目</small></div><div class="pb" style="display:flex;gap:8px;flex-wrap:wrap">${L.map((n, i) => `<button class="b${i ? '' : ' pri'}" data-s130q="${n}">${n}</button>`).join('')}</div></div>` + pkp0.apply(this, arguments);
+    };
+    // S131：權限矩陣第 32 項，店長對系統設定只能看，不能改規則
+    const sys0 = V.sys;
+    if (sys0) V.sys = function () {
+      const h = sys0.apply(this, arguments); if (!(X.me && X.me.store)) return h;
+      const d = document.createElement('div'); d.innerHTML = h;
+      d.querySelectorAll('input,select').forEach(x => { if (x.closest('.fbar,.filters')) return; if (x.closest('.panel') && /關懷判斷規則/.test(x.closest('.panel').textContent)) x.setAttribute('disabled', ''); });
+      d.querySelectorAll('button').forEach(x => { if (/儲存規則/.test(x.textContent)) x.outerHTML = '<span class="c-mu">規則由總部調整，店長可以看、不能改</span>'; });
+      return d.innerHTML;
+    };
+    document.addEventListener('click', e => {
+      const q = e.target.closest('[data-s130q]');
+      if (q) { ST.hhSel = q.dataset.s130q; ST.ht = ST.ht || {}; ST.ht.hh = '方案與報價'; const n = document.querySelector('#nav [data-tab="hh"]'); if (n) n.click(); return; }
+      const r = e.target.closest('[data-s130r]');
+      if (r) { const m = r.closest('.panel').querySelector('[data-s130m]'); if (m) m.textContent = r.dataset.s130r; toast(r.dataset.s130r); }
+    });
     const PT = ['居家評估', '設備與保固', '家人存的商品', '方案與報價', '工單', '同意紀錄', '存取紀錄']; // S89：家人在 App 按「存到我家」的商品，店員只能看、帶進報價
     const DEF = { hh: '居家評估', hassess: '居家評估', hequip: '設備與保固', hconsent: '同意紀錄' };
     const sel = () => ST.hhSel;
@@ -30,7 +51,7 @@ ${h.name === '林媽媽家' ? '<tr><td class="c">②</td><td>陳先生</td><td>�
 <div class="pb c-mu" style="font-size:13px">● 已完成｜○ 還沒｜門檻高度要師傅到府用尺補量，店員才能確認。</div></div>`;
     const remP = () => `<div class="panel"><div class="ph">家電檔案｜主動提醒 <small>起身感應與呼叫鈴電量、年度健檢；可一鍵建立維護工單草稿</small></div><div style="overflow-x:auto"><table><thead><tr><th>家庭</th><th>家電／設備</th><th>提醒</th><th class="r">建議日期</th><th>狀態</th><th></th></tr></thead><tbody>${(LD.rem || []).map(r => `<tr><td>${E(r.household)}</td><td>${E(r.device)}</td><td>${E(r.kind)}<div class="v3sub">${E(r.reason || '')}</div></td><td class="r">${E((r.due || '').slice(5).replace('-', '/'))}</td><td>${stBadge(r.status === '待處理' ? '待指派' : r.status === '已派工' || r.status === '已完成' ? '已完成' : '已指派').replace(/>[^<]+</, '>' + E(r.status) + '<')}</td><td class="r">${r.status === '待處理' ? `<button class="b" data-la="remdraft" data-id="${r.id}">建立工單草稿</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="c-mu">目前沒有提醒</td></tr>'}</tbody></table></div></div>`;
     const equipP = () => `<div class="panel"><div class="ph">設備與保固 <small>施工完成後序號與保固到期日自動建檔</small></div><div style="overflow-x:auto"><table><thead><tr><th>設備</th><th>位置</th><th>狀態</th><th class="r">保固到期</th></tr></thead><tbody><tr><td>感應夜燈 ×3</td><td>床邊、走道、浴室門口</td><td>12/16 安裝中</td><td class="r">2027/12/16</td></tr><tr><td>浴室感應器（夾式）</td><td>浴室推拉門</td><td>12/16 下午補裝</td><td class="r">2027/12/16</td></tr><tr><td>止滑地墊</td><td>浴室門口</td><td>待安裝</td><td class="r">—</td></tr></tbody></table></div></div>${remP()}`;
-    const planP = () => { const w = (Array.isArray(LD.wo) ? LD.wo : []).find(x => x.household === '林媽媽家' && x.plan); const p = w && w.plan; return `<div class="panel"><div class="ph">方案與報價 <small>${w ? E(w.code) : ''}</small></div><div style="overflow-x:auto"><table><thead><tr><th>項目</th><th>內容</th><th class="r">金額</th></tr></thead><tbody><tr><td>揪夜安組合包</td><td>${p ? '一次付清' : '—'}</td><td class="r">NT$${(p ? p.one_time : 3399).toLocaleString('en-US')}</td></tr><tr><td>現場差異加價</td><td>夾式支架 1 組（待確認清單核准後計入）</td><td class="r">+NT$300</td></tr><tr><td><b>合計</b></td><td></td><td class="r"><b>NT$${((p ? p.one_time : 3399) + 300).toLocaleString('en-US')}</b></td></tr></tbody></table></div></div>`; };
+    const planP = () => { const w = (Array.isArray(LD.wo) ? LD.wo : []).find(x => x.household === '林媽媽家' && x.plan); const p = w && w.plan; return `<div class="panel"><div class="ph">方案與報價 <small>${w ? E(w.code) : ''}</small></div><div style="overflow-x:auto"><table><thead><tr><th>項目</th><th>內容</th><th class="r">金額</th></tr></thead><tbody><tr><td>揪夜安組合包</td><td>${p ? '一次付清' : '—'}</td><td class="r">NT$${(p ? p.one_time : 3399).toLocaleString('en-US')}</td></tr><tr><td>現場差異加價</td><td>夾式支架 1 組（還沒核准，先不計入）</td><td class="r">+NT$300</td></tr><tr><td><b>合計</b></td><td></td><td class="r"><b>NT$${(p ? p.one_time : 3399).toLocaleString('en-US')}</b><div class="c-mu" style="font-size:12px">核准加價後 NT$${((p ? p.one_time : 3399) + 300).toLocaleString('en-US')}</div></td></tr></tbody></table></div></div>`; };
     const woP = h => { const L = (Array.isArray(LD.wo) ? LD.wo : []).filter(w => w.household === h.name); return `<div class="panel"><div class="ph">工單 <small>${L.length} 張</small></div><div style="overflow-x:auto"><table><thead><tr><th>工單編號</th><th>類型</th><th>師傅</th><th>狀態</th><th class="r">時段</th></tr></thead><tbody>${L.map(w => `<tr><td class="id">${E(w.code)}</td><td>${E(w.kind)}</td><td>${E(w.assignee || '—')}</td><td>${stBadge(w.status)}</td><td class="r">${E(w.label)}</td></tr>`).join('') || '<tr><td colspan="5" class="c-mu">沒有工單</td></tr>'}</tbody></table></div></div>`; };
     const consP = `<div class="panel"><div class="ph">同意紀錄 <small>家人與長輩本人分開記</small></div><div style="overflow-x:auto"><table><thead><tr><th>同意人</th><th>身分</th><th>同意內容</th><th>方式</th><th class="r">時間</th><th>狀態</th></tr></thead><tbody>
 <tr><td><b>陳小姐</b></td><td>家人（第一聯絡人）</td><td>個資蒐集、評估照片、正式報價</td><td>App 勾選</td><td class="r">12/09 20:15</td><td><span class="badge c-ok">有效</span></td></tr>
@@ -52,7 +73,7 @@ ${L.map(r => `<tr><td>${E(r.p ? r.p.n : r.sku)}</td><td>${E(r.space)}</td><td cl
       const H = LD.hh; if (!H) return '<div class="panel pb c-mu">載入中…</div>';
       const h = H.find(x => x.id === (sel() || 1)) || H[0]; const t = tabOf(); accLog('家庭檔案（' + h.name + '）');
       const full = h.name === '林媽媽家';
-      const body = t === '家人存的商品' ? picksP(h) : !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E(h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
+      const body = t === '家人存的商品' ? picksP(h) : !full && t !== '工單' ? `<div class="panel"><div class="pb c-mu">示範資料只為林媽媽家建了完整檔案；${E(h.name)}目前階段：${E((h.ops && h.ops.label) || h.phase_label)}。</div></div>` : t === '居家評估' ? evalP : t === '設備與保固' ? equipP() : t === '方案與報價' ? planP() : t === '工單' ? woP(h) : t === '同意紀錄' ? consP : accP();
       return head(h) + tabsH(t) + body;
     };
     const ListBase = () => hh0();

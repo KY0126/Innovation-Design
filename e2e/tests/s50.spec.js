@@ -130,7 +130,8 @@ test('S50 師傅與校園大使：完工三樣回傳、重工紀錄、隱私測�
   test.skip(info.project.name !== 'desktop');
   let errs = await login(page, 'tech@example.com');
   await go(page, 't3');
-  await page.click('[data-s50="t3|vid"]');
+  for (let i = 0; i < 5; i++) await page.click('[data-s132="done"]'); // S132：第 6 步才填序號
+  await page.click('[data-s50="t3|sn"]');
   await expect(page.locator('#view [data-s50t3]')).toContainText('已傳 1／3');
   await go(page, 'tcost'); await expect(page.locator('#view [data-s50rw]')).toContainText('本季第二次到府');
   expect(errs).toEqual([]);
