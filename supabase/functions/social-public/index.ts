@@ -221,13 +221,26 @@ async function instagram(name: string, full: boolean, prev: any, months = 120) {
 
 // 競品：同樣的期間彙總，YouTube 也分廣告／自然；競品 IG 只抓近 13 個月（夠算 1～12 月），一個一個抓，避免撞到 Meta 每小時上限
 const err = (e: any) => ({ error: String(e?.message || e) });
-async function fetchLive(prevBody: any) {
+async function fetchLive(prevBody: any, olds: any[] = []) {
   const ytP = Promise.all([youtube(null, true).catch(err), ...PEERS.map((p) => (p.yt ? youtube(p.yt, false).catch(err) : Promise.resolve(null)))]);
   const igMain = await instagram(IG_NAME, true, prevBody?.instagram).catch(err);
   const igPeers: any[] = [];
-  for (const p of PEERS) igPeers.push(p.ig ? await instagram(p.ig, false, null, 13).catch(err) : null);
+  // 撞到 Meta 每小時上限（#4）後，後面的競品不再呼叫，改沿用前一天快照的數字並標 stale，畫面才不會整排空白
+  // 往回找最近幾天快照裡，這個競品還有正常數字的那一筆
+  const keep = (k: string, f: "instagram" | "youtube", e: any) => {
+    for (const b of [prevBody, ...olds]) { const o = (b?.peers || []).find((x: any) => x.key === k)?.[f]; if (o && !o.error) return { ...o, stale: o.stale || b?.fetched_at || true }; }
+    return e;
+  };
+  let limited = false;
+  for (const p of PEERS) {
+    if (!p.ig) { igPeers.push(null); continue; }
+    if (limited) { igPeers.push(keep(p.key, "instagram", { error: "Instagram 403 (#4) Application request limit reached" })); continue; }
+    const r = await instagram(p.ig, false, null, 13).catch(err);
+    if (r?.error && /\(#4\)|request limit/i.test(r.error)) limited = true;
+    igPeers.push(r?.error ? keep(p.key, "instagram", r) : r);
+  }
   const [y, ...yPeers] = await ytP;
-  const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, group: p.group, cats: p.cats, youtube: yPeers[i], instagram: igPeers[i] }));
+  const peers = PEERS.map((p, i) => ({ key: p.key, brand: p.brand, group: p.group, cats: p.cats, youtube: yPeers[i]?.error ? keep(p.key, "youtube", yPeers[i]) : yPeers[i], instagram: igPeers[i] }));
   return { ok: true, fetched_at: new Date().toISOString(), cats: CATS, youtube: y, instagram: igMain, peers };
 }
 
@@ -278,12 +291,12 @@ Deno.serve(async (req) => {
   const { data: hist } = await D.from("social_snapshots").select("day,subs:body->youtube->channel->subs,views:body->youtube->channel->views,ig:body->instagram->account->followers").order("day", { ascending: false }).limit(400);
   const cur = last?.[0], prev = last?.[1];
   HIST = (hist || []).reverse();
-  // 台北換日後第一次 ?refresh=1 才重抓（一天最多抓一次）；沒有任何快照時也抓；今天那筆 IG 抓失敗的話，?refresh=1 可再補抓
-  const igBad = !!cur?.body?.instagram?.error;
+  // 台北換日後第一次 ?refresh=1 才重抓（一天最多抓一次）；沒有任何快照時也抓；今天那筆 IG（自家或競品）抓失敗或沿用舊數字的話，?refresh=1 可再補抓（每天 0:00 與 2:00 各叫一次）
+  const igBad = !!cur?.body?.instagram?.error || (cur?.body?.peers || []).some((p: any) => p?.instagram?.error || p?.instagram?.stale);
   if (cur && ((cur.day === tpeDay() && !igBad) || u.searchParams.get("refresh") !== "1")) return json2(req, { ...cur.body, snapshot_day: cur.day }, prev);
   // 找最近一筆有 IG 資料的快照當底（今天那筆被刪掉重抓時也能沿用）
-  const { data: base } = await D.from("social_snapshots").select("body").not("body->instagram->account", "is", null).order("day", { ascending: false }).limit(1);
-  const body = await fetchLive(base?.[0]?.body || cur?.body);
+  const { data: base } = await D.from("social_snapshots").select("body").not("body->instagram->account", "is", null).order("day", { ascending: false }).limit(3);
+  const body = await fetchLive(base?.[0]?.body || cur?.body, (base || []).slice(1).map((x: any) => x.body));
   if ((body.youtube as any).error) return cur ? json2(req, { ...cur.body, snapshot_day: cur.day, refresh_error: (body.youtube as any).error }, prev) : json(req, 200, body);
   const day = tpeDay();
   await D.from("social_snapshots").upsert({ day, taken_at: new Date().toISOString(), body }, { onConflict: "day" });
