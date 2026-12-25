@@ -68,7 +68,13 @@ test('家電維修：5 步送出，服務進度第 1 段是維修報價確認；
   await page.click('[data-bkgo=rep]');
   await page.locator('[data-bkdev]').filter({ hasText: '洗衣機' }).click();
   await page.click('[data-bk=next]'); await page.click('[data-bksym="異音"]'); await page.click('[data-bk=next]'); await page.click('[data-bk=next]');
-  await page.locator('[data-s28box=bk5] .s28sl button:not([disabled])').nth(2).click(); await page.click('[data-bk=next]');
+  // 空時段數量隨日期變（每天 2～4 個），不能寫死第幾個；改點「還沒被選」的空時段，並確認真的換過去（12/25 發生：當天只剩 2 個）
+  const box = page.locator('[data-s28box=bk5]');
+  const other = await box.locator('.s28sl button:not([disabled])[aria-pressed="false"]').first().getAttribute('data-s28');
+  await box.locator(`[data-s28="${other}"]`).click();
+  await expect(box.locator(`[data-s28="${other}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(box.locator('.s28rec b')).toContainText(other.split('|')[3]);
+  await page.click('[data-bk=next]');
   await page.click('[data-bkck=terms]'); await page.click('[data-bkck=elder]'); await page.click('[data-bk=submit]');
   await page.click('[data-bk=toSvc]');
   await expect(page.locator('.top h1')).toHaveText('我的服務');
