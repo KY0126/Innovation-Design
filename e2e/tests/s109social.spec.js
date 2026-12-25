@@ -55,12 +55,13 @@ test('連不上時顯示說明與重新整理，不壞頁', async ({ page }) => 
   await expect(page.locator('#view [data-sp="reload"]')).toBeVisible();
 });
 
-test('競品 IG 撞到上限時沿用較早的數字，品牌名下標「IG 沿用」日期', async ({ page }) => {
+test('競品每列標上次抓到 IG 數字的時間；沿用舊數字的停在原本那次', async ({ page }) => {
   const d = require('./fixtures/social-public.js')();
+  d.fetched_at = '2026-12-24T16:03:00.000Z';
   d.peers.find(p => p.key === 'senao').instagram.stale = '2026-12-23T16:05:00.000Z';
   await open(page, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }));
   await page.click('[data-spf="view"][data-spv="peer"]');
-  const row = page.locator('[data-sp-peer] tr', { hasText: '神腦' });
-  await expect(row).toContainText('IG 沿用 12/24');
-  await expect(page.locator('[data-sp-peer] tr', { hasText: '燦坤' })).not.toContainText('IG 沿用');
+  await expect(page.locator('[data-sp-peer] tr', { hasText: '神腦' })).toContainText('IG 12/24 00:05');
+  await expect(page.locator('[data-sp-peer] tr', { hasText: '燦坤' })).toContainText('IG 12/25 00:03');
+  await expect(page.locator('[data-sp-peer]')).not.toContainText('沿用');
 });
