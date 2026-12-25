@@ -139,8 +139,10 @@
         const me = p.key === 'self', t = v => `<td class="r">${v}</td>`;
         const ytc = c ? t(f(c.subs)) + t(y ? `${f(y.videos)}｜${f(y.per_week, 1)}` : '—') + t(y && y.organic ? f(y.organic.avg) : '—') + t(y && y.organic && y.organic.engage ? pct(y.organic.engage) : '—') + t(y && y.ad ? f(y.ad.videos) : '—') : `<td colspan="5" class="spna">沒有找到官方頻道</td>`;
         const igc = a ? t(f(a.followers)) + t(g ? `${f(g.posts)}｜${f(g.per_week, 1)}` : '—') + t(g ? f(g.per_post, 1) : '—') + t(g ? pct(g.engage) : '—') : `<td colspan="4" class="spna">${p.instagram && p.instagram.error ? '讀不到' : '沒有找到 IG'}</td>`;
-        const st = !me && p.instagram && p.instagram.stale, sd = typeof st === 'string' && !isNaN(Date.parse(st)) ? new Date(Date.parse(st) + 8 * 3600e3).toISOString().slice(5, 10).replace('-', '/') : '';
-        return `<tr${me ? ' class="spme"' : ''}><td>${E(p.brand)}${st ? `<div class="c-mu" style="font-size:11px" title="今天 IG 查詢撞到 Meta 每小時上限，先沿用較早的數字">IG 沿用${sd ? ' ' + sd : '前一天'}</div>` : ''}</td><td class="c-mu" style="font-size:12px">${me ? '全部 10 類' : E((p.cats || []).join('、'))}</td>${ytc}${igc}</tr>`;
+        // 每個競品標「上次真正抓到 IG 數字的時間」：新抓的就是這次快照時間，沿用舊數字的停在原本抓到那次（12/25 使用者：逐次更新為每次的時間）
+        const igAt = !me && a ? (typeof p.instagram.stale === 'string' && !isNaN(Date.parse(p.instagram.stale)) ? p.instagram.stale : d.fetched_at) : null;
+        const ts = igAt ? new Date(Date.parse(igAt)).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        return `<tr${me ? ' class="spme"' : ''}><td>${E(p.brand)}${ts ? `<div class="c-mu" style="font-size:11px" data-sp-igat>IG ${E(ts)}</div>` : ''}</td><td class="c-mu" style="font-size:12px">${me ? '全部 10 類' : E((p.cats || []).join('、'))}</td>${ytc}${igc}</tr>`;
       };
       const tb = (n, dsc, L) => L.length ? `<div class="sph">${n} <small>${dsc}</small></div><table class="pst spt"><colgroup><col style="width:110px"><col style="width:190px"></colgroup><tr><th style="text-align:left">品牌</th><th style="text-align:left">類別</th><th class="r">YT 訂閱</th><th class="r">影片｜每週</th><th class="r">自然平均觀看</th><th class="r">自然互動率</th><th class="r">廣告支數</th><th class="r">IG 粉絲</th><th class="r">貼文｜每週</th><th class="r">每則互動</th><th class="r">互動率</th></tr>${L.map(row).join('')}</table>` : '';
       const vis = all.filter(p => !hide.has(p.key) && inCat(p));
