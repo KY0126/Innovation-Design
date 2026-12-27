@@ -6,6 +6,7 @@
 // 用只給 service_role 的 jjj.social_collect_cfg() 讀，不進 GitHub（12/18 使用者選搬到 Vault）；API 金鑰照舊只在 Supabase secrets（YOUTUBE_API_KEY、META_TOKEN）。
 // 用法：?job=yt|ig|cm|full|cls&acct=<key>|next&limit=<n>。acct=next 會挑最久沒抓的帳號，一次一個，避免撞 YouTube 每日 1 萬單位與 Meta 每小時上限。
 // job=full 不分帳號，抓還沒抓齊的影片的全部留言與回覆（12/20 加）。
+// job=ig 撞到 Meta 每小時上限就停，把下一頁的 cursor 記在 social_collect_log；下次 acct=next 先挑這種半途停下的帳號，從 cursor 接著抓（12/27 加）。
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const IG_SELF = "17841480752301467";
@@ -132,14 +133,19 @@ async function jobYT(D: any, a: (typeof ACCTS)[0]) {
 }
 
 // IG：Business Discovery 往回翻到 10 年，存內文（caption）與 hashtag；競品留言不抓
-async function jobIG(D: any, a: (typeof ACCTS)[0]) {
+// from：上次半途停下時記的 cursor，有的話從那裡接著抓；cursor 失效（不是撞上限的錯）就從頭抓一次
+const IG_LIMIT = (j: any) => [4, 17, 32, 613].includes(+j?.error?.code) || /request limit/i.test(j?.error?.message || "");
+async function jobIG(D: any, a: (typeof ACCTS)[0], from = "") {
   const tk = (Deno.env.get("META_TOKEN") || "").replace(/\s+/g, "");
   const since = TEN_Y(), rows: any[] = [], seen = new Set<string>();
-  let after = "", lim = 100, partial: string | null = null;
+  let after = from, lim = 100, partial: string | null = null, resumed = !!from;
   for (let pg = 0, tries = 0; pg < 80; pg++) {
     const media = `media${after ? `.after(${after})` : ""}.limit(${lim}){id,timestamp,media_type,media_product_type,like_count,comments_count,permalink,caption}`;
     const r = await fetch(`https://graph.facebook.com/v27.0/${IG_SELF}?` + new URLSearchParams({ fields: `business_discovery.username(${a.ig}){${media}}`, access_token: tk }));
     const j = await r.json();
+    // 撞到每小時上限：重試只會再多算次數，直接停，記下 cursor 等下次
+    if (!r.ok && IG_LIMIT(j)) { partial = "Instagram " + r.status + " " + (j.error?.message || ""); break; }
+    if (!r.ok && from && after === from && !rows.length) { after = ""; from = ""; resumed = false; pg--; continue; }
     if (!r.ok) { if (++tries <= 3) { lim = Math.max(25, lim >> 1); pg--; await new Promise((ok) => setTimeout(ok, 1500)); continue; } partial = "Instagram " + r.status + " " + (j.error?.message || ""); break; }
     tries = 0;
     const b = j.business_discovery || {}, L = b.media?.data || [];
@@ -155,10 +161,12 @@ async function jobIG(D: any, a: (typeof ACCTS)[0]) {
       });
     }
     after = b.media?.paging?.cursors?.after || "";
-    if (old || !after || !L.length || !fresh) break;
+    if (old || !after || !L.length || !fresh) { after = ""; break; }
   }
+  // 翻滿 80 頁還沒到 10 年前：也算半途，下次從 cursor 接著抓
+  if (!partial && after) partial = "翻滿 80 頁，下次接著抓";
   await upsert(D, "social_posts", rows, "platform,post_id");
-  return { acct: a.key, posts: rows.length, partial };
+  return { acct: a.key, posts: rows.length, partial, cursor: partial && after ? after : null, resumed };
 }
 
 // YouTube 留言：挑這個帳號還沒抓過留言、而且有留言的影片，每支拿第一頁（最多 100 則頂層留言）
@@ -271,16 +279,20 @@ Deno.serve(async (req) => {
   }
   let acct = u.searchParams.get("acct") || "next";
   const pool = ACCTS.filter((a) => (job === "ig" ? a.ig : a.yt));
+  const { data: log } = await D.from("social_collect_log").select("account_key,at,result").eq("job", job);
+  const last = new Map((log || []).map((r: any) => [r.account_key, Date.parse(r.at)]));
+  const half = new Set((log || []).filter((r: any) => r.result?.partial).map((r: any) => r.account_key));
+  const cur = new Map((log || []).filter((r: any) => r.result?.partial && r.result?.cursor).map((r: any) => [r.account_key, String(r.result.cursor)]));
   if (acct === "next") {
-    // 挑最久沒抓的帳號（social_collect_log 記錄每個帳號每種工作最後一次）
-    const { data: log } = await D.from("social_collect_log").select("account_key,at").eq("job", job);
-    const last = new Map((log || []).map((r: any) => [r.account_key, Date.parse(r.at)]));
-    acct = [...pool].sort((x, y) => (last.get(x.key) || 0) - (last.get(y.key) || 0))[0].key;
+    // IG：半途停下而且停下超過 50 分鐘的帳號先抓（排程每小時一次，Meta 上限以一小時計）；有 cursor 的接著抓，12/27 前停下的沒有 cursor，從頭重抓一次
+    const ready = job === "ig" ? pool.filter((x) => half.has(x.key) && Date.now() - (last.get(x.key) || 0) > 50 * 6e4) : [];
+    // 其他：挑最久沒抓的帳號（social_collect_log 記錄每個帳號每種工作最後一次）
+    acct = [...(ready.length ? ready : pool)].sort((x, y) => (last.get(x.key) || 0) - (last.get(y.key) || 0))[0].key;
   }
   const a = pool.find((x) => x.key === acct);
   if (!a) return new Response(JSON.stringify({ error: "沒有這個帳號" }), { status: 400 });
   try {
-    const out = job === "ig" ? await jobIG(D, a) : job === "cm" ? await jobCM(D, a, limit) : await jobYT(D, a);
+    const out = job === "ig" ? await jobIG(D, a, cur.get(a.key) || "") : job === "cm" ? await jobCM(D, a, limit) : await jobYT(D, a);
     await D.from("social_collect_log").upsert({ job, account_key: a.key, at: new Date().toISOString(), result: { ...out, quota: QUOTA } }, { onConflict: "job,account_key" });
     return new Response(JSON.stringify({ ok: true, job, ...out, quota: QUOTA }), { headers: { "Content-Type": "application/json" } });
   } catch (e) {
